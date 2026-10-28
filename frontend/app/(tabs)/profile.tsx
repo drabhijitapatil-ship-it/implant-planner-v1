@@ -315,6 +315,16 @@ export default function ProfileScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.legalRow}
+              onPress={() => router.push('/admin/photo-protocol' as any)}
+              data-testid="link-photo-protocol"
+              testID="link-photo-protocol"
+            >
+              <Ionicons name="images-outline" size={22} color="#1565C0" />
+              <Text style={styles.legalRowText}>Photo protocol & tabs</Text>
+              <Ionicons name="chevron-forward" size={18} color="#999" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.legalRow}
               onPress={() => router.push('/admin/survival-analytics' as any)}
               data-testid="link-survival-analytics"
               testID="link-survival-analytics"

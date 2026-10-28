@@ -71,6 +71,7 @@ import PatientHistoryStrip from '../../components/PatientHistoryStrip';
 import AddImplantSection from '../../components/AddImplantSection';
 import ClinicalDiagnosisCard from '../../components/ClinicalDiagnosisCard';
 import ImplantInfoCard from '../../components/ImplantInfoCard';
+import PatientPhotographSection from '../../components/photos/PatientPhotographSection';
 import PulsingDoubleArrow from '../../components/onboarding/primitives/PulsingDoubleArrow';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Animated, {
@@ -1124,6 +1125,7 @@ export default function ProcedureDetailScreen() {
         {!procedure.viewer_is_assistant && (
           <FollowUpSection procedure={procedure} onChanged={() => loadProcedure()} />
         )}
+        {!procedure.viewer_is_assistant && user?.role !== 'nurse' && <PatientPhotographSection procedureId={String(id)} phase={5} onChanged={() => loadProcedure()} />}
 
         {/* iter-352: End Treatment REJECTED banner. Shown when the last
             end-treatment request was rejected; auto-hides once a new
@@ -3190,44 +3192,8 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
-        {/* iter-359: Patient Intra-oral Photograph Section — visible to
-            student, supervisor, in-charge, administrator (same as CBCT).
-            Renders as a horizontal thumb list. Slot labels come from the
-            Phase-1 upload (Occlusal, Lateral/Frontal, or extras). */}
-        {Array.isArray(procedure.intraoral_photos) && procedure.intraoral_photos.length > 0 && (
-          <View style={styles.section} data-testid="intraoral-photos-section">
-            <Text style={styles.sectionTitle}>Patient Intra-oral Photograph</Text>
-            {procedure.intraoral_photos.map((f: any, idx: number) => {
-              const baseUrl = api.defaults.baseURL || '';
-              const fileUrl = `${baseUrl}/uploads/${f.filename}?token=${authToken}`;
-              return (
-                <View
-                  key={idx}
-                  style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10, gap: 10, backgroundColor: '#FFF8E1', padding: 8, borderRadius: 10 }}
-                  data-testid={`intraoral-thumb-${idx}`}
-                >
-                  <Image
-                    source={{ uri: fileUrl }}
-                    style={{ width: 50, height: 50, borderRadius: 8, borderWidth: 1, borderColor: '#FFD54F' }}
-                    resizeMode="cover"
-                  />
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 13, fontWeight: '700', color: '#333' }}>{f.label || `Photo ${idx + 1}`}</Text>
-                    <Text style={{ fontSize: 11, color: '#888' }} numberOfLines={1}>{f.original_name}</Text>
-                  </View>
-                  <TouchableOpacity
-                    style={{ backgroundColor: '#F57C00', borderRadius: 8, paddingVertical: 6, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 4 }}
-                    onPress={() => Linking.openURL(fileUrl).catch(() => Alert.alert('Error', 'Could not open file'))}
-                    data-testid={`view-intraoral-detail-${idx}`}
-                  >
-                    <Ionicons name="open-outline" size={14} color="#FFF" />
-                    <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }}>View</Text>
-                  </TouchableOpacity>
-                </View>
-              );
-            })}
-          </View>
-        )}
+        {/* Patient Photograph section — Phase 1 (labelled photos per tab) */}
+        {user?.role !== 'nurse' && <PatientPhotographSection procedureId={String(id)} phase={1} onChanged={() => loadProcedure()} />}
 
         {!!procedure.remark && (
           <View style={styles.section}>
@@ -3836,6 +3802,8 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
+        {user?.role !== 'nurse' && <PatientPhotographSection procedureId={String(id)} phase={2} onChanged={() => loadProcedure()} />}
+
         {/* ═══════════ PHASE 3: SECOND STAGE SURGICAL - Full Data Display ═══════════ */}
         {user?.role !== 'nurse' && !!(procedure.phase3_data || procedure.stage2_surgical_remark || procedure.phase3_student_notes) && (
           <View
@@ -4362,6 +4330,8 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
+        {user?.role !== 'nurse' && <PatientPhotographSection procedureId={String(id)} phase={3} onChanged={() => loadProcedure()} />}
+
         {/* ═══════════ PHASE 4 STEP 1: PROSTHETIC PROTOCOL - Full Data Display ═══════════ */}
         {user?.role !== 'nurse' && !!(procedure.phase4_step1_data || procedure.stage2_prosthetic_remark || procedure.phase4_step1_student_notes) && (
           <View
@@ -4601,6 +4571,8 @@ export default function ProcedureDetailScreen() {
             )}
           </View>
         )}
+
+        {user?.role !== 'nurse' && <PatientPhotographSection procedureId={String(id)} phase={4} showAlbumCard onChanged={() => loadProcedure()} />}
 
         {!!procedure.stage2_surgical_remark && !procedure.phase3_data && (
           <View style={styles.section}>

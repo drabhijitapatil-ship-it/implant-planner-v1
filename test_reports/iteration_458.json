@@ -1,0 +1,52 @@
+{
+  "summary": "I tested Iteration 457 (Patient Photograph section, protocol, consent, viewer, Case album and admin protocol). I ran a new pytest against the public URL: 26 of 27 tests passed. The 1 failure is a real backend bug: the upload endpoint accepts a protocol label from a different phase. I tested the frontend with Playwright at 390x844 as admin, student and nurse. Everything I tried works: sections p1–p5, tab chips, placeholders, rename and reset, the consent modal, the label sheet (pick from protocol, own label with view chips, key photo, move tab), the viewer (rotate, mirror, eye band and Save mask, all saved in the backend), Phase 5 visit chips, the album builder (7 layouts, formats, backdrops, options, missing toggle, preview pages, use-* chips with social media greyed out, PDF and PNG/ZIP downloads), the admin tab order and require/hide toggles, adding an institution label, the student case page, the 'Unmatched Route' page for /implantlens, and the section being hidden for nurses. Three functional bugs: (1) BR-04 is broken through the UI: a moved photo stays the key photo; (2) uploads accept a protocol_key from another phase; (3) removing an institution label does nothing on web because the Alert.alert confirmation never shows. No deprecated Expo packages were found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/procedures/{id}/photos", "issue": "The protocol_key phase is not checked against the upload phase. Only item.tab != tab is checked (case_photos.py:703), so a phase-1 key (p1_occ_site) can be attached to a phase-3 photo and returns 200. The PATCH endpoint does check the phase (line 750)."},
+      {"endpoint": "POST /api/procedures/{id}/photos", "issue": "An unknown or inactive protocol_key is silently ignored: the photo is saved with label_source 'none' and 200 is returned. It should return 400, as PATCH does."},
+      {"endpoint": "PATCH /api/procedures/{id}/photos/{pid}", "issue": "BR-04: the tab move sets is_key False (line 740), but a body.is_key sent in the same request is applied afterwards (line 761) and overrides it. PhotoLabelSheet always sends is_key=isKey, so moving a key photo to another tab keeps it as the key photo there and clears the existing key photo in that tab. Reproduced with PATCH {tab:'lat', protocol_key:'', is_key:true}, which returned is_key true."},
+      {"endpoint": "GET /api/procedures/{id}/albums/{aid}/export", "issue": "PDF and PNG rendering with Pillow/reportlab runs synchronously inside an async handler, which blocks the event loop while a large album renders. Wrap it in run_in_threadpool."},
+      {"endpoint": "photo_protocol_seed.py:69,77,78", "issue": "capture_hint text shows internal keys to users, e.g. 'Same angle as p4_occ_final' in the Phase 5 placeholder. Use the human-readable label instead."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "PhotoLabelSheet", "issue": "After tapping a move-tab chip, the key-photo switch stays ON while the warning says moving clears the key mark. Save then sends is_key:true, which causes the BR-04 bug above. Reset isKey to false when the tab changes, or omit is_key unless it was toggled.", "testID": "key-photo-switch", "priority": "HIGH"},
+      {"component": "admin/photo-protocol removeItem", "issue": "The Remove institution label button uses Alert.alert with buttons, which does nothing on react-native-web. No DELETE request is sent, so the label cannot be removed from the web preview. Use window.confirm on web (Platform.OS==='web'). Noted as a web limitation, as requested.", "testID": "remove-inst_*", "priority": "MEDIUM"},
+      {"component": "admin/photo-protocol hide switch", "issue": "Toggling hide on p1_occ_guide twice (1.5 s apart) left it hidden=true, although both PUTs returned 200. The require toggle with the same timing ended correctly. The second click likely sent a stale value. Please verify; I reset it via the API.", "testID": "hide-p1_occ_guide", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Tab rename (college-wide)", "issue": "After renaming in the Phase 1 section, the other phase sections on the same screen (p2–p5) still show the old tab name until reload. The same applies to the consent summary rows. Refresh all sections, for example through a shared store or event.", "affected_testIDs": ["rename-tab-save", "photo-tab-occ-p2", "photo-consent-row-p2"]}
+    ],
+    "design_issues": [
+      {"screen": "PatientPhotographSection placeholder card", "issues": ["When the capture hint wraps to 2 lines, the 'Add photo' button overflows the bottom dashed border of the placeholder card. Seen on p1_occ_full_arch for the student case and p1_rad_cbct for the admin case. Use auto height, or numberOfLines=1 on the hint.", "Tile meta line 'Occlusal · implant site' wraps to 3 lines in a 2-column grid; use numberOfLines={1}."]},
+      {"screen": "PhotoConsentModal", "issues": ["The withdraw action reads 'Patient has withdrawn consent' as red text. It looks like a status rather than a button; consider 'Record withdrawal of consent'."]},
+      {"screen": "Album poster / sequence cover", "issues": ["The 'Final result' hero falls back to a Phase 1 'Pre-op smile' photo when there is no Phase 4 final photo, which is misleading on a poster. Show a placeholder instead."]},
+      {"screen": "Case detail (student, draft case 6ab7f3ab84f8a4c56eb61fb0)", "issues": ["A LogBox toast says 'Unexpected text node: . A text node cannot be a child of a <View>'. The photo components only have '.' inside <Text>, so the source is probably elsewhere in app/procedures/[id].tsx (it does not appear for admin on the completed case). Not confirmed whether it predates this change."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iter457_case_photos.py", "/app/test_reports/pytest/iter458.xml"],
+  "action_items": [
+    "case_photos.py patch_photo: when the tab changes, ignore body.is_key=true (or apply the tab-move reset after the is_key block). Also reset isKey to false in PhotoLabelSheet when tab !== photo.tab.",
+    "case_photos.py upload_photo: return 400 when protocol_key is unknown or when item['phase'] != phase.",
+    "admin/photo-protocol.tsx removeItem: add a Platform.OS==='web' window.confirm fallback so DELETE /photo-protocol/items/{key} can run on web.",
+    "PatientPhotographSection: after a rename or consent change, refresh the sibling phase sections, or lift the config and consent into a shared store.",
+    "Fix the placeholder card overflow when capture hints are long. Replace internal keys in the seed capture_hint text with human-readable labels.",
+    "Optional: run export rendering in a threadpool; check the poster 'Final result' fallback; find the stray '.' text node on the student case page."
+  ],
+  "critical_code_review_comments": [
+    "The Tab 4 mirror skips non-image uploads (for example CBCT PDFs) completely. The only CBCT uploads in the DB are PDFs, so no mirror entries appear anywhere and the read-only mirror path could not be checked with real data.",
+    "Nurse can GET /photo-section (can_edit:false) and photo files. Upload, rename and export return 403 and the UI hides the section, so this is acceptable, but note that read access exists.",
+    "Earlier smoke_photos.py runs left photos on 69cfb036... (duplicate 'Pre-op occlusal – full arch' and 'Pre-op smile' tiles, plus an unlabelled lat tile). smoke_photos.py only removes one photo; it should clean up everything it uploads.",
+    "case_photos.py (880 lines) and case_album.py (832 lines) are over the 700-line guideline; consider splitting the router from the service and renderer."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter457_case_photos.py (new)"],
+  "success_rate": {"backend": "96% (26/27; 1 real bug)", "frontend": "~90% (all core flows work; BR-04 key-photo bug via the UI, web remove-label confirm not working, stale sibling sections)"},
+  "seed_data_creation": "All test photos were removed through the remove endpoint, the test institution label was deleted, p1_occ_guide was un-hidden, tab names and order were reset, and consent on 69cfb036... was restored to clinical+teaching. A 'TEST_album' album (6ae22620fadf094ca51468a4) remains because there is no delete endpoint. The main album 6ae221d67c38714a67eb6eeb was left as sequence / square_1_1 / white / dates off.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Nurse login: Nurse.1 / Nurse@123. The label sheet slides up with an animation, so wait about 1.5 s before clicking inside it. A photo uploaded with an own label opens in own-label mode; tap label-mode-protocol first. On /profile an onboarding tour overlay covers the screen; tap 'Skip' before link-photo-protocol. Web downloads can be captured with page.expect_download.",
+  "rca_of_issue": "BR-04: in patch_photo, the is_key block runs after the tab-move block and overwrites upd['is_key']=False. The frontend always sends is_key, so the key flag survives a tab move. Phase mismatch: upload_photo checks only item['tab'] and never item['phase']."
+}

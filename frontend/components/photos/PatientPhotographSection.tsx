@@ -1,0 +1,373 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator, Alert, ScrollView, TextInput, Modal, useWindowDimensions } from 'react-native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
+import api from '../../utils/api';
+import {
+  CasePhoto, SectionData, SectionEntry, SectionTab, TabKey, photoApi, photoToken, photoFileUrl, editSignature, fmtDate,
+  pickPhotos, uploadCasePhoto, subscribePhotoChanges, notifyPhotoChanges,
+} from '../../utils/casePhotos';
+import PhotoLabelSheet from './PhotoLabelSheet';
+import PhotoViewerModal from './PhotoViewerModal';
+import PhotoConsentModal from './PhotoConsentModal';
+
+interface Props {
+  procedureId: string;
+  phase: number;
+  /** Phase 4 only — render the Case album card below the tabs. */
+  showAlbumCard?: boolean;
+  onChanged?: () => void;
+}
+
+const PHASE_COLORS: Record<number, string> = { 1: '#F57C00', 2: '#0D47A1', 3: '#2E7D32', 4: '#AD1457', 5: '#6A1B9A' };
+
+/** S1–S5, S13 — "Patient Photograph" section rendered inside each phase block of the case screen. */
+export default function PatientPhotographSection({ procedureId, phase, showAlbumCard, onChanged }: Props) {
+  const router = useRouter();
+  const { width } = useWindowDimensions();
+  const [data, setData] = useState<SectionData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [token, setToken] = useState('');
+  const [activeTab, setActiveTab] = useState<TabKey>('occ');
+  const [visitId, setVisitId] = useState<string | null>(null);
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [sheetPhoto, setSheetPhoto] = useState<CasePhoto | null>(null);
+  const [viewerPhoto, setViewerPhoto] = useState<CasePhoto | null>(null);
+  const [consentOpen, setConsentOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renameText, setRenameText] = useState('');
+  const queue = useRef<CasePhoto[]>([]);
+  const [queueInfo, setQueueInfo] = useState<{ index: number; total: number } | null>(null);
+  const [albumInfo, setAlbumInfo] = useState<{ unlocked: boolean; count: number } | null>(null);
+
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
+    try {
+      const [t, d] = await Promise.all([photoToken(), photoApi.section(procedureId, phase, visitId)]);
+      setToken(t);
+      setData(d);
+      if (d.visit_id && d.visit_id !== visitId) setVisitId(d.visit_id);
+      setError(null);
+      if (showAlbumCard) {
+        try {
+          const a = (await api.get(`/procedures/${procedureId}/albums`)).data;
+          setAlbumInfo({ unlocked: a.unlocked, count: a.albums.length });
+        } catch { /* album card is secondary */ }
+      }
+    } catch (e: any) {
+      setError(e?.response?.data?.detail || 'Could not load photographs');
+    } finally {
+      setLoading(false);
+    }
+  }, [procedureId, phase, visitId, showAlbumCard]);
+
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => subscribePhotoChanges(() => load(true)), [load]);
+
+  if (loading && !data) {
+    return <View style={styles.wrap}><ActivityIndicator color={PHASE_COLORS[phase]} /></View>;
+  }
+  if (error || !data) {
+    return (
+      <View style={styles.wrap} testID={`photo-section-p${phase}-error`}>
+        <Text style={styles.title}>Patient Photograph</Text>
+        <Text style={styles.errorText}>{error}</Text>
+        <TouchableOpacity onPress={() => load()} style={styles.retry}><Text style={styles.retryText}>Retry</Text></TouchableOpacity>
+      </View>
+    );
+  }
+  if (phase > data.phase_reached) return null;
+
+  const tab: SectionTab = data.tabs.find((t) => t.key === activeTab) || data.tabs[0];
+  const canEdit = data.can_edit;
+  const color = PHASE_COLORS[phase];
+  const tileW = Math.floor((Math.min(width, 760) - 86) / 2);
+
+  const nextSuggestedKey = (t: SectionTab, used: Set<string>) => {
+    const present = new Set(t.entries.filter((e) => e.type === 'photo').map((e) => e.photo?.protocol_key).filter(Boolean) as string[]);
+    const next = t.labels.find((l) => !present.has(l.key) && !used.has(l.key));
+    return next?.key || null;
+  };
+
+  const runQueue = () => {
+    const next = queue.current.shift();
+    if (!next) { setQueueInfo(null); setSheetPhoto(null); return; }
+    setQueueInfo((q) => (q ? { index: q.total - queue.current.length, total: q.total } : null));
+    setSheetPhoto(next);
+  };
+
+  const addPhotos = async (preset?: { protocol_key?: string; label?: string }) => {
+    if (!canEdit) return;
+    if (phase === 5 && !visitId) return Alert.alert('Choose a recall visit', 'Phase 5 photographs belong to a recall visit. Submit a follow-up appointment first.');
+    const picked = await pickPhotos(!preset);
+    if (!picked.length) return;
+    setUploading(preset?.protocol_key || 'multi');
+    const uploaded: CasePhoto[] = [];
+    const used = new Set<string>();
+    try {
+      for (const img of picked) {
+        const key = preset?.protocol_key || nextSuggestedKey(tab, used);
+        if (key) used.add(key);
+        const res = await uploadCasePhoto(procedureId, img, { phase, tab: tab.key, protocol_key: key, recall_visit_id: visitId, source: 'device_gallery' });
+        uploaded.push(res.photo);
+        if (res.duplicate_of) Alert.alert('Possible duplicate', 'An identical photograph already exists in this case.');
+      }
+    } catch (e: any) {
+      Alert.alert('Upload failed', e?.response?.data?.detail || e?.message || 'Could not upload photograph');
+    } finally {
+      setUploading(null);
+    }
+    await load(true);
+    onChanged?.();
+    if (!preset && uploaded.length) {
+      queue.current = uploaded.slice(1);
+      setQueueInfo({ index: 1, total: uploaded.length });
+      setSheetPhoto(uploaded[0]);
+    }
+  };
+
+  const onSaved = async () => {
+    await load(true);
+    onChanged?.();
+    if (queueInfo) runQueue(); else setSheetPhoto(null);
+  };
+
+  const onViewerSaved = (p: CasePhoto) => {
+    setViewerPhoto(p);
+    if (sheetPhoto?.id === p.id) setSheetPhoto(p);
+    load(true);
+  };
+
+  const saveRename = async (reset = false) => {
+    try {
+      await photoApi.renameTab(tab.key, reset ? null : renameText.trim());
+      setRenameOpen(false);
+      notifyPhotoChanges();
+    } catch (e: any) {
+      Alert.alert('Could not rename', e?.response?.data?.detail || 'Try again');
+    }
+  };
+
+  const consent = data.consent;
+  const consentLine = consent
+    ? ['Clinical record', consent.scope_teaching && 'Teaching', consent.scope_publication && 'Publication', consent.scope_social_media && 'Social media'].filter(Boolean).join(' · ')
+    : 'Not recorded — exports limited to clinical record';
+
+  return (
+    <View style={[styles.wrap, { borderLeftColor: color }]} testID={`photo-section-p${phase}`}>
+      {/* S1 header */}
+      <View style={styles.titleRow}>
+        <Ionicons name="images-outline" size={20} color={color} />
+        <Text style={[styles.title, { color }]}>{data.section_title}</Text>
+        <View style={[styles.phasePill, { backgroundColor: color }]}><Text style={styles.phasePillText}>Phase {phase}</Text></View>
+      </View>
+      {data.missing_count > 0 && (
+        <Text style={styles.missingSummary} testID={`photo-section-p${phase}-missing`}>{data.missing_count} required photograph{data.missing_count === 1 ? '' : 's'} missing in this phase</Text>
+      )}
+      <TouchableOpacity style={styles.consentRow} onPress={() => setConsentOpen(true)} testID={`photo-consent-row-p${phase}`}>
+        <Ionicons name={consent ? 'shield-checkmark-outline' : 'shield-outline'} size={16} color={consent ? '#2E7D32' : '#E65100'} />
+        <Text style={styles.consentText} numberOfLines={2}><Text style={{ fontWeight: '700' }}>Photo consent: </Text>{consentLine}</Text>
+        <Text style={styles.consentEdit}>{canEdit ? 'Edit' : 'View'}</Text>
+      </TouchableOpacity>
+
+      {phase === 5 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8 }} contentContainerStyle={{ gap: 8 }}>
+          {data.recall_visits.length === 0 && <Text style={styles.hint}>No recall visits yet — submit a follow-up appointment to add recall photographs.</Text>}
+          {data.recall_visits.map((v) => (
+            <TouchableOpacity key={v.id} style={[styles.visitChip, visitId === v.id && { backgroundColor: color }]} onPress={() => setVisitId(v.id)} testID={`visit-chip-${v.id}`}>
+              <Text style={[styles.visitChipText, visitId === v.id && { color: '#FFF' }]}>{v.label}{v.date ? ` · ${fmtDate(v.date)}` : ''}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      )}
+
+      {/* S2 tabs */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabsRow}>
+        {data.tabs.map((t) => {
+          const active = t.key === tab.key;
+          return (
+            <TouchableOpacity key={t.key} style={[styles.tabBtn, active && { borderBottomColor: color }]} onPress={() => setActiveTab(t.key)} testID={`photo-tab-${t.key}-p${phase}`}>
+              <Text style={[styles.tabText, active && { color }]} numberOfLines={1}>{t.name}</Text>
+              <View style={styles.tabMeta}>
+                <Text style={styles.tabCount}>{t.photo_count} photo{t.photo_count === 1 ? '' : 's'}</Text>
+                {t.missing_count > 0 && <Text style={styles.tabMissing}>{t.missing_count} missing</Text>}
+              </View>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+
+      {/* S3 tab content */}
+      <Text style={styles.statusLine}>
+        {tab.missing_count > 0 ? `${tab.missing_count} required photo${tab.missing_count === 1 ? '' : 's'} missing in this tab` : tab.photo_count > 0 ? 'All required photographs present' : 'No photographs yet'}
+      </Text>
+      <View style={styles.actionRow}>
+        {canEdit && (
+          <TouchableOpacity style={[styles.addBtn, { backgroundColor: color }, !!uploading && { opacity: 0.6 }]} onPress={() => addPhotos()} disabled={!!uploading} testID={`add-photos-btn-${tab.key}-p${phase}`}>
+            {uploading === 'multi' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="add" size={18} color="#FFF" />}
+            <Text style={styles.addBtnText}>Add photographs</Text>
+          </TouchableOpacity>
+        )}
+        {canEdit && (
+          <TouchableOpacity style={styles.renameLink} onPress={() => { setRenameText(tab.name); setRenameOpen(true); }} testID={`rename-tab-${tab.key}-p${phase}`}>
+            <Ionicons name="pencil-outline" size={14} color="#1565C0" />
+            <Text style={styles.renameText}>Rename this tab</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      <View style={styles.grid}>
+        {tab.entries.map((e: SectionEntry) => (
+          e.type === 'photo' && e.photo ? (
+            <TouchableOpacity key={e.photo.id} style={[styles.tile, { width: tileW }]} onPress={() => (e.photo!.mirror ? setViewerPhoto(e.photo!) : setSheetPhoto(e.photo!))} testID={`photo-tile-${e.photo.id}`}>
+              <Image source={{ uri: photoFileUrl(e.photo, procedureId, 'thumb', token, editSignature(e.photo)) }} style={[styles.tileImg, { width: tileW, height: tileW * 0.75 }, e.photo.tab === 'rad' && { backgroundColor: '#000' }]} resizeMode={e.photo.tab === 'rad' ? 'contain' : 'cover'} />
+              {e.photo.is_key && <View style={styles.star}><Ionicons name="star" size={12} color="#FFF" /></View>}
+              {e.photo.mirror && <View style={styles.mirrorTag}><Text style={styles.mirrorTagText}>From phase record</Text></View>}
+              {e.photo.tab === 'eo' && !(e.photo.face_mask?.rects?.length) && <View style={[styles.mirrorTag, { backgroundColor: '#E65100' }]}><Text style={styles.mirrorTagText}>No eye mask</Text></View>}
+              <Text style={[styles.tileLabel, e.needs_label && { color: '#E65100', fontStyle: 'italic' }]} numberOfLines={2}>{e.number}. {e.needs_label ? 'Add a label' : e.label}</Text>
+              {!!e.photo.suggested_key && <Text style={styles.suggest}>Suggested label available</Text>}
+              <Text style={styles.tileDate}>{fmtDate(e.photo.captured_at)}{e.photo.view && data.views[e.photo.view] ? ` · ${data.views[e.photo.view]}` : ''}</Text>
+            </TouchableOpacity>
+          ) : (
+            <View key={`ph-${e.protocol_key}`} style={[styles.tile, styles.placeholder, { width: tileW }]} testID={`photo-placeholder-${e.protocol_key}`}>
+              <View style={[styles.placeholderBox, { minHeight: tileW * 0.75 }]}>
+                <Text style={styles.placeholderNum}>{e.number}. {e.label}</Text>
+                <Text style={styles.placeholderMissing}>Missing photo · {e.source}</Text>
+                {!!e.capture_hint && <Text style={styles.placeholderHint} numberOfLines={2}>{e.capture_hint}</Text>}
+                {canEdit && (
+                  <TouchableOpacity style={styles.placeholderAdd} onPress={() => addPhotos({ protocol_key: e.protocol_key, label: e.label })} disabled={!!uploading} testID={`add-missing-${e.protocol_key}`}>
+                    {uploading === e.protocol_key ? <ActivityIndicator size="small" color="#0D47A1" /> : <Ionicons name="camera-outline" size={16} color="#0D47A1" />}
+                    <Text style={styles.placeholderAddText}>Add photo</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </View>
+          )
+        ))}
+        {tab.entries.length === 0 && <Text style={styles.hint}>No protocol labels or photographs for this tab yet.</Text>}
+      </View>
+
+      {canEdit && tab.optional.length > 0 && (
+        <View style={{ marginTop: 10 }}>
+          <Text style={styles.optionalTitle}>Other views you can add</Text>
+          <View style={styles.chipWrap}>
+            {tab.optional.map((o) => (
+              <TouchableOpacity key={o.protocol_key} style={styles.optChip} onPress={() => addPhotos({ protocol_key: o.protocol_key, label: o.label })} disabled={!!uploading} testID={`optional-chip-${o.protocol_key}`}>
+                <Ionicons name="add" size={14} color="#546E7A" />
+                <Text style={styles.optChipText}>{o.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      )}
+
+      {/* S6 — Case album card (Phase 4) */}
+      {showAlbumCard && albumInfo && (
+        <TouchableOpacity
+          style={[styles.albumCard, !albumInfo.unlocked && styles.albumCardLocked]}
+          onPress={() => albumInfo.unlocked ? router.push(`/procedures/album/${procedureId}` as any) : Alert.alert('Album locked', 'The case album unlocks once Phase 4 is signed off.')}
+          testID="case-album-card"
+        >
+          <Ionicons name={albumInfo.unlocked ? 'albums-outline' : 'lock-closed-outline'} size={26} color={albumInfo.unlocked ? '#FFF' : '#78909C'} />
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.albumTitle, !albumInfo.unlocked && { color: '#546E7A' }]}>Case album</Text>
+            <Text style={[styles.albumSub, !albumInfo.unlocked && { color: '#90A4AE' }]}>
+              {albumInfo.unlocked ? (albumInfo.count ? `${albumInfo.count} album${albumInfo.count === 1 ? '' : 's'} · open the builder` : 'Create a case album from these photographs') : 'Locked until Phase 4 is signed off'}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={albumInfo.unlocked ? '#FFF' : '#90A4AE'} />
+        </TouchableOpacity>
+      )}
+
+      <PhotoLabelSheet
+        visible={!!sheetPhoto} procedureId={procedureId} photo={sheetPhoto} tabs={data.tabs} token={token} views={data.views}
+        recallVisits={data.recall_visits} canEdit={canEdit} queueInfo={queueInfo}
+        onClose={() => { queue.current = []; setQueueInfo(null); setSheetPhoto(null); }}
+        onSaved={onSaved}
+        onRemoved={async () => { await load(true); onChanged?.(); if (queueInfo) runQueue(); else setSheetPhoto(null); }}
+        onOpenViewer={(p) => setViewerPhoto(p)}
+      />
+      <PhotoViewerModal visible={!!viewerPhoto} procedureId={procedureId} photo={viewerPhoto} token={token} canEdit={canEdit} onClose={() => setViewerPhoto(null)} onSaved={onViewerSaved} />
+      <PhotoConsentModal visible={consentOpen} procedureId={procedureId} consent={consent} canEdit={canEdit} onClose={() => setConsentOpen(false)} onSaved={() => notifyPhotoChanges()} />
+
+      <Modal visible={renameOpen} transparent animationType="fade" onRequestClose={() => setRenameOpen(false)}>
+        <View style={styles.centerBackdrop}>
+          <View style={styles.renameBox} testID="rename-tab-modal">
+            <Text style={styles.renameTitle}>Rename this tab</Text>
+            <Text style={styles.hint}>Applies to every user and case at this college. Default: {tab.default_name}</Text>
+            <TextInput value={renameText} onChangeText={setRenameText} style={styles.input} maxLength={40} autoFocus testID="rename-tab-input" />
+            {tab.renamed_by && <Text style={styles.hint}>Last renamed by {tab.renamed_by}{tab.renamed_at ? ` on ${fmtDate(tab.renamed_at)}` : ''}</Text>}
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+              <TouchableOpacity style={styles.secondaryBtn} onPress={() => setRenameOpen(false)}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
+              {tab.name !== tab.default_name && <TouchableOpacity style={styles.secondaryBtn} onPress={() => saveRename(true)} testID="rename-tab-reset"><Text style={styles.secondaryText}>Reset</Text></TouchableOpacity>}
+              <TouchableOpacity style={[styles.primaryBtn, { flex: 1 }]} onPress={() => saveRename(false)} disabled={renameText.trim().length < 1} testID="rename-tab-save"><Text style={styles.primaryText}>Save</Text></TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginHorizontal: 16, marginBottom: 16, borderWidth: 1, borderColor: '#E3EAF3', borderLeftWidth: 4 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  title: { fontSize: 16, fontWeight: '700', flex: 1 },
+  phasePill: { borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
+  phasePillText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
+  missingSummary: { fontSize: 12, color: '#E65100', fontWeight: '600', marginTop: 6 },
+  consentRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F8FAFC', borderRadius: 10, padding: 10, marginTop: 10, marginBottom: 8, minHeight: 44 },
+  consentText: { flex: 1, fontSize: 12, color: '#455A64' },
+  consentEdit: { fontSize: 12, color: '#1565C0', fontWeight: '700' },
+  visitChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: '#F1F3F5', minHeight: 36, justifyContent: 'center' },
+  visitChipText: { fontSize: 12, fontWeight: '600', color: '#546E7A' },
+  tabsRow: { gap: 4, paddingBottom: 2 },
+  tabBtn: { paddingHorizontal: 10, paddingVertical: 8, borderBottomWidth: 3, borderBottomColor: 'transparent', minHeight: 48, justifyContent: 'center', maxWidth: 190 },
+  tabText: { fontSize: 13, fontWeight: '700', color: '#78909C' },
+  tabMeta: { flexDirection: 'row', gap: 6, marginTop: 2 },
+  tabCount: { fontSize: 10, color: '#90A4AE' },
+  tabMissing: { fontSize: 10, color: '#E65100', fontWeight: '700' },
+  statusLine: { fontSize: 12, color: '#607D8B', marginTop: 10 },
+  actionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, marginBottom: 10, gap: 8, flexWrap: 'wrap' },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, minHeight: 44 },
+  addBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
+  renameLink: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 4 },
+  renameText: { color: '#1565C0', fontSize: 12, fontWeight: '600' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tile: { borderRadius: 10, overflow: 'hidden' },
+  tileImg: { borderRadius: 10, backgroundColor: '#ECEFF1' },
+  star: { position: 'absolute', top: 6, left: 6, backgroundColor: '#F9A825', borderRadius: 10, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
+  mirrorTag: { position: 'absolute', top: 6, right: 6, backgroundColor: '#455A64', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  mirrorTagText: { color: '#FFF', fontSize: 9, fontWeight: '700' },
+  tileLabel: { fontSize: 12, fontWeight: '700', color: '#263238', marginTop: 6 },
+  suggest: { fontSize: 10, color: '#6A1B9A', fontWeight: '600' },
+  tileDate: { fontSize: 10, color: '#90A4AE', marginTop: 2 },
+  placeholder: {},
+  placeholderBox: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#B0BEC5', borderRadius: 10, padding: 10, justifyContent: 'space-between', backgroundColor: '#FAFBFC', gap: 6 },
+  placeholderNum: { fontSize: 12, fontWeight: '700', color: '#546E7A' },
+  placeholderMissing: { fontSize: 10, color: '#E65100', fontWeight: '600', marginTop: 2 },
+  placeholderHint: { fontSize: 10, color: '#90A4AE', marginTop: 2 },
+  placeholderAdd: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: '#E3F2FD', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, minHeight: 36 },
+  placeholderAddText: { color: '#0D47A1', fontSize: 12, fontWeight: '700' },
+  optionalTitle: { fontSize: 12, fontWeight: '700', color: '#546E7A', marginBottom: 6 },
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  optChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 16, backgroundColor: '#F1F3F5', minHeight: 36 },
+  optChipText: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
+  hint: { fontSize: 11, color: '#90A4AE', marginTop: 4 },
+  errorText: { color: '#C62828', fontSize: 12, marginTop: 8 },
+  retry: { marginTop: 8, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, backgroundColor: '#ECEFF1', borderRadius: 8, minHeight: 36 },
+  retryText: { color: '#0D47A1', fontWeight: '600', fontSize: 12 },
+  albumCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#AD1457', borderRadius: 12, padding: 14, marginTop: 16, minHeight: 64 },
+  albumCardLocked: { backgroundColor: '#F1F3F5' },
+  albumTitle: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  albumSub: { color: '#FCE4EC', fontSize: 12, marginTop: 2 },
+  centerBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  renameBox: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, width: '100%', maxWidth: 420 },
+  renameTitle: { fontSize: 16, fontWeight: '700', color: '#263238', marginBottom: 4 },
+  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#263238', minHeight: 44, marginTop: 10 },
+  primaryBtn: { backgroundColor: '#0D47A1', borderRadius: 10, paddingVertical: 12, alignItems: 'center', minHeight: 44, justifyContent: 'center' },
+  primaryText: { color: '#FFF', fontWeight: '700' },
+  secondaryBtn: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14, alignItems: 'center', minHeight: 44, justifyContent: 'center' },
+  secondaryText: { color: '#546E7A', fontWeight: '600' },
+});

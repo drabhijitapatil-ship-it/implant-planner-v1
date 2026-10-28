@@ -26,3 +26,9 @@
 - **Identifier**: `Aaditya.patil`
 - **Password**: `Student@123`
 - **Role**: `student` — assistant on case "Assistant Flow Patient" (pid 6ab4bb620dc6e3397a201fa6)
+
+### Nurse (read-only)
+- **Identifier**: `Nurse.1`  **Password**: `Nurse@123`  **Role**: `nurse`
+
+### Patient Photograph / Case Album test case
+- Completed case `69cfb036a19e1d1819e0f6fd` ("Test Approval Patient") — album unlocked; backend suite `backend/tests/test_iter457_case_photos.py`.
