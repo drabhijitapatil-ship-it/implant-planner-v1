@@ -4,7 +4,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import api from '../../utils/api';
 import {
-  CasePhoto, SectionData, SectionEntry, SectionTab, TabKey, photoApi, photoToken, photoFileUrl, editSignature, fmtDate,
+  CasePhoto, CaseOptions, SectionData, SectionEntry, SectionTab, TabKey, photoApi, photoToken, photoFileUrl, editSignature, fmtDate,
   pickPhotos, uploadCasePhoto, subscribePhotoChanges, notifyPhotoChanges,
 } from '../../utils/casePhotos';
 import PhotoLabelSheet from './PhotoLabelSheet';
@@ -139,9 +139,19 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
     load(true);
   };
 
+  const moveTab = async (dir: -1 | 1) => {
+    const order = data!.tabs.map((t) => t.key);
+    const i = order.indexOf(tab.key); const j = i + dir;
+    if (j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    try { await photoApi.reorderTabs(order); notifyPhotoChanges(); } catch (e: any) { Alert.alert('Could not reorder', e?.response?.data?.detail || 'Try again'); }
+  };
+  const setOption = async (patch: Partial<CaseOptions>) => {
+    try { await photoApi.setOptions(procedureId, patch); notifyPhotoChanges(); } catch (e: any) { Alert.alert('Could not save', e?.response?.data?.detail || 'Try again'); }
+  };
   const saveRename = async (reset = false) => {
     try {
-      await photoApi.renameTab(tab.key, reset ? null : renameText.trim());
+      if (reset) await photoApi.resetTabs(); else await photoApi.renameTab(tab.key, renameText.trim());
       setRenameOpen(false);
       notifyPhotoChanges();
     } catch (e: any) {
@@ -171,6 +181,27 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
         <Text style={styles.consentEdit}>{canEdit ? 'Edit' : 'View'}</Text>
       </TouchableOpacity>
 
+      {phase === 1 && (
+        <View style={styles.optionsRow} testID="photo-case-options">
+          <Text style={styles.optionsText} numberOfLines={2}>
+            <Text style={{ fontWeight: '700' }}>Protocol: </Text>{data.procedure_type || 'Implant case'}
+            {Object.keys(data.tooth_names).length ? ` · ${Object.entries(data.tooth_names).map(([t, n]) => `${t} (${n})`).join(', ')}` : ''}
+          </Text>
+          <View style={styles.chipWrap}>
+            <TouchableOpacity style={[styles.optChip, data.case_options.flapless && styles.optChipOn]} onPress={() => canEdit && setOption({ flapless: !data.case_options.flapless })} testID="opt-flapless">
+              <Text style={[styles.optChipText, data.case_options.flapless && { color: '#FFF' }]}>Flapless {data.case_options.flapless ? '✓' : ''}</Text>
+            </TouchableOpacity>
+            {(data.procedure_type || '').includes('Sinus') && (
+              <TouchableOpacity style={styles.optChip} onPress={() => canEdit && setOption({ approach: data.case_options.approach === 'lateral' ? 'crestal' : 'lateral' })} testID="opt-approach">
+                <Text style={styles.optChipText}>Sinus approach: {data.case_options.approach}</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity style={[styles.optChip, data.case_options.provisional && styles.optChipOn]} onPress={() => canEdit && setOption({ provisional: !data.case_options.provisional })} testID="opt-provisional">
+              <Text style={[styles.optChipText, data.case_options.provisional && { color: '#FFF' }]}>Immediate provisional {data.case_options.provisional ? '✓' : ''}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
       {phase === 5 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8 }} contentContainerStyle={{ gap: 8 }}>
           {data.recall_visits.length === 0 && <Text style={styles.hint}>No recall visits yet — submit a follow-up appointment to add recall photographs.</Text>}
@@ -212,7 +243,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
         {canEdit && (
           <TouchableOpacity style={styles.renameLink} onPress={() => { setRenameText(tab.name); setRenameOpen(true); }} testID={`rename-tab-${tab.key}-p${phase}`}>
             <Ionicons name="pencil-outline" size={14} color="#1565C0" />
-            <Text style={styles.renameText}>Rename this tab</Text>
+            <Text style={styles.renameText}>Rename / reorder (only you)</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -234,6 +265,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
               <View style={[styles.placeholderBox, { minHeight: tileW * 0.75 }]}>
                 <Text style={styles.placeholderNum}>{e.number}. {e.label}</Text>
                 <Text style={styles.placeholderMissing}>Missing photo · {e.source}</Text>
+                {!!e.module && <Text style={styles.placeholderHint}>Why: {e.module}</Text>}
                 {!!e.capture_hint && <Text style={styles.placeholderHint} numberOfLines={2}>{e.capture_hint}</Text>}
                 {canEdit && (
                   <TouchableOpacity style={styles.placeholderAdd} onPress={() => addPhotos({ protocol_key: e.protocol_key, label: e.label })} disabled={!!uploading} testID={`add-missing-${e.protocol_key}`}>
@@ -294,13 +326,17 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
       <Modal visible={renameOpen} transparent animationType="fade" onRequestClose={() => setRenameOpen(false)}>
         <View style={styles.centerBackdrop}>
           <View style={styles.renameBox} testID="rename-tab-modal">
-            <Text style={styles.renameTitle}>Rename this tab</Text>
-            <Text style={styles.hint}>Applies to every user and case at this college. Default: {tab.default_name}</Text>
+            <Text style={styles.renameTitle}>Your tab name and position</Text>
+            <Text style={styles.hint}>Visible only to you, on every device and case. Default: {tab.default_name}</Text>
             <TextInput value={renameText} onChangeText={setRenameText} style={styles.input} maxLength={40} autoFocus testID="rename-tab-input" />
-            {tab.renamed_by && <Text style={styles.hint}>Last renamed by {tab.renamed_by}{tab.renamed_at ? ` on ${fmtDate(tab.renamed_at)}` : ''}</Text>}
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, alignItems: 'center' }}>
+              <TouchableOpacity style={styles.secondaryBtn} onPress={() => moveTab(-1)} testID="move-tab-left"><Ionicons name="arrow-back" size={16} color="#546E7A" /></TouchableOpacity>
+              <TouchableOpacity style={styles.secondaryBtn} onPress={() => moveTab(1)} testID="move-tab-right"><Ionicons name="arrow-forward" size={16} color="#546E7A" /></TouchableOpacity>
+              <Text style={[styles.hint, { flex: 1 }]}>Move this tab left / right</Text>
+            </View>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
               <TouchableOpacity style={styles.secondaryBtn} onPress={() => setRenameOpen(false)}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-              {tab.name !== tab.default_name && <TouchableOpacity style={styles.secondaryBtn} onPress={() => saveRename(true)} testID="rename-tab-reset"><Text style={styles.secondaryText}>Reset</Text></TouchableOpacity>}
+              {data.tabs.some((t) => t.personalised) && <TouchableOpacity style={styles.secondaryBtn} onPress={() => saveRename(true)} testID="rename-tab-reset"><Text style={styles.secondaryText}>Reset all</Text></TouchableOpacity>}
               <TouchableOpacity style={[styles.primaryBtn, { flex: 1 }]} onPress={() => saveRename(false)} disabled={renameText.trim().length < 1} testID="rename-tab-save"><Text style={styles.primaryText}>Save</Text></TouchableOpacity>
             </View>
           </View>
@@ -354,6 +390,9 @@ const styles = StyleSheet.create({
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   optChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 16, backgroundColor: '#F1F3F5', minHeight: 36 },
   optChipText: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
+  optChipOn: { backgroundColor: '#455A64' },
+  optionsRow: { backgroundColor: '#F8FAFC', borderRadius: 10, padding: 10, marginBottom: 8, gap: 8 },
+  optionsText: { fontSize: 12, color: '#455A64' },
   hint: { fontSize: 11, color: '#90A4AE', marginTop: 4 },
   errorText: { color: '#C62828', fontSize: 12, marginTop: 8 },
   retry: { marginTop: 8, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, backgroundColor: '#ECEFF1', borderRadius: 8, minHeight: 36 },

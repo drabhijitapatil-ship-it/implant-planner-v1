@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw, ImageFont
 from pydantic import BaseModel, Field
 
 from case_photos import PhotoService, oid, phase_state, now_utc
+from photo_protocol_modules import NOT_AVAILABLE_REASONS, TOOTH_NAMES, resolve_case_protocol
 from photo_protocol_seed import SECTION_TITLE, TABS, VIEW_LABELS
 
 FORMATS = {  # aspect, PNG pixel size, PDF size (mm)
@@ -28,9 +29,9 @@ FORMATS = {  # aspect, PNG pixel size, PDF size (mm)
     "square_1_1": {"aspect": 1.0, "px": (2160, 2160), "mm": (210, 210), "tall": True},
     "portrait_4_5": {"aspect": 1.25, "px": (2160, 2700), "mm": (210, 262.5), "tall": True},
 }
-LAYOUTS = ["sequence", "matrix", "timeline", "before_after", "same_view", "poster", "radiographic"]
+LAYOUTS = ["sequence", "matrix", "timeline", "before_after", "same_view", "radiographic"]
 LAYOUT_LABELS = {"sequence": "Full case sequence", "matrix": "Phase matrix", "timeline": "Phase timeline",
-                 "before_after": "Before / after", "same_view": "Same view, all phases", "poster": "Case poster",
+                 "before_after": "Before / after", "same_view": "Same view, all phases",
                  "radiographic": "Radiographic series"}
 BACKDROPS = {"black": {"bg": "#0B0B0D", "fg": "#F5F5F5", "muted": "#9AA0A6", "panel": "#1A1B1F", "accent": "#5AB0FF"},
              "slate": {"bg": "#263238", "fg": "#ECEFF1", "muted": "#B0BEC5", "panel": "#37474F", "accent": "#80DEEA"},
@@ -49,6 +50,9 @@ class AlbumCreate(BaseModel):
 
 class AlbumPatch(BaseModel):
     name: Optional[str] = Field(None, max_length=80)
+    step: Optional[str] = None
+    cover: Optional[Dict[str, Any]] = None
+    apply_my_tabs: Optional[bool] = None
     layout: Optional[str] = None
     format: Optional[str] = None
     backdrop: Optional[str] = None
@@ -108,7 +112,7 @@ class PageBuilder:
         c = self.ctx
         page = {"index": len(self.pages) + 1, "aspect": self.aspect, "backdrop": self.backdrop, "unit": self.unit,
                 "header": {"kicker": kicker, "title": title or c["title"], "sub": c["sub"], "right": right or c["date_span"]},
-                "blocks": [], "texts": [],
+                "blocks": [], "texts": [], "paragraphs": [],
                 "footer": c["footer"] if self.opt.get("footer", True) else ""}
         self.pages.append(page)
         return page
@@ -121,7 +125,8 @@ class PageBuilder:
             return {**base, "type": "empty"}
         if entry.get("type") == "placeholder":
             return {**base, "type": "placeholder", "label": entry["label"], "source": entry.get("source", ""), "number": number,
-                    "protocol_key": entry["protocol_key"], "phase": entry["phase"], "tab": entry["tab"]}
+                    "protocol_key": entry["protocol_key"], "phase": entry["phase"], "tab": entry["tab"],
+                    "not_available": bool(entry.get("not_available")), "reason": entry.get("reason")}
         p = entry["photo"] if "photo" in entry else entry
         is_rad = p.get("tab") == "rad"
         caption = p.get("label_text") or "Add a label"
@@ -159,13 +164,21 @@ def photo_url_path(p: Dict[str, Any], masked: bool) -> str:
 
 # ═════════════════════════ album service ═════════════════════════
 class AlbumService:
-    def __init__(self, db, photos: PhotoService, institution_name: Callable):
+    def __init__(self, db, photos: PhotoService, institution_name: Callable, resolve_implants: Optional[Callable] = None):
         self.db = db
         self.photos = photos
         self.institution_name = institution_name
+        self.resolve_implants = resolve_implants
 
     async def case_context(self, proc: Dict[str, Any]) -> Dict[str, Any]:
         implants = proc.get("implants") or []
+        if self.resolve_implants:
+            try:
+                implants = [i for i in (self.resolve_implants(proc) or []) if isinstance(i, dict)] or implants
+            except Exception:
+                pass
+        age = proc.get("patient_age") or proc.get("age")
+        sex = proc.get("patient_sex") or proc.get("patient_gender") or proc.get("sex")
         sites = [str(i.get("tooth_number") or i.get("tooth") or "") for i in implants if isinstance(i, dict)]
         sites = [s for s in sites if s]
         code = proc.get("registration_number") or str(proc["_id"])[-6:].upper()
@@ -177,47 +190,144 @@ class AlbumService:
             a, b = min(dates), max(dates)
             span = f"{a.strftime('%b %Y')} – {b.strftime('%b %Y')}" if a.date() != b.date() else a.strftime("%b %Y")
         inst = await self.institution_name()
+        resolved = resolve_case_protocol(proc, self.photos.case_options(proc))
+        teeth = resolved["teeth"]
+        site_names = [f"{t} ({TOOTH_NAMES[t]})" for t in teeth]
+        ptype = proc.get("implant_procedure_type") or "Implant case"
+        region = ("maxilla" if resolved["arch"] == "maxillary" else "mandible") if resolved["site_mode"] != "teeth" else (
+            "anterior" if all(t in {11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43} for t in teeth) and teeth else "posterior")
+        dims = []
+        for i in implants:
+            if isinstance(i, dict) and (i.get("diameter") or i.get("length")):
+                dims.append(f"{i.get('diameter') or '?'} × {i.get('length') or '?'} mm")
+        parts = []
+        if age or sex:
+            parts.append(f"A {age or ''}-year-old {str(sex or 'patient').lower()}".replace("A -year-old", "A"))
+        parts.append(f"treated with {ptype.lower()}" + (f" at {', '.join(str(t) for t in teeth)}" if teeth else (f" in the {region}" if resolved["site_mode"] != "teeth" else "")) + ".")
+        if dims:
+            parts.append(f"Implant dimensions: {', '.join(sorted(set(dims)))}.")
+        if p2.get("torque_values"):
+            tv = p2["torque_values"] if isinstance(p2["torque_values"], list) else [p2["torque_values"]]
+            parts.append(f"Insertion torque {', '.join(str(t) for t in tv if t)} Ncm.")
+        isq = p3.get("isq_value")
+        isq_list = isq if isinstance(isq, list) else ([isq] if isq else [])
+        if isq_list:
+            parts.append(f"ISQ {', '.join(str(t) for t in isq_list if t)}.")
+        plan = (proc.get("phase4_step1_data") or {}).get("final_prosthetic_plan") or proc.get("prosthetic_plan")
+        if plan:
+            parts.append(f"Restored with {str(plan).lower()}" + (f", delivered {_fmt_date(proc.get('phase4_step2_done_date'))}." if proc.get("phase4_step2_done_date") else "."))
         return {
             "code": code,
+            "procedure_type": ptype,
+            "procedure_line": f"{ptype} – {region}",
+            "site_names": site_names,
+            "summary_draft": " ".join(parts),
             "title": f"Case {code}" + (f" · FDI {', '.join(sites)}" if sites else ""),
-            "sub": " · ".join(x for x in [proc.get("implant_procedure_type") or "", f"{proc.get('age')} yrs" if proc.get("age") else "", proc.get("sex") or ""] if x),
+            "sub": " · ".join(x for x in [proc.get("implant_procedure_type") or "", f"{age} yrs" if age else "", str(sex or "")] if x),
             "date_span": span, "footer": "Implanr" if inst.strip().lower() == "implanr" else f"{inst} · Implanr",
             "facts": [
-                ("Age / Sex", " / ".join(x for x in [str(proc.get("age") or ""), str(proc.get("sex") or "")] if x) or "—"),
-                ("Site", ", ".join(sites) or "—"),
+                ("Age / Sex", " / ".join(x for x in [str(age or ""), str(sex or "")] if x) or "—"),
+                ("Site", ", ".join(str(t) for t in teeth) or ", ".join(sites) or "—"),
                 ("Case type", proc.get("implant_procedure_type") or "—"),
-                ("Implant", ", ".join(sorted({str(i.get("system") or i.get("implant_system") or "") for i in implants if isinstance(i, dict) and (i.get("system") or i.get("implant_system"))})) or "—"),
+                ("Implant", ", ".join(sorted({" ".join(x for x in [str(i.get("brand") or ""), str(i.get("system") or i.get("implant_system") or "")] if x) for i in implants if isinstance(i, dict) and (i.get("brand") or i.get("system") or i.get("implant_system"))})) or "—"),
                 ("Insertion torque", ", ".join(str(t) for t in (p2.get("torque_values") or []) if t) + (" Ncm" if p2.get("torque_values") else "") or "—"),
-                ("ISQ", ", ".join(str(t) for t in (p3.get("isq_value") or []) if t) or "—"),
+                ("ISQ", ", ".join(str(t) for t in (p3.get("isq_value") if isinstance(p3.get("isq_value"), list) else [p3.get("isq_value")]) if t) or "—"),
                 ("Prosthesis", (proc.get("phase4_step1_data") or {}).get("final_prosthetic_plan") or proc.get("prosthetic_plan") or "—"),
                 ("Follow-up", f"{len(self.photos.recall_visits(proc))} recall visit(s)"),
             ],
         }
 
-    async def collect(self, proc: Dict[str, Any], include_follow_up: bool) -> Dict[str, Any]:
-        """Per phase: arranged entries per tab (with placeholders) + flat photo lists."""
-        items = await self.photos.effective_protocol()
+    async def requirements(self, proc: Dict[str, Any], album: Dict[str, Any]) -> Dict[str, Any]:
+        """§6.8.2 — match every Phase 1–4 requirement to a photo."""
+        items = [i for i in await self.photos.effective_protocol(None, proc) if i["phase"] <= 4]
+        await self.photos.remap_photos(proc, items)
+        slots = album.get("requirement_slots") or {}
+        na = album.get("not_available") or {}
+        excluded = set(album.get("excluded") or [])
+        photos_by_phase: Dict[int, List[Dict[str, Any]]] = {}
+        for ph in range(1, 5):
+            ps = await self.photos.phase_photos(proc, ph)
+            for p in ps:
+                p["procedure_id"] = str(proc["_id"])
+            photos_by_phase[ph] = ps
+        by_id = {p["id"]: p for ps in photos_by_phase.values() for p in ps}
+        reqs = []
+        used = set()
+        for it in items:
+            chosen = by_id.get(slots.get(it["key"]) or "")
+            if chosen and chosen["phase"] != it["phase"]:
+                chosen = None
+            photo = chosen
+            how = "chosen" if chosen else None
+            if not photo:
+                cands = [p for p in photos_by_phase[it["phase"]] if p["tab"] == it["tab"] and p.get("protocol_key") == it["key"] and p["id"] not in used]
+                cands.sort(key=lambda p: (not p.get("is_key"), str(p.get("captured_at") or "")), reverse=False)
+                if cands:
+                    keyed = [c for c in cands if c.get("is_key")]
+                    photo = keyed[0] if keyed else sorted(cands, key=lambda p: str(p.get("captured_at") or ""))[-1]
+                    how = "label"
+            if photo:
+                used.add(photo["id"])
+                status = "chosen" if how == "chosen" else "matched"
+            elif it["key"] in na:
+                status = "not_available"
+            elif it["required"]:
+                status = "missing"
+            else:
+                status = "excluded" if it["key"] in excluded else "optional"
+            reqs.append({**{k: it[k] for k in ("key", "phase", "tab", "label", "view", "required", "sequence", "capture_hint")},
+                         "module": it.get("module_title") or "", "source": it.get("source"), "status": status,
+                         "photo": photo, "reason": na.get(it["key"])})
+        others = {ph: [p for p in ps if p["id"] not in used and not p.get("mirror")] for ph, ps in photos_by_phase.items()}
+        required = [r for r in reqs if r["required"]]
+        ready = sum(1 for r in required if r["status"] in ("matched", "chosen", "not_available"))
+        return {"requirements": reqs, "others": others, "required_total": len(required), "ready": ready,
+                "complete": ready == len(required), "photos_by_phase": photos_by_phase}
+
+    async def collect(self, proc: Dict[str, Any], album: Dict[str, Any], include_follow_up: bool) -> Dict[str, Any]:
+        """Per phase group: entries per tab built from matched requirements (Phases 1–4) or labels (Phase 5)."""
         tabs = await self.photos.tab_config()
-        phases = [1, 2, 3, 4] + ([5] if include_follow_up else [])
+        saved = album.get("tab_labels") or {}
+        if saved.get("names") or saved.get("order"):
+            names, order = saved.get("names") or {}, saved.get("order") or [t["key"] for t in tabs]
+            tabs = sorted([{**t, "name": names.get(t["key"], t["default_name"])} for t in tabs], key=lambda t: order.index(t["key"]) if t["key"] in order else 9)
+        req = await self.requirements(proc, album)
         visits = self.photos.recall_visits(proc)
-        out = {"tabs": tabs, "phases": {}, "visits": visits}
-        for ph in phases:
-            photos = await self.photos.phase_photos(proc, ph)
+        out = {"tabs": tabs, "phases": {}, "visits": visits, "requirements": req}
+        for ph in range(1, 5):
+            per_tab = {}
+            gp = []
+            for t in tabs:
+                entries, missing = [], []
+                for r in [x for x in req["requirements"] if x["phase"] == ph and x["tab"] == t["key"]]:
+                    if r["photo"]:
+                        entries.append({"type": "photo", "photo": r["photo"], "label": r["label"], "required": r["required"]})
+                        gp.append(r["photo"])
+                    elif r["status"] == "not_available":
+                        entries.append({"type": "placeholder", "protocol_key": r["key"], "label": r["label"], "view": r["view"], "source": r["source"],
+                                        "capture_hint": "", "tab": t["key"], "phase": ph, "not_available": True, "reason": r["reason"]})
+                    elif r["status"] == "missing":
+                        ph_e = {"type": "placeholder", "protocol_key": r["key"], "label": r["label"], "view": r["view"], "source": r["source"],
+                                "capture_hint": r["capture_hint"], "tab": t["key"], "phase": ph}
+                        entries.append(ph_e)
+                        missing.append(ph_e)
+                for n, e in enumerate(entries, 1):
+                    e["number"] = n
+                per_tab[t["key"]] = {"entries": entries, "missing": missing, "photos": [e["photo"] for e in entries if e["type"] == "photo"]}
+            out["phases"][str(ph)] = {"phase": ph, "visit": None, "tabs": per_tab, "photos": gp}
+        if include_follow_up:
+            items = await self.photos.effective_protocol(5, proc)
+            photos = await self.photos.phase_photos(proc, 5)
             for p in photos:
                 p["procedure_id"] = str(proc["_id"])
-            groups: List[Tuple[str, Optional[Dict[str, Any]], List[Dict[str, Any]]]] = []
-            if ph == 5:
-                for v in visits:
-                    groups.append((f"5:{v['id']}", v, [p for p in photos if p.get("recall_visit_id") == v["id"]]))
-            else:
-                groups.append((str(ph), None, photos))
-            for gkey, visit, gp in groups:
+            for v in visits:
+                vp = [p for p in photos if p.get("recall_visit_id") == v["id"]]
+                vitems = self.photos.visit_items(items, proc, v)
                 per_tab = {}
                 for t in tabs:
-                    entries, missing, _ = self.photos.arrange([p for p in gp if p["tab"] == t["key"]],
-                                                              [i for i in items if i["phase"] == ph and i["tab"] == t["key"]])
+                    entries, missing, _ = self.photos.arrange([p for p in vp if p["tab"] == t["key"]], [i for i in vitems if i["tab"] == t["key"]])
                     per_tab[t["key"]] = {"entries": entries, "missing": missing, "photos": [e["photo"] for e in entries if e["type"] == "photo"]}
-                out["phases"][gkey] = {"phase": ph, "visit": visit, "tabs": per_tab, "photos": gp}
+                out["phases"][f"5:{v['id']}"] = {"phase": 5, "visit": v, "tabs": per_tab, "photos": vp}
         return out
 
     @staticmethod
@@ -242,7 +352,7 @@ class AlbumService:
         if not (consent and consent.get("identifiable_face_allowed")):
             opt["mask_faces"] = True  # BR-22
         ctx = await self.case_context(proc)
-        data = await self.collect(proc, bool(opt.get("include_follow_up")))
+        data = await self.collect(proc, album, bool(opt.get("include_follow_up")))
         tabs = data["tabs"]
         tab_name = {t["key"]: t["name"] for t in tabs}
         overrides = album.get("slot_overrides") or {}
@@ -268,8 +378,7 @@ class AlbumService:
                 k += f" · {g['visit']['label'].upper()}" + (f" ({_fmt_date(g['visit']['date'])})" if g["visit"].get("date") else "")
             return k
 
-        if layout == "poster" or layout == "sequence":
-            self._poster_page(b, groups, ctx, ov)
+        self._cover_page(b, groups, ctx, ov, album.get("cover") or {})
         if layout == "sequence":
             per_row = 4
             for g in groups:
@@ -399,51 +508,62 @@ class AlbumService:
             page["blocks"].append({"heading": "", "x": b.margin, "y": top, "w": 1 - 2 * b.margin, "h": avail, "cells": cells})
 
         content_hash = hashlib.sha256(json.dumps({"layout": layout, "format": album["format"], "backdrop": album["backdrop"], "options": opt,
+                                                  "cover": album.get("cover") or {}, "tab_labels": album.get("tab_labels") or {},
+                                                  "not_available": album.get("not_available") or {},
                                                   "slots": [(c.get("slot_key"), c.get("photo_id"), c.get("label")) for pg in b.pages for bl in pg["blocks"] for c in bl["cells"]]},
                                                  sort_keys=True, default=str).encode()).hexdigest()
         return {"pages": b.pages, "missing": missing_all, "content_hash": content_hash, "options": opt,
-                "page_count": len(b.pages), "tabs": tabs}
+                "page_count": len(b.pages), "tabs": tabs, "cover_defaults": {"title": ctx["procedure_type"], "summary": ctx["summary_draft"]},
+                "requirements_complete": data["requirements"]["complete"]}
 
-    def _poster_page(self, b: PageBuilder, groups, ctx, ov):
-        page = b.new_page("CASE POSTER")
+    def _cover_page(self, b: PageBuilder, groups, ctx, ov, cover: Dict[str, Any]):
+        """§6.8.4 — page 1: procedure title, procedure line, sites, editable summary, key details, before/after."""
+        page = b.new_page("CASE ALBUM", title=cover.get("title") or ctx["procedure_type"])
+        page["header"]["sub"] = ctx["procedure_line"]
         top, bottom = b.body()
         avail = bottom - top
-        g4 = next((g for g in groups if g["phase"] == 4), None)
-        hero = None
-        if g4:
-            hero = self.by_view(g4["photos"], "LAT_SITE_BUCCAL") or self.key_photo(g4["photos"])
-        if hero is None:
-            for g in reversed(groups):
-                hero = self.key_photo(g["photos"])
-                if hero:
-                    break
-        hero = ov("poster:hero", hero)
+        u = b.unit
         gap = 0.015
+        text_w = (1 - 2 * b.margin) if b.tall else 0.5
+        y = top
+        if ctx["site_names"]:
+            page["texts"].append({"x": b.margin, "y": y, "w": text_w, "h": u * 1.4, "text": "Sites: " + ", ".join(ctx["site_names"]), "size": 0.95, "weight": "bold", "color": "fg"})
+            y += u * 1.8
+        summary = (cover.get("summary") if cover.get("summary") is not None else ctx["summary_draft"]) or ""
+        para_h = (avail * 0.24) if b.tall else (avail * 0.5)
+        page["paragraphs"].append({"x": b.margin, "y": y, "w": text_w, "h": para_h, "text": summary, "size": 0.95, "color": "fg"})
+        y += para_h + gap
+        if cover.get("show_details", True):
+            ph_ = (avail * 0.36) if b.tall else (bottom - y)
+            page["panels"] = [{"x": b.margin, "y": y, "w": text_w, "h": ph_, "title": "Key details", "rows": ctx["facts"]}]
+            y += ph_ + gap
+        # before / after of the matched view
+        view = self.opt_view(b.opt)
+        g1 = next((g for g in groups if g["phase"] == 1), None)
+        g4 = next((g for g in groups if g["phase"] == 4), None)
+        def non_rad(g):
+            return [p for p in g["photos"] if p.get("tab") != "rad"] if g else []
+        before = ov("cover:before", (self.by_view(g1["photos"], view) or self.key_photo(non_rad(g1))) if g1 else None)
+        after = ov("cover:after", (self.by_view(g4["photos"], view, latest=True) or self.key_photo(non_rad(g4))) if g4 else None)
         if b.tall:
-            hero_rect = (b.margin, top, 1 - 2 * b.margin, avail * 0.48)
-            facts_rect = (b.margin, top + avail * 0.48 + gap, 1 - 2 * b.margin, avail * 0.26)
-            thumbs_y, thumbs_h = top + avail * 0.74 + 2 * gap, avail * 0.26 - 2 * gap
-            thumbs_x, thumbs_w = b.margin, 1 - 2 * b.margin
+            ph_h = max(0.05, bottom - y)
+            cw = (1 - 2 * b.margin - gap) / 2
+            rects = [(b.margin, y, cw, ph_h), (b.margin + cw + gap, y, cw, ph_h)]
         else:
-            hero_w = 0.52
-            hero_rect = (b.margin, top, hero_w, avail)
-            fx = b.margin + hero_w + gap
-            fw = 1 - b.margin - fx
-            facts_rect = (fx, top, fw, avail * 0.56)
-            thumbs_y, thumbs_h = top + avail * 0.56 + gap, avail * 0.44 - gap
-            thumbs_x, thumbs_w = fx, fw
-        cells = [b.cell(hero, hero_rect, slot_key="poster:hero")]
-        cells[0]["heading"] = ("Final result" if hero.get("phase") == 4 else f"Key photo · Phase {hero.get('phase')}") if hero else ""
-        n = len(groups)
-        tw = (thumbs_w - gap * (n - 1)) / max(1, n)
-        for i, g in enumerate(groups):
-            sk = f"poster:thumb:{g['phase']}:{g['visit']['id'] if g['visit'] else ''}"
-            c = b.cell(ov(sk, self.key_photo(g["photos"])), (thumbs_x + i * (tw + gap), thumbs_y, tw, thumbs_h), slot_key=sk)
-            c["heading"] = f"Phase {g['phase']}"
+            x0 = b.margin + text_w + gap
+            cw = 1 - b.margin - x0
+            ch = (avail - gap) / 2
+            rects = [(x0, top, cw, ch), (x0, top + ch + gap, cw, ch)]
+        cells = []
+        for label, p, rect, sk in (("Before", before, rects[0], "cover:before"), ("After", after, rects[1], "cover:after")):
+            c = b.cell(p, rect, slot_key=sk)
+            c["heading"] = label
             cells.append(c)
         page["blocks"].append({"heading": "", "x": b.margin, "y": top, "w": 1 - 2 * b.margin, "h": avail, "cells": cells})
-        fx, fy, fw, fh = facts_rect
-        page["panels"] = [{"x": fx, "y": fy, "w": fw, "h": fh, "title": "Case facts", "rows": ctx["facts"]}]
+
+    @staticmethod
+    def opt_view(opt):
+        return opt.get("matched_view") if opt.get("matched_view") in VIEW_LABELS else "LAT_SITE_BUCCAL"
 
 
 # ═════════════════════════ renderers ═════════════════════════
@@ -522,9 +642,22 @@ def render_png(page: Dict[str, Any], W: int, H: int, loader: Callable[[Dict[str,
             elif c["type"] == "placeholder" and not export:
                 d.rectangle([x, iy, x + w, iy + ih], outline=_hex(th["muted"]), width=max(2, int(u * 0.12)))
                 d.text((x + u, iy + u), _trim(d, f"{c.get('number') or ''}. {c['label']}".strip(". "), _font(u * 0.9, True), w - 2 * u), font=_font(u * 0.9, True), fill=_hex(th["muted"]))
-                d.text((x + u, iy + u * 2.3), "Missing photo", font=_font(u * 0.8), fill=_hex(th["muted"]))
+                d.text((x + u, iy + u * 2.3), "Not available" if c.get("not_available") else "Missing photo", font=_font(u * 0.8), fill=_hex(th["muted"]))
             elif c["type"] == "empty":
                 d.rectangle([x, iy, x + w, iy + ih], fill=_hex(th["panel"]))
+    for para in page.get("paragraphs", []):
+        f = _font(u * para.get("size", 1.0))
+        maxw = px(para["w"])
+        words, line, ly, lh = para["text"].split(), "", px(para["y"]), u * para.get("size", 1.0) * 1.35
+        for w_ in words + ["\n"]:
+            trial = (line + " " + w_).strip() if w_ != "\n" else None
+            if trial is not None and d.textlength(trial, font=f) <= maxw:
+                line = trial
+                continue
+            if line and ly + lh <= px(para["y"] + para["h"]):
+                d.text((px(para["x"]), ly), line, font=f, fill=_hex(th[para.get("color", "fg")]))
+                ly += lh
+            line = w_ if w_ != "\n" else ""
     for t in page.get("texts", []):
         f = _font(u * t.get("size", 1.0), t.get("weight") == "bold")
         tx = px(t["x"])
@@ -538,6 +671,8 @@ def render_png(page: Dict[str, Any], W: int, H: int, loader: Callable[[Dict[str,
         ry = y + u * 2.6
         step = max(u * 1.5, (h - u * 3) / max(1, len(pnl["rows"])))
         for k, v in pnl["rows"]:
+            if ry + u > y + h:
+                break
             d.text((x + u, ry), k, font=_font(u * 0.8), fill=_hex(th["muted"]))
             d.text((x + u + w * 0.38, ry), _trim(d, str(v), _font(u * 0.85, True), int(w * 0.58)), font=_font(u * 0.85, True), fill=_hex(th["fg"]))
             ry += step
@@ -615,6 +750,15 @@ def render_pdf(pages: List[Dict[str, Any]], fmt: str, loader, title: str) -> byt
                 elif cell["type"] == "empty":
                     c.setFillColor(th["panel"])
                     c.rect(x, H - iy - ih, w, ih, fill=1, stroke=0)
+        from reportlab.lib.utils import simpleSplit
+        for para in page.get("paragraphs", []):
+            size = u * para.get("size", 1.0)
+            ly = px(para["y"])
+            for line in simpleSplit(para["text"], "Helvetica", size, px(para["w"])):
+                if ly + size * 1.35 > px(para["y"] + para["h"]):
+                    break
+                txt(px(para["x"]), ly, line, size, color=para.get("color", "fg"))
+                ly += size * 1.35
         for t in page.get("texts", []):
             txt(px(t["x"]), px(t["y"]), t["text"], u * t.get("size", 1.0), t.get("weight") == "bold", t.get("color", "fg"), px(t["w"]), t.get("align", "left"))
         for pnl in page.get("panels", []):
@@ -625,6 +769,8 @@ def render_pdf(pages: List[Dict[str, Any]], fmt: str, loader, title: str) -> byt
             ry = y + u * 2.6
             step = max(u * 1.5, (h - u * 3) / max(1, len(pnl["rows"])))
             for k, v in pnl["rows"]:
+                if ry + u > y + h:
+                    break
                 txt(x + u, ry, k, u * 0.8, color="muted")
                 txt(x + u + w * 0.38, ry, str(v), u * 0.85, True, max_w=w * 0.58)
                 ry += step
@@ -636,15 +782,21 @@ def render_pdf(pages: List[Dict[str, Any]], fmt: str, loader, title: str) -> byt
 
 
 # ═════════════════════════ router ═════════════════════════
-def build_router(db, get_current_user, photos: PhotoService, institution_name: Callable, log_access: Callable):
-    svc = AlbumService(db, photos, institution_name)
+def build_router(db, get_current_user, photos: PhotoService, institution_name: Callable, log_access: Callable, resolve_implants: Optional[Callable] = None):
+    svc = AlbumService(db, photos, institution_name, resolve_implants)
     r = APIRouter(tags=["case-album"])
 
     def pub(a: Dict[str, Any]) -> Dict[str, Any]:
         return {"id": str(a["_id"]), "procedure_id": a["procedure_id"], "name": a["name"], "layout": a["layout"],
                 "format": a["format"], "backdrop": a["backdrop"], "options": {**DEFAULT_OPTIONS, **(a.get("options") or {})},
                 "slot_overrides": a.get("slot_overrides") or {}, "version": a.get("version", 1), "status": a.get("status", "draft"),
+                "step": a.get("step", "match_photos"), "cover": a.get("cover") or {}, "tab_labels": a.get("tab_labels") or {},
+                "not_available": a.get("not_available") or {}, "excluded": a.get("excluded") or [],
                 "created_by_name": a.get("created_by_name"), "created_at": a.get("created_at"), "updated_at": a.get("updated_at")}
+
+    async def my_tab_labels(user: dict) -> Dict[str, Any]:
+        tabs = await photos.tab_config(user)
+        return {"order": [t["key"] for t in tabs], "names": {t["key"]: t["name"] for t in tabs}}
 
     async def load_album(procedure_id: str, album_id: str, user: dict):
         proc = await photos.load_proc(procedure_id, user)
@@ -673,7 +825,8 @@ def build_router(db, get_current_user, photos: PhotoService, institution_name: C
         count = await db.photo_albums.count_documents({"procedure_id": procedure_id})
         doc = {"procedure_id": procedure_id, "name": (body.name or "").strip() or ("Case album" if count == 0 else f"Case album {count + 1}"),
                "layout": "sequence", "format": "slide_16_9", "backdrop": "black", "options": dict(DEFAULT_OPTIONS),
-               "slot_overrides": {}, "version": 1, "status": "draft", "created_by": current_user["_id"],
+               "slot_overrides": {}, "version": 1, "status": "draft", "created_by": current_user["_id"], "step": "match_photos",
+               "tab_labels": await my_tab_labels(current_user), "requirement_slots": {}, "not_available": {}, "excluded": [], "cover": {},
                "created_by_name": current_user.get("name"), "created_at": now_utc(), "updated_at": now_utc()}
         res = await db.photo_albums.insert_one(doc)
         doc["_id"] = res.inserted_id
@@ -703,6 +856,28 @@ def build_router(db, get_current_user, photos: PhotoService, institution_name: C
             upd["backdrop"] = body.backdrop
         if body.options is not None:
             upd["options"] = {**DEFAULT_OPTIONS, **(a.get("options") or {}), **{k: v for k, v in body.options.items() if k in DEFAULT_OPTIONS}}
+        if body.step is not None:
+            if body.step not in ("match_photos", "layout", "album"):
+                raise HTTPException(status_code=400, detail="Unknown step")
+            if body.step != "match_photos":
+                req = await svc.requirements(proc, a)
+                if not req["complete"]:
+                    raise HTTPException(status_code=409, detail=f"{req['required_total'] - req['ready']} required photo(s) still missing — match them or mark them not available first")
+            upd["step"] = body.step
+        if body.cover is not None:
+            cur_cover = dict(a.get("cover") or {})
+            for k in ("title", "summary", "show_details"):
+                if k in body.cover:
+                    v = body.cover[k]
+                    if k == "summary" and v is not None and len(str(v)) > 1200:
+                        raise HTTPException(status_code=400, detail="Summary is limited to 1,200 characters")
+                    if v is None:
+                        cur_cover.pop(k, None)   # restore the draft
+                    else:
+                        cur_cover[k] = v
+            upd["cover"] = cur_cover
+        if body.apply_my_tabs:
+            upd["tab_labels"] = await my_tab_labels(current_user)
         if body.slot_overrides is not None:
             cur = dict(a.get("slot_overrides") or {})
             for k, v in body.slot_overrides.items():
@@ -718,6 +893,107 @@ def build_router(db, get_current_user, photos: PhotoService, institution_name: C
             a.update(upd)
             await log_access(action="album.updated", resource_type="photo_album", resource_id=album_id, user=current_user,
                              extra={k: v for k, v in upd.items() if k in ("layout", "format", "backdrop", "name")})
+        return {"album": pub(a)}
+
+    class ChooseBody(BaseModel):
+        photo_id: str
+
+    class ReasonBody(BaseModel):
+        reason: str
+
+    def pub_req(req: Dict[str, Any]) -> Dict[str, Any]:
+        return {**req, "photo": req["photo"]}
+
+    @r.get("/procedures/{procedure_id}/albums/{album_id}/requirements")
+    async def album_requirements(procedure_id: str, album_id: str, current_user: dict = Depends(get_current_user)):
+        proc, a = await load_album(procedure_id, album_id, current_user)
+        await photos.ensure_migrated(proc)
+        req = await svc.requirements(proc, a)
+        if not req["complete"] and a.get("step", "match_photos") != "match_photos":
+            await db.photo_albums.update_one({"_id": a["_id"]}, {"$set": {"step": "match_photos", "updated_at": now_utc()}})
+            a["step"] = "match_photos"
+        tabs = await photos.tab_config(current_user)
+        return {"album": pub(a), "requirements": [pub_req(x) for x in req["requirements"]], "others": req["others"],
+                "required_total": req["required_total"], "ready": req["ready"], "complete": req["complete"],
+                "tabs": tabs, "reasons": NOT_AVAILABLE_REASONS}
+
+    async def _require_key(proc, a, key):
+        req = await svc.requirements(proc, a)
+        if not any(x["key"] == key for x in req["requirements"]):
+            raise HTTPException(status_code=404, detail="Requirement not found")
+
+    async def _bump(a, upd, current_user, action, extra):
+        upd["updated_at"] = now_utc()
+        upd["version"] = int(a.get("version", 1)) + 1
+        await db.photo_albums.update_one({"_id": a["_id"]}, {"$set": upd})
+        a.update(upd)
+        await log_access(action=action, resource_type="photo_album", resource_id=str(a["_id"]), user=current_user, extra=extra)
+
+    @r.post("/procedures/{procedure_id}/albums/{album_id}/requirements/{key}/choose")
+    async def choose_requirement_photo(procedure_id: str, album_id: str, key: str, body: ChooseBody, current_user: dict = Depends(get_current_user)):
+        """§6.8.3 / BR-29 — relabel (and move) the chosen photo to this requirement; it leaves any other requirement."""
+        proc, a = await load_album(procedure_id, album_id, current_user)
+        if not photos.can_edit(proc, current_user):
+            raise HTTPException(status_code=403, detail="Read-only access")
+        req = await svc.requirements(proc, a)
+        target = next((x for x in req["requirements"] if x["key"] == key), None)
+        if not target:
+            raise HTTPException(status_code=404, detail="Requirement not found")
+        doc = await db.case_photos.find_one({"_id": oid(body.photo_id), "procedure_id": procedure_id, "status": "active"})
+        if not doc or doc["phase"] != target["phase"]:
+            raise HTTPException(status_code=400, detail=f"Choose a photograph uploaded in Phase {target['phase']}")
+        before = {x["key"]: x["photo"]["id"] for x in req["requirements"] if x["photo"]}
+        old_label = doc.get("label_text")
+        await db.case_photos.update_one({"_id": doc["_id"]}, {"$set": {"protocol_key": key, "label_text": target["label"], "label_source": "protocol",
+                                                                        "view": target["view"], "tab": target["tab"], "suggested_key": None, "updated_at": now_utc()}})
+        await log_access(action="photo.updated", resource_type="case_photo", resource_id=body.photo_id, user=current_user,
+                         extra={"procedure_id": procedure_id, "label": {"old": old_label, "new": target["label"]}, "via": "album_requirement"})
+        slots = {k: v for k, v in (a.get("requirement_slots") or {}).items() if v != body.photo_id}
+        slots[key] = body.photo_id
+        na = dict(a.get("not_available") or {})
+        na.pop(key, None)
+        await _bump(a, {"requirement_slots": slots, "not_available": na}, current_user, "album.requirement_chosen", {"key": key, "photo_id": body.photo_id})
+        after_req = await svc.requirements(proc, a)
+        after = {x["key"]: x["photo"]["id"] for x in after_req["requirements"] if x["photo"]}
+        lost = [x["label"] for x in after_req["requirements"] if x["key"] in before and x["key"] not in after and x["required"]]
+        return {"album": pub(a), "ready": after_req["ready"], "required_total": after_req["required_total"], "complete": after_req["complete"],
+                "now_missing": lost, "relabelled_from": old_label if old_label != target["label"] else None}
+
+    @r.post("/procedures/{procedure_id}/albums/{album_id}/requirements/{key}/not-available")
+    async def mark_not_available(procedure_id: str, album_id: str, key: str, body: ReasonBody, current_user: dict = Depends(get_current_user)):
+        proc, a = await load_album(procedure_id, album_id, current_user)
+        if not photos.can_edit(proc, current_user):
+            raise HTTPException(status_code=403, detail="Read-only access")
+        if body.reason not in NOT_AVAILABLE_REASONS:
+            raise HTTPException(status_code=400, detail="Choose a reason from the list")
+        await _require_key(proc, a, key)
+        na = dict(a.get("not_available") or {})
+        na[key] = body.reason
+        await _bump(a, {"not_available": na}, current_user, "album.requirement_not_available", {"key": key, "reason": body.reason})
+        req = await svc.requirements(proc, a)
+        return {"album": pub(a), "ready": req["ready"], "required_total": req["required_total"], "complete": req["complete"]}
+
+    @r.post("/procedures/{procedure_id}/albums/{album_id}/requirements/{key}/undo")
+    async def undo_requirement(procedure_id: str, album_id: str, key: str, current_user: dict = Depends(get_current_user)):
+        """Undo 'not available', 'leave out' or a chosen photo (returns the requirement to label matching)."""
+        proc, a = await load_album(procedure_id, album_id, current_user)
+        if not photos.can_edit(proc, current_user):
+            raise HTTPException(status_code=403, detail="Read-only access")
+        na = dict(a.get("not_available") or {}); na.pop(key, None)
+        slots = dict(a.get("requirement_slots") or {}); slots.pop(key, None)
+        excluded = [k for k in (a.get("excluded") or []) if k != key]
+        await _bump(a, {"not_available": na, "requirement_slots": slots, "excluded": excluded}, current_user, "album.requirement_undo", {"key": key})
+        req = await svc.requirements(proc, a)
+        return {"album": pub(a), "ready": req["ready"], "required_total": req["required_total"], "complete": req["complete"]}
+
+    @r.post("/procedures/{procedure_id}/albums/{album_id}/requirements/{key}/exclude")
+    async def exclude_requirement(procedure_id: str, album_id: str, key: str, current_user: dict = Depends(get_current_user)):
+        proc, a = await load_album(procedure_id, album_id, current_user)
+        if not photos.can_edit(proc, current_user):
+            raise HTTPException(status_code=403, detail="Read-only access")
+        await _require_key(proc, a, key)
+        excluded = sorted(set(a.get("excluded") or []) | {key})
+        await _bump(a, {"excluded": excluded}, current_user, "album.requirement_excluded", {"key": key})
         return {"album": pub(a)}
 
     @r.get("/procedures/{procedure_id}/albums/{album_id}/pages")

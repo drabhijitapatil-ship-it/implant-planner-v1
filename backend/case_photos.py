@@ -27,8 +27,8 @@ from fastapi.responses import FileResponse, Response
 from PIL import Image, ImageDraw, ImageOps
 from pydantic import BaseModel, Field
 
-from photo_protocol_seed import (IMPLANR_PROTOCOL_V1, IMPLANTLENS_STEP_MAP, SECTION_TITLE, TAB_DEFAULTS, TABS,
-                                 VIEW_LABELS)
+from photo_protocol_seed import (IMPLANTLENS_STEP_MAP, SECTION_TITLE, TAB_DEFAULTS, TABS, VIEW_LABELS)
+from photo_protocol_modules import (NOT_AVAILABLE_REASONS, admin_catalogue, default_options, resolve_case_protocol)
 
 try:  # HEIC support
     from pillow_heif import register_heif_opener
@@ -64,6 +64,8 @@ def phase_state(proc: Dict[str, Any]) -> Dict[str, Any]:
 
 def normalise_label(s: str) -> str:
     s = (s or "").casefold().strip()
+    s = re.sub(r"\b\d{2}(\s*[–-]\s*\d{2})?\b", "", s)  # site-agnostic: drop FDI numbers
+    s = re.sub(r"\b(implant site|labial|buccal|buccal/labial|maxillary|mandibular|right|left|right and left)\b", "", s)
     s = re.sub(r"[–—\-_/]+", " ", s)
     s = re.sub(r"[^\w\s]", "", s)
     return re.sub(r"\s+", " ", s).strip()
@@ -161,6 +163,13 @@ class TabOrder(BaseModel):
     order: List[str]
 
 
+class CaseOptions(BaseModel):
+    flapless: Optional[bool] = None
+    approach: Optional[str] = Field(None, max_length=10)
+    provisional: Optional[bool] = None
+    socket: Optional[bool] = None
+
+
 class ProtocolSetting(BaseModel):
     require: Optional[bool] = None
     hidden: Optional[bool] = None
@@ -199,14 +208,10 @@ class PhotoService:
 
     # ── seed ──
     async def seed(self):
-        for (phase, tab, seq, key, label, view, req, per_visit, hint, syn) in IMPLANR_PROTOCOL_V1:
-            await self.db.photo_protocol_items.update_one(
-                {"key": key},
-                {"$set": {"scope": "implanr", "phase": phase, "tab": tab, "sequence": seq, "label": label, "view": view,
-                          "required": req, "per_visit": per_visit, "capture_hint": hint, "synonyms": syn, "active": True},
-                 "$setOnInsert": {"created_at": now_utc()}},
-                upsert=True)
+        # v1.6: Implanr items come from the module resolver; retire the flat v1.4 rows (institution items stay).
+        await self.db.photo_protocol_items.update_many({"scope": "implanr"}, {"$set": {"active": False}})
         await self.db.case_photos.create_index([("procedure_id", 1), ("phase", 1), ("tab", 1)])
+        await self.db.user_tab_prefs.create_index([("user_id", 1), ("tab_key", 1)], unique=True)
 
     # ── access ──
     async def load_proc(self, procedure_id: str, user: dict) -> Dict[str, Any]:
@@ -231,41 +236,73 @@ class PhotoService:
         return True
 
     # ── configuration ──
-    async def tab_config(self) -> List[Dict[str, Any]]:
-        settings = {s["tab_key"]: s async for s in self.db.photo_tab_settings.find({})}
+    async def tab_config(self, user: Optional[dict] = None) -> List[Dict[str, Any]]:
+        """D14/D15 — names and order are personal (UserTabPreference); defaults for everyone else."""
+        prefs = {}
+        if user:
+            prefs = {p["tab_key"]: p async for p in self.db.user_tab_prefs.find({"user_id": user["_id"]})}
         out = []
         for key in TABS:
-            d, s = TAB_DEFAULTS[key], settings.get(key) or {}
-            out.append({"key": key, "default_name": d["display_name"], "name": s.get("display_name") or d["display_name"],
-                        "order": s.get("order") or d["order"], "allowed_views": d["allowed_views"],
-                        "default_view": d["default_view"], "renamed_by": s.get("updated_by_name"),
-                        "renamed_at": s.get("updated_at")})
-        out.sort(key=lambda t: t["order"])
+            d, p = TAB_DEFAULTS[key], prefs.get(key) or {}
+            out.append({"key": key, "default_name": d["display_name"], "name": p.get("display_name") or d["display_name"],
+                        "order": p.get("position") or d["order"], "default_order": d["order"], "allowed_views": d["allowed_views"],
+                        "default_view": d["default_view"], "personalised": bool(p.get("display_name") or p.get("position"))})
+        out.sort(key=lambda t: (t["order"], t["default_order"]))
         return out
 
-    async def config(self) -> Dict[str, Any]:
-        return {"section_title": SECTION_TITLE, "tabs": await self.tab_config(), "views": VIEW_LABELS}
+    async def config(self, user: Optional[dict] = None) -> Dict[str, Any]:
+        return {"section_title": SECTION_TITLE, "tabs": await self.tab_config(user), "views": VIEW_LABELS}
+
+    # ── case options (flapless / approach / provisional) ──
+    @staticmethod
+    def case_options(proc: Dict[str, Any]) -> Dict[str, Any]:
+        return {**default_options(proc), **(proc.get("photo_options") or {})}
 
     # ── protocol ──
-    async def effective_protocol(self, phase: Optional[int] = None) -> List[Dict[str, Any]]:
-        q: Dict[str, Any] = {"active": True}
+    async def effective_protocol(self, phase: Optional[int] = None, proc: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+        """§6.1 — module items rendered for the case ∪ institution items, with institution settings applied."""
+        settings = {s["item_key"]: s async for s in self.db.photo_protocol_settings.find({})}
+        out: List[Dict[str, Any]] = []
+        if proc is not None:
+            resolved = resolve_case_protocol(proc, self.case_options(proc))
+            for it in resolved["items"]:
+                if phase and it["phase"] != phase:
+                    continue
+                s = settings.get(it["base_key"]) or {}
+                if not it["required"] and s.get("hidden"):
+                    continue
+                out.append({**it, "required": bool(it["required"] or s.get("require")),
+                            "source": "Implanr standard" if it["required"] else ("Institution protocol" if s.get("require") else "Implanr optional")})
+        q: Dict[str, Any] = {"active": True, "scope": "institution"}
         if phase:
             q["phase"] = phase
-        items = [i async for i in self.db.photo_protocol_items.find(q)]
-        settings = {s["item_key"]: s async for s in self.db.photo_protocol_settings.find({})}
-        out = []
-        for it in items:
-            s = settings.get(it["key"]) or {}
-            if it["scope"] == "implanr" and not it["required"] and s.get("hidden"):
-                continue
-            required = bool(it["required"] or s.get("require"))
-            out.append({"key": it["key"], "scope": it["scope"], "phase": it["phase"], "tab": it["tab"],
-                        "sequence": it["sequence"], "label": it["label"], "view": it["view"], "required": required,
-                        "per_visit": bool(it.get("per_visit")), "capture_hint": it.get("capture_hint") or "",
-                        "synonyms": it.get("synonyms") or [],
-                        "source": "Implanr standard" if it["scope"] == "implanr" and it["required"] else "Institution protocol"})
+        async for it in self.db.photo_protocol_items.find(q):
+            out.append({"key": it["key"], "base_key": it["key"], "scope": "institution", "phase": it["phase"], "tab": it["tab"],
+                        "sequence": it["sequence"], "label": it["label"], "view": it["view"], "required": bool(it["required"]),
+                        "per_visit": it["phase"] == 5, "visit_rule": "every_visit" if it["phase"] == 5 else None,
+                        "capture_hint": it.get("capture_hint") or "", "synonyms": it.get("synonyms") or [],
+                        "module": "INST", "module_title": "Institution protocol", "source": "Institution protocol"})
         out.sort(key=lambda i: (i["phase"], i["tab"], i["sequence"], i["label"]))
         return out
+
+    async def remap_photos(self, proc: Dict[str, Any], items: List[Dict[str, Any]]):
+        """BR-20 — exact (normalised, site-agnostic) label/synonym matches re-point photos at the case protocol."""
+        keys = {i["key"] for i in items}
+        pid = str(proc["_id"])
+        async for d in self.db.case_photos.find({"procedure_id": pid, "status": "active"}):
+            if d.get("protocol_key") in keys:
+                continue
+            label = d.get("label_text") or ""
+            if not label:
+                continue
+            exact, sugg = self.match_label(label, items, d["phase"], d["tab"])
+            if exact:
+                await self.db.case_photos.update_one({"_id": d["_id"]}, {"$set": {"protocol_key": exact["key"], "label_text": exact["label"],
+                                                                                   "label_source": "protocol", "view": exact["view"], "suggested_key": None,
+                                                                                   "remapped_from": label}})
+            elif d.get("protocol_key") or sugg:
+                await self.db.case_photos.update_one({"_id": d["_id"]}, {"$set": {"protocol_key": None, "label_source": "legacy_unmapped",
+                                                                                   "suggested_key": sugg["key"] if sugg else None}})
 
     # ── legacy mapping ──
     @staticmethod
@@ -290,7 +327,7 @@ class PhotoService:
         if proc.get("photo_section_migrated_v1"):
             return
         pid = str(proc["_id"])
-        items = await self.effective_protocol()
+        items = await self.effective_protocol(None, proc)
         docs: List[Dict[str, Any]] = []
 
         def mk(phase, tab, label, path_rel, original_name, content_type, legacy_ref, view=None, protocol=None, suggested=None, uploaded_at=None):
@@ -367,22 +404,22 @@ class PhotoService:
 
         if phase == 1:
             for f in (proc.get("cbct_files") or []):
-                add(f, "p1_rad_cbct", "CBCT cross-section – implant site", "RAD_CBCT")
+                add(f, None, "CBCT cross-section", "RAD_CBCT")
             if proc.get("cbct_file"):
                 add({"filename": proc["cbct_file"], "content_type": proc.get("cbct_content_type"), "original_name": proc.get("cbct_original_name")},
-                    "p1_rad_cbct", "CBCT cross-section – implant site", "RAD_CBCT")
+                    None, "CBCT cross-section", "RAD_CBCT")
         elif phase == 2:
             p2 = proc.get("phase2_data") or {}
             for f in (p2.get("iopa_files") or []):
-                add(f, "p2_rad_postop", "Post-op IOPA", "RAD_IOPA", proc.get("surgery_date"))
+                add(f, None, "Post-op IOPA", "RAD_IOPA", proc.get("surgery_date"))
             add(p2.get("opg_file"), None, "Post-op OPG", "RAD_OPG", proc.get("surgery_date"))
         elif phase == 3:
             for f in ((proc.get("phase3_data") or {}).get("iopa_files") or []):
-                add(f, "p3_rad_second_stage", "IOPA at second stage", "RAD_IOPA")
+                add(f, None, "IOPA at second stage", "RAD_IOPA")
         elif phase == 4:
             p4 = proc.get("phase4_step2_data") or {}
             for tooth, f in (p4.get("iopa_uploads") or {}).items():
-                add(f, "p4_rad_delivery", "IOPA at crown delivery", "RAD_IOPA", proc.get("phase4_step2_done_date"))
+                add(f, None, "IOPA at delivery", "RAD_IOPA", proc.get("phase4_step2_done_date"))
             add(p4.get("opg_upload"), None, "OPG at crown delivery", "RAD_OPG", proc.get("phase4_step2_done_date"))
         return out
 
@@ -409,8 +446,17 @@ class PhotoService:
         """Spec §6.2 / §6.3 — returns ordered entries (photo | placeholder) and missing list."""
         by_key: Dict[str, List[Dict[str, Any]]] = {}
         others, unlabelled = [], []
+        norm_index: Dict[str, str] = {}
+        for i in items:
+            norm_index.setdefault(normalise_label(i["label"]), i["key"])
+            for syn in i.get("synonyms") or []:
+                norm_index.setdefault(normalise_label(syn), i["key"])
         for p in photos:
             k = p.get("protocol_key")
+            if (not k or not any(i["key"] == k for i in items)) and p.get("mirror"):
+                k = norm_index.get(normalise_label(p.get("label_text") or ""))
+                if k:
+                    p["protocol_key"] = k
             if k and any(i["key"] == k for i in items):
                 by_key.setdefault(k, []).append(p)
             elif p.get("label_text"):
@@ -429,7 +475,8 @@ class PhotoService:
                     entries.append({"type": "photo", "photo": p, "label": p.get("label_text") or it["label"], "required": it["required"]})
             elif it["required"]:
                 ph = {"type": "placeholder", "protocol_key": it["key"], "label": it["label"], "view": it["view"],
-                      "source": it["source"], "capture_hint": it["capture_hint"], "tab": it["tab"], "phase": it["phase"]}
+                      "source": it["source"], "capture_hint": it["capture_hint"], "tab": it["tab"], "phase": it["phase"],
+                      "module": it.get("module_title") or ""}
                 missing.append(ph)
                 if include_placeholders:
                     entries.append(ph)
@@ -448,17 +495,37 @@ class PhotoService:
             {"procedure_id": str(proc["_id"]), "phase": phase, "status": "active"})]
         return docs + self.mirrors(proc, phase)
 
-    async def section(self, proc: Dict[str, Any], phase: int, visit_id: Optional[str] = None) -> Dict[str, Any]:
+    @staticmethod
+    def visit_items(items: List[Dict[str, Any]], proc: Dict[str, Any], visit: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Phase 5: 'annual' items are required only on visits ≥ 11 months after delivery."""
+        from datetime import datetime as _dt
+        delivered = proc.get("phase4_step2_done_date")
+        annual_due = False
+        try:
+            if visit and visit.get("date") and delivered:
+                annual_due = (_dt.fromisoformat(str(visit["date"])[:10]) - _dt.fromisoformat(str(delivered)[:10])).days >= 330
+        except ValueError:
+            annual_due = False
+        out = []
+        for i in items:
+            if i.get("visit_rule") == "annual" and not annual_due:
+                out.append({**i, "required": False, "source": "Annual recall"})
+            else:
+                out.append(i)
+        return out
+
+    async def section(self, proc: Dict[str, Any], phase: int, visit_id: Optional[str] = None, user: Optional[dict] = None) -> Dict[str, Any]:
         await self.ensure_migrated(proc)
-        tabs = await self.tab_config()
-        items = await self.effective_protocol(phase)
+        tabs = await self.tab_config(user)
+        items = await self.effective_protocol(phase, proc)
+        await self.remap_photos(proc, items)
         photos = await self.phase_photos(proc, phase)
         visits = self.recall_visits(proc) if phase == 5 else []
         if phase == 5:
             if visit_id is None and visits:
                 visit_id = visits[-1]["id"]
             photos = [p for p in photos if (p.get("recall_visit_id") or None) == visit_id]
-            items = [i for i in items if i["per_visit"] or True]
+            items = self.visit_items(items, proc, next((v for v in visits if v["id"] == visit_id), None))
         out_tabs = []
         total_missing = 0
         for t in tabs:
@@ -473,11 +540,13 @@ class PhotoService:
         return {"procedure_id": str(proc["_id"]), "phase": phase, "section_title": SECTION_TITLE, "tabs": out_tabs,
                 "missing_count": total_missing, "signed_off": phase in st["signed_off"], "phase_reached": st["phase_reached"],
                 "phase4_signed_off": st["phase4_signed_off"], "recall_visits": visits, "visit_id": visit_id,
-                "consent": self.public_consent(consent), "views": VIEW_LABELS}
+                "consent": self.public_consent(consent), "views": VIEW_LABELS, "case_options": self.case_options(proc),
+                "procedure_type": proc.get("implant_procedure_type"), "tooth_names": resolve_case_protocol(proc)["tooth_names"]}
 
     async def summary(self, proc: Dict[str, Any]) -> Dict[str, Any]:
         await self.ensure_migrated(proc)
-        items = await self.effective_protocol()
+        items = await self.effective_protocol(None, proc)
+        await self.remap_photos(proc, items)
         st = phase_state(proc)
         phases = {}
         for ph in range(1, 6):
@@ -485,6 +554,7 @@ class PhotoService:
             if ph == 5:
                 visits = self.recall_visits(proc)
                 photos = [p for p in photos if visits and p.get("recall_visit_id") == visits[-1]["id"]]
+                items = [i for i in items if i["phase"] != 5] + self.visit_items([i for i in items if i["phase"] == 5], proc, visits[-1] if visits else None)
             miss = 0
             for t in TABS:
                 _, m, _ = self.arrange([p for p in photos if p["tab"] == t], [i for i in items if i["phase"] == ph and i["tab"] == t])
@@ -551,65 +621,88 @@ def build_router(db, get_current_user, user_from_token: Callable, log_access: Ca
     async def audit(action, user, resource_id, extra=None):
         await log_access(action=action, resource_type="case_photo", resource_id=resource_id, user=user, extra=extra or {})
 
-    # ── config ──
+    # ── config (personal tab names & order, D14/D15) ──
     @r.get("/photo-config")
     async def get_config(current_user: dict = Depends(get_current_user)):
-        return await svc.config()
+        return await svc.config(current_user)
 
     @r.put("/photo-config/tabs/{tab_key}")
     async def rename_tab(tab_key: str, body: TabRename, current_user: dict = Depends(get_current_user)):
         if tab_key not in TABS:
             raise HTTPException(status_code=404, detail="Unknown tab")
-        if current_user.get("role") == "nurse":
-            raise HTTPException(status_code=403, detail="Read-only access")
-        name = (body.display_name or "").strip() or None
+        name = (body.display_name or "").strip()[:40] or None
         if name:
-            others = {t["name"].casefold() for t in await svc.tab_config() if t["key"] != tab_key}
+            others = {t["name"].casefold() for t in await svc.tab_config(current_user) if t["key"] != tab_key}
             if name.casefold() in others:
-                raise HTTPException(status_code=400, detail="Another tab already has this name")
-        prev = await db.photo_tab_settings.find_one({"tab_key": tab_key})
-        await db.photo_tab_settings.update_one({"tab_key": tab_key}, {"$set": {
-            "display_name": name, "updated_by": current_user["_id"], "updated_by_name": current_user.get("name"),
-            "updated_at": now_utc()}}, upsert=True)
-        await audit("photo.tab_renamed", current_user, tab_key, {"old": (prev or {}).get("display_name") or TAB_DEFAULTS[tab_key]["display_name"],
-                                                                 "new": name or TAB_DEFAULTS[tab_key]["display_name"]})
-        return await svc.config()
+                raise HTTPException(status_code=400, detail="You already use this name for another tab")
+        await db.user_tab_prefs.update_one({"user_id": current_user["_id"], "tab_key": tab_key},
+                                           {"$set": {"display_name": name, "updated_at": now_utc()}}, upsert=True)
+        return await svc.config(current_user)
 
     @r.put("/photo-config/tab-order")
     async def reorder_tabs(body: TabOrder, current_user: dict = Depends(get_current_user)):
-        if current_user.get("role") not in ADMIN_ROLES:
-            raise HTTPException(status_code=403, detail="Only the institution admin can reorder tabs")
         if sorted(body.order) != sorted(TABS):
             raise HTTPException(status_code=400, detail="Order must contain every tab exactly once")
         for n, key in enumerate(body.order, 1):
-            await db.photo_tab_settings.update_one({"tab_key": key}, {"$set": {"order": n}}, upsert=True)
-        await audit("photo.tab_reordered", current_user, "tabs", {"order": body.order})
-        return await svc.config()
+            await db.user_tab_prefs.update_one({"user_id": current_user["_id"], "tab_key": key},
+                                               {"$set": {"position": n, "updated_at": now_utc()}}, upsert=True)
+        return await svc.config(current_user)
+
+    @r.delete("/photo-config/tabs")
+    async def reset_tabs(current_user: dict = Depends(get_current_user)):
+        await db.user_tab_prefs.delete_many({"user_id": current_user["_id"]})
+        return await svc.config(current_user)
+
+    @r.get("/photo-protocol/reasons")
+    async def not_available_reasons(current_user: dict = Depends(get_current_user)):
+        return {"reasons": NOT_AVAILABLE_REASONS}
+
+    @r.put("/procedures/{procedure_id}/photo-options")
+    async def set_case_options(procedure_id: str, body: CaseOptions, current_user: dict = Depends(get_current_user)):
+        proc = await svc.load_proc(procedure_id, current_user)
+        if not svc.can_edit(proc, current_user):
+            raise HTTPException(status_code=403, detail="Read-only access")
+        opts = svc.case_options(proc)
+        for k, v in body.model_dump(exclude_none=True).items():
+            if k == "approach" and v not in ("lateral", "crestal"):
+                raise HTTPException(status_code=400, detail="Approach must be lateral or crestal")
+            opts[k] = v
+        await db.procedures.update_one({"_id": proc["_id"]}, {"$set": {"photo_options": opts}})
+        await audit("photo.case_options", current_user, procedure_id, opts)
+        return {"case_options": opts}
 
     # ── protocol ──
     @r.get("/photo-protocol")
-    async def get_protocol(phase: Optional[int] = Query(None), current_user: dict = Depends(get_current_user)):
-        items = await svc.effective_protocol(phase)
-        raw = {i["key"]: i async for i in db.photo_protocol_items.find({"active": True})}
-        settings = {s["item_key"]: s async for s in db.photo_protocol_settings.find({})}
-        # Admin view also needs hidden optional items
+    async def get_protocol(phase: Optional[int] = Query(None), procedure_id: Optional[str] = Query(None),
+                           current_user: dict = Depends(get_current_user)):
+        settings = {x["item_key"]: x async for x in db.photo_protocol_settings.find({})}
         full = []
-        for key, it in raw.items():
+        seen = set()
+        for it in admin_catalogue():
+            if (phase and it["phase"] != phase) or it["key"] in seen:
+                continue
+            seen.add(it["key"])
+            x = settings.get(it["key"]) or {}
+            full.append({**it, "required": bool(it["implanr_required"] or x.get("require")), "hidden": bool(x.get("hidden"))})
+        async for it in db.photo_protocol_items.find({"active": True, "scope": "institution"}):
             if phase and it["phase"] != phase:
                 continue
-            s = settings.get(key) or {}
-            full.append({"key": key, "scope": it["scope"], "phase": it["phase"], "tab": it["tab"], "sequence": it["sequence"],
-                         "label": it["label"], "view": it["view"], "implanr_required": bool(it["required"] and it["scope"] == "implanr"),
-                         "required": bool(it["required"] or s.get("require")), "hidden": bool(s.get("hidden")),
-                         "capture_hint": it.get("capture_hint") or "", "per_visit": bool(it.get("per_visit"))})
-        full.sort(key=lambda i: (i["phase"], i["tab"], i["sequence"]))
-        return {"effective": items, "all": full, "can_edit": current_user.get("role") in ADMIN_ROLES}
+            full.append({"key": it["key"], "scope": "institution", "phase": it["phase"], "tab": it["tab"], "sequence": it["sequence"],
+                         "label": it["label"], "view": it["view"], "implanr_required": False, "required": bool(it["required"]),
+                         "hidden": False, "capture_hint": it.get("capture_hint") or "", "module": "INST", "module_title": "Institution protocol"})
+        full.sort(key=lambda i: (i["phase"], i["tab"], i["module"] != "CORE", i["module"], i["label"]))
+        effective = []
+        if procedure_id:
+            proc = await svc.load_proc(procedure_id, current_user)
+            effective = await svc.effective_protocol(phase, proc)
+        return {"effective": effective, "all": full, "can_edit": current_user.get("role") in ADMIN_ROLES}
 
     @r.put("/photo-protocol/settings/{key}")
     async def set_protocol_setting(key: str, body: ProtocolSetting, current_user: dict = Depends(get_current_user)):
         if current_user.get("role") not in ADMIN_ROLES:
             raise HTTPException(status_code=403, detail="Only the institution admin can edit the protocol")
-        it = await db.photo_protocol_items.find_one({"key": key, "active": True})
+        it = await db.photo_protocol_items.find_one({"key": key, "active": True}) or next(
+            ({**c, "required": c["implanr_required"]} for c in admin_catalogue() if c["key"] == key), None)
         if not it:
             raise HTTPException(status_code=404, detail="Unknown protocol label")
         upd: Dict[str, Any] = {}
@@ -667,7 +760,7 @@ def build_router(db, get_current_user, user_from_token: Callable, log_access: Ca
     async def get_section(procedure_id: str, phase: int = Query(..., ge=1, le=5), visit_id: Optional[str] = Query(None),
                           current_user: dict = Depends(get_current_user)):
         proc = await svc.load_proc(procedure_id, current_user)
-        data = await svc.section(proc, phase, visit_id)
+        data = await svc.section(proc, phase, visit_id, current_user)
         data["can_edit"] = svc.can_edit(proc, current_user)
         return data
 
@@ -698,7 +791,7 @@ def build_router(db, get_current_user, user_from_token: Callable, log_access: Ca
                "captured_at": saved["captured_at"] or now_utc(), "created_at": now_utc(),
                "uploaded_by": current_user["_id"], "uploaded_by_name": current_user.get("name"),
                "width": saved["width"], "height": saved["height"]}
-        item = await db.photo_protocol_items.find_one({"key": protocol_key, "active": True}) if protocol_key else None
+        item = next((i for i in await svc.effective_protocol(phase, proc) if i["key"] == protocol_key), None) if protocol_key else None
         if protocol_key and not item:
             raise HTTPException(status_code=400, detail="Unknown protocol label")
         if item:
@@ -733,7 +826,8 @@ def build_router(db, get_current_user, user_from_token: Callable, log_access: Ca
             upd["tab"] = tab
             changes["tab"] = {"old": doc["tab"], "new": tab}
             # BR-04: moving tabs clears protocol label (unless same label exists there) and key flag
-            same = await db.photo_protocol_items.find_one({"label": doc.get("label_text"), "tab": tab, "phase": doc["phase"], "active": True})
+            case_items = await svc.effective_protocol(doc["phase"], proc)
+            same = next((i for i in case_items if i["tab"] == tab and i["label"] == doc.get("label_text")), None)
             if same:
                 upd.update({"protocol_key": same["key"], "label_source": "protocol", "view": same["view"]})
             else:
@@ -748,7 +842,7 @@ def build_router(db, get_current_user, user_from_token: Callable, log_access: Ca
                 if body.label_text is None:
                     upd.update({"protocol_key": None, "label_source": "none", "label_text": ""})
             else:
-                item = await db.photo_protocol_items.find_one({"key": key, "active": True})
+                item = next((i for i in await svc.effective_protocol(doc["phase"], proc) if i["key"] == key), None)
                 if not item or item["tab"] != tab or item["phase"] != doc["phase"]:
                     raise HTTPException(status_code=400, detail="That label does not belong to this phase and tab")
                 upd.update({"protocol_key": key, "label_text": item["label"], "label_source": "protocol", "view": item["view"],

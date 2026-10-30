@@ -24687,7 +24687,7 @@ async def _album_institution_name() -> str:
     doc = await db.app_settings.find_one({"_id": "institution"})
     return (doc or {}).get("name") or _implant_card.DEFAULT_INSTITUTION
 
-api_router.include_router(_case_album.build_router(db, get_current_user, _photo_svc, _album_institution_name, log_access))
+api_router.include_router(_case_album.build_router(db, get_current_user, _photo_svc, _album_institution_name, log_access, _resolve_active_implants_inline))
 
 
 @app.on_event("startup")

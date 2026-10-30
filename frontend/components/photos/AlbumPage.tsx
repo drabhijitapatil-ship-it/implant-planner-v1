@@ -6,13 +6,14 @@ import { BACKEND_URL } from '../../utils/config';
 export interface AlbumCell {
   x: number; y: number; w: number; h: number; type: 'photo' | 'placeholder' | 'empty'; slot_key: string;
   photo_id?: string; url_path?: string; label?: string; number?: number | null; date?: string; fit?: 'cover' | 'contain';
-  heading?: string; source?: string; phase?: number; tab?: string; protocol_key?: string;
+  heading?: string; source?: string; phase?: number; tab?: string; protocol_key?: string; not_available?: boolean; reason?: string | null;
 }
 export interface AlbumPageModel {
   index: number; aspect: number; backdrop: string; unit: number;
   header: { kicker: string; title: string; sub: string; right: string };
   blocks: { heading: string; x: number; y: number; w: number; h: number; cells: AlbumCell[] }[];
   texts: { x: number; y: number; w: number; h: number; text: string; size?: number; weight?: string; align?: string; color?: string }[];
+  paragraphs?: { x: number; y: number; w: number; h: number; text: string; size?: number; color?: string }[];
   panels?: { x: number; y: number; w: number; h: number; title: string; rows: [string, string][] }[];
   footer: string;
 }
@@ -60,7 +61,7 @@ export default function AlbumPage({ page, width, theme, token, onCellPress }: Pr
                 ) : c.type === 'placeholder' ? (
                   <View style={{ width: w, height: ih, borderWidth: Math.max(1, u * 0.12), borderColor: theme.muted, borderStyle: 'dashed', padding: u }}>
                     <Text style={{ fontSize: u * 0.9, fontWeight: '700', color: theme.muted }} numberOfLines={2}>{c.number ? `${c.number}. ` : ''}{c.label}</Text>
-                    <Text style={{ fontSize: u * 0.8, color: theme.muted, marginTop: u * 0.3 }}>Missing photo · tap to add</Text>
+                    <Text style={{ fontSize: u * 0.8, color: theme.muted, marginTop: u * 0.3 }}>{c.not_available ? `Not available · ${c.reason || ''}` : 'Missing photo · tap to add'}</Text>
                   </View>
                 ) : (
                   <View style={{ width: w, height: ih, backgroundColor: theme.panel }} />
@@ -77,13 +78,18 @@ export default function AlbumPage({ page, width, theme, token, onCellPress }: Pr
         </React.Fragment>
       ))}
 
+      {(page.paragraphs || []).map((p, i) => (
+        <View key={`p${i}`} style={{ position: 'absolute', left: px(p.x), top: px(p.y), width: px(p.w), height: px(p.h), overflow: 'hidden' }}>
+          <Text style={{ fontSize: u * (p.size || 1), lineHeight: u * (p.size || 1) * 1.35, color: (theme as any)[p.color || 'fg'] }}>{p.text}</Text>
+        </View>
+      ))}
       {page.texts.map((t, i) => (
         <Text key={i} style={{ position: 'absolute', left: px(t.x), top: px(t.y), width: px(t.w), fontSize: u * (t.size || 1), fontWeight: t.weight === 'bold' ? '700' : '400', color: (theme as any)[t.color || 'fg'], textAlign: (t.align as any) || 'left' }} numberOfLines={2}>{t.text}</Text>
       ))}
       {(page.panels || []).map((p, i) => {
         const step = Math.max(u * 1.5, (px(p.h) - u * 3) / Math.max(1, p.rows.length));
         return (
-          <View key={i} style={{ position: 'absolute', left: px(p.x), top: px(p.y), width: px(p.w), height: px(p.h), backgroundColor: theme.panel, borderRadius: u, padding: u }}>
+          <View key={i} style={{ position: 'absolute', left: px(p.x), top: px(p.y), width: px(p.w), height: px(p.h), backgroundColor: theme.panel, borderRadius: u, padding: u, overflow: 'hidden' }}>
             <Text style={{ fontSize: u * 1.05, fontWeight: '700', color: theme.accent, marginBottom: u * 0.6 }}>{p.title}</Text>
             {p.rows.map(([k, v], ri) => (
               <View key={ri} style={{ flexDirection: 'row', height: step }}>

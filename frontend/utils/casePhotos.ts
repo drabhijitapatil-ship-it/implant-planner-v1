@@ -34,6 +34,7 @@ export interface ProtocolLabel {
 export interface SectionEntry {
   type: 'photo' | 'placeholder';
   number: number;
+  module?: string;
   label: string;
   required?: boolean;
   needs_label?: boolean;
@@ -46,7 +47,7 @@ export interface SectionEntry {
 
 export interface SectionTab {
   key: TabKey; name: string; default_name: string; order: number; allowed_views: string[]; default_view: string;
-  renamed_by?: string | null; renamed_at?: string | null;
+  renamed_by?: string | null; renamed_at?: string | null; personalised?: boolean;
   entries: SectionEntry[]; missing: SectionEntry[]; missing_count: number; photo_count: number;
   optional: { protocol_key: string; label: string; view: string }[]; labels: ProtocolLabel[];
 }
@@ -60,6 +61,15 @@ export interface SectionData {
   procedure_id: string; phase: number; section_title: string; tabs: SectionTab[]; missing_count: number; signed_off: boolean;
   phase_reached: number; phase4_signed_off: boolean; recall_visits: { id: string; label: string; date?: string }[];
   visit_id?: string | null; consent: PhotoConsent | null; views: Record<string, string>; can_edit: boolean;
+  case_options: CaseOptions; procedure_type?: string; tooth_names: Record<string, string>;
+}
+
+export interface CaseOptions { flapless: boolean; approach: 'lateral' | 'crestal'; provisional: boolean; socket: boolean }
+
+export interface Requirement {
+  key: string; phase: number; tab: TabKey; label: string; view: string; required: boolean; sequence: number; capture_hint: string;
+  module: string; source: string; status: 'matched' | 'chosen' | 'missing' | 'not_available' | 'optional' | 'excluded';
+  photo: CasePhoto | null; reason?: string | null;
 }
 
 let cachedToken = '';
@@ -154,6 +164,14 @@ export const photoApi = {
     api.patch<{ photo: CasePhoto }>(`/procedures/${pid}/photos/${photoId}`, body).then((r) => r.data.photo),
   remove: (pid: string, photoId: string, reason: string) => api.post(`/procedures/${pid}/photos/${photoId}/remove`, { reason }),
   renameTab: (tab: TabKey, name: string | null) => api.put('/photo-config/tabs/' + tab, { display_name: name }),
+  reorderTabs: (order: TabKey[]) => api.put('/photo-config/tab-order', { order }),
+  resetTabs: () => api.delete('/photo-config/tabs'),
+  setOptions: (pid: string, body: Partial<CaseOptions>) => api.put(`/procedures/${pid}/photo-options`, body).then((r) => r.data.case_options as CaseOptions),
+  requirements: (pid: string, aid: string) => api.get(`/procedures/${pid}/albums/${aid}/requirements`).then((r) => r.data),
+  choose: (pid: string, aid: string, key: string, photoId: string) => api.post(`/procedures/${pid}/albums/${aid}/requirements/${key}/choose`, { photo_id: photoId }).then((r) => r.data),
+  notAvailable: (pid: string, aid: string, key: string, reason: string) => api.post(`/procedures/${pid}/albums/${aid}/requirements/${key}/not-available`, { reason }).then((r) => r.data),
+  undoReq: (pid: string, aid: string, key: string) => api.post(`/procedures/${pid}/albums/${aid}/requirements/${key}/undo`).then((r) => r.data),
+  excludeReq: (pid: string, aid: string, key: string) => api.post(`/procedures/${pid}/albums/${aid}/requirements/${key}/exclude`).then((r) => r.data),
   consent: (pid: string, body: Record<string, any>) => api.put(`/procedures/${pid}/photo-consent`, body).then((r) => r.data.consent as PhotoConsent | null),
 };
 

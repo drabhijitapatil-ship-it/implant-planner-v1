@@ -1,0 +1,41 @@
+{
+  "summary": "Tested spec v1.7 round 1 (backend + web frontend at 390x844). BACKEND 5/5 pytest pass (test_iter459_v17.py): personal tab names/order (other users keep defaults, duplicate name 400, bad order 400, reset); site-specific protocol resolver for case 69cfb036 (site 14, tooth name, module text, flapless removes flap/suture placeholders); catalogue with module_title + can_edit, require setting adds a placeholder, student 403; 3-step album flow (27 required, upload+choose -> chosen, re-choosing for another requirement returns now_missing, cross-phase 400, layout gate 409, invalid reason 400, NA all -> complete -> layout/album 200, undo -> missing, cover kicker/paragraphs/panels, cover edit + null restore, summary >1200 -> 400, PDF + PNG(zip) export). FRONTEND: Protocol line with tooth name, opt-flapless/opt-provisional chips (flapless toggle hides Phase 2 flap placeholders and brings them back), 'Why:' module line, personal rename modal with move-tab-left/right and 'Reset all' after a rename; album stepper (3 steps), match-progress, match-phase-1..4, req rows, requirement-picker with upload/not-available (window.prompt '1' works), next-layout disabled until complete then enabled, layout chips without poster, views/formats/backdrops/options/preview, create-album -> cover editor (save + restore work), 'Page 1 · Cover', use-* chips, export-pdf/png trigger downloads; Profile -> link-photo-protocol shows module titles and no tab-order block. Found and fixed a native-crash bug in the requirement picker (empty-string text node). No deprecated Expo packages found. All test state cleaned up.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/procedures/{id}/albums/{aid}/requirements/{key}/not-available and /exclude", "issue": "They don't check that the key exists. An unknown key (e.g. 'bogus_key') returns 200 and is saved into album.not_available / excluded. They should return 404 like /choose does."},
+      {"endpoint": "GET /api/procedures/{id}/albums/{aid}/pages (cover)", "issue": "Key details on the cover show 'Age / Sex: —' and 'Implant: —' for the completed case. Check whether the data is really missing or the resolver isn't reading the patient/implant fields."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Album requirement-picker (app/procedures/album/[id].tsx:345)", "issue": "`{p.label_text && ...}` rendered an empty string inside a TouchableOpacity when the photo had no label. On web this logged the console error 'Unexpected text node: . A text node cannot be a child of a <View>'. On native it would crash ('Text strings must be rendered within a <Text>'). FIXED by testing agent: changed to `!!p.label_text`.", "testID": "requirement-picker", "priority": "HIGH (fixed)"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Album – Layout/Album step", "issues": ["With the before_after layout, both cover Before/After panels and the page-2 Before/After cells are empty dark boxes because no same-view pair exists (Buccal · implant site), even though Phase 1 has matched occlusal/smile photos. Consider a fallback pair or a 'No matching before/after pair' caption instead of blank boxes."]},
+      {"screen": "Album – Not available (web)", "issues": ["On web the reason is picked with window.prompt where the user types a number (1-4). It works, but the UX is poor. An in-sheet list of reason chips would be better and would match native."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iter459_v17.py", "/app/backend/tests/album_state_helper.py", "/app/test_reports/pytest/pytest_iter459.xml"],
+  "action_items": [
+    "Return 404 from requirements/{key}/not-available and /exclude when the key is not a requirement of the album.",
+    "Cover/Before-After: when no same-view before/after pair exists, show a fallback or a caption instead of empty panels.",
+    "Check the cover key details 'Age / Sex' and 'Implant' showing '—' on case 69cfb036.",
+    "Optional: replace the web window.prompt reason picker with in-sheet reason chips.",
+    "Split large files: case_album.py (1088 lines) and case_photos.py (975 lines) are over 700 lines."
+  ],
+  "critical_code_review_comments": [
+    "case_album.py patch_album only checks the step gate when the step changes. If a photo is later removed, an album already at step 'album' stays there with missing requirements. Consider re-validating on GET /pages or export.",
+    "choose_requirement_photo relabels the photo before the slot update. That is fine, but it can silently steal a 'matched by label' photo from another required slot (now_missing covers this in the UI alert).",
+    "Placeholder entries in photo-section have no 'required' field (only required items produce placeholders). Adding required:true would make the response consistent with photo entries."
+  ],
+  "updated_files": ["/app/frontend/app/procedures/album/[id].tsx (line 345 `!!p.label_text`; added testID picker-close)", "/app/backend/tests/test_iter459_v17.py (new)", "/app/backend/tests/album_state_helper.py (new)"],
+  "success_rate": {"backend": "100% (5/5)", "frontend": "100% of requested flows (1 bug found and fixed)"},
+  "seed_data_creation": "None persisted. Test photos uploaded during pytest were removed. All NA marks, chosen slots and covers were undone. Albums are back at step match_photos, admin tab prefs reset, flapless=false, ip_opposing_arch_occlusal require=false. Album 6ae221d67c38714a67eb6eeb layout set back to 'sequence' after the UI test changed it to before_after.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use `python /app/backend/tests/album_state_helper.py mark` to make the first album complete (all missing -> NA) for UI layout/album-step tests, and `... undo` to restore. The web picker NA uses window.prompt (accept '1'). Wait ~1.5s after opening requirement-picker (slide animation) before clicking its buttons. PNG export returns application/zip for multi-page albums.",
+  "rca_of_issue": "Text-node bug: in the requirement picker, an unlabelled photo has label_text ''. `'' && <Text/>` evaluates to '', which React renders as a raw string inside a View. Mitigation: coerce to boolean (applied)."
+}

@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import api from '../../utils/api';
 
-interface Item { key: string; scope: string; phase: number; tab: string; sequence: number; label: string; view: string; implanr_required: boolean; required: boolean; hidden: boolean; capture_hint: string; }
+interface Item { key: string; scope: string; phase: number; tab: string; sequence?: number; label: string; view: string; implanr_required: boolean; required: boolean; hidden: boolean; capture_hint: string; module?: string; module_title?: string; }
 interface Tab { key: string; name: string; default_name: string; order: number; allowed_views: string[]; }
 
 const PHASES = [1, 2, 3, 4, 5];
@@ -56,15 +56,6 @@ export default function PhotoProtocolAdmin() {
       await load();
     } catch (e: any) { Alert.alert('Error', e?.response?.data?.detail || 'Try again'); }
   };
-  const move = async (idx: number, dir: -1 | 1) => {
-    const order = tabs.map((t) => t.key);
-    const j = idx + dir;
-    if (j < 0 || j >= order.length) return;
-    [order[idx], order[j]] = [order[j], order[idx]];
-    try { await api.put('/photo-config/tab-order', { order }); await load(); }
-    catch (e: any) { Alert.alert('Error', e?.response?.data?.detail || 'Try again'); }
-  };
-
   const current = tabs.find((t) => t.key === tab);
   const list = items.filter((i) => i.phase === phase && i.tab === tab);
 
@@ -79,24 +70,7 @@ export default function PhotoProtocolAdmin() {
       </View>
       {loading ? <ActivityIndicator color="#0D47A1" style={{ marginTop: 40 }} /> : (
         <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-          <Text style={styles.groupLabel}>Tab order {canEdit ? '(drag with arrows)' : ''}</Text>
-          <View style={styles.card}>
-            {tabs.map((t, i) => (
-              <View key={t.key} style={styles.tabRow} testID={`tab-order-${t.key}`}>
-                <Text style={styles.tabOrderNum}>{i + 1}</Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.tabName}>{t.name}</Text>
-                  {t.name !== t.default_name && <Text style={styles.tabDefault}>Default: {t.default_name}</Text>}
-                </View>
-                {canEdit && (
-                  <View style={{ flexDirection: 'row' }}>
-                    <TouchableOpacity style={styles.arrow} onPress={() => move(i, -1)} disabled={i === 0} testID={`tab-up-${t.key}`}><Ionicons name="chevron-up" size={20} color={i === 0 ? '#CFD8DC' : '#0D47A1'} /></TouchableOpacity>
-                    <TouchableOpacity style={styles.arrow} onPress={() => move(i, 1)} disabled={i === tabs.length - 1} testID={`tab-down-${t.key}`}><Ionicons name="chevron-down" size={20} color={i === tabs.length - 1 ? '#CFD8DC' : '#0D47A1'} /></TouchableOpacity>
-                  </View>
-                )}
-              </View>
-            ))}
-          </View>
+          <Text style={styles.note}>Tab names and order are personal — every user sets their own from any Patient Photograph section. The protocol below is resolved per case from the implant procedure and FDI sites (labels show their templates).</Text>
 
           <Text style={styles.groupLabel}>Protocol labels</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
@@ -120,7 +94,7 @@ export default function PhotoProtocolAdmin() {
                 <Text style={styles.itemNum}>{i + 1}.</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.itemLabel, it.hidden && { textDecorationLine: 'line-through', color: '#90A4AE' }]}>{it.label}</Text>
-                  <Text style={styles.itemMeta}>{views[it.view] || it.view} · {it.scope === 'implanr' ? (it.implanr_required ? 'Implanr standard · required everywhere' : 'Implanr optional') : 'Institution label'}</Text>
+                  <Text style={styles.itemMeta}>{it.module_title ? `${it.module_title} · ` : ''}{it.scope === 'implanr' ? (it.implanr_required ? 'Implanr required' : 'Implanr optional') : 'Institution label'}</Text>
                 </View>
                 <View style={styles.toggles}>
                   <View style={styles.toggle}>
