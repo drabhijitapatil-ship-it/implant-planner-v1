@@ -1,0 +1,45 @@
+{
+  "summary": "M4 Case Album tested on case 69cfb036a19e1d1819e0f6fd. BACKEND 14/14 pytest pass: list has status+approval; pptx export blocked while draft (409); submit binds hash and sets submitted_by_name; double submit 409; self-approve 403; student approve 403; return note <3 chars 422; supervisor return sets return_note; resubmit clears the note; PATCH backdrop while submitted drops to draft and approve then gives 409; approve by Paresh.gandhi sets approved_file/approved_version; pdf/png(zip)/pptx exports work (PPTX opens in python-pptx, slide count == page_count 8); edit after approval drops to draft, pptx 409 while the last approved PDF is still served 200; N2/N3/N4 notifications present; N1 PhotoService.signoff_notice writes photo_protocol_snapshots.1 and creates photo_missing notifications (cleaned up). server.py calls _photo_signoff_notice after all 4 sign-off status updates (lines 16051/16510/16757/17435). Paresh.gandhi has supervisor access to the case, so no alternate account was needed. FRONTEND (390x844): found and FIXED 1 bug: after Submit/Approve/Return the status shown on screen did not change until reload (stale album state). After the fix the whole flow works: Draft -> Submit -> 'Awaiting faculty approval' + self-approval hint -> Paresh returns with a note -> 'Returned for changes' + note shown -> Abhijit sees 'Resubmit for approval' -> Paresh approves -> 'Approved' -> export-pptx downloads case-album_sequence_v503.pptx (42KB). Cleanup done: all 25 not-available marks undone; album is draft, step match_photos, backdrop black.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/procedures/{id}/albums/{aid}/submit", "issue": "Submitting an album that is already approved and unchanged is allowed. It moves the album to 'submitted' and blocks pptx/png exports until it is approved again. Consider a 409 when status=='approved' and approved_hash equals the current hash."},
+      {"endpoint": "POST /api/procedures/{id}/albums/{aid}/return", "issue": "The submitter is not checked here, so an admin who submitted the album can also return it. Approve correctly blocks the submitter. Decide whether return should follow the same rule."},
+      {"endpoint": "PhotoService.notify (case_photos.py:574)", "issue": "created_at uses naive datetime.utcnow(), while the rest of the module uses the timezone-aware now_utc()."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "loadAll in album/[id].tsx", "issue": "FIXED: approvalAction, choose, uploadInto, notAvailable, undo and exclude all called loadAll(album) with the old album object, which overrode the fresh m.albums data. Status and version therefore stayed stale after Submit/Approve/Return (e.g. still showed 'Draft' after a successful submit). loadAll now uses the fresh album from the list that matches a.id.", "testID": "album-status", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "Approval/export error feedback on web", "issue": "Errors are reported only through Alert.alert, which does nothing on react-native-web. On web, a 403 self-approve or a 409 export while draft therefore fails silently.", "affected_testIDs": ["album-approve", "export-pptx", "export-png", "album-submit"]}
+    ],
+    "design_issues": [
+      {"screen": "Album step 3 / approval-panel", "issues": [
+        "The submitter (admin, who is also faculty) still sees an enabled Approve button. The backend always rejects it with 403. Hide or disable Approve when approval.submitted_by === user.id.",
+        "Export PNG/PPTX buttons look fully enabled when the album is not approved, and tapping them gives a 409. Disable them or mark them as locked unless status==='approved' (PDF can stay enabled when approved_file exists)."
+      ]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iter460_m4.py", "/app/test_reports/pytest/iter460_m4.xml"],
+  "action_items": [
+    "Review the loadAll fix in /app/frontend/app/procedures/album/[id].tsx line 54 (it now prefers the fresh album from the server list).",
+    "Show approval/export errors on web too (inline error text or window.alert fallback), since Alert.alert does nothing on web.",
+    "Hide or disable album-approve for the submitter, and disable png/pptx export until the album is approved.",
+    "Optional: block resubmitting an approved, unchanged album; decide whether the submitter may return their own album."
+  ],
+  "critical_code_review_comments": [
+    "case_album.py is 1291 lines and server.py is 25k lines; consider splitting the album router and renderers (pdf/png/pptx) into their own modules.",
+    "ReturnBody min_length=3 is checked before strip(), so a note like '   a' passes validation.",
+    "FACULTY is defined in the middle of build_router (line 1116) but used by the approve/return handlers; move it to module level for clarity."
+  ],
+  "updated_files": ["/app/frontend/app/procedures/album/[id].tsx", "/app/backend/tests/test_iter460_m4.py"],
+  "success_rate": {"backend": "100% (14/14)", "frontend": "100% after the stale-state fix (failed before the fix)"},
+  "seed_data_creation": "None. Album status/approval notifications (album_submitted/approved/returned) created by the flow remain; N1 photo_missing notifications and the snapshot written by the test were removed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "test_iter460_m4.py cleans up after itself: the fixture marks missing requirements not-available, moves to step 'album', and undoes the marks in teardown. Album 6ae221d67c38714a67eb6eeb is left as draft, step match_photos, backdrop black, with approved_file set from the last approval. Paresh.gandhi is the case supervisor; Abhijit.patil is admin + faculty.",
+  "rca_of_issue": "Status not updating after Submit: approvalAction -> loadAll(album) with the old object; inside loadAll, 'cur = a || m.albums[0]' kept the old object, so setAlbum() restored status 'draft' even though the backend returned 200 and status 'submitted'. Mitigation applied: cur = (a && m.albums.find(x => x.id === a.id)) || a || m.albums[0]."
+}

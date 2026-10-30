@@ -1,16 +1,20 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Switch, TextInput, Platform, Share, Modal, Image, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Switch, TextInput, Platform, Share, Modal, Image, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import api, { getToken } from '../../../utils/api';
+import { useAuth } from '../../../contexts/AuthContext';
+import { showAlert } from '../../../utils/showAlert';
 import { BACKEND_URL } from '../../../utils/config';
 import { photoToken, photoFileUrl, photoApi, pickPhotos, uploadCasePhoto, Requirement, CasePhoto, fmtDate } from '../../../utils/casePhotos';
 import AlbumPage, { AlbumCell, AlbumPageModel, Theme } from '../../../components/photos/AlbumPage';
 
-interface Album { id: string; name: string; layout: string; format: string; backdrop: string; options: Record<string, any>; slot_overrides: Record<string, string>; version: number; step: 'match_photos' | 'layout' | 'album'; cover: { title?: string; summary?: string; show_details?: boolean }; }
+interface Album { id: string; name: string; layout: string; format: string; backdrop: string; options: Record<string, any>; slot_overrides: Record<string, string>; version: number; step: 'match_photos' | 'layout' | 'album'; cover: { title?: string; summary?: string; show_details?: boolean }; status: 'draft' | 'submitted' | 'approved' | 'returned'; approval: { submitted_by?: string; submitted_by_name?: string; submitted_at?: string; approved_by_name?: string; approved_at?: string; approved_hash?: string; approved_version?: number; approved_file?: string; returned_by_name?: string; return_note?: string | null }; }
+const STATUS_TEXT: Record<string, string> = { draft: 'Draft — not yet submitted', submitted: 'Awaiting faculty approval', approved: 'Approved', returned: 'Returned for changes' };
+const STATUS_TINT: Record<string, string> = { draft: '#78909C', submitted: '#F57C00', approved: '#2E7D32', returned: '#C62828' };
 interface Meta { albums: Album[]; unlocked: boolean; can_edit: boolean; layouts: { key: string; label: string }[]; formats: { key: string; label: string }[]; backdrops: string[]; views: Record<string, string>; }
 interface Pages { pages: AlbumPageModel[]; missing: any[]; page_count: number; theme: Record<string, Theme>; options: Record<string, any>; consent: any; allowed_uses: string[]; cover_defaults: { title: string; summary: string }; }
 interface ReqData { requirements: Requirement[]; others: Record<string, CasePhoto[]>; required_total: number; ready: number; complete: boolean; tabs: { key: string; name: string }[]; reasons: string[]; }
@@ -26,6 +30,8 @@ export default function AlbumBuilderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const procedureId = String(id);
   const router = useRouter();
+  const { user } = useAuth();
+  const isFaculty = ['supervisor', 'implant_incharge', 'administrator'].includes(String((user as any)?.role || ''));
   const { width } = useWindowDimensions();
   const [meta, setMeta] = useState<Meta | null>(null);
   const [album, setAlbum] = useState<Album | null>(null);
@@ -46,7 +52,7 @@ export default function AlbumBuilderScreen() {
   const loadAll = useCallback(async (a?: Album | null) => {
     const [t, m] = await Promise.all([photoToken(), api.get<Meta>(`/procedures/${procedureId}/albums`).then((r) => r.data)]);
     setToken(t); setMeta(m);
-    let cur = a || m.albums[0];
+    let cur = (a && m.albums.find((x) => x.id === a.id)) || a || m.albums[0];
     if (!cur && m.unlocked && m.can_edit) cur = (await api.post(`/procedures/${procedureId}/albums`, {})).data.album;
     if (!cur) return;
     setAlbum(cur);
@@ -57,13 +63,13 @@ export default function AlbumBuilderScreen() {
     setCoverDirty(false);
   }, [procedureId]);
 
-  useEffect(() => { loadAll().catch((e) => Alert.alert('Album', e?.response?.data?.detail || 'Could not open the case album')).finally(() => setLoading(false)); }, [loadAll]);
+  useEffect(() => { loadAll().catch((e) => showAlert('Album', e?.response?.data?.detail || 'Could not open the case album')).finally(() => setLoading(false)); }, [loadAll]);
 
   const patch = async (body: Record<string, any>, tag = 'patch') => {
     if (!album) return;
     setBusy(tag);
     try { const a = (await api.patch(`/procedures/${procedureId}/albums/${album.id}`, body)).data.album as Album; await loadAll(a); }
-    catch (e: any) { Alert.alert('Could not update', e?.response?.data?.detail || 'Try again'); }
+    catch (e: any) { showAlert('Could not update', e?.response?.data?.detail || 'Try again'); }
     finally { setBusy(null); }
   };
   const goStep = (step: Album['step']) => patch({ step }, 'step');
@@ -75,8 +81,8 @@ export default function AlbumBuilderScreen() {
       const res = await photoApi.choose(procedureId, album.id, r.key, photoId);
       setPicker(null); setUseFor(null);
       await loadAll(album);
-      if (res.now_missing?.length) Alert.alert('Photo moved', `${res.now_missing.join(', ')} ${res.now_missing.length === 1 ? 'is' : 'are'} now missing because that photograph was relabelled.`);
-    } catch (e: any) { Alert.alert('Could not use this photo', e?.response?.data?.detail || 'Try again'); }
+      if (res.now_missing?.length) showAlert('Photo moved', `${res.now_missing.join(', ')} ${res.now_missing.length === 1 ? 'is' : 'are'} now missing because that photograph was relabelled.`);
+    } catch (e: any) { showAlert('Could not use this photo', e?.response?.data?.detail || 'Try again'); }
     finally { setBusy(null); }
   };
   const uploadInto = async (r: Requirement) => {
@@ -89,7 +95,7 @@ export default function AlbumBuilderScreen() {
       await photoApi.choose(procedureId, album.id, r.key, up.photo.id);
       setPicker(null);
       await loadAll(album);
-    } catch (e: any) { Alert.alert('Upload failed', e?.response?.data?.detail || e?.message || 'Try again'); }
+    } catch (e: any) { showAlert('Upload failed', e?.response?.data?.detail || e?.message || 'Try again'); }
     finally { setBusy(null); }
   };
   const [reasonPick, setReasonPick] = useState(false);
@@ -97,19 +103,31 @@ export default function AlbumBuilderScreen() {
     if (!album) return;
     setBusy(r.key);
     try { await photoApi.notAvailable(procedureId, album.id, r.key, reason); setReasonPick(false); setPicker(null); await loadAll(album); }
-    catch (e: any) { Alert.alert('Could not save', e?.response?.data?.detail || 'Try again'); }
+    catch (e: any) { showAlert('Could not save', e?.response?.data?.detail || 'Try again'); }
     finally { setBusy(null); }
   };
   const undo = async (r: Requirement) => { if (!album) return; setBusy(r.key); try { await photoApi.undoReq(procedureId, album.id, r.key); setPicker(null); await loadAll(album); } finally { setBusy(null); } };
   const exclude = async (r: Requirement) => { if (!album) return; setBusy(r.key); try { await photoApi.excludeReq(procedureId, album.id, r.key); setPicker(null); await loadAll(album); } finally { setBusy(null); } };
 
-  const exportAlbum = async (fmt: 'pdf' | 'png') => {
+  const approvalAction = async (action: 'submit' | 'approve' | 'return', note?: string) => {
+    if (!album) return;
+    setBusy(action);
+    try {
+      await api.post(`/procedures/${procedureId}/albums/${album.id}/${action}`, action === 'return' ? { note } : {});
+      await loadAll(album);
+    } catch (e: any) { showAlert('Not possible', e?.response?.data?.detail || 'Try again'); }
+    finally { setBusy(null); }
+  };
+  const [returnNote, setReturnNote] = useState('');
+  const [returning, setReturning] = useState(false);
+
+  const exportAlbum = async (fmt: 'pdf' | 'png' | 'pptx') => {
     if (!album) return;
     setBusy(fmt);
     try {
       const url = `${BACKEND_URL}/api/procedures/${procedureId}/albums/${album.id}/export?fmt=${fmt}&intended_use=${use}`;
       const t = (await getToken('access_token')) || '';
-      const ext = fmt === 'pdf' ? 'pdf' : (pages && pages.page_count > 1 ? 'zip' : 'png');
+      const ext = fmt === 'pdf' ? 'pdf' : fmt === 'pptx' ? 'pptx' : (pages && pages.page_count > 1 ? 'zip' : 'png');
       const fname = `case-album_${album.layout}_v${album.version}.${ext}`;
       if (Platform.OS === 'web') {
         const res = await fetch(url, { headers: { Authorization: `Bearer ${t}` } });
@@ -122,7 +140,7 @@ export default function AlbumBuilderScreen() {
         if (r.status !== 200) throw new Error('Export refused — check consent for this intended use');
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(r.uri, { dialogTitle: 'Share case album' }); else await Share.share({ url: r.uri });
       }
-    } catch (e: any) { Alert.alert('Export failed', e?.message || 'Could not export the album'); }
+    } catch (e: any) { showAlert('Export failed', e?.message || 'Could not export the album'); }
     finally { setBusy(null); }
   };
 
@@ -142,6 +160,8 @@ export default function AlbumBuilderScreen() {
   const opts = album?.options || {};
   const faceAllowed = !!pages?.consent?.identifiable_face_allowed;
   const step = album?.step || 'match_photos';
+  const canExport = { all: album?.status === 'approved', pdf: album?.status === 'approved' || !!album?.approval?.approved_file };
+  const isSubmitter = !!album && album.approval.submitted_by === (user as any)?.id;
   const stepIdx = STEPS.findIndex((s) => s.key === step);
 
   const renderReq = (r: Requirement) => (
@@ -301,23 +321,61 @@ export default function AlbumBuilderScreen() {
                 <View style={{ paddingHorizontal: 16, gap: 14 }}>
                   {pages?.pages.map((p) => <View key={p.index}><Text style={styles.pageNum}>Page {p.index}{p.index === 1 ? ' · Cover' : ''}</Text><AlbumPage page={p} width={pageW} theme={theme} token={token} onCellPress={canEdit ? openSlotPicker : undefined} /></View>)}
                 </View>
+                <Text style={styles.groupLabel}>Approval</Text>
+                <View style={[styles.optionsBox, { paddingVertical: 12 }]} testID="approval-panel">
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <View style={[styles.statusDot, { backgroundColor: STATUS_TINT[album.status] }]} />
+                    <Text style={[styles.statusText, { color: STATUS_TINT[album.status] }]} testID="album-status">{STATUS_TEXT[album.status]}</Text>
+                  </View>
+                  {album.status === 'submitted' && <Text style={styles.optHint}>Submitted by {album.approval.submitted_by_name} · {fmtDate(album.approval.submitted_at)}</Text>}
+                  {album.status === 'approved' && <Text style={styles.optHint}>Approved by {album.approval.approved_by_name} · {fmtDate(album.approval.approved_at)} · version {album.approval.approved_version}</Text>}
+                  {album.status === 'returned' && !!album.approval.return_note && <Text style={styles.returnNote} testID="return-note">“{album.approval.return_note}” — {album.approval.returned_by_name}</Text>}
+                  {album.status === 'draft' && !!album.approval.approved_file && <Text style={styles.optHint}>Changed since approval — the last approved PDF stays downloadable below.</Text>}
+                  {canEdit && (album.status === 'draft' || album.status === 'returned') && (
+                    <TouchableOpacity style={[styles.primaryBtn, { marginHorizontal: 0 }, (!req.complete || !!busy) && { opacity: 0.5 }]} disabled={!req.complete || !!busy} onPress={() => approvalAction('submit')} testID="album-submit">
+                      <Text style={styles.primaryText}>{album.status === 'returned' ? 'Resubmit for approval' : 'Submit for faculty approval'}</Text>
+                    </TouchableOpacity>
+                  )}
+                  {isFaculty && album.status === 'submitted' && isSubmitter && <Text style={styles.optHint}>You submitted this album — another faculty member must approve or return it.</Text>}
+                  {isFaculty && album.status === 'submitted' && !isSubmitter && (
+                    <View style={{ gap: 8, marginTop: 8 }}>
+                      {returning ? (
+                        <View style={{ gap: 8 }}>
+                          <TextInput value={returnNote} onChangeText={setReturnNote} placeholder="What should change? (required)" placeholderTextColor="#90A4AE" style={styles.input} maxLength={600} testID="return-note-input" />
+                          <View style={{ flexDirection: 'row', gap: 8 }}>
+                            <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReturning(false)}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
+                            <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#C62828' }, returnNote.trim().length < 3 && { opacity: 0.5 }]} disabled={returnNote.trim().length < 3 || !!busy} onPress={() => { approvalAction('return', returnNote.trim()); setReturning(false); setReturnNote(''); }} testID="album-return-confirm"><Text style={styles.exportText}>Return</Text></TouchableOpacity>
+                          </View>
+                        </View>
+                      ) : (
+                        <View style={{ flexDirection: 'row', gap: 8 }}>
+                          <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReturning(true)} testID="album-return"><Text style={[styles.secondaryText, { color: '#C62828' }]}>Return with note</Text></TouchableOpacity>
+                          <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#2E7D32' }, !!busy && { opacity: 0.6 }]} disabled={!!busy} onPress={() => approvalAction('approve')} testID="album-approve"><Text style={styles.exportText}>Approve</Text></TouchableOpacity>
+                        </View>
+                      )}
+                    </View>
+                  )}
+                </View>
                 <Text style={styles.groupLabel}>Export</Text>
-                <Text style={styles.exportHint}>Intended use — exports are allowed only for uses the patient consented to.</Text>
+                <Text style={styles.exportHint}>{album.status === 'approved' ? 'Intended use — exports are allowed only for uses the patient consented to.' : 'Exports unlock once the album is approved' + (album.approval.approved_file ? ' (last approved PDF still available).' : '.')}</Text>
                 <View style={styles.chipWrap}>
                   {Object.entries(USE_LABELS).map(([k, l]) => {
                     const allowed = pages?.allowed_uses?.includes(k);
                     return (
-                      <TouchableOpacity key={k} style={[styles.chipSm, use === k && styles.chipActive, !allowed && { opacity: 0.45 }]} onPress={() => allowed ? setUse(k) : Alert.alert('Not consented', `The patient has not consented to ${l.toLowerCase()} use.`)} testID={`use-${k}`}>
+                      <TouchableOpacity key={k} style={[styles.chipSm, use === k && styles.chipActive, !allowed && { opacity: 0.45 }]} onPress={() => allowed ? setUse(k) : showAlert('Not consented', `The patient has not consented to ${l.toLowerCase()} use.`)} testID={`use-${k}`}>
                         <Ionicons name={allowed ? 'checkmark-circle' : 'close-circle'} size={14} color={use === k ? '#FFF' : allowed ? '#2E7D32' : '#C62828'} /><Text style={[styles.chipText, use === k && styles.chipTextActive]}>{l}</Text>
                       </TouchableOpacity>
                     );
                   })}
                 </View>
                 <View style={styles.exportRow}>
-                  <TouchableOpacity style={[styles.exportBtn, !!busy && { opacity: 0.6 }]} onPress={() => exportAlbum('pdf')} disabled={!!busy} testID="export-pdf">{busy === 'pdf' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="document-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PDF</Text></TouchableOpacity>
-                  <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#1565C0' }, !!busy && { opacity: 0.6 }]} onPress={() => exportAlbum('png')} disabled={!!busy} testID="export-png">{busy === 'png' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="image-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PNG{pages && pages.page_count > 1 ? ' (ZIP)' : ''}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.exportBtn, (!!busy || !canExport.pdf) && { opacity: 0.5 }]} onPress={() => exportAlbum('pdf')} disabled={!!busy || !canExport.pdf} testID="export-pdf">{busy === 'pdf' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="document-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PDF</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#1565C0' }, (!!busy || !canExport.all) && { opacity: 0.5 }]} onPress={() => exportAlbum('png')} disabled={!!busy || !canExport.all} testID="export-png">{busy === 'png' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="image-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PNG{pages && pages.page_count > 1 ? ' (ZIP)' : ''}</Text></TouchableOpacity>
                 </View>
-                <Text style={styles.versionText}>Version {album.version} · Faculty approval and PPTX export arrive in the next milestone.</Text>
+                <View style={styles.exportRow}>
+                  <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#6A1B9A' }, (!!busy || !canExport.all) && { opacity: 0.5 }]} onPress={() => exportAlbum('pptx')} disabled={!!busy || !canExport.all} testID="export-pptx">{busy === 'pptx' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="easel-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PowerPoint (PPTX)</Text></TouchableOpacity>
+                </View>
+                <Text style={styles.versionText}>Version {album.version}{album.status === 'approved' ? ' · approved' : ''}</Text>
               </View>
             )}
           </ScrollView>
@@ -472,6 +530,9 @@ const styles = StyleSheet.create({
   secondaryBtn: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14, alignItems: 'center', minHeight: 44, justifyContent: 'center', backgroundColor: '#FFF' },
   secondaryText: { color: '#546E7A', fontWeight: '600' },
   versionText: { fontSize: 11, color: '#90A4AE', textAlign: 'center', marginTop: 12, paddingHorizontal: 16 },
+  statusDot: { width: 10, height: 10, borderRadius: 5 },
+  statusText: { fontSize: 14, fontWeight: '700' },
+  returnNote: { fontSize: 13, color: '#B71C1C', marginTop: 6, fontStyle: 'italic' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, paddingBottom: 28, maxHeight: '85%' },
   sheetTitle: { fontSize: 16, fontWeight: '700', color: '#263238' },

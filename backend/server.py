@@ -16048,6 +16048,7 @@ async def request_phase1_approval(
         {"_id": ObjectId(procedure_id)},
         {"$set": update_fields},
     )
+    await _photo_signoff_notice(procedure_id, 1, current_user)
     # iter-Jun-2026: In-Charge self-submit lands directly in phase1_approved → notify assistant.
     await _maybe_notify_assistant_added(procedure_id)
 
@@ -16506,6 +16507,7 @@ async def submit_phase2(
         {"_id": ObjectId(procedure_id)},
         {"$set": update_data}
     )
+    await _photo_signoff_notice(procedure_id, 2, current_user)
     
     # Notify both supervisor and implant incharge
     await db.notifications.insert_one({
@@ -16752,6 +16754,7 @@ async def submit_stage2_surgical(
     )
 
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
+    await _photo_signoff_notice(procedure_id, 3, current_user)
 
     # Notify approvers
     for uid in [procedure["supervisor_id"], procedure["implant_incharge_id"]]:
@@ -17429,6 +17432,7 @@ async def submit_phase4_step2(
     )
 
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
+    await _photo_signoff_notice(procedure_id, 4, current_user)
 
     # Notify supervisor and incharge
     for uid in filter(None, [procedure.get("supervisor_id"), procedure.get("implant_incharge_id")]):
@@ -24688,6 +24692,15 @@ async def _album_institution_name() -> str:
     return (doc or {}).get("name") or _implant_card.DEFAULT_INSTITUTION
 
 api_router.include_router(_case_album.build_router(db, get_current_user, _photo_svc, _album_institution_name, log_access, _resolve_active_implants_inline))
+
+
+async def _photo_signoff_notice(procedure_id: str, phase: int, actor: dict):
+    """N1 — on a sign-off request, tell student + faculty which required photographs are missing (never blocks)."""
+    try:
+        await _photo_svc.signoff_notice(procedure_id, phase, actor)
+    except Exception as exc:  # noqa: BLE001
+        logging.getLogger(__name__).warning("photo sign-off notice failed: %s", exc)
+
 
 
 @app.on_event("startup")

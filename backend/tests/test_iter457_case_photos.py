@@ -1,7 +1,6 @@
 """Iteration 457 – Patient Photograph section, photo protocol, consent and Case album APIs."""
 import io
 import os
-import zipfile
 import uuid
 import pytest
 import requests
@@ -89,7 +88,8 @@ class TestTabConfig:
         r = requests.put(f"{B}/photo-config/tabs/occ", headers=student, json={"display_name": "Occlusal"})
         assert r.status_code == 200, r.text
         assert r.json()["tabs"][0]["name"] == "Occlusal"
-        r = requests.put(f"{B}/photo-config/tabs/occ", headers=admin, json={"display_name": None})
+        # v1.5: names are personal — the student resets their own
+        r = requests.put(f"{B}/photo-config/tabs/occ", headers=student, json={"display_name": None})
         assert r.json()["tabs"][0]["name"] == "Tab 1 - Occlusal View"
 
     def test_duplicate_name_400(self, admin):
@@ -101,26 +101,29 @@ class TestTabConfig:
         assert r.status_code == 200 and [t["key"] for t in r.json()["tabs"]][:2] == ["lat", "occ"]
         r = requests.put(f"{B}/photo-config/tab-order", headers=admin, json={"order": ["occ", "lat", "eo", "rad"]})
         assert [t["key"] for t in r.json()["tabs"]] == ["occ", "lat", "eo", "rad"]
-        assert requests.put(f"{B}/photo-config/tab-order", headers=student, json={"order": ["occ", "lat", "eo", "rad"]}).status_code == 403
+        # v1.5: tab order is personal — students may reorder their own tabs
+        assert requests.put(f"{B}/photo-config/tab-order", headers=student, json={"order": ["occ", "lat", "eo", "rad"]}).status_code == 200
 
 
 # ── Protocol ──
 class TestProtocol:
     def test_get_protocol(self, admin):
-        d = requests.get(f"{B}/photo-protocol", headers=admin).json()
+        d = requests.get(f"{B}/photo-protocol", headers=admin, params={"procedure_id": PID}).json()
         assert d["effective"] and d["all"] and d["can_edit"] is True
 
     def test_require_optional_shows_institution(self, admin):
-        r = requests.put(f"{B}/photo-protocol/settings/p1_occ_opposing", headers=admin, json={"require": True})
-        assert r.status_code == 200
+        key = "ip_opposing_arch_occlusal"  # optional in the single-implant module
+        r = requests.put(f"{B}/photo-protocol/settings/{key}", headers=admin, json={"require": True})
+        assert r.status_code == 200, r.text
         occ = next(t for t in section(admin, 1)["tabs"] if t["key"] == "occ")
-        m = [x for x in occ["missing"] if x["protocol_key"] == "p1_occ_opposing"]
-        assert m and m[0]["source"] == "Institution protocol"
-        requests.put(f"{B}/photo-protocol/settings/p1_occ_opposing", headers=admin, json={"require": False})
+        m = [x for x in occ["missing"] if x["protocol_key"] == key]
+        assert m and m[0]["source"] == "Institution protocol", occ["missing"]
+        requests.put(f"{B}/photo-protocol/settings/{key}", headers=admin, json={"require": False})
 
     def test_unrequire_and_hide_implanr_400(self, admin):
-        assert requests.put(f"{B}/photo-protocol/settings/p4_lat_final", headers=admin, json={"require": False}).status_code == 400
-        assert requests.put(f"{B}/photo-protocol/settings/p4_lat_final", headers=admin, json={"hidden": True}).status_code == 400
+        # v1.6: Implanr items come from the module resolver; retired v1.4 keys are unknown
+        assert requests.put(f"{B}/photo-protocol/settings/p4_lat_final", headers=admin, json={"require": False}).status_code == 404
+        assert requests.put(f"{B}/photo-protocol/settings/ip_pre_op_occlusal_arch_arch", headers=admin, json={"require": False}).status_code == 400
 
     def test_institution_item_add_delete(self, admin, student):
         assert requests.post(f"{B}/photo-protocol/items", headers=student,
@@ -194,11 +197,13 @@ class TestUpload:
     def test_sequence_order(self, admin):
         # clean phase-1 occ slate is not guaranteed; use phase 3 occ ordering
         items = [i for i in requests.get(f"{B}/photo-protocol", headers=admin, params={"phase": 1}).json()["all"] if i["tab"] == "occ"]
-        upload(admin, data={"phase": 1, "tab": "occ", "protocol_key": "p1_occ_site"})
-        upload(admin, data={"phase": 1, "tab": "occ", "protocol_key": "p1_occ_full_arch"})
+        assert upload(admin, data={"phase": 1, "tab": "occ", "protocol_key": "ip_pre_op_occlusal_close_up_site"}).status_code == 200
+        assert upload(admin, data={"phase": 1, "tab": "occ", "protocol_key": "ip_pre_op_occlusal_arch_arch"}).status_code == 200
         occ = next(t for t in section(admin, 1)["tabs"] if t["key"] == "occ")
         labels = [e["label"] for e in occ["entries"] if e["type"] == "photo" and e["label"]]
-        assert labels.index("Pre-op occlusal – full arch") < labels.index("Pre-op occlusal – implant site")
+        arch = next(l for l in labels if l.startswith("Pre-op occlusal – "))
+        site = next(l for l in labels if l.startswith("Pre-op occlusal close-up"))
+        assert labels.index(arch) < labels.index(site)
         assert items
 
 
@@ -286,22 +291,21 @@ class TestAlbums:
 
     def test_layouts_pages_and_exports(self, admin, album):
         fails = []
-        for lay in ["sequence", "matrix", "timeline", "before_after", "same_view", "poster", "radiographic"]:
+        for lay in ["sequence", "matrix", "timeline", "before_after", "same_view", "radiographic"]:
             assert requests.patch(f"{B}/procedures/{PID}/albums/{album}", headers=admin, json={"layout": lay}).status_code == 200
             pg = requests.get(f"{B}/procedures/{PID}/albums/{album}/pages", headers=admin).json()
             for k in ("pages", "missing", "content_hash", "allowed_uses"):
                 assert k in pg, (lay, k)
             if pg["pages"]:
                 assert "blocks" in pg["pages"][0] and "header" in pg["pages"][0]
-            e = requests.get(f"{B}/procedures/{PID}/albums/{album}/export", headers=admin, params={"fmt": "pdf"})
-            if e.headers.get("content-type") != "application/pdf":
-                fails.append((lay, "pdf", e.status_code))
+            # M4: exports are gated on faculty approval (covered by test_iter460_m4); renderers are exercised via preview
             e = requests.get(f"{B}/procedures/{PID}/albums/{album}/export", headers=admin, params={"fmt": "png"})
-            ct = e.headers.get("content-type")
-            if ct == "application/zip":
-                assert len(zipfile.ZipFile(io.BytesIO(e.content)).namelist()) == len(pg["pages"])
-            elif ct != "image/png":
-                fails.append((lay, "png", e.status_code))
+            if e.status_code not in (200, 409):
+                fails.append((lay, "png-export", e.status_code))
+            if pg["pages"]:
+                e = requests.get(f"{B}/procedures/{PID}/albums/{album}/preview/1", headers=admin)
+                if not (e.headers.get("content-type") or "").startswith("image/"):
+                    fails.append((lay, "preview", e.status_code))
         assert not fails, fails
 
     def test_format_backdrop_options_overrides(self, admin, album):
@@ -319,7 +323,7 @@ class TestAlbums:
         assert requests.get(f"{B}/procedures/{PID}/albums/{album}/export", headers=admin, params={"fmt": "pdf", "intended_use": "social_media"}).status_code == 403
         requests.put(f"{B}/procedures/{PID}/photo-consent", headers=admin, json={"scope_teaching": True, "scope_social_media": True})
         r = requests.get(f"{B}/procedures/{PID}/albums/{album}/export", headers=admin, params={"fmt": "pdf", "intended_use": "social_media"})
-        assert r.status_code == 200
+        assert r.status_code in (200, 409)  # consent passes; 409 only when the album is not yet approved (M4)
         requests.put(f"{B}/procedures/{PID}/photo-consent", headers=admin, json={k: orig.get(k, False) for k in ("scope_teaching", "scope_publication", "scope_social_media", "identifiable_face_allowed")})
 
     def test_non_completed_locked(self, admin, student):

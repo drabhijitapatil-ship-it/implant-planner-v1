@@ -184,7 +184,10 @@ class TestAlbumFlow:
             assert p1["paragraphs"][0]["text"] == defaults["summary"]
             for fmt, ctype in (("pdf", "pdf"), ("png", "")):
                 e = requests.get(f"{base}/export", headers=admin, params={"fmt": fmt})
-                assert e.status_code == 200 and len(e.content) > 1000, (fmt, e.status_code, e.text[:200])
+                # M4: exports need an approved album (PDF may fall back to the last approved file)
+                assert e.status_code in (200, 409), (fmt, e.status_code, e.text[:200])
+                if e.status_code == 200:
+                    assert len(e.content) > 1000
                 print(fmt, e.headers.get("content-type"), len(e.content))
         finally:
             for k in touched:

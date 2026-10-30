@@ -117,6 +117,7 @@ python-docx==1.2.0
 python-dotenv==1.2.1
 python-jose==3.5.0
 python-multipart==0.0.22
+python-pptx==1.0.2
 pytokens==0.4.1
 PyYAML==6.0.3
 qrcode==8.2
@@ -152,5 +153,6 @@ uvicorn==0.25.0
 watchfiles==1.1.1
 websockets==15.0.1
 wrapt==2.1.2
+xlsxwriter==3.3.1
 yarl==1.22.0
 zipp==3.23.0
