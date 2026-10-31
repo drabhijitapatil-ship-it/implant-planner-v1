@@ -7916,3 +7916,5 @@ Deployment: User needs to redeploy (Publish) so the widened gate + new row UI re
 - `server.py` imports unchanged (`case_photos.build_router`, `case_album.build_router`). Importers of service classes now use `case_photos_service`.
 - Old suites refreshed to current behaviour (personal tabs v1.5, module catalogue keys v1.6, poster removed v1.7, approval-gated exports M4): `tests/test_iter457_case_photos.py`, `tests/test_iter459_v17.py`. All album suites 46/46 pass (457 + 459 + 460).
 - Pending: user verification of M4 (album submit → approve/return, PPTX export, sign-off notices). Next planned: Atlas gap inputs as a collapsed "Additional diagnostic findings" card in Phase 1 Step 1.
+
+- Jun 2026: Added /app/memory/IMPLANT_DATA_SCHEMA.md (implant_library / implant_catalog / DRILLING_PROTOCOLS schema notes + authoring checklist). Docs only, no code changes.
