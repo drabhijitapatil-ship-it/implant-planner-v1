@@ -14,6 +14,8 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+import additional_findings as AF
+
 LO, MOD, HI = "favourable", "modify", "high"
 BAND_LABEL = {LO: "Favourable", MOD: "Modify plan", HI: "High risk / defer"}
 BAND_RANK = {LO: 0, MOD: 1, HI: 2}
@@ -433,8 +435,9 @@ def modality_findings(proc: Dict[str, Any], mod: str) -> List[Dict[str, Any]]:
         S = "Immediate placement"
         out.append(_f("S-APX", S, "Primary stability", "Requires ≥ 3–5 mm of apical / palatal bone", MOD,
                       "Confirm apical and palatal bone on CBCT; aim for insertion torque ≥ 30–35 Ncm if an immediate provisional is planned, otherwise use a healing abutment and delayed loading."))
-        out.append(_f("S-BBT", S, "Buccal plate", "To be confirmed on CBCT", MOD,
-                      "Buccal plate ≤ 1 mm resorbs after extraction: palatal implant position, gap graft (≥ 2 mm gap) and often a connective-tissue graft in the esthetic zone."))
+        if not any(AF.site_value(proc, t, "buccal_mm") is not None for t in teeth):
+            out.append(_f("S-BBT", S, "Buccal plate", "To be confirmed on CBCT", MOD,
+                          "Buccal plate ≤ 1 mm resorbs after extraction: palatal implant position, gap graft (≥ 2 mm gap) and often a connective-tissue graft in the esthetic zone."))
 
     if mod == "gbr":
         S = "Guided bone regeneration"
@@ -443,10 +446,10 @@ def modality_findings(proc: Dict[str, Any], mod: str) -> List[Dict[str, Any]]:
 
     if mod == "single" and teeth:
         S = "Posterior anatomy"
-        if any(t in POSTERIOR_MANDIBLE for t in teeth):
+        if any(t in POSTERIOR_MANDIBLE and AF.site_value(proc, t, "ian_mm") is None for t in teeth):
             out.append(_f("S-IAN", S, "Inferior alveolar canal", "Clearance to be confirmed on CBCT", MOD,
                           "Keep ≥ 2 mm from the canal (allow for drill overshoot and guide error); a lingual concavity risks perforation and floor-of-mouth bleeding."))
-        if any(t in POSTERIOR_MAXILLA for t in teeth):
+        if any(t in POSTERIOR_MAXILLA and AF.site_value(proc, t, "rbh_mm") is None for t in teeth):
             out.append(_f("S-RBH", S, "Residual bone below the sinus", "Height to be confirmed on CBCT", MOD,
                           "≥ 8–10 mm standard length; 5–8 mm short implant or transcrestal elevation; < 5 mm lateral-window augmentation."))
 
@@ -464,10 +467,12 @@ def modality_findings(proc: Dict[str, Any], mod: str) -> List[Dict[str, Any]]:
         if rc == "Low Contoured":
             out.append(_f("F-RRF", S, "Ridge contour", "Low", MOD, "Expect a longer prosthetic flange / pink zone; check lip support and transition-line concealment at full smile."))
         if mod == "full_arch_fixed":
-            out.append(_f("F-TRL", S, "Transition line", "To be confirmed at full smile", MOD,
-                          "The prosthesis–mucosa junction must be hidden above the lip at full smile; decide any alveolar reduction before surgery and transfer it with a guide."))
-            out.append(_f("F-APS", S, "Antero-posterior spread", "To be measured on the plan", MOD,
-                          "≥ 10 mm spread allows a cantilever of ~1.5× (mandible) / ~1× (maxilla); a square arch needs extra posterior or pterygoid implants."))
+            if not AF.value(proc, "transition_line"):
+                out.append(_f("F-TRL", S, "Transition line", "To be confirmed at full smile", MOD,
+                              "The prosthesis–mucosa junction must be hidden above the lip at full smile; decide any alveolar reduction before surgery and transfer it with a guide."))
+            if AF.value(proc, "ap_spread_mm") is None:
+                out.append(_f("F-APS", S, "Antero-posterior spread", "To be measured on the plan", MOD,
+                              "≥ 10 mm spread allows a cantilever of ~1.5× (mandible) / ~1× (maxilla); a square arch needs extra posterior or pterygoid implants."))
             arch = _s(proc.get("arch"))
             n = _num(proc.get("num_implants"))
             if arch == "Maxillary" and n is not None and n <= 4 and (_s(proc.get("parafunction_habit")) == "Present" or _s(proc.get("opposing_arch")) == "Fixed Implant Prosthesis"):
@@ -564,19 +569,34 @@ def not_assessed(proc: Dict[str, Any], mod: str) -> List[str]:
         gaps.append("HbA1c (glycaemic control)")
     if mod == "existing":
         return gaps
-    gaps += ["Plaque and bleeding scores", "Periodontitis stage / grade", "Bruxism grade (possible / probable / definite)"]
+    plq, bop = AF.value(proc, "plaque_pct") is None, AF.value(proc, "bop_pct") is None
+    if plq or bop:
+        gaps.append("Plaque and bleeding scores" if plq and bop else ("Plaque score" if plq else "Bleeding score"))
+    stage = AF.value(proc, "perio_stage")
+    if not stage:
+        gaps.append("Periodontitis stage / grade")
+    elif stage != "No periodontitis" and not AF.value(proc, "perio_grade"):
+        gaps.append("Periodontitis grade")
+    if not AF.value(proc, "bruxism"):
+        gaps.append("Bruxism grade (possible / probable / definite)")
     teeth = [str(t) for t in (proc.get("missing_teeth") or []) if t]
     meas = proc.get("edentulous_site_measurements") or {}
+
+    def _site_gap(group: set, key: str) -> bool:
+        return any(t in group and AF.site_value(proc, t, key) is None for t in teeth)
+
     if mod in ("single", "multiple", "immediate", "gbr", "sinus"):
         if any(_num((meas.get(t) or {}).get("md")) is None for t in teeth) and _num(proc.get("mesiodistal_space")) is None:
             gaps.append("Mesiodistal space (mm) at every site")
-        if any(t in POSTERIOR_MANDIBLE for t in teeth):
+        if _site_gap(POSTERIOR_MANDIBLE, "ian_mm"):
             gaps.append("Clearance to the inferior alveolar canal (mm)")
-        if any(t in POSTERIOR_MAXILLA for t in teeth):
+        if _site_gap(POSTERIOR_MAXILLA, "rbh_mm"):
             gaps.append("Residual bone height below the sinus (mm)")
-        if any(t in ANTERIOR_MAXILLA for t in teeth):
-            gaps += ["Buccal plate thickness (mm)", "Sagittal root position"]
-        if mod == "multiple":
+        if _site_gap(ANTERIOR_MAXILLA, "buccal_mm"):
+            gaps.append("Buccal plate thickness (mm)")
+        if _site_gap(ANTERIOR_MAXILLA, "sagittal"):
+            gaps.append("Sagittal root position")
+        if mod == "multiple" and AF.value(proc, "inter_implant_mm") is None:
             gaps.append("Inter-implant distance (mm)")
         if not _s(proc.get("soft_tissue_thickness")):
             gaps.append("Supracrestal soft-tissue thickness")
@@ -585,9 +605,15 @@ def not_assessed(proc: Dict[str, Any], mod: str) -> List[str]:
     if mod in ("full_arch_fixed", "overdenture", "zygoma"):
         if _num(proc.get("available_interarch_space")) is None and _num(proc.get("vertical_dimension_mm")) is None:
             gaps.append("Restorative space crest-to-opposing plane (mm)")
-        gaps += ["Antero-posterior spread (mm)", "Hygiene capability / dexterity"]
+        if AF.value(proc, "ap_spread_mm") is None:
+            gaps.append("Antero-posterior spread (mm)")
+        if not AF.value(proc, "dexterity"):
+            gaps.append("Hygiene capability / dexterity")
         if mod != "zygoma":
-            gaps += ["Lip support (flange test)", "Transition-line visibility at full smile"]
+            if not AF.value(proc, "lip_support"):
+                gaps.append("Lip support (flange test)")
+            if not AF.value(proc, "transition_line"):
+                gaps.append("Transition-line visibility at full smile")
     return gaps
 
 
@@ -680,6 +706,7 @@ def generate(proc: Dict[str, Any]) -> Dict[str, Any]:
     findings = patient_findings(proc)
     if mod != "existing":
         findings += site_findings(proc, mod) + prosthetic_findings(proc, mod) + modality_findings(proc, mod)
+        findings += AF.findings(proc, mod, [str(t) for t in (proc.get("missing_teeth") or []) if t])
     gaps = not_assessed(proc, mod)
     verdict = verdict_for(findings)
     text = compose_text(proc, mod, findings, gaps, verdict)

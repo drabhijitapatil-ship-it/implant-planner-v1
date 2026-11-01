@@ -1,0 +1,21 @@
+{
+  "summary": "Retest of the Additional diagnostic findings card plus end-to-end grading. Everything PASSED. (1) Existing Implant gating: with Single Conventional the card count is 1. Switching to Existing Implant gives 0 before choosing the original procedure, and stays 0 after choosing Single Conventional, Multiple Conventional, Immediate Implant or All on 4 as the original procedure. Switching back gives 1. (2) All chips (af-stage-*, af-bruxism-*) measure 44px high, and the inputs are 44px. (3) End to end: the student POSTed a Single Conventional case (tooth 36, plaque_pct 45, bruxism Definite, sites.36.ian_mm 1.5). In Case Details, dx-section shows 'Overall: Defer'. The graded findings are Full-mouth plaque score 45 % (high), Bruxism Definite (high) and '36 · Clearance to the inferior alveolar canal: 1.5 mm' (high). The not-assessed list no longer includes plaque, bruxism or canal clearance (remaining: Bleeding score, Periodontitis stage/grade, Mesiodistal space, Supracrestal soft tissue, Keratinised mucosa). The narrative matches. (4) Reopened via new-procedure?draftId: the case resumes at Step 3 and step2-back-btn leads to the details step. The card reads '3 of 5 recorded', af-plaque=45, af-36-ian_mm=1.5, and the Definite chip is selected. The test case was deleted afterwards.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Case Details / ClinicalDiagnosisCard", "issues": ["The diagnosis finding chips (dx-chip-*) are 28px high, below the 44px touch target. They can be tapped (they open an Alert). This is pre-existing and was not part of this change."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iter463_af_e2e_setup.py", "/app/test_reports/pytest/pytest_iter463.xml"],
+  "action_items": ["Optional: raise ClinicalDiagnosisCard chip minHeight to 44 (styles.chip) to meet the touch target."],
+  "critical_code_review_comments": ["The gate at new-procedure.tsx:3602 (!!effectiveProcType && !isExistingImplantCase) is correct. effectiveProcType still falls back to existingOrigProcedure, but that path can no longer be reached and could be simplified to formData.implant_procedure_type."],
+  "updated_files": ["/app/backend/tests/test_iter463_af_e2e_setup.py (new)"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Created TEST_AF_E2E_463 (deleted afterwards). The regression test cleans up after itself unless KEEP_TEST_CASE is set.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Reopening a case via new-procedure?draftId=<id> lands at Step 3 because createdProcedureId is set. Tap step2-back-btn to reach the details step with additional-findings-card. Dismiss the onboarding tooltip with the 'Skip' text first. The Procedure-type trigger is dropdown-type-of-implant-procedure, with options ...-option-existing-implant. The original-procedure picker is ei-orig-procedure-dropdown, with options ei-orig-procedure-dropdown-opt-<Name>. The pre-existing 'Unexpected text node: .' toast still shows on the Existing Implant branch; it was ignored as instructed."
+}

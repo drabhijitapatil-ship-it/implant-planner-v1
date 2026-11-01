@@ -23,6 +23,7 @@ import AssistantPicker from '../../components/AssistantPicker';
 import AestheticRiskSection from '../../components/AestheticRiskSection';
 import AsaClassificationSection from '../../components/AsaClassificationSection';
 import ClinicalDiagnosisCard, { Phase1Diagnosis } from '../../components/ClinicalDiagnosisCard';
+import AdditionalFindingsCard, { AdditionalFindings } from '../../components/AdditionalFindingsCard';
 import { isAnteriorMaxillaCase, ERA_PATIENT_FACTORS, ERA_SITE_SELECTABLE, anteriorAreas, eraValue } from '../../utils/aestheticRisk';
 import { validateImplantSelection, findMissingRuns, clusterLeader } from '../../utils/implantValidation';
 import {
@@ -465,6 +466,7 @@ export default function NewProcedureScreen() {
     // for older cases / single-tooth flows.
     clinical_exam_per_site: {} as Record<string, { ridge_contour?: string; soft_tissue_thickness?: string; keratinized_mucosa?: string }>,
     periodontal_status: '',
+    additional_findings: {} as AdditionalFindings,
     // Occlusal Analysis (non-full-arch)
     occlusal_scheme: '',
     parafunction_habit: '',
@@ -797,6 +799,7 @@ export default function NewProcedureScreen() {
                 keratinized_mucosa: proc.keratinized_mucosa || '',
                 clinical_exam_per_site: (proc.clinical_exam_per_site && typeof proc.clinical_exam_per_site === 'object') ? proc.clinical_exam_per_site : {},
                 periodontal_status: proc.periodontal_status || '',
+                additional_findings: (proc.additional_findings && typeof proc.additional_findings === 'object') ? proc.additional_findings : {},
                 // Occlusal Analysis (non-full-arch)
                 occlusal_scheme: proc.occlusal_scheme || '',
                 parafunction_habit: proc.parafunction_habit || '',
@@ -3593,6 +3596,16 @@ export default function NewProcedureScreen() {
             />
           )}
         </View>
+      )}
+
+      {/* Optional Atlas gap inputs — graded in the Phase 1 Clinical Diagnosis */}
+      {!!effectiveProcType && !isExistingImplantCase && (
+        <AdditionalFindingsCard
+          procedureType={effectiveProcType}
+          missingTeeth={formData.missing_teeth || []}
+          value={formData.additional_findings}
+          onChange={v => updateForm('additional_findings', v)}
+        />
       )}
 
       {/* iter-233: resume the non-Existing-Implant gated section. Everything

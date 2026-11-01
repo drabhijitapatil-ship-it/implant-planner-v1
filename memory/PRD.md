@@ -7918,3 +7918,5 @@ Deployment: User needs to redeploy (Publish) so the widened gate + new row UI re
 - Pending: user verification of M4 (album submit → approve/return, PPTX export, sign-off notices). Next planned: Atlas gap inputs as a collapsed "Additional diagnostic findings" card in Phase 1 Step 1.
 
 - Jun 2026: Added /app/memory/IMPLANT_DATA_SCHEMA.md (implant_library / implant_catalog / DRILLING_PROTOCOLS schema notes + authoring checklist). Docs only, no code changes.
+
+- Jun 2026 (iter-462): Optional collapsed 'Additional diagnostic findings' card in Phase 1 Step 1 (components/AdditionalFindingsCard.tsx). Stored as procedures.additional_findings (sanitised in backend/additional_findings.py); graded findings P-PLQ, P-BOP, P-PSG, F-BRX, M-IID, F-DEX, F-APS, F-LIP, F-TRL and per-site S-IAN/S-RBH/S-BBT/S-SRP; filled items removed from not_assessed. Hidden for Existing Implant. Tests: tests/test_iter462_additional_findings.py, test_iter463_af_e2e_setup.py.
