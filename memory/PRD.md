@@ -7928,3 +7928,5 @@ Deployment: User needs to redeploy (Publish) so the widened gate + new row UI re
 - Nov 2026: video intro line + voice-over changed to 'An AI-assisted implant treatment, training, and research platform for dental colleges' (66.9s).
 
 - Nov 2026: 3-min 'Implanr Launch' video from Implanr Launch.pdf + 1-min scenes: /app/video/render_launch.py, script_launch.json → /app/frontend/public/video/Implanr_Launch_Video.mp4 (~3:02).
+
+- Nov 2026: Launch video v2: 4 part separators (Clinical Q / Research Q / How Implanr Works / What Implanr Will Achieve), burned-in captions + .srt, procedurally generated ambient music bed with voice ducking (music.py). 3:19.

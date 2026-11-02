@@ -37,15 +37,18 @@ HEADER = "BHARATI VIDYAPEETH (DU) DENTAL COLLEGE & HOSPITAL, PUNE"
 # ---------------------------------------------------------------- scenes
 SCENES = [
     dict(id="L1", kind="title"),
-    dict(id="L2", kind="cards", kick="THE PROBLEM — AND IT IS NOT OURS ALONE", title="Thousands of implants. Almost no record.",
+    dict(id="P1", kind="separator", part="PART 1", heading="The Clinical Question", sub="The problem statement"),
+    dict(id="L2", kind="cards", kick="THE PROBLEM IS NOT OURS ALONE", title="Thousands of implants. Almost no record.",
          cards=[("1", "The record scatters", "A paper file, a student's notebook, photos on a personal phone, scans on a hard disk."),
                 ("2", "The people move on", "The postgraduate leaves in three years. The patient is asked to return for ten."),
                 ("3", "The question goes unanswered", "Of every implant we have placed, how many still serve the patient today?")]),
+    dict(id="P2", kind="separator", part="PART 2", heading="The Research Question", sub="The problem statement"),
     dict(id="L3", kind="stats", kick="THE TEN-YEAR EVIDENCE", title="India is almost absent from the evidence",
          stats=[("1 of 364", "ten-year implant survival studies in the indexed literature comes from India"),
                 ("< 2%", "87 of 5,269 studies reporting implant survival or failure are Indian"),
                 ("28%", "of 1,456 implants at Griffith University were unusable in a survival study")]),
     dict(id="L4", kind="statement", lines=["This is not a failure of skill.", "It is a failure of record-keeping."]),
+    dict(id="P3", kind="separator", part="PART 3", heading="How Implanr Works and Changes This Landscape", sub="The solution"),
     dict(id="L5", kind="cards", kick="WHAT IMPLANR DOES", title="One record. From day one to year ten.",
          cards=[("1", "Planning", "Examination, scans and the plan for the tooth"),
                 ("2", "Surgery", "Checklist, the exact implant used, how firmly it sits"),
@@ -89,6 +92,7 @@ SCENES = [
          bullets=["Role-based access to every case", "Full audit trail, retained 180 days",
                   "Auto-logout & identifiers removed before AI", "Secure cloud storage"],
          phones=[(AUDIT, 0, 700)]),
+    dict(id="P4", kind="separator", part="PART 4", heading="What Implanr Will Achieve", sub="The goal"),
     dict(id="L7", kind="cards", kick="WHY NOW", title="Four clocks are already running",
          cards=[("MARCH 2026", "The regulator has changed", "The National Dental Commission replaced the DCI; a rating board now rates colleges on auditable clinical data."),
                 ("AUGUST 2026", "A national framework is being drafted", "A patient-safety framework for dental implants and implant materials is under consideration."),
@@ -113,13 +117,14 @@ for s in SCENES:
     w = wave.open(f"/app/video/audio/a_{s['id']}.wav")
     data = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
     sr = w.getframerate()
-    extra = 0.35 if s.get("kind") in ("title", "outro", "statement", "vision") else 0.0
+    extra = {"title": 0.35, "outro": 0.35, "statement": 0.35, "vision": 0.35, "separator": 0.9}.get(s.get("kind"), 0.0)
+    s["speech"] = len(data) / sr
     s["start"], s["dur"] = t, LEAD + len(data) / sr + TAIL + extra
     pcm += [np.zeros(int(LEAD * sr), np.int16), data, np.zeros(int((TAIL + extra) * sr), np.int16)]
     t += s["dur"]
 TOTAL = t
-with wave.open("/app/video/voice_launch.wav", "wb") as o:
-    o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes(np.concatenate(pcm).tobytes())
+from music import mix_with_music
+mix_with_music(np.concatenate(pcm), sr, "/app/video/voice_launch.wav")
 print("total seconds", round(TOTAL, 2), flush=True)
 
 
@@ -282,8 +287,8 @@ for s in SCENES:
 
 
 def brand_badge(img):
-    img.paste(LOGO.resize((64, 64), Image.LANCZOS), (120, 980), rounded_mask(64, 64, 14))
-    ImageDraw.Draw(img).text((200, 995), "Implanr", font=F_SMALL, fill=WHITE)
+    img.paste(LOGO.resize((64, 64), Image.LANCZOS), (120, 900), rounded_mask(64, 64, 14))
+    ImageDraw.Draw(img).text((200, 915), "Implanr", font=F_SMALL, fill=WHITE)
 
 
 def centered(d, y, txt, font, col):
@@ -420,7 +425,7 @@ def r_app(img, s, t):
         ph = shot(j, t - j * seg)
         if j + 1 < len(specs) and t - j * seg > seg - 0.4:
             ph = Image.blend(ph, shot(j + 1, 0.0), (t - j * seg - (seg - 0.4)) / 0.4)
-        px, py = xs[i], (H - PH) // 2 + 20 + (30 if i == 1 else -10) + int(80 * (1 - a))
+        px, py = xs[i], 70 + (24 if i == 1 else 0) + int(80 * (1 - a))
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         lay.paste(SHADOW, (px - 60, py - 60), SHADOW)
         lay.paste(ph, (px, py), PHONE_MASK)
@@ -430,8 +435,89 @@ def r_app(img, s, t):
     brand_badge(img)
 
 
-RENDER = dict(title=r_title, cards=r_cards, stats=r_stats, statement=r_statement, checklist=r_checklist,
+def r_separator(img, s, t):
+    a = ease((t - 0.05) / 0.8)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    centered(d, 330, s["part"], f(BOLD, 34), TEAL)
+    d.rectangle((W // 2 - 50, 385, W // 2 + 50, 389), fill=TEAL)
+    lines = wrap(d, s["heading"], f(SERIF, 88), 1500)
+    y = 430
+    for ln in lines:
+        centered(d, y, ln, f(SERIF, 88), WHITE); y += 104
+    centered(d, y + 30, s["sub"].upper(), f(BOLD, 26), SOFT)
+    # four-part progress dots
+    k = int(s["part"][-1])
+    for i in range(4):
+        cx = W // 2 - 90 + i * 60
+        col = TEAL if i + 1 == k else (70, 100, 140)
+        d.ellipse((cx - 10, y + 110, cx + 10, y + 130), fill=col)
+    fade_paste(img, lay, (0, int(24 * (1 - a))), a)
+
+
+RENDER = dict(separator=r_separator, title=r_title, cards=r_cards, stats=r_stats, statement=r_statement, checklist=r_checklist,
               vision=r_vision, outro=r_outro)
+
+
+import json, re
+TEXT = {x["id"]: x["tts"] for x in json.load(open("/app/video/script.json")) + json.load(open("/app/video/script_launch.json"))}
+
+
+def chunks(text, maxc=70):
+    parts = re.split(r"(?<=[.;:?!])\s+|(?<=,)\s+", text)
+    out, cur = [], ""
+    for p in parts:
+        if cur and len(cur) + 1 + len(p) > maxc:
+            out.append(cur); cur = p
+        else:
+            cur = (cur + " " + p).strip()
+    if cur:
+        out.append(cur)
+    res = []
+    for c in out:  # hard-split very long clauses
+        while len(c) > maxc + 25:
+            cut = c.rfind(" ", 0, maxc)
+            res.append(c[:cut]); c = c[cut + 1:]
+        res.append(c)
+    return res
+
+
+CAPS = []
+for sc in SCENES:
+    cs = chunks(TEXT[sc["id"]])
+    tot = sum(len(c) for c in cs)
+    t0 = sc["start"] + LEAD
+    for c in cs:
+        dur = sc["speech"] * len(c) / tot
+        CAPS.append((t0, t0 + dur, c)); t0 += dur
+CAP_FONT = f(BOLD, 36)
+
+
+def draw_caption(img, T):
+    cap = next((c for c in CAPS if c[0] <= T < c[1] + 0.15), None)
+    if not cap:
+        return
+    d0 = ImageDraw.Draw(img)
+    lines = wrap(d0, cap[2], CAP_FONT, 1240)
+    tw = max(d0.textlength(l, font=CAP_FONT) for l in lines)
+    bw, bh = int(tw + 60), 26 + 46 * len(lines)
+    x, y = (W - bw) // 2, H - 40 - bh
+    lay = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle((0, 0, bw - 1, bh - 1), 14, fill=(0, 0, 0, 175))
+    for i, l in enumerate(lines):
+        d.text(((bw - d.textlength(l, font=CAP_FONT)) / 2, 12 + 46 * i), l, font=CAP_FONT, fill=(255, 255, 255))
+    img.paste(lay, (x, y), lay)
+
+
+def srt_time(x):
+    h, m = int(x // 3600), int(x % 3600 // 60)
+    return f"{h:02d}:{m:02d}:{x % 60:06.3f}".replace(".", ",")
+
+
+with open(OUT.replace(".mp4", ".srt"), "w") as fh:
+    for i, (a, b, c) in enumerate(CAPS, 1):
+        fh.write(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{c}\n\n")
 
 
 def frame(s, t):
@@ -447,12 +533,12 @@ if __name__ == "__main__":
         args = sys.argv[1:]
         for k in range(0, len(args), 2):
             s = next(x for x in SCENES if x["id"] == args[k])
-            frame(s, float(args[k + 1])).resize((960, 540)).save(f"/app/video/stills/prev_{args[k]}.jpg", quality=80)
+            im = frame(s, float(args[k + 1])); draw_caption(im, s["start"] + float(args[k + 1])); im.resize((960, 540)).save(f"/app/video/stills/prev_{args[k]}.jpg", quality=80)
         sys.exit(0)
     XF = 0.4
     proc = subprocess.Popen([FF, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                              "-r", str(FPS), "-i", "-", "-i", "/app/video/voice_launch.wav", "-c:v", "libx264",
-                             "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
+                             "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
                              "-shortest", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
     n = int(TOTAL * FPS)
     for k in range(n):
@@ -463,6 +549,7 @@ if __name__ == "__main__":
         img = frame(s, tt)
         if i + 1 < len(SCENES) and tt > s["dur"] - XF:
             img = Image.blend(img, frame(SCENES[i + 1], 0.0), (tt - (s["dur"] - XF)) / XF)
+        draw_caption(img, T)
         if T > TOTAL - 0.6:
             img = Image.blend(img, Image.new("RGB", (W, H), (0, 0, 0)), (T - (TOTAL - 0.6)) / 0.6)
         proc.stdin.write(img.tobytes())
