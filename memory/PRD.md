@@ -7924,3 +7924,5 @@ Deployment: User needs to redeploy (Publish) so the widened gate + new row UI re
 - Nov 2026: 1-min 16:9 presentation video with AI voice-over (gpt-4o-mini-tts, shimmer) built from real app screens: /app/video (capture.py, tts.py, script.json, render.py). Output /app/frontend/public/video/Implanr_Presentation_1min.mp4 (62.4s, 1080p). Phase 1 diagnosis regenerated on demo case 69cfb036 for capture.
 
 - Nov 2026: video v2 adds '03 · AI ASSISTANCE' scene (case AI chat, editable AI diagnosis, AI clinical summary); voice sped 1.07x; 64.4s. Demo case 69cfb036 seeded with additional_findings + ai_case_summary for capture.
+
+- Nov 2026: video intro line + voice-over changed to 'An AI-assisted implant treatment, training, and research platform for dental colleges' (66.9s).

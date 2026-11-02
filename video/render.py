@@ -195,7 +195,7 @@ def logo_card(img, t, line1, line2):
 def frame(s, t):
     img = BG.copy()
     if s.get("kind") == "intro":
-        logo_card(img, t, "Plan  ·  Visualize  ·  Restore", "The implant training platform for dental colleges")
+        logo_card(img, t, "Plan  ·  Visualize  ·  Restore", "An AI-assisted implant treatment, training, and research platform for dental colleges")
         return img
     if s.get("kind") == "outro":
         logo_card(img, t, "Structured.  Supervised.  Documented.", "Implanr — implant education, end to end")
