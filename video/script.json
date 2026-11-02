@@ -1,11 +1,42 @@
 [
- {"id": "s1", "tts": "Implanr. The implant training platform for dental colleges."},
- {"id": "s2", "tts": "Every case follows a structured, phase-wise protocol, from diagnosis to surgery to the final prosthesis."},
- {"id": "s3", "tts": "Faculty supervise and approve every phase, with digital sign-off, implant traceability and torque recorded automatically."},
- {"id": "s4", "tts": "Each patient receives a unique Implant Information Card, for any future clinician."},
- {"id": "s5", "tts": "Protocol-guided photographs build a publication-ready case album, exported as PDF or PowerPoint after approval."},
- {"id": "s6", "tts": "Phase five, follow-up and maintenance, keeps every implant under review, and feeds survival analytics."},
- {"id": "s7", "tts": "The Research Module turns routine cases into structured studies, with blinded measurement and de-identified data."},
- {"id": "s8", "tts": "And patient data stays protected, with HIPAA-aligned safeguards, a full audit trail, and secure cloud storage."},
- {"id": "s9", "tts": "Implanr. Structured. Supervised. Documented."}
+ {
+  "id": "s1",
+  "tts": "Implanr. The implant training platform for dental colleges."
+ },
+ {
+  "id": "s2",
+  "tts": "Every case follows a structured, phase-wise protocol, from diagnosis to surgery to the final prosthesis."
+ },
+ {
+  "id": "s3",
+  "tts": "Faculty supervise and approve every phase, with digital sign-off and full implant traceability."
+ },
+ {
+  "id": "sai",
+  "tts": "Built-in AI supports every case: a case-aware assistant, plus AI-generated, fully editable diagnosis and patient summaries."
+ },
+ {
+  "id": "s4",
+  "tts": "Each patient receives a unique Implant Information Card, for any future clinician."
+ },
+ {
+  "id": "s5",
+  "tts": "Protocol-guided photographs build a publication-ready case album, exported after faculty approval."
+ },
+ {
+  "id": "s6",
+  "tts": "Phase five, follow-up and maintenance, keeps every implant under review, feeding survival analytics."
+ },
+ {
+  "id": "s7",
+  "tts": "The Research Module turns routine cases into structured studies, with blinded measurement and de-identified data."
+ },
+ {
+  "id": "s8",
+  "tts": "Patient data is protected by HIPAA-aligned safeguards, a full audit trail, and secure cloud storage."
+ },
+ {
+  "id": "s9",
+  "tts": "Implanr. Structured. Supervised. Documented."
+ }
 ]

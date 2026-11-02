@@ -13,6 +13,8 @@ FOLLOW = R + "procedures_followup_69cfb036a19e1d1819e0f6fd?n=1.png"
 SURV = R + "admin_survival-analytics.png"
 STUDY = R + "research_6ad07eb890c380516294b7d8.png"
 AUDIT = R + "admin_audit-log.png"
+CHAT = R + "ai_chat.png"
+CASEAI = R + "case_ai_full.png"
 
 BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 REG = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
@@ -37,23 +39,27 @@ SCENES = [
          bullets=["Supervisor & In-charge sign-off per phase", "Implant traceability: GTIN, lot, serial",
                   "Torque, ISQ & clinical data captured as you work"],
          phones=[(CASE, 0, 120), (CASE, 8560, 8700)]),
-    dict(id="s4", kick="03 · IMPLANT INFORMATION CARD", title="A unique card for every patient",
+    dict(id="sai", kick="03 · AI ASSISTANCE", title="AI built into every case",
+         bullets=["Case-aware AI assistant on every case", "AI-generated clinical diagnosis, fully editable",
+                  "AI patient summary, editable & in the case PDF", "Identifiers removed before any AI processing"],
+         phones=[(CHAT, 0, 0), [(CASEAI, 6900, 7250), (CASEAI, 21640, 22300)]]),
+    dict(id="s4", kick="04 · IMPLANT INFORMATION CARD", title="A unique card for every patient",
          bullets=["Implant system, size & components", "Card number with issue history",
                   "Shareable PDF for any future clinician"],
          phones=[(CASE, 1150, 1450)]),
-    dict(id="s5", kick="04 · CASE PHOTO ALBUM", title="Presentation- & publication-ready",
+    dict(id="s5", kick="05 · CASE PHOTO ALBUM", title="Presentation- & publication-ready",
          bullets=["Standard photo protocol per procedure", "Auto-built album: cover, pages & layouts",
                   "PDF · PNG · PowerPoint after faculty approval"],
          phones=[(ALBUM, 0, 500), (ALBUM, 4348, 4348)]),
-    dict(id="s6", kick="05 · FOLLOW-UP & MAINTENANCE", title="Every implant stays under review",
+    dict(id="s6", kick="06 · FOLLOW-UP & MAINTENANCE", title="Every implant stays under review",
          bullets=["Structured recalls: soft tissue, probing, radiographs", "Prosthesis & occlusion checks",
                   "Institution-wide implant survival analytics"],
          phones=[(FOLLOW, 0, 1100), (SURV, 0, 300)]),
-    dict(id="s7", kick="06 · RESEARCH MODULE", title="Routine cases become research",
+    dict(id="s7", kick="07 · RESEARCH MODULE", title="Routine cases become research",
          bullets=["Protocol, eligibility, schedule & team", "Blinded radiograph measurement",
                   "Data queries, synopsis & de-identified export"],
          phones=[(STUDY, 0, 500)]),
-    dict(id="s8", kick="07 · PATIENT-DATA SAFETY", title="Built on HIPAA-aligned safeguards",
+    dict(id="s8", kick="08 · PATIENT-DATA SAFETY", title="Built on HIPAA-aligned safeguards",
          bullets=["Role-based access to every case", "Full audit trail, retained 180 days",
                   "Auto-logout & identifiers removed before AI", "Secure cloud storage"],
          phones=[(AUDIT, 0, 700)]),
@@ -64,7 +70,7 @@ SCENES = [
 LEAD, TAIL = 0.25, 0.4
 pcm, t = [], 0.0
 for s in SCENES:
-    w = wave.open(f"/app/video/audio/t_{s['id']}.wav")
+    w = wave.open(f"/app/video/audio/a_{s['id']}.wav")
     data = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
     sr = w.getframerate()
     extra = 0.3 if s.get("kind") in ("intro", "outro") else 0.0
@@ -96,7 +102,8 @@ _cache = {}
 def scaled(path):
     if path not in _cache:
         im = Image.open(path).convert("RGB")
-        _cache[path] = im.resize((400, int(im.size[1] * SCALE)), Image.LANCZOS)
+        f = 400 / im.size[0]
+        _cache[path] = (im.resize((400, int(im.size[1] * f)), Image.LANCZOS), f)
     return _cache[path]
 
 
@@ -117,8 +124,8 @@ SHADOW = SHADOW.filter(ImageFilter.GaussianBlur(28))
 
 
 def phone(path, y):
-    src = scaled(path)
-    y = int(max(0, min(y * SCALE, src.size[1] - SH)))
+    src, k = scaled(path)
+    y = int(max(0, min(y * k, src.size[1] - SH)))
     scr = src.crop((0, y, SW, y + SH))
     ph = Image.new("RGB", (PW, PH), (14, 16, 22))
     ph.paste(scr, (BEZ, BEZ), SCREEN_MASK)
@@ -196,10 +203,18 @@ def frame(s, t):
     p = t / s["dur"]
     phones = s["phones"]
     xs = [1280] if len(phones) == 1 else [1010, 1440]
-    for i, (path, y0, y1) in enumerate(phones):
+    for i, spec in enumerate(phones):
         a = ease((t - 0.15 - 0.25 * i) / 0.8)
-        scroll_p = ease(max(0.0, (t - 0.9) / max(0.1, s["dur"] - 1.6)))
-        ph = phone(path, y0 + (y1 - y0) * scroll_p)
+        specs = spec if isinstance(spec, list) else [spec]
+        seg = s["dur"] / len(specs)
+        j = min(int(t // seg), len(specs) - 1)
+        def shot(j, tt):
+            path, y0, y1 = specs[j]
+            sp = ease(max(0.0, (tt - 0.9) / max(0.1, seg - 1.6)))
+            return phone(path, y0 + (y1 - y0) * sp)
+        ph = shot(j, t - j * seg)
+        if j + 1 < len(specs) and t - j * seg > seg - 0.4:
+            ph = Image.blend(ph, shot(j + 1, 0.0), (t - j * seg - (seg - 0.4)) / 0.4)
         px = xs[i]
         py = (H - PH) // 2 + (30 if i == 1 else -10) + int(80 * (1 - a))
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
