@@ -7926,3 +7926,5 @@ Deployment: User needs to redeploy (Publish) so the widened gate + new row UI re
 - Nov 2026: video v2 adds '03 · AI ASSISTANCE' scene (case AI chat, editable AI diagnosis, AI clinical summary); voice sped 1.07x; 64.4s. Demo case 69cfb036 seeded with additional_findings + ai_case_summary for capture.
 
 - Nov 2026: video intro line + voice-over changed to 'An AI-assisted implant treatment, training, and research platform for dental colleges' (66.9s).
+
+- Nov 2026: 3-min 'Implanr Launch' video from Implanr Launch.pdf + 1-min scenes: /app/video/render_launch.py, script_launch.json → /app/frontend/public/video/Implanr_Launch_Video.mp4 (~3:02).
