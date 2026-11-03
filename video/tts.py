@@ -5,7 +5,7 @@ from emergentintegrations.llm.openai import OpenAITextToSpeech
 
 load_dotenv("/app/backend/.env")
 SCRIPT = json.load(open("/app/video/script.json"))
-INSTR = ("Calm, confident, professional female narrator presenting to senior academic management. "
+INSTR = ("Speak in a natural Indian English accent, as a calm, confident, professional female presenter from India addressing senior academic management. "
          "Steady, moderately brisk pace, warm but formal, clear articulation, short natural pauses between phrases.")
 
 

@@ -1,132 +1,132 @@
 1
-00:00:00,200 --> 00:00:02,159
+00:00:00,200 --> 00:00:02,519
 Here is one complete case in Implanr:
 
 2
-00:00:02,159 --> 00:00:06,184
+00:00:02,519 --> 00:00:07,282
 two conventional implants replacing the upper left premolar and first molar,
 
 3
-00:00:06,184 --> 00:00:08,355
+00:00:07,282 --> 00:00:09,851
 from the first visit to the first recall.
 
 4
-00:00:09,805 --> 00:00:13,929
+00:00:11,301 --> 00:00:15,377
 Phase one begins with the student. Patient details are entered once;
 
 5
-00:00:13,929 --> 00:00:17,689
+00:00:15,377 --> 00:00:19,094
 Implanr recognises returning patients, and guides the history,
 
 6
-00:00:17,689 --> 00:00:21,934
+00:00:19,094 --> 00:00:23,290
 chief complaint, schedule, readiness checklist and medical assessment,
 
 7
-00:00:21,934 --> 00:00:22,722
+00:00:23,290 --> 00:00:24,069
 step by step.
 
 8
-00:00:23,272 --> 00:00:27,371
+00:00:24,619 --> 00:00:28,961
 Two Straumann implants are planned, at twenty-five and twenty-six,
 
 9
-00:00:27,371 --> 00:00:31,469
+00:00:28,961 --> 00:00:33,304
 against the measured bone. The AI-graded clinical diagnosis reads:
 
 10
-00:00:31,469 --> 00:00:33,829
+00:00:33,304 --> 00:00:35,804
 proceed, with every finding explained.
 
 11
-00:00:34,379 --> 00:00:38,133
+00:00:36,354 --> 00:00:40,263
 Pre-operative photographs follow the protocol for this procedure.
 
 12
-00:00:38,133 --> 00:00:42,926
+00:00:40,263 --> 00:00:45,254
 The supervising faculty and the implant in-charge then review and approve the plan,
 
 13
-00:00:42,926 --> 00:00:44,658
+00:00:45,254 --> 00:00:47,058
 with their comments on record.
 
 14
-00:00:45,208 --> 00:00:46,479
+00:00:47,608 --> 00:00:48,751
 Phase two, surgery.
 
 15
-00:00:46,479 --> 00:00:50,092
+00:00:48,751 --> 00:00:51,999
 After the pre-surgical checklist and e-signed consent,
 
 16
-00:00:50,092 --> 00:00:52,701
+00:00:51,999 --> 00:00:54,344
 the student records the flap, drilling,
 
 17
-00:00:52,701 --> 00:00:57,384
+00:00:54,344 --> 00:00:58,555
 torque of thirty-five and forty newton centimetres, healing abutments,
 
 18
-00:00:57,384 --> 00:00:59,659
+00:00:58,555 --> 00:01:00,599
 and the post-operative radiograph.
 
 19
-00:01:00,209 --> 00:01:04,402
+00:01:01,149 --> 00:01:05,285
 Phase three confirms healing. Soft tissue and stability are checked,
 
 20
-00:01:04,402 --> 00:01:07,547
+00:01:05,285 --> 00:01:08,386
 and the I S Q values, seventy-four and seventy-six,
 
 21
-00:01:07,547 --> 00:01:09,829
+00:01:08,386 --> 00:01:10,636
 are recorded before faculty sign-off.
 
 22
-00:01:10,379 --> 00:01:14,134
+00:01:11,186 --> 00:01:15,269
 Phase four, the prosthesis. A digital scan with scan bodies,
 
 23
-00:01:14,134 --> 00:01:17,639
+00:01:15,269 --> 00:01:19,080
 a screw-retained zirconia bridge and shade are recorded;
 
 24
-00:01:17,639 --> 00:01:21,082
+00:01:19,080 --> 00:01:22,822
 the trial and final delivery are verified and approved.
 
 25
-00:01:21,632 --> 00:01:25,067
+00:01:23,372 --> 00:01:27,393
 The case is complete, with a digital sign-off by both faculty,
 
 26
-00:01:25,067 --> 00:01:28,391
+00:01:27,393 --> 00:01:31,284
 and the patient is issued a unique Implant Information Card,
 
 27
-00:01:28,391 --> 00:01:30,551
+00:01:31,284 --> 00:01:33,813
 with the implant system, size and site.
 
 28
-00:01:31,101 --> 00:01:34,188
+00:01:34,363 --> 00:01:37,252
 Phase five keeps every implant under review.
 
 29
-00:01:34,188 --> 00:01:38,326
+00:01:37,252 --> 00:01:41,125
 Each recall records survival, oral hygiene, probing depths,
 
 30
-00:01:38,326 --> 00:01:40,501
+00:01:41,125 --> 00:01:43,161
 soft tissue and the prosthesis,
 
 31
-00:01:40,501 --> 00:01:43,236
+00:01:43,161 --> 00:01:45,721
 and is approved like every other phase.
 
 32
-00:01:43,786 --> 00:01:48,688
+00:01:46,271 --> 00:01:50,798
 One patient. One record. Structured, supervised and documented,
 
 33
-00:01:48,688 --> 00:01:49,699
+00:01:50,798 --> 00:01:51,732
 from day one.
 
