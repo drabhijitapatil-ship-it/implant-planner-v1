@@ -7930,3 +7930,5 @@ Deployment: User needs to redeploy (Publish) so the widened gate + new row UI re
 - Nov 2026: 3-min 'Implanr Launch' video from Implanr Launch.pdf + 1-min scenes: /app/video/render_launch.py, script_launch.json → /app/frontend/public/video/Implanr_Launch_Video.mp4 (~3:02).
 
 - Nov 2026: Launch video v2: 4 part separators (Clinical Q / Research Q / How Implanr Works / What Implanr Will Achieve), burned-in captions + .srt, procedurally generated ambient music bed with voice ducking (music.py). 3:19.
+
+- Nov 2026: Case walkthrough video (1:50) — demo case 'Demo Patient' (Multiple Conventional Implants 25/26, Straumann BLX) driven through Phases 1–5 + follow-up via API (/app/video/demo/drive.py), Phase 1 live typing frames + full-page captures (capture_demo.py), render_demo.py → /app/frontend/public/video/Implanr_Case_Walkthrough.mp4 (+ .srt). Phase 4 requires 2 prosthesis photos → neutral placeholders used. Fixed crash in procedures/[id].tsx renderChecklistSection (checklistDef?.items?.find).

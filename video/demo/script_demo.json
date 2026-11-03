@@ -1,0 +1,12 @@
+[
+ {"id": "D1", "tts": "Here is one complete case in Implanr: two conventional implants replacing the upper left premolar and first molar, from the first visit to the first recall."},
+ {"id": "D2", "tts": "Phase one begins with the student. Patient details are entered once; Implanr recognises returning patients, and guides the history, chief complaint, schedule, readiness checklist and medical assessment, step by step."},
+ {"id": "D3", "tts": "Two Straumann implants are planned, at twenty-five and twenty-six, against the measured bone. The AI-graded clinical diagnosis reads: proceed, with every finding explained."},
+ {"id": "D4", "tts": "Pre-operative photographs follow the protocol for this procedure. The supervising faculty and the implant in-charge then review and approve the plan, with their comments on record."},
+ {"id": "D5", "tts": "Phase two, surgery. After the pre-surgical checklist and e-signed consent, the student records the flap, drilling, torque of thirty-five and forty newton centimetres, healing abutments, and the post-operative radiograph."},
+ {"id": "D6", "tts": "Phase three confirms healing. Soft tissue and stability are checked, and the I S Q values, seventy-four and seventy-six, are recorded before faculty sign-off."},
+ {"id": "D7", "tts": "Phase four, the prosthesis. A digital scan with scan bodies, a screw-retained zirconia bridge and shade are recorded; the trial and final delivery are verified and approved."},
+ {"id": "D8", "tts": "The case is complete, with a digital sign-off by both faculty, and the patient is issued a unique Implant Information Card, with the implant system, size and site."},
+ {"id": "D9", "tts": "Phase five keeps every implant under review. Each recall records survival, oral hygiene, probing depths, soft tissue and the prosthesis, and is approved like every other phase."},
+ {"id": "D10", "tts": "One patient. One record. Structured, supervised and documented, from day one."}
+]

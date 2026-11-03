@@ -806,7 +806,7 @@ export default function ProcedureDetailScreen() {
       <View key={sectionKey} style={styles.section}>
         <Text style={styles.sectionTitle}>{sectionTitle}</Text>
         {sectionData.items.map((item: any) => {
-          const itemDef = checklistDef?.items.find((i: any) => i.id === item.id);
+          const itemDef = checklistDef?.items?.find((i: any) => i.id === item.id);
           return (
             <View key={item.id} style={styles.checklistItem}>
               <Ionicons
