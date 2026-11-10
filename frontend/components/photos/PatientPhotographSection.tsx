@@ -17,12 +17,16 @@ interface Props {
   /** Phase 4 only — render the Case album card below the tabs. */
   showAlbumCard?: boolean;
   onChanged?: () => void;
+  /** Rendered inside a phase form (no outer horizontal margin). */
+  embedded?: boolean;
+  /** Start expanded (phase forms); the case page starts collapsed. */
+  initiallyOpen?: boolean;
 }
 
 const PHASE_COLORS: Record<number, string> = { 1: '#F57C00', 2: '#0D47A1', 3: '#2E7D32', 4: '#AD1457', 5: '#6A1B9A' };
 
 /** S1–S5, S13 — "Patient Photograph" section rendered inside each phase block of the case screen. */
-export default function PatientPhotographSection({ procedureId, phase, showAlbumCard, onChanged }: Props) {
+export default function PatientPhotographSection({ procedureId, phase, showAlbumCard, onChanged, embedded, initiallyOpen }: Props) {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const [data, setData] = useState<SectionData | null>(null);
@@ -40,6 +44,10 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
   const queue = useRef<CasePhoto[]>([]);
   const [queueInfo, setQueueInfo] = useState<{ index: number; total: number } | null>(null);
   const [albumInfo, setAlbumInfo] = useState<{ unlocked: boolean; count: number } | null>(null);
+  const [open, setOpen] = useState(!!initiallyOpen);
+  // Sheet → viewer hand-off: native can't stack two Modals, so the label
+  // sheet closes while the viewer is open and reopens afterwards.
+  const reopenSheet = useRef<CasePhoto | null>(null);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -82,6 +90,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
   const tab: SectionTab = data.tabs.find((t) => t.key === activeTab) || data.tabs[0];
   const canEdit = data.can_edit;
   const color = PHASE_COLORS[phase];
+  const totalPhotos = data.tabs.reduce((n, t) => n + (t.photo_count || 0), 0);
   const tileW = Math.floor((Math.min(width, 760) - 86) / 2);
 
   const nextSuggestedKey = (t: SectionTab, used: Set<string>) => {
@@ -109,7 +118,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
       for (const img of picked) {
         const key = preset?.protocol_key || nextSuggestedKey(tab, used);
         if (key) used.add(key);
-        const res = await uploadCasePhoto(procedureId, img, { phase, tab: tab.key, protocol_key: key, recall_visit_id: visitId, source: 'device_gallery' });
+        const res = await uploadCasePhoto(procedureId, img, { phase, tab: tab.key, protocol_key: key, recall_visit_id: visitId, source: img.source || 'device_gallery' });
         uploaded.push(res.photo);
         if (res.duplicate_of) Alert.alert('Possible duplicate', 'An identical photograph already exists in this case.');
       }
@@ -135,8 +144,20 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
 
   const onViewerSaved = (p: CasePhoto) => {
     setViewerPhoto(p);
-    if (sheetPhoto?.id === p.id) setSheetPhoto(p);
+    if (reopenSheet.current?.id === p.id) reopenSheet.current = p;
     load(true);
+    onChanged?.();
+  };
+  const openViewerFromSheet = (p: CasePhoto) => {
+    reopenSheet.current = p;
+    setSheetPhoto(null);
+    setTimeout(() => setViewerPhoto(p), 350);
+  };
+  const closeViewer = () => {
+    setViewerPhoto(null);
+    const back = reopenSheet.current;
+    reopenSheet.current = null;
+    if (back) setTimeout(() => setSheetPhoto(back), 350);
   };
 
   const moveTab = async (dir: -1 | 1) => {
@@ -165,13 +186,20 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
     : 'Not recorded — exports limited to clinical record';
 
   return (
-    <View style={[styles.wrap, { borderLeftColor: color }]} testID={`photo-section-p${phase}`}>
-      {/* S1 header */}
-      <View style={styles.titleRow}>
+    <View style={[styles.wrap, { borderLeftColor: color }, embedded && styles.embedded]} testID={`photo-section-p${phase}`}>
+      {/* S1 header — tap to expand / collapse */}
+      <TouchableOpacity style={styles.titleRow} onPress={() => setOpen((o) => !o)} testID={`photo-section-toggle-p${phase}`} accessibilityRole="button">
         <Ionicons name="images-outline" size={20} color={color} />
-        <Text style={[styles.title, { color }]}>{data.section_title}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.title, { color }]}>{data.section_title}</Text>
+          <Text style={styles.headerMeta}>
+            {totalPhotos} photo{totalPhotos === 1 ? '' : 's'}{data.missing_count > 0 ? ` · ${data.missing_count} missing` : ''}
+          </Text>
+        </View>
         <View style={[styles.phasePill, { backgroundColor: color }]}><Text style={styles.phasePillText}>Phase {phase}</Text></View>
-      </View>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#78909C" />
+      </TouchableOpacity>
+      {open && (<>
       {data.missing_count > 0 && (
         <Text style={styles.missingSummary} testID={`photo-section-p${phase}-missing`}>{data.missing_count} required photograph{data.missing_count === 1 ? '' : 's'} missing in this phase</Text>
       )}
@@ -311,16 +339,17 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
           <Ionicons name="chevron-forward" size={20} color={albumInfo.unlocked ? '#FFF' : '#90A4AE'} />
         </TouchableOpacity>
       )}
+      </>)}
 
       <PhotoLabelSheet
         visible={!!sheetPhoto} procedureId={procedureId} photo={sheetPhoto} tabs={data.tabs} token={token} views={data.views}
         recallVisits={data.recall_visits} canEdit={canEdit} queueInfo={queueInfo}
-        onClose={() => { queue.current = []; setQueueInfo(null); setSheetPhoto(null); }}
+        onClose={() => { if (reopenSheet.current) return; queue.current = []; setQueueInfo(null); setSheetPhoto(null); }}
         onSaved={onSaved}
         onRemoved={async () => { await load(true); onChanged?.(); if (queueInfo) runQueue(); else setSheetPhoto(null); }}
-        onOpenViewer={(p) => setViewerPhoto(p)}
+        onOpenViewer={openViewerFromSheet}
       />
-      <PhotoViewerModal visible={!!viewerPhoto} procedureId={procedureId} photo={viewerPhoto} token={token} canEdit={canEdit} onClose={() => setViewerPhoto(null)} onSaved={onViewerSaved} />
+      <PhotoViewerModal visible={!!viewerPhoto} procedureId={procedureId} photo={viewerPhoto} token={token} canEdit={canEdit} onClose={closeViewer} onSaved={onViewerSaved} />
       <PhotoConsentModal visible={consentOpen} procedureId={procedureId} consent={consent} canEdit={canEdit} onClose={() => setConsentOpen(false)} onSaved={() => notifyPhotoChanges()} />
 
       <Modal visible={renameOpen} transparent animationType="fade" onRequestClose={() => setRenameOpen(false)}>
@@ -348,8 +377,10 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
 
 const styles = StyleSheet.create({
   wrap: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginHorizontal: 16, marginBottom: 16, borderWidth: 1, borderColor: '#E3EAF3', borderLeftWidth: 4 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 16, fontWeight: '700', flex: 1 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  headerMeta: { fontSize: 11, color: '#78909C', marginTop: 2 },
+  embedded: { marginHorizontal: 0 },
+  title: { fontSize: 16, fontWeight: '700' },
   phasePill: { borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
   phasePillText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
   missingSummary: { fontSize: 12, color: '#E65100', fontWeight: '600', marginTop: 6 },

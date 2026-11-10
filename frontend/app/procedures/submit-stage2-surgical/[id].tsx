@@ -10,6 +10,7 @@ import { goBackOrHome } from '../../../utils/safeNav';
 import { showUploadPicker } from '../../../utils/uploadPicker';
 import { useAuth } from '../../../contexts/AuthContext';
 import BackToDashboard from '../../../components/BackToDashboard';
+import PatientPhotographSection from '../../../components/photos/PatientPhotographSection';
 import { PhaseHeader } from '../../../components/PhaseHeader';
 // iter-Jun-2026 (v13, Chunk D, Ask 1): PhaseTabbedAutoFetch removed from Phase 3.
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -874,6 +875,7 @@ export default function Stage2SurgicalSubmissionScreen() {
             </View>
           ) : (
           <View style={{ padding: 16, paddingBottom: 32 }}>
+            <PatientPhotographSection procedureId={String(id)} phase={3} embedded initiallyOpen />
             {/* iter-332: actual date this Phase 3 work was performed.
                 Defaults to today; up to 30 days back. */}
             <DoneDatePicker

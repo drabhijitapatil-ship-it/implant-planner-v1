@@ -10,6 +10,7 @@ import { goBackOrHome } from '../../../utils/safeNav';
 import { showUploadPicker } from '../../../utils/uploadPicker';
 import { useAuth } from '../../../contexts/AuthContext';
 import BackToDashboard from '../../../components/BackToDashboard';
+import PatientPhotographSection from '../../../components/photos/PatientPhotographSection';
 import ImplantScanSheet, { type ImplantTraceability } from '../../../components/ImplantScanSheet';
 import { PhaseHeader } from '../../../components/PhaseHeader';
 import DoneDatePicker, { todayIso } from '../../../components/DoneDatePicker';
@@ -2112,6 +2113,7 @@ export default function Phase2SubmissionScreen() {
               const isInchargeSelf = (user?.role === 'implant_incharge' && createdByRole === 'implant_incharge' && user?.id === createdById);
               return (
                 <>
+                  <PatientPhotographSection procedureId={String(id)} phase={2} embedded initiallyOpen />
                   {/* iter-332: actual surgery date — defaults to today,
                       editable to back-date if it slipped from the planned
                       procedure_date. */}

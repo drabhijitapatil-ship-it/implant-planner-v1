@@ -157,6 +157,19 @@ function getProgressPair(status: string, caseOrigin?: string): { current: string
 }
 
 
+/** Photo section for phase n shows on the case page once that phase has been
+ * submitted (during filling it lives at the end of the phase form). */
+const PHOTO_SUBMITTED_PHASE: Record<string, number> = {
+  draft: 1, pending_phase1: 1, rejected: 1, phase1_approved: 1,
+  rejected_phase1: 1, pending_phase1_approval: 1, augmentation_in_progress: 1, permanently_rejected: 1,
+  pending_phase2: 2, phase2_approved: 2,
+  pending_stage2_surgical: 3, stage2_surgical_approved: 3,
+  pending_stage2_prosthetic: 4, stage2_prosthetic_step1_approved: 4, pending_final_delivery: 4,
+};
+function photoPhaseVisible(status: string, phase: number): boolean {
+  return phase <= (PHOTO_SUBMITTED_PHASE[status] ?? 5);
+}
+
 // ─── Field Options Map ───────────────────────────────────
 // Maps fieldKey → picker config. When editing a field present here,
 // InfoRow renders a Dropdown/Chip picker constrained to these options
@@ -806,7 +819,7 @@ export default function ProcedureDetailScreen() {
       <View key={sectionKey} style={styles.section}>
         <Text style={styles.sectionTitle}>{sectionTitle}</Text>
         {sectionData.items.map((item: any) => {
-          const itemDef = checklistDef?.items?.find((i: any) => i.id === item.id);
+          const itemDef = (checklistDef as any)?.items?.find((i: any) => i.id === item.id);
           return (
             <View key={item.id} style={styles.checklistItem}>
               <Ionicons
@@ -1125,7 +1138,7 @@ export default function ProcedureDetailScreen() {
         {!procedure.viewer_is_assistant && (
           <FollowUpSection procedure={procedure} onChanged={() => loadProcedure()} />
         )}
-        {!procedure.viewer_is_assistant && user?.role !== 'nurse' && <PatientPhotographSection procedureId={String(id)} phase={5} onChanged={() => loadProcedure()} />}
+        {!procedure.viewer_is_assistant && user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 5) && <PatientPhotographSection procedureId={String(id)} phase={5} onChanged={() => loadProcedure()} />}
 
         {/* iter-352: End Treatment REJECTED banner. Shown when the last
             end-treatment request was rejected; auto-hides once a new
@@ -3193,7 +3206,7 @@ export default function ProcedureDetailScreen() {
         )}
 
         {/* Patient Photograph section — Phase 1 (labelled photos per tab) */}
-        {user?.role !== 'nurse' && <PatientPhotographSection procedureId={String(id)} phase={1} onChanged={() => loadProcedure()} />}
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 1) && <PatientPhotographSection procedureId={String(id)} phase={1} onChanged={() => loadProcedure()} />}
 
         {!!procedure.remark && (
           <View style={styles.section}>
@@ -3802,7 +3815,7 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
-        {user?.role !== 'nurse' && <PatientPhotographSection procedureId={String(id)} phase={2} onChanged={() => loadProcedure()} />}
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 2) && <PatientPhotographSection procedureId={String(id)} phase={2} onChanged={() => loadProcedure()} />}
 
         {/* ═══════════ PHASE 3: SECOND STAGE SURGICAL - Full Data Display ═══════════ */}
         {user?.role !== 'nurse' && !!(procedure.phase3_data || procedure.stage2_surgical_remark || procedure.phase3_student_notes) && (
@@ -4330,7 +4343,7 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
-        {user?.role !== 'nurse' && <PatientPhotographSection procedureId={String(id)} phase={3} onChanged={() => loadProcedure()} />}
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 3) && <PatientPhotographSection procedureId={String(id)} phase={3} onChanged={() => loadProcedure()} />}
 
         {/* ═══════════ PHASE 4 STEP 1: PROSTHETIC PROTOCOL - Full Data Display ═══════════ */}
         {user?.role !== 'nurse' && !!(procedure.phase4_step1_data || procedure.stage2_prosthetic_remark || procedure.phase4_step1_student_notes) && (
@@ -4572,7 +4585,7 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
-        {user?.role !== 'nurse' && <PatientPhotographSection procedureId={String(id)} phase={4} showAlbumCard onChanged={() => loadProcedure()} />}
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 4) && <PatientPhotographSection procedureId={String(id)} phase={4} showAlbumCard onChanged={() => loadProcedure()} />}
 
         {!!procedure.stage2_surgical_remark && !procedure.phase3_data && (
           <View style={styles.section}>

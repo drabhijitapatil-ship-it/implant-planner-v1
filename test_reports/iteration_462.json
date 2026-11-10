@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only test of the Patient Photograph Album fixes, on web at 375x667 logged in as the in-charge (Abhijit.patil). Everything requested PASSED. (1) Demo case 6ae96f60: photo-section-p1..p5 all start COLLAPSED (no tabs, tiles or Add button). The headers read '2 photos · 13 missing', '1 photo · 8 missing', '0 · 3', '0 · 9' and '0 · 2', which match the API missing_count. photo-section-toggle-p1 expands the section (4 tabs, a tile, Add photographs, consent row, protocol options) and collapses it again. (2) Viewer: tapping a tile opens the label sheet. label-sheet-open-viewer closes the sheet and opens photo-viewer. viewer-rotate sends PATCH /api/procedures/{pid}/photos/{id} (200, rotation +90) and the image re-renders: the v= signature changes and the picture shows rotated. viewer-mirror switches 'Mirror' to 'Un-mirror' and back, with a PATCH each time. viewer-close reopens the label sheet for the same photo. (3) Visibility rule: a phase1_approved case (6a6b7fbf) shows only p1 on the case page, and the Phase 2 form shows p2 expanded, directly above 'Actual Surgery Date (Phase 2)'. A phase2_approved case (6a8337dd) shows [p1,p2], and the Phase 3 form shows p3 expanded above 'Done On (Phase 3…)'. A stage2_surgical_approved case (69cf9bdf) shows [p1,p2,p3]. The Phase 4 Step 1 and Step 2 forms both show p4 expanded above their 'Done On' pickers. (4) On web, Add photographs opens the browser file chooser with multiple selection. The native Take photo / Photo library / Files Alert cannot be tested on web; the code was reviewed and looks OK. (5) Regression: no page errors. case-album-card shows only after p4 is expanded and opens /procedures/album/{pid}. ai-chat-fab opens the Ask Implanr AI sheet. One pre-existing issue, NOT caused by this change: the Phase 2 form logs 'Unexpected text node: . A text node cannot be a child of a <View>' as a red toast. Removing the photo section did not stop it. No deprecated packages (expo-av, expo-barcode-scanner, expo-background-fetch) found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Phase 2 form (app/procedures/submit-phase2/[id].tsx)", "issue": "PRE-EXISTING: on page load, console.error 'Unexpected text node: . A text node cannot be a child of a <View>.' appears twice and shows as a red toast. The message format means an empty string is being rendered inside a View, i.e. a `{str && <X/>}` where str is ''. On native this crashes with 'Text strings must be rendered within a <Text>'. Not caused by PatientPhotographSection: the warning stayed after the section was temporarily replaced with {null}, and it does not appear on the Phase 3 or Phase 4 forms or the case page. A candidate (not confirmed) is line 1018 `{item.tooltip && (`. Grep for `{<string> && (` in this file and switch to `!!`.", "testID": "n/a", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/find_cases_by_status.py"],
+  "action_items": [
+    "Fix the pre-existing empty-string text node in the Phase 2 form (submit-phase2/[id].tsx). It crashes on native: use `!!value &&` instead of `value &&` for string conditions.",
+    "Optional hardening: PHOTO_SUBMITTED_PHASE in app/procedures/[id].tsx:162 has no entries for 'rejected_phase1', 'pending_phase1_approval', 'augmentation_in_progress' or 'permanently_rejected'. These fall back to 5 (all phases visible). It currently works only because backend phase_reached hides phases 2-5. Add them explicitly with value 1.",
+    "Minor: uploadCasePhoto is always sent source:'device_gallery', even when the photo comes from the camera or Files (PatientPhotographSection.tsx:121). Have pickPhotos return the source."
+  ],
+  "critical_code_review_comments": [
+    "The sheet-to-viewer hand-off (reopenSheet ref plus a 350 ms delay) works on web. The sheet onClose guard `if (reopenSheet.current) return;` correctly stops the queue from being reset.",
+    "Mirrored ('From phase record') tiles open the viewer directly, read-only. Closing it does not reopen a sheet, which is correct.",
+    "Phase 4 Step 1 and Step 2 forms embed the same phase-4 section. During Step 2 the case page also shows p4, because Step 1 has already been submitted. This matches the stated rule.",
+    "app/procedures/[id].tsx is 6498 lines and should be split, as noted in earlier reports.",
+    "pickPhotos: on Android only 3 buttons show; tapping outside dismisses through onDismiss and resolves []. On iOS there is an explicit Cancel. The web path calls ImagePicker directly. Logic is fine."
+  ],
+  "updated_files": ["/app/backend/tests/find_cases_by_status.py (new read-only helper)"],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "100% of requested flows (1 pre-existing unrelated warning)"},
+  "seed_data_creation": "None. Demo photo 6ae96f61ca794ea79e16a22a was already at edit_state rotation 90 BEFORE testing, probably left over from earlier testing. As instructed it was restored to {rotation: 0, mirror: false}, confirmed through the API. If 90 was intended, set it back. submit-phase2/[id].tsx was temporarily edited for the root-cause check and then restored byte-for-byte from a backup.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: fill login-email-input / login-password-input, then press login-submit-btn. Inside the label sheet and viewer, use JS element.click() for label-sheet-open-viewer, viewer-rotate, viewer-mirror, viewer-close and label-sheet-close. Cases by status: phase1_approved 6a6b7fbf6633443cf356df15; phase2_approved 6a8337dd64ad3269dc584a69; stage2_surgical_approved 69cf9bdfdafb502718057bcd; completed demo 6ae96f60ca794ea79e16a220 (do not delete). The photo section API is GET /api/procedures/{pid}/photo-section?phase=N.",
+  "rca_of_issue": "Text-node warning: reproduced on /procedures/submit-phase2/{id} for 2 different cases. Isolated by replacing <PatientPhotographSection phase=2> with {null}; the warning stayed, so it is pre-existing Phase 2 form code."
+}

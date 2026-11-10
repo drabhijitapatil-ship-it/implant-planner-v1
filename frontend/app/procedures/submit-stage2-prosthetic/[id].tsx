@@ -11,6 +11,7 @@ import { generateLabSlipPDF } from '../../../utils/pdfGenerator';
 import { getImplantSite } from '../../../utils/implantPlan';
 import { useAuth } from '../../../contexts/AuthContext';
 import BackToDashboard from '../../../components/BackToDashboard';
+import PatientPhotographSection from '../../../components/photos/PatientPhotographSection';
 import { PhaseHeader } from '../../../components/PhaseHeader';
 import ScannerPicker, { ScannerValue } from '../../../components/ScannerPicker';
 import ScanFilesSection from '../../../components/ScanFilesSection';
@@ -1261,6 +1262,7 @@ export default function Phase4Step1Screen() {
                 <Text style={s.labSlipText}>Generate Lab Slip</Text></>
               )}
             </TouchableOpacity>
+            <PatientPhotographSection procedureId={String(id)} phase={4} embedded initiallyOpen />
             {/* iter-332: actual date Phase 4 Step 1 (impression / try-in) was done. */}
             <DoneDatePicker
               label="Done On (Phase 4 Step 1 — Impressions / Try-In)"

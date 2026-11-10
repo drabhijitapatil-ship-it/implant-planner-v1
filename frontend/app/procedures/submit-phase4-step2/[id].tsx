@@ -8,6 +8,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import api, { getAuthFileUrl } from '../../../utils/api';
 import { useAuth } from '../../../contexts/AuthContext';
 import { PhaseHeader } from '../../../components/PhaseHeader';
+import PatientPhotographSection from '../../../components/photos/PatientPhotographSection';
 // iter-Jun-2026 (v13, Chunk D, Ask 1): PhaseTabbedAutoFetch removed from Phase 4 Step 2.
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { CHECKLIST_DATA } from '../../../constants/checklist';
@@ -651,6 +652,7 @@ export default function Phase4Step2Screen() {
           {/* ── Submit ── */}
           {/* iter-262: visually disabled until all required sections complete. */}
           <View style={{ padding: 16, paddingBottom: 32 }}>
+            <PatientPhotographSection procedureId={String(id)} phase={4} embedded initiallyOpen />
             {/* iter-332: actual delivery date — defaults to today, back-date up to 30 days. */}
             <DoneDatePicker
               label="Done On (Phase 4 — Final Delivery)"

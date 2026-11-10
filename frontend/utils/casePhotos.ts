@@ -1,6 +1,7 @@
 /** Types + helpers for the Patient Photograph section and Case Album. */
 import { Alert, Linking, Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
 import api, { getToken } from './api';
 import { BACKEND_URL } from './config';
 import { appendFile, uploadForm } from '../src/utils/upload';
@@ -96,7 +97,7 @@ export function fmtDate(v?: string | null) {
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-export type PickedImage = { uri: string; name: string };
+export type PickedImage = { uri: string; name: string; source?: 'device_gallery' | 'camera' | 'device_files' };
 
 async function ensureCameraPermission(): Promise<boolean> {
   const cur = await ImagePicker.getCameraPermissionsAsync();
@@ -119,7 +120,7 @@ export function pickPhotos(allowMultiple = true): Promise<PickedImage[]> {
       try {
         const res = await safeLaunchLibrary({ mediaTypes: ['images'], allowsMultipleSelection: allowMultiple, selectionLimit: 12, quality: 0.9 });
         if (res.canceled) return resolve([]);
-        resolve(res.assets.map((a, i) => ({ uri: a.uri, name: a.fileName || `photo_${Date.now()}_${i}.jpg` })));
+        resolve(res.assets.map((a, i) => ({ uri: a.uri, name: a.fileName || `photo_${Date.now()}_${i}.jpg`, source: 'device_gallery' as const })));
       } catch (e: any) {
         Alert.alert('Could not open photo library', e?.message || 'Try again');
         resolve([]);
@@ -130,9 +131,19 @@ export function pickPhotos(allowMultiple = true): Promise<PickedImage[]> {
       try {
         const res = await safeLaunchCamera({ mediaTypes: ['images'], quality: 0.9 });
         if (res.canceled) return resolve([]);
-        resolve(res.assets.map((a) => ({ uri: a.uri, name: a.fileName || `camera_${Date.now()}.jpg` })));
+        resolve(res.assets.map((a) => ({ uri: a.uri, name: a.fileName || `camera_${Date.now()}.jpg`, source: 'camera' as const })));
       } catch (e: any) {
         Alert.alert('Could not open camera', e?.message || 'Try again');
+        resolve([]);
+      }
+    };
+    const fromFiles = async () => {
+      try {
+        const res = await DocumentPicker.getDocumentAsync({ type: ['image/*'], multiple: allowMultiple, copyToCacheDirectory: true });
+        if (res.canceled) return resolve([]);
+        resolve(res.assets.map((a, i) => ({ uri: a.uri, name: a.name || `file_${Date.now()}_${i}.jpg`, source: 'device_files' as const })));
+      } catch (e: any) {
+        Alert.alert('Could not open files', e?.message || 'Try again');
         resolve([]);
       }
     };
@@ -140,11 +151,13 @@ export function pickPhotos(allowMultiple = true): Promise<PickedImage[]> {
       fromLibrary();
       return;
     }
-    Alert.alert('Add photographs', undefined, [
-      { text: 'Photo library', onPress: fromLibrary },
+    Alert.alert('Add photographs', 'Choose where the photograph comes from', [
       { text: 'Take photo', onPress: fromCamera },
-      { text: 'Cancel', style: 'cancel', onPress: () => resolve([]) },
-    ]);
+      { text: 'Photo library', onPress: fromLibrary },
+      { text: 'Files on this phone', onPress: fromFiles },
+      // Android shows at most 3 buttons — there the sheet is dismissed by tapping outside.
+      ...(Platform.OS === 'ios' ? [{ text: 'Cancel', style: 'cancel' as const, onPress: () => resolve([]) }] : []),
+    ], { cancelable: true, onDismiss: () => resolve([]) });
   });
 }
 
