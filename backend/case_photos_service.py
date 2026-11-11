@@ -473,11 +473,48 @@ class PhotoService:
                 "note": c.get("note"), "captured_by_name": c.get("captured_by_name"), "captured_at": c.get("captured_at")}
 
     # ── files ──
+    @staticmethod
+    def clean_edit_state(es: Dict[str, Any]) -> Dict[str, Any]:
+        """Validate viewer edits; drop anything malformed so rendering can't break."""
+        out: Dict[str, Any] = {}
+        try:
+            rot = int(es.get("rotation") or 0) % 360
+            if rot in (90, 180, 270):
+                out["rotation"] = rot
+        except (TypeError, ValueError):
+            pass
+        if es.get("mirror") is True:
+            out["mirror"] = True
+        c = es.get("crop")
+        if isinstance(c, dict):
+            try:
+                x, y, w, h = (min(1.0, max(0.0, float(c[k]))) for k in ("x", "y", "w", "h"))
+                w, h = min(w, 1 - x), min(h, 1 - y)
+                if w >= 0.05 and h >= 0.05 and (w < 0.999 or h < 0.999):
+                    out["crop"] = {"x": round(x, 4), "y": round(y, 4), "w": round(w, 4), "h": round(h, 4)}
+            except (KeyError, TypeError, ValueError):
+                pass
+        return out
+
     def abs_path(self, doc: Dict[str, Any]) -> Path:
         return (self.uploads.parent / doc["path_rel"]).resolve()
 
     def variant(self, doc: Dict[str, Any], kind: str) -> Path:
         src = self.abs_path(doc)
+        if not src.exists() and doc.get("obj_path"):
+            # Pod disks are ephemeral in production — restore the original from object storage.
+            from lab_files import open_object_stream
+            src.parent.mkdir(parents=True, exist_ok=True)
+            tmp = src.with_suffix(f".{uuid.uuid4().hex}.part")
+            try:
+                resp = open_object_stream(doc["obj_path"])
+                with open(tmp, "wb") as fh:
+                    for chunk in resp.iter_content(1 << 16):
+                        fh.write(chunk)
+                tmp.replace(src)
+            except Exception:
+                tmp.unlink(missing_ok=True)
+                raise HTTPException(status_code=404, detail="Photo file not found")
         if not src.exists():
             raise HTTPException(status_code=404, detail="Photo file not found")
         sig = hashlib.sha1(json.dumps({"e": doc.get("edit_state") or {}, "m": doc.get("face_mask") or {} if kind == "rendered" else {},
@@ -485,12 +522,34 @@ class PhotoService:
         out = self.derived / f"{doc['_id']}_{kind}_{sig}.jpg"
         if out.exists():
             return out
-        img = apply_edits(_open_image(src), doc.get("edit_state"))
+        img = apply_edits(_open_image(src), self.clean_edit_state(doc.get("edit_state") or {}))
         if kind == "rendered":
             img = apply_mask(img, doc.get("face_mask"))
         img = fit_long_edge(img, 480 if kind == "thumb" else 2560)
-        img.save(out, "JPEG", quality=88 if kind == "thumb" else 92)
+        part = out.with_suffix(f".{uuid.uuid4().hex}.part")
+        img.save(part, "JPEG", quality=88 if kind == "thumb" else 92)
+        part.replace(out)
         return out
+
+    async def backfill_object_storage(self) -> int:
+        """One-time (idempotent) copy of locally stored originals into object
+        storage. Each pod uploads the files its own disk still holds."""
+        from starlette.concurrency import run_in_threadpool
+        from lab_files import put_object_file, APP_NAME
+        n = 0
+        async for doc in self.db.case_photos.find({"obj_path": {"$in": [None, ""]}, "path_rel": {"$exists": True}}, {"path_rel": 1}):
+            src = self.abs_path(doc)
+            if not src.exists():
+                continue
+            obj_path = f"{APP_NAME}/case_photos/{src.name}"
+            try:
+                with open(src, "rb") as fh:
+                    await run_in_threadpool(put_object_file, obj_path, fh, "image/jpeg")
+            except Exception:
+                continue
+            await self.db.case_photos.update_one({"_id": doc["_id"]}, {"$set": {"obj_path": obj_path}})
+            n += 1
+        return n
 
     async def save_upload(self, data: bytes, original_name: str) -> Dict[str, Any]:
         ext = Path(original_name or "photo.jpg").suffix.lower()
@@ -503,13 +562,33 @@ class PhotoService:
         captured = _exif_datetime(tmp)
         try:
             img = _open_image(tmp)  # EXIF orientation applied, all tags dropped (GPS/serial stripped)
-        except Exception:
+        except Exception as e:
             tmp.unlink(missing_ok=True)
+            import logging
+            logging.getLogger(__name__).warning("case photo unreadable: name=%s size=%d head=%r err=%s",
+                                                original_name, len(data), data[:16], e)
+            if not data:
+                raise HTTPException(status_code=400, detail="The photo arrived empty — please pick it again")
             raise HTTPException(status_code=400, detail="The file is not a readable image")
         name = f"{uuid.uuid4().hex}.jpg"
         img.save(self.store / name, "JPEG", quality=92)
         tmp.unlink(missing_ok=True)
-        return {"path_rel": f"uploads/case_photos/{name}", "sha256": hashlib.sha256(data).hexdigest(),
+        # Durable copy in object storage (local disk is only a cache).
+        from starlette.concurrency import run_in_threadpool
+        from lab_files import put_object_file, APP_NAME
+        obj_path = f"{APP_NAME}/case_photos/{name}"
+        with open(self.store / name, "rb") as fh:
+            try:
+                await run_in_threadpool(put_object_file, obj_path, fh, "image/jpeg")
+            except HTTPException as he:
+                (self.store / name).unlink(missing_ok=True)
+                if he.status_code == 503:
+                    raise HTTPException(status_code=503, detail="Photo storage is temporarily unavailable — please try again in a minute")
+                raise
+            except Exception:
+                (self.store / name).unlink(missing_ok=True)
+                raise HTTPException(status_code=503, detail="Photo storage is temporarily unavailable — please try again in a minute")
+        return {"path_rel": f"uploads/case_photos/{name}", "obj_path": obj_path, "sha256": hashlib.sha256(data).hexdigest(),
                 "captured_at": captured, "width": img.size[0], "height": img.size[1]}
 
 

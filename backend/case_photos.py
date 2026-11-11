@@ -257,7 +257,7 @@ def build_router(db, get_current_user, user_from_token: Callable, log_access: Ca
         await svc.ensure_migrated(proc)
         saved = await svc.save_upload(await file.read(), file.filename or "photo.jpg")
         dup = await db.case_photos.find_one({"procedure_id": procedure_id, "sha256": saved["sha256"], "status": "active"})
-        doc = {"procedure_id": procedure_id, "phase": phase, "tab": tab, "path_rel": saved["path_rel"], "sha256": saved["sha256"],
+        doc = {"procedure_id": procedure_id, "phase": phase, "tab": tab, "path_rel": saved["path_rel"], "obj_path": saved.get("obj_path"), "sha256": saved["sha256"],
                "original_name": file.filename, "content_type": "image/jpeg", "source": source, "status": "active",
                "is_key": False, "edit_state": {}, "face_mask": {}, "recall_visit_id": recall_visit_id,
                "captured_at": saved["captured_at"] or now_utc(), "created_at": now_utc(),
@@ -341,7 +341,7 @@ def build_router(db, get_current_user, user_from_token: Callable, log_access: Ca
         if body.recall_visit_id is not None:
             upd["recall_visit_id"] = body.recall_visit_id or None
         if body.edit_state is not None:
-            upd["edit_state"] = {k: body.edit_state.get(k) for k in ("crop", "rotation", "mirror") if body.edit_state.get(k) is not None}
+            upd["edit_state"] = svc.clean_edit_state(body.edit_state)
             changes["edit_state"] = upd["edit_state"]
         if body.face_mask is not None:
             rects = [{"x": float(x["x"]), "y": float(x["y"]), "w": float(x["w"]), "h": float(x["h"])} for x in (body.face_mask.get("rects") or [])]
@@ -389,7 +389,8 @@ def build_router(db, get_current_user, user_from_token: Callable, log_access: Ca
         await svc.load_proc(doc["procedure_id"], user)
         if variant not in ("thumb", "display", "rendered"):
             variant = "display"
-        return FileResponse(str(svc.variant(doc, variant)), media_type="image/jpeg")
+        from starlette.concurrency import run_in_threadpool
+        return FileResponse(str(await run_in_threadpool(svc.variant, doc, variant)), media_type="image/jpeg")
 
     @r.get("/case-photos/mirror/{procedure_id}/{filename}")
     async def mirror_file(procedure_id: str, filename: str, variant: str = Query("display"), token: Optional[str] = Query(None),

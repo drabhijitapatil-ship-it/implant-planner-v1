@@ -41,6 +41,7 @@ from slowapi.errors import RateLimitExceeded
 ROOT_DIR = Path(__file__).parent
 UPLOADS_DIR = ROOT_DIR / 'uploads'
 UPLOADS_DIR.mkdir(exist_ok=True)
+import upload_mirror as _upload_mirror
 load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
@@ -5972,6 +5973,7 @@ async def upload_consent_temp(
     file_path = UPLOADS_DIR / unique_name
     with open(file_path, "wb") as f:
         f.write(contents)
+    await _upload_mirror.mirror(file_path)
     return {
         "filename": unique_name,
         "original_name": file.filename,
@@ -6187,6 +6189,7 @@ async def esign_consent(procedure_id: str, body: ConsentEsignBody, current_user:
     unique_name = f"consent_esign_{uuid.uuid4().hex}.png"
     with open(UPLOADS_DIR / unique_name, "wb") as f:
         f.write(png)
+    await _upload_mirror.mirror(UPLOADS_DIR / unique_name)
 
     now_iso = datetime.now(timezone.utc).isoformat()
     previous_form = procedure.get("patient_consent_form")
@@ -6279,6 +6282,7 @@ async def upload_consent_for_procedure(
     file_path = UPLOADS_DIR / unique_name
     with open(file_path, "wb") as f:
         f.write(contents)
+    await _upload_mirror.mirror(file_path)
     
     previous = procedure.get("patient_consent_form")
     version = (previous.get("version", 1) + 1) if previous else 1
@@ -10259,6 +10263,7 @@ async def upload_cbct_temp(
     file_path = UPLOADS_DIR / unique_name
     with open(file_path, "wb") as f:
         f.write(contents)
+    await _upload_mirror.mirror(file_path)
     return {
         "cbct_file": unique_name,
         "cbct_original_name": file.filename,
@@ -10285,6 +10290,7 @@ async def upload_media_temp(
     file_path = UPLOADS_DIR / unique_name
     with open(file_path, "wb") as f:
         f.write(contents)
+    await _upload_mirror.mirror(file_path)
     return {
         "filename": unique_name,
         "original_name": file.filename,
@@ -10314,6 +10320,7 @@ async def upload_cbct(
     file_path = UPLOADS_DIR / unique_name
     with open(file_path, "wb") as f:
         f.write(contents)
+    await _upload_mirror.mirror(file_path)
     
     await db.procedures.update_one(
         {"_id": ObjectId(procedure_id)},
@@ -10355,6 +10362,7 @@ async def upload_ios(
     file_path = UPLOADS_DIR / unique_name
     with open(file_path, "wb") as f:
         f.write(contents)
+    await _upload_mirror.mirror(file_path)
     
     await db.procedures.update_one(
         {"_id": ObjectId(procedure_id)},
@@ -10380,7 +10388,7 @@ async def download_grant_proposal():
 @api_router.get("/uploads/{filename}")
 async def serve_upload(filename: str, token: Optional[str] = Query(None), current_user: dict = Depends(get_current_user_optional)):
     file_path = UPLOADS_DIR / filename
-    if not file_path.exists():
+    if not await _upload_mirror.ensure_local(file_path):
         raise HTTPException(status_code=404, detail="File not found")
 
     # iter-Jun-2026: One-off session report doc — served without auth so the
@@ -10625,7 +10633,7 @@ async def cbct_public_file(token: str, filename: str):
     if not entry:
         raise HTTPException(status_code=404, detail="File not associated with this procedure")
     path = UPLOADS_DIR / filename
-    if not path.exists():
+    if not await _upload_mirror.ensure_local(path):
         raise HTTPException(status_code=404, detail="File not found")
     content_type = (entry.get("content_type") or "application/octet-stream").lower()
     # HEIC → JPEG auto-conversion (non-Safari browsers can't render HEIC)
@@ -10673,6 +10681,7 @@ async def upload_checklist_file(
     filepath = CHECKLIST_UPLOADS_DIR / filename
     with open(filepath, "wb") as f:
         f.write(contents)
+    await _upload_mirror.mirror(filepath)
 
     file_record = {
         "item_id": item_id,
@@ -10728,6 +10737,7 @@ async def delete_checklist_file(
     filepath = CHECKLIST_UPLOADS_DIR / filename
     if filepath.exists():
         filepath.unlink()
+    await _upload_mirror.forget(filepath)
 
     await db.procedures.update_one(
         {"_id": ObjectId(procedure_id)},
@@ -10740,7 +10750,7 @@ async def delete_checklist_file(
 async def serve_checklist_file(filename: str):
     """Serve a checklist file."""
     filepath = CHECKLIST_UPLOADS_DIR / filename
-    if not filepath.exists():
+    if not await _upload_mirror.ensure_local(filepath):
         raise HTTPException(status_code=404, detail="File not found")
     return FileResponse(str(filepath))
 
@@ -16216,6 +16226,7 @@ async def sign_prescription(procedure_id: str, body: PrescriptionSignBody,
     unique_name = f"rx_sign_{slot}_{uuid.uuid4().hex}.png"
     with open(UPLOADS_DIR / unique_name, "wb") as f:
         f.write(png)
+    await _upload_mirror.mirror(UPLOADS_DIR / unique_name)
 
     now = _rx.now_iso()
     sig = {
@@ -23829,6 +23840,7 @@ async def forum_upload_attachment(file: UploadFile = File(...), current_user: di
     path = FORUM_ATTACH_DIR / unique
     with open(path, "wb") as f:
         f.write(content)
+    await _upload_mirror.mirror(path)
     url = f"/api/uploads/forum/{unique}"
     return {"url": url, "filename": file.filename or unique, "size": len(content), "type": "pdf" if ext == ".pdf" else "image"}
 
@@ -23847,7 +23859,7 @@ async def serve_forum_upload(filename: str, token: Optional[str] = Query(None), 
         raise HTTPException(status_code=403, detail="Access denied.")
     safe = filename.replace("..", "").lstrip("/")
     path = FORUM_ATTACH_DIR / safe
-    if not path.exists() or not path.is_file():
+    if not await _upload_mirror.ensure_local(path):
         raise HTTPException(status_code=404, detail="File not found.")
     return FileResponse(str(path))
 
@@ -24321,6 +24333,7 @@ async def chat_upload(file: UploadFile = File(...), current_user: dict = Depends
     path = CHAT_ATTACH_DIR / unique
     with open(path, "wb") as f:
         f.write(content)
+    await _upload_mirror.mirror(path)
     url = f"/api/uploads/chat/{unique}"
     return {"url": url, "filename": file.filename or unique, "size": len(content), "type": "pdf" if ext == ".pdf" else "image"}
 
@@ -24339,7 +24352,7 @@ async def serve_chat_upload(filename: str, token: Optional[str] = Query(None), c
         raise HTTPException(status_code=403, detail="Access denied.")
     safe = filename.replace("..", "").lstrip("/")
     path = CHAT_ATTACH_DIR / safe
-    if not path.exists():
+    if not await _upload_mirror.ensure_local(path):
         raise HTTPException(status_code=404, detail="File not found.")
     return FileResponse(str(path))
 
@@ -24361,6 +24374,13 @@ async def chat_list_users(q: Optional[str] = None, current_user: dict = Depends(
             continue
         items.append({"id": s, "name": u.get("name"), "role": u.get("role"), "profile_photo": u.get("profile_photo")})
     return {"items": items}
+
+
+@app.on_event("startup")
+async def start_upload_mirror():
+    _upload_mirror.init(db, UPLOADS_DIR)
+    await db.upload_mirror.create_index("rel", unique=True)
+    asyncio.create_task(_upload_mirror.run_forever())
 
 
 @app.on_event("startup")
@@ -24698,6 +24718,18 @@ import case_photos as _case_photos
 import case_album as _case_album
 _photo_router, _photo_svc = _case_photos.build_router(db, get_current_user, _research_user_from_token, log_access, UPLOADS_DIR)
 api_router.include_router(_photo_router)
+
+
+@app.on_event("startup")
+async def _photo_storage_backfill():
+    async def _run():
+        try:
+            n = await _photo_svc.backfill_object_storage()
+            if n:
+                logger.info("case photos backfilled to object storage: %d", n)
+        except Exception as e:  # never block startup
+            logger.warning("case photo backfill skipped: %s", e)
+    asyncio.create_task(_run())
 
 
 async def _album_institution_name() -> str:

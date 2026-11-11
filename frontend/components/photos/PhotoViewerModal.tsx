@@ -3,6 +3,7 @@ import { Modal, View, Text, StyleSheet, TouchableOpacity, Image, Alert, Activity
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CasePhoto, photoApi, photoFileUrl, editSignature } from '../../utils/casePhotos';
+import CropOverlay, { CropRect, toOriginalCrop } from './CropOverlay';
 
 interface Props {
   visible: boolean;
@@ -25,6 +26,8 @@ export default function PhotoViewerModal({ visible, procedureId, photo, token, c
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
   const [saving, setSaving] = useState(false);
   const [sig, setSig] = useState('');
+  const [crop, setCrop] = useState<CropRect | null>(null);
+  const [loadErr, setLoadErr] = useState(false);
   const dragStart = useRef<Rect | null>(null);
   const rectsRef = useRef<Rect[]>([]);
   const selRef = useRef(-1);
@@ -36,7 +39,9 @@ export default function PhotoViewerModal({ visible, procedureId, photo, token, c
     setRects(r); rectsRef.current = r; setSel(-1); selRef.current = -1;
     setSig(editSignature(photo));
     setNatural(null);
+    setCrop(null);
   }, [photo?.id, visible]);
+  useEffect(() => { setLoadErr(false); }, [sig, photo?.id]);
 
   useEffect(() => { rectsRef.current = rects; }, [rects]);
   useEffect(() => { selRef.current = sel; }, [sel]);
@@ -89,6 +94,17 @@ export default function PhotoViewerModal({ visible, procedureId, photo, token, c
 
   const rotate = () => saveEdit({ edit_state: { ...es, rotation: ((es.rotation || 0) + 90) % 360 } });
   const mirror = () => saveEdit({ edit_state: { ...es, mirror: !es.mirror } });
+  const applyCrop = async () => {
+    if (!crop) return;
+    await saveEdit({ edit_state: { ...es, crop: toOriginalCrop(crop, es) } });
+    setCrop(null);
+  };
+  const resetCrop = async () => {
+    const rest = { ...es };
+    delete rest.crop;
+    await saveEdit({ edit_state: rest });
+    setCrop(null);
+  };
   const addBand = () => { const next = [...rects, { x: 0.2, y: 0.3, w: 0.6, h: 0.12 }]; setRects(next); setSel(next.length - 1); };
   const resize = (dw: number, dh: number) => {
     if (sel < 0) return;
@@ -108,7 +124,15 @@ export default function PhotoViewerModal({ visible, procedureId, photo, token, c
         </View>
         <View style={styles.frameWrap}>
           <View style={{ width: imgW, height: imgH }} {...pan.panHandlers}>
-            <Image source={{ uri: url }} style={{ width: imgW, height: imgH }} resizeMode="contain" />
+            <Image source={{ uri: url }} style={{ width: imgW, height: imgH }} resizeMode="contain"
+              onError={() => setLoadErr(true)} onLoad={() => setLoadErr(false)} />
+            {loadErr && (
+              <View style={styles.errBox} testID="viewer-load-error">
+                <Ionicons name="alert-circle-outline" size={28} color="#FFB74D" />
+                <Text style={styles.errText}>This photo could not be loaded. Please remove it and upload it again.</Text>
+              </View>
+            )}
+            {crop && <CropOverlay w={imgW} h={imgH} rect={crop} onChange={setCrop} />}
             {isFace && rects.map((r, i) => (
               <TouchableOpacity
                 key={i}
@@ -123,11 +147,22 @@ export default function PhotoViewerModal({ visible, procedureId, photo, token, c
         </View>
         {photo.mirror ? (
           <Text style={styles.readonly}>This radiograph is mirrored from the phase record and cannot be edited here.</Text>
+        ) : canEdit && crop ? (
+          <View style={styles.tools}>
+            <Text style={styles.cropHint}>Drag the box to move it · drag the yellow corners to resize</Text>
+            <View style={styles.toolRow}>
+              <Tool icon="close-outline" label="Cancel" onPress={() => setCrop(null)} disabled={saving} testID="viewer-crop-cancel" />
+              {!!es.crop && <Tool icon="expand-outline" label="Undo crop" onPress={resetCrop} disabled={saving} testID="viewer-crop-reset" />}
+              <Tool icon="checkmark-outline" label="Apply crop" onPress={applyCrop} disabled={saving} testID="viewer-crop-apply" />
+            </View>
+          </View>
         ) : canEdit ? (
           <View style={styles.tools}>
             <View style={styles.toolRow}>
-              <Tool icon="refresh-outline" label="Rotate 90°" onPress={rotate} disabled={saving} testID="viewer-rotate" />
-              <Tool icon="swap-horizontal-outline" label={es.mirror ? 'Un-mirror' : 'Mirror'} onPress={mirror} disabled={saving} testID="viewer-mirror" />
+              <Tool icon="refresh-outline" label="Rotate 90°" onPress={rotate} disabled={saving || loadErr} testID="viewer-rotate" />
+              <Tool icon="swap-horizontal-outline" label={es.mirror ? 'Un-mirror' : 'Mirror'} onPress={mirror} disabled={saving || loadErr} testID="viewer-mirror" />
+              <Tool icon="crop-outline" label="Crop" onPress={() => setCrop({ x: 0.1, y: 0.1, w: 0.8, h: 0.8 })} disabled={saving || loadErr} testID="viewer-crop" />
+              {!!es.crop && <Tool icon="expand-outline" label="Undo crop" onPress={resetCrop} disabled={saving} testID="viewer-crop-reset-main" />}
               {isFace && <Tool icon="eye-off-outline" label="Add eye band" onPress={addBand} disabled={saving} testID="viewer-add-band" />}
             </View>
             {isFace && (
@@ -176,5 +211,8 @@ const styles = StyleSheet.create({
   saveBtn: { backgroundColor: '#1565C0', borderRadius: 10, paddingVertical: 12, alignItems: 'center', minHeight: 44 },
   saveText: { color: '#FFF', fontWeight: '700' },
   maskWarn: { color: '#FFB74D', fontSize: 11, textAlign: 'center' },
+  cropHint: { color: '#FFC107', fontSize: 12, textAlign: 'center' },
+  errBox: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
+  errText: { color: '#ECEFF1', fontSize: 13, textAlign: 'center' },
   readonly: { color: '#9AA0A6', fontSize: 12, textAlign: 'center', padding: 16 },
 });

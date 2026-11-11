@@ -1,0 +1,44 @@
+{
+  "summary": "Retest of the case-photo fixes from iteration 463. Backend: 25 of 26 tests pass. That is the 8 re-run tests from iter463 (photo_storage_crop and restore_concurrency, all pass) plus the new file test_iter464_photo_backfill_editstate.py (17 of 18 pass). Issue 1: demo photo 6ae96f61 was created before obj_path existed and now has obj_path set by the backfill. After I deleted its local original and derived copies, GET thumb and display returned 200. The restored file is byte-identical to the backup and 895x609. Calling PhotoService.backfill_object_storage() directly on a TEST doc with obj_path=None sets obj_path to implanr/case_photos/<name>.jpg, and the doc then restores after its local file is wiped. Only 1 doc in the DB still lacks obj_path: a removed TEST doc from iter463. 0 active docs lack it. Issue 3: PATCH drops or normalises all 13 malformed or edge-case edit_states (rotation 'abc'/45/-90/450, mirror 'yes', bad or partial or string crops, clamping, the 0.05 minimum, full-frame crop), and thumb and display still return 200 afterwards. Issue 5/6: with put_object_file failing, save_upload raises 503 'Photo storage is temporarily unavailable…' and leaves no local or tmp file. If the object is missing in storage, restore returns a clean 404 and leaves no orphan .part file. One failure: junk edit_state already stored in the DB (written directly, bypassing PATCH) still gives a 500 on /file, because apply_edits/variant does not sanitise. Frontend (390x844, in-charge, demo case 6ae96f60): Phase 1 occ tile loads (480px thumb). Viewer: Crop, then drag the tl handle, then Apply re-renders the image at 569x390 (from 895x609). 'Undo crop' (viewer-crop-reset-main) appears on the main toolbar only when a crop exists, and restores 895x609. Collapsing the crop box to the minimum gives a valid 107x73 render with no error (Issue 4). For a broken TEST photo (no obj_path, file deleted), the grid shows photo-tile-broken-<id> 'Image unavailable — please re-upload' (Issue 2). Its viewer shows the load error 'This photo could not be loaded. Please remove it and upload it again.', with Rotate/Mirror/Crop all aria-disabled (Issue 8). Cleanup: demo photo edit_state restored to {rotation:0, mirror:false}. All TEST photos removed. The 2 leftover active 'storage test' Phase 4 photos (6af3cfcc50a5e6a156dc10b6, 6af3e7903667e29f44d8d5ba) did exist and have been removed through the API; a third was already removed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/case-photos/{id}/file", "issue": "variant() passes doc.edit_state straight to apply_edits. A legacy or junk value already in the DB (e.g. rotation 'x') raises ValueError → 500. clean_edit_state only runs on PATCH. Fix: in variant(), call apply_edits(img, self.clean_edit_state(doc.get('edit_state') or {})), and use the cleaned state in the cache signature too. 0 active docs are affected today. Reference: case_photos_service.py:521, case_photos_images.py:28"},
+      {"endpoint": "GET /api/case-photos/{id}/file (restore path)", "issue": "A requests ConnectionError or Timeout, or a failure mid-stream, in open_object_stream/iter_content is not caught. It surfaces as a raw 500 and can leave an orphan <name>.<hex>.part file. Wrap the restore in try/except: unlink tmp, then raise 503 'Photo storage is temporarily unavailable'. Reference: case_photos_service.py:504-513"},
+      {"endpoint": "GET /api/case-photos/{id}/file (derived cache)", "issue": "Derived variants are written straight to the final path with img.save(out). A concurrent request can see out.exists() and serve a half-written JPEG. Write to a unique temp file and os.replace it, the way the restore already does. Reference: case_photos_service.py:518-525"},
+      {"endpoint": "POST /api/procedures/{pid}/photos", "issue": "When put_object_file itself raises HTTPException(503, 'Storage temporarily unavailable'), that message is re-raised as-is instead of the friendly 'Photo storage is temporarily unavailable — please try again in a minute'. Small inconsistency. Reference: case_photos_service.py:577-579"}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "PatientPhotographSection broken-tile state", "issue": "brokenIds is keyed by photo id and never cleared. A transient load failure keeps the 'Image unavailable' overlay until remount, even after the URL changes (e.g. edit sig). Consider clearing the id on onLoad or when the URL changes. Reference: components/photos/PatientPhotographSection.tsx:48,285", "testID": "photo-tile-broken-<id>", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter464_photo_backfill_editstate.py",
+    "/app/backend/tests/test_iter463_photo_storage_crop.py",
+    "/app/backend/tests/test_iter463_restore_concurrency.py",
+    "/app/test_reports/pytest/iter464_all.xml"
+  ],
+  "action_items": [
+    "Sanitise edit_state inside variant() with clean_edit_state before apply_edits, so stored junk can't cause a 500 (test_legacy_bad_state_in_db_not_500).",
+    "Wrap the object-storage restore in variant() in try/except: delete the .part file and return 503 on network or storage errors.",
+    "Write derived variants through temp file + os.replace to avoid serving partial files under concurrency.",
+    "Optional: clear brokenIds on Image onLoad or URL change in PatientPhotographSection."
+  ],
+  "critical_code_review_comments": [
+    "backfill_object_storage silently skips docs whose local file is missing. It should log their ids or count so ops can see which photos can't be recovered (currently 0 active).",
+    "mirror_file (case_photos.py:407) still calls svc.variant synchronously on the event loop, unlike photo_file. Radiograph mirrors are out of scope, but this call blocks the event loop.",
+    "Native expo/fetch upload path was not reviewed in depth (code-review only, per the request)."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter464_photo_backfill_editstate.py (new)"],
+  "success_rate": {"backend": "96% (25/26)", "frontend": "100% (crop/apply/undo-main/min-crop/broken-tile/disabled tools)"},
+  "seed_data_creation": "TEST_iter464 photos were uploaded to demo case 6ae96f60 and removed afterwards through /remove. Demo photo 6ae96f61's local file was deleted and restored from object storage (byte-identical), and its edit_state was restored to {rotation:0, mirror:false}. Two leftover 'storage test' Phase 4 photos were removed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use frontend/.env EXPO_PUBLIC_BACKEND_URL. To reach the Phase 1 photos: /procedures/6ae96f60ca794ea79e16a220, JS-click photo-section-toggle-p1, then photo-tab-occ-p1, then photo-tile-<id>, then label-sheet-open-viewer. The service class is PhotoService (case_photos_service.py). test_legacy_bad_state_in_db_not_500 should pass once variant() sanitises edit_state.",
+  "rca_of_issue": "Remaining 500: apply_edits does int(es.get('rotation')) without validation, and clean_edit_state is applied only on PATCH, not on read/render."
+}

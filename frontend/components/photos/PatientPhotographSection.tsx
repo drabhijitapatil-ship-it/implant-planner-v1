@@ -45,6 +45,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
   const [queueInfo, setQueueInfo] = useState<{ index: number; total: number } | null>(null);
   const [albumInfo, setAlbumInfo] = useState<{ unlocked: boolean; count: number } | null>(null);
   const [open, setOpen] = useState(!!initiallyOpen);
+  const [brokenIds, setBrokenIds] = useState<Set<string>>(new Set());
   // Sheet → viewer hand-off: native can't stack two Modals, so the label
   // sheet closes while the viewer is open and reopens afterwards.
   const reopenSheet = useRef<CasePhoto | null>(null);
@@ -53,6 +54,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
     if (!silent) setLoading(true);
     try {
       const [t, d] = await Promise.all([photoToken(), photoApi.section(procedureId, phase, visitId)]);
+      setBrokenIds(new Set());
       setToken(t);
       setData(d);
       if (d.visit_id && d.visit_id !== visitId) setVisitId(d.visit_id);
@@ -280,7 +282,14 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
         {tab.entries.map((e: SectionEntry) => (
           e.type === 'photo' && e.photo ? (
             <TouchableOpacity key={e.photo.id} style={[styles.tile, { width: tileW }]} onPress={() => (e.photo!.mirror ? setViewerPhoto(e.photo!) : setSheetPhoto(e.photo!))} testID={`photo-tile-${e.photo.id}`}>
-              <Image source={{ uri: photoFileUrl(e.photo, procedureId, 'thumb', token, editSignature(e.photo)) }} style={[styles.tileImg, { width: tileW, height: tileW * 0.75 }, e.photo.tab === 'rad' && { backgroundColor: '#000' }]} resizeMode={e.photo.tab === 'rad' ? 'contain' : 'cover'} />
+              <Image source={{ uri: photoFileUrl(e.photo, procedureId, 'thumb', token, editSignature(e.photo)) }} style={[styles.tileImg, { width: tileW, height: tileW * 0.75 }, e.photo.tab === 'rad' && { backgroundColor: '#000' }]} resizeMode={e.photo.tab === 'rad' ? 'contain' : 'cover'}
+                onError={() => setBrokenIds((s) => (s.has(e.photo!.id) ? s : new Set(s).add(e.photo!.id)))} />
+              {brokenIds.has(e.photo.id) && (
+                <View style={[styles.brokenTile, { width: tileW, height: tileW * 0.75 }]} testID={`photo-tile-broken-${e.photo.id}`}>
+                  <Ionicons name="cloud-offline-outline" size={22} color="#E65100" />
+                  <Text style={styles.brokenText}>Image unavailable — please re-upload</Text>
+                </View>
+              )}
               {e.photo.is_key && <View style={styles.star}><Ionicons name="star" size={12} color="#FFF" /></View>}
               {e.photo.mirror && <View style={styles.mirrorTag}><Text style={styles.mirrorTagText}>From phase record</Text></View>}
               {e.photo.tab === 'eo' && !(e.photo.face_mask?.rects?.length) && <View style={[styles.mirrorTag, { backgroundColor: '#E65100' }]}><Text style={styles.mirrorTagText}>No eye mask</Text></View>}
@@ -379,6 +388,8 @@ const styles = StyleSheet.create({
   wrap: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginHorizontal: 16, marginBottom: 16, borderWidth: 1, borderColor: '#E3EAF3', borderLeftWidth: 4 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   headerMeta: { fontSize: 11, color: '#78909C', marginTop: 2 },
+  brokenTile: { position: 'absolute', top: 0, left: 0, borderRadius: 8, backgroundColor: '#FFF3E0', alignItems: 'center', justifyContent: 'center', padding: 8, gap: 4 },
+  brokenText: { fontSize: 11, color: '#E65100', textAlign: 'center', fontWeight: '600' },
   embedded: { marginHorizontal: 0 },
   title: { fontSize: 16, fontWeight: '700' },
   phasePill: { borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },

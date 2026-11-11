@@ -1,0 +1,50 @@
+{
+  "summary": "Tested the case-photo fixes. Backend: 8/8 pytest pass (7 in test_iter463_photo_storage_crop.py plus 1 concurrency test, run 3 times). A new upload saves obj_path 'implanr/case_photos/<hex>.jpg'. After the local original and the derived caches are deleted, GET /file?variant=thumb|display returns 200 image/jpeg restored from object storage, and the original is re-cached on disk. 8 parallel GETs after the disk wipe all came back as valid JPEGs. Empty upload returns 400 'The photo arrived empty — please pick it again'. Corrupted or truncated files return 400 'The file is not a readable image'. Crop is saved and the display variant is cropped (1000x800 → 500x320). Crop plus rotation 90 gives 320x500, and clearing edit_state restores 1000x800. Frontend (390x844): Phase 1 thumbnails load. The viewer shows Rotate/Mirror/Crop. Crop shows crop-overlay, crop-box and the tl/br handles, and dragging both handles resizes the box. Apply re-renders the image cropped (895x609 → 398x267), and the crop persists after reload in both the tile and the viewer. viewer-crop-reset ('Undo crop') restores 895x609. Rotate (→609x895) and mirror (label → Un-mirror) work, and so does crop on a rotated+mirrored image. I simulated a legacy photo (no obj_path, local file deleted): the viewer shows viewer-load-error and Crop is disabled. The demo photo's edits are back to {rotation:0, mirror:false}, and all TEST photos were removed. Gaps: (a) 8 of 10 active case_photos and all legacy intraoral/radiograph mirrors have no copy in object storage and there is no backfill, so photos uploaded before this fix stay broken in production; (b) in the grid, a broken photo is still a plain grey tile; (c) edit_state is not validated, and bad values make the file endpoint return 500. Native expo/fetch upload was reviewed in code only.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/case-photos/{id}/file + GET /api/case-photos/mirror/{pid}/{filename}", "issue": "Only new uploads get obj_path. 8 of 10 active case_photos docs (including the demo case's Phase 1/2 photos) have no obj_path. Legacy migrated photos (path_rel uploads/<filename> from intraoral_photos, prosthesis_photos and ImplantLens) and radiograph mirrors (read from uploads_dir directly in mirror_file) exist only on pod disk. In production with 2 replicas these still 404 at random, which is the user's original 'grey tiles / black viewer' bug, now only shown as an error. There is no backfill.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "PATCH /api/procedures/{pid}/photos/{id}", "issue": "edit_state is not validated (PhotoPatch.edit_state is Dict[str, Any]). {crop:{x:'a',...}} or {rotation:'abc'} is saved with 200, and afterwards GET /file returns 500 every time, so the photo is broken until someone patches it again. An out-of-range crop {x:-0.5,w:3} renders a 1200x150 image padded with black. Add a Pydantic EditState model (crop floats clamped to 0..1 with x+w<=1, rotation in {0,90,180,270}, mirror bool)."},
+      {"endpoint": "PATCH edit_state.crop", "issue": "apply_edits silently ignores a crop with w or h <= 0.05. The frontend composes repeated crops (MIN 0.12 × the previous crop), so a crop of a crop can drop below 0.05. The crop is then saved but the image shows uncropped."},
+      {"endpoint": "GET /api/case-photos/{id}/file", "issue": "photo_file is async but calls svc.variant() synchronously. The object-storage download (requests, 600 s timeout) and PIL rendering block the event loop. It works in tests because a single worker serialises requests. Wrap it in run_in_threadpool. Restore also writes a shared '<name>.part' temp file; use a unique temp name to avoid races between workers."},
+      {"endpoint": "POST /api/procedures/{pid}/photos", "issue": "If put_object_file fails (requests HTTPError), the upload returns a raw 500 and the local JPEG is orphaned. Return a clear 503 'Storage unavailable' message instead."},
+      {"endpoint": "server.py:24758-24761 (log filter)", "issue": "The token-redaction filter sets record.args=() on uvicorn access records. The uvicorn access formatter then raises 'ValueError: not enough values to unpack (expected 5, got 0)' on every redacted request, which floods backend.err.log. This predates this change."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Photo grid tile", "issue": "A photo whose file returns 404 still shows as a blank grey tile, with no error icon or retry. This is exactly what the user reported. Only the viewer has the new error state.", "testID": "photo-tile-{id}", "priority": "MEDIUM"},
+      {"component": "PhotoViewerModal tools when load failed", "issue": "When loadErr is true, Rotate and Mirror stay enabled (only Crop is disabled) and saving them changes nothing visible. The error copy 'uploaded before the storage fix' is developer wording.", "testID": "viewer-rotate / viewer-mirror", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Photo viewer", "issues": ["'Undo crop' (viewer-crop-reset) only appears after tapping Crop again; a cropped photo has no direct way to restore it from the main tool row."]}
+    ],
+    "react_native_issues": [
+      {"component": "Native multipart upload (src/utils/upload.ts:16-19)", "issue": "Code review only: appendFile reads the file:// or ph:// picker URI with expoFetch(uri).blob(), then posts FormData through expo/fetch. On SDK 54+ the documented way is to append an expo-file-system `File` (new File(uri)), which implements Blob, to FormData. Whether expo/fetch can read local file:// URIs into a Blob on iOS is not guaranteed. The native uploadForm also skips the axios interceptors, so there is no 401 token refresh. Reference: /app/frontend/src/utils/upload.ts:16"}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter463_photo_storage_crop.py", "/app/backend/tests/test_iter463_restore_concurrency.py", "/app/backend/tests/iter463_manual_checks.py", "/app/test_reports/pytest/pytest_iter463.xml"],
+  "action_items": [
+    "HIGH: Add an idempotent backfill. For each case_photos doc without obj_path whose local file exists on this pod, put_object_file it and set obj_path. Do the same for legacy uploads used by migrated docs and by radiograph mirrors, and make mirror_file restore from object storage too. Otherwise existing production photos stay broken.",
+    "Show an error or placeholder state on grid tiles (Image onError) instead of a blank grey box.",
+    "Validate edit_state with a Pydantic model (crop in 0..1, rotation in {0,90,180,270}, mirror bool) so bad input cannot make /file return 500.",
+    "Make sure composed crops never fall below the backend's 0.05 threshold (clamp in toOriginalCrop or relax the threshold).",
+    "Run svc.variant() in a threadpool (blocking I/O and PIL work) and use a unique temp file for the restore.",
+    "Native upload: consider `new File(uri)` from expo-file-system for the FormData part (expo/fetch docs); verify on a real iPhone.",
+    "Remove leftover E1 test photos on the demo case: 6af3cfcc50a5e6a156dc10b6 and 6af3e7903667e29f44d8d5ba (Phase 4, label 'storage test')."
+  ],
+  "critical_code_review_comments": [
+    "case_photos_service.variant(): sync object-storage download plus PIL work inside an async endpoint.",
+    "save_upload(): the empty-data check comes after the _open_image attempt. It works, but checking `if not data` first is cheaper and clearer.",
+    "Native uploadForm bypasses the axios interceptors (no refresh-token retry on 401)."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter463_photo_storage_crop.py", "/app/backend/tests/test_iter463_restore_concurrency.py", "/app/backend/tests/iter463_manual_checks.py"],
+  "success_rate": {"backend": "100% of requested flows (8/8 tests); edit_state validation gap found", "frontend": "100% of requested viewer flows (crop/apply/undo/rotate/mirror/load-error)"},
+  "seed_data_creation": "Only TEST_ photos on demo case 6ae96f60ca794ea79e16a220, all removed by id. Demo photo 6ae96f61ca794ea79e16a22a was edited and restored to {rotation:0, mirror:false}.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "frontend/.env only has EXPO_PUBLIC_BACKEND_URL; the tests fall back to it. The viewer opens through photo-tile-{id} → label-sheet-open-viewer (JS click). The Phase 1 demo photo with a valid file is 6ae96f61ca794ea79e16a22a (occ tab). To simulate a legacy broken photo: upload, set obj_path None, delete the local file and derived/<id>_*.",
+  "rca_of_issue": "The fix makes new uploads durable (object storage, with the local disk as a cache) and adds a clear empty/unreadable error. Photos uploaded before the fix and legacy files were never copied to object storage, so on multi-replica production they still 404 when the request lands on the other pod."
+}
