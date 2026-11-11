@@ -143,6 +143,20 @@ export default function AdditionalFindingsCard({ procedureType, missingTeeth, va
 
       {open && (
         <View style={styles.body}>
+          {canNa && (
+            <TouchableOpacity style={[styles.naRow, styles.edentRow]} onPress={() => {
+              const next: AdditionalFindings = { ...v };
+              if (perioNa && occlNa) { delete next.perio_na; delete next.occlusion_na; }
+              else { next.perio_na = true; next.occlusion_na = true; [...NA_KEYS.perio_na, ...NA_KEYS.occlusion_na].forEach((k) => { delete (next as any)[k]; }); }
+              onChange(next);
+            }} testID="af-edentulous" accessibilityRole="checkbox" accessibilityState={{ checked: perioNa && occlNa }}>
+              <Ionicons name={perioNa && occlNa ? 'checkbox' : 'square-outline'} size={22} color={perioNa && occlNa ? '#1565C0' : '#78909C'} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.naText}>Patient is completely edentulous</Text>
+                <Text style={styles.hint}>Marks Periodontal & hygiene and Occlusion as Not applicable</Text>
+              </View>
+            </TouchableOpacity>
+          )}
           <Text style={styles.group}>Periodontal & hygiene</Text>
           {canNa && <NaTick on={perioNa} onToggle={() => toggleNa('perio_na')} tid="af-perio-na" />}
           {!perioNa && (<>
@@ -224,6 +238,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 15, fontWeight: '700', color: '#1565C0' },
   naRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, marginBottom: 4 },
   naText: { fontSize: 13, fontWeight: '600', color: '#37474F', flex: 1 },
+  edentRow: { backgroundColor: '#E3F2FD', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 8 },
   sub: { fontSize: 12, color: '#607D8B', marginTop: 2 },
   body: { paddingHorizontal: 16, paddingBottom: 16, borderTopWidth: 1, borderTopColor: '#ECEFF1' },
   group: { fontSize: 13, fontWeight: '800', color: '#37474F', marginTop: 16, marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.4 },

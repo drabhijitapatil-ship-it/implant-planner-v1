@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, useWindowDimensions, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import ZoomablePage from './ZoomablePage';
 import AlbumPage, { AlbumPageModel, Theme } from './AlbumPage';
 
 interface Props {
@@ -20,13 +22,16 @@ export default function AlbumPageViewer({ pages, startIndex, visible, theme, tok
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<AlbumPageModel>>(null);
   const [idx, setIdx] = useState(startIndex);
-  useEffect(() => { if (visible) setIdx(startIndex); }, [visible, startIndex]);
+  const [zoomed, setZoomed] = useState(false);
+  const [zoomKey, setZoomKey] = useState(0);
+  useEffect(() => { if (visible) { setIdx(startIndex); setZoomed(false); } }, [visible, startIndex]);
 
   const availH = height - insets.top - insets.bottom - 140;
   const slideH = height - insets.top - insets.bottom - 132;
   const pageW = (aspect: number) => Math.min(width - 24, availH / aspect);
   const go = (i: number) => {
     if (!pages || i < 0 || i >= pages.length) return;
+    if (zoomed) { setZoomed(false); setZoomKey((k) => k + 1); }
     listRef.current?.scrollToIndex({ index: i, animated: true });
     setIdx(i);
   };
@@ -37,6 +42,7 @@ export default function AlbumPageViewer({ pages, startIndex, visible, theme, tok
 
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]} testID="album-page-viewer">
         <View style={styles.top}>
           <TouchableOpacity onPress={onClose} style={styles.iconBtn} testID="viewer-close" accessibilityLabel="Close preview">
@@ -44,7 +50,7 @@ export default function AlbumPageViewer({ pages, startIndex, visible, theme, tok
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Text style={styles.title} numberOfLines={1}>{title}</Text>
-            <Text style={styles.sub} testID="viewer-counter">Page {idx + 1} of {pages?.length || 0}{idx === 0 ? ' · Cover' : ''}</Text>
+            <Text style={styles.sub} testID="viewer-counter">Page {idx + 1} of {pages?.length || 0}{idx === 0 ? ' · Cover' : ''}{zoomed ? ' · zoomed — double-tap to reset' : ' · pinch or double-tap to zoom'}</Text>
           </View>
         </View>
         {!!pages && (
@@ -60,10 +66,13 @@ export default function AlbumPageViewer({ pages, startIndex, visible, theme, tok
             onMomentumScrollEnd={onEnd}
             onScroll={onEnd}
             scrollEventThrottle={16}
+            scrollEnabled={!zoomed}
             style={{ flexGrow: 0, height: slideH }}
             renderItem={({ item }) => (
               <View style={[styles.slide, { width, height: slideH }, Platform.OS === 'web' && ({ userSelect: 'none' } as any)]}>
-                <AlbumPage page={item} width={pageW(item.aspect)} theme={theme} token={token} />
+                <ZoomablePage key={`${item.index}-${zoomKey}`} width={width} height={slideH} zoomed={zoomed} onZoomChange={setZoomed}>
+                  <AlbumPage page={item} width={pageW(item.aspect)} theme={theme} token={token} />
+                </ZoomablePage>
               </View>
             )}
           />
@@ -80,6 +89,7 @@ export default function AlbumPageViewer({ pages, startIndex, visible, theme, tok
           </TouchableOpacity>
         </View>
       </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

@@ -1,0 +1,28 @@
+{
+  "summary": "Iteration 475, frontend only, 375x667, logged in as In-charge Abhijit.patil. (1) Edentulous shortcut, All on 4: af-edentulous is visible (309x55 touch target) at the top of the Additional diagnostic findings body. Entered plaque=30 and bruxism=Possible (2/8), then ticked af-edentulous: af-perio-na and af-occlusion-na are both ticked and plaque/bop/stage/bruxism are hidden (2/6). Dexterity stays visible as expected. Unticking unticks both and shows the fields empty (0/8). Individual ticks still work: perio only gives 1/6, both 2/6, occlusion off 1/6. Ticking af-edentulous when only perio is ticked ticks both, and ticking again clears both. Single Conventional Implant shows no af-edentulous or NA ticks. No console errors. (2) Pinch to zoom: in the album viewer for 69cfb036 (step-match_photos, then preview-thumb-1), both pages are wrapped in zoomable-page. Double-tap gives scale(2) and the counter says 'zoomed — double-tap to reset'. A drag while zoomed pans (translate -108,-45) and does not change page (scrollLeft stays 0). A second double-tap resets to scale(1). Zooming and then tapping viewer-next resets the zoom and goes to Page 2 of 2; viewer-prev goes back. CDP 2-point touch pinch gives scale 2.47 and the zoomed label. A 1-finger touch drag while zoomed pans (-150px) and does not page. Pinching in resets to 1. When not zoomed, a horizontal wheel/trackpad swipe and a programmatic scroll both move to page 2 and the counter syncs. When zoomed, the wheel does not change page (scrollEnabled=false). viewer-close works. No console errors or page errors. I could not check a native touch-swipe for paging in headless Chromium: CDP synthesizeScrollGesture also failed to scroll the vertical control list, so this environment does not support it. Album 6ae221d67c38714a67eb6eeb is restored to step=album (checked in the DB).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "ZoomablePage touch-action (web only)", "issue": "On web, RNGH gives zoomable-page touch-action:none, and the element fills the whole FlatList slide. Real mobile browsers will probably block a native one-finger horizontal swipe between pages when not zoomed. Native iOS/Android is not affected: the manual-activation pan fails, so the FlatList scrolls. I could not verify this in headless Chromium. Reference: /app/frontend/components/photos/ZoomablePage.tsx:52-53"},
+      {"component": "accessibilityState on web", "issue": "af-edentulous, af-perio-na and af-occlusion-na set accessibilityRole=checkbox with accessibilityState.checked, but no aria-checked attribute appears on web. Screen readers on web cannot announce the checked state. Reference: /app/frontend/components/AdditionalFindingsCard.tsx:29,152"}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional (web only): if mobile web swiping matters, set touchAction 'pan-x pan-y' on the GestureDetector child (RNGH v2 supports the touchAction prop on GestureDetector) while not zoomed, or check on a real phone browser.",
+    "Optional: add aria-checked={checked} next to accessibilityState so the checkbox state reaches web assistive technology."
+  ],
+  "critical_code_review_comments": [
+    "AlbumPageViewer.go() remounts every ZoomablePage through zoomKey to reset the zoom. This works but rebuilds all slides. Fine at the current page counts.",
+    "ZoomablePage clamps the pan to the slide width/height, not to the scaled page content. When the page is smaller than the slide (landscape page in a portrait viewer), the user can pan into black space. Cosmetic only."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "100% of the flows I could test (native touch-swipe paging could not be verified in headless)"},
+  "seed_data_creation": "None. Album 6ae221d67c38714a67eb6eeb step was changed to match_photos by the UI and restored to 'album' in the DB.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "To dismiss the coach-mark, click a visible [data-testid$='-skip']. Implant dropdown: dropdown-type-of-implant-procedure-option-all-on-4 / -single-conventional-implant. Album viewer: /procedures/album/69cfb036a19e1d1819e0f6fd, then step-match_photos, then preview-thumb-1. Read the zoom state from the inline style.transform of [data-testid=zoomable-page] and the counter from viewer-counter. Read paging from the scrollLeft of the horizontal scroller inside album-page-viewer. CDP Input.dispatchTouchEvent pinch works after Emulation.setTouchEmulationEnabled. synthesizeScrollGesture does not scroll in this headless env. Restore the album step via photo_albums.update_one({_id: ObjectId('6ae221d67c38714a67eb6eeb')}, {$set: {step: 'album'}})."
+}
