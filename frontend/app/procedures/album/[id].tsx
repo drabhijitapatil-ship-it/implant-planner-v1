@@ -11,6 +11,7 @@ import { showAlert } from '../../../utils/showAlert';
 import { BACKEND_URL } from '../../../utils/config';
 import { photoToken, photoFileUrl, photoApi, pickPhotos, uploadCasePhoto, Requirement, CasePhoto, fmtDate } from '../../../utils/casePhotos';
 import AlbumPage, { AlbumCell, AlbumPageModel, Theme } from '../../../components/photos/AlbumPage';
+import AlbumPhotoSelect, { SelectionData } from '../../../components/photos/AlbumPhotoSelect';
 
 interface Album { id: string; name: string; layout: string; format: string; backdrop: string; options: Record<string, any>; slot_overrides: Record<string, string>; version: number; step: 'match_photos' | 'layout' | 'album'; cover: { title?: string; summary?: string; show_details?: boolean }; status: 'draft' | 'submitted' | 'approved' | 'returned'; approval: { submitted_by?: string; submitted_by_name?: string; submitted_at?: string; approved_by_name?: string; approved_at?: string; approved_hash?: string; approved_version?: number; approved_file?: string; returned_by_name?: string; return_note?: string | null; approval_stage?: 'supervisor' | 'incharge' | null; supervisor_approved_by_name?: string | null }; }
 const STATUS_TEXT: Record<string, string> = { draft: 'Draft — not yet submitted', submitted: 'Awaiting faculty approval', approved: 'Approved', returned: 'Returned for changes' };
@@ -49,6 +50,8 @@ export default function AlbumBuilderScreen() {
   const [coverSummary, setCoverSummary] = useState('');
   const [coverDirty, setCoverDirty] = useState(false);
   const [useFor, setUseFor] = useState<CasePhoto | null>(null);
+  const [sel, setSel] = useState<SelectionData | null>(null);
+  const onSel = useCallback((d: SelectionData) => setSel(d), []);
 
   const loadAll = useCallback(async (a?: Album | null) => {
     const [t, m] = await Promise.all([photoToken(), api.get<Meta>(`/procedures/${procedureId}/albums`).then((r) => r.data)]);
@@ -249,8 +252,9 @@ export default function AlbumBuilderScreen() {
                     </View>
                   );
                 })}
+                {req.complete && <AlbumPhotoSelect key={`${req.ready}-${req.requirements.filter((r) => r.photo).map((r) => r.photo!.id).join(',')}-${Object.values(req.others).flat().length}`} procedureId={procedureId} albumId={album.id} token={token} canEdit={canEdit} onChange={onSel} onLabelled={() => loadAll(album).catch(() => {})} />}
                 {canEdit && (
-                  <TouchableOpacity style={[styles.primaryBtn, !req.complete && { opacity: 0.45 }]} disabled={!req.complete || !!busy} onPress={() => goStep('layout')} testID="next-layout">
+                  <TouchableOpacity style={[styles.primaryBtn, (!req.complete || !sel || sel.unlabelled_selected > 0 || !sel.selected) && { opacity: 0.45 }]} disabled={!req.complete || !sel || sel.unlabelled_selected > 0 || !sel.selected || !!busy} onPress={() => goStep('layout')} testID="next-layout">
                     <Text style={styles.primaryText}>Next: choose layout</Text>
                   </TouchableOpacity>
                 )}

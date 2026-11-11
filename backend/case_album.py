@@ -9,7 +9,7 @@ import hashlib
 import io
 import re
 import zipfile
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -138,6 +138,11 @@ def build_router(db, get_current_user, photos: PhotoService, institution_name: C
                 req = await svc.requirements(proc, a)
                 if not req["complete"]:
                     raise HTTPException(status_code=409, detail=f"{req['required_total'] - req['ready']} required photo(s) still missing — match them or mark them not available first")
+                sel = await svc.selection(proc, a, req=req)
+                if sel["unlabelled_selected"]:
+                    raise HTTPException(status_code=409, detail=f"{sel['unlabelled_selected']} ticked photo(s) need a label — label or untick them first")
+                if not sel["selected"]:
+                    raise HTTPException(status_code=409, detail="Tick at least one photo for the album")
             upd["step"] = body.step
         if body.cover is not None:
             cur_cover = dict(a.get("cover") or {})
@@ -186,13 +191,44 @@ def build_router(db, get_current_user, photos: PhotoService, institution_name: C
         proc, a = await load_album(procedure_id, album_id, current_user)
         await photos.ensure_migrated(proc)
         req = await svc.requirements(proc, a)
-        if not req["complete"] and a.get("step", "match_photos") != "match_photos":
+        bad = not req["complete"]
+        if not bad and a.get("step", "match_photos") != "match_photos":
+            sel = await svc.selection(proc, a, req=req)
+            bad = bool(sel["unlabelled_selected"]) or not sel["selected"]
+        if bad and a.get("step", "match_photos") != "match_photos":
             await db.photo_albums.update_one({"_id": a["_id"]}, {"$set": {"step": "match_photos", "updated_at": now_utc()}})
             a["step"] = "match_photos"
         tabs = await photos.tab_config(current_user)
         return {"album": pub(a), "requirements": [pub_req(x) for x in req["requirements"]], "others": req["others"],
                 "required_total": req["required_total"], "ready": req["ready"], "complete": req["complete"],
                 "tabs": tabs, "reasons": NOT_AVAILABLE_REASONS}
+
+    class SelectionBody(BaseModel):
+        deselected: List[str] = []
+        order: Dict[str, List[str]] = {}
+
+    @r.get("/procedures/{procedure_id}/albums/{album_id}/selection")
+    async def get_selection(procedure_id: str, album_id: str, current_user: dict = Depends(get_current_user)):
+        proc, a = await load_album(procedure_id, album_id, current_user)
+        return await svc.selection(proc, a)
+
+    @r.put("/procedures/{procedure_id}/albums/{album_id}/selection")
+    async def put_selection(procedure_id: str, album_id: str, body: SelectionBody, current_user: dict = Depends(get_current_user)):
+        """Tick state + manual order of the photos used for the album (re-editable any time)."""
+        proc, a = await load_album(procedure_id, album_id, current_user)
+        if not photos.can_edit(proc, current_user):
+            raise HTTPException(status_code=403, detail="Read-only access")
+        new_sel = {"deselected": sorted(set(body.deselected))[:2000], "order": {k[:80]: v[:500] for k, v in list(body.order.items())[:200]}}
+        if new_sel == (a.get("selection") or {"deselected": [], "order": {}}):
+            return {"album": pub(a), **(await svc.selection(proc, a))}
+        upd = {"selection": new_sel, "updated_at": now_utc(), "version": int(a.get("version", 1)) + 1}
+        if not a.get("approved_at") and a.get("status") in ("submitted", "returned"):
+            upd["status"] = "draft"
+        await db.photo_albums.update_one({"_id": a["_id"]}, {"$set": upd})
+        a.update(upd)
+        await log_access(action="album.selection_updated", resource_type="photo_album", resource_id=album_id, user=current_user,
+                         extra={"deselected": len(new_sel["deselected"])})
+        return {"album": pub(a), **(await svc.selection(proc, a))}
 
     async def _require_key(proc, a, key):
         req = await svc.requirements(proc, a)

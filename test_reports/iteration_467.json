@@ -1,0 +1,34 @@
+{
+  "summary": "Retested the Case Album photo selection after the iteration 466 fixes, on case 69cfb036 / album 6ae221d6. Backend: the iteration 466 suite still passes 13/13, and the new test_album_selection_iter467.py passes 6/6. GET /requirements sends album.step back to match_photos when a ticked photo has no label or nothing is ticked, and keeps 'layout' when the selection is valid. A PUT with no change leaves version and audit-log count the same. A PUT with a change adds 1 to version and writes one access_logs 'album.selection_updated' entry. A photo matched to an excluded requirement can be ticked again and stays ticked. Frontend: the grid now shows exactly 3 tiles per row at 375px (100px tiles), 390px (105px), 768px and 1920px (135px tiles, 448px card). Arrows are a 2x2 block of 48x36 buttons that fit inside the tile. ↓ on position 1 moved the photo to position 4, directly below it in the same column. ↑ moved it back and → moved it one place. The unlabelled warning and the next-layout button behave correctly: disabled with an unlabelled photo ticked, enabled after unticking it, disabled when nothing is ticked. Tick all and Untick all work. Add label → choosing a protocol label → Save closed the sheet, and the requirement 'Pre-op lateral – right side' changed from 'Not available' to 'Matched by label' with no reload. One minor UX bug and one minor display bug remain (see action items). All TEST_ photos were soft-removed by id, the selection was reset to all ticked, and step 'album' / layout 'sequence' were restored.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AlbumPhotoSelect arrows", "issue": "↑ on a top-row tile, or ↓ on a bottom-row tile, is clamped to the first or last position, so the photo moves sideways instead of staying put. Example: ↑ on position 3 moves it to position 1. The code is `to = clamp(idx+delta)`. It should do nothing, or the button should be disabled, when idx+delta is out of range. ← on the first tile and → on the last tile are also still enabled even though they do nothing. Reference: components/photos/AlbumPhotoSelect.tsx:49-53", "testID": "sel-arrow-up-{id}/sel-arrow-down-{id}", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Album · Match photos · requirement row", "issues": ["After a photo is labelled into a requirement that was marked Not available, the row says 'Matched by label · Not taken at the time'. The old not-available reason is still shown next to the matched status. Reference: app/procedures/album/[id].tsx renderReq (r.reason shown regardless of status)."]},
+      {"screen": "Album · Select photos", "issues": ["The 'Tick phase / Untick phase' toggle has no testID."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_album_selection_iter467.py", "/app/backend/tests/test_album_selection_iter466.py", "/app/test_reports/pytest/iter467_album_sel.xml", "/app/test_reports/pytest/iter467_album_sel_regression.xml"],
+  "action_items": [
+    "LOW: In AlbumPhotoSelect move(), skip the move (or disable the arrow) when idx+delta is outside 0..len-1, so ↑ in the top row and ↓ in the bottom row do nothing instead of jumping to the first or last place.",
+    "LOW: In the requirement row, only show r.reason when status is 'not_available', or clear not_available[key] once a photo matches the requirement.",
+    "LOW: Add testID to the per-phase Tick/Untick toggle (e.g. select-phase-{g.key})."
+  ],
+  "critical_code_review_comments": [
+    "AlbumPhotoSelect: all grids share one gridW state. This works because every grid is the same width, but tiles don't render (tile=0) until the first onLayout, so the grid flashes briefly on mount.",
+    "After a label is saved, loadAll changes the AlbumPhotoSelect key, which remounts and refetches it, and load() also runs before that. The selection is fetched twice. Harmless."
+  ],
+  "updated_files": ["/app/backend/tests/test_album_selection_iter467.py"],
+  "success_rate": {"backend": "100% (19/19)", "frontend": "100% of requested flows (2 minor low-priority issues)"},
+  "seed_data_creation": "Temporary data only: 4 TEST_ui labelled Phase-1 lat photos (album_sel_ui_prep.py) and 1 TEST_ unlabelled Phase-1 lat photo (6af4362eedf3d44bbf2b6d90, given the label ip_pre_op_lateral_side_side through the UI). All were soft-removed by id. Album 6ae221d6 was restored to no selection field (all ticked), step 'album', layout 'sequence' and excluded [].",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Album 6ae221d6 (case 69cfb036) is stored at step 'album' with existing unlabelled photo 6ae2247829f90606a9036eb9 ticked. By design, the next GET /requirements will reset the step to match_photos. Use album_sel_ui_prep.py setup/cleanup for UI tests. Its state file is /tmp/album_sel_ui_state.json, and extra photo ids can be added to its 'ids' so cleanup removes them too. In the browser, use the order of sel-photo-* tiles, not getBoundingClientRect tops, because clicking scrolls the page."
+}

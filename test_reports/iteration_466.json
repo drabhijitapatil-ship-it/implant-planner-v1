@@ -1,0 +1,45 @@
+{
+  "summary": "Tested Case Album photo selection (backend + frontend) on case 69cfb036a19e1d1819e0f6fd, album 6ae221d67c38714a67eb6eeb. The other case named in the request (6ae96f60) only meets 2 of 34 requirements, so the selection UI never renders there. No case had more than 3 photos, so 4 TEST_ labelled Phase-1 lat photos, 1 TEST_ Phase-4 lat photo and 1 TEST_ unlabelled occ photo were uploaded. All of them were soft-removed afterwards by id. Backend: 13/13 pytest pass. GET/PUT selection, persistence, reorder driving sequence order, unticked photos absent from all 6 layouts, no placeholder cells, matrix cell split, timeline max 3 per column with a '(cont.)' column, same_view stacking, before/after one page per Phase-1 photo with same-view pairing, and the step=layout 409 gates (unlabelled ticked / nothing ticked) all work. Nurse PUT returns 403. Frontend: the album-photo-select section renders, and tick/untick, ← → ↑ ↓ (±1 / ±3 positions), order badges, Tick all/Untick all, the unlabelled warning, next-layout enable/disable, and Add label → label sheet → save all work. The selection then shows in the layout preview. One real UI bug: the grid never shows 3 per row (2 on phones, 1 on tablet/desktop), so ↑ ↓ ('one row of 3') don't match what the user sees. Selection was restored to all ticked with auto order, and the original step/layout were put back.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/procedures/{pid}/albums/{aid}/requirements", "issue": "Step is sent back to match_photos only when requirements are incomplete, not when the selection becomes invalid. If a photo is re-ticked or a new unlabelled photo is uploaded (auto-ticked) after the user reaches layout/album, the album stays on that step with unlabelled_selected>0, and the photo is silently left out of every layout. Reproduced: PUT selection {deselected:[]} while on the layout step left step='layout' with unlabelled_selected=1. Album 6ae221d6 also already sits at step 'album' with 1 unlabelled ticked photo."},
+      {"endpoint": "POST /api/procedures/{pid}/albums", "issue": "The spec says one album per case, but create_album still allows more ('Case album N'). Case 69cfb036 has 10 albums. The frontend only uses albums[0]."},
+      {"endpoint": "PUT /api/procedures/{pid}/albums/{aid}/selection", "issue": "Photo ids in deselected and order keys are not checked against the case's photos (bogus ids and key '9|zzz' were accepted with 200). Every PUT also bumps version and resets submitted/returned to draft, even when nothing changed. No audit log entry, unlike the other album edits."},
+      {"endpoint": "AlbumService.selection", "issue": "Photos matched to an 'excluded' requirement are always forced to deselected. If the user ticks one in the UI, the PUT response shows it unticked again, with no explanation."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AlbumPhotoSelect grid", "issue": "Tile width = (min(windowWidth,760)-32-24-16)/3 ignores the card's 1px borders and its real width. Measured: 375/390px → 2 tiles per row (101px tiles, inner width 2px too small); 768 and 1920 → 1 tile per row (229px tiles in a 448px card). ↑ ↓ move 3 places ('one row of 3'), but visually that is 1.5 rows (phone) or 3 rows (tablet). Fix: measure the grid with onLayout and use tile=(gridWidth-2*8)/3, or at least subtract the 2px border and base it on the container's max width. Reference: components/photos/AlbumPhotoSelect.tsx:24", "testID": "sel-photo-{id}", "priority": "HIGH"},
+      {"component": "AlbumPhotoSelect arrows", "issue": "The 4 arrow buttons are 26x26 (hitSlop 4 → about 34px), below the 44px touch-target minimum. Together they are 104px wide, wider than the 101px tile at 375px, so the row overflows the tile. Reference: AlbumPhotoSelect.tsx:160", "testID": "sel-arrow-*", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Add label from selection", "issue": "'Open viewer · rotate, mirror' in the PhotoLabelSheet opened from AlbumPhotoSelect does nothing, because onOpenViewer={() => {}}. Also, after a label is saved only the selection reloads, not the parent requirements. If a protocol label is chosen, the requirement list and the 'others' strip go stale until the screen is reloaded. Reference: AlbumPhotoSelect.tsx:128-130", "affected_testIDs": ["label-sheet-open-viewer", "sel-label-{id}"]}
+    ],
+    "design_issues": [
+      {"screen": "Album · Match photos · Select photos", "issues": ["Grid leaves a large empty strip on the right (2 or 1 columns in a card meant for 3).", "Per-tab order badge numbers restart at 1 in each tab. This is fine, but there is no visual cue that arrows only work within a tab."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_album_selection_iter466.py", "/app/backend/tests/album_sel_ui_prep.py", "/app/backend/tests/album_sel_edge_probe.py", "/app/backend/tests/album_sel_probe3.py", "/app/test_reports/pytest/iter466_album_selection.xml"],
+  "action_items": [
+    "HIGH: Fix the AlbumPhotoSelect tile width so the grid always shows 3 per row (measure the grid with onLayout, account for the border/padding), so ↑ ↓ really move one visual row.",
+    "Make arrow touch targets at least 44px (bigger buttons or hitSlop of about 9) and keep the arrow row inside the tile width.",
+    "Send the album back to match_photos (or block layout/album/export) when the selection becomes invalid after the user has moved past it: unlabelled ticked > 0 or nothing ticked. Check this in GET /requirements or /pages, like the existing incomplete-requirements check.",
+    "Enforce one album per case in POST /albums (return the existing album or 409), if that is the requirement.",
+    "Optional: check selection ids against the case's photos, skip the version bump when nothing changed, log a selection audit entry, and wire onOpenViewer and a requirements refresh after labelling."
+  ],
+  "critical_code_review_comments": [
+    "case_album_service.build_pages before_after: photos in Phase 4/5 that have no Phase-1 partner get their own 'after only' pages. This is acceptable, but a page count of len(befores)+len(leftover after) can grow large.",
+    "Matrix: many ticked photos in one cell are split horizontally with no limit. 8+ photos make very thin slivers. Consider wrapping onto 2 rows or capping the count.",
+    "case_album_pages cell caption uses p.label_text, not the selection's album_label. Same value today, but it could drift if album_label ever differs."
+  ],
+  "updated_files": ["/app/backend/tests/test_album_selection_iter466.py", "/app/backend/tests/album_sel_ui_prep.py", "/app/backend/tests/album_sel_edge_probe.py", "/app/backend/tests/album_sel_probe3.py"],
+  "success_rate": {"backend": "100% (13/13)", "frontend": "90% (all interactions work; grid column layout bug)"},
+  "seed_data_creation": "Created 6 TEST_ photos on case 69cfb036 (4 Phase-1 lat, 1 Phase-4 lat, 1 unlabelled occ), plus the ones created by the pytest fixture. All were soft-removed by id (status=removed). Album 6ae221d6 is back to step 'album', layout 'sequence', original options, and no 'selection' field (all ticked). Active photo count is back to 3. Existing photos were not edited. The existing unlabelled photo 6ae2247829f90606a9036eb9 is unchanged.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use case 69cfb036a19e1d1819e0f6fd / album 6ae221d67c38714a67eb6eeb, whose requirements are complete (27/27). Run `python backend/tests/album_sel_ui_prep.py setup` to add 4 TEST_ lat photos and switch to match_photos. Run `... cleanup` afterwards; it soft-removes the ids in /tmp/album_sel_ui_state.json and restores step/layout. The pytest module uploads and cleans up its own photos. Do not label photo 6ae2247829f90606a9036eb9: it is the user's unlabelled photo. In the label sheet use dispatch_event('click'), because the sheet animates in.",
+  "rca_of_issue": "Grid bug: AlbumPhotoSelect.tsx:24 works out tile width from useWindowDimensions and assumes card inner width = window-56. The card has borderWidth 1 (2px less room), and on wider screens the album screen caps the card at about 448px while the formula uses up to 760px. Flex-wrap therefore fits only 2 tiles (phone) or 1 tile (tablet/desktop) per row."
+}
