@@ -35,6 +35,12 @@ LIP_SUPPORT = ["Adequate without flange", "Deficient — flange required"]
 TRANSITION = ["Hidden at full smile", "Visible at full smile"]
 SAGITTAL = ["Class I", "Class II", "Class III", "Class IV"]
 
+# Completely edentulous case types: Periodontal & hygiene and Occlusion can be marked "Not applicable".
+EDENTULOUS_NA_TYPES = {"All on 4", "All on 6", "All on X", "Implant Overdenture", "Quad Zygoma Implants",
+                       "Zygoma and Conventional Implants", "Zygoma, Pterygoid and Conventional Implants", "Zygoma and Pterygoid Implants"}
+NA_SECTIONS = {"perio_na": ("plaque_pct", "bop_pct", "perio_stage", "perio_grade"), "occlusion_na": ("bruxism",)}
+NA_TEXT = "Not applicable — completely edentulous"
+
 _NUM_LIMITS = {"plaque_pct": 100, "bop_pct": 100, "ap_spread_mm": 40, "inter_implant_mm": 30}
 _ENUMS = {"perio_stage": PERIO_STAGES, "perio_grade": PERIO_GRADES, "bruxism": BRUXISM, "dexterity": DEXTERITY,
           "lip_support": LIP_SUPPORT, "transition_line": TRANSITION}
@@ -56,7 +62,7 @@ def _clean_num(v: Any, hi: float) -> Optional[float]:
     return n if n is not None and 0 <= n <= hi else None
 
 
-def sanitize(raw: Any, missing_teeth: Optional[List[str]]) -> Dict[str, Any]:
+def sanitize(raw: Any, missing_teeth: Optional[List[str]], procedure_type: Optional[str] = None) -> Dict[str, Any]:
     """Keep only known keys with valid values; sites limited to missing teeth."""
     if not isinstance(raw, dict):
         return {}
@@ -84,7 +90,18 @@ def sanitize(raw: Any, missing_teeth: Optional[List[str]]) -> Dict[str, Any]:
             sites[str(tooth)] = clean
     if sites:
         out["sites"] = sites
+    edentulous = str(procedure_type or "").strip() in EDENTULOUS_NA_TYPES
+    for flag, keys in NA_SECTIONS.items():
+        if edentulous and raw.get(flag) is True:
+            out[flag] = True
+            for k in keys:
+                out.pop(k, None)
     return out
+
+
+def is_na(proc: Dict[str, Any], flag: str) -> bool:
+    """Section marked Not applicable (only honoured for completely edentulous case types)."""
+    return bool(_af(proc).get(flag)) and str(proc.get("implant_procedure_type") or "").strip() in EDENTULOUS_NA_TYPES
 
 
 def site_fields(tooth: str) -> List[str]:
@@ -130,6 +147,13 @@ def findings(proc: Dict[str, Any], mod: str, teeth: List[str]) -> List[Dict[str,
         return []
     out: List[Dict[str, Any]] = []
     P, O, FA, S = "Patient-level risk", "Prosthetic & occlusal", "Full-arch assessment", "Site diagnosis"
+    perio_na, occl_na = is_na(proc, "perio_na"), is_na(proc, "occlusion_na")
+    if perio_na:
+        out.append(_f("P-PNA", P, "Periodontal & hygiene", NA_TEXT, LO, "No natural teeth — periodontal scores and staging do not apply."))
+        af = {k: v for k, v in af.items() if k not in NA_SECTIONS["perio_na"]}
+    if occl_na:
+        out.append(_f("F-ONA", O, "Occlusion", NA_TEXT, LO, "Natural-dentition occlusal assessment does not apply."))
+        af = {k: v for k, v in af.items() if k not in NA_SECTIONS["occlusion_na"]}
 
     plq = _num(af.get("plaque_pct"))
     if plq is not None:

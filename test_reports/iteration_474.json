@@ -1,0 +1,45 @@
+{
+  "summary": "Iteration 474. Tested the backend and the frontend at 375x667, logged in as In-charge Abhijit.patil. Backend: 40 of 41 tests pass. (1) Full Case Sequence packed layout. I replaced the old 2-rows test in iter469 with new checks, run on both live albums across a4_landscape, portrait_4_5, square_1_1 and slide_16_9. Blocks and cells stay inside the page (x+w<=1, y+h<=aspect). Nothing overlaps. Sections from different phases share a page and a row (album 6af34c59: Phase 1 and Phase 2 on one page). Photos fill the body. Album 6af34c59 gives cover + 1 page with 3 cells in all 4 formats. A synthetic packing test (3 specs x 4 formats: many sections, 5-photo tab overflow '(cont. 2)', 5 single-photo phases) also passes: all photos placed, no overlaps, every page's body filled to the bottom. (2) Edentulous Not-applicable flags on a TEST_ All on 4 case. After PUT, perio_na and occlusion_na are stored as true and plaque/bop/stage/grade/bruxism are removed. diagnosis/generate returns P-PNA and F-ONA with value 'Not applicable — completely edentulous', and no P-PLQ/P-BOP/P-PSG/F-BRX. not_assessed has no Plaque/Bleeding/Periodontitis/Bruxism entries. Unticking brings the gaps back. A Single Conventional Implant case ignores the flags in the diagnosis. The 1 failure: on that Single Conventional Implant case, sanitize() still stores the flags and DELETES plaque_pct and bruxism, so entered data is lost (see the RCA). Frontend: the All on 4 card shows af-perio-na and af-occlusion-na. Ticking hides the plaque/bop/stage/bruxism fields. Unticking shows them empty. Progress goes 0/8 -> 2/8 -> 2/6 (ticked) -> 0/8 (unticked). For Single Conventional Implant the ticks are hidden. Album live preview for 69cfb036 (step-match_photos): 2 pages. The sequence page shows 2 sections side by side in one row, filling the page, with 0 overlaps and 0 out-of-bounds images. The viewer page 2 looks correct. Album 6ae221d6 is restored to step=album, sequence, slide_16_9. Album 6af34c59 is back to sequence, a4_landscape and stays at step=match_photos, as it was before testing. Its live preview is not shown in the UI because only 2 of 34 required photos are ready, so I could only check it through the backend.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/procedures/{id} (additional_findings.sanitize)", "issue": "sanitize() ignores the procedure type. For a non-edentulous type (e.g. Single Conventional Implant), perio_na/occlusion_na are stored as true and plaque_pct/bop_pct/perio_stage/perio_grade/bruxism are removed, even though is_na() ignores the flag for that type. Result: PUT {perio_na:true, occlusion_na:true, plaque_pct:30, bruxism:'None'} stores only {perio_na:true, occlusion_na:true}, the entered values are lost and they come back as not-assessed gaps. Reference: backend/additional_findings.py:93-97"},
+      {"endpoint": "diagnosis_engine compose_text / counts", "issue": "The NA sections are listed under 'Favourable:' in the narrative, as 'periodontal & hygiene not applicable — completely edentulous' (lower-cased). They also add to counts.favourable. 'Not applicable' is not a favourable finding, so the favourable count is inflated. Consider a neutral band or a separate 'Not applicable' line."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AdditionalFindingsCard + new-procedure type change", "issue": "The NA flags stay in formData.additional_findings when the implant type is changed from an edentulous type to a dentate one. The onChange at new-procedure.tsx:2387 resets many fields but not additional_findings.perio_na/occlusion_na. The ticks are then hidden, but the flags are still sent, so the backend removes the plaque/bruxism values entered for the new type. Reproduce: pick All on 4, tick af-perio-na, switch to Single Conventional Implant, enter plaque 30, then save.", "testID": "af-perio-na", "priority": "MEDIUM"},
+      {"component": "NaTick", "issue": "aria-checked is not rendered on web (accessibilityState.checked on TouchableOpacity with role=checkbox). This is a minor accessibility issue: screen readers will not announce the ticked state.", "testID": "af-perio-na / af-occlusion-na", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter474_seq_pack_and_edentulous_na.py",
+    "/app/backend/tests/test_iter474_seq_pack_synthetic.py",
+    "/app/backend/tests/test_album_flow_matrix_iter469.py",
+    "/app/test_reports/pytest/pytest_iter474.xml"
+  ],
+  "action_items": [
+    "In additional_findings.sanitize(), only keep perio_na/occlusion_na, and only remove the NA_SECTIONS keys, when the procedure type is in EDENTULOUS_NA_TYPES. Pass implant_procedure_type from the create and update call sites (server.py:2481, 4171, 4353, 18170). Otherwise drop the flags.",
+    "On a change of implant_procedure_type in new-procedure.tsx (~line 2387), remove perio_na/occlusion_na from additional_findings when the new type is not in EDENTULOUS_NA.",
+    "Optional: show the NA sections as neutral, not under 'Favourable', in the Clinical Diagnosis narrative and counts."
+  ],
+  "critical_code_review_comments": [
+    "case_album_service._best_rows checks every split of the ordered sections (2^(n-1)), but n is capped by max_sections (4 or 5), so this is cheap. If best is None (every split rejected), _sequence_pages would crash on len(rows). With cap 6/8 photos and a maximum of 4 photos per section this cannot happen today, but a guard would be safer.",
+    "In portrait/square formats, 5 single-photo phases give page 2 with a single photo filling the whole body (max_sections=4). This is acceptable, but the last page can look sparse compared with the others."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_album_flow_matrix_iter469.py (removed obsolete test_sequence_continuous; pointer to iter474 tests)",
+    "/app/backend/tests/test_iter474_seq_pack_and_edentulous_na.py (new)",
+    "/app/backend/tests/test_iter474_seq_pack_synthetic.py (new)"
+  ],
+  "success_rate": {"backend": "97.5% (40/41; the 1 failure is the real sanitize data-loss bug)", "frontend": "100% of requested flows (1 medium state-leak bug found by code review and backend reproduction)"},
+  "seed_data_creation": "Created TEST_NA_All on 4 and TEST_NA_Single Conventional Implant procedures. Both were deleted by id in the fixture teardown. Albums were restored: 6ae221d6 = sequence/slide_16_9/step album; 6af34c59 = sequence/a4_landscape/step match_photos (its state before testing).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "A coach-mark overlay ('Your daily workflow') blocks taps after login. Dismiss it by clicking any visible [data-testid$='-skip']. The implant type dropdown is dropdown-type-of-implant-procedure, with options -option-all-on-4 and -option-single-conventional-implant. Album 6ae221d6 must be restored to step=album via DB after tapping step-match_photos. Album 6af34c59 has no live preview in the UI (only 2 of 34 required photos are ready). Run: pytest tests/test_iter474_*.py tests/test_album_flow_matrix_iter469.py. test_single_flags_do_not_strip_values should pass once sanitize is fixed.",
+  "rca_of_issue": "NA flag data loss. additional_findings.sanitize(raw, missing_teeth) has no procedure-type argument. Lines 93-97 unconditionally set out[flag]=True and pop the section keys whenever raw[flag] is True. The type gate exists only in is_na(), which runs at diagnosis time. So for a dentate case with a stray flag, the stored values are already gone. The frontend makes this reachable: AdditionalFindingsCard keeps the flag in its value when canNa becomes false, and new-procedure does not reset additional_findings on a type change. Reproduce via API: PUT additional_findings {perio_na:true, occlusion_na:true, plaque_pct:30, bruxism:'None'} on a Single Conventional Implant case; the stored result is {perio_na:true, occlusion_na:true}. Fix: gate the flags in sanitize by type and clear them on type change in the UI."
+}

@@ -268,29 +268,7 @@ class AlbumService:
 
         self._cover_page(b, groups, ctx, ov, album.get("cover") or {})
         if layout == "sequence":
-            # Continuous flow: one section (tab) per row, rows fill every page before a new one starts,
-            # so the next phase/section continues in any space left on the page.
-            per_row, rows_per_page = 4, 2
-            rows = []
-            for g in groups:
-                vid = g["visit"]["id"] if g["visit"] else ""
-                short = f"Phase {g['phase']}" + (f" · {g['visit']['label']}" if g["visit"] else "")
-                for t in tabs:
-                    entries = g["tabs"][t["key"]]["entries"]
-                    for ci in range(0, len(entries), per_row):
-                        heading = f"{short} · {tab_name[t['key']]}" + (f" (cont. {ci // per_row + 1})" if ci else "")
-                        rows.append((g, heading, entries[ci:ci + per_row], f"{g['phase']}:{t['key']}:{vid}:{ci // per_row}:"))
-            rh = (avail - 0.02 * (rows_per_page - 1)) / rows_per_page
-            for i in range(0, len(rows), rows_per_page):
-                chunk = rows[i:i + rows_per_page]
-                gs = []
-                for r in chunk:
-                    if r[0] not in gs:
-                        gs.append(r[0])
-                kicker = group_kicker(gs[0]) if len(gs) == 1 else " · ".join(f"PHASE {g['phase']}" + (f" ({g['visit']['label'].upper()})" if g["visit"] else "") for g in gs)
-                page = b.new_page(kicker)
-                for ri, (g, heading, ch, prefix) in enumerate(chunk):
-                    b.row_block(page, heading, ch, top + ri * (rh + 0.02), rh, per_row, slot_prefix=prefix)
+            self._sequence_pages(b, groups, tabs, tab_name, top, avail, group_kicker)
         elif layout == "matrix" and groups:
             used_tabs = [t for t in tabs if any(g["tabs"][t["key"]]["photos"] for g in groups)]
             gap = 0.012
@@ -473,6 +451,88 @@ class AlbumService:
             c["heading"] = label
             cells.append(c)
         page["blocks"].append({"heading": "", "x": b.margin, "y": top, "w": 1 - 2 * b.margin, "h": avail, "cells": cells})
+
+    # ---- Full Case Sequence page packing -------------------------------------------------------------
+    @staticmethod
+    def _photo_area(w: float, h: float, rad: bool) -> float:
+        """Visible photo area for a cell (page units are width-normalised on both axes): radiographs are letterboxed
+        (contain), photos fill the cell (cover) but heavy cropping is worth less."""
+        ia = 4 / 3
+        fit = min(w, h * ia) * min(h, w / ia)
+        return fit if rad else fit * 0.6 + w * h * 0.4
+
+    def _best_rows(self, b, sections, avail_w: float, avail_h: float):
+        """Choose how to split the ordered sections into rows so the photos come out as large as possible."""
+        n = len(sections)
+        gap, head_h = 0.012, b.unit * 1.6
+        best, best_score = None, -1.0
+        for mask in range(1 << max(0, n - 1)):
+            rows, cur = [], [sections[0]]
+            for i in range(1, n):
+                if mask >> (i - 1) & 1:
+                    rows.append(cur); cur = [sections[i]]
+                else:
+                    cur.append(sections[i])
+            rows.append(cur)
+            if any(sum(len(s[2]) for s in r) > 5 for r in rows):
+                continue
+            rh = (avail_h - gap * (len(rows) - 1)) / len(rows) - head_h
+            if rh <= 0:
+                continue
+            score = 0.0
+            for r in rows:
+                k = sum(len(s[2]) for s in r)
+                cw = (avail_w - gap * (k - 1) - 0.02 * (len(r) - 1)) / k
+                for s in r:
+                    for e in s[2]:
+                        score += self._photo_area(cw, rh, e["photo"].get("tab") == "rad")
+            if score > best_score:
+                best, best_score = rows, score
+        return best
+
+    def _sequence_pages(self, b, groups, tabs, tab_name, top, avail, group_kicker):
+        """Full Case Sequence: sections ('Phase N · Tab') flow continuously; several sections share a row and a page
+        whenever they fit, and the row arrangement that gives the largest photos is used — no half-empty pages."""
+        cap = 6 if b.tall else 8          # photos per page
+        max_sections = 4 if b.tall else 5
+        sections = []
+        for g in groups:
+            vid = g["visit"]["id"] if g["visit"] else ""
+            short = f"Phase {g['phase']}" + (f" · {g['visit']['label']}" if g["visit"] else "")
+            for t in tabs:
+                entries = g["tabs"][t["key"]]["entries"]
+                for ci in range(0, len(entries), 4):
+                    heading = f"{short} · {tab_name[t['key']]}" + (f" (cont. {ci // 4 + 1})" if ci else "")
+                    sections.append((g, heading, entries[ci:ci + 4], f"{g['phase']}:{t['key']}:{vid}:{ci // 4}:"))
+        pages, cur, cnt = [], [], 0
+        for s in sections:
+            if cur and (cnt + len(s[2]) > cap or len(cur) >= max_sections):
+                pages.append(cur); cur, cnt = [], 0
+            cur.append(s); cnt += len(s[2])
+        if cur:
+            pages.append(cur)
+        gap, head_h, sec_gap = 0.012, b.unit * 1.6, 0.02
+        x0, avail_w = b.margin, 1 - 2 * b.margin
+        for chunk in pages:
+            gs = []
+            for s in chunk:
+                if s[0] not in gs:
+                    gs.append(s[0])
+            kicker = group_kicker(gs[0]) if len(gs) == 1 else " · ".join(f"PHASE {g['phase']}" + (f" ({g['visit']['label'].upper()})" if g["visit"] else "") for g in gs)
+            page = b.new_page(kicker)
+            rows = self._best_rows(b, chunk, avail_w, avail)
+            rh = (avail - gap * (len(rows) - 1)) / len(rows)
+            for ri, r in enumerate(rows):
+                y = top + ri * (rh + gap)
+                k = sum(len(s[2]) for s in r)
+                cw = (avail_w - gap * (k - 1) - sec_gap * (len(r) - 1)) / k
+                x = x0
+                for (g, heading, entries, prefix) in r:
+                    w = cw * len(entries) + gap * (len(entries) - 1)
+                    cells = [b.cell(e, (x + i * (cw + gap), y + head_h, cw, rh - head_h), e.get("number"), slot_key=f"{prefix}{i}")
+                             for i, e in enumerate(entries)]
+                    page["blocks"].append({"heading": heading, "x": x, "y": y, "w": w, "h": rh, "cells": cells})
+                    x += w + sec_gap
 
     @staticmethod
     def _present(slots, rects):

@@ -10,6 +10,7 @@ export type AdditionalFindings = {
   perio_stage?: string; perio_grade?: string; bruxism?: string; dexterity?: string;
   ap_spread_mm?: string | number; inter_implant_mm?: string | number;
   lip_support?: string; transition_line?: string;
+  perio_na?: boolean; occlusion_na?: boolean;
   sites?: Record<string, { ian_mm?: string | number; rbh_mm?: string | number; buccal_mm?: string | number; sagittal?: string }>;
 };
 
@@ -18,6 +19,19 @@ const POST_MAX = ['14', '15', '16', '17', '18', '24', '25', '26', '27', '28'];
 const POST_MAN = ['34', '35', '36', '37', '38', '44', '45', '46', '47', '48'];
 const ZYGOMA = ['Quad Zygoma Implants', 'Zygoma and Pterygoid Implants', 'Pterygoid and Conventional Implants',
   'Zygoma and Conventional Implants', 'Zygoma, Pterygoid and Conventional Implants'];
+// Completely edentulous case types — Periodontal & hygiene / Occlusion can be marked Not applicable (mirrors backend EDENTULOUS_NA_TYPES)
+const EDENTULOUS_NA = ['All on 4', 'All on 6', 'All on X', 'Implant Overdenture', 'Quad Zygoma Implants',
+  'Zygoma and Conventional Implants', 'Zygoma, Pterygoid and Conventional Implants', 'Zygoma and Pterygoid Implants'];
+const NA_KEYS = { perio_na: ['plaque_pct', 'bop_pct', 'perio_stage', 'perio_grade'], occlusion_na: ['bruxism'] } as const;
+
+function NaTick({ on, onToggle, tid }: { on: boolean; onToggle: () => void; tid: string }) {
+  return (
+    <TouchableOpacity style={styles.naRow} onPress={onToggle} testID={tid} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
+      <Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? '#1565C0' : '#78909C'} />
+      <Text style={styles.naText}>Not applicable — completely edentulous</Text>
+    </TouchableOpacity>
+  );
+}
 
 // Mirrors backend diagnosis_engine.modality()
 export function dxModality(t: string): string {
@@ -99,7 +113,17 @@ export default function AdditionalFindingsCard({ procedureType, missingTeeth, va
   const siteRows = siteMod ? (missingTeeth || []).map(t => ({ tooth: String(t), keys: siteFields(String(t)) })).filter(r => r.keys.length) : [];
 
   // Progress: count applicable fields and those filled
-  const keys: (keyof AdditionalFindings)[] = ['plaque_pct', 'bop_pct', 'perio_stage', 'bruxism'];
+  const keys: (keyof AdditionalFindings)[] = [];
+  const canNa = EDENTULOUS_NA.includes(procedureType);
+  const perioNa = canNa && !!v.perio_na, occlNa = canNa && !!v.occlusion_na;
+  const toggleNa = (flag: 'perio_na' | 'occlusion_na') => {
+    const next: AdditionalFindings = { ...v, [flag]: !v[flag] };
+    if (next[flag]) NA_KEYS[flag].forEach((k) => { delete (next as any)[k]; });
+    else delete next[flag];
+    onChange(next);
+  };
+  if (perioNa) keys.push('perio_na'); else keys.push('plaque_pct', 'bop_pct', 'perio_stage');
+  if (occlNa) keys.push('occlusion_na'); else keys.push('bruxism');
   if (mod === 'multiple') keys.push('inter_implant_mm');
   if (archMod) keys.push('dexterity', 'ap_spread_mm');
   if (lipMod) keys.push('lip_support', 'transition_line');
@@ -120,6 +144,8 @@ export default function AdditionalFindingsCard({ procedureType, missingTeeth, va
       {open && (
         <View style={styles.body}>
           <Text style={styles.group}>Periodontal & hygiene</Text>
+          {canNa && <NaTick on={perioNa} onToggle={() => toggleNa('perio_na')} tid="af-perio-na" />}
+          {!perioNa && (<>
           <View style={styles.row2}>
             <NumField label="Plaque score (%)" value={v.plaque_pct} onChange={x => set('plaque_pct', x)} tid="af-plaque" />
             <NumField label="Bleeding score (%)" value={v.bop_pct} onChange={x => set('bop_pct', x)} tid="af-bop" />
@@ -133,11 +159,15 @@ export default function AdditionalFindingsCard({ procedureType, missingTeeth, va
               <Chips options={['Grade A', 'Grade B', 'Grade C']} value={v.perio_grade} onChange={x => set('perio_grade', x)} tid="af-grade" />
             </>
           )}
+          </>)}
 
           <Text style={styles.group}>Occlusion</Text>
+          {canNa && <NaTick on={occlNa} onToggle={() => toggleNa('occlusion_na')} tid="af-occlusion-na" />}
+          {!occlNa && (<>
           <Text style={styles.label}>Bruxism</Text>
           <Text style={styles.hint}>Possible = self-report · Probable = clinical signs · Definite = instrumental</Text>
           <Chips options={['None', 'Possible', 'Probable', 'Definite']} value={v.bruxism} onChange={x => set('bruxism', x)} tid="af-bruxism" />
+          </>)}
           {mod === 'multiple' && (
             <NumField label="Inter-implant distance (mm)" hint="Planned distance between adjacent implant platforms"
               value={v.inter_implant_mm} onChange={x => set('inter_implant_mm', x)} tid="af-iid" />
@@ -192,6 +222,8 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#FFF', borderRadius: 12, borderWidth: 1, borderColor: '#CFD8DC', marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, minHeight: 56 },
   title: { fontSize: 15, fontWeight: '700', color: '#1565C0' },
+  naRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, marginBottom: 4 },
+  naText: { fontSize: 13, fontWeight: '600', color: '#37474F', flex: 1 },
   sub: { fontSize: 12, color: '#607D8B', marginTop: 2 },
   body: { paddingHorizontal: 16, paddingBottom: 16, borderTopWidth: 1, borderTopColor: '#ECEFF1' },
   group: { fontSize: 13, fontWeight: '800', color: '#37474F', marginTop: 16, marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.4 },

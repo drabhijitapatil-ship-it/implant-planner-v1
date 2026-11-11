@@ -569,15 +569,16 @@ def not_assessed(proc: Dict[str, Any], mod: str) -> List[str]:
         gaps.append("HbA1c (glycaemic control)")
     if mod == "existing":
         return gaps
-    plq, bop = AF.value(proc, "plaque_pct") is None, AF.value(proc, "bop_pct") is None
-    if plq or bop:
-        gaps.append("Plaque and bleeding scores" if plq and bop else ("Plaque score" if plq else "Bleeding score"))
-    stage = AF.value(proc, "perio_stage")
-    if not stage:
-        gaps.append("Periodontitis stage / grade")
-    elif stage != "No periodontitis" and not AF.value(proc, "perio_grade"):
-        gaps.append("Periodontitis grade")
-    if not AF.value(proc, "bruxism"):
+    if not AF.is_na(proc, "perio_na"):
+        plq, bop = AF.value(proc, "plaque_pct") is None, AF.value(proc, "bop_pct") is None
+        if plq or bop:
+            gaps.append("Plaque and bleeding scores" if plq and bop else ("Plaque score" if plq else "Bleeding score"))
+        stage = AF.value(proc, "perio_stage")
+        if not stage:
+            gaps.append("Periodontitis stage / grade")
+        elif stage != "No periodontitis" and not AF.value(proc, "perio_grade"):
+            gaps.append("Periodontitis grade")
+    if not AF.is_na(proc, "occlusion_na") and not AF.value(proc, "bruxism"):
         gaps.append("Bruxism grade (possible / probable / definite)")
     teeth = [str(t) for t in (proc.get("missing_teeth") or []) if t]
     meas = proc.get("edentulous_site_measurements") or {}
@@ -672,11 +673,14 @@ def compose_text(proc: Dict[str, Any], mod: str, findings: List[Dict[str, Any]],
             continue
         hi = [f for f in fs if f["band"] == HI]
         md = [f for f in fs if f["band"] == MOD]
-        lo = [f for f in fs if f["band"] == LO]
+        na = [f for f in fs if f["code"] in ("P-PNA", "F-ONA")]
+        lo = [f for f in fs if f["band"] == LO and f not in na]
         lines = [f"{sec.upper()}"]
         for f in hi + md:
             tag = "High risk" if f["band"] == HI else "Modify plan"
             lines.append(f"• {_fmt_site(f)}{f['label']} — {f['value']} [{tag}]. {f['implication']}")
+        for f in na:
+            lines.append(f"• {f['label']}: {f['value']}.")
         if lo:
             fav = "; ".join(f"{_fmt_site(f)}{f['label'].lower()} {f['value'].lower()}" for f in lo)
             lines.append(f"• Favourable: {fav}.")

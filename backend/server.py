@@ -2478,7 +2478,7 @@ async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depe
     _validate_missing_teeth(procedure.implant_procedure_type, procedure.missing_teeth)
     _apply_missing_teeth_derive(procedure_dict)
     procedure_dict["aesthetic_risk"] = _era.sanitize_aesthetic_risk(procedure.aesthetic_risk, procedure_dict.get("missing_teeth"))
-    procedure_dict["additional_findings"] = _addf.sanitize(procedure.additional_findings, procedure_dict.get("missing_teeth"))
+    procedure_dict["additional_findings"] = _addf.sanitize(procedure.additional_findings, procedure_dict.get("missing_teeth"), procedure_dict.get("implant_procedure_type"))
     _era.stamp_overall(procedure_dict)
 
     # Pre-Op Augmentation Checklist (iter-136) — deterministic, AI-free items
@@ -4169,7 +4169,8 @@ async def update_procedure(
         _apply_missing_teeth_derive(update_data)
     if "additional_findings" in update_data:
         update_data["additional_findings"] = _addf.sanitize(
-            update_data["additional_findings"], update_data.get("missing_teeth") or procedure.get("missing_teeth"))
+            update_data["additional_findings"], update_data.get("missing_teeth") or procedure.get("missing_teeth"),
+            update_data.get("implant_procedure_type") or procedure.get("implant_procedure_type"))
     
     # Validate status transitions
     if "status" in update_data:
@@ -4351,7 +4352,8 @@ async def edit_procedure_fields(procedure_id: str, request: Request, current_use
     # factor (smile_line / gingival_biotype / aesthetic_risk.*) is inline-edited.
     if "additional_findings" in fields:
         fields["additional_findings"] = _addf.sanitize(
-            fields["additional_findings"], fields.get("missing_teeth") or proc.get("missing_teeth"))
+            fields["additional_findings"], fields.get("missing_teeth") or proc.get("missing_teeth"),
+            fields.get("implant_procedure_type") or proc.get("implant_procedure_type"))
 
     if any(k in fields for k in ("smile_line", "gingival_biotype", "aesthetic_risk", "missing_teeth")):
         _merged = {**proc, **fields}
@@ -18167,7 +18169,7 @@ async def complete_phase1_after_augmentation(
     procedure_dict = procedure.model_dump()
     _apply_missing_teeth_derive(procedure_dict)
     procedure_dict["aesthetic_risk"] = _era.sanitize_aesthetic_risk(procedure.aesthetic_risk, procedure_dict.get("missing_teeth"))
-    procedure_dict["additional_findings"] = _addf.sanitize(procedure.additional_findings, procedure_dict.get("missing_teeth"))
+    procedure_dict["additional_findings"] = _addf.sanitize(procedure.additional_findings, procedure_dict.get("missing_teeth"), procedure_dict.get("implant_procedure_type"))
     _era.stamp_overall(procedure_dict)
     role = proc.get("created_by_role") or "student"
     procedure_dict.update({

@@ -38,43 +38,8 @@ def _pages(H, pid, aid, layout, fmt):
     return r.json()
 
 
-# Sequence: continuous flow, 2 rows per page, headings 'Phase N · <tab>', kicker lists phases on page
-@pytest.mark.parametrize("pid,aid", ALBUMS)
-@pytest.mark.parametrize("fmt", FORMATS)
-def test_sequence_continuous(H, pid, aid, fmt):
-    d = _pages(H, pid, aid, "sequence", fmt)
-    body = d["pages"][1:]
-    assert body, "no sequence pages"
-    counts = [len([b for b in pg["blocks"] if b["heading"]]) for pg in body]
-    print(fmt, aid, counts, [pg["header"].get("kicker") for pg in body])
-    assert all(c == 2 for c in counts[:-1]), counts
-    assert 1 <= counts[-1] <= 2
-    phases_seen = set()
-    for pg in body:
-        heads = [b["heading"] for b in pg["blocks"] if b["heading"]]
-        ph = []
-        for h in heads:
-            assert h.startswith("Phase "), h
-            assert " · " in h, h
-            n = h.split(" · ")[0].split()[1]
-            ph.append(n)
-            phases_seen.add(n)
-        k = pg["header"].get("kicker") or ""
-        for n in set(ph):
-            assert f"PHASE {n}" in k, (k, heads)
-        blocks = [b for b in pg["blocks"] if b["heading"]]
-        # rows do not overlap; cells within block
-        for i in range(len(blocks) - 1):
-            assert blocks[i]["y"] + blocks[i]["h"] <= blocks[i + 1]["y"] + EPS
-        for b in blocks:
-            for c in b["cells"]:
-                x, y, w, h_ = c["x"], c["y"], c["w"], c["h"]
-                assert y >= b["y"] - EPS and y + h_ <= b["y"] + b["h"] + EPS, (c, b["y"], b["h"])
-    # at least one page mixing phases if more than one phase and more than 2 rows
-    total_rows = sum(counts)
-    if len(phases_seen) > 1 and total_rows > 2:
-        mixed = [pg for pg in body if len({b["heading"].split(" · ")[0] for b in pg["blocks"] if b["heading"]}) > 1]
-        print("mixed pages:", len(mixed))
+# Sequence: the old 2-rows-per-page test was replaced in iter-474 by packed-layout checks —
+# see test_iter474_seq_pack_and_edentulous_na.py::test_sequence_packed and test_iter474_seq_pack_synthetic.py
 
 
 # Matrix: strip (full width) above each row on non-A4-landscape; A4 landscape keeps left label column

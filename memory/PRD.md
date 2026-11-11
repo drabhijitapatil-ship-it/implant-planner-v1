@@ -7954,3 +7954,5 @@ Deployment: User needs to redeploy (Publish) so the widened gate + new row UI re
 - Jun 2026: Quick layout chips (testID preview-layout-{key}) above the live preview on the Match Photos step — PATCH layout without leaving selection.
 
 - Jun 2026: Full-screen album preview (components/photos/AlbumPageViewer.tsx) — tapping a live-preview thumbnail opens a swipeable paged viewer (prev/next, counter, dots).
+
+- Jun 2026 (iter-474): Full Case Sequence page packer (`AlbumService._sequence_pages/_best_rows`): sections ('Phase N · Tab', ≤4 photos each) flow across pages (cap 8 photos/5 sections wide, 6/4 tall); on each page sections share rows (≤5 photos/row) and the row split maximising visible photo area is chosen — no half-empty pages. Phase 1 Additional findings: "Not applicable — completely edentulous" ticks (`perio_na`, `occlusion_na`) for All on 4/6/X, Implant Overdenture, Quad Zygoma, Zygoma+Conventional, Zygoma+Pterygoid+Conventional, Zygoma+Pterygoid; hides & clears section fields; diagnosis shows NA findings (P-PNA/F-ONA) and drops those not-assessed gaps.
