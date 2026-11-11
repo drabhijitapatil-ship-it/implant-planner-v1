@@ -10,13 +10,13 @@ import PhotoLabelSheet from './PhotoLabelSheet';
 type SelPhoto = CasePhoto & { selected: boolean; needs_label: boolean; album_label: string };
 interface SelGroup { key: string; phase: number; visit: { id: string; label: string; date?: string } | null; tabs: { key: string; name: string; photos: SelPhoto[] }[] }
 export interface SelectionData { groups: SelGroup[]; selected: number; unlabelled_selected: number; total: number }
-interface Props { procedureId: string; albumId: string; token: string; canEdit: boolean; onChange: (d: SelectionData) => void; onLabelled?: () => void }
+interface Props { procedureId: string; albumId: string; token: string; canEdit: boolean; onChange: (d: SelectionData) => void; onLabelled?: () => void; scrollableRef?: any }
 
 const COLS = 3;
 const PHASE_NAMES: Record<number, string> = { 1: 'Diagnosis & Treatment Planning', 2: 'Implant Surgery', 3: 'Healing & Second Stage', 4: 'Prosthetic Rehabilitation', 5: 'Maintenance' };
 
 /** Match photos step — tick the photos used in the album and set their order (← → move one place, ↑ ↓ move one row). */
-export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit, onChange, onLabelled }: Props) {
+export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit, onChange, onLabelled, scrollableRef }: Props) {
   const [data, setData] = useState<SelectionData | null>(null);
   const [saving, setSaving] = useState(false);
   const [labelFor, setLabelFor] = useState<CasePhoto | null>(null);
@@ -104,6 +104,9 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
                     keyExtractor={(p) => p.id}
                     sortEnabled={canEdit && t.photos.length > 1}
                     dragActivationDelay={250}
+                    scrollableRef={scrollableRef}
+                    autoScrollEnabled={!!scrollableRef}
+                    autoScrollActivationOffset={80}
                     onDragEnd={({ data: next }) => { if (next.some((p, k) => p.id !== t.photos[k]?.id)) update(g.key, t.key, () => [...next]); }}
                     renderItem={({ item: p, index: i }) => (
                   <View style={[styles.tile, !p.selected && { opacity: 0.45 }]} testID={`sel-photo-${p.id}`}>

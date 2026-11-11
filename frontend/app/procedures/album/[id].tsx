@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Switch, TextInput, Platform, Share, Modal, Image, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -51,7 +52,22 @@ export default function AlbumBuilderScreen() {
   const [coverDirty, setCoverDirty] = useState(false);
   const [useFor, setUseFor] = useState<CasePhoto | null>(null);
   const [sel, setSel] = useState<SelectionData | null>(null);
-  const onSel = useCallback((d: SelectionData) => setSel(d), []);
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const albumIdRef = useRef<string | null>(null);
+  albumIdRef.current = album?.id || null;
+  const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const previewSeq = useRef(0);
+  useEffect(() => () => { if (previewTimer.current) clearTimeout(previewTimer.current); }, []);
+  // Live preview — rebuild pages shortly after every tick / reorder (latest request wins)
+  const onSel = useCallback((d: SelectionData) => {
+    setSel(d);
+    if (previewTimer.current) clearTimeout(previewTimer.current);
+    previewTimer.current = setTimeout(() => {
+      const aid = albumIdRef.current;
+      const seq = ++previewSeq.current;
+      if (aid) api.get<Pages>(`/procedures/${procedureId}/albums/${aid}/pages`).then((x) => { if (seq === previewSeq.current) setPages(x.data); }).catch(() => {});
+    }, 500);
+  }, [procedureId]);
 
   const loadAll = useCallback(async (a?: Album | null) => {
     const [t, m] = await Promise.all([photoToken(), api.get<Meta>(`/procedures/${procedureId}/albums`).then((r) => r.data)]);
@@ -209,7 +225,7 @@ export default function AlbumBuilderScreen() {
               </TouchableOpacity>
             ))}
           </View>
-          <ScrollView contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+          <Animated.ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
             {step !== 'match_photos' && !req.complete && (
               <TouchableOpacity style={styles.warnBox} onPress={() => goStep('match_photos')} testID="incomplete-banner">
                 <Ionicons name="alert-circle-outline" size={18} color="#E65100" />
@@ -252,7 +268,20 @@ export default function AlbumBuilderScreen() {
                     </View>
                   );
                 })}
-                {req.complete && <AlbumPhotoSelect key={`${req.ready}-${req.requirements.filter((r) => r.photo).map((r) => r.photo!.id).join(',')}-${Object.values(req.others).flat().length}`} procedureId={procedureId} albumId={album.id} token={token} canEdit={canEdit} onChange={onSel} onLabelled={() => loadAll(album).catch(() => {})} />}
+                {req.complete && <AlbumPhotoSelect key={`${req.ready}-${req.requirements.filter((r) => r.photo).map((r) => r.photo!.id).join(',')}-${Object.values(req.others).flat().length}`} procedureId={procedureId} albumId={album.id} token={token} canEdit={canEdit} onChange={onSel} scrollableRef={scrollRef} onLabelled={() => loadAll(album).catch(() => {})} />}
+                {req.complete && !!pages && (
+                  <View testID="album-live-preview">
+                    <Text style={styles.groupLabel}>Live preview · {meta.layouts.find((l) => l.key === album.layout)?.label || album.layout} · {pages.page_count} page{pages.page_count === 1 ? '' : 's'}</Text>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingBottom: 4 }}>
+                      {pages.pages.map((p) => (
+                        <TouchableOpacity key={p.index} onPress={() => { if (canEdit && sel && sel.selected > 0 && !sel.unlabelled_selected) goStep('layout'); }} activeOpacity={0.8} testID={`preview-thumb-${p.index}`}>
+                          <AlbumPage page={p} width={Math.min(200, width * 0.45)} theme={theme} token={token} />
+                          <Text style={styles.pageNum}>Page {p.index}{p.index === 1 ? ' · Cover' : ''}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                  </View>
+                )}
                 {canEdit && (
                   <TouchableOpacity style={[styles.primaryBtn, (!req.complete || !sel || sel.unlabelled_selected > 0 || !sel.selected) && { opacity: 0.45 }]} disabled={!req.complete || !sel || sel.unlabelled_selected > 0 || !sel.selected || !!busy} onPress={() => goStep('layout')} testID="next-layout">
                     <Text style={styles.primaryText}>Next: choose layout</Text>
@@ -385,7 +414,7 @@ export default function AlbumBuilderScreen() {
                 <Text style={styles.versionText}>Version {album.version}{album.status === 'approved' ? ' · approved' : ''}</Text>
               </View>
             )}
-          </ScrollView>
+          </Animated.ScrollView>
         </>
       )}
 

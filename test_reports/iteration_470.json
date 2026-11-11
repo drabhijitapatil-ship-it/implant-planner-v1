@@ -1,0 +1,32 @@
+{
+  "summary": "Iteration 470 (frontend only, In-charge Abhijit.patil, 390x844). I tested the Album Live Preview and drag auto-scroll on /procedures/album/69cfb036a19e1d1819e0f6fd (album 6ae221d6), with 10 TEST_ Phase-1 lat photos added (13 photos in total, 11 of them in the lat tab). (1) The section 'Live preview · Full case sequence · 4 pages' (album-live-preview) sits directly below album-photo-select (y 4693, right after 3327+1366). It shows 4 thumbnails, preview-thumb-1 to preview-thumb-4, rendered with 13 photo images; the cover is labelled 'Page 1 · Cover'. No crash. (2) Unticking one photo (sel-tick) refreshed the preview in ~1s: the red photo disappeared from the cover and page 2, and the counter changed to 12 of 13. Unticking 4 photos took it to 3 pages; ticking them back took it to 4 pages. (3) Reorder: the arrow-forward button and a real mouse drag (long-press 600ms) both changed the order of the preview images to match the grid within 2s. Arrow-back restored the order. (4) Tapping a thumbnail opens the Layout step, provided the selection is valid. (5) Auto-scroll: dragging the first lat tile to the bottom edge (y=825) scrolled the Animated.ScrollView from 3373 to 3661, and the photo was dropped at position 10. Dragging the last tile to the top edge (y=135) scrolled from 3649 to 3479 and dropped it at position 4. Mouse-wheel scrolling still works (0 to 600). The Layout and Album steps render and scroll, and 'Change photos' returns to the preview. No pageerrors. The only console error was an expected 409 (see issue). Issue: tapping a thumbnail calls goStep('layout') even when 'Next: choose layout' is disabled (a ticked photo is unlabelled, or 0 photos are ticked). The user then gets a 409 'Could not update' alert. Note: during the run, Expo restarted on its own (I did not cause it); for ~1 min it returned a 502 'Failed to load split bundle'. It recovered, and I re-ran the test.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Live preview thumbnail tap", "issue": "Tapping preview-thumb-{n} calls goStep('layout') with no guard. When next-layout is disabled (sel.unlabelled_selected>0 or sel.selected==0), the tap still sends PATCH step=layout. That returns 409, and window.alert shows 'Could not update — 1 ticked photo(s) need a label — label or untick them first' (or 'Tick at least one photo for the album'). Reproduced in the UI with the pre-existing unlabelled photo 6ae2247829f90606a9036eb9 ticked. Reference: app/procedures/album/[id].tsx:274", "testID": "preview-thumb-1", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Match photos – Live preview", "issues": ["The thumbnail captions ('Page 1 · Cover') are 11px #78909C on #F6F8FA. This is low contrast (about 3.6:1), which is acceptable for secondary text but below the 4.5:1 AA level."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/album_preview_prep_iter470.py"],
+  "action_items": [
+    "In [id].tsx:274, use the same guard on the preview-thumb onPress as on next-layout. Example: disabled={!sel || !sel.selected || sel.unlabelled_selected > 0 || !!busy}. Alternatively, show a hint instead of sending PATCH and getting a 409 alert.",
+    "Optional: in onSel, ignore out-of-order /pages responses (use a request counter or AbortController), and clear previewTimer on unmount."
+  ],
+  "critical_code_review_comments": [
+    "In onSel, each save calls apply() twice: once optimistically and once with the server response, so the 500ms debounce timer can start twice. If PUT /selection takes longer than 500ms, the first GET /pages reads the old selection, and a second GET follows. The result is correct in the end, but two GET /pages can be in flight at once and nothing protects against them finishing out of order (stale preview possible on slow networks).",
+    "previewTimer is not cleared on unmount, so a setPages can happen after the screen is closed (harmless in React 18+).",
+    "Loading AlbumPhotoSelect calls onChange, which triggers an extra GET /pages right after loadAll has already fetched pages. This is a redundant request.",
+    "The live preview and the cover can show photos that are not at the start of the grid order. The cover uses the matched view (for example TEST_pv lat 0, even when it was moved to position 10). This is expected for the cover, but users may find it confusing."
+  ],
+  "updated_files": ["/app/backend/tests/album_preview_prep_iter470.py (new test helper)"],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "95% (all 6 requested checks pass; 1 low-priority guard issue)"},
+  "seed_data_creation": "Created 10 TEST_pv Phase-1 lat photos on case 69cfb036 (ids 6af45fed…500 to 6af45ff0…512). All were soft-removed by id. Album 6ae221d6 was restored to step=album, layout=sequence, with the selection field unset (all photos ticked); the pages endpoint again returns page_count 2. The album version counter went up because of the test edits (an unavoidable side effect of the PATCH/PUT calls).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use backend/tests/album_preview_prep_iter470.py setup|cleanup|state; it adds 10 lat photos so drag auto-scroll can be tested. Photo 6ae2247829f90606a9036eb9 (case 69cfb036) is unlabelled and comes back ticked after cleanup. Untick it to enable next-layout or a thumbnail tap. To measure auto-scroll, read scrollTop of the first div with overflowY auto/scroll and scrollHeight>clientHeight+200. Drag with mouse.down, wait 600ms, then move in about 20 steps.",
+  "rca_of_issue": "Thumbnail 409: the preview TouchableOpacity onPress is `canEdit && goStep('layout')` and does not check `sel`, while next-layout is disabled by the selection checks. Fix: apply the same disabled condition to the thumbnail."
+}
