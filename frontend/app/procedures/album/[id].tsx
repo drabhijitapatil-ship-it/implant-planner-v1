@@ -70,6 +70,8 @@ export default function AlbumBuilderScreen() {
   }, [procedureId]);
 
   const loadAll = useCallback(async (a?: Album | null) => {
+    if (previewTimer.current) clearTimeout(previewTimer.current);
+    previewSeq.current += 1; // drop any in-flight live-preview refresh
     const [t, m] = await Promise.all([photoToken(), api.get<Meta>(`/procedures/${procedureId}/albums`).then((r) => r.data)]);
     setToken(t); setMeta(m);
     let cur = (a && m.albums.find((x) => x.id === a.id)) || a || m.albums[0];
@@ -272,6 +274,14 @@ export default function AlbumBuilderScreen() {
                 {req.complete && !!pages && (
                   <View testID="album-live-preview">
                     <Text style={styles.groupLabel}>Live preview · {meta.layouts.find((l) => l.key === album.layout)?.label || album.layout} · {pages.page_count} page{pages.page_count === 1 ? '' : 's'}</Text>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+                      {meta.layouts.map((l) => (
+                        <TouchableOpacity key={l.key} style={[styles.chip, album.layout === l.key && styles.chipActive]} disabled={!canEdit || !!busy || album.layout === l.key} onPress={() => patch({ layout: l.key }, 'layout')} testID={`preview-layout-${l.key}`}>
+                          <Text style={[styles.chipText, album.layout === l.key && styles.chipTextActive]}>{l.label}</Text>
+                        </TouchableOpacity>
+                      ))}
+                      {busy === 'layout' && <ActivityIndicator size="small" color="#AD1457" />}
+                    </ScrollView>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingBottom: 4 }}>
                       {pages.pages.map((p) => (
                         <TouchableOpacity key={p.index} onPress={() => { if (canEdit && sel && sel.selected > 0 && !sel.unlabelled_selected) goStep('layout'); }} activeOpacity={0.8} testID={`preview-thumb-${p.index}`}>
@@ -543,7 +553,7 @@ const styles = StyleSheet.create({
   groupLabel: { fontSize: 12, fontWeight: '700', color: '#546E7A', marginTop: 14, marginBottom: 6, paddingHorizontal: 16, letterSpacing: 0.3 },
   chipRow: { paddingHorizontal: 16, gap: 8 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16 },
-  chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#E3EAF3', minHeight: 40, justifyContent: 'center' },
+  chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#E3EAF3', minHeight: 44, justifyContent: 'center' },
   chipSm: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#E3EAF3', minHeight: 36 },
   chipActive: { backgroundColor: '#AD1457', borderColor: '#AD1457' },
   chipText: { fontSize: 12, fontWeight: '600', color: '#546E7A' },

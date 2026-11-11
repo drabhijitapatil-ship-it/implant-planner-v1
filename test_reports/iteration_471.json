@@ -1,0 +1,26 @@
+{
+  "summary": "Iteration 471. Frontend only. Tested as In-charge Abhijit.patil at 390x844 on /procedures/album/69cfb036a19e1d1819e0f6fd (album 6ae221d6). Quick Layout Switch: the preview-layout-* chips render inside album-live-preview, between the 'Live preview · <label> · N pages' title and the thumbnails. Tapping each of the 6 chips switched the layout, updated the title and re-rendered the thumbnails, and the user stayed on Match photos the whole time. The title and thumbnails for each chip were: matrix 'Phase matrix · 2 pages' with a PHASE MATRIX page; timeline 'Phase timeline · 2 pages'; before_after 'Before / after · 3 pages'; same_view 'Same view, all phases · 2 pages'; radiographic 'Radiographic series · 1 page'; sequence 'Full case sequence · 2 pages'. Throughout, album-photo-select and next-layout stayed visible and the Layout-step chips did not appear. The active chip was magenta (#AD1457) with aria-disabled=true and the other chips were white and enabled. Switching back to sequence worked. Switching layout kept the tick state, both with nothing ticked and with a partial selection, and kept the scroll position. Regression check on thumbnail taps: with the unlabelled photo ticked, tapping preview-thumb-1 did nothing (no dialog, no 409). With nothing ticked (select-none), tapping it also did nothing. With a valid selection (unlabelled photo unticked), tapping preview-thumb-2 opened the Layout step. On the Layout step, layout-matrix and then layout-sequence both switched the highlighted chip. No pageerrors, no console errors, no alerts.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [{"screen": "Album · Match photos live preview", "issues": ["The layout chips (preview-layout-*) are 40px tall, below the 44px minimum touch target. The Layout step chips use the same styles.chip, so they have the same issue.", "On a 390px-wide screen only about 2.5 chips are visible and nothing on screen tells the user the row scrolls sideways (showsHorizontalScrollIndicator={false}). This is a minor discoverability problem."]}],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_471.json"],
+  "action_items": [
+    "Optional: raise chip minHeight to 44.",
+    "Optional, a rare race: the debounced preview refresh started by onSel (setTimeout 500ms → GET pages) is not cancelled or sequenced against the loadAll that runs after a layout patch. If the user ticks a photo and taps a layout chip within about 500ms, a GET for the old layout can resolve last and overwrite the new layout's pages, so the title would no longer match the thumbnails. To fix, bump previewSeq.current (and clear previewTimer) inside patch/loadAll."
+  ],
+  "critical_code_review_comments": [
+    "[id].tsx:277: the chip is disabled when !canEdit, when busy, or when it is the active layout. This is correct and prevents double-taps while a patch is in flight.",
+    "[id].tsx:68 and :91: previewSeq only orders onSel refreshes. loadAll's setPages is not part of that ordering, which allows the stale-preview race described in action_items.",
+    "[id].tsx is 586 lines, close to the 700-line split threshold."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None. The tick state was restored: all 3 photos are ticked again (deselected []). Layout was restored to sequence. Step was restored to 'album' with a direct DB $set on photo_albums 6ae221d6, because PATCH step=album returns 409 while the unlabelled photo 6ae2247829f90606a9036eb9 is ticked. This is the same state as at the start.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Album 6ae221d6 starts at layout=sequence, step=album, with all 3 photos ticked, one of them unlabelled (…036eb9). Tapping step-match_photos moves the step to match_photos. To restore step=album you need a direct DB update, because the API returns 409 while the unlabelled photo is ticked. Read the preview title with document.querySelector('[data-testid=\"album-live-preview\"] div[dir=\"auto\"]'). The layout patch usually finishes in under 300ms."
+}
