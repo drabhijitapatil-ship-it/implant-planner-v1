@@ -130,8 +130,8 @@ class AlbumService:
         return {"requirements": reqs, "others": others, "required_total": len(required), "ready": ready,
                 "complete": ready == len(required), "photos_by_phase": photos_by_phase}
 
-    async def collect(self, proc: Dict[str, Any], album: Dict[str, Any], include_follow_up: bool) -> Dict[str, Any]:
-        """Per phase group: entries per tab built from matched requirements (Phases 1–4) or labels (Phase 5)."""
+    async def collect(self, proc: Dict[str, Any], album: Dict[str, Any]) -> Dict[str, Any]:
+        """Per phase group: entries per tab built from matched requirements + labelled photos (Phases 1–4) or labels (Phase 5 visits)."""
         tabs = await self.photos.tab_config()
         saved = album.get("tab_labels") or {}
         if saved.get("names") or saved.get("order"):
@@ -140,40 +140,49 @@ class AlbumService:
         req = await self.requirements(proc, album)
         visits = self.photos.recall_visits(proc)
         out = {"tabs": tabs, "phases": {}, "visits": visits, "requirements": req}
+        excluded = set(album.get("excluded") or [])
         for ph in range(1, 5):
             per_tab = {}
             gp = []
             for t in tabs:
+                # Only real photographs go on the pages — missing shots leave no gap (placeholders stay in `missing`).
                 entries, missing = [], []
                 for r in [x for x in req["requirements"] if x["phase"] == ph and x["tab"] == t["key"]]:
-                    if r["photo"]:
+                    if r["photo"] and r["key"] not in excluded:
                         entries.append({"type": "photo", "photo": r["photo"], "label": r["label"], "required": r["required"]})
                         gp.append(r["photo"])
-                    elif r["status"] == "not_available":
-                        entries.append({"type": "placeholder", "protocol_key": r["key"], "label": r["label"], "view": r["view"], "source": r["source"],
-                                        "capture_hint": "", "tab": t["key"], "phase": ph, "not_available": True, "reason": r["reason"]})
                     elif r["status"] == "missing":
-                        ph_e = {"type": "placeholder", "protocol_key": r["key"], "label": r["label"], "view": r["view"], "source": r["source"],
-                                "capture_hint": r["capture_hint"], "tab": t["key"], "phase": ph}
-                        entries.append(ph_e)
-                        missing.append(ph_e)
+                        missing.append({"type": "placeholder", "protocol_key": r["key"], "label": r["label"], "view": r["view"], "source": r["source"],
+                                        "capture_hint": r["capture_hint"], "tab": t["key"], "phase": ph})
+                # labelled phase photos that aren't matched to a protocol shot (unlabelled ones stay out)
+                extra = sorted([p for p in req["others"].get(ph, []) if p["tab"] == t["key"] and p.get("label_text")],
+                               key=lambda p: str(p.get("captured_at") or ""))
+                for p in extra:
+                    entries.append({"type": "photo", "photo": p, "label": p.get("label_text"), "required": False})
+                    gp.append(p)
                 for n, e in enumerate(entries, 1):
                     e["number"] = n
                 per_tab[t["key"]] = {"entries": entries, "missing": missing, "photos": [e["photo"] for e in entries if e["type"] == "photo"]}
             out["phases"][str(ph)] = {"phase": ph, "visit": None, "tabs": per_tab, "photos": gp}
-        if include_follow_up:
-            items = await self.photos.effective_protocol(5, proc)
-            photos = await self.photos.phase_photos(proc, 5)
-            for p in photos:
-                p["procedure_id"] = str(proc["_id"])
-            for v in visits:
-                vp = [p for p in photos if p.get("recall_visit_id") == v["id"]]
-                vitems = self.photos.visit_items(items, proc, v)
-                per_tab = {}
-                for t in tabs:
-                    entries, missing, _ = self.photos.arrange([p for p in vp if p["tab"] == t["key"]], [i for i in vitems if i["tab"] == t["key"]])
-                    per_tab[t["key"]] = {"entries": entries, "missing": missing, "photos": [e["photo"] for e in entries if e["type"] == "photo"]}
-                out["phases"][f"5:{v['id']}"] = {"phase": 5, "visit": v, "tabs": per_tab, "photos": vp}
+        # Phase 5 (Maintenance): every recall visit that has labelled photographs
+        items = await self.photos.effective_protocol(5, proc)
+        photos = await self.photos.phase_photos(proc, 5)
+        for p in photos:
+            p["procedure_id"] = str(proc["_id"])
+        for v in visits:
+            vp = [p for p in photos if p.get("recall_visit_id") == v["id"]]
+            vitems = self.photos.visit_items(items, proc, v)
+            per_tab = {}
+            gp = []
+            for t in tabs:
+                entries, missing, _ = self.photos.arrange([p for p in vp if p["tab"] == t["key"]], [i for i in vitems if i["tab"] == t["key"]], include_placeholders=False)
+                entries = [e for e in entries if e["type"] == "photo" and not e.get("needs_label")]
+                for n, e in enumerate(entries, 1):
+                    e["number"] = n
+                per_tab[t["key"]] = {"entries": entries, "missing": missing, "photos": [e["photo"] for e in entries]}
+                gp += per_tab[t["key"]]["photos"]
+            if gp:
+                out["phases"][f"5:{v['id']}"] = {"phase": 5, "visit": v, "tabs": per_tab, "photos": gp}
         return out
 
     @staticmethod
@@ -198,7 +207,7 @@ class AlbumService:
         if not (consent and consent.get("identifiable_face_allowed")):
             opt["mask_faces"] = True  # BR-22
         ctx = await self.case_context(proc)
-        data = await self.collect(proc, album, bool(opt.get("include_follow_up")))
+        data = await self.collect(proc, album)
         tabs = data["tabs"]
         tab_name = {t["key"]: t["name"] for t in tabs}
         overrides = album.get("slot_overrides") or {}
@@ -212,7 +221,7 @@ class AlbumService:
 
         b = PageBuilder(album["format"], album["backdrop"], ctx, opt)
         layout = album["layout"]
-        groups = list(data["phases"].values())
+        groups = [g for g in data["phases"].values() if g["photos"]]  # phases without photos leave no gap
         top, bottom = b.body()
         avail = bottom - top
         missing_all = [m for g in groups for t in g["tabs"].values() for m in t["missing"]]
@@ -248,29 +257,37 @@ class AlbumService:
                         rh = (avail - 0.02) / 2
                         for ri, (tk, heading, ch) in enumerate(pair):
                             b.row_block(page, heading, ch, top + ri * (rh + 0.02), rh, per_row, slot_prefix=f"{g['phase']}:{tk}:{i + ri}:")
-        elif layout == "matrix":
-            page = b.new_page("PHASE MATRIX")
-            cols = groups
-            used_tabs = [t for t in tabs if any(g["tabs"][t["key"]]["photos"] for g in groups)] or tabs[:2]
+        elif layout == "matrix" and groups:
+            used_tabs = [t for t in tabs if any(g["tabs"][t["key"]]["photos"] for g in groups)]
             gap = 0.012
             label_w = 0.12
-            head_h = b.unit * 1.6
-            cw = (1 - 2 * b.margin - label_w - gap * (len(cols) - 1)) / max(1, len(cols))
-            rh = (avail - head_h - gap * (len(used_tabs) - 1)) / max(1, len(used_tabs))
-            cells = []
-            for ci, g in enumerate(cols):
-                x = b.margin + label_w + ci * (cw + gap)
-                page["texts"].append({"x": x, "y": top, "w": cw, "h": head_h, "text": f"Phase {g['phase']}" + (f" · {g['visit']['label']}" if g["visit"] else ""),
-                                      "size": 1.0, "weight": "bold", "align": "center", "color": "fg"})
-                for ri, t in enumerate(used_tabs):
-                    y = top + head_h + ri * (rh + gap)
-                    if ci == 0:
-                        page["texts"].append({"x": b.margin, "y": y, "w": label_w - 0.01, "h": rh, "text": tab_name[t["key"]], "size": 0.85, "weight": "bold", "align": "left", "color": "muted"})
-                    sk = f"m:{g['phase']}:{t['key']}"
-                    kp = ov(sk, self.key_photo(g["tabs"][t["key"]]["photos"]))
-                    cells.append(b.cell(kp, (x, y, cw, rh), slot_key=sk))
-            page["blocks"].append({"heading": "", "x": b.margin, "y": top, "w": 1 - 2 * b.margin, "h": avail, "cells": cells})
-        elif layout in ("timeline", "same_view"):
+            head_h = b.unit * 3.2
+            per_page = 3 if b.tall else 5  # more phases/visits continue on the next page
+            for start in range(0, len(groups), per_page):
+                cols = groups[start:start + per_page]
+                page = b.new_page("PHASE MATRIX" + (" (cont.)" if start else ""))
+                cw = (1 - 2 * b.margin - label_w - gap * (len(cols) - 1)) / max(1, len(cols))
+                rh = (avail - head_h - gap * (len(used_tabs) - 1)) / max(1, len(used_tabs))
+                cells = []
+                for ci, g in enumerate(cols):
+                    x = b.margin + label_w + ci * (cw + gap)
+                    page["texts"].append({"x": x, "y": top, "w": cw, "h": head_h * 0.5, "text": f"Phase {g['phase']}" + (f" · {g['visit']['label']}" if g["visit"] else ""),
+                                          "size": 1.0, "weight": "bold", "align": "center", "color": "fg"})
+                    page["texts"].append({"x": x, "y": top + head_h * 0.5, "w": cw, "h": head_h * 0.45, "text": PHASE_NAMES[g["phase"]],
+                                          "size": 0.8, "weight": "normal", "align": "center", "color": "muted"})
+                    for ri, t in enumerate(used_tabs):
+                        y = top + head_h + ri * (rh + gap)
+                        if ci == 0:
+                            page["texts"].append({"x": b.margin, "y": y, "w": label_w - 0.01, "h": rh, "text": tab_name[t["key"]], "size": 0.85, "weight": "bold", "align": "left", "color": "muted"})
+                        vid = g["visit"]["id"] if g["visit"] else ""
+                        sk = f"m:{g['phase']}:{t['key']}" + (f":{vid}" if vid else "")
+                        kp = ov(sk, self.key_photo(g["tabs"][t["key"]]["photos"]))
+                        cells.append(b.cell(kp, (x, y, cw, rh), slot_key=sk))
+                        if kp is None:
+                            page["texts"].append({"x": x, "y": y + rh / 2 - b.unit, "w": cw, "h": b.unit * 2, "text": "Not taken",
+                                                  "size": 0.8, "weight": "normal", "align": "center", "color": "muted"})
+                page["blocks"].append({"heading": "", "x": b.margin, "y": top, "w": 1 - 2 * b.margin, "h": avail, "cells": cells})
+        elif layout in ("timeline", "same_view") and groups:
             if layout == "timeline":
                 tk = opt.get("timeline_tab") if opt.get("timeline_tab") in TABS else "lat"
                 page = b.new_page("PHASE TIMELINE", right=tab_name[tk])
@@ -291,29 +308,27 @@ class AlbumService:
                 y = top + (i // cols) * (ch + gap)
                 if layout == "timeline":
                     sk = f"t:{g['phase']}:{g['visit']['id'] if g['visit'] else ''}"
-                    p = ov(sk, self.key_photo(g["tabs"][tk]["photos"]))
+                    p = ov(sk, self.key_photo(g["tabs"][tk]["photos"]) or self.key_photo(self.non_rad(g)) or self.key_photo(g["photos"]))
                     c = b.cell(p, (x, y, cw, ch), slot_key=sk)
                 else:
                     sk = f"v:{g['phase']}:{g['visit']['id'] if g['visit'] else ''}"
-                    p = ov(sk, self.by_view(g["photos"], view))
-                    if p is None:
-                        req = next((m for t in g["tabs"].values() for m in t["missing"] if m["view"] == view), None)
-                        c = b.cell(req, (x, y, cw, ch), slot_key=sk) if req else b.cell(None, (x, y, cw, ch), slot_key=sk)
-                    else:
-                        c = b.cell(p, (x, y, cw, ch), slot_key=sk)
+                    p = ov(sk, self.by_view(g["photos"], view) or self.key_photo(self.non_rad(g)) or self.key_photo(g["photos"]))
+                    c = b.cell(p, (x, y, cw, ch), slot_key=sk)
                 c["heading"] = f"Phase {g['phase']}" + (f" · {g['visit']['label']}" if g["visit"] else "")
                 cells.append(c)
             page["blocks"].append({"heading": "", "x": b.margin, "y": top, "w": 1 - 2 * b.margin, "h": avail, "cells": cells})
         elif layout == "before_after":
             view = opt.get("matched_view") if opt.get("matched_view") in VIEW_LABELS else "LAT_SITE_BUCCAL"
             g1 = next((g for g in groups if g["phase"] == 1), None)
-            after_groups = [g for g in groups if g["phase"] in (4, 5)]
-            before = ov("ba:before", self.by_view(g1["photos"], view) if g1 else None)
+            after_groups = [g for g in groups if g["phase"] in (4, 5)] or [g for g in groups if g["phase"] > 1]
+            before = ov("ba:before", (self.by_view(g1["photos"], view) or self.key_photo(self.non_rad(g1))) if g1 else None)
             after = None
             for g in reversed(after_groups):
                 after = self.by_view(g["photos"], view, latest=True)
                 if after:
                     break
+            if after is None and after_groups:
+                after = self.key_photo(self.non_rad(after_groups[-1]))
             after = ov("ba:after", after)
             days = ""
             if before and after and _as_dt(before.get("captured_at")) and _as_dt(after.get("captured_at")):
@@ -327,31 +342,30 @@ class AlbumService:
                 cw = (1 - 2 * b.margin - gap) / 2
                 rects = [(b.margin, top, cw, avail), (b.margin + cw + gap, top, cw, avail)]
             cells = []
-            for (label, p, rect, sk, ph) in (("Before", before, rects[0], "ba:before", 1), ("After", after, rects[1], "ba:after", 4)):
-                if p is None:
-                    g = next((g for g in groups if g["phase"] == ph), None)
-                    req = next((m for t in (g["tabs"].values() if g else []) for m in t["missing"] if m["view"] == view), None)
-                    c = b.cell(req, rect, slot_key=sk) if req else b.cell(None, rect, slot_key=sk)
-                else:
-                    c = b.cell(p, rect, slot_key=sk)
+            for (label, p, rect, sk) in self._present((("Before", before, "ba:before"), ("After", after, "ba:after")), rects):
+                c = b.cell(p, rect, slot_key=sk)
                 c["heading"] = label
                 cells.append(c)
             page["blocks"].append({"heading": "", "x": b.margin, "y": top, "w": 1 - 2 * b.margin, "h": avail, "cells": cells})
         elif layout == "radiographic":
-            rads = sorted([p for g in groups for p in g["tabs"]["rad"]["photos"]], key=lambda p: str(p.get("captured_at") or ""))[:8]
-            page = b.new_page("RADIOGRAPHIC SERIES", right=f"{len(rads)} image(s)")
-            n = max(1, len(rads))
-            cols = 2 if b.tall else min(4, n)
-            rows = max(1, -(-n // cols))
-            gap = 0.012
-            cw = (1 - 2 * b.margin - gap * (cols - 1)) / cols
-            ch = (avail - gap * (rows - 1)) / rows
-            cells = []
-            for i, p in enumerate(rads):
-                c = b.cell(p, (b.margin + (i % cols) * (cw + gap), top + (i // cols) * (ch + gap), cw, ch), i + 1, fit="contain", slot_key=f"r:{i}")
-                c["heading"] = f"Phase {p.get('phase')}"
-                cells.append(c)
-            page["blocks"].append({"heading": "", "x": b.margin, "y": top, "w": 1 - 2 * b.margin, "h": avail, "cells": cells})
+            rads = sorted([p for g in groups for p in g["tabs"]["rad"]["photos"]], key=lambda p: (int(p.get("phase") or 0), str(p.get("captured_at") or "")))
+            per_page = 8
+            for start in range(0, len(rads), per_page):
+                chunk = rads[start:start + per_page]
+                page = b.new_page("RADIOGRAPHIC SERIES", right=f"{len(rads)} image(s)")
+                n = max(1, len(chunk))
+                cols = 2 if b.tall else min(4, n)
+                rows = max(1, -(-n // cols))
+                gap = 0.012
+                cw = (1 - 2 * b.margin - gap * (cols - 1)) / cols
+                ch = (avail - gap * (rows - 1)) / rows
+                cells = []
+                for j, p in enumerate(chunk):
+                    i = start + j
+                    c = b.cell(p, (b.margin + (j % cols) * (cw + gap), top + (j // cols) * (ch + gap), cw, ch), i + 1, fit="contain", slot_key=f"r:{i}")
+                    c["heading"] = f"Phase {p.get('phase')} · {PHASE_NAMES.get(int(p.get('phase') or 0), '')}".rstrip(" ·")
+                    cells.append(c)
+                page["blocks"].append({"heading": "", "x": b.margin, "y": top, "w": 1 - 2 * b.margin, "h": avail, "cells": cells})
 
         content_hash = hashlib.sha256(json.dumps({"layout": layout, "format": album["format"], "backdrop": album["backdrop"], "options": opt,
                                                   "cover": album.get("cover") or {}, "tab_labels": album.get("tab_labels") or {},
@@ -387,10 +401,11 @@ class AlbumService:
         view = self.opt_view(b.opt)
         g1 = next((g for g in groups if g["phase"] == 1), None)
         g4 = next((g for g in groups if g["phase"] == 4), None)
-        def non_rad(g):
-            return [p for p in g["photos"] if p.get("tab") != "rad"] if g else []
+        non_rad = self.non_rad
         before = ov("cover:before", (self.by_view(g1["photos"], view) or self.key_photo(non_rad(g1))) if g1 else None)
-        after = ov("cover:after", (self.by_view(g4["photos"], view, latest=True) or self.key_photo(non_rad(g4))) if g4 else None)
+        later = [g for g in groups if g["phase"] >= 4] or [g for g in groups if g["phase"] > 1]
+        g_after = g4 or (later[-1] if later else None)
+        after = ov("cover:after", (self.by_view(g_after["photos"], view, latest=True) or self.key_photo(non_rad(g_after)) or self.key_photo(g_after["photos"])) if g_after else None)
         if b.tall:
             ph_h = max(0.05, bottom - y)
             cw = (1 - 2 * b.margin - gap) / 2
@@ -401,11 +416,25 @@ class AlbumService:
             ch = (avail - gap) / 2
             rects = [(x0, top, cw, ch), (x0, top + ch + gap, cw, ch)]
         cells = []
-        for label, p, rect, sk in (("Before", before, rects[0], "cover:before"), ("After", after, rects[1], "cover:after")):
+        for label, p, rect, sk in self._present((("Before", before, "cover:before"), ("After", after, "cover:after")), rects):
             c = b.cell(p, rect, slot_key=sk)
             c["heading"] = label
             cells.append(c)
         page["blocks"].append({"heading": "", "x": b.margin, "y": top, "w": 1 - 2 * b.margin, "h": avail, "cells": cells})
+
+    @staticmethod
+    def _present(slots, rects):
+        """Drop missing photos; a lone photo takes the space of both slots (no blank box)."""
+        have = [(lbl, p, sk) for lbl, p, sk in slots if p is not None]
+        if len(have) == 1:
+            (x0, y0, w0, h0), (x1, y1, w1, h1) = rects
+            union = (x0, y0, max(x0 + w0, x1 + w1) - x0, max(y0 + h0, y1 + h1) - y0)
+            return [(have[0][0], have[0][1], union, have[0][2])]
+        return [(lbl, p, rects[i], sk) for i, (lbl, p, sk) in enumerate(have)]
+
+    @staticmethod
+    def non_rad(g):
+        return [p for p in g["photos"] if p.get("tab") != "rad"] if g else []
 
     @staticmethod
     def opt_view(opt):

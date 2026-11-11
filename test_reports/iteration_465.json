@@ -1,0 +1,35 @@
+{
+  "summary": "Case Album fixes verified end-to-end. Backend: 14/14 pytest pass. All 6 layouts (sequence, matrix, timeline, same_view, before_after, radiographic) return no 'placeholder' cells; 'empty' cells appear only in matrix, each paired with 'Not taken' text. Matrix headers show 'Phase N' with the phase name under it ('Diagnosis & Treatment Planning', 'Implant Surgery'). Target album 6af34c59 (sequence) has Phase 1 and Phase 2 pages. PDF/PNG/PPTX exports return 200 for a DRAFT album for both student and supervisor. Approval protocol works: student submit goes to the supervisor stage, supervisor approve moves it to the in-charge stage (supervisor_approved_by_name set), in-charge approve sets it to approved, and album_approved notifications reach the student and the supervisor. Supervisor submit goes to the in-charge stage, and the supervisor cannot approve their own album. In-charge submit is approved immediately. After approval, PATCH layout/options and undoing a requirement keep the status 'approved', and re-submitting returns 409 'already approved'. Return with note works at both stages, and a supervisor cannot return at the in-charge stage. Frontend (390x844): ran the whole flow in the UI on a TEST album: student sees 'Submit for approval' and the export buttons are enabled while the album is a draft (PDF downloaded). The stage text is correct at every step ('waiting for the supervisor' → 'supervisor Dr. Paresh Gandhi approved · waiting for the Implant In-charge'). The supervisor's button reads 'Approve (to In-charge)', the in-charge's reads 'Approve', and the final status is 'Approved' with the keep-editing hint. After approval there is no submit button, and changing the layout keeps the album approved. The 'Include Phase 5 follow-up' toggle has been removed. NOT VERIFIED: Phase 5 maintenance-visit photos in the album, because no active Phase 5 case_photos exist in the DB (code reviewed only).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/procedures/{pid}/albums/{aid}/pages (matrix/radiographic)", "issue": "When a case has no labelled photos (or no radiographs for the radiographic layout), the layout still adds an empty page: the matrix shows only the 'PHASE MATRIX' header, and radiographic shows a 'RADIOGRAPHIC SERIES · 0 image(s)' page with no cells (case_album_service.py:260-286, 350 range(0, max(1, len(rads)))). This goes against the 'no blank spaces' goal; skip the page or show an explicit 'No photographs yet' message."},
+      {"endpoint": "matrix layout", "issue": "All phase groups, including every Phase 5 recall visit, go onto one page as columns. With 4 phases plus several visits the columns become very narrow. Consider splitting across pages after about 5–6 columns."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Album step", "issues": ["The UI always opens m.albums[0]. A procedure can have several albums (the API allows it), but there is no way to switch between them in this screen. This was probably already the case."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_album_approval_layouts_iter465.py", "/app/backend/tests/album_ui_prep.py", "/app/test_reports/pytest/iter465.xml"],
+  "action_items": [
+    "Optional: skip the matrix/radiographic page, or show a 'No photographs' note, when there are no photos or no radiographs, so no blank page is rendered.",
+    "Optional: paginate the Phase Matrix when there are many Phase 5 visit columns.",
+    "Verify Phase 5 inclusion with real data: upload labelled photos against a recall visit and confirm a 'PHASE 5 · MAINTENANCE · <visit>' group appears in the sequence, matrix and timeline layouts."
+  ],
+  "critical_code_review_comments": [
+    "approve/return correctly gate on _stage_ok, and load_proc limits a supervisor to cases assigned to them.",
+    "Edits after approval are gated on approved_at, so the status is not reset to draft; submit returns 409 after approval. This is correct.",
+    "Unlabelled photos are excluded (the label_text filter for Phases 1–4, needs_label for Phase 5). Single-view layouts fall back to the key photo of the non-radiographic photos, then to any photo."
+  ],
+  "updated_files": ["/app/backend/tests/test_album_approval_layouts_iter465.py (new)", "/app/backend/tests/album_ui_prep.py (new helper)", "/app/backend/tests/album_probe.py (new probe)"],
+  "success_rate": {"backend": "100% (14/14)", "frontend": "100% of tested flows"},
+  "seed_data_creation": "Created TEST_ albums on Demo Patient 6ae96f60… and TEST_UI_465 on 6a6891eb… and deleted all of them by id, along with their notifications. 9 older 'TEST_album' albums from earlier runs remain on 69cfb036a19e1d1819e0f6fd; they were not created in this run and were left untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Procedure 6a6891eb702df4d66d11a897 (FollowUp Iter2 Test, student Gaurav, supervisor Paresh) is completed with no albums. Use `python album_ui_prep.py <pid> create` to make a ready TEST_UI_465 album at the album step, and `delete <aid>` to clean up. The album route is /procedures/album/{procedure_id} and it opens the first album."
+}

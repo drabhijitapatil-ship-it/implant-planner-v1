@@ -65,7 +65,8 @@ def build_router(db, get_current_user, photos: PhotoService, institution_name: C
                 "not_available": a.get("not_available") or {}, "excluded": a.get("excluded") or [],
                 "approval": {k: a.get(k) for k in ("submitted_at", "submitted_by", "submitted_by_name", "submitted_hash", "approved_at",
                                                     "approved_by", "approved_by_name", "approved_hash", "approved_version", "returned_at",
-                                                    "returned_by_name", "return_note", "approved_file")},
+                                                    "returned_by_name", "return_note", "approval_stage", "supervisor_approved_by_name",
+                                                    "supervisor_approved_at")},
                 "created_by_name": a.get("created_by_name"), "created_at": a.get("created_at"), "updated_at": a.get("updated_at")}
 
     async def my_tab_labels(user: dict) -> Dict[str, Any]:
@@ -163,7 +164,7 @@ def build_router(db, get_current_user, photos: PhotoService, institution_name: C
         if upd:
             upd["updated_at"] = now_utc()
             upd["version"] = int(a.get("version", 1)) + 1
-            if a.get("status") in ("submitted", "approved", "returned") and any(k not in ("name", "step", "updated_at", "version") for k in upd):
+            if not a.get("approved_at") and a.get("status") in ("submitted", "returned") and any(k not in ("name", "step", "updated_at", "version") for k in upd):
                 upd["status"] = "draft"
             await db.photo_albums.update_one({"_id": a["_id"]}, {"$set": upd})
             a.update(upd)
@@ -201,7 +202,7 @@ def build_router(db, get_current_user, photos: PhotoService, institution_name: C
     async def _bump(a, upd, current_user, action, extra):
         upd["updated_at"] = now_utc()
         upd["version"] = int(a.get("version", 1)) + 1
-        if a.get("status") in ("submitted", "approved", "returned"):
+        if not a.get("approved_at") and a.get("status") in ("submitted", "returned"):
             upd["status"] = "draft"
         await db.photo_albums.update_one({"_id": a["_id"]}, {"$set": upd})
         a.update(upd)
@@ -283,7 +284,6 @@ def build_router(db, get_current_user, photos: PhotoService, institution_name: C
         return {"album": pub(a), **built, "consent": photos.public_consent(consent),
                 "theme": BACKDROPS, "allowed_uses": [u for u, scope in INTENDED_USES.items() if scope is None or (consent and consent.get(scope))]}
 
-    FACULTY = {"supervisor", "implant_incharge", "administrator"}
 
     async def _loader(pages, options):
         cache: Dict[str, Optional[Image.Image]] = {}
@@ -310,66 +310,84 @@ def build_router(db, get_current_user, photos: PhotoService, institution_name: C
             return img
         return loader
 
+    INCHARGE = {"implant_incharge", "administrator"}
+
+    def _stage_ok(stage: Optional[str], user: dict) -> bool:
+        role = user.get("role")
+        return role in INCHARGE or (stage == "supervisor" and role == "supervisor")
+
+    async def _finalise(proc, a, user, extra_recipients=()):
+        upd = {"status": "approved", "approved_at": now_utc(), "approved_by": user["_id"], "approved_by_name": user.get("name"),
+               "approved_version": a.get("version", 1), "approval_stage": None, "updated_at": now_utc()}
+        await db.photo_albums.update_one({"_id": a["_id"]}, {"$set": upd}); a.update(upd)
+        await log_access(action="album.approved", resource_type="photo_album", resource_id=str(a["_id"]), user=user, extra={})
+        await photos.notify([a.get("submitted_by"), proc.get("student_id"), proc.get("supervisor_id"), *extra_recipients], str(proc["_id"]),
+                            f"Case album '{a['name']}' for {proc.get('patient_name', 'a case')} was approved by {user.get('name')}.", "album_approved", exclude=user["_id"])
+
     @r.post("/procedures/{procedure_id}/albums/{album_id}/submit")
     async def submit_album(procedure_id: str, album_id: str, current_user: dict = Depends(get_current_user)):
-        """D3 — submit for faculty approval; binds the content hash."""
+        """Approval follows the phase protocol: In-charge → none; Supervisor → In-charge; Student → Supervisor, then In-charge.
+        Once an album has been approved, later edits need no further approval."""
         proc, a = await load_album(procedure_id, album_id, current_user)
         if not photos.can_edit(proc, current_user):
             raise HTTPException(status_code=403, detail="Read-only access")
+        if a.get("approved_at"):
+            raise HTTPException(status_code=409, detail="This album is already approved — further changes don't need approval")
         if a.get("status") == "submitted":
             raise HTTPException(status_code=409, detail="Already awaiting approval")
         req = await svc.requirements(proc, a)
         if not req["complete"]:
             raise HTTPException(status_code=409, detail="Match or mark every required photograph before submitting")
-        built = await svc.build_pages(proc, a)
-        if a.get("status") == "approved" and a.get("approved_hash") == built["content_hash"]:
-            raise HTTPException(status_code=409, detail="This version is already approved — nothing has changed")
-        upd = {"status": "submitted", "submitted_at": now_utc(), "submitted_by": current_user["_id"], "submitted_by_name": current_user.get("name"),
-               "submitted_hash": built["content_hash"], "step": "album", "return_note": None, "updated_at": now_utc()}
+        role = current_user.get("role")
+        base = {"submitted_at": now_utc(), "submitted_by": current_user["_id"], "submitted_by_name": current_user.get("name"),
+                "step": "album", "return_note": None, "updated_at": now_utc()}
+        if role in INCHARGE:
+            await db.photo_albums.update_one({"_id": a["_id"]}, {"$set": base}); a.update(base)
+            await _finalise(proc, a, current_user)
+            return {"album": pub(a)}
+        stage = "incharge" if role == "supervisor" else "supervisor"
+        upd = {**base, "status": "submitted", "approval_stage": stage, "supervisor_approved_by_name": None, "supervisor_approved_at": None}
         await db.photo_albums.update_one({"_id": a["_id"]}, {"$set": upd}); a.update(upd)
-        await log_access(action="album.submitted", resource_type="photo_album", resource_id=album_id, user=current_user, extra={"hash": built["content_hash"]})
-        await photos.notify([proc.get("supervisor_id"), proc.get("implant_incharge_id")], procedure_id,
+        await log_access(action="album.submitted", resource_type="photo_album", resource_id=album_id, user=current_user, extra={"stage": stage})
+        await photos.notify([proc.get("supervisor_id") if stage == "supervisor" else proc.get("implant_incharge_id")], procedure_id,
                             f"Case album '{a['name']}' for {proc.get('patient_name', 'a case')} was submitted for approval by {current_user.get('name')}.", "album_submitted", exclude=current_user["_id"])
         return {"album": pub(a)}
 
     @r.post("/procedures/{procedure_id}/albums/{album_id}/approve")
     async def approve_album(procedure_id: str, album_id: str, current_user: dict = Depends(get_current_user)):
         proc, a = await load_album(procedure_id, album_id, current_user)
-        if current_user.get("role") not in FACULTY:
-            raise HTTPException(status_code=403, detail="Only faculty can approve albums")
         if a.get("status") != "submitted":
             raise HTTPException(status_code=409, detail="The album is not awaiting approval")
+        stage = a.get("approval_stage") or "supervisor"
+        if not _stage_ok(stage, current_user):
+            raise HTTPException(status_code=403, detail="Waiting for the supervisor's approval" if stage == "supervisor" else "Only the Implant In-charge can give final approval")
         if a.get("submitted_by") == current_user["_id"]:
             raise HTTPException(status_code=403, detail="The person who submitted the album cannot approve it")
-        built = await svc.build_pages(proc, a)
-        if built["content_hash"] != a.get("submitted_hash"):
-            raise HTTPException(status_code=409, detail="The album changed after it was submitted — ask the student to resubmit")
-        pdf = await asyncio.to_thread(render_pdf, built["pages"], a["format"], await _loader(built["pages"], built["options"]), a["name"])
-        out_dir = photos.store / "albums"
-        out_dir.mkdir(parents=True, exist_ok=True)
-        fname = f"{album_id}_v{a.get('version', 1)}.pdf"
-        (out_dir / fname).write_bytes(pdf)
-        upd = {"status": "approved", "approved_at": now_utc(), "approved_by": current_user["_id"], "approved_by_name": current_user.get("name"),
-               "approved_hash": built["content_hash"], "approved_version": a.get("version", 1), "approved_file": fname, "updated_at": now_utc()}
-        await db.photo_albums.update_one({"_id": a["_id"]}, {"$set": upd}); a.update(upd)
-        await log_access(action="album.approved", resource_type="photo_album", resource_id=album_id, user=current_user, extra={"hash": built["content_hash"]})
-        await photos.notify([a.get("submitted_by"), proc.get("student_id")], procedure_id,
-                            f"Case album '{a['name']}' was approved by {current_user.get('name')} — exports are now available.", "album_approved", exclude=current_user["_id"])
+        if stage == "supervisor" and current_user.get("role") == "supervisor":
+            upd = {"approval_stage": "incharge", "supervisor_approved_by_name": current_user.get("name"), "supervisor_approved_at": now_utc(), "updated_at": now_utc()}
+            await db.photo_albums.update_one({"_id": a["_id"]}, {"$set": upd}); a.update(upd)
+            await log_access(action="album.supervisor_approved", resource_type="photo_album", resource_id=album_id, user=current_user, extra={})
+            await photos.notify([proc.get("implant_incharge_id")], procedure_id,
+                                f"Case album '{a['name']}' for {proc.get('patient_name', 'a case')} was approved by supervisor {current_user.get('name')} and needs your final approval.", "album_submitted", exclude=current_user["_id"])
+            await photos.notify([a.get("submitted_by"), proc.get("student_id")], procedure_id,
+                                f"Case album '{a['name']}' was approved by supervisor {current_user.get('name')} — awaiting In-charge approval.", "album_approved", exclude=current_user["_id"])
+            return {"album": pub(a)}
+        await _finalise(proc, a, current_user)
         return {"album": pub(a)}
 
     @r.post("/procedures/{procedure_id}/albums/{album_id}/return")
     async def return_album(procedure_id: str, album_id: str, body: ReturnBody, current_user: dict = Depends(get_current_user)):
         proc, a = await load_album(procedure_id, album_id, current_user)
-        if current_user.get("role") not in FACULTY:
-            raise HTTPException(status_code=403, detail="Only faculty can return albums")
         if a.get("status") != "submitted":
             raise HTTPException(status_code=409, detail="The album is not awaiting approval")
+        if not _stage_ok(a.get("approval_stage") or "supervisor", current_user):
+            raise HTTPException(status_code=403, detail="You can't return this album at its current approval step")
         if a.get("submitted_by") == current_user["_id"]:
             raise HTTPException(status_code=403, detail="The person who submitted the album cannot return it")
-        upd = {"status": "returned", "returned_at": now_utc(), "returned_by_name": current_user.get("name"), "return_note": body.note.strip(), "updated_at": now_utc()}
+        upd = {"status": "returned", "approval_stage": None, "returned_at": now_utc(), "returned_by_name": current_user.get("name"), "return_note": body.note.strip(), "updated_at": now_utc()}
         await db.photo_albums.update_one({"_id": a["_id"]}, {"$set": upd}); a.update(upd)
         await log_access(action="album.returned", resource_type="photo_album", resource_id=album_id, user=current_user, extra={"note": body.note})
-        await photos.notify([a.get("submitted_by"), proc.get("student_id")], procedure_id,
+        await photos.notify([a.get("submitted_by"), proc.get("student_id"), proc.get("supervisor_id")], procedure_id,
                             f"Case album '{a['name']}' was returned by {current_user.get('name')}: {body.note.strip()}", "album_returned", exclude=current_user["_id"])
         return {"album": pub(a)}
 
@@ -389,13 +407,6 @@ def build_router(db, get_current_user, photos: PhotoService, institution_name: C
             raise HTTPException(status_code=403, detail=f"The patient has not consented to {intended_use.replace('_', ' ')} use. Record consent in the Patient Photograph section first.")
         await photos.ensure_migrated(proc)
         built = await svc.build_pages(proc, a)
-        approved_current = a.get("status") == "approved" and a.get("approved_hash") == built["content_hash"]
-        if not approved_current:
-            if a.get("approved_file") and fmt == "pdf" and intended_use == "clinical_record" and (photos.store / "albums" / a["approved_file"]).exists():
-                return Response(content=(photos.store / "albums" / a["approved_file"]).read_bytes(), media_type="application/pdf",
-                                headers={"Content-Disposition": f'attachment; filename="{a["approved_file"]}"'})
-            raise HTTPException(status_code=409, detail="Exports need an approved album. Submit it for faculty approval first." if a.get("status") != "approved"
-                                else "The album changed after approval — resubmit it, or download the last approved PDF.")
         pages = built["pages"]
         if intended_use == "social_media":  # BR-14: no age/sex, case code or dates
             for p in pages:

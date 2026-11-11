@@ -12,7 +12,7 @@ import { BACKEND_URL } from '../../../utils/config';
 import { photoToken, photoFileUrl, photoApi, pickPhotos, uploadCasePhoto, Requirement, CasePhoto, fmtDate } from '../../../utils/casePhotos';
 import AlbumPage, { AlbumCell, AlbumPageModel, Theme } from '../../../components/photos/AlbumPage';
 
-interface Album { id: string; name: string; layout: string; format: string; backdrop: string; options: Record<string, any>; slot_overrides: Record<string, string>; version: number; step: 'match_photos' | 'layout' | 'album'; cover: { title?: string; summary?: string; show_details?: boolean }; status: 'draft' | 'submitted' | 'approved' | 'returned'; approval: { submitted_by?: string; submitted_by_name?: string; submitted_at?: string; approved_by_name?: string; approved_at?: string; approved_hash?: string; approved_version?: number; approved_file?: string; returned_by_name?: string; return_note?: string | null }; }
+interface Album { id: string; name: string; layout: string; format: string; backdrop: string; options: Record<string, any>; slot_overrides: Record<string, string>; version: number; step: 'match_photos' | 'layout' | 'album'; cover: { title?: string; summary?: string; show_details?: boolean }; status: 'draft' | 'submitted' | 'approved' | 'returned'; approval: { submitted_by?: string; submitted_by_name?: string; submitted_at?: string; approved_by_name?: string; approved_at?: string; approved_hash?: string; approved_version?: number; approved_file?: string; returned_by_name?: string; return_note?: string | null; approval_stage?: 'supervisor' | 'incharge' | null; supervisor_approved_by_name?: string | null }; }
 const STATUS_TEXT: Record<string, string> = { draft: 'Draft — not yet submitted', submitted: 'Awaiting faculty approval', approved: 'Approved', returned: 'Returned for changes' };
 const STATUS_TINT: Record<string, string> = { draft: '#78909C', submitted: '#F57C00', approved: '#2E7D32', returned: '#C62828' };
 interface Meta { albums: Album[]; unlocked: boolean; can_edit: boolean; layouts: { key: string; label: string }[]; formats: { key: string; label: string }[]; backdrops: string[]; views: Record<string, string>; }
@@ -31,7 +31,8 @@ export default function AlbumBuilderScreen() {
   const procedureId = String(id);
   const router = useRouter();
   const { user } = useAuth();
-  const isFaculty = ['supervisor', 'implant_incharge', 'administrator'].includes(String((user as any)?.role || ''));
+  const role = String((user as any)?.role || '');
+  const isIncharge = ['implant_incharge', 'administrator'].includes(role);
   const { width } = useWindowDimensions();
   const [meta, setMeta] = useState<Meta | null>(null);
   const [album, setAlbum] = useState<Album | null>(null);
@@ -160,8 +161,11 @@ export default function AlbumBuilderScreen() {
   const opts = album?.options || {};
   const faceAllowed = !!pages?.consent?.identifiable_face_allowed;
   const step = album?.step || 'match_photos';
-  const canExport = { all: album?.status === 'approved', pdf: album?.status === 'approved' || !!album?.approval?.approved_file };
   const isSubmitter = !!album && album.approval.submitted_by === (user as any)?.id;
+  const stage = album?.approval?.approval_stage || 'supervisor';
+  const canApprove = album?.status === 'submitted' && !isSubmitter && (isIncharge || (stage === 'supervisor' && role === 'supervisor'));
+  const everApproved = !!album?.approval?.approved_at;
+  const submitLabel = isIncharge ? 'Approve album' : role === 'supervisor' ? 'Submit for In-charge approval' : album?.status === 'returned' ? 'Resubmit for approval' : 'Submit for approval';
   const stepIdx = STEPS.findIndex((s) => s.key === step);
 
   const renderReq = (r: Requirement) => (
@@ -278,7 +282,7 @@ export default function AlbumBuilderScreen() {
                 <View style={styles.chipWrap}>{meta.backdrops.map((b) => <TouchableOpacity key={b} style={[styles.chipSm, album.backdrop === b && styles.chipActive]} onPress={() => canEdit && patch({ backdrop: b })} testID={`backdrop-${b}`}><View style={[styles.swatch, { backgroundColor: pages?.theme?.[b]?.bg || '#000' }]} /><Text style={[styles.chipText, album.backdrop === b && styles.chipTextActive]}>{b[0].toUpperCase() + b.slice(1)}</Text></TouchableOpacity>)}</View>
                 <Text style={styles.groupLabel}>Options</Text>
                 <View style={styles.optionsBox}>
-                  {([['captions', 'Labels'], ['dates', 'Dates'], ['footer', 'Department footer'], ['include_follow_up', 'Include Phase 5 follow-up']] as const).map(([k, l]) => (
+                  {([['captions', 'Labels'], ['dates', 'Dates'], ['footer', 'Department footer']] as const).map(([k, l]) => (
                     <View key={k} style={styles.optRow}><Text style={styles.optLabel}>{l}</Text><Switch value={!!opts[k]} onValueChange={(v) => patch({ options: { [k]: v } })} disabled={!canEdit} testID={`opt-${k}`} /></View>
                   ))}
                   <View style={styles.optRow}>
@@ -327,17 +331,16 @@ export default function AlbumBuilderScreen() {
                     <View style={[styles.statusDot, { backgroundColor: STATUS_TINT[album.status] }]} />
                     <Text style={[styles.statusText, { color: STATUS_TINT[album.status] }]} testID="album-status">{STATUS_TEXT[album.status]}</Text>
                   </View>
-                  {album.status === 'submitted' && <Text style={styles.optHint}>Submitted by {album.approval.submitted_by_name} · {fmtDate(album.approval.submitted_at)}</Text>}
-                  {album.status === 'approved' && <Text style={styles.optHint}>Approved by {album.approval.approved_by_name} · {fmtDate(album.approval.approved_at)} · version {album.approval.approved_version}</Text>}
+                  {album.status === 'submitted' && <Text style={styles.optHint} testID="album-stage">Submitted by {album.approval.submitted_by_name} · {fmtDate(album.approval.submitted_at)} · {stage === 'supervisor' ? 'waiting for the supervisor' : `${album.approval.supervisor_approved_by_name ? `supervisor ${album.approval.supervisor_approved_by_name} approved · ` : ''}waiting for the Implant In-charge`}</Text>}
+                  {everApproved && <Text style={styles.optHint}>Approved by {album.approval.approved_by_name} · {fmtDate(album.approval.approved_at)} · version {album.approval.approved_version}. You can keep editing and regenerating — changes don't need approval again.</Text>}
                   {album.status === 'returned' && !!album.approval.return_note && <Text style={styles.returnNote} testID="return-note">“{album.approval.return_note}” — {album.approval.returned_by_name}</Text>}
-                  {album.status === 'draft' && !!album.approval.approved_file && <Text style={styles.optHint}>Changed since approval — the last approved PDF stays downloadable below.</Text>}
-                  {canEdit && (album.status === 'draft' || album.status === 'returned') && (
+                  {canEdit && !everApproved && (album.status === 'draft' || album.status === 'returned') && (
                     <TouchableOpacity style={[styles.primaryBtn, { marginHorizontal: 0 }, (!req.complete || !!busy) && { opacity: 0.5 }]} disabled={!req.complete || !!busy} onPress={() => approvalAction('submit')} testID="album-submit">
-                      <Text style={styles.primaryText}>{album.status === 'returned' ? 'Resubmit for approval' : 'Submit for faculty approval'}</Text>
+                      <Text style={styles.primaryText}>{submitLabel}</Text>
                     </TouchableOpacity>
                   )}
-                  {isFaculty && album.status === 'submitted' && isSubmitter && <Text style={styles.optHint}>You submitted this album — another faculty member must approve or return it.</Text>}
-                  {isFaculty && album.status === 'submitted' && !isSubmitter && (
+                  {album.status === 'submitted' && isSubmitter && <Text style={styles.optHint}>You submitted this album — it will be approved or returned by faculty.</Text>}
+                  {canApprove && (
                     <View style={{ gap: 8, marginTop: 8 }}>
                       {returning ? (
                         <View style={{ gap: 8 }}>
@@ -350,14 +353,14 @@ export default function AlbumBuilderScreen() {
                       ) : (
                         <View style={{ flexDirection: 'row', gap: 8 }}>
                           <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReturning(true)} testID="album-return"><Text style={[styles.secondaryText, { color: '#C62828' }]}>Return with note</Text></TouchableOpacity>
-                          <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#2E7D32' }, !!busy && { opacity: 0.6 }]} disabled={!!busy} onPress={() => approvalAction('approve')} testID="album-approve"><Text style={styles.exportText}>Approve</Text></TouchableOpacity>
+                          <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#2E7D32' }, !!busy && { opacity: 0.6 }]} disabled={!!busy} onPress={() => approvalAction('approve')} testID="album-approve"><Text style={styles.exportText}>{stage === 'supervisor' && !isIncharge ? 'Approve (to In-charge)' : 'Approve'}</Text></TouchableOpacity>
                         </View>
                       )}
                     </View>
                   )}
                 </View>
                 <Text style={styles.groupLabel}>Export</Text>
-                <Text style={styles.exportHint}>{album.status === 'approved' ? 'Intended use — exports are allowed only for uses the patient consented to.' : 'Exports unlock once the album is approved' + (album.approval.approved_file ? ' (last approved PDF still available).' : '.')}</Text>
+                <Text style={styles.exportHint}>Exports are available at any time. Intended use — exports are allowed only for uses the patient consented to.</Text>
                 <View style={styles.chipWrap}>
                   {Object.entries(USE_LABELS).map(([k, l]) => {
                     const allowed = pages?.allowed_uses?.includes(k);
@@ -369,11 +372,11 @@ export default function AlbumBuilderScreen() {
                   })}
                 </View>
                 <View style={styles.exportRow}>
-                  <TouchableOpacity style={[styles.exportBtn, (!!busy || !canExport.pdf) && { opacity: 0.5 }]} onPress={() => exportAlbum('pdf')} disabled={!!busy || !canExport.pdf} testID="export-pdf">{busy === 'pdf' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="document-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PDF</Text></TouchableOpacity>
-                  <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#1565C0' }, (!!busy || !canExport.all) && { opacity: 0.5 }]} onPress={() => exportAlbum('png')} disabled={!!busy || !canExport.all} testID="export-png">{busy === 'png' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="image-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PNG{pages && pages.page_count > 1 ? ' (ZIP)' : ''}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.exportBtn, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('pdf')} disabled={!!busy} testID="export-pdf">{busy === 'pdf' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="document-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PDF</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#1565C0' }, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('png')} disabled={!!busy} testID="export-png">{busy === 'png' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="image-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PNG{pages && pages.page_count > 1 ? ' (ZIP)' : ''}</Text></TouchableOpacity>
                 </View>
                 <View style={styles.exportRow}>
-                  <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#6A1B9A' }, (!!busy || !canExport.all) && { opacity: 0.5 }]} onPress={() => exportAlbum('pptx')} disabled={!!busy || !canExport.all} testID="export-pptx">{busy === 'pptx' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="easel-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PowerPoint (PPTX)</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#6A1B9A' }, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('pptx')} disabled={!!busy} testID="export-pptx">{busy === 'pptx' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="easel-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PowerPoint (PPTX)</Text></TouchableOpacity>
                 </View>
                 <Text style={styles.versionText}>Version {album.version}{album.status === 'approved' ? ' · approved' : ''}</Text>
               </View>
