@@ -188,6 +188,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
     : 'Not recorded — exports limited to clinical record';
 
   return (
+    <>
     <View style={[styles.wrap, { borderLeftColor: color }, embedded && styles.embedded]} testID={`photo-section-p${phase}`}>
       {/* S1 header — tap to expand / collapse */}
       <TouchableOpacity style={styles.titleRow} onPress={() => setOpen((o) => !o)} testID={`photo-section-toggle-p${phase}`} accessibilityRole="button">
@@ -331,23 +332,6 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
         </View>
       )}
 
-      {/* S6 — Case album card (Phase 4) */}
-      {showAlbumCard && albumInfo && (
-        <TouchableOpacity
-          style={[styles.albumCard, !albumInfo.unlocked && styles.albumCardLocked]}
-          onPress={() => albumInfo.unlocked ? router.push(`/procedures/album/${procedureId}` as any) : Alert.alert('Album locked', 'The case album unlocks once Phase 4 is signed off.')}
-          testID="case-album-card"
-        >
-          <Ionicons name={albumInfo.unlocked ? 'albums-outline' : 'lock-closed-outline'} size={26} color={albumInfo.unlocked ? '#FFF' : '#78909C'} />
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.albumTitle, !albumInfo.unlocked && { color: '#546E7A' }]}>Case album</Text>
-            <Text style={[styles.albumSub, !albumInfo.unlocked && { color: '#90A4AE' }]}>
-              {albumInfo.unlocked ? (albumInfo.count ? `${albumInfo.count} album${albumInfo.count === 1 ? '' : 's'} · open the builder` : 'Create a case album from these photographs') : 'Locked until Phase 4 is signed off'}
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={albumInfo.unlocked ? '#FFF' : '#90A4AE'} />
-        </TouchableOpacity>
-      )}
       </>)}
 
       <PhotoLabelSheet
@@ -381,6 +365,24 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
         </View>
       </Modal>
     </View>
+    {/* S6 — Case album card (Phase 4) — outside the section so it stays visible when the section is collapsed */}
+    {showAlbumCard && albumInfo && (
+      <TouchableOpacity
+        style={[styles.albumCard, !albumInfo.unlocked && styles.albumCardLocked]}
+        onPress={() => albumInfo.unlocked ? router.push(`/procedures/album/${procedureId}` as any) : Alert.alert('Album locked', 'The case album unlocks once Phase 4 is signed off.')}
+        testID="case-album-card"
+      >
+        <Ionicons name={albumInfo.unlocked ? 'albums-outline' : 'lock-closed-outline'} size={26} color={albumInfo.unlocked ? '#FFF' : '#78909C'} />
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.albumTitle, !albumInfo.unlocked && { color: '#546E7A' }]}>Case album</Text>
+          <Text style={[styles.albumSub, !albumInfo.unlocked && { color: '#90A4AE' }]}>
+            {albumInfo.unlocked ? (albumInfo.count ? `${albumInfo.count} album${albumInfo.count === 1 ? '' : 's'} · open the builder` : 'Create a case album from these photographs') : 'Locked until Phase 4 is signed off'}
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={albumInfo.unlocked ? '#FFF' : '#90A4AE'} />
+      </TouchableOpacity>
+    )}
+    </>
   );
 }
 
@@ -439,7 +441,7 @@ const styles = StyleSheet.create({
   errorText: { color: '#C62828', fontSize: 12, marginTop: 8 },
   retry: { marginTop: 8, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, backgroundColor: '#ECEFF1', borderRadius: 8, minHeight: 36 },
   retryText: { color: '#0D47A1', fontWeight: '600', fontSize: 12 },
-  albumCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#AD1457', borderRadius: 12, padding: 14, marginTop: 16, minHeight: 64 },
+  albumCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#AD1457', borderRadius: 12, padding: 14, marginHorizontal: 16, marginBottom: 16, minHeight: 64 },
   albumCardLocked: { backgroundColor: '#F1F3F5' },
   albumTitle: { color: '#FFF', fontSize: 15, fontWeight: '700' },
   albumSub: { color: '#FCE4EC', fontSize: 12, marginTop: 2 },

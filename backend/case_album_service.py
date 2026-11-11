@@ -268,39 +268,42 @@ class AlbumService:
 
         self._cover_page(b, groups, ctx, ov, album.get("cover") or {})
         if layout == "sequence":
-            per_row = 4
+            # Continuous flow: one section (tab) per row, rows fill every page before a new one starts,
+            # so the next phase/section continues in any space left on the page.
+            per_row, rows_per_page = 4, 2
+            rows = []
             for g in groups:
-                rows = []
+                vid = g["visit"]["id"] if g["visit"] else ""
+                short = f"Phase {g['phase']}" + (f" · {g['visit']['label']}" if g["visit"] else "")
                 for t in tabs:
                     entries = g["tabs"][t["key"]]["entries"]
-                    if not entries:
-                        continue
-                    chunks = [entries[i:i + per_row] for i in range(0, len(entries), per_row)]
-                    for ci, ch in enumerate(chunks):
-                        rows.append((t["key"], tab_name[t["key"]] + (f" (cont. {ci + 1})" if ci else ""), ch))
-                if not rows:
-                    continue
-                # Tabs 1+2 first page(s), Tabs 3+4 second page(s): pack two rows per page preserving tab grouping
-                primary = [r for r in rows if r[0] in ("occ", "lat")]
-                secondary = [r for r in rows if r[0] in ("eo", "rad")]
-                for bundle in (primary, secondary):
-                    for i in range(0, len(bundle), 2):
-                        page = b.new_page(group_kicker(g))
-                        pair = bundle[i:i + 2]
-                        rh = (avail - 0.02) / 2
-                        for ri, (tk, heading, ch) in enumerate(pair):
-                            b.row_block(page, heading, ch, top + ri * (rh + 0.02), rh, per_row, slot_prefix=f"{g['phase']}:{tk}:{i + ri}:")
+                    for ci in range(0, len(entries), per_row):
+                        heading = f"{short} · {tab_name[t['key']]}" + (f" (cont. {ci // per_row + 1})" if ci else "")
+                        rows.append((g, heading, entries[ci:ci + per_row], f"{g['phase']}:{t['key']}:{vid}:{ci // per_row}:"))
+            rh = (avail - 0.02 * (rows_per_page - 1)) / rows_per_page
+            for i in range(0, len(rows), rows_per_page):
+                chunk = rows[i:i + rows_per_page]
+                gs = []
+                for r in chunk:
+                    if r[0] not in gs:
+                        gs.append(r[0])
+                kicker = group_kicker(gs[0]) if len(gs) == 1 else " · ".join(f"PHASE {g['phase']}" + (f" ({g['visit']['label'].upper()})" if g["visit"] else "") for g in gs)
+                page = b.new_page(kicker)
+                for ri, (g, heading, ch, prefix) in enumerate(chunk):
+                    b.row_block(page, heading, ch, top + ri * (rh + 0.02), rh, per_row, slot_prefix=prefix)
         elif layout == "matrix" and groups:
             used_tabs = [t for t in tabs if any(g["tabs"][t["key"]]["photos"] for g in groups)]
             gap = 0.012
-            label_w = 0.12
+            strip = b.aspect != 210 / 297  # non-A4-landscape: section name in a strip above each row (no cut-off)
+            label_w = 0 if strip else 0.12
+            strip_h = b.unit * 1.7 if strip else 0
             head_h = b.unit * 3.2
             per_page = 3 if b.tall else 5  # more phases/visits continue on the next page
             for start in range(0, len(groups), per_page):
                 cols = groups[start:start + per_page]
                 page = b.new_page("PHASE MATRIX" + (" (cont.)" if start else ""))
                 cw = (1 - 2 * b.margin - label_w - gap * (len(cols) - 1)) / max(1, len(cols))
-                rh = (avail - head_h - gap * (len(used_tabs) - 1)) / max(1, len(used_tabs))
+                rh = (avail - head_h - gap * (len(used_tabs) - 1)) / max(1, len(used_tabs)) - strip_h
                 cells = []
                 for ci, g in enumerate(cols):
                     x = b.margin + label_w + ci * (cw + gap)
@@ -309,9 +312,13 @@ class AlbumService:
                     page["texts"].append({"x": x, "y": top + head_h * 0.5, "w": cw, "h": head_h * 0.45, "text": PHASE_NAMES[g["phase"]],
                                           "size": 0.8, "weight": "normal", "align": "center", "color": "muted"})
                     for ri, t in enumerate(used_tabs):
-                        y = top + head_h + ri * (rh + gap)
+                        y = top + head_h + ri * (rh + strip_h + gap)
                         if ci == 0:
-                            page["texts"].append({"x": b.margin, "y": y, "w": label_w - 0.01, "h": rh, "text": tab_name[t["key"]], "size": 0.85, "weight": "bold", "align": "left", "color": "muted"})
+                            if strip:
+                                page["texts"].append({"x": b.margin, "y": y, "w": 1 - 2 * b.margin, "h": strip_h, "text": tab_name[t["key"]], "size": 0.85, "weight": "bold", "align": "left", "color": "muted"})
+                            else:
+                                page["texts"].append({"x": b.margin, "y": y, "w": label_w - 0.01, "h": rh, "text": tab_name[t["key"]], "size": 0.85, "weight": "bold", "align": "left", "color": "muted"})
+                        y += strip_h
                         vid = g["visit"]["id"] if g["visit"] else ""
                         sk = f"m:{g['phase']}:{t['key']}" + (f":{vid}" if vid else "")
                         ps = g["tabs"][t["key"]]["photos"]

@@ -1,0 +1,35 @@
+{
+  "summary": "Case Album iteration 469 (backend + frontend, In-charge Abhijit.patil). (1) Full Case Sequence works: the pages flow continuously at 2 rows per page in all 4 formats. With one TEST_ Phase-1 'eo' photo added to case 6ae96f60, page 2 holds 'Phase 1 · Tab 3 - Extra-oral / Face' and 'Phase 2 · Tab 4 - Radiographs', with kicker 'PHASE 1 · PHASE 2'. Every page except the last has 2 rows. Rows do not overlap, and the cells stay inside their row block. (2) Phase Matrix in portrait_4_5, square_1_1 and slide_16_9: the section names are now shown in a strip as wide as the page and are not cut off (checked in the DOM: scrollWidth<=clientWidth, w=333px of the 358px preview). A4 landscape still has the left label column (w=0.11). BUT each row's cells overlap the next row's name strip, because the row y-step leaves out strip_h. In the Layout preview the 'Tab 3 - Extra-oral / Face' strip is drawn over the bottom of the Tab 1 photo and its caption. (3) Procedure detail 6ae96f60: the 'Case album' card stays visible after the Phase 4 Patient Photograph section is collapsed. It sits 16px below the section and still shows after expanding again. Tapping it opens /procedures/album/6ae96f60ca794ea79e16a220. Regression test_album_selection_iter466.py: 13/13 passed. No pageerrors.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/procedures/{pid}/albums/{aid}/pages (layout=matrix, formats portrait_4_5/square_1_1/slide_16_9)", "issue": "Each row's cells overlap the next row's section-name strip. In case_album_service.py:315 the row y is `top + head_h + ri * (rh + gap)`, then line 321 adds strip_h, so the cells end at y+strip_h+rh. The next strip starts at y+rh+gap, which gives an overlap of strip_h-gap (portrait/square: 0.0366-0.012 = 0.0246 of page width; slide: 0.008). The grid also stops (n-1)*strip_h short of the body bottom. Measured: portrait cells end at 0.6864 but the next strip starts at 0.6618. In the UI, cell 385-542px against strip y=533. Fix: `y = top + head_h + ri * (rh + strip_h + gap)`.", "priority": "HIGH"}
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AlbumPage matrix preview (non-A4-landscape)", "issue": "Visible result of the backend overlap: the section-name strip of row 2 (e.g. 'Tab 3 - Extra-oral / Face') is drawn over the bottom of the row-1 photo and its caption ('Pre-op occlusal – maxillary arch'), so the two texts collide.", "testID": "album-page-2", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Procedure detail – Case album card", "issues": ["When the card is locked, onPress uses Alert.alert, which does nothing on web. Use showAlert (utils/showAlert) like the rest of the app. Reference: frontend/components/photos/PatientPhotographSection.tsx:372"]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_album_flow_matrix_iter469.py", "/app/backend/tests/album_flow_prep_iter469.py", "/app/test_reports/pytest/pytest_iter469.xml"],
+  "action_items": [
+    "HIGH: In case_album_service.py (matrix branch, line 315), change the row y-step to `top + head_h + ri * (rh + strip_h + gap)`, so the cells sit between their own strip and the next one and the grid fills the body. Then re-run tests/test_album_flow_matrix_iter469.py; the 6 failing matrix cases should pass.",
+    "Minor: in PatientPhotographSection.tsx:372, replace Alert.alert with showAlert so the locked-album message appears on web."
+  ],
+  "critical_code_review_comments": [
+    "Matrix: strip detection uses `b.aspect != 210 / 297`. It works, but `album['format'] != 'a4_landscape'` would be clearer and safer than comparing floats.",
+    "Sequence kicker for mixed pages is 'PHASE 1 · PHASE 2', which leaves out the phase names. That is acceptable, but it differs from the single-phase kicker style ('PHASE 1 · DIAGNOSIS & TREATMENT PLANNING')."
+  ],
+  "updated_files": ["/app/backend/tests/test_album_flow_matrix_iter469.py (new)", "/app/backend/tests/album_flow_prep_iter469.py (new)"],
+  "success_rate": {"backend": "62.5% (10/16 new; 13/13 regression)", "frontend": "Case album card flow 100%; matrix preview: names not truncated, but row overlap"},
+  "seed_data_creation": "Added 1 TEST_ photo (6af45db96fb9cde4a78dd801, Phase 1 eo) to procedure 6ae96f60 and removed it afterwards (200). Album 6ae221d6 was temporarily set to step=layout/matrix with the unlabelled photo unticked. It is restored to step=album, layout=sequence, format=slide_16_9, with no selection (as before). Album 6af34c59 is restored to layout=sequence, format=a4_landscape, step=match_photos.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use album_flow_prep_iter469.py setup|cleanup to get a page that mixes phases in the sequence layout of album 6af34c59. Album 6af34c59 has incomplete requirements (2/34), so its Layout step cannot be opened in the UI; use album 6ae221d6 (case 69cfb036) for the UI preview. To reach the Layout step on 6ae221d6, untick 6ae2247829f90606a9036eb9 first (PUT selection), otherwise PATCH step=layout returns 409. Then unset selection and set step=album afterwards. There is no GET single-album endpoint; use GET /procedures/{pid}/albums.",
+  "rca_of_issue": "Matrix overlap: rh already has strip_h subtracted per row, but the row y-step only adds rh+gap and leaves out strip_h, so every following row starts strip_h too early. Reproduce: PATCH the album to layout=matrix, format=portrait_4_5, GET /pages, then compare the row-1 cell bottom with the row-2 strip y."
+}
