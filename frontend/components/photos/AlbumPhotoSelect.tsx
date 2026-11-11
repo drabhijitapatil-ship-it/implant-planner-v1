@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import Sortable from 'react-native-sortables';
 import api from '../../utils/api';
 import { showAlert } from '../../utils/showAlert';
 import { CasePhoto, photoFileUrl } from '../../utils/casePhotos';
@@ -66,7 +67,7 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
       <View style={styles.head}>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>Select photos for album</Text>
-          <Text style={styles.hint}>{data.selected} of {data.total} ticked · only ticked photos are used, in this order. ← → move one place, ↑ ↓ move one row.</Text>
+          <Text style={styles.hint}>{data.selected} of {data.total} ticked · only ticked photos are used, in this order. Press and hold a photo to drag it, or use ← → (one place) and ↑ ↓ (one row).</Text>
         </View>
         {saving && <ActivityIndicator size="small" color="#AD1457" />}
       </View>
@@ -86,35 +87,50 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
         <View key={g.key} style={styles.card} testID={`select-group-${g.key}`}>
           <View style={styles.groupHead}>
             <Text style={styles.groupTitle} numberOfLines={2}>Phase {g.phase} · {PHASE_NAMES[g.phase]}{g.visit ? ` · ${g.visit.label}` : ''}</Text>
-            {canEdit && <TouchableOpacity onPress={() => setAll(g.key, !g.tabs.every((t) => t.photos.every((p) => p.selected)))} style={styles.groupToggle}>
+            {canEdit && <TouchableOpacity onPress={() => setAll(g.key, !g.tabs.every((t) => t.photos.every((p) => p.selected)))} style={styles.groupToggle} testID={`select-phase-${g.key}`}>
               <Text style={styles.bulkText}>{g.tabs.every((t) => t.photos.every((p) => p.selected)) ? 'Untick phase' : 'Tick phase'}</Text>
             </TouchableOpacity>}
           </View>
           {g.tabs.filter((t) => t.photos.length).map((t) => (
             <View key={t.key}>
               <Text style={styles.tabHead}>{t.name}</Text>
-              <View style={styles.grid} onLayout={(e) => { const w = e.nativeEvent.layout.width; if (Math.abs(w - gridW) > 1) setGridW(w); }}>
-                {!!tile && t.photos.map((p, i) => (
-                  <View key={p.id} style={[styles.tile, { width: tile }, !p.selected && { opacity: 0.45 }]} testID={`sel-photo-${p.id}`}>
-                    <TouchableOpacity disabled={!canEdit} onPress={() => update(g.key, t.key, (l) => l.map((x) => x.id === p.id ? { ...x, selected: !x.selected } : x))} testID={`sel-tick-${p.id}`}>
+              <View onLayout={(e) => { const w = e.nativeEvent.layout.width; if (Math.abs(w - gridW) > 1) setGridW(w); }}>
+                {!!tile && (
+                  <Sortable.Grid
+                    data={t.photos}
+                    columns={COLS}
+                    rowGap={8}
+                    columnGap={8}
+                    keyExtractor={(p) => p.id}
+                    sortEnabled={canEdit && t.photos.length > 1}
+                    dragActivationDelay={250}
+                    onDragEnd={({ data: next }) => { if (next.some((p, k) => p.id !== t.photos[k]?.id)) update(g.key, t.key, () => [...next]); }}
+                    renderItem={({ item: p, index: i }) => (
+                  <View style={[styles.tile, !p.selected && { opacity: 0.45 }]} testID={`sel-photo-${p.id}`}>
+                    <Sortable.Touchable onTap={() => canEdit && update(g.key, t.key, (l) => l.map((x) => x.id === p.id ? { ...x, selected: !x.selected } : x))} testID={`sel-tick-${p.id}`}>
                       <Image source={{ uri: photoFileUrl(p, procedureId, 'thumb', token) }} style={{ width: tile, height: tile * 0.75, borderRadius: 8, backgroundColor: '#ECEFF1' }} resizeMode="cover" />
                       <View style={[styles.check, p.selected && styles.checkOn]}>{p.selected && <Ionicons name="checkmark" size={16} color="#FFF" />}</View>
                       <Text style={styles.order}>{i + 1}</Text>
-                    </TouchableOpacity>
+                    </Sortable.Touchable>
                     {p.needs_label ? (
-                      <TouchableOpacity onPress={() => canEdit && openLabel(p)} style={styles.addLabel} testID={`sel-label-${p.id}`}><Text style={styles.addLabelText}>Add label</Text></TouchableOpacity>
+                      <Sortable.Touchable onTap={() => canEdit && openLabel(p)} style={styles.addLabel} testID={`sel-label-${p.id}`}><Text style={styles.addLabelText}>Add label</Text></Sortable.Touchable>
                     ) : <Text style={styles.label} numberOfLines={2}>{p.album_label || p.label_text}</Text>}
                     {canEdit && t.photos.length > 1 && (
                       <View style={styles.arrows}>
-                        {([['arrow-back', -1], ['arrow-forward', 1], ['arrow-up', -COLS], ['arrow-down', COLS]] as const).map(([ic, d]) => (
-                          <TouchableOpacity key={ic} disabled={i + d < 0 || i + d >= t.photos.length} onPress={() => move(g.key, t.key, i, d)} style={[styles.arrowBtn, (i + d < 0 || i + d >= t.photos.length) && { opacity: 0.35 }]} hitSlop={{ top: 4, bottom: 4 }} testID={`sel-${ic}-${p.id}`}>
-                            <Ionicons name={ic} size={16} color="#546E7A" />
-                          </TouchableOpacity>
-                        ))}
+                        {([['arrow-back', -1], ['arrow-forward', 1], ['arrow-up', -COLS], ['arrow-down', COLS]] as const).map(([ic, d]) => {
+                          const off = i + d < 0 || i + d >= t.photos.length;
+                          return (
+                            <Sortable.Touchable key={ic} onTap={() => { if (!off) move(g.key, t.key, i, d); }} style={[styles.arrowBtn, off && { opacity: 0.35 }]} testID={`sel-${ic}-${p.id}`}>
+                              <Ionicons name={ic} size={16} color="#546E7A" />
+                            </Sortable.Touchable>
+                          );
+                        })}
                       </View>
                     )}
                   </View>
-                ))}
+                    )}
+                  />
+                )}
               </View>
             </View>
           ))}
@@ -148,7 +164,6 @@ const styles = StyleSheet.create({
   groupTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: '#263238' },
   groupToggle: { paddingHorizontal: 8, minHeight: 36, justifyContent: 'center' },
   tabHead: { fontSize: 12, fontWeight: '700', color: '#546E7A', marginTop: 10, marginBottom: 6 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: { marginBottom: 6 },
   check: { position: 'absolute', top: 6, left: 6, width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: '#FFF', backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: '#AD1457', borderColor: '#AD1457' },
