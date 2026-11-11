@@ -7952,3 +7952,5 @@ Deployment: User needs to redeploy (Publish) so the widened gate + new row UI re
 - Jun 2026 (iter-470): Match Photos step shows a live preview strip of the current layout's pages (refreshes 500ms after each tick/reorder, latest request wins; tap → Layout step when selection valid). Album screen ScrollView is a reanimated Animated.ScrollView passed to Sortable.Grid for auto-scroll while dragging.
 
 - Jun 2026: Quick layout chips (testID preview-layout-{key}) above the live preview on the Match Photos step — PATCH layout without leaving selection.
+
+- Jun 2026: Full-screen album preview (components/photos/AlbumPageViewer.tsx) — tapping a live-preview thumbnail opens a swipeable paged viewer (prev/next, counter, dots).

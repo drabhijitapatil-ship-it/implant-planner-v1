@@ -1,0 +1,24 @@
+{
+  "summary": "Iteration 473. Frontend-only retest of the Full-Screen Album Page Viewer (AlbumPageViewer.tsx), logged in as In-charge Abhijit.patil, on /procedures/album/69cfb036a19e1d1819e0f6fd (album 6ae221d6, Full case sequence, slide_16_9, 2 pages). Opened from Match photos step > preview-thumb-1. ALL PASS. (1) Swipe sync is fixed. At 390x844, a horizontal wheel (+400 / -400) and a real CDP touch swipe (330->40, 40->330) moved scrollLeft between 0 and 390. viewer-counter changed between 'Page 1 of 2 · Cover' and 'Page 2 of 2', the active dot moved (screenshots), and the prev/next aria-disabled flags and opacity 0.3 swapped correctly. At 1920x1080 a horizontal wheel moved scrollLeft between 0 and 1920 and the counter and buttons stayed in sync. (2) Vertical centring is fixed. At 390x844 the slide spans 60-772 and the 366x206 page sits at top 313, leaving 253px above and 253px below, with 12px on the left and right. At 1920x1080 the page is 1671x940 with 4px above and below and about 124px on the left and right. (3) viewer-next, viewer-prev and viewer-close all work, and tapping next/prev at either end does nothing. Escape closes the viewer on web. After closing, the Match photos state is kept (next-layout is still present). (4) A mouse drag no longer selects text (selection is empty), but it still does not page; that is expected react-native-web behaviour. (5) No page errors and no console errors at either viewport.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "AlbumPage cover (1920x1080 viewer)", "issues": ["Minor and not part of this request: the last 'Follow-up' row of the Key details table sits right on the bottom edge of the card, which looks slightly clipped."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "AlbumPageViewer: onScroll={onEnd} with scrollEventThrottle 16 plus the functional setIdx guard is a sound fix. onMomentumScrollEnd is now redundant on web but harmless on native.",
+    "slideH (height - insets - 132) exactly matches the 60px top bar plus the 72px bottom bar, and availH leaves an 8px margin, so the page never overlaps the bars."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None. Tapping the step-match_photos chip moved album 6ae221d67c38714a67eb6eeb to step=match_photos. It was restored to step='album' with a DB $set; layout (sequence), format (slide_16_9) and selection were unchanged.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Album 6ae221d6 is at step=album. To reach preview-thumb-*, tap step-match_photos and wait for album-live-preview, then restore with a DB $set step='album'. To find the viewer scroller, use the div inside [data-testid=album-page-viewer] whose scrollWidth > clientWidth. Use the public URL directly in browser scripts, because the .env file cannot be read from the browser runner."
+}

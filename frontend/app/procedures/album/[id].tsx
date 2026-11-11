@@ -13,6 +13,7 @@ import { BACKEND_URL } from '../../../utils/config';
 import { photoToken, photoFileUrl, photoApi, pickPhotos, uploadCasePhoto, Requirement, CasePhoto, fmtDate } from '../../../utils/casePhotos';
 import AlbumPage, { AlbumCell, AlbumPageModel, Theme } from '../../../components/photos/AlbumPage';
 import AlbumPhotoSelect, { SelectionData } from '../../../components/photos/AlbumPhotoSelect';
+import AlbumPageViewer from '../../../components/photos/AlbumPageViewer';
 
 interface Album { id: string; name: string; layout: string; format: string; backdrop: string; options: Record<string, any>; slot_overrides: Record<string, string>; version: number; step: 'match_photos' | 'layout' | 'album'; cover: { title?: string; summary?: string; show_details?: boolean }; status: 'draft' | 'submitted' | 'approved' | 'returned'; approval: { submitted_by?: string; submitted_by_name?: string; submitted_at?: string; approved_by_name?: string; approved_at?: string; approved_hash?: string; approved_version?: number; approved_file?: string; returned_by_name?: string; return_note?: string | null; approval_stage?: 'supervisor' | 'incharge' | null; supervisor_approved_by_name?: string | null }; }
 const STATUS_TEXT: Record<string, string> = { draft: 'Draft — not yet submitted', submitted: 'Awaiting faculty approval', approved: 'Approved', returned: 'Returned for changes' };
@@ -52,6 +53,7 @@ export default function AlbumBuilderScreen() {
   const [coverDirty, setCoverDirty] = useState(false);
   const [useFor, setUseFor] = useState<CasePhoto | null>(null);
   const [sel, setSel] = useState<SelectionData | null>(null);
+  const [viewerAt, setViewerAt] = useState<number | null>(null);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const albumIdRef = useRef<string | null>(null);
   albumIdRef.current = album?.id || null;
@@ -284,7 +286,7 @@ export default function AlbumBuilderScreen() {
                     </ScrollView>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingBottom: 4 }}>
                       {pages.pages.map((p) => (
-                        <TouchableOpacity key={p.index} onPress={() => { if (canEdit && sel && sel.selected > 0 && !sel.unlabelled_selected) goStep('layout'); }} activeOpacity={0.8} testID={`preview-thumb-${p.index}`}>
+                        <TouchableOpacity key={p.index} onPress={() => setViewerAt(p.index - 1)} activeOpacity={0.8} testID={`preview-thumb-${p.index}`}>
                           <AlbumPage page={p} width={Math.min(200, width * 0.45)} theme={theme} token={token} />
                           <Text style={styles.pageNum}>Page {p.index}{p.index === 1 ? ' · Cover' : ''}</Text>
                         </TouchableOpacity>
@@ -425,6 +427,10 @@ export default function AlbumBuilderScreen() {
               </View>
             )}
           </Animated.ScrollView>
+          <AlbumPageViewer
+            visible={viewerAt !== null} pages={pages?.pages || null} startIndex={viewerAt ?? 0} theme={theme} token={token}
+            title={meta.layouts.find((l) => l.key === album.layout)?.label || 'Album preview'} onClose={() => setViewerAt(null)}
+          />
         </>
       )}
 

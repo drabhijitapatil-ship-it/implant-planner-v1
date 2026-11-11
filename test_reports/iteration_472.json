@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 472. Frontend only. Feature under test: Full-Screen Album Page Viewer. Tested as In-charge Abhijit.patil on /procedures/album/69cfb036a19e1d1819e0f6fd (album 6ae221d6, 2 pages). WORKING: (1) Tapping preview-thumb-1 or preview-thumb-2 opens album-page-viewer at the right page, and viewer-counter shows 'Page 1 of 2 · Cover' or 'Page 2 of 2'. This also works while the unlabelled photo is ticked (no 409 error). (2) Tapping a thumbnail no longer goes to the Layout step: the step stays match_photos, no layout-* chips appear, and album-photo-select and next-layout remain after closing the viewer. (3) viewer-next and viewer-prev move one page and update the counter and dots. They get aria-disabled and opacity 0.3 at the ends, and tapping them there does nothing. (4) viewer-close closes the modal and the Match photos state is kept (the 2-of-3 tick state was unchanged). (5) The page fits between the top bar and the nav bar in every case tried: 390x844, 844x390 and 1920x1080, for the slide_16_9, a4_landscape and portrait_4_5 formats (portrait_4_5 measured 366x458 on mobile, 752x940 on desktop and 200x250 in landscape). The formats were set with the Layout step format chips and the user then returned with back-photos. No page errors or console errors. FAILED: (a) HIGH, web only: swiping does not update the counter. A real CDP touch swipe and a horizontal wheel both scroll the FlatList to page 2 (scrollLeft 390), but the counter stays at 'Page 1 of 2 · Cover', the dots don't move and viewer-prev stays disabled. A mouse drag does not swipe at all; it selects text instead. (b) MEDIUM: if the window is resized across 768px while the viewer is open (for example 390x844 to 844x390), the viewer closes and the screen scrolls back to the top. (c) Design: the page is pinned to the top of the viewer instead of centred vertically, leaving about 465px of empty black space on a 390x844 screen for an A4 landscape page.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AlbumPageViewer swipe", "issue": "On web, idx is only updated in onMomentumScrollEnd and onScrollEndDrag (AlbumPageViewer.tsx:32, :56-57). react-native-web never fires these events. They are only wired in ScrollView/index.js and nothing in the DOM emits them. As a result, after a swipe the counter, the dots and the prev/next disabled states all describe the wrong page: prev stays disabled while page 2 is on screen. Reproduced with a CDP touch swipe and with a wheel scroll (scrollLeft 0→390, counter unchanged). On native this probably works because momentum events do fire there.", "testID": "viewer-counter", "priority": "HIGH"},
+      {"component": "AlbumPageViewer on resize", "issue": "TabletFrame (components/TabletFrame.tsx:18) returns a different tree when width >= 768 compared with below it. Crossing that breakpoint therefore remounts the whole Stack, which drops viewerAt and the scroll position, so the viewer closes. Native app.json locks the app to portrait, so this mainly affects web, tablet and desktop window resizes, but it contradicts Modal supportedOrientations=['portrait','landscape'].", "testID": "album-page-viewer", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "AlbumPageViewer", "issues": [
+        "The page is top-aligned (y=60) instead of centred vertically. The slide uses flex:1 with justifyContent:center, but in a horizontal FlatList the cell does not stretch to the list's height (the list is 712px tall on 390x844). Fix: give the slide an explicit height, i.e. the list height from onLayout or height - insets - 132.",
+        "Mouse drag on desktop web selects the page text instead of paging. Add userSelect:'none' on the slide and consider ← / → keyboard support on web.",
+        "The viewer title shows the layout label ('Full case sequence') rather than the album or case name. Minor."
+      ]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_472.json"],
+  "action_items": [
+    "HIGH: in AlbumPageViewer, derive idx from onScroll (scrollEventThrottle={16}, setIdx(Math.round(x/width)) only when it changes) or from onViewableItemsChanged with viewabilityConfig {itemVisiblePercentThreshold: 60}, instead of relying only on onMomentumScrollEnd/onScrollEndDrag. Those two never fire on react-native-web.",
+    "MEDIUM: make TabletFrame render the same tree shape for both widths (always render the 3 Views and switch only their styles) so that crossing 768px does not remount the app and lose screen state.",
+    "Design: centre the page vertically in each slide by giving the slide an explicit height, and add userSelect:'none' on web."
+  ],
+  "critical_code_review_comments": [
+    "AlbumPageViewer.tsx:23: the useEffect resets idx on open, and initialScrollIndex is re-applied each time because Modal unmounts its content when hidden. This is correct.",
+    "AlbumPageViewer.tsx:27-31: go() calls setIdx right away, so the buttons stay correct when used on their own. On web they drift once the user swipes.",
+    "The touch targets are fine: close is 44x44 and prev/next are 48x48. Contrast is fine: #FFF and #B0BEC5 on #000.",
+    "[id].tsx:289: the thumbnail now calls setViewerAt(p.index - 1). The page index is 1-based, so subtracting 1 gives the correct 0-based start index."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "~80% (all 5 requirements pass except swipe→counter sync on web)"},
+  "seed_data_creation": "None. The album was restored to its starting state: layout=sequence, format=slide_16_9 (portrait_4_5 → slide_16_9 via the Layout chips), backdrop=black, all 3 photos ticked again (the unlabelled 6ae2247829f90606a9036eb9 was temporarily unticked so the Layout step could be reached), and step=album via a direct DB $set on photo_albums 6ae221d6, verified through the API. Album version may have been incremented by the format patches.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Album 6ae221d6 starts at sequence / slide_16_9 / step=album, with 3 ticked photos, one of them unlabelled. Reaching the Layout step needs the unlabelled photo unticked (sel-tick-6ae2247829f90606a9036eb9), and restoring step=album needs a DB $set. To check the swipe sync, find the viewer scroller as the div inside [data-testid=album-page-viewer] whose scrollWidth > clientWidth, then do a mouse.wheel(400,0) or a CDP Input.dispatchTouchEvent swipe and compare scrollLeft/width with viewer-counter. Do not resize the viewport across 768px with the viewer open, because the TabletFrame remount closes it."
+}
