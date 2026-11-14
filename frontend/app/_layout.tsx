@@ -15,6 +15,7 @@ export default function RootLayout() {
               <Stack.Screen name="auth/register" />
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="procedures/album/[id]" options={{ headerShown: false }} />
+              <Stack.Screen name="torque-wrenches" options={{ headerShown: false }} />
               <Stack.Screen name="admin/photo-protocol" options={{ headerShown: false }} />
               <Stack.Screen name="procedures/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="procedures/submit-phase2/[id]" options={{ headerShown: false }} />

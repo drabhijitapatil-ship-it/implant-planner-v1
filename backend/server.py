@@ -24740,6 +24740,17 @@ async def _album_institution_name() -> str:
 
 api_router.include_router(_case_album.build_router(db, get_current_user, _photo_svc, _album_institution_name, log_access, _resolve_active_implants_inline))
 
+# Screw tightening torque (spec v1.3)
+import screw_torque as _screw_torque
+api_router.include_router(_screw_torque.build_router(db, get_current_user, _photo_svc, log_access, _resolve_active_implants_inline,
+                                                     PROSTHETIC_OPTIONS["immediate_loading"]))
+
+
+@api_router.get("/procedures/{procedure_id}/screw-torque/research-values")
+async def screw_torque_research_values(procedure_id: str, current_user: dict = Depends(get_current_user)):
+    proc = await _photo_svc.load_proc(procedure_id, current_user)
+    return {"values": await _screw_torque.research_values(db, proc)}
+
 
 async def _photo_signoff_notice(procedure_id: str, phase: int, actor: dict):
     """N1 — on a sign-off request, tell student + faculty which required photographs are missing (never blocks)."""

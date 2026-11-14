@@ -72,6 +72,9 @@ import AddImplantSection from '../../components/AddImplantSection';
 import ClinicalDiagnosisCard from '../../components/ClinicalDiagnosisCard';
 import ImplantInfoCard from '../../components/ImplantInfoCard';
 import PatientPhotographSection from '../../components/photos/PatientPhotographSection';
+import TorqueSection from '../../components/torque/TorqueSection';
+import DelayedTemporarySection from '../../components/torque/DelayedTemporarySection';
+import ScrewCheckSection from '../../components/torque/ScrewCheckSection';
 import PulsingDoubleArrow from '../../components/onboarding/primitives/PulsingDoubleArrow';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Animated, {
@@ -1138,6 +1141,7 @@ export default function ProcedureDetailScreen() {
         {!procedure.viewer_is_assistant && (
           <FollowUpSection procedure={procedure} onChanged={() => loadProcedure()} />
         )}
+        {!procedure.viewer_is_assistant && user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 5) && <ScrewCheckSection procedureId={String(id)} visits={(procedure.followups || []).filter((f: any) => f.status !== 'rejected')} />}
         {!procedure.viewer_is_assistant && user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 5) && <PatientPhotographSection procedureId={String(id)} phase={5} onChanged={() => loadProcedure()} />}
 
         {/* iter-352: End Treatment REJECTED banner. Shown when the last
@@ -3815,6 +3819,7 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 2) && (procedure.loading_type || []).some((t: string) => /immediate/i.test(t)) && <TorqueSection procedureId={String(id)} context="phase2_temporary" title="Temporary prosthesis – tightening torque" />}
         {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 2) && <PatientPhotographSection procedureId={String(id)} phase={2} onChanged={() => loadProcedure()} />}
 
         {/* ═══════════ PHASE 3: SECOND STAGE SURGICAL - Full Data Display ═══════════ */}
@@ -4343,6 +4348,8 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 3) && <TorqueSection procedureId={String(id)} context="phase3_second_stage" title="Second stage – tightening torque" showHealingToggle />}
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 3) && <DelayedTemporarySection procedureId={String(id)} />}
         {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 3) && <PatientPhotographSection procedureId={String(id)} phase={3} onChanged={() => loadProcedure()} />}
 
         {/* ═══════════ PHASE 4 STEP 1: PROSTHETIC PROTOCOL - Full Data Display ═══════════ */}
@@ -4585,6 +4592,7 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 4) && <TorqueSection procedureId={String(id)} context="phase4_final" title="Final prosthesis – tightening torque" />}
         {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 4) && <PatientPhotographSection procedureId={String(id)} phase={4} showAlbumCard onChanged={() => loadProcedure()} />}
 
         {!!procedure.stage2_surgical_remark && !procedure.phase3_data && (

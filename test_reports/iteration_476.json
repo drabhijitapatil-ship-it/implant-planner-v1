@@ -1,0 +1,52 @@
+{
+  "summary": "Prosthetic Screw Torque (spec v1.3) tested end-to-end. FOUND & FIXED a CRITICAL bug: every torque save/history/delayed-temporary/screw-event response returned 500 ('ObjectId' object is not iterable) because pub() in screw_torque.py spread **d before popping _id, leaking the ObjectId. After the fix, backend passes 16/17 (pytest tests/test_screw_torque.py). The 1 failure is real: Phase 5 screw_complications are duplicated and never removed when a visit's finding is re-saved. Verified meta, the wrench CRUD and role rules (student 403, PUT unknown 404, overdue/missing calibration hint, snapshot unchanged after wrench edit), the full 7-way retention matrix, recommended text + source_line / 'No manufacturer value on file', 1–80 validation, 'choose a reason' 422s, the Other-needs-note rule, deviation none/below/above/not_assessed, W3 phase2-only, the pending -> resolved flow, supersede, MUA carry_forward save (carried_forward:true -> 200, FIXED OK), the Other-wrench snapshot + user default, warnings/not_recorded, research-values, missing-report 403/200, the delayed-temporary CRUD (422 type/FDI/date, 404 delete unknown, 409 POST/PUT/DELETE after final), the addendum flow (In-charge -> approved, supervisor -> submitted, return needs a note, approve after return 409), the loading labels (immediate)/(delayed)/final + final_loading_date, deleting a DT clears the delayed loading, and the Phase 5 rules (tightened finding needs torque 422, W6 flag on 2nd loosening, loosening count/days). Frontend at 375x667 works: the Phase 4 section, Phase 2 section only on the Immediate case, Phase 3 healing toggle hides inputs, DT add -> item with (delayed) labels -> DT torque save -> Phase 4 carry-forward with Re-tightened switch -> save -> delete DT, W2/W3 warnings, the reason sheet (Done disabled for Other without a note, pending switch on W1), the history modal, the Phase 5 screw check (422 alert, then saved), the /torque-wrenches add flow with overdue hint, and student sees no Add wrench.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/procedures/{id}/screw-torque, GET history, POST/PUT delayed-temporaries, POST screw-events", "issue": "500 'ObjectId' object is not iterable — pub() used {**d, 'id': str(d.pop('_id'))}, which keeps _id. FIXED by testing agent (screw_torque.py pub()).", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/procedures/{id}/screw-events", "issue": "procedure.screw_complications is $push-only. Re-saving the same visit (loose -> checked_tight -> loose) leaves 2 'Loose – retightened' entries for TEST_v1, and the entry is not removed when the finding changes to non-complication. It should upsert/remove by fdi+joint+visit_id (or by superseded event_id). screw_torque.py:654-658"},
+      {"endpoint": "recommendation() library lookup", "issue": "Values are aggregated across every matching catalog entry/platform (NP/RP/WP) and every component of the type. Straight and angled MUA are mixed while mua_angled is unset, giving a 15–35 range. prosthetic_screw_on_mua / bar_screw use type 'prosthetic_screw', which for Straumann BLT is the Basal Screw (abutment-to-implant screw) and for Osstem is 'Abutment Screw'. This shows a misleading 'Recommended 15–35 Ncm' when no MUA exists in that library (BR-06: never a generic value)."},
+      {"endpoint": "GET /api/procedures/{id}/screw-torque", "issue": "System 'Nobel Active' (FDI 14 on 69cfb036) gives 'No manufacturer value on file' for the prosthetic screw. The catalog NobelActive has ti_base/final_abutment, but those components have no torque values, so the library data is incomplete."},
+      {"endpoint": "DELETE delayed-temporaries", "issue": "When a DT is deleted, its records are voided, but a phase4_final carried_forward record that copied the DT's MUA value stays active. Its source is gone, so the Phase 4 card then shows it as an editable 30 Ncm entry, and re-saving turns it into a real tightening."},
+      {"endpoint": "GET screw-torque section", "issue": "Pending (W5) is shown in Phase 4 even when the Phase 4 record already meets the minimum, if the pending record was saved later in time (it checks resolved_by_record_id only). This is an edge case caused by out-of-order entry."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DelayedTemporarySection", "issue": "Delete entry has no confirmation, and it voids that DT's torque records. The delete catch drops the backend detail (shows only 'Try again'). There is no edit UI for a DT, so the PUT / correction_reason flow can't be reached.", "testID": "dt-delete-{id}", "priority": "MEDIUM"},
+      {"component": "TorqueSection / DelayedTemporarySection load", "issue": "load().catch(() => {}) swallows errors. On a backend error (e.g. the 500 above) the section shows an endless spinner with no error message.", "testID": "torque-section-*", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "procedures/[id] torque cards", "issues": ["'No manufacturer value on file' is shown in the same green as a real recommendation; use a neutral/grey colour", "The floating AI FAB overlaps the method chips (Hand-tightened) and the Save torque area at 375px", "The carry-forward line shows the raw context 'phase3 delayed temporary'", "Retention chips are long (7 full-width chips per implant) — the card is very tall on mobile"]},
+      {"screen": "TorqueHistoryModal", "issues": ["Shows 'Phase 2 · Temporary · temporary' (duplicate stage)", "The reason shows the code ('supervisor instruction', 'other') instead of the meta label"]},
+      {"screen": "DelayedTemporarySection", "issues": ["FDI chips have no testID", "After 'Save and record torque' the DT torque section is not opened automatically"]}
+    ],
+    "react_native_issues": [
+      {"component": "Unexpected text node", "issue": "The 'Unexpected text node: . A text node cannot be a child of a <View>' LogBox toast shows on procedures/[id] (Immediate case 69f640140...). It existed before this feature (reported in iterations 459-462). The torque components themselves render no stray text."}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_screw_torque.py", "/app/test_reports/pytest/pytest_screw_torque.xml"],
+  "action_items": [
+    "Fix screw_complications duplication: on a re-save of the same visit, replace/remove the complication tied to the superseded event (screw_torque.py ~L654)",
+    "Tighten recommendation(): match the specific catalog platform rather than all variants, and stop using basal/abutment screws for the MUA prosthetic screw / bar screw. Show 'No manufacturer value on file' when no MUA-specific component exists",
+    "When a DT is deleted, also void/clear phase4 carried_forward records whose source record was voided",
+    "Add a delete confirmation and an edit (correction) UI for delayed temporaries; show the backend error detail",
+    "Show an error state instead of an endless spinner when a torque/DT load fails",
+    "Minor UI: neutral colour for 'No manufacturer value', readable context/reason labels in history and carry-forward text"
+  ],
+  "critical_code_review_comments": [
+    "pub() ObjectId leak (fixed) — the one root cause behind all the 500s",
+    "save_events pushes complications without dedup; research_values counts only active events, so the case log and the research values can disagree",
+    "recommendation() runs a full implant_catalog scan per joint per request (N implants × joints) — consider caching per request",
+    "screw_torque.py is 723 lines (over the 700-line guideline)"
+  ],
+  "updated_files": ["/app/backend/screw_torque.py (pub() _id fix)", "/app/backend/tests/test_screw_torque.py (new)"],
+  "success_rate": {"backend": "94% (16/17) after fix; 0% of saves worked before the fix", "frontend": "~95% — all requested flows work; minor UX issues"},
+  "seed_data_creation": "None kept. All TEST_ torque_records, screw_events, delayed_temporaries, torque_wrenches and the upserted user_prefs were deleted, and screw_torque_cfg/screw_complications were unset on 69f640140ae04a75cf8d0cc7, 699fbfa15279dfa7819789b8, 69cfb036a19e1d1819e0f6fd, 69f640160ae04a75cf8d0cd8. phase3_approved was set on 69f640160... only during the addendum test, then unset.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest /app/backend/tests/test_screw_torque.py (self-cleaning). The procedures and why each is used are at the top of the file. Gaurav.pandey is the case student on 69f640140... (so he can save). 699fbfa15... (All on 4, MUA) shows Phase 3/DT/Phase 4 sections in the UI. 69cfb036... (completed) has Phase 5 screw check with follow-up visits. test_events fails until the complications dedup is fixed.",
+  "rca_of_issue": "500 on save: Python evaluates {**d, 'id': str(d.pop('_id'))} by spreading d (with _id) first, then popping, so the new dict still has the ObjectId and FastAPI jsonable_encoder fails. Fix: d = dict(d); d['id'] = str(d.pop('_id'))."
+}

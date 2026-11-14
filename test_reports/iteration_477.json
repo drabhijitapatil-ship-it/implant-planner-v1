@@ -1,0 +1,37 @@
+{
+  "summary": "Retest of the screw torque fixes from iteration 476 (spec v1.3). Backend: 17/17 pass in tests/test_screw_torque.py, and 3/3 pass in the new tests/test_screw_torque_iter477.py. The new tests check three fixes. (1) Phase 5: saving the same visit/FDI/joint 3x keeps exactly ONE screw_complications entry. Switching to checked_tight removes it, and switching back re-adds one entry linked to the active event. (2) Deleting a delayed temporary voids the phase4_final carried_forward copy for its FDI, so the Phase 4 card then shows record=None and carry_forward=None, and research-values is clean. (3) Nobel FDI 16 MUA: the prosthetic screw shows 'No manufacturer value on file' and the straight MUA shows 'Recommended 35 Ncm'. Frontend at 375x667 (IC on 699fbfa1…), all checks pass. The 'No manufacturer value on file' text is grey (#78909C) and library values are green. The carry-forward line shows '20 Ncm · date · Phase 2 temporary' with a Re-tightened switch. DT 'Edit entry' opens the form with 'Save changes'. On an approved addendum, dt-correction-reason is shown: saving without it gives the alert 'Give a reason to correct an approved entry', and saving with it saves and the loading date updates. Approved entries have no Delete. On a draft, Delete shows a confirm; dismissing keeps the entry and accepting removes it. History (torque-history) shows readable labels ('Low primary stability · pending final torque', 'Temporary – reduced on purpose'). I simulated a 500 with route interception: torque-retry shows 'Could not load torque details — tap to retry', and tapping it after unrouting loads the cards. The DT section's retry also works. All test data was cleaned up, and every collection and procedure field is back to its empty baseline.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "DELETE /api/procedures/{pid}/delayed-temporaries/{did}", "issue": "Voiding carried_forward copies filters only by fdi in the DT's implant_fdis (screw_torque.py:577-578). It does not check the source, so a Phase 4 carried_forward copy that came from the Phase 2 temporary (or from another DT on the same FDI) is also voided. Store the source record id on carry-forward and void only the copies whose source was in this DT."},
+      {"endpoint": "recommendation() library_version", "issue": "When there is no torque_ifu_version, library_version falls back to implant_catalog.updated_at. The seed in server.py (~line 13184) resets that to now() on every backend start, so the saved library_version snapshot is not a stable version."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TorqueHistoryModal", "issue": "The load uses .catch(() => {}), so a failure shows an endless spinner with no retry (TorqueHistoryModal.tsx:17).", "testID": "torque-history", "priority": "LOW"},
+      {"component": "TorqueSection meta", "issue": "If /screw-torque/meta fails, the error is silently ignored, so the reason sheet then has no reasons (TorqueSection.tsx:111).", "testID": "reason-sheet", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Torque card", "issues": ["The grey 'No manufacturer value on file' (#78909C on a light card) has about 3.3:1 contrast, below WCAG AA 4.5:1 for small text. Use #546E7A or darker."]},
+      {"screen": "Delayed temporary section", "issues": ["'Edit entry', 'Delete entry' and 'Cancel' are text-only links about 17px high, below the 44pt touch target. Add padding or hitSlop.", "The DT load-error retry TouchableOpacity has no testID (DelayedTemporarySection.tsx:39)."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_screw_torque.py", "/app/backend/tests/test_screw_torque_iter477.py", "/app/test_reports/pytest/pytest_iter477_torque.xml", "/app/test_reports/pytest/pytest_iter477_retest.xml"],
+  "action_items": [
+    "(Minor) Limit DT-delete voiding to carried_forward copies whose source record belongs to that DT (screw_torque.py:577).",
+    "(Minor) Use a stable library_version (e.g. torque_ifu_version, or a catalog version that the startup seed does not reset).",
+    "(Minor) Add error and retry handling to TorqueHistoryModal. Darken the grey 'no value' text. Add hitSlop/padding to the DT text links. Add a testID to the DT retry."
+  ],
+  "critical_code_review_comments": [
+    "screw_torque.py is 740 lines, over the 700-line guideline. Consider splitting it (DT and screw-events routes into their own module)."
+  ],
+  "updated_files": ["/app/backend/tests/test_screw_torque_iter477.py"],
+  "success_rate": {"backend": "100% (20/20)", "frontend": "100% of requested retest checks"},
+  "seed_data_creation": "Temporary only: on 699fbfa15279dfa7819789b8, 2 DTs (one approved addendum, made by setting phase3_approved briefly and then unsetting it), a phase2 record on FDI 26 and a phase4 record on FDI 16. All deleted by id. screw_torque_cfg and phase3_approved were unset. Every collection is back to 0.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest tests/test_screw_torque.py and tests/test_screw_torque_iter477.py (both clean up after themselves). Container date is 2026-11-14. UI: 699fbfa1… (IC) has the DT section (FDIs 14/16/26) and the Phase 4 section (torque-toggle-phase4_final). To get an approved DT, set procedures.phase3_approved=True, POST as IC, then unset it."
+}
