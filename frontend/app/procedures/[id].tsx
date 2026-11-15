@@ -3853,14 +3853,17 @@ export default function ProcedureDetailScreen() {
             data-testid="phase3-full-data-section"
             onLayout={(e) => { phaseAnchors.current['p3'] = e.nativeEvent.layout.y; }}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }} testID="phase3-header-row">
               <Ionicons name="git-branch" size={22} color="#2E7D32" />
               <Text style={[styles.sectionTitle, { marginBottom: 0, color: '#2E7D32', fontSize: 17, flex: 1 }]}>Phase 3 — Healing and Second Stage Surgery</Text>
-              {/* iter-358: One-tap prosthodontist hand-off report — reads the
-                  per-implant Phase-3 HA config + Phase-2 implant specs +
-                  ISQs + IOPAs and generates a printable A4 summary. */}
-              {!!procedure.phase3_data && (
-                <View style={{ flexDirection: 'row', gap: 6 }}>
+            </View>
+            {/* iter-358: One-tap prosthodontist hand-off report — reads the
+                per-implant Phase-3 HA config + Phase-2 implant specs +
+                ISQs + IOPAs and generates a printable A4 summary.
+                Buttons sit on their own row below the title so the title
+                keeps the full width on small phones. */}
+            {!!procedure.phase3_data && (
+                <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12, justifyContent: 'flex-end' }} testID="phase3-handoff-actions">
                   <TouchableOpacity
                     onPress={async () => {
                       try { await generatePhase3HandoffPDF(procedure); }
@@ -3868,7 +3871,7 @@ export default function ProcedureDetailScreen() {
                     }}
                     style={{
                       flexDirection: 'row', alignItems: 'center', gap: 4,
-                      backgroundColor: '#00695C', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6,
+                      backgroundColor: '#00695C', paddingHorizontal: 12, minHeight: 40, borderRadius: 8,
                     }}
                     testID="phase3-handoff-download"
                     data-testid="phase3-handoff-download"
@@ -3884,7 +3887,7 @@ export default function ProcedureDetailScreen() {
                     style={{
                       flexDirection: 'row', alignItems: 'center', gap: 4,
                       backgroundColor: '#FFF', borderColor: '#00695C', borderWidth: 1,
-                      paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6,
+                      paddingHorizontal: 12, minHeight: 40, borderRadius: 8,
                     }}
                     testID="phase3-handoff-print"
                     data-testid="phase3-handoff-print"
@@ -3893,8 +3896,7 @@ export default function ProcedureDetailScreen() {
                     <Text style={{ color: '#00695C', fontSize: 11, fontWeight: '700', letterSpacing: 0.3 }}>Print</Text>
                   </TouchableOpacity>
                 </View>
-              )}
-            </View>
+            )}
 
             {/* iter-Jun-2026 (v13, Chunk D, Ask 4): Immediate Prosthesis Done
                 summary — when Phase 2 recorded Immediate Loading for any implant,

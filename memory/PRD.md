@@ -11,6 +11,8 @@ Shared util: `/app/frontend/utils/prostheticPlan.ts` (`composePhase1Plan`, `prov
 
 Tests: `/app/test_reports/iteration_487.json` — all 5 flows pass; empty-text-node guard fixed afterwards.
 
+Follow-up: Phase 3 header — title row (`phase3-header-row`) now has full width; Hand-off PDF / Print buttons moved to their own right-aligned row beneath (`phase3-handoff-actions`, 40px tall). At 375px the title wraps to 2 lines (was 5).
+
 ---
 
 ## Iteration 486 (Jun 2026) — Torque screens re-check + small fixes
