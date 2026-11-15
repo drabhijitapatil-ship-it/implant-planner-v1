@@ -18,6 +18,7 @@ import { CHECKLIST_DATA } from '../../../constants/checklist';
 import DoneDatePicker, { todayIso } from '../../../components/DoneDatePicker';
 import ProvisionalProsthesisPicker from '../../../components/ProvisionalProsthesisPicker';
 import TorqueSection, { type TorqueHandle } from '../../../components/torque/TorqueSection';
+import { composePhase1Plan } from '../../../utils/prostheticPlan';
 
 const CHECKLIST_ITEMS = CHECKLIST_DATA.second_stage.items;
 
@@ -188,49 +189,7 @@ export default function Stage2SurgicalSubmissionScreen() {
       // possibly overridden in Phase 2 via iter-419) surfaced in Phase 3.
       setProstheticPlan(d.prosthetic_plan || '');
       setProstheticPlanOther(d.prosthetic_plan_other || '');
-      // iter-Feb-2026-D — Compose the Phase 1 plan for the Phase 3 banner
-      // across SC / Group A / Group B / Group C workflows (also handles
-      // the 5 overlap types via num_implants). Falls back to the legacy
-      // `prosthetic_plan` when none of the new fields are populated.
-      const pType = d.implant_procedure_type || '';
-      const numImpl = d.num_implants || '';
-      const OVERLAP = new Set([
-        'Immediate Implant', 'Partial Extraction Therapy',
-        'Implant Placement with Guided Bone Regeneration', 'Guided Surgery', 'Sinus Lift',
-      ]);
-      const isSCEff = pType === 'Single Conventional Implant'
-        || (OVERLAP.has(pType) && numImpl === 'Single Implant');
-      const GROUP_C = new Set([
-        'Quad Zygoma Implants', 'Zygoma and Pterygoid Implants',
-        'Zygoma and Conventional Implants', 'Zygoma, Pterygoid and Conventional Implants',
-      ]);
-      const GROUP_B = new Set(['All on 4', 'All on 6', 'All on X', 'Implant Overdenture']);
-      const GROUP_A = new Set(['Multiple Conventional Implants', 'Pterygoid and Conventional Implants']);
-      const _resolve = (v: string, o: string) => (v === 'Other' && o) ? `Other — ${o}` : v;
-      let summary = '';
-      if (isSCEff) {
-        const bits: string[] = [];
-        if (d.sc_abutment_type) bits.push(`Abutment: ${_resolve(d.sc_abutment_type, d.sc_abutment_type_other || '')}`);
-        if (d.sc_retention_type) bits.push(`Retention: ${_resolve(d.sc_retention_type, d.sc_retention_type_other || '')}`);
-        if (d.sc_crown_material) bits.push(`Crown: ${_resolve(d.sc_crown_material, d.sc_crown_material_other || '')}`);
-        summary = bits.join(' · ');
-      } else if (GROUP_A.has(pType) || (OVERLAP.has(pType) && numImpl === 'Multiple Implants')) {
-        const bits: string[] = [];
-        if (d.ma_prosthesis_type) bits.push(`Prosthesis: ${_resolve(d.ma_prosthesis_type, d.ma_prosthesis_type_other || '')}`);
-        if (d.ma_abutment_type) bits.push(`Abutment: ${_resolve(d.ma_abutment_type, d.ma_abutment_type_other || '')}`);
-        if (d.ma_retention_type) bits.push(`Retention: ${_resolve(d.ma_retention_type, d.ma_retention_type_other || '')}`);
-        if (d.ma_crown_material) bits.push(`Material: ${_resolve(d.ma_crown_material, d.ma_crown_material_other || '')}`);
-        summary = bits.join(' · ');
-      } else if (GROUP_B.has(pType) && d.fa_prosthetic_plan) {
-        summary = _resolve(d.fa_prosthetic_plan, d.fa_prosthetic_plan_other || '');
-      } else if (GROUP_C.has(pType) && d.zp_prosthetic_plan) {
-        summary = _resolve(d.zp_prosthetic_plan, d.zp_prosthetic_plan_other || '');
-      }
-      // Fallback for legacy cases (Existing Implant, Single Implant classic, etc.)
-      if (!summary) {
-        summary = _resolve(d.prosthetic_plan || '', d.prosthetic_plan_other || '');
-      }
-      setPhase1PlanSummary(summary);
+      setPhase1PlanSummary(composePhase1Plan(d));
       setCreatedById(d.created_by_id || null);
       setCreatedByRole(d.created_by_role || null);
       if (Array.isArray(p2.healing_abutment_cuff_height)) setPhase2HealingCuffs(p2.healing_abutment_cuff_height);
@@ -495,7 +454,7 @@ export default function Stage2SurgicalSubmissionScreen() {
           </View>
 
           {/* ── Phase 2 summary banner (per product spec) ── */}
-          {phase2Component === 'Immediate Loading Done' && (
+          {(phase2Component === 'Immediate Loading Done' || phase2Components.includes('Immediate Loading Done')) && (
             <View style={[s.section, { borderLeftWidth: 4, borderLeftColor: '#2E7D32', backgroundColor: '#F1F8E9' }]} testID="phase3-immediate-prosthesis-banner">
               <Text style={{ fontSize: 15, fontWeight: '800', color: '#1B5E20' }}>Immediate Prosthesis Done</Text>
               {/* iter-Feb-2026-D — Phase 3 banner rows.
@@ -576,7 +535,7 @@ export default function Stage2SurgicalSubmissionScreen() {
               <ProvisionalProsthesisPicker procedureType={procType} numImplants={numImplantsP1} teethCount={teethCountP1}
                 value={provType} other={provOther} onChange={setProvType} onOtherChange={setProvOther} testID="phase3-provisional-dropdown" />
               <TorqueSection ref={torqueRef} deferred procedureId={String(id)} context="phase3_second_stage" style={{ marginHorizontal: 0, marginTop: 12 }}
-                title="Provisional Prosthesis – Re-Check Screw Torque" fdis={immediateFdis} />
+                title="Provisional Prosthesis – Screw Torque Phase 3" fdis={immediateFdis} />
             </View>
           )}
 

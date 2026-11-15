@@ -1,5 +1,18 @@
 # Prosthodontics Dental Implant Mobile App — PRD
 
+## Iteration 487 (Jun 2026) — Prosthetic plan in Phase 3 hand-off + green card + torque taxonomy
+
+User asks (all frontend):
+1. **Hand-off PDF** (Prosthetic Component Summary, Phase 3 header): new "Prosthetic Plan & Provisional" card — Final Prosthetic Plan (Phase 1, composed SC/A/B/C or legacy), Provisional Prosthesis planned (Phase 1) / delivered (Phase 2 Step 2) / Phase 3 re-evaluation — and a "Provisional Prosthesis – Screw Torque" table (Phase 2 + Phase 3 columns, per FDI/joint, delta in brackets) fetched best-effort from `/screw-torque/comparison`. Table omitted when no torque exists.
+2. **Phase 3 green card** (`phase3-immediate-prosthesis-summary`): Final Prosthetic Plan (Phase 1) + Provisional Prosthesis rows (planned / delivered / Phase 3 re-evaluation, each only when present). Title "Immediate Prosthesis Done" when Phase 2 had Immediate Loading Done, else "Prosthetic Plan & Provisional"; shown whenever any plan/provisional exists. Separate "Provisional Prosthesis (Phase 3 re-evaluation)" InfoRow above Measurements removed.
+3. **Torque taxonomy**: "Provisional Prosthesis – Screw Torque Phase 2" (Case Details + Phase 2 form), "Provisional Prosthesis – Screw Torque Phase 3" (Case Details + Phase 3 form), "Final Prosthesis – Screw Torque" (Phase 4), "Provisional Prosthesis – Screw Torque Phase 3 (Delayed Temporary)".
+
+Shared util: `/app/frontend/utils/prostheticPlan.ts` (`composePhase1Plan`, `provisionalStages`, `immediateLoadingDone`, `resolveOther`) — now used by Case Details, the Phase 3 form banner and the PDF. Phase 3 form banner also honours per-implant `prosthetic_components`.
+
+Tests: `/app/test_reports/iteration_487.json` — all 5 flows pass; empty-text-node guard fixed afterwards.
+
+---
+
 ## Iteration 486 (Jun 2026) — Torque screens re-check + small fixes
 
 Frontend re-verification of the 5 screw-torque review changes after the Phase 3 lock fix: all 7 flows pass at 375×667 (report `/app/test_reports/iteration_486.json`).

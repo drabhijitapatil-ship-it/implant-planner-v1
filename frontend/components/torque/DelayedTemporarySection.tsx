@@ -70,7 +70,7 @@ export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: 
           <Text style={styles.small}>{d.delivered_on} · FDI {d.implant_fdis.join(', ')} · {STATUS[d.status]}{d.added_after_phase3_approval ? ' · addendum' : ''} · by {d.recorded_by_name}</Text>
           {d.implant_fdis.map((f: string) => data.loading?.[f]?.label && <Text key={f} style={styles.loadText}>FDI {f}: {data.loading[f].label} · {data.loading[f].loading_date}</Text>)}
           {d.status === 'returned' && <Text style={styles.warn}>Returned: {d.return_note}</Text>}
-          <TorqueSection procedureId={procedureId} context="phase3_delayed_temporary" delayedTemporaryId={d.id} lockable title="Screw Torque – Delayed Temporary" onSaved={onTorqueSaved}
+          <TorqueSection procedureId={procedureId} context="phase3_delayed_temporary" delayedTemporaryId={d.id} lockable title="Provisional Prosthesis – Screw Torque Phase 3 (Delayed Temporary)" onSaved={onTorqueSaved}
             style={{ marginHorizontal: 0, marginBottom: 0, marginTop: 8, padding: 0, paddingBottom: 0, borderLeftWidth: 0 }} />
           {data.can_approve && d.status === 'submitted' && (
             <View>

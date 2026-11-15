@@ -1,0 +1,35 @@
+{
+  "summary": "Frontend-only test at 375x667 of the Phase 3 prosthetic plan and provisional changes. T1 green card: pass on 3 cases. T2 torque titles: pass. T3 hand-off PDF HTML: pass. T4 Phase 3 form banner (SC + legacy): pass. T5 smoke (IC, student, nurse): no red screen and no prostheticPlan/pdfGenerator errors. One new bug: on a Phase 3 case with a prosthetic plan but no provisional values, the green card renders an empty-string child inside a View. RN-web logs 'Unexpected text node: . A text node cannot be a child of a <View>.' and shows a red error toast. Reproduced as IC and as student on 69cfb036. All seeded data restored.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Case Details Phase 3 green card", "issue": "In app/procedures/[id].tsx (~L3919, the 'Provisional Prosthesis' sub-heading) the guard is {(prov.planned || prov.delivered || prov.reevaluated) && (<Text>...)}. When all three are '' it returns '', an empty text node inside a View. Console error 'Unexpected text node: . A text node cannot be a child of a <View>.' plus a red error toast on screen. Seen on 69cfb036 (plan only, no provisional) for IC and student. Fix: wrap the guard in !!( ... ).", "testID": "phase3-prosthetic-summary", "priority": "HIGH"},
+      {"component": "Case Details Phase 3 green card testID", "issue": "The View passes both testID='phase3-prosthetic-summary' and data-testid='phase3-immediate-prosthesis-summary'. On web, testID wins and the old 'phase3-immediate-prosthesis-summary' is NOT in the DOM (count 0). Older regression scripts that use the old id will fail. Not blocking.", "testID": "phase3-immediate-prosthesis-summary", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Case Details – Phase 3 header", "issues": ["At 375px the title 'Phase 3 — Healing and Second Stage Surgery' wraps onto 5 lines because the Hand-off PDF and Print buttons sit in the same row. Consider moving the buttons to their own row. This is not new."]}
+    ],
+    "react_native_issues": [
+      {"component": "Empty text node in View", "issue": "'' && <Text> pattern in the Phase 3 green card renders a raw empty string inside a View. Reference: /app/frontend/app/procedures/[id].tsx:3919"}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/_iter487_probe.py", "/app/backend/tests/_iter487_show.py", "/app/backend/tests/_iter487_seed.py", "/app/backend/tests/_iter487_dtseed.py", "/app/backend/tests/_iter487_dt.py"],
+  "action_items": [
+    "HIGH: In app/procedures/[id].tsx Phase 3 green card, change {(prov.planned || prov.delivered || prov.reevaluated) && ...} to {!!(prov.planned || prov.delivered || prov.reevaluated) && ...}. This removes the 'Unexpected text node' error and red toast on cases that have a plan but no provisional.",
+    "LOW: Choose one id for the green card. Either keep only testID='phase3-prosthetic-summary' or add a wrapper so 'phase3-immediate-prosthesis-summary' still exists for older tests.",
+    "LOW (separate from this change): the Phase 2 form /procedures/submit-phase2/69c18816de2fde0ddcc9cfe9 step 1 also logged 'Unexpected text node: .' once. Root cause not traced. Worth searching that file for the same '' && pattern.",
+    "LOW: Nurse Case Details logs 403s from AugChecklist ('[AugChecklist] load failed: 403'). Nurse probably should not call this endpoint, or should handle the 403 quietly."
+  ],
+  "critical_code_review_comments": [
+    "The Phase 3 form banner shows only when p2.prosthetic_component === 'Immediate Loading Done' (single field). The Case Details card uses immediateLoadingDone(), which also checks the prosthetic_components list. A mixed case whose first implant is not 'Immediate Loading Done' would get the 'Immediate Prosthesis Done' title on Case Details but no banner on the Phase 3 form. Consider using immediateLoadingDone() in the form too.",
+    "pdfGenerator _torqueCell hides a delta of 0 (c.delta ? ...). That is fine. _loadHandoffTorque swallows errors, so the sheet still renders without torque (verified).",
+    "pdfGenerator.ts is 1672 lines and [id].tsx is over 4600 lines. Both are well past the 700-line guideline and should be split."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "93% (T1-T5 pass; 1 new console/red-toast bug in green card)"},
+  "seed_data_creation": "All temporary and restored. Snapshot/restore via _iter483_snapshot.py of 6a8337dd (type_of_provisional + phase3_data.provisional_prosthesis_type Other/TEST_PMMA Hybrid + Phase 2/Phase 3 torque; 16 torque records deleted on restore), 69cfde8b (sc_* fields incl. Other/TEST_PEEK, type_of_provisional Other/TEST_Essix, status temporarily phase2_approved) and 69cfb036. One TEST delayed_temporaries doc (6af9826c0d7447ac8c53ad94) inserted on 69cfb036 and deleted by id. Restore verified: torque 0, screw_events 0, statuses original.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Verified: (1) 6a8337dd (legacy prosthetic_plan 'Fixed hybrid', ILD list) card title 'Immediate Prosthesis Done' with all 3 prov rows; 'Other — TEST_PMMA Hybrid' rendered. (2) 69cfde8b SC composed plan 'Abutment: Stock Abutment · Retention: Screw Retained · Crown: Other — TEST_PEEK', planned/delivered rows, no phase3 row. (3) 69cfb036 non-ILD title 'Prosthetic Plan & Provisional', plan only, which triggers the empty-text-node bug. Hand-off HTML captured by overriding URL.createObjectURL/window.open in add_init_script: A has the torque table with Phase 2 (surgery day)/Phase 3 (re-check) columns, FDI rows, '25 Ncm', '22 Ncm (-3)', '(+4)'; B and C have no torque table but do have the plan card (C shows 'No provisional prosthesis recorded.'). Titles: torque-section-phase2_temporary/phase3_second_stage/phase4_final plus the dt-item title are correct. No 'Tightening Torque' or 'Second Stage –' text anywhere. Phase 3 form banner: legacy (6a8337dd) and SC (69cfde8b with status set to phase2_approved) both correct. The Phase 2 form torque title was checked only by grep (L1859). Reaching it in the UI needs the step-2 wizard with Immediate Loading Done selected. Expo restarted itself once mid-run (502s); a retry was fine. GET /transfer/handoff 404s are not related."
+}
