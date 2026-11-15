@@ -569,14 +569,14 @@ export default function Stage2SurgicalSubmissionScreen() {
 
           {immediateFdis.length > 0 && (
             <View style={[s.section, { borderLeftWidth: 4, borderLeftColor: '#E65100' }]} testID="phase3-provisional-reeval">
-              <Text style={{ fontSize: 15, fontWeight: '800', color: '#BF360C' }}>Provisional prosthesis – re-evaluation</Text>
+              <Text style={{ fontSize: 15, fontWeight: '800', color: '#BF360C' }}>Provisional Prosthesis – Re-Evaluation</Text>
               <Text style={{ marginTop: 4, marginBottom: 8, fontSize: 12, color: '#6D4C41' }}>
                 Phase 2: {phase2ProsthesisType ? (phase2ProsthesisType === 'Other' ? (phase2ProsthesisOther || 'Other') : phase2ProsthesisType) : '—'}. Change it below if the provisional was modified or replaced.
               </Text>
               <ProvisionalProsthesisPicker procedureType={procType} numImplants={numImplantsP1} teethCount={teethCountP1}
                 value={provType} other={provOther} onChange={setProvType} onOtherChange={setProvOther} testID="phase3-provisional-dropdown" />
               <TorqueSection ref={torqueRef} deferred procedureId={String(id)} context="phase3_second_stage" style={{ marginHorizontal: 0, marginTop: 12 }}
-                title="Provisional prosthesis – re-check screw torque" fdis={immediateFdis} />
+                title="Provisional Prosthesis – Re-Check Screw Torque" fdis={immediateFdis} />
             </View>
           )}
 

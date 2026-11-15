@@ -38,12 +38,14 @@ export default function DelayedTemporarySection({ procedureId }: { procedureId: 
 
   if (err && !data) return <TouchableOpacity style={styles.wrap} testID="dt-retry" onPress={() => { setErr(false); load().catch(() => setErr(true)); }}><Text style={styles.warn}>Could not load delayed temporaries — tap to retry</Text></TouchableOpacity>;
   if (!data) return <ActivityIndicator style={{ margin: 12 }} />;
+  // Not offered when every implant was immediately loaded in Phase 2 (and nothing was recorded before).
+  if (!data.implants.length && !data.items.length) return null;
   return (
     <View style={styles.wrap} testID="delayed-temporary-section">
       <View style={styles.head}>
         <Ionicons name="time-outline" size={20} color="#4527A0" />
-        <Text style={styles.title}>Delayed temporary prosthesis</Text>
-        {data.can_edit && data.open && !form && <TouchableOpacity onPress={() => setForm({ type: '', fdis: data.implants.map((i: any) => i.fdi), date: new Date().toISOString().slice(0, 10) })} testID="dt-add"><Text style={styles.linkText}>{data.items.length ? 'Add another' : 'Add'}</Text></TouchableOpacity>}
+        <Text style={styles.title}>Delayed Temporary Prosthesis</Text>
+        {data.can_edit && data.open && !form && data.implants.length > 0 && <TouchableOpacity onPress={() => setForm({ type: '', fdis: data.implants.map((i: any) => i.fdi), date: new Date().toISOString().slice(0, 10) })} testID="dt-add"><Text style={styles.linkText}>{data.items.length ? 'Add another' : 'Add'}</Text></TouchableOpacity>}
       </View>
       {!data.open && <Text style={styles.small}>Closed — the final prosthesis has been delivered.</Text>}
       {data.phase3_approved && data.open && <Text style={styles.small}>Phase 3 is approved — a new entry is saved as an addendum with its own approval.</Text>}
@@ -68,7 +70,7 @@ export default function DelayedTemporarySection({ procedureId }: { procedureId: 
           <Text style={styles.small}>{d.delivered_on} · FDI {d.implant_fdis.join(', ')} · {STATUS[d.status]}{d.added_after_phase3_approval ? ' · addendum' : ''} · by {d.recorded_by_name}</Text>
           {d.implant_fdis.map((f: string) => data.loading?.[f]?.label && <Text key={f} style={styles.loadText}>FDI {f}: {data.loading[f].label} · {data.loading[f].loading_date}</Text>)}
           {d.status === 'returned' && <Text style={styles.warn}>Returned: {d.return_note}</Text>}
-          <TorqueSection procedureId={procedureId} context="phase3_delayed_temporary" delayedTemporaryId={d.id} title="Screw torque — delayed temporary" />
+          <TorqueSection procedureId={procedureId} context="phase3_delayed_temporary" delayedTemporaryId={d.id} lockable title="Screw Torque — Delayed Temporary" />
           {data.can_approve && d.status === 'submitted' && (
             <View>
               <TextInput style={styles.input} placeholder="Note (required to return)" value={note} onChangeText={setNote} />

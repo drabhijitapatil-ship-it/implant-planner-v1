@@ -43,7 +43,7 @@ export default function TorqueComparisonCard({ procedureId }: { procedureId: str
     <View style={styles.wrap} testID="torque-comparison">
       <TouchableOpacity style={styles.head} onPress={() => setOpen(!open)} testID="torque-comparison-toggle">
         <Ionicons name="git-compare-outline" size={20} color="#4527A0" />
-        <Text style={styles.title}>Torque comparison (Phase 2 · 3 · 4)</Text>
+        <Text style={styles.title}>Prosthetic Screw Torque Comparison</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#546E7A" />
       </TouchableOpacity>
       {open && !!data && <TouchableOpacity onPress={load} style={styles.refresh} testID="torque-comparison-refresh"><Ionicons name="refresh" size={14} color="#4527A0" /><Text style={styles.refreshText}>Refresh</Text></TouchableOpacity>}

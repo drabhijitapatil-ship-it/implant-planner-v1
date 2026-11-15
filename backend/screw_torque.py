@@ -340,7 +340,7 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
                           "w3_applies": context == "phase2_temporary" and imp.get("insertion_torque_ncm") is not None})
         prefs = await db.user_prefs.find_one({"user_id": current_user["_id"]}) or {}
         return {"context": context, "stage": stage, "implants": cards, "retentions": RETENTIONS, "loading": await loading_info(proc),
-                "wrench_default": prefs.get("torque_wrench"), "can_edit": photo_svc.can_edit(proc, current_user)}
+                "wrench_default": prefs.get("torque_wrench"), "can_edit": torque_can_edit(proc, current_user, context)}
 
     class JointIn(BaseModel):
         kind: str
@@ -447,6 +447,8 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
             raise HTTPException(status_code=400, detail="Unknown context")
         proc = await load(pid, current_user)
         edit_guard(proc, current_user)
+        if not torque_can_edit(proc, current_user, body.context):
+            raise HTTPException(status_code=403, detail="Phase 3 is approved — only a supervisor or in-charge can change this torque")
         stage = STAGE[body.context]
         imps = {i["fdi"]: i for i in implants_of(proc)}
         visit_date = body.visit_date or date.today().isoformat()
@@ -537,15 +539,27 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
                 d[k] = d[k].isoformat()
         return d
 
+    def dt_implants(proc):
+        """Delayed temporary only for implants NOT immediately loaded in Phase 2."""
+        imm = phase2_immediate_idxs(proc) or set()
+        return [i for i in implants_of(proc) if i["idx"] not in imm]
+
+    def torque_can_edit(proc, user, context):
+        """Phase 3 second-stage torque: after Phase 3 approval only supervisor / in-charge may edit."""
+        if not photo_svc.can_edit(proc, user):
+            return False
+        return not (context == "phase3_second_stage" and phase3_approved(proc) and user.get("role") not in FACULTY)
+
     def phase3_approved(proc):
-        return bool(proc.get("phase3_approved") or proc.get("status") in ("phase3_approved", "phase4_approved", "completed")
+        return bool(proc.get("phase3_approved") or proc.get("status") in ("phase3_approved", "phase4_approved", "completed", "stage2_surgical_approved",
+                                                                    "pending_stage2_prosthetic", "stage2_prosthetic_step1_approved", "pending_final_delivery")
                     or (proc.get("phase3_done_date") and str(proc.get("current_stage") or "").startswith("phase4")))
 
     @r.get("/procedures/{pid}/delayed-temporaries")
     async def list_dt(pid: str, current_user: dict = Depends(get_current_user)):
         proc = await load(pid, current_user)
         items = [pub_dt(d) async for d in db.delayed_temporaries.find({"procedure_id": pid, "deleted": {"$ne": True}}).sort("created_at", 1)]
-        return {"items": items, "options": temporary_options, "implants": implants_of(proc), "loading": await loading_info(proc),
+        return {"items": items, "options": temporary_options, "implants": dt_implants(proc), "loading": await loading_info(proc),
                 "open": not proc.get("phase4_step2_done_date"), "phase3_approved": phase3_approved(proc),
                 "can_edit": photo_svc.can_edit(proc, current_user), "can_approve": current_user.get("role") in FACULTY}
 
@@ -564,7 +578,7 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
             raise HTTPException(status_code=409, detail="The final prosthesis has been delivered — delayed temporaries are closed")
         if body.temporary_type not in temporary_options:
             raise HTTPException(status_code=422, detail="Choose a temporary prosthesis from the list")
-        fdis = [f for f in body.implant_fdis if f in {i["fdi"] for i in implants_of(proc)}]
+        fdis = [f for f in body.implant_fdis if f in {i["fdi"] for i in dt_implants(proc)}]
         if not fdis or not _d(body.delivered_on):
             raise HTTPException(status_code=422, detail="Choose at least one implant and a delivery date")
         addendum = phase3_approved(proc)
@@ -592,7 +606,7 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
             raise HTTPException(status_code=409, detail="The final prosthesis has been delivered — delayed temporaries are closed")
         if body.temporary_type not in temporary_options:
             raise HTTPException(status_code=422, detail="Choose a temporary prosthesis from the list")
-        body.implant_fdis = [f for f in body.implant_fdis if f in {i["fdi"] for i in implants_of(proc)}]
+        body.implant_fdis = [f for f in body.implant_fdis if f in {i["fdi"] for i in dt_implants(proc)}]
         if not body.implant_fdis or not _d(body.delivered_on):
             raise HTTPException(status_code=422, detail="Choose at least one implant and a delivery date")
         if d["status"] == "approved" and not (body.correction_reason or "").strip():

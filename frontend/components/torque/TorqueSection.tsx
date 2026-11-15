@@ -235,11 +235,27 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
               {!!data.can_edit && <TouchableOpacity style={styles.editBtn} onPress={() => setLocked(false)} testID={`torque-edit-${context}`}><Ionicons name="create-outline" size={16} color="#4527A0" /><Text style={styles.linkText}>Edit</Text></TouchableOpacity>}
             </View>
           ) : <Text style={styles.small}>{"Manufacturer's recommended torque is shown for reference. Enter the value read off your torque wrench."}</Text>}
-          {!!lockable && !locked && hasRecords && <TouchableOpacity onPress={() => { setLocked(true); load(); }} testID={`torque-cancel-edit-${context}`}><Text style={styles.linkText}>Cancel editing</Text></TouchableOpacity>}
+          {!!lockable && !locked && hasRecords && <TouchableOpacity style={styles.editBtn} onPress={() => { setLocked(true); load(); }} testID={`torque-cancel-edit-${context}`}><Text style={styles.linkText}>Cancel editing</Text></TouchableOpacity>}
           {canEdit && <WrenchBlock value={wrench} onChange={setWrench} />}
           {canEdit && <TouchableOpacity onPress={tickAll} style={styles.tickAll} testID="tick-all-retorque"><Ionicons name="checkmark-done" size={16} color="#4527A0" /><Text style={styles.linkText}>Tick for all screws: re-tightened after 10 minutes</Text></TouchableOpacity>}
           {shown.length === 0 && <Text style={styles.small}>No implants for this section.</Text>}
-          {shown.map((c) => (
+          {isLocked && shown.map((c) => (
+            <View key={c.fdi} style={styles.sumCard} testID={`torque-summary-${context}-${c.fdi}`}>
+              <Text style={styles.cardTitle}>FDI {c.fdi}{[c.brand, c.system].filter(Boolean).length ? ` · ${[c.brand, c.system].filter(Boolean).join(' ')}` : ''}</Text>
+              {c.healing_abutment_placed && showHealingToggle ? <Text style={styles.small}>Healing abutment placed — no torque</Text>
+                : c.joints.filter((j) => j.record).length === 0 ? <Text style={styles.small}>Not recorded</Text>
+                : c.joints.filter((j) => j.record).map((j) => (
+                  <Text key={j.kind} style={styles.sumLine} testID={`torque-summary-${context}-${c.fdi}-${j.kind}`}>
+                    <Text style={{ fontWeight: '700' }}>{j.label}: </Text>
+                    {j.record.applied_ncm != null ? `${j.record.applied_ncm} Ncm` : (METHODS.find(([m]) => m === j.record.method)?.[1] || j.record.method)}
+                    {j.record.applied_ncm != null && j.record.method === 'torque_wrench' ? ' · Torque wrench' : ''}
+                    {j.record.visit_date ? ` · ${j.record.visit_date}` : ''}
+                    {j.record.retorqued_10min ? ' · re-tightened after 10 min' : ''}
+                    {j.record.reason_code ? ` · Reason: ${meta?.reasons.find((r) => r.code === j.record.reason_code)?.label || j.record.reason_code}` : ''}
+                  </Text>))}
+            </View>
+          ))}
+          {!isLocked && shown.map((c) => (
             <View key={c.fdi} style={styles.card} testID={`torque-card-${c.fdi}`}>
               <Text style={styles.cardTitle}>FDI {c.fdi} · {[c.brand, c.system].filter(Boolean).join(' ')}{c.diameter ? ` · ${c.diameter} × ${c.length} mm` : ''}</Text>
               {insertionOf(c) != null && <Text style={styles.small}>Insertion torque {insertionOf(c)} Ncm</Text>}
@@ -378,6 +394,8 @@ export const styles = StyleSheet.create({
   ddList: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, marginTop: 4, backgroundColor: '#FFF', overflow: 'hidden' },
   ddItem: { paddingHorizontal: 12, paddingVertical: 12, minHeight: 44, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
   ddItemOn: { backgroundColor: '#EDE7F6' },
+  sumCard: { borderWidth: 1, borderColor: '#ECEFF1', borderRadius: 8, padding: 10, marginTop: 8, backgroundColor: '#FAFAFA' },
+  sumLine: { fontSize: 13, color: '#263238', marginTop: 2, lineHeight: 19 },
   editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 8 },
   refText: { fontSize: 12, color: '#4527A0', fontWeight: '600', marginTop: 4 },
   reason: { borderWidth: 1, borderColor: '#D1D9E6', borderRadius: 10, padding: 12, marginTop: 6, minHeight: 44 },

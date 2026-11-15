@@ -22,7 +22,7 @@ export default function TorqueHistoryModal({ visible, procedureId, onClose }: { 
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: '#F5F6FA', paddingTop: 40 }} testID="torque-history">
         <View style={[styles.head, { paddingHorizontal: 16 }]}>
-          <Text style={styles.title}>Screw torque history</Text>
+          <Text style={styles.title}>Screw Torque History</Text>
           <TouchableOpacity onPress={onClose} testID="torque-history-close" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={24} color="#263238" /></TouchableOpacity>
         </View>
         {err ? <TouchableOpacity onPress={load} testID="torque-history-retry"><Text style={[styles.warn, { padding: 16 }]}>Could not load history — tap to retry</Text></TouchableOpacity> : !data ? <ActivityIndicator style={{ marginTop: 24 }} /> : (

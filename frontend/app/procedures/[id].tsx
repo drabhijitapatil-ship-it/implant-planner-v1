@@ -1143,6 +1143,7 @@ export default function ProcedureDetailScreen() {
           <FollowUpSection procedure={procedure} onChanged={() => loadProcedure()} />
         )}
         {!procedure.viewer_is_assistant && user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 5) && <ScrewCheckSection procedureId={String(id)} visits={(procedure.followups || []).filter((f: any) => f.status !== 'rejected')} />}
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 5) && <TorqueComparisonCard procedureId={String(id)} />}
         {!procedure.viewer_is_assistant && user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 5) && <PatientPhotographSection procedureId={String(id)} phase={5} onChanged={() => loadProcedure()} />}
 
         {/* iter-352: End Treatment REJECTED banner. Shown when the last
@@ -3581,7 +3582,7 @@ export default function ProcedureDetailScreen() {
               {/* Phase 2 provisional screw torque — read-only inside Prosthetic Component; Edit reopens it. */}
               {user?.role !== 'nurse' && [procedure.phase2_data.prosthetic_component, ...(procedure.phase2_data.prosthetic_components || [])].includes('Immediate Loading Done') && (
                 <TorqueSection lockable procedureId={String(id)} context="phase2_temporary" style={{ marginHorizontal: 0, marginTop: 8 }}
-                  title="Provisional prosthesis – screw torque" />
+                  title="Provisional Prosthesis – Screw Torque" />
               )}
               {/* iter-139: Multi-unit Abutment read-only summary (full-arch Immediate Loading) */}
               {(procedure.phase2_data.multi_unit_abutment_placed === 'yes' ||
@@ -4119,6 +4120,10 @@ export default function ProcedureDetailScreen() {
               </View>
             )}
 
+            {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 3) && (
+              <TorqueSection lockable procedureId={String(id)} context="phase3_second_stage" title="Second Stage – Tightening Torque" showHealingToggle style={{ marginHorizontal: 0, marginBottom: 8 }} />
+            )}
+
             {/* Notes & Remarks */}
             {(procedure.phase3_student_notes || procedure.stage2_surgical_remark) && (
               <View style={{ marginBottom: 8, backgroundColor: '#F1F8E9', borderRadius: 8, padding: 12 }}>
@@ -4370,7 +4375,9 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
-        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 3) && <TorqueSection procedureId={String(id)} context="phase3_second_stage" title="Second stage – tightening torque" showHealingToggle />}
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 3) && !(procedure.phase3_data || procedure.stage2_surgical_remark || procedure.phase3_student_notes) && (
+          <TorqueSection lockable procedureId={String(id)} context="phase3_second_stage" title="Second Stage – Tightening Torque" showHealingToggle />
+        )}
         {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 3) && <DelayedTemporarySection procedureId={String(id)} />}
         {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 3) && <PatientPhotographSection procedureId={String(id)} phase={3} onChanged={() => loadProcedure()} />}
 
@@ -4614,8 +4621,8 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
-        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 4) && <TorqueSection procedureId={String(id)} context="phase4_final" title="Final prosthesis – tightening torque" />}
-        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 2) && <TorqueComparisonCard procedureId={String(id)} />}
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 4) && <TorqueSection lockable procedureId={String(id)} context="phase4_final" title="Final Prosthesis – Tightening Torque" />}
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 2) && !photoPhaseVisible(procedure.status, 5) && <TorqueComparisonCard procedureId={String(id)} />}
         {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 4) && <PatientPhotographSection procedureId={String(id)} phase={4} showAlbumCard onChanged={() => loadProcedure()} />}
 
         {!!procedure.stage2_surgical_remark && !procedure.phase3_data && (
