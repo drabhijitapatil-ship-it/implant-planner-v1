@@ -8,7 +8,7 @@ import TorqueSection, { styles } from './TorqueSection';
 const STATUS: Record<string, string> = { draft: 'Draft (released with Phase 3)', submitted: 'Awaiting approval', approved: 'Approved', returned: 'Returned' };
 
 /** T8 — Phase 3 "Delayed temporary prosthesis": always available (also after Phase 3 approval) until the final delivery is recorded. */
-export default function DelayedTemporarySection({ procedureId }: { procedureId: string }) {
+export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: { procedureId: string; onTorqueSaved?: () => void }) {
   const [data, setData] = useState<any>(null);
   const [form, setForm] = useState<{ id?: string; approved?: boolean; reason?: string; type: string; fdis: string[]; date: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -24,16 +24,16 @@ export default function DelayedTemporarySection({ procedureId }: { procedureId: 
       const body = { temporary_type: form.type, implant_fdis: form.fdis, delivered_on: form.date, correction_reason: form.reason || null };
       if (form.id) await api.put(`/procedures/${procedureId}/delayed-temporaries/${form.id}`, body);
       else await api.post(`/procedures/${procedureId}/delayed-temporaries`, body);
-      setForm(null); await load();
+      setForm(null); await load(); onTorqueSaved?.();
     }
     catch (e: any) { showAlert('Could not save', e?.response?.data?.detail || 'Try again'); } finally { setBusy(false); }
   };
   const review = async (id: string, action: string) => {
-    try { await api.post(`/procedures/${procedureId}/delayed-temporaries/${id}/review`, { action, note }); setNote(''); await load(); }
+    try { await api.post(`/procedures/${procedureId}/delayed-temporaries/${id}/review`, { action, note }); setNote(''); await load(); onTorqueSaved?.(); }
     catch (e: any) { showAlert('Could not update', e?.response?.data?.detail || 'Try again'); }
   };
   const remove = (id: string) => showConfirm('Delete this delayed temporary?', 'Its torque records and the loading date it set will be removed.', async () => {
-    try { await api.delete(`/procedures/${procedureId}/delayed-temporaries/${id}`); await load(); } catch (e: any) { showAlert('Could not delete', e?.response?.data?.detail || 'Try again'); }
+    try { await api.delete(`/procedures/${procedureId}/delayed-temporaries/${id}`); await load(); onTorqueSaved?.(); } catch (e: any) { showAlert('Could not delete', e?.response?.data?.detail || 'Try again'); }
   });
 
   if (err && !data) return <TouchableOpacity style={styles.wrap} testID="dt-retry" onPress={() => { setErr(false); load().catch(() => setErr(true)); }}><Text style={styles.warn}>Could not load delayed temporaries — tap to retry</Text></TouchableOpacity>;
@@ -60,7 +60,7 @@ export default function DelayedTemporarySection({ procedureId }: { procedureId: 
           <TextInput style={styles.input} value={form.date} onChangeText={(x) => setForm({ ...form, date: x })} placeholder="YYYY-MM-DD" testID="dt-date" />
           {form.approved && <TextInput style={styles.input} value={form.reason || ''} onChangeText={(x) => setForm({ ...form, reason: x })} placeholder="Reason for correction (required)" testID="dt-correction-reason" />}
           <View style={styles.rowBetween}>
-            <TouchableOpacity onPress={() => setForm(null)}><Text style={styles.linkText}>Cancel</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => setForm(null)} testID="dt-cancel"><Text style={styles.linkText}>Cancel</Text></TouchableOpacity>
             <TouchableOpacity style={[styles.saveBtn, busy && { opacity: 0.5 }]} disabled={busy} onPress={add} testID="dt-save"><Text style={styles.saveText}>{form.id ? 'Save changes' : 'Save and record torque'}</Text></TouchableOpacity>
           </View>
         </View>)}
@@ -70,7 +70,8 @@ export default function DelayedTemporarySection({ procedureId }: { procedureId: 
           <Text style={styles.small}>{d.delivered_on} · FDI {d.implant_fdis.join(', ')} · {STATUS[d.status]}{d.added_after_phase3_approval ? ' · addendum' : ''} · by {d.recorded_by_name}</Text>
           {d.implant_fdis.map((f: string) => data.loading?.[f]?.label && <Text key={f} style={styles.loadText}>FDI {f}: {data.loading[f].label} · {data.loading[f].loading_date}</Text>)}
           {d.status === 'returned' && <Text style={styles.warn}>Returned: {d.return_note}</Text>}
-          <TorqueSection procedureId={procedureId} context="phase3_delayed_temporary" delayedTemporaryId={d.id} lockable title="Screw Torque — Delayed Temporary" />
+          <TorqueSection procedureId={procedureId} context="phase3_delayed_temporary" delayedTemporaryId={d.id} lockable title="Screw Torque – Delayed Temporary" onSaved={onTorqueSaved}
+            style={{ marginHorizontal: 0, marginBottom: 0, marginTop: 8, padding: 0, paddingBottom: 0, borderLeftWidth: 0 }} />
           {data.can_approve && d.status === 'submitted' && (
             <View>
               <TextInput style={styles.input} placeholder="Note (required to return)" value={note} onChangeText={setNote} />

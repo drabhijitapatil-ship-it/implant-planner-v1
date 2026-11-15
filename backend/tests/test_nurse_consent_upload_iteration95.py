@@ -15,7 +15,7 @@ import requests
 
 BASE_URL = os.environ.get(
     "EXPO_PUBLIC_BACKEND_URL",
-    "https://research-portal-105.preview.emergentagent.com",
+    "https://prosthesis-torque--6q8fl3b8.preview.emergentagent.com",
 ).rstrip("/")
 API = f"{BASE_URL}/api"
 

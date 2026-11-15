@@ -12,7 +12,7 @@ import os
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 if not BASE_URL:
-    BASE_URL = "https://research-portal-105.preview.emergentagent.com"
+    BASE_URL = "https://prosthesis-torque--6q8fl3b8.preview.emergentagent.com"
 
 
 class TestBugFix1_FacultyDropdowns:

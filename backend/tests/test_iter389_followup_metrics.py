@@ -6,7 +6,7 @@ import os
 import requests
 import pytest
 
-BASE_URL = "https://research-portal-105.preview.emergentagent.com"
+BASE_URL = "https://prosthesis-torque--6q8fl3b8.preview.emergentagent.com"
 
 CREDS = {
     "admin": ("Abhijit.patil", "Admin@123"),

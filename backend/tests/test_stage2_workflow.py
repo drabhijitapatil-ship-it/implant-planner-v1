@@ -7,7 +7,7 @@ import requests
 import os
 from datetime import datetime, timedelta
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://research-portal-105.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://prosthesis-torque--6q8fl3b8.preview.emergentagent.com').rstrip('/')
 
 # Test credentials
 CREDENTIALS = {

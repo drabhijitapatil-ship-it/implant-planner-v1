@@ -1,6 +1,6 @@
 import requests
 
-BASE = "https://research-portal-105.preview.emergentagent.com/api"
+BASE = "https://prosthesis-torque--6q8fl3b8.preview.emergentagent.com/api"
 CASE = "6a6b2d12811c1535451fde5d"
 
 def login(u, p):

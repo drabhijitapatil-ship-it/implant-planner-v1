@@ -14,7 +14,7 @@ from pymongo import MongoClient
 
 BASE_URL = os.environ.get(
     "REACT_APP_BACKEND_URL",
-    "https://research-portal-105.preview.emergentagent.com",
+    "https://prosthesis-torque--6q8fl3b8.preview.emergentagent.com",
 ).rstrip("/")
 
 

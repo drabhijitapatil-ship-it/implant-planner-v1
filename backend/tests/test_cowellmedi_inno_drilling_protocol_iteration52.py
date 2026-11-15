@@ -16,7 +16,7 @@ import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('EXPO_PUBLIC_BACKEND_URL', 'https://research-portal-105.preview.emergentagent.com')
+BASE_URL = os.environ.get('EXPO_PUBLIC_BACKEND_URL', 'https://prosthesis-torque--6q8fl3b8.preview.emergentagent.com')
 
 # Module-level session to avoid rate limiting
 _session = None

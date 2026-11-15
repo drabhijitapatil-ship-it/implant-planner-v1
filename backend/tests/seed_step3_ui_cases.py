@@ -1,6 +1,6 @@
 import requests
 
-BASE = "https://research-portal-105.preview.emergentagent.com/api"
+BASE = "https://prosthesis-torque--6q8fl3b8.preview.emergentagent.com/api"
 
 def login(u, p):
     r = requests.post(f"{BASE}/auth/login", json={"identifier": u, "password": p})

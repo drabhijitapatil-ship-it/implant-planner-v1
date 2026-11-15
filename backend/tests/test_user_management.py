@@ -14,7 +14,7 @@ import requests
 import os
 import uuid
 
-BASE_URL = "https://research-portal-105.preview.emergentagent.com"
+BASE_URL = "https://prosthesis-torque--6q8fl3b8.preview.emergentagent.com"
 
 # Test credentials
 CREDENTIALS = {

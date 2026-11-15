@@ -8,7 +8,7 @@ interface Cell { applied_ncm: number | null; method: string; visit_date?: string
 interface Row { fdi: string; kind: string; label: string; system?: string; phase2?: Cell; phase3?: Cell; phase4?: Cell }
 interface Data { rows: Row[]; prosthesis: { final?: string | null; provisional_phase2?: string | null; provisional_phase3?: string | null } }
 
-const COLS: [keyof Row, string][] = [['phase2', 'Ph 2\nprovisional'], ['phase3', 'Ph 3\nre-check'], ['phase4', 'Ph 4\nfinal']];
+const COLS: [keyof Row, string][] = [['phase2', 'Ph 2\nProvisional'], ['phase3', 'Ph 3\nRe-check'], ['phase4', 'Ph 4\nFinal']];
 const METHOD: Record<string, string> = { hand_tightened: 'Hand-tightened', not_recorded: 'Not recorded' };
 
 function CellView({ c, testID }: { c?: Cell; testID: string }) {
@@ -27,7 +27,7 @@ function CellView({ c, testID }: { c?: Cell; testID: string }) {
   );
 }
 
-export default function TorqueComparisonCard({ procedureId }: { procedureId: string }) {
+export default function TorqueComparisonCard({ procedureId, refreshKey = 0 }: { procedureId: string; refreshKey?: number }) {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState(false);
@@ -35,7 +35,8 @@ export default function TorqueComparisonCard({ procedureId }: { procedureId: str
     setErr(false);
     try { setData((await api.get(`/procedures/${procedureId}/screw-torque/comparison`)).data); } catch { setErr(true); }
   }, [procedureId]);
-  useEffect(() => { if (open) load(); }, [open, load]);
+  // Refetch when opened, and again whenever a torque section saves (refreshKey bumps) while the card is open.
+  useEffect(() => { if (open) load(); }, [open, load, refreshKey]);
 
   const fdis = data ? Array.from(new Set(data.rows.map((r) => r.fdi))) : [];
   const p = data?.prosthesis;
@@ -86,7 +87,7 @@ export default function TorqueComparisonCard({ procedureId }: { procedureId: str
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: '#FFF', borderRadius: 12, marginHorizontal: 16, marginTop: 12, marginBottom: 12, padding: 12, borderWidth: 1, borderColor: '#D1C4E9' },
+  wrap: { backgroundColor: '#FFF', borderRadius: 14, marginHorizontal: 16, marginBottom: 16, padding: 14, borderLeftWidth: 4, borderLeftColor: '#4527A0' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   title: { flex: 1, fontSize: 15, fontWeight: '700', color: '#311B92' },
   err: { color: '#C62828', fontSize: 13, marginTop: 8 },
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
   cell: { flex: 1, minWidth: 0, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: 6 },
   cellChanged: { backgroundColor: '#FFF3E0' },
   cellOff: { backgroundColor: '#FFEBEE' },
-  refresh: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-end', minHeight: 32, paddingHorizontal: 4 },
+  refresh: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-end', minHeight: 44, paddingHorizontal: 8 },
   refreshText: { fontSize: 12, color: '#4527A0', fontWeight: '600' },
   val: { fontSize: 13, fontWeight: '700', color: '#263238' },
   delta: { fontSize: 11, fontWeight: '700', color: '#E65100' },

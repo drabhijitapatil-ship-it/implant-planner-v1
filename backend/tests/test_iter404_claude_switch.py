@@ -8,7 +8,7 @@ import os, re, time, pytest, requests
 from pymongo import MongoClient
 from bson import ObjectId
 
-BASE_URL = "https://research-portal-105.preview.emergentagent.com"
+BASE_URL = "https://prosthesis-torque--6q8fl3b8.preview.emergentagent.com"
 LOGIN = {"identifier": "Abhijit.patil", "password": "Admin@123"}
 
 # ── Mongo for seeding / verifying ai_chat_history persistence ────────────

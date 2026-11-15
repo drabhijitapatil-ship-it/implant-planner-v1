@@ -12,7 +12,7 @@ import sys
 import time
 
 # Configuration
-BASE_URL = "https://research-portal-105.preview.emergentagent.com/api"
+BASE_URL = "https://prosthesis-torque--6q8fl3b8.preview.emergentagent.com/api"
 HEADERS = {"Content-Type": "application/json"}
 
 # Test credentials from the review request

@@ -1,5 +1,21 @@
 # Prosthodontics Dental Implant Mobile App — PRD
 
+## Iteration 486 (Jun 2026) — Torque screens re-check + small fixes
+
+Frontend re-verification of the 5 screw-torque review changes after the Phase 3 lock fix: all 7 flows pass at 375×667 (report `/app/test_reports/iteration_486.json`).
+
+Fixes shipped:
+- Delayed-temporary nested torque section is full-width inside its card (`DelayedTemporarySection.tsx` style override).
+- Prosthetic Screw Torque Comparison card: all 3 columns fit at 375px (flex cells), left accent + bottom margin match sibling cards, Refresh button 44px, column headings capitalised.
+- Comparison card auto-refreshes while open: `[id].tsx` `torqueVersion` bumped via `onSaved` on every `TorqueSection` and via `onTorqueSaved` from `DelayedTemporarySection` (add/edit/review/delete + nested torque save), passed as `refreshKey`.
+- Title en dash: "Screw Torque – Delayed Temporary"; `dt-cancel` testID added.
+- (d) PDF torque section already logs exceptions (`server.py` ~15242) — no change needed.
+
+Known / intentional: legacy cases with no Phase 2 prosthetic component data list every implant in both Phase 2 torque and the delayed-temporary picker (fallback when `phase2_immediate_idxs` is None). Open question for user: Phase 2 provisional torque remains student-editable after Phase 3 approval (lock only covers Phase 3 second-stage).
+
+---
+
+
 ## Iteration Feb-2026-D (Feb 2026) — Phase 3 banner fix + Phase 2 Step 2 reference banner
 
 **Bug fixes (both reported by user)**:

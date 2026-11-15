@@ -19,7 +19,7 @@ import pytest
 import requests
 
 BASE_URL = (os.environ.get("REACT_APP_BACKEND_URL")
-            or "https://research-portal-105.preview.emergentagent.com").rstrip("/")
+            or "https://prosthesis-torque--6q8fl3b8.preview.emergentagent.com").rstrip("/")
 
 STUDENT_IDENT = "Gaurav.pandey"
 STUDENT_PASS = "Student@123"
