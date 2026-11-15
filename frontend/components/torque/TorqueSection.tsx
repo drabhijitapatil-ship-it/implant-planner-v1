@@ -8,7 +8,7 @@ import TorqueHistoryModal from './TorqueHistoryModal';
 
 export type Ctx = 'phase2_temporary' | 'phase3_second_stage' | 'phase3_delayed_temporary' | 'phase4_final';
 interface Rec { min: number | null; max: number | null; source: string; text: string; source_line?: string }
-interface Joint { level: string; kind: string; label: string; recommended: Rec; record: any; carry_forward: any; pending: any; new_screw_offered: boolean }
+interface Joint { level: string; kind: string; label: string; recommended: Rec; record: any; carry_forward: any; pending: any; new_screw_offered: boolean; phase2_reference?: { applied_ncm: number | null; method: string; visit_date?: string } | null }
 interface Card { fdi: string; brand?: string; system?: string; diameter?: number; length?: number; insertion_torque_ncm?: number; retention: string;
   mua_angled?: boolean | null; mua_changed?: boolean; healing_abutment_placed?: boolean | null; cement?: any; joints: Joint[]; w3_applies: boolean }
 interface JState { method: string; applied: string; reason_code?: string | null; reason_note?: string; pending_final_torque?: boolean; retorqued_10min?: boolean | null; new_screw?: boolean | null; retightened_today?: boolean }
@@ -94,13 +94,16 @@ export function WrenchBlock({ value, onChange }: { value: any; onChange: (w: any
 
 interface Props { procedureId: string; context: Ctx; title: string; delayedTemporaryId?: string; showHealingToggle?: boolean; onSaved?: () => void;
   /** Phase 2 form: no Save button — the parent collects the body via ref and posts it after its own submit. */
-  deferred?: boolean; fdis?: string[]; insertionTorques?: Record<string, number | null>; style?: any }
+  deferred?: boolean; fdis?: string[]; insertionTorques?: Record<string, number | null>; style?: any;
+  /** Saved values show read-only until the user taps Edit (Phase 2 review). */
+  lockable?: boolean }
 /** collect(): false = validation failed (alert / reason sheet shown), null = nothing loaded, otherwise the POST body. */
 export interface TorqueHandle { collect: () => any }
 
 /** T1 / T2 / T3 / T8 — tightening torque per implant (FDI) and screw joint. The app records what the clinician reads off the wrench. */
-const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ procedureId, context, title, delayedTemporaryId, showHealingToggle, onSaved, deferred, fdis, insertionTorques, style }, ref) {
-  const [open, setOpen] = useState(!!deferred);
+const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ procedureId, context, title, delayedTemporaryId, showHealingToggle, onSaved, deferred, fdis, insertionTorques, style, lockable }, ref) {
+  const [open, setOpen] = useState(!!deferred || !!lockable);
+  const [locked, setLocked] = useState(true);
   const [data, setData] = useState<any>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [cards, setCards] = useState<Card[]>([]);
@@ -188,6 +191,7 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
     try {
       const r = await api.post(`/procedures/${procedureId}/screw-torque`, body);
       apply(r.data);
+      if (lockable) setLocked(true);
       const blanks = (await api.get(`/procedures/${procedureId}/screw-torque/warnings`, { params: { context } })).data.not_recorded;
       showAlert('Torque saved', blanks.length ? `${blanks.map((b: any) => b.message).join('\n')}\n\nYou can still continue — add these later or record a reason.` : 'All screw joints recorded.');
       onSaved?.();
@@ -209,7 +213,9 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
   };
   const editable = (c: Card, j: Joint) => !j.carry_forward || js[k(c.fdi, j.kind)]?.retightened_today;
   const tickAll = () => setJs((s) => { const n = { ...s }; Object.keys(n).forEach((key) => { if (n[key].method === 'torque_wrench' && (n[key].retightened_today ?? true)) n[key] = { ...n[key], retorqued_10min: true }; }); return n; });
-  const canEdit = !!data?.can_edit;
+  const hasRecords = shown.some((c) => c.joints.some((j) => j.record));
+  const isLocked = !!lockable && locked && hasRecords;
+  const canEdit = !!data?.can_edit && !isLocked;
   const reasonsFor = (codes: string[]) => (meta?.reasons || []).filter((r) => r.for.some((f) => codes.includes(f)));
 
   return (
@@ -223,7 +229,13 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
       {open && err && <TouchableOpacity onPress={() => setErr(false)} testID="torque-retry"><Text style={styles.warn}>Could not load torque details — tap to retry</Text></TouchableOpacity>}
       {open && data && (
         <View>
-          <Text style={styles.small}>{"Manufacturer's recommended torque is shown for reference. Enter the value read off your torque wrench."}</Text>
+          {isLocked ? (
+            <View style={styles.rowBetween}>
+              <Text style={[styles.small, { flex: 1 }]}>Recorded values (read-only).</Text>
+              {!!data.can_edit && <TouchableOpacity style={styles.editBtn} onPress={() => setLocked(false)} testID={`torque-edit-${context}`}><Ionicons name="create-outline" size={16} color="#4527A0" /><Text style={styles.linkText}>Edit</Text></TouchableOpacity>}
+            </View>
+          ) : <Text style={styles.small}>{"Manufacturer's recommended torque is shown for reference. Enter the value read off your torque wrench."}</Text>}
+          {!!lockable && !locked && hasRecords && <TouchableOpacity onPress={() => { setLocked(true); load(); }} testID={`torque-cancel-edit-${context}`}><Text style={styles.linkText}>Cancel editing</Text></TouchableOpacity>}
           {canEdit && <WrenchBlock value={wrench} onChange={setWrench} />}
           {canEdit && <TouchableOpacity onPress={tickAll} style={styles.tickAll} testID="tick-all-retorque"><Ionicons name="checkmark-done" size={16} color="#4527A0" /><Text style={styles.linkText}>Tick for all screws: re-tightened after 10 minutes</Text></TouchableOpacity>}
           {shown.length === 0 && <Text style={styles.small}>No implants for this section.</Text>}
@@ -253,6 +265,7 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
                     <View key={j.kind} style={[styles.joint, !!j.pending && styles.pending, w.length > 0 && styles.dev]} testID={`joint-${c.fdi}-${j.kind}`}>
                       <View style={styles.rowBetween}><Text style={styles.jointLabel}>{j.label}</Text><Text style={[styles.recText, j.recommended.source === 'none' && { color: '#546E7A', fontWeight: '600' }]} testID={`rec-${c.fdi}-${j.kind}`}>{j.recommended.text}</Text></View>
                       {!!j.recommended.source_line && <Text style={styles.tiny}>{j.recommended.source_line}</Text>}
+                      {!!j.phase2_reference && <Text style={styles.refText} testID={`p2ref-${c.fdi}-${j.kind}`}>Phase 2 (surgery day): {j.phase2_reference.applied_ncm != null ? `${j.phase2_reference.applied_ncm} Ncm` : (METHODS.find(([m]) => m === j.phase2_reference!.method)?.[1] || j.phase2_reference.method)}{j.phase2_reference.visit_date ? ` · ${j.phase2_reference.visit_date}` : ''}</Text>}
                       {!!j.pending && <Text style={styles.w5} testID={`w5-${c.fdi}`}>{j.pending.message}</Text>}
                       {j.carry_forward && (
                         <View style={styles.rowBetween}>
@@ -365,5 +378,7 @@ export const styles = StyleSheet.create({
   ddList: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, marginTop: 4, backgroundColor: '#FFF', overflow: 'hidden' },
   ddItem: { paddingHorizontal: 12, paddingVertical: 12, minHeight: 44, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
   ddItemOn: { backgroundColor: '#EDE7F6' },
+  editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 8 },
+  refText: { fontSize: 12, color: '#4527A0', fontWeight: '600', marginTop: 4 },
   reason: { borderWidth: 1, borderColor: '#D1D9E6', borderRadius: 10, padding: 12, marginTop: 6, minHeight: 44 },
 });

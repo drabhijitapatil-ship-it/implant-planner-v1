@@ -829,6 +829,9 @@ class Stage2SurgicalSubmit(BaseModel):
     # For single/full-arch cases this stays None and the legacy
     # `healing_abutment_height` array is used.
     phase3_healing_abutment_config: Optional[List[Dict[str, Any]]] = None
+    # Phase 3 re-evaluation of the Phase 2 immediate provisional (new Phase 3 value; Phase 2 kept as history)
+    provisional_prosthesis_type: Optional[str] = Field(None, max_length=200)
+    provisional_prosthesis_type_other: Optional[str] = Field(None, max_length=500)
     # Post-surgical radiograph uploads
     iopa_files: Optional[List[Dict[str, str]]] = None  # [{filename, original_name, tooth_label}]
     # Notes
@@ -16724,6 +16727,8 @@ async def submit_stage2_surgical(
         # iter-357: per-implant Phase 3 healing abutment config (multi-implant flow).
         "phase3_healing_abutment_config": data.phase3_healing_abutment_config,
         "iopa_files": data.iopa_files or [],
+        "provisional_prosthesis_type": data.provisional_prosthesis_type,
+        "provisional_prosthesis_type_other": data.provisional_prosthesis_type_other,
     }
     
     # Merge legacy checklist if provided

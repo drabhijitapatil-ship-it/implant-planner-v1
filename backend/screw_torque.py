@@ -323,11 +323,14 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
             joints = []
             for level, kind in MATRIX.get(retention, []):
                 rec = next((x for x in reversed(mine) if x["fdi"] == fdi and x["joint_kind"] == kind), None)
-                earlier = next((x for x in reversed(all_active) if x["fdi"] == fdi and x["joint_kind"] == kind and x["context"] != context and not x.get("carried_forward")), None)
+                earlier = next((x for x in reversed(all_active) if x["fdi"] == fdi and x["joint_kind"] == kind and x["context"] != context and not x.get("carried_forward")
+                               and not (context == "phase3_second_stage" and x["context"] == "phase2_temporary")), None)  # Phase 3 re-evaluates Phase 2 fresh
                 pending = next((x for x in all_active if x["fdi"] == fdi and x["joint_kind"] == kind and x.get("pending_final_torque") and not x.get("resolved_by_record_id")), None)
                 rec_ = await recommendation(imp, kind, stage, c.get("mua_angled"))
                 joints.append({"level": level, "kind": kind, "label": JOINT_LABEL[kind], "recommended": rec_,
                                "record": pub(dict(rec)) if rec else None, "new_screw_offered": kind in NEW_SCREW_KINDS and context in ("phase4_final", "phase5_recall"),
+                               "phase2_reference": (lambda x: {"applied_ncm": x.get("applied_ncm"), "method": x.get("method"), "visit_date": x.get("visit_date")} if x else None)(
+                                   next((x for x in reversed(all_active) if x["fdi"] == fdi and x["joint_kind"] == kind and x["context"] == "phase2_temporary"), None)) if context == "phase3_second_stage" else None,
                                "carry_forward": pub(dict(earlier)) if (kind == "multi_unit_abutment" and earlier and not c.get("mua_changed")) else None,
                                "pending": ({"applied_ncm": pending["applied_ncm"], "date": pending.get("visit_date"), "context": pending["context"],
                                             "message": f"FDI {fdi} was tightened to {pending['applied_ncm']} Ncm on {pending.get('visit_date')}. {rec_['text']}"}

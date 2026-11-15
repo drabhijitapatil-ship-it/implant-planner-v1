@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 484 retested the iteration 483 fixes on case 6a8337dd, logged in as the IC (Abhijit.patil) at 375x667. The case was snapshotted, seeded with Phase 2 torque (MUA 25, PS 15), and restored afterwards. BACKEND: 54/54 pass (48 regression tests in tests/test_screw_torque*.py plus 6 new in test_screw_torque_phase3_mua_iter484.py). HIGH fix verified: GET screw-torque?context=phase3_second_stage returns carry_forward=None on every MUA joint. phase2_reference shows 25/15 with date 2026-01-10, and record is null. A Phase 3 POST with a blank MUA saves no MUA or carried_forward record. The Phase 2 records are not superseded. W4 lists the blank MUA joints. An explicit MUA value of 30 saves as a new Phase 3 record. FRONTEND: The Phase 3 form torque cards are ZL1, ZR1 and ZR2, the same as the Phase 2 torque section on the case page, so the MEDIUM fix is verified. All 6 inputs start empty. Every joint has a p2ref line ('Phase 2 (surgery day): 25 Ncm · 2026-01-10' or '15 Ncm'). There is no 'Re-tightened today' toggle and no carry-forward row. Full web submit with PS=15 and MUA left blank: stage2/surgical returned 200, screw-torque 200, and status became stage2_surgical_approved. The DB holds only 3 phase3 prosthetic_screw_on_mua records at 15 Ncm and nothing for MUA. provisional_prosthesis_type is Fixed. Case page regression: the Phase 2 torque section is read-only (inputs readOnly) and shows 'Recorded values (read-only).' Edit unlocks it and shows Save. Cancel relocks it and reverts the value from 22 to 25. The amber strip shows 'Final Prosthesis: Fixed hybrid' and 'Provisional Prosthesis: Fixed'. The IC torque failure note is present in the code but uses Alert.alert. Remaining issue: on the same case, other parts of the case page and Phase 3 form still use the implant_plans-index mapping. No deprecated Expo packages found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/procedures/{id}/stage2/surgical/approve", "issue": "Still returns 400 'Procedure is not pending Phase 3 approval' when the IC self-created Done path calls it, because the backend already auto-approves. The frontend swallows the error. The call is redundant but harmless (carried over from iteration 483)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "submit-stage2-surgical IC self-created Done path: torque failure note", "issue": "torqueNote is now shown on the IC path (line 463), but through RN Alert.alert, which does nothing on react-native-web. A torque save failure would therefore not be visible on the web preview. Use showAlert or window.alert. Verified by code inspection only, because no failure could be triggered. Ref: app/procedures/submit-stage2-surgical/[id].tsx:463", "testID": "phase3-done-success", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Immediate-implant labels outside the torque section (case page cards, Phase 3 IOPA, ISQ and HA config)", "issue": "Only the Phase 3 torque fdis were moved to the server list. On the case page, the per-implant 'IMMEDIATE LOADING DONE' cards still show ZR1/ZL1/PR1 (with 14 = cover screw and 24 = HA), and the Phase 3 IOPA and ISQ rows are labelled Implant ZR1/ZL1/PR1. Both Phase 2 and Phase 3 torque show ZL1/ZR1/ZR2. Root cause: implant_plans order [ZR1, ZL1, PR1, 14, 24] differs from the backend resolve_implants() order [ZR1, ZR2, ZL1, PR1, PL1]. The case data itself may be inconsistent. The two screens still contradict each other on one page.", "affected_testIDs": ["torque-section-phase2_temporary", "torque-section-phase3_second_stage"]}
+    ],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_screw_torque_phase3_mua_iter484.py", "/app/test_reports/pytest/pytest_iter484.xml"],
+  "action_items": [
+    "MEDIUM (carried over): Use one source of truth for immediate-implant labels on the case page per-implant cards and the Phase 3 IOPA, ISQ and HA rows. The torque sections already use the backend list. Alternatively, fix the case data or the implant_plans vs resolve_implants mapping.",
+    "LOW: In submit-stage2-surgical/[id].tsx:463, show the IC torque failure note with the web-safe showAlert instead of Alert.alert.",
+    "LOW: Skip the redundant /stage2/surgical/approve call for an IC self-created submit, since the backend already auto-approves and the call returns 400."
+  ],
+  "critical_code_review_comments": [
+    "screw_torque.py:326-327: the 'earlier' lookup now excludes phase2_temporary records when context is phase3_second_stage. This is correct and minimal. Phase 4 and Phase 5 still carry forward from Phase 2/3 as intended.",
+    "screw_torque.py:467: blank torque_wrench joints with applied_ncm=None are skipped on POST, so blank MUA inputs never create records.",
+    "TorqueSection.tsx:179: 'carried' depends only on j.carry_forward, so with the backend fix Phase 3 MUA can no longer auto-submit Phase 2 values."
+  ],
+  "updated_files": ["/app/backend/tests/test_screw_torque_phase3_mua_iter484.py"],
+  "success_rate": {"backend": "100% (54/54)", "frontend": "100% of the requested flows (one remaining labelling inconsistency outside the scope of the fix)"},
+  "seed_data_creation": "Phase 2 torque was seeded on 6a8337dd with _iter483_seed_ui.py. The full procedure doc and torque records were restored with '_iter483_snapshot.py restore' (status phase2_approved, 0 records). The 3 uploaded test IOPA files were deleted from backend/uploads.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Case 6a8337dd: snap with tests/_iter483_snapshot.py, seed with _iter483_seed_ui.py, restore at the end. Joint kinds on this case are multi_unit_abutment and prosthetic_screw_on_mua (not prosthetic_screw). The Phase 3 web submit flow (Yes x5, Standard cuff x2 + mm, Upload IOPA via div[tabindex=0] then Choose Files x3, Done) works.",
+  "rca_of_issue": ""
+}

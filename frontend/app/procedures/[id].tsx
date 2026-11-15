@@ -3407,6 +3407,9 @@ export default function ProcedureDetailScreen() {
                 const _planOther = procedure.prosthetic_plan_other;
                 const prosthesisType = _plan;
                 const prosthesisTypeOther = _planOther;
+                // Provisional actually delivered at Phase 2 surgery (Immediate Loading Done).
+                const _prov = procedure.phase2_data.prosthesis_type;
+                const provisionalLabel = _prov ? (_prov === 'Other' ? (procedure.phase2_data.prosthesis_type_other || 'Other') : _prov) : '';
                 const plans = procedure.implant_plans || procedure.implants || [];
                 const _fdi = (i: number) => {
                   const p = plans[i] || {};
@@ -3444,19 +3447,24 @@ export default function ProcedureDetailScreen() {
                         <View style={{
                           borderWidth: 1, borderColor: '#FFCC80', backgroundColor: '#FFF8E1',
                           borderRadius: 8, padding: 10, marginBottom: 8,
-                          flexDirection: 'row', alignItems: 'center', gap: 8,
+                          gap: 6,
                         }} data-testid="phase2-prosthesis-type-summary">
-                          <Ionicons name="cube-outline" size={16} color="#E65100" />
-                          <Text style={{ fontSize: 12, color: '#6D4C41', fontWeight: '700' }}>
-                            Prosthesis Type:
-                          </Text>
-                          <Text style={{ fontSize: 12.5, color: '#37474F', fontWeight: '700', flex: 1 }}>
-                            {prosthesisType
-                              ? (prosthesisType === 'Other'
-                                  ? (prosthesisTypeOther || 'Other')
-                                  : prosthesisType)
-                              : '— (not recorded)'}
-                          </Text>
+                          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+                            <Ionicons name="cube-outline" size={16} color="#E65100" />
+                            <Text style={{ fontSize: 12, color: '#6D4C41', fontWeight: '700' }}>Final Prosthesis:</Text>
+                            <Text style={{ fontSize: 12.5, color: '#37474F', fontWeight: '700', flex: 1 }}>
+                              {prosthesisType
+                                ? (prosthesisType === 'Other'
+                                    ? (prosthesisTypeOther || 'Other')
+                                    : prosthesisType)
+                                : '— (not recorded)'}
+                            </Text>
+                          </View>
+                          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }} data-testid="phase2-provisional-summary">
+                            <Ionicons name="construct-outline" size={16} color="#E65100" />
+                            <Text style={{ fontSize: 12, color: '#6D4C41', fontWeight: '700' }}>Provisional Prosthesis:</Text>
+                            <Text style={{ fontSize: 12.5, color: '#37474F', fontWeight: '700', flex: 1 }}>{provisionalLabel || '— (not recorded)'}</Text>
+                          </View>
                         </View>
                       )}
                       {perImplant.map((pc: string, idx: number) => {
@@ -3488,11 +3496,9 @@ export default function ProcedureDetailScreen() {
                                 Healing abutment cuff height: <Text style={{ fontWeight: '700', color: '#00695C' }}>{cuff} mm</Text>
                               </Text>
                             )}
-                            {pc === 'Immediate Loading Done' && prosthesisType && (
+                            {pc === 'Immediate Loading Done' && !!provisionalLabel && (
                               <Text style={{ marginTop: 4, fontSize: 12.5, color: '#37474F' }}>
-                                Prosthesis type: <Text style={{ fontWeight: '700', color: '#E65100' }}>
-                                  {prosthesisType === 'Other' ? (prosthesisTypeOther || 'Other') : prosthesisType}
-                                </Text>
+                                Provisional prosthesis: <Text style={{ fontWeight: '700', color: '#E65100' }}>{provisionalLabel}</Text>
                               </Text>
                             )}
                           </View>
@@ -3511,8 +3517,15 @@ export default function ProcedureDetailScreen() {
                     {singleComponent === 'Immediate Loading Done' && prosthesisType && (
                       <InfoRow
                         icon="cube-outline"
-                        label="Prosthesis Type"
+                        label="Final Prosthesis"
                         value={prosthesisType === 'Other' ? (prosthesisTypeOther || 'Other') : prosthesisType}
+                      />
+                    )}
+                    {singleComponent === 'Immediate Loading Done' && !!provisionalLabel && (
+                      <InfoRow
+                        icon="construct-outline"
+                        label="Provisional Prosthesis"
+                        value={provisionalLabel}
                         fieldKey="phase2_data.prosthesis_type"
                       />
                     )}
@@ -3559,10 +3572,15 @@ export default function ProcedureDetailScreen() {
                && !procedure.phase2_data.prosthesis_type && (
                 <InfoRow
                   icon="cube"
-                  label="Prosthesis Type"
+                  label="Provisional Prosthesis"
                   value="Tap to add"
                   fieldKey="phase2_data.prosthesis_type"
                 />
+              )}
+              {/* Phase 2 provisional screw torque — read-only inside Prosthetic Component; Edit reopens it. */}
+              {user?.role !== 'nurse' && [procedure.phase2_data.prosthetic_component, ...(procedure.phase2_data.prosthetic_components || [])].includes('Immediate Loading Done') && (
+                <TorqueSection lockable procedureId={String(id)} context="phase2_temporary" style={{ marginHorizontal: 0, marginTop: 8 }}
+                  title="Provisional prosthesis – screw torque" />
               )}
               {/* iter-139: Multi-unit Abutment read-only summary (full-arch Immediate Loading) */}
               {(procedure.phase2_data.multi_unit_abutment_placed === 'yes' ||
@@ -3819,9 +3837,6 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
-        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 2) && (procedure.phase2_data && (procedure.phase2_data.prosthetic_component || (procedure.phase2_data.prosthetic_components || []).length)
-          ? [procedure.phase2_data.prosthetic_component, ...(procedure.phase2_data.prosthetic_components || [])].includes('Immediate Loading Done')
-          : (procedure.loading_type || []).some((t: string) => /immediate/i.test(t))) && <TorqueSection procedureId={String(id)} context="phase2_temporary" title="Temporary prosthesis – tightening torque" />}
         {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 2) && <PatientPhotographSection procedureId={String(id)} phase={2} onChanged={() => loadProcedure()} />}
 
         {/* ═══════════ PHASE 3: SECOND STAGE SURGICAL - Full Data Display ═══════════ */}
@@ -3928,6 +3943,10 @@ export default function ProcedureDetailScreen() {
                 Measurements section header with a single "NA" line so the
                 section still appears in the readback (option (a) — keeps
                 visual structure). */}
+            {!!procedure.phase3_data?.provisional_prosthesis_type && (
+              <InfoRow icon="construct-outline" label="Provisional Prosthesis (Phase 3 re-evaluation)"
+                value={procedure.phase3_data.provisional_prosthesis_type === 'Other' ? (procedure.phase3_data.provisional_prosthesis_type_other || 'Other') : procedure.phase3_data.provisional_prosthesis_type} />
+            )}
             {(() => {
               const isqRaw = procedure.phase3_data?.isq_value;
               const haRaw = procedure.phase3_data?.healing_abutment_height;

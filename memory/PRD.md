@@ -7970,3 +7970,5 @@ Deployment: User needs to redeploy (Publish) so the widened gate + new row UI re
 - Torque cards: retention question removed; retention auto-picked from case details (guess_retention / saved cfg). Straight/Angled MUA chips kept.
 - Torque cards: retention question restored as a dropdown; torque wrench picker is now a dropdown (No wrench / registered wrenches / Other wrench) + Wrench list link.
 - Retention change / Straight-Angled toggle fetch manufacturer value (GET /screw-torque/recommendation); saves validated atomically; 422 'choose a reason' opens reason sheet.
+- Phase 2 review: amber strip shows Final + Provisional prosthesis; per implant provisional; Phase 2 torque inside Prosthetic Component, read-only with Edit (TorqueSection `lockable`).
+- Phase 3 form: Provisional prosthesis re-evaluation (ProvisionalProsthesisPicker, saved phase3_data.provisional_prosthesis_type[_other]) + deferred phase3_second_stage torque for immediately loaded implants, Phase 2 values as reference (phase2_reference), boxes start empty; no carry-forward from Phase 2.
