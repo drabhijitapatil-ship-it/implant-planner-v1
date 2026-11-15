@@ -30,6 +30,7 @@ import AugStep2Form, { emptyAugStep2 } from '../../../components/AugStep2Form';
 import PhaseStep2TabbedView from '../../../components/PhaseStep2TabbedView';
 import PrescriptionEditor from '../../../components/PrescriptionEditor';
 import GroupedDescDropdown from '../../../components/GroupedDescDropdown';
+import TorqueSection, { type TorqueHandle } from '../../../components/torque/TorqueSection';
 import { PROVISIONAL_GROUPED_OPTIONS } from '../../../constants/singleConventional';
 import {
   GROUP_A_PROVISIONAL_OPTIONS,
@@ -194,6 +195,26 @@ export default function Phase2SubmissionScreen() {
 
   // Notes
   const [studentNotes, setStudentNotes] = useState('');
+
+  // Provisional prosthesis screw torque (only implants with Immediate Loading Done); posted after submit-phase2.
+  const torqueRef = useRef<TorqueHandle>(null);
+  const immediateIdxs = implantPositions.map((_, i) => i).filter(i => effectivePcAt(i) === 'Immediate Loading Done');
+  const immediateFdis = immediateIdxs.map(i => String(implantPositions[i]));
+  const insertionByFdi = Object.fromEntries(implantPositions.map((p, i) => {
+    const v = parseFloat(torqueValues[i]);
+    return [String(p), isNaN(v) ? null : v];
+  }));
+  // Pre-fill the provisional with the Phase 1 Type of Provisional once Immediate Loading is picked (still editable).
+  const provPrefilled = useRef(false);
+  const anyImmediate = anyImplantHas('Immediate Loading Done');
+  useEffect(() => {
+    if (!anyImmediate || provPrefilled.current || !phase1TypeOfProvisional) return;
+    provPrefilled.current = true;
+    if (!prosthesisType) {
+      setProsthesisType(phase1TypeOfProvisional);
+      setProsthesisTypeOther(phase1TypeOfProvisionalOther);
+    }
+  }, [anyImmediate, phase1TypeOfProvisional, phase1TypeOfProvisionalOther, prosthesisType]);
 
   useEffect(() => { loadImplantPlan(); }, []);
 
@@ -572,6 +593,9 @@ export default function Phase2SubmissionScreen() {
       return;
     }
 
+    const torqueBody = anyImplantHas('Immediate Loading Done') ? torqueRef.current?.collect() : null;
+    if (torqueBody === false) return;
+
     setLoading(true);
     try {
       // iter-356: Compute payload for per-implant Prosthetic Component (Q4-b).
@@ -668,12 +692,23 @@ export default function Phase2SubmissionScreen() {
               }))
             : null,
       });
+      let torqueNote = '';
+      if (torqueBody) {
+        try {
+          await api.post(`/procedures/${id}/screw-torque`, torqueBody);
+          const blanks = (await api.get(`/procedures/${id}/screw-torque/warnings`, { params: { context: 'phase2_temporary' } })).data.not_recorded || [];
+          if (blanks.length) torqueNote = `\n\nScrew torque reminder:\n${blanks.map((b: any) => b.message).join('\n')}\nYou can add these later from the case page.`;
+        } catch (e: any) {
+          torqueNote = `\n\nScrew torque could not be saved (${e?.response?.data?.detail || 'network error'}). Please record it from the case page.`;
+        }
+      }
       const isInchargeSelfCreated = user?.role === 'implant_incharge' && createdByRole === 'implant_incharge' && user?.id === createdById;
       if (isInchargeSelfCreated) {
         try { await api.post(`/procedures/${id}/approve`, { action: 'approve', comment: '' }); } catch {}
+        if (torqueNote) Alert.alert('Phase 2 submitted', torqueNote.trim());
         setDoneCompleted(true);
       } else {
-        Alert.alert('Success', 'Phase 2 submitted successfully! Awaiting approval.',
+        Alert.alert('Success', `Phase 2 submitted successfully! Awaiting approval.${torqueNote}`,
           [{ text: 'OK', onPress: () => goBackOrHome() }]);
       }
     } catch (error: any) {
@@ -1690,7 +1725,7 @@ export default function Phase2SubmissionScreen() {
                 iter-Feb-2026: For pure Single Conventional Implant cases, use the
                 new grouped Provisional catalogue (matches Phase 1 Type of Provisional).
                 Options depend on Phase 1 procedure_type + teeth count per product spec. */}
-            {prostheticComponent === 'Immediate Loading Done' && (() => {
+            {anyImplantHas('Immediate Loading Done') && (() => {
               // iter-Feb-2026 / -B / -C — Group-aware provisional dropdown.
               // Uses `getEffectiveWorkflow` so overlap procedure types
               // (Immediate Implant / Sinus Lift / PET / GBR / Guided Surgery)
@@ -1721,7 +1756,7 @@ export default function Phase2SubmissionScreen() {
                   </Text>
                   <Text style={{ fontSize: 13, color: '#3E2723' }}>{phase1ProvisionalRef}</Text>
                   <Text style={{ fontSize: 11, color: '#8D6E63', marginTop: 6, fontStyle: 'italic' }}>
-                    Pick the actual provisional delivered at surgery below.
+                    Pre-filled below from Phase 1 — change it if a different provisional was delivered at surgery.
                   </Text>
                 </View>
               ) : null;
@@ -1818,6 +1853,11 @@ export default function Phase2SubmissionScreen() {
                 </View>
               );
             })()}
+
+            {anyImplantHas('Immediate Loading Done') && immediateFdis.length > 0 && (
+              <TorqueSection ref={torqueRef} deferred procedureId={String(id)} context="phase2_temporary" style={{ marginHorizontal: 0, marginTop: 8 }}
+                title="Provisional prosthesis – screw torque" fdis={immediateFdis} insertionTorques={insertionByFdi} />
+            )}
 
             {/* Access Channel Opening - shown when Immediate Loading Done
                 iter-356: in per-implant mode, only render rows for implants

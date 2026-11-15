@@ -127,14 +127,9 @@ class TestSave:
         r = save(ic, P_IMM, "phase4_final", self.J(applied_ncm=20, reason_code="other")); assert r.status_code == 422 and "note" in r.text.lower()
 
     def test_w3_phase2_only(self, ic):
-        # phase2 rec 15 Ncm; 40 > IT 35 → above + exceeds
+        # iter478: P_IMM Phase 2 Prosthetic Component = Cover Screw -> phase2_temporary torque is not stored for it
         r = save(ic, P_IMM, "phase2_temporary", self.J(applied_ncm=40, reason_code="supervisor_instruction")); assert r.status_code == 200, r.text
-        rec = r.json()["implants"][0]["joints"][0]["record"]
-        assert rec["exceeds_insertion_torque"] is True and rec["deviation"] == "above"
-        assert any(w["exceeds_insertion_torque"] for w in r.json()["warnings"])
-        # same value without reason (exceeds) → 422
-        r = save(ic, P_IMM, "phase2_temporary", self.J(applied_ncm=15)); assert r.status_code == 200
-        assert r.json()["implants"][0]["joints"][0]["record"]["deviation"] == "none"
+        assert r.json()["implants"] == [] and r.json()["warnings"] == []
 
     def test_deviation_pending_supersede(self, ic, sup):
         w = sup.post(BASE + "/torque-wrenches", json={"label": "TEST_W_snap", "type": "electronic", "last_calibrated_on": "2025-12-01"}).json(); CREATED["wrenches"].append(w["id"])

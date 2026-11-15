@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, Modal, ScrollView, Switch } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -77,11 +77,15 @@ export function WrenchBlock({ value, onChange }: { value: any; onChange: (w: any
   );
 }
 
-interface Props { procedureId: string; context: Ctx; title: string; delayedTemporaryId?: string; showHealingToggle?: boolean; onSaved?: () => void }
+interface Props { procedureId: string; context: Ctx; title: string; delayedTemporaryId?: string; showHealingToggle?: boolean; onSaved?: () => void;
+  /** Phase 2 form: no Save button — the parent collects the body via ref and posts it after its own submit. */
+  deferred?: boolean; fdis?: string[]; insertionTorques?: Record<string, number | null>; style?: any }
+/** collect(): false = validation failed (alert / reason sheet shown), null = nothing loaded, otherwise the POST body. */
+export interface TorqueHandle { collect: () => any }
 
 /** T1 / T2 / T3 / T8 — tightening torque per implant (FDI) and screw joint. The app records what the clinician reads off the wrench. */
-export default function TorqueSection({ procedureId, context, title, delayedTemporaryId, showHealingToggle, onSaved }: Props) {
-  const [open, setOpen] = useState(false);
+const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ procedureId, context, title, delayedTemporaryId, showHealingToggle, onSaved, deferred, fdis, insertionTorques, style }, ref) {
+  const [open, setOpen] = useState(!!deferred);
   const [data, setData] = useState<any>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [cards, setCards] = useState<Card[]>([]);
@@ -105,9 +109,11 @@ export default function TorqueSection({ procedureId, context, title, delayedTemp
     setJs(s);
   }, []);
   const load = useCallback(async () => {
-    const r = await api.get(`/procedures/${procedureId}/screw-torque`, { params: { context, delayed_temporary_id: delayedTemporaryId } });
+    const r = await api.get(`/procedures/${procedureId}/screw-torque`, { params: { context, delayed_temporary_id: delayedTemporaryId, all_implants: deferred || undefined } });
     apply(r.data);
-  }, [procedureId, context, delayedTemporaryId, apply]);
+  }, [procedureId, context, delayedTemporaryId, deferred, apply]);
+  const shown = fdis ? cards.filter((c) => fdis.includes(c.fdi)) : cards;
+  const insertionOf = (c: Card) => (insertionTorques && insertionTorques[c.fdi] != null ? insertionTorques[c.fdi] : c.insertion_torque_ncm);
   useEffect(() => { if (open && !data && !err) { load().catch(() => setErr(true)); api.get('/screw-torque/meta').then((r) => setMeta(r.data)).catch(() => {}); } }, [open, data, err, load]);
 
   const setCard = (fdi: string, patch: Partial<Card>) => setCards((cs) => cs.map((c) => {
@@ -122,19 +128,17 @@ export default function TorqueSection({ procedureId, context, title, delayedTemp
     const st = js[k(c.fdi, j.kind)];
     if (!st || (j.carry_forward && !st.retightened_today)) return [];
     if (st.method === 'torque_wrench' && !st.applied) return [];
-    return jointWarnings(st.applied ? parseInt(st.applied, 10) : null, st.method, j.recommended, c.insertion_torque_ncm, c.w3_applies);
+    return jointWarnings(st.applied ? parseInt(st.applied, 10) : null, st.method, j.recommended, insertionOf(c), deferred ? insertionOf(c) != null : c.w3_applies);
   };
 
-  const save = async () => {
-    for (const c of cards) for (const j of c.joints) {
+  const buildBody = () => {
+    for (const c of shown) for (const j of c.joints) {
       const st = js[k(c.fdi, j.kind)];
       const w = warnsFor(c, j);
-      if (st?.method === 'torque_wrench' && st.applied && !/^\d+$/.test(st.applied)) return showAlert('Check the value', `FDI ${c.fdi}: torque must be a whole number from 1 to 80 Ncm`);
-      if (w.length && !st?.reason_code) { setSheet({ key: k(c.fdi, j.kind), warns: w }); return; }
+      if (st?.method === 'torque_wrench' && st.applied && !/^\d+$/.test(st.applied)) { showAlert('Check the value', `FDI ${c.fdi}: torque must be a whole number from 1 to 80 Ncm`); return false; }
+      if (w.length && !st?.reason_code) { setSheet({ key: k(c.fdi, j.kind), warns: w }); return false; }
     }
-    setSaving(true);
-    try {
-      const body = { context, delayed_temporary_id: delayedTemporaryId, wrench, implants: cards.map((c) => ({
+    return { context, delayed_temporary_id: delayedTemporaryId, wrench, implants: shown.map((c) => ({
         fdi: c.fdi, retention: c.retention, mua_angled: c.mua_angled ?? null, mua_changed: !!c.mua_changed, healing_abutment_placed: c.healing_abutment_placed ?? null, cement: c.cement || null,
         joints: c.joints.map((j) => {
           const st = js[k(c.fdi, j.kind)] || { method: 'torque_wrench', applied: '' };
@@ -143,6 +147,14 @@ export default function TorqueSection({ procedureId, context, title, delayedTemp
             reason_code: st.reason_code || null, reason_note: st.reason_note || null, pending_final_torque: !!st.pending_final_torque, retorqued_10min: st.retorqued_10min ?? null,
             new_screw: st.new_screw ?? null, carried_forward: carried };
         }) })) };
+  };
+  useImperativeHandle(ref, () => ({ collect: () => (data ? buildBody() : null) }));
+
+  const save = async () => {
+    const body = buildBody();
+    if (!body) return;
+    setSaving(true);
+    try {
       const r = await api.post(`/procedures/${procedureId}/screw-torque`, body);
       apply(r.data);
       const blanks = (await api.get(`/procedures/${procedureId}/screw-torque/warnings`, { params: { context } })).data.not_recorded;
@@ -154,7 +166,7 @@ export default function TorqueSection({ procedureId, context, title, delayedTemp
 
   const copySame = (c: Card, j: Joint) => {
     const st = js[k(c.fdi, j.kind)];
-    setJs((s) => { const n = { ...s }; cards.forEach((o) => o.joints.forEach((oj) => {
+    setJs((s) => { const n = { ...s }; shown.forEach((o) => o.joints.forEach((oj) => {
       if (o.fdi !== c.fdi && oj.kind === j.kind && oj.recommended.text === j.recommended.text && (!oj.carry_forward || n[k(o.fdi, oj.kind)]?.retightened_today))
         n[k(o.fdi, oj.kind)] = { ...n[k(o.fdi, oj.kind)], method: st.method, applied: st.applied, reason_code: null };
     })); return n; });
@@ -165,7 +177,7 @@ export default function TorqueSection({ procedureId, context, title, delayedTemp
   const reasonsFor = (codes: string[]) => (meta?.reasons || []).filter((r) => r.for.some((f) => codes.includes(f)));
 
   return (
-    <View style={styles.wrap} testID={`torque-section-${context}`}>
+    <View style={[styles.wrap, style]} testID={`torque-section-${context}`}>
       <TouchableOpacity style={styles.head} onPress={() => setOpen(!open)} testID={`torque-toggle-${context}`}>
         <Ionicons name="construct-outline" size={20} color="#4527A0" />
         <Text style={styles.title}>{title}</Text>
@@ -178,12 +190,12 @@ export default function TorqueSection({ procedureId, context, title, delayedTemp
           <Text style={styles.small}>{"Manufacturer's recommended torque is shown for reference. Enter the value read off your torque wrench."}</Text>
           {canEdit && <WrenchBlock value={wrench} onChange={setWrench} />}
           {canEdit && <TouchableOpacity onPress={tickAll} style={styles.tickAll} testID="tick-all-retorque"><Ionicons name="checkmark-done" size={16} color="#4527A0" /><Text style={styles.linkText}>Tick for all screws: re-tightened after 10 minutes</Text></TouchableOpacity>}
-          {cards.length === 0 && <Text style={styles.small}>No implants for this section.</Text>}
-          {cards.map((c) => (
+          {shown.length === 0 && <Text style={styles.small}>No implants for this section.</Text>}
+          {shown.map((c) => (
             <View key={c.fdi} style={styles.card} testID={`torque-card-${c.fdi}`}>
               <Text style={styles.cardTitle}>FDI {c.fdi} · {[c.brand, c.system].filter(Boolean).join(' ')}{c.diameter ? ` · ${c.diameter} × ${c.length} mm` : ''}</Text>
-              {c.insertion_torque_ncm != null && <Text style={styles.small}>Insertion torque {c.insertion_torque_ncm} Ncm</Text>}
-              {!!data.loading?.[c.fdi]?.label && <Text style={styles.loadText}>{data.loading[c.fdi].label} · {data.loading[c.fdi].loading_date}{data.loading[c.fdi].final_loading_date ? `\nFinal loading · ${data.loading[c.fdi].final_loading_date}` : ''}</Text>}
+              {insertionOf(c) != null && <Text style={styles.small}>Insertion torque {insertionOf(c)} Ncm</Text>}
+              {!!data.loading?.[c.fdi]?.label && <Text style={styles.loadText}>{data.loading[c.fdi].label}{data.loading[c.fdi].loading_date ? ` · ${data.loading[c.fdi].loading_date}` : ''}{data.loading[c.fdi].final_loading_date ? `\nFinal loading · ${data.loading[c.fdi].final_loading_date}` : ''}</Text>}
               {showHealingToggle && (
                 <View style={styles.rowBetween}><Text style={styles.label}>Healing abutment placed</Text>
                   <Switch value={!!c.healing_abutment_placed} disabled={!canEdit} onValueChange={(v) => setCard(c.fdi, { healing_abutment_placed: v })} testID={`ha-placed-${c.fdi}`} /></View>
@@ -221,7 +233,7 @@ export default function TorqueSection({ procedureId, context, title, delayedTemp
                           <TextInput style={[styles.input, { flex: 1 }]} keyboardType="number-pad" placeholder="Tightening torque" value={st.applied} editable={canEdit && st.method === 'torque_wrench'}
                             onChangeText={(x) => setJ(key, { applied: x.replace(/[^0-9]/g, '').slice(0, 2), reason_code: null })} testID={`torque-input-${c.fdi}-${j.kind}`} />
                           <Text style={styles.unit}>Ncm</Text>
-                          {cards.length > 1 && canEdit && !!st.applied && <TouchableOpacity onPress={() => copySame(c, j)} testID={`copy-${c.fdi}-${j.kind}`}><Text style={styles.linkText}>Copy to same component</Text></TouchableOpacity>}
+                          {shown.length > 1 && canEdit && !!st.applied && <TouchableOpacity onPress={() => copySame(c, j)} testID={`copy-${c.fdi}-${j.kind}`}><Text style={styles.linkText}>Copy to same component</Text></TouchableOpacity>}
                         </View>
                         <View style={styles.chips}>{METHODS.map(([m, l]) => <TouchableOpacity key={m} disabled={!canEdit} style={[styles.chipS, st.method === m && styles.chipOn]} onPress={() => setJ(key, { method: m, applied: m === 'torque_wrench' ? st.applied : '', reason_code: null })}><Text style={[styles.chipText, st.method === m && styles.chipTextOn]}>{l}</Text></TouchableOpacity>)}</View>
                         {w.map((x) => <Text key={x.code} style={styles.warn} testID={`warn-${x.code}-${c.fdi}`}>{x.msg}</Text>)}
@@ -249,7 +261,7 @@ export default function TorqueSection({ procedureId, context, title, delayedTemp
           ))}
           <View style={styles.rowBetween}>
             <TouchableOpacity onPress={() => setHist(true)} testID="torque-history-btn"><Text style={styles.linkText}>Torque history</Text></TouchableOpacity>
-            {canEdit && cards.length > 0 && <TouchableOpacity style={[styles.saveBtn, saving && { opacity: 0.5 }]} disabled={saving} onPress={save} testID={`torque-save-${context}`}>
+            {canEdit && !deferred && shown.length > 0 && <TouchableOpacity style={[styles.saveBtn, saving && { opacity: 0.5 }]} disabled={saving} onPress={save} testID={`torque-save-${context}`}>
               {saving ? <ActivityIndicator color="#FFF" /> : <Text style={styles.saveText}>Save torque</Text>}</TouchableOpacity>}
           </View>
         </View>
@@ -272,10 +284,12 @@ export default function TorqueSection({ procedureId, context, title, delayedTemp
             <Text style={styles.saveText}>Done</Text></TouchableOpacity>
         </View></View>
       </Modal>
+      {deferred && open && data && canEdit && <Text style={styles.small}>Torque is saved when you submit Phase 2.</Text>}
       <TorqueHistoryModal visible={hist} procedureId={procedureId} onClose={() => setHist(false)} />
     </View>
   );
-}
+});
+export default TorqueSection;
 
 export const styles = StyleSheet.create({
   wrap: { backgroundColor: '#FFF', borderRadius: 14, marginHorizontal: 16, marginBottom: 16, padding: 14, paddingBottom: 20, borderLeftWidth: 4, borderLeftColor: '#4527A0' },
@@ -288,10 +302,10 @@ export const styles = StyleSheet.create({
   cardTitle: { fontSize: 14, fontWeight: '700', color: '#263238' },
   loadText: { fontSize: 12, color: '#2E7D32', fontWeight: '600', marginTop: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 4 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: '#D1D9E6', minHeight: 36, justifyContent: 'center' },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: '#D1D9E6', minHeight: 36, justifyContent: 'center', maxWidth: '100%' },
   chipS: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: '#D1D9E6', minHeight: 32, justifyContent: 'center' },
   chipOn: { backgroundColor: '#4527A0', borderColor: '#4527A0' },
-  chipText: { fontSize: 12, color: '#37474F', fontWeight: '600' },
+  chipText: { fontSize: 12, color: '#37474F', fontWeight: '600', flexShrink: 1 },
   chipTextOn: { color: '#FFF' },
   joint: { marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: '#F7F8FC' },
   pending: { borderWidth: 1, borderColor: '#F9A825', backgroundColor: '#FFFDE7' },

@@ -3819,7 +3819,9 @@ export default function ProcedureDetailScreen() {
           </View>
         )}
 
-        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 2) && (procedure.loading_type || []).some((t: string) => /immediate/i.test(t)) && <TorqueSection procedureId={String(id)} context="phase2_temporary" title="Temporary prosthesis – tightening torque" />}
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 2) && (procedure.phase2_data && (procedure.phase2_data.prosthetic_component || (procedure.phase2_data.prosthetic_components || []).length)
+          ? [procedure.phase2_data.prosthetic_component, ...(procedure.phase2_data.prosthetic_components || [])].includes('Immediate Loading Done')
+          : (procedure.loading_type || []).some((t: string) => /immediate/i.test(t))) && <TorqueSection procedureId={String(id)} context="phase2_temporary" title="Temporary prosthesis – tightening torque" />}
         {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 2) && <PatientPhotographSection procedureId={String(id)} phase={2} onChanged={() => loadProcedure()} />}
 
         {/* ═══════════ PHASE 3: SECOND STAGE SURGICAL - Full Data Display ═══════════ */}

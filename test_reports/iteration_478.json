@@ -1,0 +1,42 @@
+{
+  "summary": "Iter 478 tests the Phase 2 'Immediate Loading Done' changes: pre-filled provisional and a deferred TorqueSection. BACKEND: 26/26 pass. That is 6 new tests in tests/test_screw_torque_phase2_iter478.py plus the 20 regression tests in test_screw_torque.py and test_screw_torque_iter477.py; one old test had to be updated because the new filter changed what it sees. GET phase2_temporary returns only the implants marked 'Immediate Loading Done', following the per-implant list or the case-level value (any other case-level value gives none). all_implants=true returns all implants. With no Phase 2 prosthetic component, all implants are returned. In loading_info, Phase 2 overrides Phase 1 in both directions (Immediate over Delayed, Cover Screw over Immediate). POST and warnings still work. I also ran a manual API flow: submit-phase2 with per-implant [Cover, ILD, HA, ILD], then the torque POST. Only FDIs 32 and 42 were returned, the record was created with context phase2_temporary, the warnings call listed FDI 42 as not recorded, and an out-of-range value without a reason got 422. FRONTEND at 375x667, IC on TEST_MUA_88c4430c (temporarily seeded, then fully restored). On submit-phase2, picking Immediate on implants #32 and #42 shows the amber Phase 1 reference banner. The Group A provisional dropdown is pre-filled with 'Splinted screw-retained provisional FPD' and can be changed. torque-section-phase2_temporary opens already expanded with cards for 32 and 42 only, no Save torque button, and the 'Torque is saved when you submit Phase 2.' note. The insertion torque typed in the form (32) shows on the card, and the torque input accepts typing. The purple Phase 1 plan box sits above Prosthetic Component. On the case page, the Phase 2 card shows only FDIs 32 and 42 when Phase 2 has ILD. It is hidden when Phase 2 is Cover Screw. With no Phase 2 component and Phase 1 Immediate, it falls back and shows all 4. Save torque works there; a value out of range opens the reason sheet, and after choosing a reason it saves (record persisted). Regression on 699fbfa1: the Phase 4 section still has its Save button and cards for 14, 16 and 26. NOT TESTED: a real Phase 2 submit through the UI (it needs IOPA uploads through the upload picker). Torque posting after submit was checked by code review plus the API simulation only. No deprecated Expo packages were found in the reviewed files.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/procedures/{id}/screw-torque (context=phase2_temporary)", "issue": "Saving does not check which implants are immediately loaded. Records are accepted for FDIs that Phase 2 did not mark 'Immediate Loading Done', and they are then hidden from the POST response, the GET and the case page. Example: P_IMM FDI 14 (Phase 2 = Cover Screw). Cases saved before this change, where Phase 1 was Immediate but Phase 2 is Cover Screw or Healing Abutment, can therefore hold hidden phase2_temporary records."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TorqueSection card loading label", "issue": "When loading_date is null, the label reads 'Loaded with temporary prosthesis (immediate) · ' with a separator and no date. This happens after Phase 2 is submitted when there is no placement_date or phase2_actual_done_date. Reference: components/torque/TorqueSection.tsx:198", "testID": "torque-card-{fdi}", "priority": "low"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "submit-phase2 (TorqueSection inside the Prosthetic Component section)", "issues": ["At 375px the retention chips run past the card's right edge. Measured: card right edge 326px; chip ret-32-screw_direct ends at 360px and ret-32-stud_attachment at 363px. The section is nested with marginHorizontal:-16 inside a padded section, and the long chip labels do not wrap or shrink. Give the chips flexShrink/maxWidth:'100%' or remove the nesting padding. Reference: app/procedures/submit-phase2/[id].tsx:1858 and components/torque/TorqueSection.tsx:207"]}
+    ],
+    "react_native_issues": [
+      {"component": "Unexpected text node", "issue": "This console error appears on submit-phase2 when any per-implant Prosthetic Component is picked, and also on the case details page: 'Unexpected text node: . A text node cannot be a child of a <View>'. It is probably not caused by this feature (it also fires for Cover Screw). The LogBox toast covers the bottom of the screen in dev, and tapping it opens a full-screen LogBox. I could not find the source; look for a stray '.' or string rendered directly under a View."},
+      {"component": "Require cycle", "issue": "Warning 'Require cycle: components/torque/TorqueSection.tsx -> TorqueHistoryModal.tsx -> TorqueSection.tsx'. Reference: components/torque/TorqueHistoryModal.tsx"}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_screw_torque_phase2_iter478.py", "/app/backend/tests/manual_phase2_submit_torque_flow_iter478.py", "/app/backend/tests/test_screw_torque.py", "/app/backend/tests/test_screw_torque_iter477.py", "/app/test_reports/pytest/pytest_iter478.xml"],
+  "action_items": [
+    "Fix the retention chips overflowing the TorqueSection card in the Phase 2 form at 375px.",
+    "In save_section, for context phase2_temporary, ignore or reject FDIs that are not Immediate Loading Done once Phase 2 is submitted. Or decide how to show existing hidden phase2_temporary records.",
+    "Don't render ' · ' when loading_date is null in the TorqueSection loading label.",
+    "Find and fix the 'Unexpected text node: .' under a <View> (submit-phase2 per-implant picker, case details page).",
+    "Optional: in the deferred Phase 2 flow, if TorqueSection data has not loaded yet (collect() returns null), torque is skipped with no reminder. Consider showing the reminder in that case too."
+  ],
+  "critical_code_review_comments": [
+    "submit-phase2/[id].tsx is 2512 lines and procedures/[id].tsx is 6510 lines, well over the 700-line guideline.",
+    "Order in handleSubmit is correct: torque is collected (and can block with the reason sheet) only after all other validations, and is posted only after submit-phase2 succeeds. A torque failure is non-blocking and shows in the success alert.",
+    "The pre-fill runs once (provPrefilled ref). For a legacy or overlap procedure type that uses the renderDropdown options, a Phase 1 grouped provisional value may not be one of the listed options."
+  ],
+  "updated_files": ["/app/backend/tests/test_screw_torque.py (test_w3_phase2_only now reads the record via all_implants=true, because P_IMM's Phase 2 is Cover Screw and the new filter hides FDI 14)", "/app/backend/tests/test_screw_torque_phase2_iter478.py (new)", "/app/backend/tests/manual_phase2_submit_torque_flow_iter478.py (new)"],
+  "success_rate": {"backend": "100% (26/26)", "frontend": "~90% (all requested checks pass; real UI submit not executed; 1 design issue)"},
+  "seed_data_creation": "TEST_MUA_88c4430c (69f640160ae04a75cf8d0cd8) was changed temporarily: implant_procedure_type set to Multiple Conventional Implants, plus type_of_provisional, phase2_preop_completed_at, status and phase2_data. All fields were restored from a snapshot and verified equal. Torque records I created were deleted, and so were the 5 notifications created by the API submit-phase2 (deleted by id). Access logs were left in place.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use TEST_MUA_88c4430c (69f64016…, phase1_approved, Delayed Loading, FDIs 31/32/41/42, consent on file) for the Phase 2 form. Temporarily set phase2_preop_completed_at, type_of_provisional and implant_procedure_type='Multiple Conventional Implants' (per-implant mode, Group A dropdown), then restore. Option testIDs are per-implant-prosthetic-{idx}-option-Cover-Screw-Placed / Healing-Abutment-Placed / Immediate-Loading-Done. The LogBox 'Unexpected text node' toast sits at the bottom; dismiss it with mouse.click(308,632) or scroll targets away from it. The case page shows the torque section only when the status is past phase1_approved (e.g. pending_phase2).",
+  "rca_of_issue": "test_screw_torque.py::test_w3_phase2_only failed (IndexError) because P_IMM has phase2_data.prosthetic_component='Cover Screw'. The new phase2_immediate_idxs filter now returns no implants, so the POST response's implants list was empty. This is expected new behaviour, and the test was updated."
+}

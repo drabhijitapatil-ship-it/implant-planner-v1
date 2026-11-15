@@ -151,6 +151,16 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
                         "placement_date": imp.get("placement_date")})
         return sorted(out, key=lambda x: (x["fdi"][:1], x["fdi"]))
 
+    def phase2_immediate_idxs(proc) -> Optional[set]:
+        """Implant indexes marked 'Immediate Loading Done' in the Phase 2 Prosthetic Component; None until Phase 2 is submitted."""
+        p2 = proc.get("phase2_data") or {}
+        pcs, pc = p2.get("prosthetic_components"), p2.get("prosthetic_component")
+        if isinstance(pcs, list) and pcs:
+            return {i for i, v in enumerate(pcs) if v == "Immediate Loading Done"}
+        if not pc:
+            return None
+        return {i["idx"] for i in implants_of(proc)} if pc == "Immediate Loading Done" else set()
+
     async def recommendation(imp: Dict[str, Any], kind: str, stage: str, mua_angled: Optional[bool]) -> Dict[str, Any]:
         """§6.2 — manufacturer value from the implant library for that system & component type, never a generic value."""
         none = {"min": None, "max": None, "source": "none", "text": "No manufacturer value on file", "library_record_id": None, "library_version": None}
@@ -217,14 +227,15 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
     async def loading_info(proc: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
         """§6.11 — computed per implant so it always follows corrections / deletions (BR-31..34)."""
         imps = implants_of(proc)
-        immediate = any("immediate" in str(x).lower() for x in (proc.get("loading_type") or []))
+        p1_immediate = any("immediate" in str(x).lower() for x in (proc.get("loading_type") or []))
+        imm = phase2_immediate_idxs(proc)
         surgery = proc.get("phase2_actual_done_date") or (proc.get("phase2") or {}).get("surgery_date")
         final = proc.get("phase4_step2_done_date")
         dts = [d async for d in db.delayed_temporaries.find({"procedure_id": str(proc["_id"]), "deleted": {"$ne": True}})]
         out = {}
         for imp in imps:
             first, label = None, None
-            if immediate:
+            if (imp["idx"] in imm) if imm is not None else p1_immediate:
                 first, label = imp.get("placement_date") or surgery, "temporary_immediate"
             if not first:
                 ds = sorted(d["delivered_on"] for d in dts if imp["fdi"] in (d.get("implant_fdis") or []) and d.get("delivered_on"))
@@ -283,12 +294,16 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
 
     # ───────────────────────── torque section (T1/T2/T3/T8) ─────────────────────────
     @r.get("/procedures/{pid}/screw-torque")
-    async def section(pid: str, context: str, delayed_temporary_id: Optional[str] = None, current_user: dict = Depends(get_current_user)):
+    async def section(pid: str, context: str, delayed_temporary_id: Optional[str] = None, current_user: dict = Depends(get_current_user),
+                      all_implants: bool = False):
         if context not in CONTEXTS[:4]:
             raise HTTPException(status_code=400, detail="Unknown context")
         proc = await load(pid, current_user)
         stage = STAGE[context]
         imps = implants_of(proc)
+        imm = phase2_immediate_idxs(proc)
+        if context == "phase2_temporary" and imm is not None and not all_implants:
+            imps = [i for i in imps if i["idx"] in imm]  # only immediately loaded implants (Phase 2 Prosthetic Component)
         if delayed_temporary_id:
             dt = await db.delayed_temporaries.find_one({"_id": oid(delayed_temporary_id), "procedure_id": pid})
             if not dt:
@@ -432,9 +447,10 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
         visit_date = body.visit_date or date.today().isoformat()
         snap = await wrench_snapshot(current_user, body.wrench)
         warns, cfg = [], {}
+        imm = phase2_immediate_idxs(proc) if body.context == "phase2_temporary" else None
         for ii in body.implants:
             imp = imps.get(ii.fdi)
-            if not imp or ii.retention not in MATRIX:
+            if not imp or ii.retention not in MATRIX or (imm is not None and imp["idx"] not in imm):
                 continue
             cfg[ii.fdi] = {"retention": ii.retention, "mua_angled": ii.mua_angled, "mua_changed": ii.mua_changed,
                            "healing_abutment_placed": ii.healing_abutment_placed,
