@@ -779,3 +779,45 @@ async def research_values(db, proc: Dict[str, Any]) -> Dict[str, Any]:
             v.setdefault("phase3.delayed_temporary.type", d["temporary_type"])
             v.setdefault("phase3.delayed_temporary.delivered_on", d["delivered_on"])
     return out
+
+
+COMPARE_COLS = [("phase2", ["phase2_temporary"]), ("phase3", ["phase3_second_stage", "phase3_delayed_temporary"]), ("phase4", ["phase4_final"])]
+
+
+def _ptype(v, other):
+    return (other or "Other") if v == "Other" else (v or None)
+
+
+async def comparison(db, proc: Dict[str, Any]) -> Dict[str, Any]:
+    """Phase 2 / 3 / 4 torque side by side per implant + joint (latest active record per phase)."""
+    pid = str(proc["_id"])
+    recs = [x async for x in db.torque_records.find({"procedure_id": pid, "superseded_by": None, "voided": {"$ne": True},
+                                                       "context": {"$in": [c for _, cs in COMPARE_COLS for c in cs]}}).sort("recorded_at", 1)]
+    rows: Dict[tuple, Dict[str, Any]] = {}
+    for x in recs:
+        row = rows.setdefault((x["fdi"], x["joint_kind"]), {"fdi": x["fdi"], "kind": x["joint_kind"], "label": JOINT_LABEL.get(x["joint_kind"], x["joint_kind"]),
+                                                          "system": " ".join(v for v in (x.get("brand"), x.get("system")) if v)})
+        for col, ctxs in COMPARE_COLS:
+            if x["context"] in ctxs:
+                cur = row.get(col)
+                # Phase 3: second-stage beats a delayed temporary; otherwise the latest record wins.
+                if cur and cur["context"] == "phase3_second_stage" and x["context"] != "phase3_second_stage":
+                    continue
+                row[col] = {"context": x["context"], "applied_ncm": x.get("applied_ncm"), "method": x.get("method"), "visit_date": x.get("visit_date"),
+                            "deviation": x.get("deviation"), "recommendation_text": x.get("recommendation_text"), "carried_forward": bool(x.get("carried_forward"))}
+    out = []
+    for row in sorted(rows.values(), key=lambda r: (r["fdi"][:1], r["fdi"], r["label"])):
+        prev = None
+        for col, _ in COMPARE_COLS:
+            c = row.get(col)
+            if not c:
+                continue
+            c["delta"] = (c["applied_ncm"] - prev) if (prev is not None and c["applied_ncm"] is not None) else None
+            if c["applied_ncm"] is not None:
+                prev = c["applied_ncm"]
+        out.append(row)
+    p2, p3, p4 = proc.get("phase2_data") or {}, proc.get("phase3_data") or {}, proc.get("phase4_step1_data") or {}
+    return {"rows": out, "prosthesis": {
+        "final": _ptype(p4.get("ma_final_prosthesis_type"), p4.get("ma_final_prosthesis_type_other")) or _ptype(proc.get("prosthetic_plan"), proc.get("prosthetic_plan_other")),
+        "provisional_phase2": _ptype(p2.get("prosthesis_type"), p2.get("prosthesis_type_other")),
+        "provisional_phase3": _ptype(p3.get("provisional_prosthesis_type"), p3.get("provisional_prosthesis_type_other"))}}

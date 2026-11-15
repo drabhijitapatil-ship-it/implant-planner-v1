@@ -15234,6 +15234,61 @@ async def generate_case_report(
         add_section_title("Phase 5 - Follow-up & Maintenance", 244, 143, 177)
         _render_tabbed_phase_data(pdf, safe, add_field, p5, 5, _is_zyg_case_local)
 
+    # ── Prosthesis & Screw Torque summary (Phase 2 / 3 / 4 side by side) ─────
+    try:
+        import screw_torque as _st_mod
+        _cmp = await _st_mod.comparison(db, procedure)
+    except Exception as _e:
+        logging.getLogger(__name__).exception("case-report torque section failed: %s", _e)
+        _cmp = None
+    if _cmp and (_cmp["rows"] or any(_cmp["prosthesis"].values())):
+        if pdf.get_y() > 200:
+            pdf.add_page()
+        add_section_title("Prosthesis & Screw Torque", 69, 39, 160)
+        _pp = _cmp["prosthesis"]
+        add_field("Final Prosthesis", _pp.get("final"))
+        if _pp.get("provisional_phase2"):
+            add_field("Provisional (Phase 2)", _pp["provisional_phase2"])
+        if _pp.get("provisional_phase3") and _pp.get("provisional_phase3") != _pp.get("provisional_phase2"):
+            add_field("Provisional (Phase 3)", _pp["provisional_phase3"])
+        if _cmp["rows"]:
+            pdf.ln(2)
+            _w = [20, 40, 40, 40, 40]
+            pdf.set_font("Helvetica", "B", 9)
+            pdf.set_fill_color(237, 231, 246)
+            for _h, _ww in zip(["Implant", "Screw joint", "Phase 2 provisional", "Phase 3 re-check", "Phase 4 final"], _w):
+                pdf.cell(_ww, 7, safe(_h), border=1, fill=True)
+            pdf.ln()
+            _mlabel = {"hand_tightened": "Hand-tightened", "not_recorded": "Not recorded"}
+            for _r in _cmp["rows"]:
+                pdf.set_font("Helvetica", "", 8.5)
+                pdf.set_text_color(0, 0, 0)
+                pdf.cell(_w[0], 7, safe(_r["fdi"]), border=1)
+                pdf.cell(_w[1], 7, safe(_r["label"][:26]), border=1)
+                for _i, _col in enumerate(["phase2", "phase3", "phase4"]):
+                    _c = _r.get(_col)
+                    if not _c:
+                        pdf.set_text_color(150, 150, 150)
+                        _txt = "-"
+                    else:
+                        _txt = f"{_c['applied_ncm']} Ncm" if _c.get("applied_ncm") is not None else _mlabel.get(_c.get("method"), _c.get("method") or "-")
+                        if _c.get("delta"):
+                            _txt += f" ({'+' if _c['delta'] > 0 else ''}{_c['delta']})"
+                        if _c.get("deviation") in ("below", "above"):
+                            pdf.set_text_color(198, 40, 40)
+                        elif _c.get("delta"):
+                            pdf.set_text_color(230, 81, 0)
+                        else:
+                            pdf.set_text_color(0, 0, 0)
+                    pdf.cell(_w[2 + _i], 7, safe(_txt), border=1)
+                pdf.set_text_color(0, 0, 0)
+                pdf.ln()
+            pdf.set_font("Helvetica", "I", 8)
+            pdf.set_text_color(90, 90, 90)
+            pdf.multi_cell(0, 5, safe("Amber = changed from the previous phase (difference in brackets). Red = outside the manufacturer's recommended torque."))
+            pdf.set_text_color(0, 0, 0)
+        pdf.ln(4)
+
     # ── AI-Generated Summaries (editable; included verbatim in PDF) ─────
     ai_clinical = (procedure.get("ai_case_summary") or "").strip()
     ai_surgical = (procedure.get("ai_surgical_notes") or "").strip()
@@ -24755,6 +24810,12 @@ api_router.include_router(_screw_torque.build_router(db, get_current_user, _phot
 async def screw_torque_research_values(procedure_id: str, current_user: dict = Depends(get_current_user)):
     proc = await _photo_svc.load_proc(procedure_id, current_user)
     return {"values": await _screw_torque.research_values(db, proc)}
+
+
+@api_router.get("/procedures/{procedure_id}/screw-torque/comparison")
+async def screw_torque_comparison(procedure_id: str, current_user: dict = Depends(get_current_user)):
+    proc = await _photo_svc.load_proc(procedure_id, current_user)
+    return await _screw_torque.comparison(db, proc)
 
 
 async def _photo_signoff_notice(procedure_id: str, phase: int, actor: dict):

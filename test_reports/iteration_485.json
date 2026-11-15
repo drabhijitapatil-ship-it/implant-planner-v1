@@ -1,0 +1,41 @@
+{
+  "summary": "Iteration 485 tested the Torque Comparison view (Phase 2/3/4) and the 'Prosthesis & Screw Torque' section in the Case Report PDF. BACKEND: 10/10 new tests pass (tests/test_torque_comparison_iter485.py) and 64/64 pass when run with the earlier screw torque suites. Verified: 401 without auth; response shape; deltas (P2 15 -> P3 20 (+5) -> P4 35 (+15), MUA 25 -> 25 (delta 0) -> 30 (+5)); only the latest active record is used (a re-saved Phase 3 of 18 gives Phase 4 a delta of +17); voided records are ignored; second-stage wins over a delayed temporary, and the delayed temporary is used when there is no second-stage record; prosthesis types are read from the phase data, including the 'Other' text. PDF (checked with pypdf): the section appears before 'AI Clinical Summary' with Final, Provisional (Phase 2) and Provisional (Phase 3), the table headers, and '35 Ncm (+17)' / '18 Ncm (+3)'. Phase 3 provisional is hidden when it matches Phase 2. The PDF still generates for a case with no torque records (section left out). FRONTEND (375x667, IC login, case 6a8337dd seeded then restored): the card sits after the Phase 4 torque section (checked on 699fbfa1) and is collapsed by default. The toggle is 317x44 and expands and collapses. Seeded case shows cmp-card-PL1/PR1/ZL1/ZR1/ZR2. Cells: amber background #FFF3E0 with orange text and '-3 Ncm' / '+5 Ncm' / '+48 Ncm'; red background #FFEBEE with red text when deviation is 'above' (set directly in the DB because no recommendation exists for this Refirm Z-Series case, so live data was 'not_assessed'); missing cells show '—'; unchanged cells (delta 0) stay neutral. The empty-state text shows correctly. One design issue: at 375px the Phase 4 column is mostly off-screen inside a horizontal ScrollView with no scroll indicator.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/procedures/{id}/case-report", "issue": "The torque comparison call is wrapped in a bare 'except Exception: _cmp = None' with no logging. A failure silently drops the section."},
+      {"endpoint": "POST /api/procedures/{id}/case-report", "issue": "The torque table header row is not repeated when the table breaks across pages (only an add_page if get_y > 200 before the title)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Torque comparison freshness", "issue": "The card fetches only when it is opened. If a user saves Phase 2/3/4 torque while the card is open, it keeps showing old values until it is collapsed and reopened.", "affected_testIDs": ["torque-comparison"]}
+    ],
+    "design_issues": [
+      {"screen": "procedures/[id] - TorqueComparisonCard", "issues": [
+        "At 375px the joint column (110) plus 3 x 92 cells is 386px, but only about 297px is available. The Phase 4 final column (x=334..426, card right edge 346) is mostly clipped, and showsHorizontalScrollIndicator={false} hides any hint to swipe. The most important change (Phase 4) is not visible without discovery. Shrink the column widths (e.g. joint 84, cells 70) or show the scroll indicator.",
+        "There is no bottom margin between the card and the next 'Patient Photograph' card, so they visually touch. The card style also differs from its siblings (no left accent border).",
+        "The floating AI FAB covers the right-most cells while scrolling (this is general across the screen)."
+      ]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_torque_comparison_iter485.py", "/app/backend/tests/_iter485_seed_ui.py", "/app/test_reports/pytest/iter485_all.xml"],
+  "action_items": [
+    "TorqueComparisonCard: make the Phase 4 column visible at 375px (reduce jointCol/cell widths or show the horizontal scroll indicator).",
+    "Optional: refresh the comparison when torque sections save (e.g. a reload key or refetch on focus).",
+    "Optional: log the exception in the case-report torque section instead of swallowing it silently."
+  ],
+  "critical_code_review_comments": [
+    "comparison(): the delta uses the previous non-null phase value. A delta of 0 is returned as 0, and the UI treats it as unchanged (correct).",
+    "comparison(): rows are sorted by (fdi[:1], fdi, label) as plain strings. That works for alphanumeric FDIs (PL1, ZR1) but numeric FDIs sort by string order, which is fine for two-digit FDIs.",
+    "The PDF and the API share the same comparison() function, so there is no duplication."
+  ],
+  "updated_files": ["/app/backend/tests/test_torque_comparison_iter485.py (new)", "/app/backend/tests/_iter485_seed_ui.py (new)"],
+  "success_rate": {"backend": "100%", "frontend": "95% (functional 100%; Phase 4 column clipped on mobile)"},
+  "seed_data_creation": "Case 6a8337dd was snapshotted (_iter483_snapshot.py snap), seeded with Phase 2/3/4 torque via the API, and one phase4 record was set to deviation 'above' in the DB. It was restored afterwards: 26 new records deleted, procedure doc replaced, torque_records count 0. The pytest fixture also restores 6a8337dd and 699fbfa1.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Case 6a8337dd (status phase2_approved): Phase 4 TorqueSection is hidden, so the comparison card renders after the Phase 2 section. Use 699fbfa1 to check placement after phase4_final. Seed with tests/_iter485_seed_ui.py after '_iter483_snapshot.py snap' and run '_iter483_snapshot.py restore' afterwards. The Refirm Z-Series has no recommendation, so deviation is 'not_assessed'. Set the deviation in the DB to test red cells."
+}

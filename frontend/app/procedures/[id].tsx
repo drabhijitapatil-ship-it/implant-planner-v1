@@ -73,6 +73,7 @@ import ClinicalDiagnosisCard from '../../components/ClinicalDiagnosisCard';
 import ImplantInfoCard from '../../components/ImplantInfoCard';
 import PatientPhotographSection from '../../components/photos/PatientPhotographSection';
 import TorqueSection from '../../components/torque/TorqueSection';
+import TorqueComparisonCard from '../../components/torque/TorqueComparisonCard';
 import DelayedTemporarySection from '../../components/torque/DelayedTemporarySection';
 import ScrewCheckSection from '../../components/torque/ScrewCheckSection';
 import PulsingDoubleArrow from '../../components/onboarding/primitives/PulsingDoubleArrow';
@@ -4614,6 +4615,7 @@ export default function ProcedureDetailScreen() {
         )}
 
         {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 4) && <TorqueSection procedureId={String(id)} context="phase4_final" title="Final prosthesis – tightening torque" />}
+        {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 2) && <TorqueComparisonCard procedureId={String(id)} />}
         {user?.role !== 'nurse' && photoPhaseVisible(procedure.status, 4) && <PatientPhotographSection procedureId={String(id)} phase={4} showAlbumCard onChanged={() => loadProcedure()} />}
 
         {!!procedure.stage2_surgical_remark && !procedure.phase3_data && (
