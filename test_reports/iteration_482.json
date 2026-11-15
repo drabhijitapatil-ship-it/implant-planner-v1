@@ -1,0 +1,30 @@
+{
+  "summary": "Iteration 482 retested the iteration 481 torque issues as the IC on case 699fbfa1, Phase 4 final, at 375x667. Every requested item PASSES. (1) HIGH fix: tapping Straight/Angled multi-unit calls GET /screw-torque/recommendation with kind=multi_unit_abutment and mua_angled=false/true. FDI 26 updates to 'Recommended 30 Ncm' for Straight and 'Recommended 15 Ncm' for Angled. On Angled, entering 30 shows W2 'Above the manufacturer's recommended 15 Ncm'. Toggling back to Straight clears W2 and toggling to Angled again restores it. Save opens the reason sheet with the W2 reasons; choosing supervisor_instruction, then Done, then Save gives 200 'Torque saved'. The DB record is 30 / above / supervisor_instruction / recommended_min 15, and the cfg has mua_angled true. After a reload the server-loaded card shows Angled at 15 with W2, and tapping Straight re-fetches 30. (2) Fallback: the recommendation route was blocked, so the 'Manufacturer value unavailable' alert appeared and the stale 30 stayed on screen. Entering 30 with Angled showed no W2 in the UI, and Save returned the backend 422 'FDI 26 – Multi-unit abutment: choose a reason'. The reason sheet opened with all 8 reasons, not a dead-end alert. Choosing screw_or_driver_damaged, then Done, then Save gives 200 'Torque saved' with a new record that supersedes the earlier one. (3) The fetch-failure alert is confirmed both live and in the code. (4) Backend: a rejected 422 save leaves user_prefs.torque_wrench unchanged, whether it was unset before or set by an earlier successful save. Backend tests: 4/4 pass in the new test_screw_torque_iter482.py, and all 39 tests in tests/test_screw_torque*.py pass. Only minor, non-blocking UX notes were found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TorqueSection fallback reason sheet", "issue": "The 422 fallback sheet always includes W1, so the 'Bring to full torque later' switch and W1-only reasons such as low_primary_stability also appear for an ABOVE deviation. The backend keeps pending only for 'below', so no data is corrupted, but the choices can mislead. Option: re-fetch the recommendation for that joint and compute the real warnings, or parse the direction. Reference: TorqueSection.tsx:197", "testID": "reason-sheet / pending-switch", "priority": "LOW"},
+      {"component": "TorqueSection changeAngled / fetchRec", "issue": "If the fetch fails, the chip shows Angled but the joint keeps the old Straight recommendation text (the alert does explain this). There is also no sequence guard: with fast Straight/Angled toggling, an older response that arrives late could overwrite the newer one. Option: tag requests with the angled value and ignore stale responses, or set the text to 'Save to look up…' on failure. Reference: TorqueSection.tsx:141-155", "testID": "rec-26-multi_unit_abutment", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [{"screen": "Torque section", "issues": ["The Straight/Angled multi-unit chips still have no testID. Add mua-straight-{fdi} / mua-angled-{fdi}."]}],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_screw_torque_iter482.py", "/app/test_reports/pytest/pytest_iter482.xml", "/app/test_reports/pytest/pytest_iter482_regression.xml"],
+  "action_items": [
+    "LOW: Fallback reason sheet: use the actual deviation direction (re-fetch the recommendation) so the W1 pending switch and reasons do not appear for above-range values.",
+    "LOW: Add a stale-response guard to fetchRec for rapid Straight/Angled toggles.",
+    "LOW: Add testIDs to the Straight/Angled multi-unit chips."
+  ],
+  "critical_code_review_comments": [
+    "screw_torque.py:469-471: wrench_snapshot (the prefs upsert) now runs only in the non-dry pass, after every joint is validated. Verified.",
+    "screw_torque.py: an unknown wrench id 404 is raised in the real pass but before any write, so it is still atomic.",
+    "TorqueSection.tsx:196: the fallback matches the detail by the 'FDI x – label' en-dash prefix. This depends on the exact backend string at screw_torque.py:385, so keep the two in sync."
+  ],
+  "updated_files": ["/app/backend/tests/test_screw_torque_iter482.py (new)"],
+  "success_rate": {"backend": "100% (4/4 new tests, 39/39 tests in test_screw_torque*.py)", "frontend": "100% (all 4 requested UI checks pass)"},
+  "seed_data_creation": "UI saves and tests created torque_records, screw_torque_cfg and user_prefs on 699fbfa1. All were restored with _iter479_snapshot.py restore (2 records deleted by id). Final state: 0 records, cfg unset, pref unset, matching the snapshot.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Case 699fbfa15279dfa7819789b8, phase4_final. FDI 26 Osstem: MUA straight 30 / angled 15, screw_direct 30. Run _iter479_snapshot.py snap before testing and restore after. Alerts use window.alert, so handle page dialogs. To exercise the 422 fallback, page.route-abort '**/screw-torque/recommendation**' after loading a straight card, tap Angled, enter 30, then Save."
+}

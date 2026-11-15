@@ -367,7 +367,7 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
         wrench: Optional[Dict[str, Any]] = None  # {id} | {other: true, type, last_calibrated_on}
         implants: List[ImplantIn] = []
 
-    async def save_joint(proc, user, context, imp, j: JointIn, stage, visit_date, wrench_snap, dtid=None, visit_id=None, angled=None, bar_on_mua=False):
+    async def save_joint(proc, user, context, imp, j: JointIn, stage, visit_date, wrench_snap, dtid=None, visit_id=None, angled=None, bar_on_mua=False, dry=False):
         pid = str(proc["_id"])
         if j.carried_forward:
             pass  # display-only copy of an earlier record (§6.4) — not a new tightening
@@ -385,6 +385,8 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
             raise HTTPException(status_code=422, detail=f"FDI {imp['fdi']} – {JOINT_LABEL[j.kind]}: choose a reason")
         if j.reason_code == "other" and not (j.reason_note or "").strip():
             raise HTTPException(status_code=422, detail="A note is required when the reason is Other")
+        if dry:
+            return None, []
         q = {"procedure_id": pid, "fdi": imp["fdi"], "joint_kind": j.kind, "context": context, "superseded_by": None, "voided": {"$ne": True}}
         if dtid:
             q["delayed_temporary_id"] = dtid
@@ -445,8 +447,8 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
         stage = STAGE[body.context]
         imps = {i["fdi"]: i for i in implants_of(proc)}
         visit_date = body.visit_date or date.today().isoformat()
-        snap = await wrench_snapshot(current_user, body.wrench)
-        warns, cfg = [], {}
+        snap = None
+        warns, cfg, todo = [], {}, []
         imm = phase2_immediate_idxs(proc) if body.context == "phase2_temporary" else None
         for ii in body.implants:
             imp = imps.get(ii.fdi)
@@ -463,12 +465,29 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
                     continue
                 if j.method == "torque_wrench" and j.applied_ncm is None and not j.carried_forward:
                     continue  # blank — reported as W4 at completion, never blocks
+                todo.append((imp, ii, j))
+        for dry in (True, False):  # validate every joint first so a 422 never leaves a partial save (or changes the default wrench)
+            if not dry:
+                snap = await wrench_snapshot(current_user, body.wrench)
+            for imp, ii, j in todo:
                 _, w = await save_joint(proc, current_user, body.context, imp, j, stage, visit_date, snap, body.delayed_temporary_id,
-                                        angled=ii.mua_angled if j.kind == "multi_unit_abutment" else None, bar_on_mua=ii.retention == "bar_on_mua")
+                                        angled=ii.mua_angled if j.kind == "multi_unit_abutment" else None, bar_on_mua=ii.retention == "bar_on_mua", dry=dry)
                 warns += w
         key = body.context + (f":{body.delayed_temporary_id}" if body.delayed_temporary_id else "")
         await db.procedures.update_one({"_id": proc["_id"]}, {"$set": {f"screw_torque_cfg.{key}": cfg}})
         return {"saved": True, "warnings": warns, **(await section(pid, body.context, body.delayed_temporary_id, current_user))}
+
+    @r.get("/procedures/{pid}/screw-torque/recommendation")
+    async def joint_recommendation(pid: str, context: str, fdi: str, kind: str, mua_angled: Optional[bool] = None,
+                                   current_user: dict = Depends(get_current_user)):
+        """Manufacturer value for one joint — used when the retention is changed on screen."""
+        if context not in STAGE or kind not in JOINT_LABEL:
+            raise HTTPException(status_code=400, detail="Unknown context or joint")
+        proc = await load(pid, current_user)
+        imp = next((i for i in implants_of(proc) if i["fdi"] == fdi), None)
+        if not imp:
+            raise HTTPException(status_code=404, detail="Implant not found")
+        return await recommendation(imp, kind, STAGE[context], mua_angled)
 
     @r.get("/procedures/{pid}/screw-torque/warnings")
     async def warnings(pid: str, context: Optional[str] = None, current_user: dict = Depends(get_current_user)):

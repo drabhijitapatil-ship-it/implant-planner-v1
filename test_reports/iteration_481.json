@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 481 retested the iteration 480 issues (backend and frontend) at 375x667 as the IC on case 699fbfa1, Phase 4 final. Backend: 9/9 tests pass in the new tests/test_screw_torque_iter481.py, and the regression suites (test_screw_torque.py and test_screw_torque_phase2_iter478.py) pass 23/23. GET /screw-torque/recommendation returns the Osstem TS III Ti-Base value of 30 Ncm for FDI 26 prosthetic_screw_direct; mua_angled changes the result (angled 15, straight 30). It returns 400 for an unknown context or kind, 404 for an unknown FDI, and 401/403 without auth. The POST is now atomic: a 422 on FDI 26 wrote no FDI 16 record and left screw_torque_cfg unchanged, and adding the reason then saved both joints. HIGH fix PASS in the UI: setting ret-dropdown-26 to screw_direct calls GET /recommendation and shows 'Recommended 30 Ncm' with its source line. Typing 25 shows W1; Save opens the reason sheet; picking low_primary_stability and Done, then Save, shows 'Torque saved'. The DB record is 25 / below / low_primary_stability / pending_final_torque true, and it persists after reload. Changing retention on FDI 16 (cement), FDI 14 (bar_direct, mua_screw) and FDI 26 (bar_on_mua) also called the endpoint for each new joint kind. NEW BUG (same dead-end class, MEDIUM-HIGH): tapping the Straight/Angled multi-unit chip does not refresh the MUA recommendation. On FDI 26 (Osstem: straight 30, angled 15), saved as straight, tapping Angled still shows 'Recommended 30 Ncm'. Entering 30 raises no W2, and Save fails with 'Could not save – FDI 26 – Multi-unit abutment: choose a reason' and no reason sheet. The atomic save held here too: no records were written and the cfg was unchanged.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/procedures/{pid}/screw-torque", "issue": "wrench_snapshot (screw_torque.py:450, upserts at :435/:438) writes user_prefs.torque_wrench before the joint validation pass. A rejected (422) save still changes the user's default wrench. Move the snapshot's prefs upsert after the dry-run loop."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TorqueSection Straight/Angled multi-unit chips", "issue": "setCard(c.fdi, {mua_angled}) does not re-fetch the multi_unit_abutment recommendation. The backend's value depends on mua_angled (FDI 26 Osstem: straight 30, angled 15), so the on-screen W1/W2 can disagree with the backend. Repro: save FDI 26 as bar_on_mua with Straight, tap Angled, enter 30 for the MUA, then Save. The alert says 'FDI 26 – Multi-unit abutment: choose a reason' and no reason sheet opens (a dead end). The reverse case raises a W2 the backend does not need. Fix: when mua_angled changes, call GET /screw-torque/recommendation?kind=multi_unit_abutment&mua_angled=… and patch j.recommended. Reference: components/torque/TorqueSection.tsx:236", "testID": "torque-card-26 (chips have no testID)", "priority": "HIGH"},
+      {"component": "TorqueSection changeRetention", "issue": "The recommendation fetch uses .catch(() => {}). On a network or API error the joint keeps the 'Save to look up the manufacturer value' placeholder, which brings back the iteration 480 dead end. Consider a fallback: on a 422 'choose a reason', open the reason sheet for that joint. Reference: TorqueSection.tsx:148, :189", "testID": "rec-{fdi}-{kind}", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_screw_torque_iter481.py", "/app/test_reports/pytest/pytest_iter481.xml", "/app/backend/tests/_iter479_snapshot.py"],
+  "action_items": [
+    "HIGH: Re-fetch the multi_unit_abutment recommendation (with mua_angled) when the Straight/Angled chip is tapped, including on cards whose MUA value came from the server.",
+    "Defensive: when the save returns a 422 'choose a reason', reload the recommendation and open the reason sheet for that joint instead of showing only an alert.",
+    "Minor: move the user_prefs wrench upsert after validation so a rejected save does not change the default wrench."
+  ],
+  "critical_code_review_comments": [
+    "screw_torque.py:469-473: the two-pass dry/real loop makes the save atomic. Verified via the API and the UI.",
+    "screw_torque.py:478-488: the new endpoint validates context and kind (400) and FDI (404). The response has no _id.",
+    "TorqueSection.tsx:141-150: changeRetention fetches only unknown kinds. Correct, but the mua_angled chip (line 236) bypasses it.",
+    "In both passes, save_joint awaits recommendation() for every joint (2x DB lookups). Acceptable, but the results could be cached between the passes."
+  ],
+  "updated_files": ["/app/backend/tests/test_screw_torque_iter481.py (new)"],
+  "success_rate": {"backend": "100% (9/9 new tests, 23/23 regression tests)", "frontend": "100% of the requested fix checks passed; 1 new HIGH bug (MUA angled toggle dead end)"},
+  "seed_data_creation": "The tests and UI saves created torque_records and screw_torque_cfg on 699fbfa1. All were removed by id with _iter479_snapshot.py restore (pytest also restores automatically). Final state: 0 records, cfg unset, no user_prefs doc for the IC, which matches the snapshot.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Case 699fbfa15279dfa7819789b8, phase4_final, FDIs 14/16/26 (mua_screw by default). Only FDI 26 (Osstem TS III) has library values: screw_direct 30, MUA straight 30 / angled 15. FDI 14 and FDI 16 show 'No manufacturer value on file' for the kinds tested. Run 'python backend/tests/_iter479_snapshot.py snap' before testing and 'restore' after. showAlert uses window.alert, so handle page dialogs. The Straight/Angled chips have no testID; use torque-card-26 with get_by_text('Angled multi-unit', exact=True).",
+  "rca_of_issue": "The new MUA bug: the frontend's j.recommended is fixed at load time or at the retention change, but the backend recomputes the recommendation at save time with ii.mua_angled. Toggling mua_angled changes the backend value without updating the frontend, so the frontend raises no W1/W2 and sends no reason_code, and the backend returns 422."
+}

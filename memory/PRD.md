@@ -7968,3 +7968,5 @@ Deployment: User needs to redeploy (Publish) so the widened gate + new row UI re
 - Torque saved together with Phase 2 submit (optional, reminder of blanks). Phase 2 pick overrides Phase 1 loading type. Case page torque card kept for viewing/corrections.
 - Backend: screw_torque.phase2_immediate_idxs filters GET/POST phase2_temporary and loading_info; `all_implants=true` param for the pre-submit form.
 - Torque cards: retention question removed; retention auto-picked from case details (guess_retention / saved cfg). Straight/Angled MUA chips kept.
+- Torque cards: retention question restored as a dropdown; torque wrench picker is now a dropdown (No wrench / registered wrenches / Other wrench) + Wrench list link.
+- Retention change / Straight-Angled toggle fetch manufacturer value (GET /screw-torque/recommendation); saves validated atomically; 422 'choose a reason' opens reason sheet.

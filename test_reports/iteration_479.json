@@ -1,0 +1,35 @@
+{
+  "summary": "Iteration 479 was a frontend-only test of the TorqueSection dropdowns at 375x667, logged in as the IC (Abhijit.patil), on case 699fbfa15279dfa7819789b8. Phase 4 final: each card shows 'How is the prosthesis retained?' with the ret-dropdown-{FDI} dropdown, which lists all 7 options. Picking an option closes the list and updates the label. The joints change correctly for every retention: screw_direct->Prosthetic screw, cement->Abutment screw plus the cement-{FDI} block, mua_screw->Multi-unit abutment plus Prosthetic screw, stud->Attachment abutment, bar_on_mua->Multi-unit abutment plus Bar screw, bar_direct->Bar screw, no_screw->'No screw joint'. The Straight/Angled multi-unit chips appear only for mua_screw and bar_on_mua. The wrench-dropdown lists No wrench / the registered TEST wrench / Other wrench. 'Other' shows the 4 type chips, the date input and the 'Calibration date not recorded' hint. 'No wrench' hides them. A registered wrench shows its type and last-calibrated line. The wrench-register-link opens /torque-wrenches. I saved FDI 14 (mua_screw, angled, 15 Ncm) and FDI 16 (cement, 30 Ncm) with the TEST wrench. The 'Torque saved' alert appeared, and after reload the retentions, the angled chip, the values and the wrench default were all restored. The Phase 3 second-stage section also shows both dropdowns plus the healing abutment toggles. Phase 2 was checked by code inspection only: submit-phase2/[id].tsx line 1858 renders the same deferred TorqueSection, so both dropdowns show there too. BUG FOUND: when you change retention to a joint type the card did not have before, the torque input locks after the first digit and a false W4 warning appears.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TorqueSection setJ / setCard (new joint after retention change)", "issue": "After changing retention to a joint type the card did not have before (e.g. mua_screw->screw_direct or ->cement), js[key] does not exist. The first keystroke calls setJ(key,{applied}), which builds a state with no 'method'. As a result the 'Torque wrench' chip turns off and the input becomes read-only (editable requires method==='torque_wrench'), so typing '25' gives '2'. A false W4 'Torque not recorded with a torque wrench' warning appears, and pressing Save opens the reason sheet. Reproduced on FDI 26 and FDI 16. Workaround: tap the 'Torque wrench' chip first. Reference: components/torque/TorqueSection.tsx:137 and :140", "testID": "torque-input-{FDI}-{kind}", "priority": "HIGH"},
+      {"component": "TorqueSection setCard retention switch", "issue": "Switching retention away and then back rebuilds the joints from the current c.joints, not from the joints the server loaded. The server data (recommended text such as 'No manufacturer value on file' or a manufacturer value, record, carry_forward, new_screw_offered) is lost and replaced by the placeholder 'Save to look up the manufacturer value'. Reference: components/torque/TorqueSection.tsx:137", "testID": "ret-dropdown-{FDI}", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "TorqueSection joint row", "issues": ["The 'Copy to same component' link overflows past the right edge of the card at 375px ('Copy to same' is cut off). rowInput needs flexWrap, or the link should move to its own line (TorqueSection.tsx:243-247)."]},
+      {"screen": "Wrench block", "issues": ["The wrench type chips (Other wrench) and the Straight/Angled multi-unit chips have no testIDs.", "The dropdown list does not close when you tap outside it (minor)."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/_iter479_snapshot.py"],
+  "action_items": [
+    "Fix setJ so it starts from a default state: setJs(s => ({...s, [key]: { method: 'torque_wrench', applied: '', retightened_today: true, ...s[key], ...patch }})). Alternatively, create js entries for the new joints inside setCard when retention changes.",
+    "In setCard, look up joints from the joints the server originally loaded (data.implants), so that switching retention back keeps the recommended value, record and carry_forward.",
+    "Wrap the torque input row, or move 'Copy to same component', so it does not overflow at 375px.",
+    "Add testIDs to the wrench type chips and the Straight/Angled multi-unit chips."
+  ],
+  "critical_code_review_comments": [
+    "TorqueSection.tsx:140: setJ spreads s[key], which may be undefined, so any patch made before a chip tap leaves 'method' missing.",
+    "TorqueSection.tsx:137: the fallback joint objects for new kinds rely on later state; see the bug above.",
+    "Observation (test-data artifact): a Phase 4 record made a carry-forward appear in the Phase 3 second-stage section, labelled 'Phase 4 final delivery'. Check whether carry-forward should only take records from earlier contexts."
+  ],
+  "updated_files": ["/app/backend/tests/_iter479_snapshot.py (new snapshot/restore helper for tests only)"],
+  "success_rate": {"backend": "N/A", "frontend": "90% (all requested flows work; 1 HIGH input-lock bug after a retention change)"},
+  "seed_data_creation": "Created wrench TEST_Wrench_479 (6af93c617665cc0c12614ccd), 2 torque_records and a screw_torque_cfg on 699fbfa1, plus an IC user_prefs doc. All were removed or restored by id afterwards: 0 torque records remain, screw_torque_cfg is unset, the prefs doc and the wrench are deleted.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use case 699fbfa15279dfa7819789b8 (phase4_final and phase3_second_stage sections, FDIs 14/16/26, all mua_screw by default). page.goto after a UI login keeps the session. Snapshot and restore with backend/tests/_iter479_snapshot.py snap|show|restore. Note that user_prefs.user_id is a string, not an ObjectId. To repro the bug: change ret-dropdown-26 to screw_direct, click the torque input and keyboard.type('25'); the value ends up as '2'.",
+  "rca_of_issue": "setCard swaps in new joint kinds but does not create the matching js entries. setJ then merges a patch into undefined, which drops method='torque_wrench'. The render only falls back to the default when js[key] is undefined, so after the first keystroke the input reads method undefined, becomes non-editable, and warnsFor raises W4."
+}

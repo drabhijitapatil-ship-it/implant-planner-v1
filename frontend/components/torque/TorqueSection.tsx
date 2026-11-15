@@ -39,6 +39,27 @@ export function jointWarnings(applied: number | null, method: string, rec: Rec, 
   return out;
 }
 
+/** Simple tap-to-open dropdown (one choice). */
+function Dropdown({ value, options, placeholder, onChange, disabled, testID }: { value: string | null; options: { key: string; label: string }[]; placeholder: string; onChange: (k: string) => void; disabled?: boolean; testID: string }) {
+  const [open, setOpen] = useState(false);
+  const sel = options.find((o) => o.key === value);
+  return (
+    <View>
+      <TouchableOpacity disabled={disabled} style={styles.dd} onPress={() => setOpen(!open)} testID={testID}>
+        <Text style={[styles.ddText, !sel && { color: '#90A4AE' }]} numberOfLines={2}>{sel ? sel.label : placeholder}</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#546E7A" />
+      </TouchableOpacity>
+      {open && (
+        <View style={styles.ddList}>
+          {options.map((o) => (
+            <TouchableOpacity key={o.key} style={[styles.ddItem, o.key === value && styles.ddItemOn]} onPress={() => { onChange(o.key); setOpen(false); }} testID={`${testID}-${o.key}`}>
+              <Text style={[styles.ddText, o.key === value && { color: '#4527A0', fontWeight: '700' }]}>{o.label}</Text>
+            </TouchableOpacity>))}
+        </View>)}
+    </View>
+  );
+}
+
 export function WrenchBlock({ value, onChange }: { value: any; onChange: (w: any) => void }) {
   const router = useRouter();
   const [list, setList] = useState<any[]>([]);
@@ -51,17 +72,11 @@ export function WrenchBlock({ value, onChange }: { value: any; onChange: (w: any
   return (
     <View style={styles.wrench} testID="torque-wrench-block">
       <Text style={styles.small}>Torque wrench (optional)</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {list.map((w) => (
-          <TouchableOpacity key={w.id} style={[styles.chip, value?.id === w.id && styles.chipOn]} onPress={() => onChange(value?.id === w.id ? null : { id: w.id })} testID={`wrench-${w.label}`}>
-            <Text style={[styles.chipText, value?.id === w.id && styles.chipTextOn]}>{w.label}</Text>
-          </TouchableOpacity>
-        ))}
-        <TouchableOpacity style={[styles.chip, value?.other && styles.chipOn]} onPress={() => onChange(value?.other ? null : { other: true, type: 'toggle', last_calibrated_on: '' })} testID="wrench-other">
-          <Text style={[styles.chipText, value?.other && styles.chipTextOn]}>Other wrench</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.chip} onPress={() => router.push('/torque-wrenches' as any)} testID="wrench-register-link"><Text style={styles.chipText}>Wrench list</Text></TouchableOpacity>
-      </ScrollView>
+      <Dropdown testID="wrench-dropdown" placeholder="Select torque wrench"
+        value={value?.id || (value?.other ? '__other' : null)}
+        options={[{ key: '__none', label: 'No wrench selected' }, ...list.map((w) => ({ key: w.id, label: w.label })), { key: '__other', label: 'Other wrench' }]}
+        onChange={(k2) => onChange(k2 === '__none' ? null : k2 === '__other' ? (value?.other ? value : { other: true, type: 'toggle', last_calibrated_on: '' }) : { id: k2 })} />
+      <TouchableOpacity onPress={() => router.push('/torque-wrenches' as any)} testID="wrench-register-link"><Text style={styles.linkText}>Wrench list</Text></TouchableOpacity>
       {sel && <Text style={styles.small}>{types.find((t) => t.key === sel.type)?.label || sel.type} · last calibrated {sel.last_calibrated_on || '—'}</Text>}
       {sel?.calibration_hint && <Text style={styles.hint7} testID="w7-hint">{sel.calibration_hint}</Text>}
       {value?.other && (
@@ -119,10 +134,26 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
   const setCard = (fdi: string, patch: Partial<Card>) => setCards((cs) => cs.map((c) => {
     if (c.fdi !== fdi) return c;
     const n = { ...c, ...patch };
-    if (patch.retention) n.joints = (MATRIX[patch.retention] || []).map(([level, kind]) => c.joints.find((j) => j.kind === kind) || { level, kind, label: LABEL[kind], recommended: { min: null, max: null, source: 'none', text: 'Save to look up the manufacturer value' }, record: null, carry_forward: null, pending: null, new_screw_offered: false });
+    if (patch.retention) n.joints = (MATRIX[patch.retention] || []).map(([level, kind]) => c.joints.find((j) => j.kind === kind) || data?.implants.find((o: Card) => o.fdi === fdi)?.joints.find((j: Joint) => j.kind === kind) || { level, kind, label: LABEL[kind], recommended: { min: null, max: null, source: 'none', text: 'Save to look up the manufacturer value' }, record: null, carry_forward: null, pending: null, new_screw_offered: false });
     return n;
   }));
-  const setJ = (key: string, patch: Partial<JState>) => setJs((s) => ({ ...s, [key]: { ...s[key], ...patch } }));
+  // Fetch the manufacturer value for one joint (retention or straight/angled changed on screen).
+  const fetchRec = (fdi: string, kind: string, angled?: boolean | null) =>
+    api.get(`/procedures/${procedureId}/screw-torque/recommendation`, { params: { context, fdi, kind, mua_angled: kind === 'multi_unit_abutment' ? (angled ?? undefined) : undefined } })
+      .then((r) => setCards((cs) => cs.map((x) => (x.fdi !== fdi ? x : { ...x, joints: x.joints.map((j) => (j.kind === kind ? { ...j, recommended: r.data } : j)) }))))
+      .catch(() => showAlert('Manufacturer value unavailable', `Could not look up the recommended torque for FDI ${fdi}. Check your connection and pick the option again.`));
+  const changeRetention = (c: Card, retention: string) => {
+    setCard(c.fdi, { retention });
+    (MATRIX[retention] || []).forEach(([, kind]) => {
+      const known = c.joints.find((j) => j.kind === kind) || data?.implants.find((o: Card) => o.fdi === c.fdi)?.joints.find((j: Joint) => j.kind === kind);
+      if (!known) fetchRec(c.fdi, kind, c.mua_angled);
+    });
+  };
+  const changeAngled = (c: Card, v: boolean) => {
+    setCard(c.fdi, { mua_angled: v });
+    if (c.joints.some((j) => j.kind === 'multi_unit_abutment')) fetchRec(c.fdi, 'multi_unit_abutment', v);
+  };
+  const setJ = (key: string, patch: Partial<JState>) => setJs((s) => ({ ...s, [key]: { method: 'torque_wrench', applied: '', retightened_today: true, ...s[key], ...patch } }));
 
   const warnsFor = (c: Card, j: Joint) => {
     const st = js[k(c.fdi, j.kind)];
@@ -160,7 +191,12 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
       const blanks = (await api.get(`/procedures/${procedureId}/screw-torque/warnings`, { params: { context } })).data.not_recorded;
       showAlert('Torque saved', blanks.length ? `${blanks.map((b: any) => b.message).join('\n')}\n\nYou can still continue — add these later or record a reason.` : 'All screw joints recorded.');
       onSaved?.();
-    } catch (e: any) { showAlert('Could not save', e?.response?.data?.detail || 'Try again'); }
+    } catch (e: any) {
+      const detail = String(e?.response?.data?.detail || '');
+      const hit = /choose a reason/.test(detail) && shown.flatMap((c) => c.joints.map((j) => ({ c, j }))).find(({ c, j }) => detail.startsWith(`FDI ${c.fdi} – ${j.label}`));
+      if (hit) setSheet({ key: k(hit.c.fdi, hit.j.kind), warns: [{ code: 'W1', msg: `${detail.replace(': choose a reason', '')}: outside the manufacturer's recommended value` }, { code: 'W2', msg: '' }, { code: 'W3', msg: '' }] });
+      else showAlert('Could not save', detail || 'Try again');
+    }
     finally { setSaving(false); }
   };
 
@@ -201,10 +237,13 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
                   <Switch value={!!c.healing_abutment_placed} disabled={!canEdit} onValueChange={(v) => setCard(c.fdi, { healing_abutment_placed: v })} testID={`ha-placed-${c.fdi}`} /></View>
               )}
               {showHealingToggle && c.healing_abutment_placed ? <Text style={styles.small}>Healing abutment section applies — no torque recorded.</Text> : (<>
+                <Text style={styles.label}>How is the prosthesis retained?</Text>
+                <Dropdown testID={`ret-dropdown-${c.fdi}`} disabled={!canEdit} placeholder="Select retention" value={c.retention}
+                  options={meta?.retentions || data.retentions} onChange={(k2) => changeRetention(c, k2)} />
                 {(c.retention === 'mua_screw' || c.retention === 'bar_on_mua') && (
                   <View style={styles.chips}>
                     {([[false, 'Straight multi-unit'], [true, 'Angled multi-unit']] as const).map(([v, l]) => (
-                      <TouchableOpacity key={l} disabled={!canEdit} style={[styles.chip, c.mua_angled === v && styles.chipOn]} onPress={() => setCard(c.fdi, { mua_angled: v })}><Text style={[styles.chipText, c.mua_angled === v && styles.chipTextOn]}>{l}</Text></TouchableOpacity>))}
+                      <TouchableOpacity key={l} disabled={!canEdit} style={[styles.chip, c.mua_angled === v && styles.chipOn]} onPress={() => changeAngled(c, v)}><Text style={[styles.chipText, c.mua_angled === v && styles.chipTextOn]}>{l}</Text></TouchableOpacity>))}
                     {c.joints.some((j) => j.carry_forward) && <TouchableOpacity disabled={!canEdit} style={[styles.chip, c.mua_changed && styles.chipOn]} onPress={() => setCard(c.fdi, { mua_changed: !c.mua_changed })}><Text style={[styles.chipText, c.mua_changed && styles.chipTextOn]}>Abutment changed</Text></TouchableOpacity>}
                   </View>)}
                 {c.joints.length === 0 && <Text style={styles.small}>No screw joint</Text>}
@@ -262,7 +301,7 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
       <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={() => setSheet(null)}>
         <View style={styles.backdrop}><View style={styles.sheet} testID="reason-sheet">
           <ScrollView>
-            {sheet?.warns.map((x) => <Text key={x.code} style={styles.warn}>{x.msg}</Text>)}
+            {sheet?.warns.filter((x) => x.msg).map((x) => <Text key={x.code} style={styles.warn}>{x.msg}</Text>)}
             <Text style={styles.label}>Reason</Text>
             {sheet && reasonsFor(sheet.warns.map((x) => x.code)).map((r) => (
               <TouchableOpacity key={r.code} style={[styles.reason, js[sheet.key]?.reason_code === r.code && styles.chipOn]} onPress={() => setJ(sheet.key, { reason_code: r.code })} testID={`reason-${r.code}`}>
@@ -306,7 +345,7 @@ export const styles = StyleSheet.create({
   jointLabel: { fontSize: 13, fontWeight: '700', color: '#311B92' },
   recText: { fontSize: 12, fontWeight: '700', color: '#2E7D32', flexShrink: 1, textAlign: 'right' },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 6 },
-  rowInput: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
+  rowInput: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 6 },
   input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, paddingHorizontal: 10, minHeight: 44, fontSize: 14, backgroundColor: '#FFF', marginTop: 4 },
   unit: { fontSize: 13, fontWeight: '700', color: '#546E7A' },
   warn: { fontSize: 12, color: '#E65100', fontWeight: '600', marginTop: 4 },
@@ -321,5 +360,10 @@ export const styles = StyleSheet.create({
   saveText: { color: '#FFF', fontWeight: '700', fontSize: 14 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, maxHeight: '80%' },
+  dd: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, paddingHorizontal: 12, minHeight: 44, backgroundColor: '#FFF', marginTop: 4 },
+  ddText: { flex: 1, fontSize: 13, color: '#263238' },
+  ddList: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, marginTop: 4, backgroundColor: '#FFF', overflow: 'hidden' },
+  ddItem: { paddingHorizontal: 12, paddingVertical: 12, minHeight: 44, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
+  ddItemOn: { backgroundColor: '#EDE7F6' },
   reason: { borderWidth: 1, borderColor: '#D1D9E6', borderRadius: 10, padding: 12, marginTop: 6, minHeight: 44 },
 });

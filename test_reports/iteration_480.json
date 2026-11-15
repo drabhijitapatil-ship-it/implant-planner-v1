@@ -1,0 +1,38 @@
+{
+  "summary": "Iteration 480 was a frontend-only retest of the iteration 479 TorqueSection fixes, run at 375x667 as the IC (Abhijit.patil) on case 699fbfa1, Phase 4 final section. HIGH fix PASS: after changing retention to a new joint kind, typing keeps the full value. Checked on FDI 26 (mua->screw_direct, '25'), FDI 16 (->cement, '30') and FDI 14 (->bar_direct bar_screw, '15'). The Torque wrench chip stays on and no W4 appears. MEDIUM fix PASS: switching FDI 26 to screw_direct and back to mua_screw restores 'Recommended 30 Ncm' and its source line. FDI 14 keeps 'No manufacturer value on file'. A typed value also survives the round trip, and after reload the saved record survives switching away and back. Design fix PASS: 'Copy to same component' now wraps onto its own line inside the card (copy box x 57-204, card x 34-345). Regression PASS: the wrench dropdown lists No wrench / Other. 'Other' shows the date input and hint, and 'No wrench' hides them. Saving FDI 26 screw_direct 30 and FDI 16 cement 30 showed 'Torque saved' with no reason sheet. After reload the retentions, values and cement block were restored. NEW BUGS: (1) If a new joint kind's value is outside the manufacturer range, the save is a dead end. The frontend shows 'Save to look up the manufacturer value', so it raises no W1/W2 and no reason sheet. The backend then rejects the save with 422 'FDI 26 – Prosthetic screw: choose a reason', and the UI offers no way to choose one. Reproduced with 25 when the recommendation is 30. (2) The save is not atomic: FDI 16 was written before FDI 26 raised the 422, which left an orphan abutment_screw record while screw_torque_cfg still said mua_screw.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/procedures/{pid}/screw-torque", "issue": "The save is not atomic. save_section calls save_joint for each implant in turn and writes screw_torque_cfg only at the end. When a later joint raises 422 (choose a reason), the earlier joints are already in torque_records and the cfg is not updated. Reproduced: an FDI 16 abutment_screw record was saved while the cfg still said mua_screw. Fix: validate every joint (recommendation, deviation, needs_reason) before writing anything. Reference: backend/screw_torque.py:451-470, 383-385"}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TorqueSection save after retention change (new joint kind)", "issue": "A new joint kind's recommended value is the 'Save to look up the manufacturer value' placeholder (min=null), so warnsFor returns no W1/W2 and no 'Choose reason' link appears. The backend does know the value (Osstem TS III Ti-Base is 30 Ncm), so entering 25 makes the save fail with the alert 'Could not save – FDI 26 – Prosthetic screw: choose a reason'. The user cannot pick a reason in the UI; they can only guess a different value or change the method. Fix options: (a) on a 422 'choose a reason', reload the recommendation and open the reason sheet for that joint; (b) better, fetch the recommendation when retention changes (for example GET /screw-torque with a retention override, or a per-kind recommend endpoint); or (c) return the warnings and recommended values in the 422 body. Reference: components/torque/TorqueSection.tsx:137, :145-146, :178", "testID": "torque-save-phase4_final / torque-input-26-prosthetic_screw_direct", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Case details (TorqueSection)", "issues": ["The floating AI (sparkles) button overlaps the right half of the 'Save torque' button at 375px ('Save tor...' is covered). The button is still tappable by its left side, but add bottom padding or move the FAB.", "The wrench type chips and the Straight/Angled multi-unit chips still have no testIDs (carried over from iteration 479)."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/_iter479_snapshot.py"],
+  "action_items": [
+    "HIGH: When retention changes to a new joint kind, resolve the manufacturer recommendation before save, or handle the backend's 422 'choose a reason' by opening the reason sheet. Today an out-of-range value on a new joint kind cannot be saved.",
+    "Make POST /screw-torque atomic: validate all joints first, then write the records and the cfg.",
+    "Keep the floating AI button from overlapping 'Save torque' (bottom padding or FAB placement).",
+    "Add testIDs to the wrench type chips and the Straight/Angled multi-unit chips."
+  ],
+  "critical_code_review_comments": [
+    "TorqueSection.tsx:140: setJ now merges into the defaults (method torque_wrench). Verified working.",
+    "TorqueSection.tsx:137: setCard now falls back to data.implants joints. Verified working. Joint kinds the server never returned still get the placeholder recommendation; see the HIGH bug.",
+    "screw_torque.py:466: save_joint writes inside the loop before the remaining joints are validated, so the save is not atomic."
+  ],
+  "updated_files": ["/app/backend/tests/_iter479_snapshot.py (test helper only: the user_prefs lookup now matches user_id as either a string or an ObjectId)"],
+  "success_rate": {"backend": "N/A", "frontend": "100% of the requested fix checks passed (HIGH, MEDIUM, design, regression); 1 new HIGH bug (dead-end save on a new joint kind)"},
+  "seed_data_creation": "Saving created torque_records on 699fbfa1 (1 orphan from the failed save, then 2 from the successful save) and a screw_torque_cfg. All were removed by id with _iter479_snapshot.py restore. Final state: 0 records, cfg unset, no user_prefs doc for the IC (none existed before).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Case 699fbfa15279dfa7819789b8, phase4_final, FDIs 14/16/26 all mua_screw by default. Run 'python backend/tests/_iter479_snapshot.py snap' before testing and 'restore' after. Repro for the HIGH bug: set ret-dropdown-26 to screw_direct, type 25, then Save; the alert says 'choose a reason' and no sheet opens (the backend recommendation is 30 Ncm, from the TS III Ti-Base). A value of 30 saves fine. showAlert uses window.alert on web, so handle page dialogs.",
+  "rca_of_issue": "The HIGH bug: the frontend computes W1/W2 from j.recommended, which is a placeholder (min null) for joint kinds the server did not return, while the backend recalculates the recommendation at save time and requires reason_code. The backend 422 is shown only as a generic alert. The backend save loop also persists each joint before the remaining ones are validated."
+}
