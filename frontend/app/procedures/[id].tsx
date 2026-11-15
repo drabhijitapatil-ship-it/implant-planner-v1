@@ -3409,10 +3409,9 @@ export default function ProcedureDetailScreen() {
                 // "Prosthetic Plan" are conceptually the same. Source BOTH
                 // labels from procedure.prosthetic_plan so they always show
                 // the same detailed value across Phase 2 + Phase 3 views.
-                const _plan = procedure.prosthetic_plan;
-                const _planOther = procedure.prosthetic_plan_other;
-                const prosthesisType = _plan;
-                const prosthesisTypeOther = _planOther;
+                // Final prosthesis = the Phase 1 plan, composed across the
+                // SC / Group A / B / C structured fields with legacy fallback.
+                const prosthesisType = composePhase1Plan(procedure);
                 // Provisional actually delivered at Phase 2 surgery (Immediate Loading Done).
                 const _prov = procedure.phase2_data.prosthesis_type;
                 const provisionalLabel = _prov ? (_prov === 'Other' ? (procedure.phase2_data.prosthesis_type_other || 'Other') : _prov) : '';
@@ -3439,7 +3438,7 @@ export default function ProcedureDetailScreen() {
                   : singleComponent === 'Immediate Loading Done';
                 if (Array.isArray(perImplant) && perImplant.length > 0) {
                   return (
-                    <View style={{ marginTop: 8, marginBottom: 8 }} data-testid="phase2-per-implant-readback">
+                    <View style={{ marginTop: 8, marginBottom: 8 }} testID="phase2-per-implant-readback" data-testid="phase2-per-implant-readback">
                       <Text style={{ fontSize: 13, fontWeight: '700', color: '#37474F', marginBottom: 6, marginLeft: 4 }}>
                         Prosthetic Component (per implant)
                       </Text>
@@ -3454,19 +3453,15 @@ export default function ProcedureDetailScreen() {
                           borderWidth: 1, borderColor: '#FFCC80', backgroundColor: '#FFF8E1',
                           borderRadius: 8, padding: 10, marginBottom: 8,
                           gap: 6,
-                        }} data-testid="phase2-prosthesis-type-summary">
+                        }} testID="phase2-prosthesis-type-summary" data-testid="phase2-prosthesis-type-summary">
                           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
                             <Ionicons name="cube-outline" size={16} color="#E65100" />
                             <Text style={{ fontSize: 12, color: '#6D4C41', fontWeight: '700' }}>Final Prosthesis:</Text>
                             <Text style={{ fontSize: 12.5, color: '#37474F', fontWeight: '700', flex: 1 }}>
-                              {prosthesisType
-                                ? (prosthesisType === 'Other'
-                                    ? (prosthesisTypeOther || 'Other')
-                                    : prosthesisType)
-                                : '— (not recorded)'}
+                              {prosthesisType || '— (not recorded)'}
                             </Text>
                           </View>
-                          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }} data-testid="phase2-provisional-summary">
+                          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }} testID="phase2-provisional-summary" data-testid="phase2-provisional-summary">
                             <Ionicons name="construct-outline" size={16} color="#E65100" />
                             <Text style={{ fontSize: 12, color: '#6D4C41', fontWeight: '700' }}>Provisional Prosthesis:</Text>
                             <Text style={{ fontSize: 12.5, color: '#37474F', fontWeight: '700', flex: 1 }}>{provisionalLabel || '— (not recorded)'}</Text>
@@ -3520,11 +3515,11 @@ export default function ProcedureDetailScreen() {
                       <InfoRow icon="cube" label="Prosthetic Component" value={singleComponent} fieldKey="phase2_data.prosthetic_component" />
                     )}
                     {/* Global Prosthesis Type summary for the legacy flow. */}
-                    {singleComponent === 'Immediate Loading Done' && prosthesisType && (
+                    {!!(singleComponent === 'Immediate Loading Done' && prosthesisType) && (
                       <InfoRow
                         icon="cube-outline"
                         label="Final Prosthesis"
-                        value={prosthesisType === 'Other' ? (prosthesisTypeOther || 'Other') : prosthesisType}
+                        value={prosthesisType}
                       />
                     )}
                     {singleComponent === 'Immediate Loading Done' && !!provisionalLabel && (

@@ -32,6 +32,7 @@ import PrescriptionEditor from '../../../components/PrescriptionEditor';
 import GroupedDescDropdown from '../../../components/GroupedDescDropdown';
 import TorqueSection, { type TorqueHandle } from '../../../components/torque/TorqueSection';
 import { PROVISIONAL_GROUPED_OPTIONS } from '../../../constants/singleConventional';
+import { composePhase1Plan } from '../../../utils/prostheticPlan';
 import {
   GROUP_A_PROVISIONAL_OPTIONS,
   GROUP_B_PROVISIONAL_OPTIONS,
@@ -128,6 +129,8 @@ export default function Phase2SubmissionScreen() {
   // purple reference banner + editable in Phase 2. Overrides Phase 1 with an
   // audit-logged PATCH so downstream views stay in sync.
   const [phase1ProstheticPlan, setPhase1ProstheticPlan] = useState<string>('');
+  // Structured Phase 1 plan (SC / Group A / B / C fields) — read-only here; the legacy dropdown plan stays editable.
+  const [phase1StructuredPlan, setPhase1StructuredPlan] = useState<string>('');
   const [phase1ProstheticPlanOther, setPhase1ProstheticPlanOther] = useState<string>('');
   // iter-Feb-2026-D — Phase 1 Type of Provisional shown as a read-only
   // reference above the Phase 2 Step 2 Prosthesis Type dropdown, so
@@ -282,6 +285,7 @@ export default function Phase2SubmissionScreen() {
       // iter-Jun-2026 (v13, Chunk C): Phase-1 Prosthetic Plan hydration.
       setPhase1ProstheticPlan(procRes.data.prosthetic_plan || '');
       setPhase1ProstheticPlanOther(procRes.data.prosthetic_plan_other || '');
+      setPhase1StructuredPlan(composePhase1Plan({ ...procRes.data, prosthetic_plan: '', prosthetic_plan_other: '' }));
       // iter-Feb-2026-D — Phase 1 Type of Provisional for Step 2 reference.
       setPhase1TypeOfProvisional(procRes.data.type_of_provisional || '');
       setPhase1TypeOfProvisionalOther(procRes.data.type_of_provisional_other || '');
@@ -1397,7 +1401,7 @@ export default function Phase2SubmissionScreen() {
                 Chunk C: The Prosthetic Plan row is now EDITABLE — clicking the pencil
                 opens a modal with all options valid for the Phase-1 procedure type
                 and loading, and PATCHes the case with an audit-log entry. */}
-            {((loadingType && loadingType.length > 0) || phase1ProstheticPlan) && (
+            {!!((loadingType && loadingType.length > 0) || phase1ProstheticPlan || phase1StructuredPlan) && (
               <View style={{
                 marginBottom: 10, padding: 10, borderRadius: 8,
                 backgroundColor: '#EDE7F6', borderWidth: 1, borderColor: '#B39DDB',
@@ -1425,7 +1429,11 @@ export default function Phase2SubmissionScreen() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, gap: 6 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 10, color: '#4527A0', fontWeight: '700', marginBottom: 4 }}>Prosthetic Plan</Text>
-                    {phase1ProstheticPlan ? (
+                    {phase1StructuredPlan ? (
+                      <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: '#7E57C2' }} testID="phase1-prosthetic-plan-chip">
+                        <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '700' }}>{phase1StructuredPlan}</Text>
+                      </View>
+                    ) : phase1ProstheticPlan ? (
                       <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: '#7E57C2' }} testID="phase1-prosthetic-plan-chip">
                         <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '700' }}>
                           {phase1ProstheticPlan}
@@ -1436,11 +1444,11 @@ export default function Phase2SubmissionScreen() {
                       <Text style={{ fontSize: 11, color: '#78909C', fontStyle: 'italic' }}>Not selected in Phase 1</Text>
                     )}
                   </View>
-                  {['student', 'supervisor', 'implant_incharge', 'administrator'].includes(String(user?.role || '').toLowerCase()) && (
+                  {!phase1StructuredPlan && ['student', 'supervisor', 'implant_incharge', 'administrator'].includes(String(user?.role || '').toLowerCase()) && (
                     <TouchableOpacity
                       onPress={() => setProsthPlanPickerOpen(true)}
                       testID="phase2-edit-prosthetic-plan"
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: '#5E35B1' }}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: '#5E35B1' }}
                     >
                       <Ionicons name="pencil" size={12} color="#FFF" />
                       <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '700' }}>Edit</Text>
@@ -1449,7 +1457,9 @@ export default function Phase2SubmissionScreen() {
                 </View>
 
                 <Text style={{ fontSize: 10, color: '#5E35B1', fontStyle: 'italic', marginTop: 6 }}>
-                  Pick your Phase 2 Prosthetic Component below against the same option set. You can also change the Prosthetic Plan above if it needs correcting; the change will be audit-logged.
+                  {phase1StructuredPlan
+                    ? 'Pick your Phase 2 Prosthetic Component below. The plan above was set in Phase 1 and is corrected from the Phase 1 form.'
+                    : 'Pick your Phase 2 Prosthetic Component below against the same option set. You can also change the Prosthetic Plan above if it needs correcting; the change will be audit-logged.'}
                 </Text>
               </View>
             )}

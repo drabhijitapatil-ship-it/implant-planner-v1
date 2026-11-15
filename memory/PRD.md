@@ -1,5 +1,14 @@
 # Prosthodontics Dental Implant Mobile App — PRD
 
+## Iteration 488 (Jun 2026) — Final Prosthesis missing in Phase 2 (bug fix)
+
+User bug: with a structured Phase 1 prosthetic plan (SC/A/B/C fields), the Phase 2 form banner said "Not selected in Phase 1" and Case Details Phase 2 review said "Final Prosthesis: — (not recorded)" — both read only legacy `prosthetic_plan`.
+- Phase 2 form (`submit-phase2/[id].tsx`): new `phase1StructuredPlan` state (composePhase1Plan without legacy fallback) shown first in the chip; legacy chip + Edit picker only when no structured plan exists; helper text adapts; Edit button 44px tall.
+- Case Details (`[id].tsx` Phase 2 review): "Final Prosthesis" and the legacy InfoRow use `composePhase1Plan(procedure)`; testIDs `phase2-prosthesis-type-summary` / `phase2-provisional-summary` / `phase2-per-implant-readback` now real testIDs; `!!` guards added.
+- Tests: `/app/test_reports/iteration_488.json` (T1–T5 pass); follow-up fixes above applied afterwards.
+
+---
+
 ## Iteration 487 (Jun 2026) — Prosthetic plan in Phase 3 hand-off + green card + torque taxonomy
 
 User asks (all frontend):

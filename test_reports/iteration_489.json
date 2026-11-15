@@ -1,0 +1,28 @@
+{
+  "summary": "Frontend-only re-test at 390x844 after the iteration 488 fixes. All four requested checks pass. R1 mixed case: 69cfae83 was seeded with legacy prosthetic_plan='PFM Crown' plus SC structured fields. The Phase 2 form chip phase1-prosthetic-plan-chip shows 'Abutment: Stock Abutment · Retention: Screw Retained · Crown: Other — PEEK', not 'PFM Crown'. phase2-edit-prosthetic-plan is absent and the helper text reads '…The plan above was set in Phase 1 and is corrected from the Phase 1 form.' Case Details on 69cfde8b ('PFM Crown' + the same SC fields, single-component ILD path) shows 'Final Prosthesis: Abutment: Stock Abutment · Retention: Screw Retained · Crown: Other — PEEK' for student and IC, the same text as the chip. R2 legacy-only 'Fixed hybrid', as student and IC: the chip shows 'Fixed hybrid'. The Edit button is present at 60.8x44 px and opens phase2-prosthetic-plan-modal with the SC + Delayed Loading options (no option was saved). The helper text is the original 'You can also change the Prosthetic Plan above…'. R3: on 6a8337dd as IC, get_by_test_id resolves phase2-prosthesis-type-summary ('Final Prosthesis: Other — TEST_Zirconia Hybrid'), phase2-provisional-summary ('Provisional Prosthesis: Fixed') and phase2-per-implant-readback, count 1 each. R4 smoke: the Phase 2 form (69cfae83 unseeded with 'Not selected in Phase 1' + Edit; 69c18816 legacy 'Screw Retained Crown' + Edit) and Case Details load for IC and student with no red screen and no pageerror. The older 'Unexpected text node' console error did NOT appear in any Phase 2 form load this run, including the original unseeded data and 69c18816 where it was seen in iteration 488. Only the 'useNativeDriver' warning and a TorqueSection<->TorqueHistoryModal require-cycle warning were logged. All seeded data restored.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "Empty-string guard risk (LOW, not observed)", "issue": "{singleComponent && (<InfoRow …/>)} in the legacy single-component Phase 2 review renders '' inside a View if phase2_data.prosthetic_component is an empty string. That would cause 'Unexpected text node' on RN-web. Use !!singleComponent. Similar risk: {loadingType && loadingType.length > 0 && …} in the Phase 2 banner if loading_type is ''. References: /app/frontend/app/procedures/[id].tsx:3514, /app/frontend/app/procedures/submit-phase2/[id].tsx:1412"}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/_iter488_seed.py", "/app/backend/tests/_iter488_find.py"],
+  "action_items": [
+    "Optional (LOW): change {singleComponent && …} to {!!singleComponent && …} at app/procedures/[id].tsx:3514, and guard loadingType with Array.isArray at submit-phase2/[id].tsx:1412.",
+    "Optional (LOW): remove the redundant data-testid= props next to testID= on the Phase 2 review Views; RN-web ignores them. Note that phase2-implant-card-${idx} (L3484) still uses data-testid only, so it never reaches the DOM."
+  ],
+  "critical_code_review_comments": [
+    "The Phase 2 chip now uses structured-first order, matching composePhase1Plan in Case Details, the Phase 3 card and the PDF. Edit and the helper copy are correctly tied to phase1StructuredPlan.",
+    "app/procedures/[id].tsx (about 6.5k lines) and submit-phase2/[id].tsx (about 2.5k lines) are still far above the 700-line guideline."
+  ],
+  "updated_files": ["/app/backend/tests/_iter488_seed.py (added 'pfm' mode: prosthetic_plan='PFM Crown' + SC fields on 69cfae83)"],
+  "success_rate": {"backend": "N/A", "frontend": "100% (R1-R4 all pass)"},
+  "seed_data_creation": "Snapshotted 69cfae83, 69c18816, 6a8337dd and 69cfde8b. Temporarily seeded 69cfae83 (pfm, then legacy), 69cfde8b (SC fields) and 6a8337dd (zp Other — TEST_Zirconia Hybrid). All were restored with replace_one, and a check confirmed no sc_/ma_/fa_/zp_ fields remain. No plan edits were saved through the modal.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Log in by calling POST /api/auth/login in-page, then setting localStorage implanr_access_token / implanr_refresh_token / implanr_user. Run 'python _iter488_seed.py snap' first, then use the modes sc|ma|fa|zp|ov|legacy|both|pfm|z4|s4, resetX, and finally restore. The testIDs phase2-prosthesis-type-summary, phase2-provisional-summary and phase2-per-implant-readback now resolve via get_by_test_id.",
+  "rca_of_issue": "The iteration 488 inconsistency is fixed. The chip ternary now checks phase1StructuredPlan before phase1ProstheticPlan, so the Phase 2 form agrees with composePhase1Plan on Case Details."
+}
