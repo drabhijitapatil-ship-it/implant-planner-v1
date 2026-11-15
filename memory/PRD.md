@@ -7967,3 +7967,4 @@ Deployment: User needs to redeploy (Publish) so the widened gate + new row UI re
 - Phase 2 Prosthetic Component = "Immediate Loading Done" (single or per-implant) → Provisional Prosthesis dropdown pre-filled from Phase 1 type_of_provisional (editable, same group options) + Screw Torque card for immediately loaded implants only.
 - Torque saved together with Phase 2 submit (optional, reminder of blanks). Phase 2 pick overrides Phase 1 loading type. Case page torque card kept for viewing/corrections.
 - Backend: screw_torque.phase2_immediate_idxs filters GET/POST phase2_temporary and loading_info; `all_implants=true` param for the pre-submit form.
+- Torque cards: retention question removed; retention auto-picked from case details (guess_retention / saved cfg). Straight/Angled MUA chips kept.

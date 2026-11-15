@@ -201,13 +201,6 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
                   <Switch value={!!c.healing_abutment_placed} disabled={!canEdit} onValueChange={(v) => setCard(c.fdi, { healing_abutment_placed: v })} testID={`ha-placed-${c.fdi}`} /></View>
               )}
               {showHealingToggle && c.healing_abutment_placed ? <Text style={styles.small}>Healing abutment section applies — no torque recorded.</Text> : (<>
-                <Text style={styles.label}>How is the prosthesis retained?</Text>
-                <View style={styles.chips}>
-                  {(meta?.retentions || data.retentions).map((r: any) => (
-                    <TouchableOpacity key={r.key} disabled={!canEdit} style={[styles.chip, c.retention === r.key && styles.chipOn]} onPress={() => setCard(c.fdi, { retention: r.key })} testID={`ret-${c.fdi}-${r.key}`}>
-                      <Text style={[styles.chipText, c.retention === r.key && styles.chipTextOn]}>{r.label}</Text>
-                    </TouchableOpacity>))}
-                </View>
                 {(c.retention === 'mua_screw' || c.retention === 'bar_on_mua') && (
                   <View style={styles.chips}>
                     {([[false, 'Straight multi-unit'], [true, 'Angled multi-unit']] as const).map(([v, l]) => (
