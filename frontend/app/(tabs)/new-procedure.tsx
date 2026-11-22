@@ -57,6 +57,7 @@ import AssistantPicker from "../../components/AssistantPicker";
 import AestheticRiskSection from "../../components/AestheticRiskSection";
 import AsaClassificationSection from "../../components/AsaClassificationSection";
 import PrescriptionEditor from "../../components/PrescriptionEditor";
+import AdditionalFindingsCard, { AdditionalFindings } from "../../components/AdditionalFindingsCard";
 import ClinicalDiagnosisCard, { Phase1Diagnosis } from '../../components/ClinicalDiagnosisCard';
 import {
   isAnteriorMaxillaCase,
@@ -845,6 +846,7 @@ export default function NewProcedureScreen() {
       }
     >,
     periodontal_status: "",
+    additional_findings: {} as AdditionalFindings,
     // Occlusal Analysis (non-full-arch)
     occlusal_scheme: "",
     parafunction_habit: "",
@@ -1355,6 +1357,7 @@ export default function NewProcedureScreen() {
                     ? proc.clinical_exam_per_site
                     : {},
                 periodontal_status: proc.periodontal_status || "",
+                additional_findings: (proc.additional_findings && typeof proc.additional_findings === "object") ? proc.additional_findings : {},
                 // Occlusal Analysis (non-full-arch)
                 occlusal_scheme: proc.occlusal_scheme || "",
                 parafunction_habit: proc.parafunction_habit || "",
@@ -1640,6 +1643,7 @@ export default function NewProcedureScreen() {
           soft_tissue_thickness: "",
           keratinized_mucosa: "",
           periodontal_status: "",
+          additional_findings: {} as AdditionalFindings,
           occlusal_scheme: "",
           parafunction_habit: "",
           vertical_dimension: "",
@@ -7378,6 +7382,16 @@ export default function NewProcedureScreen() {
                   />
                 )}
               </View>
+            )}
+
+            {/* Optional Atlas gap inputs — graded in the Phase 1 Clinical Diagnosis */}
+            {!!effectiveProcType && !isExistingImplantCase && (
+              <AdditionalFindingsCard
+                procedureType={effectiveProcType}
+                missingTeeth={formData.missing_teeth || []}
+                value={formData.additional_findings}
+                onChange={(v) => updateForm("additional_findings", v)}
+              />
             )}
 
             {/* ─── Loading Type ─── */}

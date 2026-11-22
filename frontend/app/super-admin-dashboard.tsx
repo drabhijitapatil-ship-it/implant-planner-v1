@@ -69,6 +69,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     rows: [
       { key: 'implant-database', label: 'Implant Database', sub: 'Systems, components & connections', icon: 'server-outline', route: '/admin/implant-catalog', color: '#0277BD' },
       { key: 'implant-library', label: 'Implant Size Library', sub: 'Add or remove sizes instantly', icon: 'resize-outline', route: '/admin/implant-library', color: '#E65100' },
+      { key: 'torque-library', label: 'Screw Torque Values', sub: 'Missing values & import (e.g. DIO)', icon: 'construct-outline', route: '/admin/torque-library', color: '#6D28D9' },
     ],
   },
 ];

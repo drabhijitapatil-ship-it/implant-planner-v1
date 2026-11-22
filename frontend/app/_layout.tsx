@@ -71,6 +71,7 @@ export default function RootLayout() {
               <Stack.Screen name="admin/issue-reports" options={{ headerShown: false }} />
               <Stack.Screen name="admin/platform-analytics" options={{ headerShown: false }} />
               <Stack.Screen name="admin/ai-logs" options={{ headerShown: false }} />
+              <Stack.Screen name="admin/torque-library" options={{ headerShown: false }} />
               <Stack.Screen name="report-issue" options={{ headerShown: false }} />
               <Stack.Screen name="admin/organizations/licences" options={{ headerShown: false }} />
               <Stack.Screen name="research/index" options={{ headerShown: false }} />
@@ -93,8 +94,9 @@ export default function RootLayout() {
               <Stack.Screen name="research/enrolment/[eid]" options={{ headerShown: false }} />
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="super-admin-dashboard" options={{ headerShown: false }} />
-              <Stack.Screen name="implantlens/index" options={{ headerShown: false }} />
-              <Stack.Screen name="implantlens/[caseId]" options={{ headerShown: false }} />
+              <Stack.Screen name="procedures/album/[id]" options={{ headerShown: false }} />
+              <Stack.Screen name="torque-wrenches" options={{ headerShown: false }} />
+              <Stack.Screen name="admin/photo-protocol" options={{ headerShown: false }} />
               <Stack.Screen name="procedures/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="procedures/submit-phase2/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="procedures/submit-stage2-surgical/[id]" options={{ headerShown: false }} />

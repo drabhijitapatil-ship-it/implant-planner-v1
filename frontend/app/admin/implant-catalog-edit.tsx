@@ -38,6 +38,9 @@ type Component = {
   material?: string;
   indication?: string;
   notes?: string;
+  torque_min?: string;
+  torque_max?: string;
+  torque_ifu?: string;
   __original?: Record<string, any>;
 };
 
@@ -128,6 +131,9 @@ export default function CatalogEditor() {
           retention: (c.retention || []).join(', '),
           material: (c.material || []).join(', '),
           indication: c.indication || '', notes: c.notes || '',
+          torque_min: c.recommended_torque_min_ncm != null ? String(c.recommended_torque_min_ncm) : '',
+          torque_max: c.recommended_torque_max_ncm != null ? String(c.recommended_torque_max_ncm) : '',
+          torque_ifu: c.torque_ifu_version || '',
           __original: c,
         })));
         setCompatibilityNotes(d.compatibility_notes || '');
@@ -205,6 +211,16 @@ export default function CatalogEditor() {
         else if (c.material === '') delete base.material;
         if (c.indication !== undefined) base.indication = c.indication || undefined;
         if (c.notes !== undefined) base.notes = c.notes || undefined;
+        // Screw torque spec §6.2.7 — manufacturer's recommended tightening torque (Ncm) + IFU version.
+        const tMin = parseFloat(c.torque_min || '');
+        const tMax = parseFloat(c.torque_max || '');
+        if (isFinite(tMin) && tMin > 0) {
+          base.recommended_torque_min_ncm = tMin;
+          base.recommended_torque_max_ncm = isFinite(tMax) && tMax >= tMin ? tMax : tMin;
+          base.torque_ifu_version = (c.torque_ifu || '').trim() || undefined;
+        } else if (c.torque_min === '') {
+          delete base.recommended_torque_min_ncm; delete base.recommended_torque_max_ncm; delete base.torque_ifu_version;
+        }
         return base;
       }),
       compatibility_notes: compatibilityNotes.trim(),
@@ -508,6 +524,9 @@ export default function CatalogEditor() {
                     <Field label="Material (CSV)" v={c.material || ''} setV={(v) => updateComponent(i, { material: v })} placeholder="titanium, zirconia" />
                     <Field label="Indication" v={c.indication || ''} setV={(v) => updateComponent(i, { indication: v })} placeholder="Single + bridge, anterior" />
                     <Field label="Notes" v={c.notes || ''} setV={(v) => updateComponent(i, { notes: v })} placeholder="optional clinical notes" />
+                    <Field label="Recommended torque min (Ncm)" v={c.torque_min || ''} setV={(v) => updateComponent(i, { torque_min: v.replace(/[^0-9.]/g, '') })} placeholder="manufacturer value, e.g. 30" />
+                    <Field label="Recommended torque max (Ncm)" v={c.torque_max || ''} setV={(v) => updateComponent(i, { torque_max: v.replace(/[^0-9.]/g, '') })} placeholder="leave blank for a single value" />
+                    <Field label="Torque IFU version" v={c.torque_ifu || ''} setV={(v) => updateComponent(i, { torque_ifu: v })} placeholder="e.g. IFU rev. 2025-03" />
                   </>
                 )}
               </View>

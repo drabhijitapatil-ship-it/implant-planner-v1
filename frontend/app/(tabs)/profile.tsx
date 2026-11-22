@@ -574,6 +574,18 @@ export default function ProfileScreen() {
               <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
             </TouchableOpacity>
             <TouchableOpacity
+              style={styles.rowItem}
+              onPress={() => router.push('/admin/photo-protocol' as any)}
+              data-testid="link-photo-protocol"
+              testID="link-photo-protocol"
+            >
+              <View style={[styles.iconBadge, { backgroundColor: '#E3F2FD' }]}>
+                <Ionicons name="images-outline" size={20} color="#1565C0" />
+              </View>
+              <Text style={styles.photoButtonText}>Photo protocol & tabs</Text>
+              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            </TouchableOpacity>
+            <TouchableOpacity
               style={[styles.rowItem, styles.rowItemLast]}
               onPress={() => router.push('/admin/survival-analytics' as any)}
               data-testid="link-survival-analytics"

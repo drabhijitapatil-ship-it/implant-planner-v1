@@ -16,6 +16,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import api, { getAuthFileUrl } from '../../../utils/api';
 import { useAuth } from '../../../contexts/AuthContext';
 import { PhaseHeader } from '../../../components/PhaseHeader';
+import PatientPhotographSection from '@/components/photos/PatientPhotographSection';
 import SaveDraftButton from '../../../components/SaveDraftButton';
 import {
   draftStorageKey,
@@ -554,60 +555,6 @@ export default function Phase4Step2Screen() {
             </View>
           )}
 
-          {/* ── Prosthesis Photos ── */}
-          <View style={s.section} testID="phase4-step2-photos-section">
-            <View style={s.sectionHeader}>
-              <Ionicons name="camera-outline" size={20} color="#6A1B9A" />
-              <Text style={s.sectionTitle}>Upload Prosthesis Photos <Text style={{ color: '#DC3545' }}>*</Text></Text>
-            </View>
-            <Text style={s.helperText}>Minimum 2 intraoral photos of the completed final prosthesis. Tap "+" to add more views.</Text>
-            {prosthesisPhotos.map((p, idx) => (
-              <View key={idx} style={s.photoRow} testID={`photo-row-${idx}`}>
-                <TextInput
-                  style={[s.input, { flex: 1, marginRight: 8 }]}
-                  value={photoLabels[idx] ?? ''}
-                  onChangeText={(t) => updatePhotoLabel(idx, t)}
-                  placeholder={idx === 0 ? 'Frontal view' : idx === 1 ? 'Occlusal view' : 'Label (e.g., Right buccal view)'}
-                  testID={`photo-label-${idx}`}
-                />
-                {p ? (
-                  <>
-                    <TouchableOpacity style={[s.viewBtn, { maxWidth: 110 }]}
-                      onPress={async () => {
-                        const url = await getAuthFileUrl(`/uploads/${p.filename}`);
-                        if (Platform.OS === 'web') window.open(url, '_blank');
-                      }}
-                      testID={`photo-view-${idx}`}>
-                      <Ionicons name="image" size={14} color="#0D47A1" />
-                      <Text style={s.viewBtnText} numberOfLines={1}>{p.original_name}</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => setProsthesisPhotos(prev => prev.map((x, i) => (i === idx ? null : x)))} testID={`photo-clear-${idx}`}>
-                      <Ionicons name="close-circle" size={20} color="#D32F2F" />
-                    </TouchableOpacity>
-                  </>
-                ) : (
-                  <TouchableOpacity style={s.uploadBtn} onPress={() => pickPhoto(idx)} disabled={photoUploadingIdx === idx} testID={`photo-upload-${idx}`}>
-                    {photoUploadingIdx === idx ? <ActivityIndicator color="#0D47A1" size="small" /> : (
-                      <>
-                        <Ionicons name="cloud-upload-outline" size={14} color="#0D47A1" />
-                        <Text style={s.uploadBtnText}>Upload</Text>
-                      </>
-                    )}
-                  </TouchableOpacity>
-                )}
-                {idx >= 2 && (
-                  <TouchableOpacity onPress={() => removePhotoSlot(idx)} testID={`photo-remove-slot-${idx}`} style={{ marginLeft: 6 }}>
-                    <Ionicons name="trash-outline" size={18} color="#D32F2F" />
-                  </TouchableOpacity>
-                )}
-              </View>
-            ))}
-            <TouchableOpacity style={s.addPhotoBtn} onPress={addPhotoSlot} testID="photo-add-slot-btn">
-              <Ionicons name="add-circle" size={18} color="#6A1B9A" />
-              <Text style={{ color: '#6A1B9A', fontWeight: '700' }}>Add another photo</Text>
-            </TouchableOpacity>
-          </View>
-
           {/* ── Notes ── */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
@@ -716,6 +663,60 @@ export default function Phase4Step2Screen() {
           {/* ── Submit ── */}
           {/* iter-262: visually disabled until all required sections complete. */}
           <View style={{ padding: 16, paddingBottom: 32 }}>
+            {/* ── Prosthesis Photos — close the phase form, just above the date ── */}
+            <View style={[s.section, { marginHorizontal: 0 }]} testID="phase4-step2-photos-section">
+              <View style={s.sectionHeader}>
+                <Ionicons name="camera-outline" size={20} color="#6A1B9A" />
+                <Text style={s.sectionTitle}>Upload Prosthesis Photos <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              </View>
+              <Text style={s.helperText}>Minimum 2 intraoral photos of the completed final prosthesis. Tap "+" to add more views.</Text>
+              {prosthesisPhotos.map((p, idx) => (
+                <View key={idx} style={s.photoRow} testID={`photo-row-${idx}`}>
+                  <TextInput
+                    style={[s.input, { flex: 1, marginRight: 8 }]}
+                    value={photoLabels[idx] ?? ''}
+                    onChangeText={(t) => updatePhotoLabel(idx, t)}
+                    placeholder={idx === 0 ? 'Frontal view' : idx === 1 ? 'Occlusal view' : 'Label (e.g., Right buccal view)'}
+                    testID={`photo-label-${idx}`}
+                  />
+                  {p ? (
+                    <>
+                      <TouchableOpacity style={[s.viewBtn, { maxWidth: 110 }]}
+                        onPress={async () => {
+                          const url = await getAuthFileUrl(`/uploads/${p.filename}`);
+                          if (Platform.OS === 'web') window.open(url, '_blank');
+                        }}
+                        testID={`photo-view-${idx}`}>
+                        <Ionicons name="image" size={14} color="#0D47A1" />
+                        <Text style={s.viewBtnText} numberOfLines={1}>{p.original_name}</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => setProsthesisPhotos(prev => prev.map((x, i) => (i === idx ? null : x)))} testID={`photo-clear-${idx}`}>
+                        <Ionicons name="close-circle" size={20} color="#D32F2F" />
+                      </TouchableOpacity>
+                    </>
+                  ) : (
+                    <TouchableOpacity style={s.uploadBtn} onPress={() => pickPhoto(idx)} disabled={photoUploadingIdx === idx} testID={`photo-upload-${idx}`}>
+                      {photoUploadingIdx === idx ? <ActivityIndicator color="#0D47A1" size="small" /> : (
+                        <>
+                          <Ionicons name="cloud-upload-outline" size={14} color="#0D47A1" />
+                          <Text style={s.uploadBtnText}>Upload</Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+                  )}
+                  {idx >= 2 && (
+                    <TouchableOpacity onPress={() => removePhotoSlot(idx)} testID={`photo-remove-slot-${idx}`} style={{ marginLeft: 6 }}>
+                      <Ionicons name="trash-outline" size={18} color="#D32F2F" />
+                    </TouchableOpacity>
+                  )}
+                </View>
+              ))}
+              <TouchableOpacity style={s.addPhotoBtn} onPress={addPhotoSlot} testID="photo-add-slot-btn">
+                <Ionicons name="add-circle" size={18} color="#6A1B9A" />
+                <Text style={{ color: '#6A1B9A', fontWeight: '700' }}>Add another photo</Text>
+              </TouchableOpacity>
+            </View>
+            <PatientPhotographSection procedureId={String(id)} phase={4} embedded initiallyOpen />
             {/* iter-332: actual delivery date — defaults to today, back-date up to 30 days. */}
             <DoneDatePicker
               label="Done On (Phase 4 — Final Delivery)"

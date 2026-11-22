@@ -59,7 +59,7 @@ export const FORM_STATUS: Record<string, { label: string; color: string; bg: str
 };
 export const ANCHOR_LABEL: Record<string, string> = {
   enrolment: 'Enrolment date', placement_date: 'Implant placement', second_stage_date: 'Second stage (Phase 3)',
-  prosthesis_delivery_date: 'Prosthesis delivery / loading', variable: 'A date variable',
+  loading_date: 'First loading (temporary or final)', prosthesis_delivery_date: 'Final loading (prosthesis delivery)', variable: 'A date variable',
 };
 export const OP_LABEL: Record<string, string> = {
   eq: '=', neq: '≠', in: 'in list', not_in: 'not in list', gt: '>', gte: '≥', lt: '<', lte: '≤',

@@ -16,7 +16,8 @@ import {
   Modal,
 } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
-import IntraoralPhotosSection, { IntraoralPhotoSlots, emptyIntraoralSlots, slotsFromSaved, photosPayload } from '@/components/IntraoralPhotosSection';
+import { IntraoralPhotoSlots, emptyIntraoralSlots, slotsFromSaved, photosPayload } from '@/components/IntraoralPhotosSection';
+import PatientPhotographSection from '@/components/photos/PatientPhotographSection';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import api, { getAuthFileUrl, getToken } from '../../../utils/api';
@@ -44,7 +45,9 @@ import AugStep2Form, { emptyAugStep2 } from '../../../components/AugStep2Form';
 import PhaseStep2TabbedView from '@/components/PhaseStep2TabbedView';
 import PrescriptionEditor from '@/components/PrescriptionEditor';
 import GroupedDescDropdown from '../../../components/GroupedDescDropdown';
+import TorqueSection, { type TorqueHandle } from '../../../components/torque/TorqueSection';
 import { PROVISIONAL_GROUPED_OPTIONS } from '../../../constants/singleConventional';
+import { composePhase1Plan } from '../../../utils/prostheticPlan';
 import {
   GROUP_A_PROVISIONAL_OPTIONS,
   GROUP_B_PROVISIONAL_OPTIONS,
@@ -139,6 +142,8 @@ export default function Phase2SubmissionScreen() {
   // purple reference banner + editable in Phase 2. Overrides Phase 1 with an
   // audit-logged PATCH so downstream views stay in sync.
   const [phase1ProstheticPlan, setPhase1ProstheticPlan] = useState<string>('');
+  // Structured Phase 1 plan (SC / Group A / B / C fields) — read-only here; the legacy dropdown plan stays editable.
+  const [phase1StructuredPlan, setPhase1StructuredPlan] = useState<string>('');
   const [phase1ProstheticPlanOther, setPhase1ProstheticPlanOther] = useState<string>('');
   // iter-Feb-2026-D — Phase 1 Type of Provisional shown as a read-only
   // reference above the Phase 2 Step 2 Prosthesis Type dropdown, so
@@ -272,6 +277,26 @@ export default function Phase2SubmissionScreen() {
     onSave: saveNow,
   });
 
+  // Provisional prosthesis screw torque (only implants with Immediate Loading Done); posted after submit-phase2.
+  const torqueRef = useRef<TorqueHandle>(null);
+  const immediateIdxs = implantPositions.map((_, i) => i).filter(i => effectivePcAt(i) === 'Immediate Loading Done');
+  const immediateFdis = immediateIdxs.map(i => String(implantPositions[i]));
+  const insertionByFdi = Object.fromEntries(implantPositions.map((p, i) => {
+    const v = parseFloat(torqueValues[i]);
+    return [String(p), isNaN(v) ? null : v];
+  }));
+  // Pre-fill the provisional with the Phase 1 Type of Provisional once Immediate Loading is picked (still editable).
+  const provPrefilled = useRef(false);
+  const anyImmediate = anyImplantHas('Immediate Loading Done');
+  useEffect(() => {
+    if (!anyImmediate || provPrefilled.current || !phase1TypeOfProvisional) return;
+    provPrefilled.current = true;
+    if (!prosthesisType) {
+      setProsthesisType(phase1TypeOfProvisional);
+      setProsthesisTypeOther(phase1TypeOfProvisionalOther);
+    }
+  }, [anyImmediate, phase1TypeOfProvisional, phase1TypeOfProvisionalOther, prosthesisType]);
+
   useEffect(() => { loadImplantPlan(); }, []);
 
  const loadImplantPlan = async () => {
@@ -340,6 +365,7 @@ export default function Phase2SubmissionScreen() {
       // iter-Jun-2026 (v13, Chunk C): Phase-1 Prosthetic Plan hydration.
       setPhase1ProstheticPlan(procRes.data.prosthetic_plan || '');
       setPhase1ProstheticPlanOther(procRes.data.prosthetic_plan_other || '');
+      setPhase1StructuredPlan(composePhase1Plan({ ...procRes.data, prosthetic_plan: '', prosthetic_plan_other: '' }));
       // iter-Feb-2026-D — Phase 1 Type of Provisional for Step 2 reference.
       setPhase1TypeOfProvisional(procRes.data.type_of_provisional || '');
       setPhase1TypeOfProvisionalOther(procRes.data.type_of_provisional_other || '');
@@ -654,6 +680,9 @@ export default function Phase2SubmissionScreen() {
       return;
     }
 
+    const torqueBody = anyImplantHas('Immediate Loading Done') ? torqueRef.current?.collect() : null;
+    if (torqueBody === false) return;
+
     setLoading(true);
     try {
       // iter-356: Compute payload for per-implant Prosthetic Component (Q4-b).
@@ -749,15 +778,26 @@ export default function Phase2SubmissionScreen() {
             : null,
       });
       await clearDraft(draftKey);
+      let torqueNote = '';
+      if (torqueBody) {
+        try {
+          await api.post(`/procedures/${id}/screw-torque`, torqueBody);
+          const blanks = (await api.get(`/procedures/${id}/screw-torque/warnings`, { params: { context: 'phase2_temporary' } })).data.not_recorded || [];
+          if (blanks.length) torqueNote = `\n\nScrew torque reminder:\n${blanks.map((b: any) => b.message).join('\n')}\nYou can add these later from the case page.`;
+        } catch (e: any) {
+          torqueNote = `\n\nScrew torque could not be saved (${e?.response?.data?.detail || 'network error'}). Please record it from the case page.`;
+        }
+      }
       // Only when no DIFFERENT supervisor is assigned — otherwise the supervisor
       // must approve separately (backend enforces the same rule).
       const isInchargeSelfCreated = user?.role === 'implant_incharge' && createdByRole === 'implant_incharge' && user?.id === createdById
         && (!procedure?.supervisor_id || procedure?.supervisor_id === user?.id);
       if (isInchargeSelfCreated) {
         try { await api.post(`/procedures/${id}/approve`, { action: 'approve', comment: '' }); } catch {}
+        if (torqueNote) Alert.alert('Phase 2 submitted', torqueNote.trim());
         setDoneCompleted(true);
       } else {
-        Alert.alert('Success', 'Phase 2 submitted successfully! Awaiting approval.',
+        Alert.alert('Success', `Phase 2 submitted successfully! Awaiting approval.${torqueNote}`,
           [{ text: 'OK', onPress: () => goBackOrHome() }]);
       }
     } catch (error: any) {
@@ -1436,7 +1476,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 Chunk C: The Prosthetic Plan row is now EDITABLE — clicking the pencil
                 opens a modal with all options valid for the Phase-1 procedure type
                 and loading, and PATCHes the case with an audit-log entry. */}
-            {((loadingType && loadingType.length > 0) || phase1ProstheticPlan) && (
+            {!!((loadingType && loadingType.length > 0) || phase1ProstheticPlan || phase1StructuredPlan) && (
               <View style={{
                 marginBottom: 10, padding: 10, borderRadius: 8,
                 backgroundColor: '#EDE7F6', borderWidth: 1, borderColor: '#B39DDB',
@@ -1464,7 +1504,11 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, gap: 6 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 10, color: '#4527A0', fontWeight: '700', marginBottom: 4 }}>Prosthetic Plan</Text>
-                    {phase1ProstheticPlan ? (
+                    {phase1StructuredPlan ? (
+                      <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: '#7E57C2' }} testID="phase1-prosthetic-plan-chip">
+                        <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '700' }}>{phase1StructuredPlan}</Text>
+                      </View>
+                    ) : phase1ProstheticPlan ? (
                       <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: '#7E57C2' }} testID="phase1-prosthetic-plan-chip">
                         <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '700' }}>
                           {phase1ProstheticPlan}
@@ -1475,11 +1519,11 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       <Text style={{ fontSize: 11, color: '#78909C', fontStyle: 'italic' }}>Not selected in Phase 1</Text>
                     )}
                   </View>
-                  {['student', 'supervisor', 'implant_incharge', 'administrator'].includes(String(user?.role || '').toLowerCase()) && (
+                  {!phase1StructuredPlan && ['student', 'supervisor', 'implant_incharge', 'administrator'].includes(String(user?.role || '').toLowerCase()) && (
                     <TouchableOpacity
                       onPress={() => setProsthPlanPickerOpen(true)}
                       testID="phase2-edit-prosthetic-plan"
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: '#5E35B1' }}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: '#5E35B1' }}
                     >
                       <Ionicons name="pencil" size={12} color="#FFF" />
                       <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '700' }}>Edit</Text>
@@ -1488,7 +1532,9 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 </View>
 
                 <Text style={{ fontSize: 10, color: '#5E35B1', fontStyle: 'italic', marginTop: 6 }}>
-                  Pick your Phase 2 Prosthetic Component below against the same option set. You can also change the Prosthetic Plan above if it needs correcting; the change will be audit-logged.
+                  {phase1StructuredPlan
+                    ? 'Pick your Phase 2 Prosthetic Component below. The plan above was set in Phase 1 and is corrected from the Phase 1 form.'
+                    : 'Pick your Phase 2 Prosthetic Component below against the same option set. You can also change the Prosthetic Plan above if it needs correcting; the change will be audit-logged.'}
                 </Text>
               </View>
             )}
@@ -1764,7 +1810,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 iter-Feb-2026: For pure Single Conventional Implant cases, use the
                 new grouped Provisional catalogue (matches Phase 1 Type of Provisional).
                 Options depend on Phase 1 procedure_type + teeth count per product spec. */}
-            {prostheticComponent === 'Immediate Loading Done' && (() => {
+            {anyImplantHas('Immediate Loading Done') && (() => {
               // iter-Feb-2026 / -B / -C — Group-aware provisional dropdown.
               // Uses `getEffectiveWorkflow` so overlap procedure types
               // (Immediate Implant / Sinus Lift / PET / GBR / Guided Surgery)
@@ -1795,7 +1841,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                   </Text>
                   <Text style={{ fontSize: 13, color: '#3E2723' }}>{phase1ProvisionalRef}</Text>
                   <Text style={{ fontSize: 11, color: '#8D6E63', marginTop: 6, fontStyle: 'italic' }}>
-                    Pick the actual provisional delivered at surgery below.
+                    Pre-filled below from Phase 1 — change it if a different provisional was delivered at surgery.
                   </Text>
                 </View>
               ) : null;
@@ -1892,6 +1938,11 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 </View>
               );
             })()}
+
+            {anyImplantHas('Immediate Loading Done') && immediateFdis.length > 0 && (
+              <TorqueSection ref={torqueRef} deferred procedureId={String(id)} context="phase2_temporary" style={{ marginHorizontal: 0, marginTop: 8 }}
+                title="Provisional Prosthesis – Screw Torque Phase 2" fdis={immediateFdis} insertionTorques={insertionByFdi} />
+            )}
 
             {/* Access Channel Opening - shown when Immediate Loading Done
                 iter-356: in per-implant mode, only render rows for implants
@@ -2135,13 +2186,6 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
             ))}
           </View>
 
-          {/* ── Patient Intra-oral Photograph (Phase 2) — same UI as Phase 1 ── */}
-          <IntraoralPhotosSection
-            value={intraoralPhotos}
-            onChange={setIntraoralPhotos}
-            testIDPrefix="phase2-intraoral"
-          />
-
           {/* ── Prescription (Rx) — optional, submitted & approved with Phase 2 ── */}
           {procedure && (
             <View style={{ paddingHorizontal: 16 }}>
@@ -2194,6 +2238,8 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               const isInchargeSelf = (user?.role === 'implant_incharge' && createdByRole === 'implant_incharge' && user?.id === createdById);
               return (
                 <>
+                  {/* Patient Photograph section — end of the phase form, just above the date. */}
+                  <PatientPhotographSection procedureId={String(id)} phase={2} embedded initiallyOpen />
                   {/* iter-332: actual surgery date — defaults to today,
                       editable to back-date if it slipped from the planned
                       procedure_date. */}

@@ -57,10 +57,12 @@ type Props = {
   title?: string;
   /** Prefix for testIDs so each phase's slots are distinguishable. */
   testIDPrefix?: string;
+  /** Rendered inside a padded block of a phase form (no outer side margin). */
+  embedded?: boolean;
 };
 
 export default function IntraoralPhotosSection({
-  value, onChange, required = false, title = 'Patient Intra-oral Photograph', testIDPrefix = 'intraoral',
+  value, onChange, required = false, title = 'Patient Intra-oral Photograph', testIDPrefix = 'intraoral', embedded = false,
 }: Props) {
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
   const [authToken, setAuthToken] = useState('');
@@ -102,7 +104,7 @@ export default function IntraoralPhotosSection({
   const fileUrl = (f: IntraoralPhoto) => `${baseUrl}/uploads/${f.filename}?token=${authToken}`;
 
   return (
-    <View style={st.section} testID={`${testIDPrefix}-section`}>
+    <View style={[st.section, embedded && { marginHorizontal: 0 }]} testID={`${testIDPrefix}-section`}>
       <Text style={st.sectionTitle}>
         {title} {required && <Text style={{ color: '#DC3545' }}>*</Text>}
       </Text>

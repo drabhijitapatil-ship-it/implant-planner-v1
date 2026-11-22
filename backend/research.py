@@ -25,7 +25,7 @@ STUDY_STATUSES = ["draft", "active", "recruitment_closed", "follow_up_complete",
 LEVELS = ["patient", "implant", "site"]
 SOURCES = ["linked", "study", "derived"]
 DATA_TYPES = ["integer", "decimal", "text", "single_select", "multi_select", "boolean", "date", "scale"]
-ANCHORS = ["enrolment", "placement_date", "second_stage_date", "prosthesis_delivery_date", "variable"]
+ANCHORS = ["enrolment", "placement_date", "second_stage_date", "loading_date", "prosthesis_delivery_date", "variable"]
 MEMBER_ROLES = ["pi", "guide", "co_investigator", "data_collector", "statistician"]
 ENROLMENT_STATUSES = ["enrolled", "active", "completed", "withdrawn", "lost_to_follow_up", "excluded_post_enrolment"]
 CODE_RE = re.compile(r"^[A-Z0-9-]{3,20}$")
@@ -118,6 +118,36 @@ def _i(k, conv=_str):
     return lambda p, i: conv((i or {}).get(k))
 
 
+def _st(path, conv=None):
+    """Screw torque spec §6.7 — per-implant values cached on the case by screw_torque.refresh_summary (keyed by FDI)."""
+    def g(p, i):
+        v = ((p.get("screw_torque_summary") or {}).get(_tooth_key(i)) or {}).get(path)
+        return conv(v) if conv else v
+    return g
+
+
+def _yes_no(v):
+    return None if v is None else ("Yes" if v else "No")
+
+
+def _first_loading(p, i):
+    v = ((p.get("screw_torque_summary") or {}).get(_tooth_key(i)) or {}).get("loading.loading_date")
+    return v or p.get("phase4_step2_done_date")
+
+
+def _loaded_with(p, i):
+    v = ((p.get("screw_torque_summary") or {}).get(_tooth_key(i)) or {}).get("loading.loaded_with")
+    return v or ("Final prosthesis" if p.get("phase4_step2_done_date") else None)
+
+
+_TORQUE_DEV = _opts(["none", "below", "above", "not_assessed"])
+_WRENCH = _opts(["toggle", "beam", "electronic", "other"])
+_SCREW_FINDINGS = _opts(["Checked – tight", "Loose – retightened", "Loose – screw replaced", "Screw fractured",
+                         "Abutment loose – retightened", "Prosthesis removed and re-seated"])
+_CEMENTS = _opts(["Temporary cement – zinc oxide, non-eugenol", "Temporary cement – zinc oxide eugenol", "Temporary cement – resin-based",
+                  "Zinc phosphate", "Zinc polycarboxylate", "Glass ionomer", "Resin-modified glass ionomer", "Self-adhesive resin cement",
+                  "Adhesive resin cement", "Other"])
+
 # (path, label, level, data_type, unit, options, phase, getter)
 _REG: list[tuple] = [
     ("patient.age_years", "Patient age", "patient", "integer", "years", None, 1, _p("age", _num)),
@@ -175,6 +205,29 @@ _REG: list[tuple] = [
     ("implant.bone_height_mm", "Bone height", "implant", "decimal", "mm", None, 2, _i("bone_height", _num)),
     ("implant.insertion_torque_ncm", "Insertion torque", "implant", "integer", "Ncm", None, 2, _i("insertion_torque_ncm", _num)),
     ("implant.placement_date", "Placement date", "implant", "date", None, None, 2, _i("placement_date")),
+    # screw tightening torque (spec v1.3 §6.7) — carried-forward rows give no value (BR-13)
+    ("phase2.provisional.implant_level_torque_ncm", "Provisional screw torque, implant level (Phase 2)", "implant", "integer", "Ncm", None, 2, _st("phase2.provisional.implant_level_torque_ncm", _num)),
+    ("phase2.provisional.abutment_level_torque_ncm", "Provisional screw torque, abutment level (Phase 2)", "implant", "integer", "Ncm", None, 2, _st("phase2.provisional.abutment_level_torque_ncm", _num)),
+    ("phase3.second_stage.implant_level_torque_ncm", "Second-stage screw torque, implant level", "implant", "integer", "Ncm", None, 3, _st("phase3.second_stage.implant_level_torque_ncm", _num)),
+    ("phase3.second_stage.abutment_level_torque_ncm", "Second-stage screw torque, abutment level", "implant", "integer", "Ncm", None, 3, _st("phase3.second_stage.abutment_level_torque_ncm", _num)),
+    ("phase3.delayed_temporary.type", "Delayed temporary prosthesis type", "implant", "text", None, None, 3, _st("phase3.delayed_temporary.type")),
+    ("phase3.delayed_temporary.delivered_on", "Delayed temporary delivery date", "implant", "date", None, None, 3, _st("phase3.delayed_temporary.delivered_on")),
+    ("phase3.delayed_temporary.implant_level_torque_ncm", "Delayed temporary screw torque, implant level", "implant", "integer", "Ncm", None, 3, _st("phase3.delayed_temporary.implant_level_torque_ncm", _num)),
+    ("phase3.delayed_temporary.abutment_level_torque_ncm", "Delayed temporary screw torque, abutment level", "implant", "integer", "Ncm", None, 3, _st("phase3.delayed_temporary.abutment_level_torque_ncm", _num)),
+    ("loading.loading_date", "Loading date (first loading)", "implant", "date", None, None, 3, _first_loading),
+    ("loading.loaded_with", "Loaded with", "implant", "single_select", None,
+     _opts(["Temporary prosthesis (immediate)", "Temporary prosthesis (delayed)", "Final prosthesis"]), 3, _loaded_with),
+    ("loading.final_loading_date", "Final loading date", "implant", "date", None, None, 4, _p("phase4_step2_done_date")),
+    ("phase4.delivery.implant_level_torque_ncm", "Final prosthesis screw torque, implant level", "implant", "integer", "Ncm", None, 4, _st("phase4.delivery.implant_level_torque_ncm", _num)),
+    ("phase4.delivery.abutment_level_torque_ncm", "Final prosthesis screw torque, abutment level", "implant", "integer", "Ncm", None, 4, _st("phase4.delivery.abutment_level_torque_ncm", _num)),
+    ("phase4.delivery.torque_deviation", "Final torque vs manufacturer's recommendation", "implant", "single_select", None, _TORQUE_DEV, 4, _st("phase4.delivery.torque_deviation")),
+    ("phase4.delivery.retorqued_10min", "Re-tightened after 10 minutes", "implant", "single_select", None, YES_NO, 4, _st("phase4.delivery.retorqued_10min", _yes_no)),
+    ("phase4.delivery.new_screw_used", "New screw used at delivery", "implant", "single_select", None, YES_NO, 4, _st("phase4.delivery.new_screw_used", _yes_no)),
+    ("phase4.delivery.cement_type", "Cement used at delivery", "implant", "single_select", None, _CEMENTS, 4, _st("phase4.delivery.cement_type")),
+    ("phase4.delivery.wrench_type", "Torque wrench type", "implant", "single_select", None, _WRENCH, 4, _st("phase4.delivery.wrench_type")),
+    ("phase5.recall.screw_finding", "Screw check finding (latest recall)", "implant", "single_select", None, _SCREW_FINDINGS, 5, _st("phase5.recall.screw_finding")),
+    ("phase5.screw_loosening_count", "Screw loosening count", "implant", "integer", None, None, 5, _st("phase5.screw_loosening_count", _num)),
+    ("phase5.days_to_first_screw_loosening", "Days to first screw loosening", "implant", "integer", "days", None, 5, _st("phase5.days_to_first_screw_loosening", _num)),
     # site level
     ("site.socket_type", "Extraction socket type (Elian)", "site", "single_select", None, _opts(["Type I", "Type II", "Type III"]), 1,
      lambda p, i: _str((p.get("socket_types") or {}).get(_tooth_key(i)))),
@@ -242,7 +295,9 @@ def anchor_date(proc: dict, implant: Optional[dict], anchor: str, enrolled_at: O
         return _to_date((implant or {}).get("placement_date")) or _to_date(proc.get("phase2_actual_done_date"))
     if anchor == "second_stage_date":
         return _to_date(proc.get("phase3_done_date"))
-    if anchor == "prosthesis_delivery_date":
+    if anchor == "loading_date":  # first loading — temporary (immediate / delayed) or final (screw torque §6.11)
+        return _to_date(_first_loading(proc or {}, implant or {}))
+    if anchor == "prosthesis_delivery_date":  # = final loading date (Phase 4 Step 2)
         return _to_date(proc.get("phase4_step2_done_date"))
     if anchor == "variable":
         return _to_date(var_value)

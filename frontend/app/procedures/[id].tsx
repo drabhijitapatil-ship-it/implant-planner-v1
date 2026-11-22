@@ -150,6 +150,14 @@ import AugmentationChecklist from "../../components/AugmentationChecklist";
 import ClinicalEvaluationBanner from "../../components/ClinicalEvaluationBanner";
 import EndTreatmentPendingBanner from "../../components/EndTreatmentPendingBanner";
 import PatientHistoryStrip from "../../components/PatientHistoryStrip";
+import PatientPhotographSection from "../../components/photos/PatientPhotographSection";
+import TorqueSection from "../../components/torque/TorqueSection";
+import TorqueWarningsCard from "../../components/torque/TorqueWarningsCard";
+import LoadingDatesCard from "../../components/torque/LoadingDatesCard";
+import TorqueComparisonCard from "../../components/torque/TorqueComparisonCard";
+import { composePhase1Plan, provisionalStages, immediateLoadingDone } from "../../utils/prostheticPlan";
+import DelayedTemporarySection from "../../components/torque/DelayedTemporarySection";
+import ScrewCheckSection from "../../components/torque/ScrewCheckSection";
 import StaffPickerRow from "../../components/StaffPickerRow";
 import { uploadConsentFile, consentUploadError } from "../../utils/consentUpload";
 import PulsingDoubleArrow from "../../components/onboarding/primitives/PulsingDoubleArrow";
@@ -489,12 +497,28 @@ async function openDocument(url: string, filename: string) {
   }
 }
 
+/** Photo section for phase n shows on the case page once that phase has been
+ * submitted (during filling it lives at the end of the phase form). */
+const PHOTO_SUBMITTED_PHASE: Record<string, number> = {
+  draft: 1, pending_phase1: 1, rejected: 1, phase1_approved: 1,
+  rejected_phase1: 1, pending_phase1_approval: 1, augmentation_in_progress: 1, permanently_rejected: 1,
+  pending_phase2: 2, phase2_approved: 2,
+  pending_stage2_surgical: 3, stage2_surgical_approved: 3,
+  pending_stage2_prosthetic: 4, stage2_prosthetic_step1_approved: 4, pending_final_delivery: 4,
+};
+function photoPhaseVisible(status: string, phase: number): boolean {
+  return phase <= (PHOTO_SUBMITTED_PHASE[status] ?? 5);
+}
+
 export default function ProcedureDetailScreen() {
   const { id, edit, anchor } = useLocalSearchParams();
   const { user } = useAuth();
   const router = useRouter();
 
   const [procedure, setProcedure] = useState<any>(null);
+  // Bumped whenever a screw-torque section saves so the comparison card refetches while open.
+  const [torqueVersion, setTorqueVersion] = useState(0);
+  const torqueSaved = () => setTorqueVersion((v) => v + 1);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   // iter-269: reschedule modal toggled from the Schedule section header.
@@ -6838,14 +6862,12 @@ export default function ProcedureDetailScreen() {
                         </View>
                       )}
 
-                      {/* Patient Intra-oral Photograph Section — visible to student,
-                supervisor, in-charge, administrator (same as CBCT). Renders
-                as a list with thumbnails. Slot labels come from the Phase-1
-                upload (Occlusal, Lateral/Frontal, or extras). */}
-                      <IntraoralPhotoCard
-                        photos={procedure.intraoral_photos}
-                        authToken={authToken}
-                      />
+                      {/* Patient Photograph section — Phase 1 (labelled photos per tab) */}
+                      {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 1) && (
+                        <View style={{ marginHorizontal: 12 }}>
+                          <PatientPhotographSection procedureId={String(id)} phase={1} embedded onChanged={() => loadProcedure()} />
+                        </View>
+                      )}
 
                       {/* Phase 1 Pre-Surgical Checklist — shown right after Phase 1 data */}
                       {procedure.checklist?.pre_surgical && (
@@ -8747,11 +8769,16 @@ export default function ProcedureDetailScreen() {
                             // "Prosthetic Plan" are conceptually the same. Source BOTH
                             // labels from procedure.prosthetic_plan so they always show
                             // the same detailed value across Phase 2 + Phase 3 views.
-                            const _plan = procedure.prosthetic_plan;
-                            const _planOther = procedure.prosthetic_plan_other;
-                            const prosthesisType =
-                              _plan || procedure.phase2_data.prosthesis_type;
-                            const prosthesisTypeOther = _planOther;
+                            // Final prosthesis = the Phase 1 plan, composed across the
+                            // SC / Group A / B / C structured fields with legacy fallback.
+                            const prosthesisType = composePhase1Plan(procedure);
+                            // Provisional actually delivered at Phase 2 surgery (Immediate Loading Done).
+                            const _prov = procedure.phase2_data.prosthesis_type;
+                            const provisionalLabel = _prov
+                              ? _prov === "Other"
+                                ? procedure.phase2_data.prosthesis_type_other || "Other"
+                                : _prov
+                              : "";
                             const plans =
                               procedure.implant_plans ||
                               procedure.implants ||
@@ -8818,40 +8845,25 @@ export default function ProcedureDetailScreen() {
                                         borderRadius: 8,
                                         padding: 10,
                                         marginBottom: 8,
-                                        flexDirection: "row",
-                                        alignItems: "center",
-                                        gap: 8,
+                                        gap: 6,
                                       }}
+                                      testID="phase2-prosthesis-type-summary"
                                       data-testid="phase2-prosthesis-type-summary"
                                     >
-                                      <Ionicons
-                                        name="cube-outline"
-                                        size={16}
-                                        color="#E65100"
-                                      />
-                                      <Text
-                                        style={{
-                                          fontSize: 12,
-                                          color: "#6D4C41",
-                                          fontWeight: "700",
-                                        }}
-                                      >
-                                        Prosthesis Type:
-                                      </Text>
-                                      <Text
-                                        style={{
-                                          fontSize: 12.5,
-                                          color: "#37474F",
-                                          fontWeight: "700",
-                                          flex: 1,
-                                        }}
-                                      >
-                                        {prosthesisType
-                                          ? prosthesisType === "Other"
-                                            ? prosthesisTypeOther || "Other"
-                                            : prosthesisType
-                                          : "— (not recorded)"}
-                                      </Text>
+                                      <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+                                        <Ionicons name="cube-outline" size={16} color="#E65100" />
+                                        <Text style={{ fontSize: 12, color: "#6D4C41", fontWeight: "700" }}>Final Prosthesis:</Text>
+                                        <Text style={{ fontSize: 12.5, color: "#37474F", fontWeight: "700", flex: 1 }}>
+                                          {prosthesisType || "— (not recorded)"}
+                                        </Text>
+                                      </View>
+                                      <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }} testID="phase2-provisional-summary" data-testid="phase2-provisional-summary">
+                                        <Ionicons name="construct-outline" size={16} color="#E65100" />
+                                        <Text style={{ fontSize: 12, color: "#6D4C41", fontWeight: "700" }}>Provisional Prosthesis:</Text>
+                                        <Text style={{ fontSize: 12.5, color: "#37474F", fontWeight: "700", flex: 1 }}>
+                                          {provisionalLabel || "— (not recorded)"}
+                                        </Text>
+                                      </View>
                                     </View>
                                   )}
                                   {perImplant.map((pc: string, idx: number) => {
@@ -8951,7 +8963,7 @@ export default function ProcedureDetailScreen() {
                                             </Text>
                                           )}
                                         {pc === "Immediate Loading Done" &&
-                                          prosthesisType && (
+                                          !!provisionalLabel && (
                                             <Text
                                               style={{
                                                 marginTop: 4,
@@ -8959,17 +8971,14 @@ export default function ProcedureDetailScreen() {
                                                 color: "#37474F",
                                               }}
                                             >
-                                              Prosthesis type:{" "}
+                                              Provisional prosthesis:{" "}
                                               <Text
                                                 style={{
                                                   fontWeight: "700",
                                                   color: "#E65100",
                                                 }}
                                               >
-                                                {prosthesisType === "Other"
-                                                  ? prosthesisTypeOther ||
-                                                    "Other"
-                                                  : prosthesisType}
+                                                {provisionalLabel}
                                               </Text>
                                             </Text>
                                           )}
@@ -8991,19 +9000,21 @@ export default function ProcedureDetailScreen() {
                                   />
                                 )}
                                 {/* Global Prosthesis Type summary for the legacy flow. */}
-                                {singleComponent === "Immediate Loading Done" &&
-                                  prosthesisType && (
-                                    <InfoRow
-                                      icon="cube-outline"
-                                      label="Prosthesis Type"
-                                      value={
-                                        prosthesisType === "Other"
-                                          ? prosthesisTypeOther || "Other"
-                                          : prosthesisType
-                                      }
-                                      fieldKey="phase2_data.prosthesis_type"
-                                    />
-                                  )}
+                                {!!(singleComponent === "Immediate Loading Done" && prosthesisType) && (
+                                  <InfoRow
+                                    icon="cube-outline"
+                                    label="Final Prosthesis"
+                                    value={prosthesisType}
+                                  />
+                                )}
+                                {singleComponent === "Immediate Loading Done" && !!provisionalLabel && (
+                                  <InfoRow
+                                    icon="construct-outline"
+                                    label="Provisional Prosthesis"
+                                    value={provisionalLabel}
+                                    fieldKey="phase2_data.prosthesis_type"
+                                  />
+                                )}
                                 {cuffs &&
                                   (Array.isArray(cuffs) ? (
                                     cuffs.map((val: string, idx: number) =>
@@ -9069,10 +9080,26 @@ export default function ProcedureDetailScreen() {
                             !procedure.phase2_data.prosthesis_type && (
                               <InfoRow
                                 icon="cube"
-                                label="Prosthesis Type"
+                                label="Provisional Prosthesis"
                                 value="Tap to add"
                                 fieldKey="phase2_data.prosthesis_type"
                               />
+                            )}
+                          {/* Phase 2 provisional screw torque — read-only inside Prosthetic Component; Edit reopens it. */}
+                          {user?.role !== "nurse" &&
+                            [procedure.phase2_data.prosthetic_component, ...(procedure.phase2_data.prosthetic_components || [])].includes("Immediate Loading Done") && (
+                              <TorqueSection
+                                lockable
+                                procedureId={String(id)}
+                                context="phase2_temporary"
+                                style={{ marginHorizontal: 0, marginTop: 8 }}
+                                onSaved={torqueSaved}
+                                title="Provisional Prosthesis – Screw Torque Phase 2"
+                              />
+                            )}
+                          {user?.role !== "nurse" &&
+                            [procedure.phase2_data.prosthetic_component, ...(procedure.phase2_data.prosthetic_components || [])].includes("Immediate Loading Done") && (
+                              <TorqueWarningsCard procedureId={String(id)} context="phase2_temporary" refreshKey={torqueVersion} style={{ marginHorizontal: 0 }} />
                             )}
                           {/* iter-139: Multi-unit Abutment read-only summary (full-arch Immediate Loading) */}
                           {(procedure.phase2_data.multi_unit_abutment_placed ===
@@ -9572,16 +9599,9 @@ export default function ProcedureDetailScreen() {
                             </View>
                           )}
 
-                        {/* Phase 2 photos + Prescription — after the Post-Operative Checklist, as in the Phase 2 form */}
-                        <IntraoralPhotoCard
-                          photos={procedure.phase2_data?.intraoral_photos}
-                          authToken={authToken}
-                          title="Patient Intra-oral Photograph — Phase 2"
-                          testPrefix="phase2-intraoral"
-                        />
                     {/* Prescription (Rx) — faculty review/correct & sign during Phase 2;
                         creator/nurse can download the signed PDF once approved. Placed after
-                        the photos, matching the order of the Phase 2 form. */}
+                        the Post-Operative Checklist, matching the order of the Phase 2 form. */}
                     {(!!procedure.prescription?.drugs?.length ||
                       procedure.status === "pending_phase2") && (
                       <View>
@@ -9686,6 +9706,10 @@ export default function ProcedureDetailScreen() {
                               {procedure.phase2_incharge_notes}
                             </Text>
                           </View>
+                        )}
+                        {/* Patient Photograph section — Phase 2, last as at the end of the Phase 2 form */}
+                        {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 2) && (
+                          <PatientPhotographSection procedureId={String(id)} phase={2} embedded onChanged={() => loadProcedure()} />
                         )}
                       </View>
                     )}
@@ -10077,8 +10101,7 @@ export default function ProcedureDetailScreen() {
                             flexDirection: "row",
                             alignItems: "center",
                             gap: 8,
-                            marginBottom: 12,
-                            flexWrap: "wrap",
+                            marginBottom: 8,
                           }}
                         >
                           <Ionicons
@@ -10099,11 +10122,12 @@ export default function ProcedureDetailScreen() {
                           >
                             Phase 3 — Healing and Second Stage Surgery
                           </Text>
+                        </View>
                           {/* iter-358: One-tap prosthodontist hand-off report — reads the
                         per-implant Phase-3 HA config + Phase-2 implant specs +
                         ISQs + IOPAs and generates a printable A4 summary. */}
                           {procedure.phase3_data && (
-                            <View style={{ flexDirection: "row", gap: 6 }}>
+                            <View style={{ flexDirection: "row", gap: 8, marginBottom: 12, justifyContent: "flex-end" }} testID="phase3-handoff-actions">
                               <TouchableOpacity
                                 onPress={async () => {
                                   try {
@@ -10117,9 +10141,9 @@ export default function ProcedureDetailScreen() {
                                   alignItems: "center",
                                   gap: 4,
                                   backgroundColor: "#00695C",
-                                  paddingHorizontal: 10,
-                                  paddingVertical: 6,
-                                  borderRadius: 6,
+                                  paddingHorizontal: 12,
+                                  minHeight: 40,
+                                  borderRadius: 8,
                                 }}
                                 testID="phase3-handoff-download"
                                 data-testid="phase3-handoff-download"
@@ -10155,9 +10179,9 @@ export default function ProcedureDetailScreen() {
                                   backgroundColor: "#FFF",
                                   borderColor: "#00695C",
                                   borderWidth: 1,
-                                  paddingHorizontal: 10,
-                                  paddingVertical: 5,
-                                  borderRadius: 6,
+                                  paddingHorizontal: 12,
+                                  minHeight: 40,
+                                  borderRadius: 8,
                                 }}
                                 testID="phase3-handoff-print"
                                 data-testid="phase3-handoff-print"
@@ -10180,34 +10204,21 @@ export default function ProcedureDetailScreen() {
                               </TouchableOpacity>
                             </View>
                           )}
-                        </View>
 
                         {/* iter-Jun-2026 (v13, Chunk D, Ask 4): Immediate Prosthesis Done
                       summary — when Phase 2 recorded Immediate Loading for any implant,
                       surface both the Prosthesis Type (Fixed/Removable) AND the
                       Prosthetic Plan carried over from Phase 1 / Phase 2. */}
                         {(() => {
-                          const p2 = procedure.phase2_data || {};
-                          const p2Components: string[] = Array.isArray(
-                            p2.prosthetic_components,
-                          )
-                            ? p2.prosthetic_components
-                            : [];
-                          const anyImmediate =
-                            p2Components.includes("Immediate Loading Done") ||
-                            p2.prosthetic_component ===
-                              "Immediate Loading Done";
-                          if (!anyImmediate) return null;
-                          // iter-Jun-2026 (v13, Chunk E, Ask 2): Prosthesis Type and
-                          // Prosthetic Plan share procedure.prosthetic_plan as their
-                          // single source of truth.
-                          const plan = procedure.prosthetic_plan;
-                          const planOther = procedure.prosthetic_plan_other;
-                          const _display = plan
-                            ? plan === "Other"
-                              ? planOther || "Other"
-                              : plan
-                            : "— (not recorded)";
+                          const plan = composePhase1Plan(procedure);
+                          const prov = provisionalStages(procedure);
+                          const done = immediateLoadingDone(procedure);
+                          if (!plan && !prov.planned && !prov.delivered && !prov.reevaluated) return null;
+                          const Row = ({ label, value, testID }: { label: string; value: string; testID: string }) => (
+                            <Text style={{ marginTop: 3, fontSize: 12.5, color: "#33691E" }} testID={testID}>
+                              <Text style={{ fontWeight: "700" }}>{label}:</Text> {value}
+                            </Text>
+                          );
                           return (
                             <View
                               style={{
@@ -10218,38 +10229,21 @@ export default function ProcedureDetailScreen() {
                                 borderLeftWidth: 3,
                                 borderLeftColor: "#2E7D32",
                               }}
+                              testID="phase3-immediate-prosthesis-summary"
                               data-testid="phase3-immediate-prosthesis-summary"
                             >
-                              <Text
-                                style={{
-                                  fontSize: 13,
-                                  fontWeight: "800",
-                                  color: "#1B5E20",
-                                  marginBottom: 4,
-                                }}
-                              >
-                                Immediate Prosthesis Done
+                              <Text style={{ fontSize: 13, fontWeight: "800", color: "#1B5E20", marginBottom: 2 }}>
+                                {done ? "Immediate Prosthesis Done" : "Prosthetic Plan & Provisional"}
                               </Text>
-                              <Text
-                                style={{ fontSize: 12.5, color: "#33691E" }}
-                              >
-                                <Text style={{ fontWeight: "700" }}>
-                                  Prosthesis Type:
-                                </Text>{" "}
-                                {_display}
-                              </Text>
-                              <Text
-                                style={{
-                                  marginTop: 2,
-                                  fontSize: 12.5,
-                                  color: "#33691E",
-                                }}
-                              >
-                                <Text style={{ fontWeight: "700" }}>
-                                  Prosthetic Plan:
-                                </Text>{" "}
-                                {_display}
-                              </Text>
+                              <Row label="Final Prosthetic Plan (Phase 1)" value={plan || "— (not recorded)"} testID="p3-sum-final-plan" />
+                              {!!(prov.planned || prov.delivered || prov.reevaluated) && (
+                                <Text style={{ marginTop: 8, fontSize: 12, fontWeight: "800", color: "#1B5E20", textTransform: "uppercase", letterSpacing: 0.4 }}>
+                                  Provisional Prosthesis
+                                </Text>
+                              )}
+                              {!!prov.planned && <Row label="Planned (Phase 1)" value={prov.planned} testID="p3-sum-prov-planned" />}
+                              {!!prov.delivered && <Row label="Delivered (Phase 2)" value={prov.delivered} testID="p3-sum-prov-delivered" />}
+                              {!!prov.reevaluated && <Row label="Phase 3 re-evaluation" value={prov.reevaluated} testID="p3-sum-prov-phase3" />}
                             </View>
                           );
                         })()}
@@ -10802,13 +10796,13 @@ export default function ProcedureDetailScreen() {
                             </View>
                           )}
 
-                        {/* Phase 3 photos — before the notes, as in the Phase 3 form */}
-                          <IntraoralPhotoCard
-                            photos={procedure.phase3_data?.intraoral_photos}
-                            authToken={authToken}
-                            title="Patient Intra-oral Photograph — Phase 3"
-                            testPrefix="phase3-intraoral"
-                          />
+                        {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && (
+                          <TorqueSection lockable procedureId={String(id)} context="phase3_second_stage" title="Provisional Prosthesis – Screw Torque Phase 3" showHealingToggle style={{ marginHorizontal: 0, marginBottom: 8 }} onSaved={torqueSaved} />
+                        )}
+                        {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && (
+                          <TorqueWarningsCard procedureId={String(id)} context="phase3_second_stage" refreshKey={torqueVersion} style={{ marginHorizontal: 0, marginBottom: 8 }} />
+                        )}
+
                         {/* Notes & Remarks */}
                         {(procedure.phase3_student_notes ||
                           procedure.stage2_surgical_remark) && (
@@ -10903,6 +10897,10 @@ export default function ProcedureDetailScreen() {
                               {procedure.phase3_incharge_notes}
                             </Text>
                           </View>
+                        )}
+                        {/* Patient Photograph section — Phase 3, last as at the end of the Phase 3 form */}
+                        {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && (
+                          <PatientPhotographSection procedureId={String(id)} phase={3} embedded onChanged={() => loadProcedure()} />
                         )}
                       </View>
                     )}
@@ -11733,6 +11731,20 @@ export default function ProcedureDetailScreen() {
                 );
               })()}
 
+            {/* Phase 3 screw torque before any Phase 3 data exists, and the delayed temporary prosthesis */}
+            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && !(procedure.phase3_data || procedure.stage2_surgical_remark || procedure.phase3_student_notes) && (
+              <TorqueSection lockable procedureId={String(id)} context="phase3_second_stage" title="Provisional Prosthesis – Screw Torque Phase 3" showHealingToggle onSaved={torqueSaved} />
+            )}
+            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && (
+              <DelayedTemporarySection procedureId={String(id)} onTorqueSaved={torqueSaved} />
+            )}
+            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && !(procedure.phase3_data || procedure.stage2_surgical_remark || procedure.phase3_student_notes) && (
+              <TorqueWarningsCard procedureId={String(id)} context="phase3_second_stage" refreshKey={torqueVersion} />
+            )}
+            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && !photoPhaseVisible(procedure.status, 4) && (
+              <LoadingDatesCard procedureId={String(id)} refreshKey={torqueVersion} />
+            )}
+
             {/* ═══════════ PHASE 4: PROSTHETIC PROTOCOL & DELIVERY ═══════════ */}
             {user?.role !== "nurse" &&
               (procedure.phase4_step1_data ||
@@ -12001,13 +12013,6 @@ export default function ProcedureDetailScreen() {
                               </View>
                             )}
 
-                            {/* Phase 4 photos — before the notes, as in the Phase 4 form */}
-                            <IntraoralPhotoCard
-                              photos={procedure.phase4_step1_data?.intraoral_photos}
-                              authToken={authToken}
-                              title="Patient Intra-oral Photograph — Phase 4"
-                              testPrefix="phase4-intraoral"
-                            />
                             {/* Notes & Remarks */}
                             {(procedure.phase4_step1_student_notes ||
                               procedure.stage2_prosthetic_remark) && (
@@ -12105,6 +12110,23 @@ export default function ProcedureDetailScreen() {
                                   {procedure.stage2_prosthetic_incharge_remark}
                                 </Text>
                               </View>
+                            )}
+                            {/* Final prosthesis screw torque + Phase 2→4 comparison */}
+                            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 4) && (
+                              <TorqueSection lockable procedureId={String(id)} context="phase4_final" title="Final Prosthesis – Screw Torque" style={{ marginHorizontal: 0 }} onSaved={torqueSaved} />
+                            )}
+                            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 4) && (
+                              <TorqueWarningsCard procedureId={String(id)} context="phase4_final" refreshKey={torqueVersion} style={{ marginHorizontal: 0 }} />
+                            )}
+                            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 4) && !photoPhaseVisible(procedure.status, 5) && (
+                              <LoadingDatesCard procedureId={String(id)} refreshKey={torqueVersion} style={{ marginHorizontal: 0 }} />
+                            )}
+                            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 2) && !photoPhaseVisible(procedure.status, 5) && (
+                              <TorqueComparisonCard procedureId={String(id)} refreshKey={torqueVersion} />
+                            )}
+                            {/* Patient Photograph section — Phase 4 (with the Case album card) */}
+                            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 4) && (
+                              <PatientPhotographSection procedureId={String(id)} phase={4} showAlbumCard embedded onChanged={() => loadProcedure()} />
                             )}
                           </View>
                         )}
@@ -12830,6 +12852,20 @@ export default function ProcedureDetailScreen() {
                 procedure={procedure}
                 onChanged={() => loadProcedure()}
               />
+            )}
+            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 5) && (
+              <LoadingDatesCard procedureId={String(id)} refreshKey={torqueVersion} />
+            )}
+            {!procedure.viewer_is_assistant && user?.role !== "nurse" && photoPhaseVisible(procedure.status, 5) && (
+              <ScrewCheckSection procedureId={String(id)} visits={(procedure.followups || []).filter((f: any) => f.status !== "rejected")} />
+            )}
+            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 5) && (
+              <TorqueComparisonCard procedureId={String(id)} refreshKey={torqueVersion} />
+            )}
+            {!procedure.viewer_is_assistant && user?.role !== "nurse" && photoPhaseVisible(procedure.status, 5) && (
+              <View style={{ marginHorizontal: 12 }}>
+                <PatientPhotographSection procedureId={String(id)} phase={5} embedded onChanged={() => loadProcedure()} />
+              </View>
             )}
             {/* Implant Planning - Standalone Section.
             iter-223: hidden for existing-implant cases — those have the
@@ -13935,97 +13971,6 @@ export default function ProcedureDetailScreen() {
 
 // Patient Intra-oral Photograph card — the Phase 1 display, shared so Phase 2,
 // Phase 3 and Phase 4 render their photos with exactly the same UI.
-function IntraoralPhotoCard({
-  photos,
-  authToken,
-  title = "Patient Intra-oral Photograph",
-  testPrefix = "intraoral",
-}: {
-  photos: any[] | null | undefined;
-  authToken: string;
-  title?: string;
-  testPrefix?: string;
-}) {
-  if (!Array.isArray(photos) || photos.length === 0) return null;
-  return (
-    <View style={styles.section} data-testid={`${testPrefix}-photos-section`}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      {photos.map((f: any, idx: number) => {
-        const baseUrl = api.defaults.baseURL || "";
-        const fileUrl = `${baseUrl}/uploads/${f.filename}?token=${authToken}`;
-        return (
-          <View
-            key={idx}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              marginBottom: 10,
-              gap: 10,
-              backgroundColor: "#FFF8E1",
-              padding: 8,
-              borderRadius: 10,
-            }}
-            data-testid={`${testPrefix}-thumb-${idx}`}
-          >
-            <Image
-              source={{ uri: fileUrl }}
-              style={{
-                width: 50,
-                height: 50,
-                borderRadius: 8,
-                borderWidth: 1,
-                borderColor: "#FFD54F",
-              }}
-              resizeMode="cover"
-            />
-            <View style={{ flex: 1 }}>
-              <Text
-                style={{
-                  fontSize: 13,
-                  fontWeight: "700",
-                  color: "#333",
-                }}
-              >
-                {f.label || `Photo ${idx + 1}`}
-              </Text>
-              <Text style={{ fontSize: 11, color: "#888" }} numberOfLines={1}>
-                {f.original_name}
-              </Text>
-            </View>
-            <TouchableOpacity
-              style={{
-                backgroundColor: "#F57C00",
-                borderRadius: 8,
-                paddingVertical: 6,
-                paddingHorizontal: 12,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 4,
-              }}
-              onPress={() =>
-                Linking.openURL(fileUrl).catch(() =>
-                  Alert.alert("Error", "Could not open file"),
-                )
-              }
-              data-testid={`${testPrefix}-view-${idx}`}
-            >
-              <Ionicons name="open-outline" size={14} color="#FFF" />
-              <Text
-                style={{
-                  color: "#FFF",
-                  fontSize: 12,
-                  fontWeight: "700",
-                }}
-              >
-                View
-              </Text>
-            </TouchableOpacity>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
 
 function InfoRow({
   icon,

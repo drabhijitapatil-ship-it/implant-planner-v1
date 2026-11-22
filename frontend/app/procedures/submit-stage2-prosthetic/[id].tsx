@@ -12,7 +12,8 @@ import {
   Switch,
 } from "react-native";
 import ScrollView from "@/components/KeyboardAwareScrollView";
-import IntraoralPhotosSection, { IntraoralPhotoSlots, emptyIntraoralSlots, slotsFromSaved, photosPayload } from '@/components/IntraoralPhotosSection';
+import { IntraoralPhotoSlots, emptyIntraoralSlots, slotsFromSaved, photosPayload } from '@/components/IntraoralPhotosSection';
+import PatientPhotographSection from '@/components/photos/PatientPhotographSection';
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import api from "../../../utils/api";
@@ -2326,13 +2327,6 @@ export default function Phase4Step1Screen() {
             );
           })()}
 
-          {/* ── Patient Intra-oral Photograph (Phase 4) — same UI as Phase 1 ── */}
-          <IntraoralPhotosSection
-            value={intraoralPhotos}
-            onChange={setIntraoralPhotos}
-            testIDPrefix="phase4-intraoral"
-          />
-
           {/* ── Notes ── */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
@@ -2517,6 +2511,8 @@ export default function Phase4Step1Screen() {
                   </>
                 )}
               </TouchableOpacity>
+              {/* Patient Photograph section — end of the phase form, just above the date. */}
+              <PatientPhotographSection procedureId={String(id)} phase={4} embedded initiallyOpen />
               {/* iter-332: actual date Phase 4 Step 1 (impression / try-in) was done. */}
               <DoneDatePicker
                 label="Done On (Phase 4 Step 1 — Impressions / Try-In)"

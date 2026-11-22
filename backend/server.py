@@ -31,6 +31,7 @@ import httpx
 from augmentation_checklist import generate_augmentation_checklist
 import aesthetic_risk as _era
 import diagnosis_engine as _dx
+import additional_findings as _addf
 import prescription as _rx
 from clinical_rules import evaluate_case as evaluate_clinical_rules
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -865,6 +866,8 @@ class ProcedureCreate(BaseModel):
     # (smile_type, adjacent_teeth_right/left, infection_at_site, ridge_condition,
     # bone_level_adjacent, patient_expectations). Sanitised via aesthetic_risk.py.
     aesthetic_risk: Optional[Dict[str, Any]] = None
+    # Optional Atlas gap inputs (sanitised via additional_findings.py)
+    additional_findings: Optional[Dict[str, Any]] = None
     # Medical Assessment
     medical_assessment: Optional[Dict[str, str]] = None
     medical_risk_level: Optional[str] = Field("", max_length=30)
@@ -1014,6 +1017,7 @@ class ProcedureUpdate(BaseModel):
     assistant_name: Optional[str] = Field(None, max_length=100)
     implant_procedure_type: Optional[str] = Field(None, max_length=100)
     num_implants: Optional[str] = Field(None, max_length=50)
+    additional_findings: Optional[Dict[str, Any]] = None
     # iter-328: Sinus Lift sub-fields on the draft model.
     sinus_lift_type: Optional[str] = Field(None, max_length=50)
     bone_graft_material_details: Optional[str] = Field(None, max_length=200)
@@ -1185,6 +1189,9 @@ class Stage2SurgicalSubmit(BaseModel):
     # For single/full-arch cases this stays None and the legacy
     # `healing_abutment_height` array is used.
     phase3_healing_abutment_config: Optional[List[Dict[str, Any]]] = None
+    # Phase 3 re-evaluation of the Phase 2 immediate provisional (new Phase 3 value; Phase 2 kept as history)
+    provisional_prosthesis_type: Optional[str] = Field(None, max_length=200)
+    provisional_prosthesis_type_other: Optional[str] = Field(None, max_length=500)
     # Post-surgical radiograph uploads
     iopa_files: Optional[List[Dict[str, str]]] = None  # [{filename, original_name, tooth_label}]
     # Patient intra-oral photographs for this phase — same shape as Phase 1
@@ -7750,6 +7757,7 @@ async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depe
     _validate_missing_teeth(procedure.implant_procedure_type, procedure.missing_teeth, procedure.num_implants)
     _apply_missing_teeth_derive(procedure_dict)
     procedure_dict["aesthetic_risk"] = _era.sanitize_aesthetic_risk(procedure.aesthetic_risk, procedure_dict.get("missing_teeth"))
+    procedure_dict["additional_findings"] = _addf.sanitize(procedure.additional_findings, procedure_dict.get("missing_teeth"), procedure_dict.get("implant_procedure_type"))
     _era.stamp_overall(procedure_dict)
     # Pre-Op Augmentation Checklist (iter-136) — deterministic, AI-free items
     # derived from per-site clinical findings. Stored alongside the procedure
@@ -10002,6 +10010,10 @@ async def update_procedure(
         effective_num = update_data.get("num_implants") if "num_implants" in update_data else procedure.get("num_implants")
         _validate_missing_teeth(effective_proc_type, update_data.get("missing_teeth"), effective_num)
         _apply_missing_teeth_derive(update_data)
+    if "additional_findings" in update_data:
+        update_data["additional_findings"] = _addf.sanitize(
+            update_data["additional_findings"], update_data.get("missing_teeth") or procedure.get("missing_teeth"),
+            update_data.get("implant_procedure_type") or procedure.get("implant_procedure_type"))
     
     # Validate status transitions
     if "status" in update_data:
@@ -10283,6 +10295,10 @@ async def edit_procedure_fields(procedure_id: str, request: Request, current_use
     fields["updated_at"] = now_iso
     fields["last_edited_by"] = editor_name
     fields["last_edited_at"] = now_iso
+    if "additional_findings" in fields:
+        fields["additional_findings"] = _addf.sanitize(
+            fields["additional_findings"], fields.get("missing_teeth") or proc.get("missing_teeth"),
+            fields.get("implant_procedure_type") or proc.get("implant_procedure_type"))
     # iter-Jun-2026: keep the stamped overall aesthetic risk in sync when any ERA
     # factor (smile_line / gingival_biotype / aesthetic_risk.*) is inline-edited.
     if any(k in fields for k in ("smile_line", "gingival_biotype", "aesthetic_risk", "missing_teeth")):
@@ -13037,205 +13053,6 @@ async def cbct_public_pdf(token: str):
     )
 
 
-# ── Clinical Case Album: Photo Step Definitions ─────────────────────
-PHOTO_STEPS = {
-    1: {  # Phase 1 — Pre-Surgical Documentation
-        "name": "Pre-Surgical Documentation",
-        "steps": [
-            {"id": "p1_extraoral_rest", "label": "Full Face at Rest", "category": "Extraoral",
-             "purpose": "Document baseline facial profile.",
-             "armamentarium": ["DSLR / phone camera", "Neutral background"],
-             "prompt": "Patient seated upright. Frankfort horizontal plane parallel to floor. Camera at eye level."},
-            {"id": "p1_extraoral_smile", "label": "Full Face Smile", "category": "Extraoral",
-             "purpose": "Evaluate esthetics and smile line.",
-             "armamentarium": ["Camera", "Neutral background"],
-             "prompt": "Ask patient to give natural smile. Capture entire face including lips and chin."},
-            {"id": "p1_extraoral_profile", "label": "Profile View", "category": "Extraoral",
-             "purpose": "Document lateral facial profile.",
-             "armamentarium": ["Camera", "Neutral background"],
-             "prompt": "Patient facing 90 degrees. Capture full profile from ear to chin."},
-            {"id": "p1_intraoral_frontal", "label": "Frontal Intraoral View", "category": "Intraoral",
-             "purpose": "Document frontal occlusion.",
-             "armamentarium": ["Cheek retractors", "Camera with macro lens"],
-             "prompt": "Place cheek retractors symmetrically. Ask patient to bite in centric occlusion. Capture from front showing both arches."},
-            {"id": "p1_intraoral_right", "label": "Right Buccal View", "category": "Intraoral",
-             "purpose": "Document right lateral occlusion.",
-             "armamentarium": ["Cheek retractors", "Intraoral mirror (optional)"],
-             "prompt": "Patient in centric occlusion. Mirror or camera aligned with buccal surfaces. Capture canine to molar region clearly."},
-            {"id": "p1_intraoral_left", "label": "Left Buccal View", "category": "Intraoral",
-             "purpose": "Document left lateral occlusion.",
-             "armamentarium": ["Cheek retractors", "Intraoral mirror"],
-             "prompt": "Retract cheek completely. Ensure occlusal plane horizontal. Capture entire left posterior segment."},
-            {"id": "p1_intraoral_maxillary", "label": "Maxillary Occlusal View", "category": "Intraoral",
-             "purpose": "Document maxillary arch occlusal surface.",
-             "armamentarium": ["Occlusal mirror", "Cheek retractors", "Air syringe"],
-             "prompt": "Place mirror parallel to occlusal plane. Dry teeth before capturing. Capture entire maxillary arch."},
-            {"id": "p1_intraoral_mandibular", "label": "Mandibular Occlusal View", "category": "Intraoral",
-             "purpose": "Document mandibular arch occlusal surface.",
-             "armamentarium": ["Occlusal mirror", "Cheek retractors"],
-             "prompt": "Tilt mirror slightly upward. Capture full mandibular arch including molars."},
-            {"id": "p1_implant_site", "label": "Implant Site Close-Up", "category": "Intraoral",
-             "purpose": "Document edentulous ridge at implant site.",
-             "armamentarium": ["Cheek retractors", "Macro lens"],
-             "prompt": "Focus on edentulous ridge. Ensure gingival margins clearly visible."},
-            {"id": "p1_diag_opg", "label": "OPG Radiograph", "category": "Diagnostic",
-             "purpose": "Panoramic radiographic documentation.",
-             "armamentarium": ["OPG radiograph upload"],
-             "prompt": "Upload OPG radiograph image or scan."},
-            {"id": "p1_diag_cbct", "label": "CBCT Screenshot", "category": "Diagnostic",
-             "purpose": "CBCT documentation.",
-             "armamentarium": ["CBCT screenshot"],
-             "prompt": "Upload CBCT screenshot showing implant site."},
-            {"id": "p1_diag_cbct_cross", "label": "CBCT Cross-Section", "category": "Diagnostic",
-             "purpose": "CBCT cross-section at implant site.",
-             "armamentarium": ["CBCT cross-section image"],
-             "prompt": "Upload CBCT cross-section showing implant site bone dimensions."},
-            {"id": "p1_diag_planning", "label": "Digital Planning Screenshot", "category": "Diagnostic",
-             "purpose": "Digital implant planning documentation.",
-             "armamentarium": ["Digital planning software screenshot"],
-             "prompt": "Upload screenshot from digital planning software (if applicable)."},
-            {"id": "p1_diag_guide", "label": "Surgical Guide Design", "category": "Diagnostic",
-             "purpose": "Surgical guide design documentation.",
-             "armamentarium": ["Surgical guide design file"],
-             "prompt": "Upload surgical guide design image (if applicable)."},
-        ],
-    },
-    2: {  # Phase 2 — Surgical Documentation
-        "name": "Surgical Documentation",
-        "steps": [
-            {"id": "p2_pre_tray", "label": "Surgical Tray Setup", "category": "Pre-Surgical",
-             "purpose": "Document surgical instrument preparation.",
-             "armamentarium": ["Camera", "Surgical tray"],
-             "prompt": "Capture complete surgical tray setup with all instruments visible."},
-            {"id": "p2_pre_kit", "label": "Implant Kit Display", "category": "Pre-Surgical",
-             "purpose": "Document implant kit and components.",
-             "armamentarium": ["Camera", "Implant kit"],
-             "prompt": "Display implant kit with drill sequence visible."},
-            {"id": "p2_pre_asepsis", "label": "Operatory Asepsis Setup", "category": "Pre-Surgical",
-             "purpose": "Document aseptic preparation.",
-             "armamentarium": ["Camera"],
-             "prompt": "Capture operatory after asepsis and fumigation setup."},
-            {"id": "p2_ridge", "label": "Edentulous Ridge Before Incision", "category": "Intra-operative",
-             "purpose": "Document ridge contour before surgery.",
-             "armamentarium": ["Cheek retractors", "Surgical suction"],
-             "prompt": "Dry surgical field. Capture ridge contour clearly."},
-            {"id": "p2_incision", "label": "Crestal Incision", "category": "Intra-operative",
-             "purpose": "Document incision line.",
-             "armamentarium": ["Cheek retractors", "Surgical light"],
-             "prompt": "Capture incision line clearly. Ensure minimal blood obscuring view."},
-            {"id": "p2_flap", "label": "Flap Reflection", "category": "Intra-operative",
-             "purpose": "Document bone exposure.",
-             "armamentarium": ["Minnesota retractor", "Surgical suction"],
-             "prompt": "Expose bone fully. Capture ridge anatomy."},
-            {"id": "p2_osteotomy", "label": "Osteotomy Preparation", "category": "Intra-operative",
-             "purpose": "Document drilling procedure.",
-             "armamentarium": ["Implant drill kit", "Suction"],
-             "prompt": "Capture drill entering osteotomy site. Keep camera perpendicular to ridge."},
-            {"id": "p2_placement", "label": "Implant Placement", "category": "Intra-operative",
-             "purpose": "Document implant fixture insertion.",
-             "armamentarium": ["Implant driver", "Surgical suction"],
-             "prompt": "Capture implant fixture partially visible in osteotomy. Ensure implant threads visible."},
-            {"id": "p2_verification", "label": "Implant Position Verification", "category": "Intra-operative",
-             "purpose": "Verify final implant position.",
-             "armamentarium": [],
-             "prompt": "Capture final implant position within bone. Show surrounding ridge clearly."},
-            {"id": "p2_cover_screw", "label": "Cover Screw Placement", "category": "Intra-operative",
-             "purpose": "Document cover screw seating.",
-             "armamentarium": ["Cover screw driver"],
-             "prompt": "Capture cover screw seated on implant."},
-            {"id": "p2_suturing", "label": "Suturing", "category": "Intra-operative",
-             "purpose": "Document wound closure.",
-             "armamentarium": ["Suture kit"],
-             "prompt": "Capture sutures approximating flap margins. Avoid blood pooling in field."},
-            {"id": "p2_postop", "label": "Immediate Postoperative", "category": "Postoperative",
-             "purpose": "Document immediate post-surgical state.",
-             "armamentarium": ["Camera"],
-             "prompt": "Capture immediate postoperative intraoral view."},
-        ],
-    },
-    3: {  # Phase 3 — Second Stage Surgery
-        "name": "Second Stage Surgery",
-        "steps": [
-            {"id": "p3_before_uncover", "label": "Implant Site Before Uncovering", "category": "Pre-operative",
-             "purpose": "Document implant site before second stage.",
-             "armamentarium": ["Cheek retractors"],
-             "prompt": "Capture healed implant site before uncovering."},
-            {"id": "p3_exposure", "label": "Implant Exposure", "category": "Intra-operative",
-             "purpose": "Document implant platform exposure.",
-             "armamentarium": ["Tissue punch / surgical instrument", "Cheek retractors"],
-             "prompt": "Expose implant platform clearly. Capture implant connection."},
-            {"id": "p3_healing_abutment", "label": "Healing Abutment Placement", "category": "Intra-operative",
-             "purpose": "Document healing abutment seating.",
-             "armamentarium": ["Healing cap driver"],
-             "prompt": "Capture healing abutment seated on implant. Ensure soft tissue margins visible."},
-            {"id": "p3_soft_tissue", "label": "Soft Tissue Healing", "category": "Follow-up",
-             "purpose": "Document peri-implant soft tissue contour.",
-             "armamentarium": [],
-             "prompt": "Capture peri-implant gingival contour."},
-            {"id": "p3_scan_body", "label": "Scan Body Placement", "category": "Impression",
-             "purpose": "Document scan body placement.",
-             "armamentarium": ["Scan body", "Intraoral scanner"],
-             "prompt": "Capture scan body seated correctly."},
-            {"id": "p3_digital_scan", "label": "Digital Scan", "category": "Impression",
-             "purpose": "Document digital impression.",
-             "armamentarium": ["Intraoral scanner"],
-             "prompt": "Capture intraoral scanner screen showing digital impression."},
-            {"id": "p3_temp_prosthesis", "label": "Temporary Prosthesis Delivery", "category": "Prosthetic",
-             "purpose": "Document temporary crown/prosthesis.",
-             "armamentarium": [],
-             "prompt": "Capture temporary crown in occlusion."},
-        ],
-    },
-    4: {  # Phase 4 — Prosthetic Rehabilitation
-        "name": "Prosthetic Rehabilitation",
-        "steps": [
-            {"id": "p4_abutment", "label": "Abutment Placement", "category": "Laboratory/Clinical",
-             "purpose": "Document abutment seating.",
-             "armamentarium": ["Abutment", "Driver"],
-             "prompt": "Capture abutment seated on implant. Show emergence profile."},
-            {"id": "p4_framework", "label": "Framework Try-In", "category": "Laboratory/Clinical",
-             "purpose": "Document framework fit.",
-             "armamentarium": ["Framework"],
-             "prompt": "Capture framework seated. Check marginal fit."},
-            {"id": "p4_jig_trial", "label": "Jig Trial", "category": "Laboratory/Clinical",
-             "purpose": "Verify passive fit.",
-             "armamentarium": ["Verification jig"],
-             "prompt": "Capture jig trial. Document Sheffield's test."},
-            {"id": "p4_tryin", "label": "Crown / Bridge Try-In", "category": "Laboratory/Clinical",
-             "purpose": "Evaluate prosthesis fit before cementation.",
-             "armamentarium": [],
-             "prompt": "Capture prosthesis seated without cement. Evaluate margins."},
-            {"id": "p4_occlusion", "label": "Occlusion Evaluation", "category": "Laboratory/Clinical",
-             "purpose": "Document occlusal contacts.",
-             "armamentarium": ["Articulating paper"],
-             "prompt": "Capture occlusal contacts."},
-            {"id": "p4_cementation", "label": "Screw Tightening / Cementation", "category": "Laboratory/Clinical",
-             "purpose": "Document final fixation.",
-             "armamentarium": ["Torque wrench / Cement"],
-             "prompt": "Capture screw tightening or cementation process."},
-            {"id": "p4_final_frontal", "label": "Frontal Intraoral (Final)", "category": "Final Documentation",
-             "purpose": "Final frontal documentation.",
-             "armamentarium": ["Cheek retractors"],
-             "prompt": "Capture frontal intraoral view showing final restoration."},
-            {"id": "p4_final_right", "label": "Right Lateral Occlusion (Final)", "category": "Final Documentation",
-             "purpose": "Final right lateral documentation.",
-             "armamentarium": ["Cheek retractors"],
-             "prompt": "Capture right lateral view in occlusion."},
-            {"id": "p4_final_left", "label": "Left Lateral Occlusion (Final)", "category": "Final Documentation",
-             "purpose": "Final left lateral documentation.",
-             "armamentarium": ["Cheek retractors"],
-             "prompt": "Capture left lateral view in occlusion."},
-            {"id": "p4_final_occlusal", "label": "Occlusal View (Final)", "category": "Final Documentation",
-             "purpose": "Final occlusal documentation.",
-             "armamentarium": ["Occlusal mirror"],
-             "prompt": "Capture occlusal view of final restoration."},
-            {"id": "p4_final_smile", "label": "Final Smile", "category": "Final Documentation",
-             "purpose": "Document final esthetic result.",
-             "armamentarium": ["Camera", "Neutral background"],
-             "prompt": "Capture full smile showing implant restoration."},
-        ],
-    },
-}
 
 # Figure captions for album generation (auto-generated)
 ALBUM_CAPTIONS = {
@@ -18421,6 +18238,61 @@ async def generate_case_report(
         add_section_title("Phase 5 - Follow-up & Maintenance", 244, 143, 177)
         _render_tabbed_phase_data(pdf, safe, add_field, p5, 5, _is_zyg_case_local)
 
+    # ── Prosthesis & Screw Torque summary (Phase 2 / 3 / 4 side by side) ─────
+    try:
+        import screw_torque as _st_mod
+        _cmp = await _st_mod.comparison(db, procedure)
+    except Exception as _e:
+        logging.getLogger(__name__).exception("case-report torque section failed: %s", _e)
+        _cmp = None
+    if _cmp and (_cmp["rows"] or any(_cmp["prosthesis"].values())):
+        if pdf.get_y() > 200:
+            pdf.add_page()
+        add_section_title("Prosthesis & Screw Torque", 69, 39, 160)
+        _pp = _cmp["prosthesis"]
+        add_field("Final Prosthesis", _pp.get("final"))
+        if _pp.get("provisional_phase2"):
+            add_field("Provisional (Phase 2)", _pp["provisional_phase2"])
+        if _pp.get("provisional_phase3") and _pp.get("provisional_phase3") != _pp.get("provisional_phase2"):
+            add_field("Provisional (Phase 3)", _pp["provisional_phase3"])
+        if _cmp["rows"]:
+            pdf.ln(2)
+            _w = [20, 40, 40, 40, 40]
+            pdf.set_font("Helvetica", "B", 9)
+            pdf.set_fill_color(237, 231, 246)
+            for _h, _ww in zip(["Implant", "Screw joint", "Phase 2 provisional", "Phase 3 re-check", "Phase 4 final"], _w):
+                pdf.cell(_ww, 7, safe(_h), border=1, fill=True)
+            pdf.ln()
+            _mlabel = {"hand_tightened": "Hand-tightened", "not_recorded": "Not recorded"}
+            for _r in _cmp["rows"]:
+                pdf.set_font("Helvetica", "", 8.5)
+                pdf.set_text_color(0, 0, 0)
+                pdf.cell(_w[0], 7, safe(_r["fdi"]), border=1)
+                pdf.cell(_w[1], 7, safe(_r["label"][:26]), border=1)
+                for _i, _col in enumerate(["phase2", "phase3", "phase4"]):
+                    _c = _r.get(_col)
+                    if not _c:
+                        pdf.set_text_color(150, 150, 150)
+                        _txt = "-"
+                    else:
+                        _txt = f"{_c['applied_ncm']} Ncm" if _c.get("applied_ncm") is not None else _mlabel.get(_c.get("method"), _c.get("method") or "-")
+                        if _c.get("delta"):
+                            _txt += f" ({'+' if _c['delta'] > 0 else ''}{_c['delta']})"
+                        if _c.get("deviation") in ("below", "above"):
+                            pdf.set_text_color(198, 40, 40)
+                        elif _c.get("delta"):
+                            pdf.set_text_color(230, 81, 0)
+                        else:
+                            pdf.set_text_color(0, 0, 0)
+                    pdf.cell(_w[2 + _i], 7, safe(_txt), border=1)
+                pdf.set_text_color(0, 0, 0)
+                pdf.ln()
+            pdf.set_font("Helvetica", "I", 8)
+            pdf.set_text_color(90, 90, 90)
+            pdf.multi_cell(0, 5, safe("Amber = changed from the previous phase (difference in brackets). Red = outside the manufacturer's recommended torque."))
+            pdf.set_text_color(0, 0, 0)
+        pdf.ln(4)
+
     # ── AI-Generated Summaries (editable; included verbatim in PDF) ─────
     ai_clinical = (procedure.get("ai_case_summary") or "").strip()
     ai_surgical = (procedure.get("ai_surgical_notes") or "").strip()
@@ -18763,353 +18635,6 @@ async def generate_preop_briefing(
         headers={"Content-Disposition": f'attachment; filename="{fname}"'},
     )
 
-
-
-# ── Photo Step Definitions API ───────────────────────────────────────
-@api_router.get("/photo-steps/{phase}")
-async def get_photo_steps(phase: int, current_user: dict = Depends(get_current_user)):
-    """Return photo step definitions for a given phase (1-4)."""
-    if phase not in PHOTO_STEPS:
-        raise HTTPException(status_code=400, detail=f"Invalid phase: {phase}. Must be 1-4.")
-    return PHOTO_STEPS[phase]
-
-
-@api_router.get("/photo-steps")
-async def get_all_photo_steps(current_user: dict = Depends(get_current_user)):
-    """Return all photo step definitions for all phases."""
-    return PHOTO_STEPS
-
-
-# ── Photo Upload / Management ────────────────────────────────────────
-PHOTO_UPLOADS_DIR = ROOT_DIR / 'uploads' / 'photos'
-PHOTO_UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
-PHOTO_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.heif', '.heic'}
-MAX_PHOTO_SIZE = 15 * 1024 * 1024  # 15MB per photo
-
-
-@api_router.post("/procedures/{procedure_id}/photos/{step_id}")
-async def upload_photo(
-    procedure_id: str,
-    step_id: str,
-    file: UploadFile = File(...),
-    current_user: dict = Depends(get_current_user),
-):
-    """Upload a photo for a specific step in a procedure."""
-    if current_user["role"] != "student":
-        raise HTTPException(status_code=403, detail="Only students can upload photos")
-
-    procedure = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
-    if not procedure:
-        raise HTTPException(status_code=404, detail="Procedure not found")
-    await _assert_procedure_org_access(procedure, current_user)
-    if procedure["student_id"] != current_user["_id"]:
-        raise HTTPException(status_code=403, detail="Access denied")
-
-    # Validate step_id exists in any phase
-    valid_ids = set()
-    for phase_data in PHOTO_STEPS.values():
-        for step in phase_data["steps"]:
-            valid_ids.add(step["id"])
-    if step_id not in valid_ids:
-        raise HTTPException(status_code=400, detail=f"Invalid step_id: {step_id}")
-
-    ext = Path(file.filename).suffix.lower()
-    if ext not in PHOTO_EXTENSIONS:
-        raise HTTPException(status_code=400, detail=f"File type not allowed. Allowed: {', '.join(PHOTO_EXTENSIONS)}")
-
-    contents = await file.read()
-    if len(contents) > MAX_PHOTO_SIZE:
-        raise HTTPException(status_code=400, detail="Photo exceeds 15MB limit")
-
-    unique_name = f"{procedure_id}_{step_id}_{uuid.uuid4().hex[:8]}{ext}"
-    file_path = PHOTO_UPLOADS_DIR / unique_name
-    with open(file_path, "wb") as f:
-        f.write(contents)
-    import mimetypes as _mt_10951
-    await _s3_put_async(file_path, content_type=_mt_10951.guess_type(str(file_path))[0])
-
-    # Store in procedure's photos subdocument
-    photo_record = {
-        "step_id": step_id,
-        "filename": unique_name,
-        "original_name": file.filename,
-        "content_type": file.content_type,
-        "uploaded_at": datetime.now(timezone.utc).isoformat(),
-        "uploaded_by": current_user["_id"],
-    }
-
-    await db.procedures.update_one(
-        {"_id": ObjectId(procedure_id)},
-        {
-            "$push": {f"photos.{step_id}": photo_record},
-            "$set": {"updated_at": datetime.now(timezone.utc).isoformat()},
-        },
-    )
-
-    return {"message": "Photo uploaded", "step_id": step_id, "filename": unique_name}
-
-
-@api_router.delete("/procedures/{procedure_id}/photos/{step_id}/{filename}")
-async def delete_photo(
-    procedure_id: str,
-    step_id: str,
-    filename: str,
-    current_user: dict = Depends(get_current_user),
-):
-    """Delete a specific photo."""
-    if current_user["role"] != "student":
-        raise HTTPException(status_code=403, detail="Only students can delete photos")
-
-    procedure = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
-    if not procedure:
-        raise HTTPException(status_code=404, detail="Procedure not found")
-    await _assert_procedure_org_access(procedure, current_user)
-    if procedure["student_id"] != current_user["_id"]:
-        raise HTTPException(status_code=403, detail="Access denied")
-
-    # Remove from DB
-    await db.procedures.update_one(
-        {"_id": ObjectId(procedure_id)},
-        {"$pull": {f"photos.{step_id}": {"filename": filename}}},
-    )
-
-    # Remove file
-    file_path = PHOTO_UPLOADS_DIR / filename
-    if file_path.exists():
-        file_path.unlink()
-    await _s3_delete_async(file_path)
-
-    return {"message": "Photo deleted"}
-
-
-@api_router.get("/procedures/{procedure_id}/photos")
-async def get_procedure_photos(
-    procedure_id: str,
-    current_user: dict = Depends(get_current_user),
-):
-    """Get all photos for a procedure, grouped by step_id."""
-    procedure = await db.procedures.find_one({"_id": ObjectId(procedure_id)}, {"_id": 0, "photos": 1, "student_id": 1, "supervisor_id": 1, "created_by_id": 1})
-    if not procedure:
-        raise HTTPException(status_code=404, detail="Procedure not found")
-    await _assert_procedure_org_access(procedure, current_user)
-
-    photos = procedure.get("photos", {})
-
-    # Build response with step metadata
-    result = {}
-    for phase_num, phase_data in PHOTO_STEPS.items():
-        phase_photos = []
-        for step in phase_data["steps"]:
-            step_photos = photos.get(step["id"], [])
-            phase_photos.append({
-                "step_id": step["id"],
-                "label": step["label"],
-                "category": step["category"],
-                "caption": ALBUM_CAPTIONS.get(step["id"], step["label"]),
-                "photos": step_photos,
-                "has_photo": len(step_photos) > 0,
-            })
-        result[str(phase_num)] = {
-            "name": phase_data["name"],
-            "steps": phase_photos,
-            "total": len(phase_photos),
-            "completed": sum(1 for s in phase_photos if s["has_photo"]),
-        }
-
-    return result
-
-
-@api_router.get("/implantlens/cases")
-async def get_implantlens_cases(current_user: dict = Depends(get_current_user)):
-    """Get all cases with photo completion stats for ImplantLens album view."""
-    if current_user.get("role") in _AI_BLOCKED_ROLES:
-        raise HTTPException(status_code=403, detail="ImplantLens not available for this role")
-    query = {}
-    if current_user["role"] == "student":
-        query["student_id"] = current_user["_id"]
-    elif current_user["role"] == "supervisor":
-        query["$or"] = [
-            {"supervisor_id": current_user["_id"]},
-            {"created_by_id": current_user["_id"]},
-        ]
-    # admin/implant_incharge see all
-
-    total_steps = sum(len(phase["steps"]) for phase in PHOTO_STEPS.values())
-
-    cursor = db.procedures.find(query, {"_id": 1, "patient_name": 1, "student_name": 1, "status": 1, "photos": 1, "implant_procedure_type": 1, "created_at": 1, "procedure_date": 1}).sort("created_at", -1)
-    cases = []
-    async for proc in cursor:
-        photos = proc.get("photos", {})
-        uploaded_count = sum(1 for step_id, step_photos in photos.items() if isinstance(step_photos, list) and len(step_photos) > 0)
-
-        # Collect missing steps
-        uploaded_step_ids = set(step_id for step_id, step_photos in photos.items() if isinstance(step_photos, list) and len(step_photos) > 0)
-        missing = []
-        for phase_num, phase_data in PHOTO_STEPS.items():
-            for step in phase_data["steps"]:
-                if step["id"] not in uploaded_step_ids:
-                    missing.append({"phase": phase_num, "label": step["label"]})
-
-        cases.append({
-            "id": str(proc["_id"]),
-            "patient_name": proc.get("patient_name", ""),
-            "student_name": proc.get("student_name", ""),
-            "status": proc.get("status", ""),
-            "implant_procedure_type": proc.get("implant_procedure_type", ""),
-            "procedure_date": proc.get("procedure_date", ""),
-            "photos_uploaded": uploaded_count,
-            "photos_total": total_steps,
-            "missing_count": len(missing),
-            "missing_steps": missing[:5],  # First 5 missing for preview
-        })
-
-    return {"cases": cases, "total_steps": total_steps}
-
-
-
-
-@api_router.get("/photos/{filename}")
-async def serve_photo(filename: str, current_user: dict = Depends(get_current_user)):
-    """Serve a photo file."""
-    file_path = PHOTO_UPLOADS_DIR / filename
-    if not await _s3_ensure_local_async(file_path):
-        raise HTTPException(status_code=404, detail="Photo not found")
-    return FileResponse(file_path)
-
-
-# ── Clinical Case Album PDF Generation ───────────────────────────────
-@api_router.post("/procedures/{procedure_id}/generate-album")
-async def generate_album(
-    procedure_id: str,
-    current_user: dict = Depends(get_current_user),
-):
-    """Generate a Clinical Case Album PDF for a completed procedure."""
-    procedure = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
-    if not procedure:
-        raise HTTPException(status_code=404, detail="Procedure not found")
-    await _assert_procedure_org_access(procedure, current_user)
-
-    photos = procedure.get("photos", {})
-    patient_name = procedure.get("patient_name", "Unknown")
-    student_name = procedure.get("student_name", "Unknown")
-    reg_number = procedure.get("registration_number", "")
-    supervisor_name = procedure.get("supervisor_name", "")
-    implant_incharge_name = procedure.get("implant_incharge_name", "")
-
-    def _safe(text):
-        """Sanitize text for PDF (replace unicode chars unsupported by Helvetica)."""
-        return str(text).replace("\u2013", "-").replace("\u2014", "-").replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
-
-    pdf = FPDF()
-    pdf.set_auto_page_break(auto=True, margin=15)
-
-    # Page 1 — Cover
-    pdf.add_page()
-    pdf.set_font("Helvetica", "B", 24)
-    pdf.cell(0, 40, "", ln=True)
-    pdf.cell(0, 15, "Clinical Case Album", ln=True, align="C")
-    pdf.set_font("Helvetica", "", 14)
-    pdf.cell(0, 10, "", ln=True)
-    pdf.cell(0, 10, _safe(f"Patient: {patient_name}"), ln=True, align="C")
-    pdf.cell(0, 10, _safe(f"Registration: {reg_number}"), ln=True, align="C")
-    pdf.cell(0, 10, "", ln=True)
-    pdf.cell(0, 10, _safe(f"Post-Graduate Student: {student_name}"), ln=True, align="C")
-    pdf.cell(0, 10, _safe(f"Supervising Faculty: {supervisor_name}"), ln=True, align="C")
-    pdf.cell(0, 10, _safe(f"Implant In-Charge: {implant_incharge_name}"), ln=True, align="C")
-    pdf.cell(0, 10, "", ln=True)
-    pdf.set_font("Helvetica", "", 11)
-    pdf.cell(0, 10, f"Generated: {datetime.now(timezone.utc).strftime('%B %d, %Y')}", ln=True, align="C")
-
-    # Page 2 — Patient & Treatment Details
-    pdf.add_page()
-    pdf.set_font("Helvetica", "B", 16)
-    pdf.cell(0, 12, "Patient & Treatment Details", ln=True)
-    pdf.line(10, pdf.get_y(), 200, pdf.get_y())
-    pdf.set_font("Helvetica", "", 11)
-    pdf.cell(0, 3, "", ln=True)
-    details = [
-        ("Patient Name", patient_name),
-        ("Registration Number", reg_number),
-        ("Implant Site", procedure.get("implant_site", "")),
-        ("Implant Region", procedure.get("implant_region", "")),
-        ("Implant Company", procedure.get("implant_company", "")),
-        ("Procedure Date", procedure.get("procedure_date", "")),
-    ]
-    for label, value in details:
-        if value:
-            pdf.cell(60, 8, _safe(f"{label}:"), ln=False)
-            pdf.cell(0, 8, _safe(str(value)), ln=True)
-
-    # Pages 3-6 — Phase photos
-    figure_num = 1
-    for phase_num in [1, 2, 3, 4]:
-        phase_data = PHOTO_STEPS[phase_num]
-        pdf.add_page()
-        pdf.set_font("Helvetica", "B", 16)
-        pdf.cell(0, 12, _safe(f"Phase {phase_num} - {phase_data['name']}"), ln=True)
-        pdf.line(10, pdf.get_y(), 200, pdf.get_y())
-        pdf.cell(0, 3, "", ln=True)
-
-        has_photos_in_phase = False
-        for step in phase_data["steps"]:
-            step_photos = photos.get(step["id"], [])
-            if step_photos:
-                has_photos_in_phase = True
-                for photo_rec in step_photos:
-                    photo_path = PHOTO_UPLOADS_DIR / photo_rec["filename"]
-                    caption = ALBUM_CAPTIONS.get(step["id"], step["label"])
-
-                    if pdf.get_y() > 220:
-                        pdf.add_page()
-
-                    if photo_path.exists():
-                        try:
-                            pdf.image(str(photo_path), x=10, y=pdf.get_y(), w=80)
-                            pdf.set_y(pdf.get_y() + 62)
-                        except Exception:
-                            pdf.set_font("Helvetica", "I", 10)
-                            pdf.cell(0, 8, f"[Image could not be embedded: {photo_rec['filename']}]", ln=True)
-
-                    pdf.set_font("Helvetica", "I", 10)
-                    pdf.cell(0, 6, _safe(f"Figure {figure_num} - {caption}"), ln=True)
-                    pdf.cell(0, 3, "", ln=True)
-                    figure_num += 1
-
-        if not has_photos_in_phase:
-            pdf.set_font("Helvetica", "I", 11)
-            pdf.cell(0, 10, "No photos uploaded for this phase.", ln=True)
-
-    # Final page — Outcome summary
-    pdf.add_page()
-    pdf.set_font("Helvetica", "B", 16)
-    pdf.cell(0, 12, "Final Outcome", ln=True)
-    pdf.line(10, pdf.get_y(), 200, pdf.get_y())
-    pdf.set_font("Helvetica", "", 11)
-    pdf.cell(0, 3, "", ln=True)
-    pdf.cell(0, 8, _safe(f"Case Status: {procedure.get('status', 'In Progress')}"), ln=True)
-    pdf.cell(0, 8, _safe(f"Total Figures: {figure_num - 1}"), ln=True)
-    pdf.cell(0, 15, "", ln=True)
-
-    # Signatures
-    pdf.set_font("Helvetica", "", 11)
-    pdf.cell(0, 8, _safe(f"Post-Graduate Student: {student_name}"), ln=True)
-    pdf.cell(0, 8, _safe(f"Supervising Faculty: {supervisor_name}"), ln=True)
-    pdf.cell(0, 8, _safe(f"Implant In-Charge: {implant_incharge_name}"), ln=True)
-    pdf.cell(0, 15, "", ln=True)
-    pdf.set_font("Helvetica", "I", 9)
-    pdf.cell(0, 6, "This is to confirm that the above post-graduate student satisfactorily completed", ln=True)
-    pdf.cell(0, 6, "all work for the above patient under our supervision and guidance.", ln=True)
-
-    buf = io.BytesIO()
-    buf.write(pdf.output())
-    buf.seek(0)
-
-    album_name = f"CaseAlbum_{patient_name.replace(' ', '_')}_{reg_number}.pdf"
-    return StreamingResponse(
-        buf,
-        media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{album_name}"'},
-    )
 
 
 # Approval Routes
@@ -19645,6 +19170,7 @@ async def request_phase1_approval(
         {"_id": ObjectId(procedure_id)},
         {"$set": update_fields},
     )
+    await _photo_signoff_notice(procedure_id, 1, current_user)
 
     await _maybe_notify_assistant_added(procedure_id)
 
@@ -19838,6 +19364,7 @@ async def sign_prescription(procedure_id: str, body: PrescriptionSignBody,
     unique_name = f"rx_sign_{slot}_{uuid.uuid4().hex}.png"
     with open(UPLOADS_DIR / unique_name, "wb") as f:
         f.write(png)
+    await _s3_put_async(UPLOADS_DIR / unique_name, content_type="image/png")
 
     now = _rx.now_iso()
     sig = {
@@ -20138,6 +19665,8 @@ async def submit_phase2(
         {"_id": ObjectId(procedure_id)},
         {"$set": update_data}
     )
+    await _photo_signoff_notice(procedure_id, 2, current_user)
+    await _screw_torque_refresh(procedure_id)
 
     # Notify both supervisor and implant incharge
     await db.notifications.insert_one({
@@ -20289,6 +19818,8 @@ async def submit_stage2_surgical(
         # iter-357: per-implant Phase 3 healing abutment config (multi-implant flow).
         "phase3_healing_abutment_config": data.phase3_healing_abutment_config,
         "iopa_files": data.iopa_files or [],
+        "provisional_prosthesis_type": data.provisional_prosthesis_type,
+        "provisional_prosthesis_type_other": data.provisional_prosthesis_type_other,
     }
     
     # Merge legacy checklist if provided
@@ -20321,6 +19852,7 @@ async def submit_stage2_surgical(
     )
 
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
+    await _photo_signoff_notice(procedure_id, 3, current_user)
 
     # Notify approvers
     for uid in [procedure["supervisor_id"], procedure["implant_incharge_id"]]:
@@ -20659,6 +20191,12 @@ async def submit_stage2_prosthetic(
         update_data["prosthetic_plan_change_log"] = change_log
 
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
+    if changed_fields:
+        # Screw torque BR-02 / AC-7: final prosthesis changed after torque was recorded → ask for re-entry.
+        try:
+            await _screw_torque_router.mark_prosthesis_changed(procedure_id, current_user, changed_fields)
+        except Exception as e:
+            logger.warning(f"screw torque prosthesis-changed flag failed for {procedure_id}: {e}")
 
     # iter-194: in save_only (lab-slip draft) mode we skip notifying approvers.
     if not save_only:
@@ -21010,6 +20548,8 @@ async def submit_phase4_step2(
     )
 
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
+    await _photo_signoff_notice(procedure_id, 4, current_user)
+    await _screw_torque_refresh(procedure_id)
 
     # Notify supervisor and incharge
     for uid in filter(None, [procedure.get("supervisor_id"), procedure.get("implant_incharge_id")]):
@@ -21554,6 +21094,7 @@ async def complete_phase1_after_augmentation(
     procedure_dict = procedure.model_dump()
     _apply_missing_teeth_derive(procedure_dict)
     procedure_dict["aesthetic_risk"] = _era.sanitize_aesthetic_risk(procedure.aesthetic_risk, procedure_dict.get("missing_teeth"))
+    procedure_dict["additional_findings"] = _addf.sanitize(procedure.additional_findings, procedure_dict.get("missing_teeth"), procedure_dict.get("implant_procedure_type"))
     _era.stamp_overall(procedure_dict)
     role = proc.get("created_by_role") or "student"
     procedure_dict.update({
@@ -31873,6 +31414,71 @@ api_router.include_router(_research_routes.build_router(db, get_current_user, _r
 import implant_card as _implant_card
 _iic_router = _implant_card.build_router(db, get_current_user, _resolve_active_implants_inline, log_access)
 api_router.include_router(_iic_router)
+
+# Patient Photograph section (labelled photos per phase/tab) + Case Album.
+import case_photos as _case_photos
+import case_album as _case_album
+_photo_router, _photo_svc = _case_photos.build_router(db, get_current_user, _research_user_from_token, log_access, UPLOADS_DIR)
+api_router.include_router(_photo_router)
+
+
+async def _album_institution_name() -> str:
+    doc = await db.app_settings.find_one({"_id": "institution"})
+    return (doc or {}).get("name") or _implant_card.DEFAULT_INSTITUTION
+
+api_router.include_router(_case_album.build_router(db, get_current_user, _photo_svc, _album_institution_name, log_access, _resolve_active_implants_inline))
+
+# Screw tightening torque (spec v1.3)
+import screw_torque as _screw_torque
+_screw_torque_router = _screw_torque.build_router(db, get_current_user, _photo_svc, log_access, _resolve_active_implants_inline,
+                                                 PROSTHETIC_OPTIONS["immediate_loading"])
+api_router.include_router(_screw_torque_router)
+
+
+async def _screw_torque_refresh(procedure_id: str):
+    """Keep the per-implant torque / loading summary (Research Module linked variables) current after phase submits."""
+    try:
+        await _screw_torque_router.refresh_summary(procedure_id)
+    except Exception as e:
+        logger.warning(f"screw torque summary refresh failed for {procedure_id}: {e}")
+
+
+@api_router.get("/procedures/{procedure_id}/screw-torque/research-values")
+async def screw_torque_research_values(procedure_id: str, current_user: dict = Depends(get_current_user)):
+    proc = await _photo_svc.load_proc(procedure_id, current_user)
+    return {"values": await _screw_torque.research_values(db, proc)}
+
+
+@api_router.get("/procedures/{procedure_id}/screw-torque/comparison")
+async def screw_torque_comparison(procedure_id: str, current_user: dict = Depends(get_current_user)):
+    proc = await _photo_svc.load_proc(procedure_id, current_user)
+    return await _screw_torque.comparison(db, proc)
+
+
+async def _photo_signoff_notice(procedure_id: str, phase: int, actor: dict):
+    """N1 — on a sign-off request, tell student + faculty which required photographs are missing (never blocks)."""
+    try:
+        await _photo_svc.signoff_notice(procedure_id, phase, actor)
+    except Exception as exc:  # noqa: BLE001
+        logging.getLogger(__name__).warning("photo sign-off notice failed: %s", exc)
+
+
+@app.on_event("startup")
+async def seed_photo_protocol():
+    await _photo_svc.seed()
+
+
+@app.on_event("startup")
+async def _photo_storage_backfill():
+    """Copy case photos still only on this server's disk into S3 (idempotent)."""
+    async def _run():
+        try:
+            n = await _photo_svc.backfill_object_storage()
+            if n:
+                logging.getLogger(__name__).info("case photos backfilled to S3: %d", n)
+        except Exception as e:  # never block startup
+            logging.getLogger(__name__).warning("case photo backfill skipped: %s", e)
+    asyncio.create_task(_run())
 
 
 # ── Transfer Case (iter-385) ───────────────────────────────────────────────

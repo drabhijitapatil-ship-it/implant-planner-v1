@@ -12,6 +12,7 @@ import {
 } from "./aestheticRisk";
 import { fmtBytes } from "./scanUpload";
 import { asaDisplay } from "../constants/asa";
+import { composePhase1Plan, provisionalStages, immediateLoadingDone } from "./prostheticPlan";
 
 // ── Organization letterhead (name + logo) for generated documents ──
 export type OrgBranding = { name?: string | null; logo?: string | null };
@@ -1850,7 +1851,62 @@ const _resolveP3ForImplant = (
  * Build the Phase-3 hand-off HTML — a compact single-page "Prosthetic
  * Component Summary Sheet" ready for the prosthodontist.
  */
-export const buildPhase3HandoffHtml = (procedure: any): string => {
+/** Torque rows from GET /procedures/{id}/screw-torque/comparison (Phase 2 + Phase 3 provisional columns). */
+export interface HandoffTorque { rows: { fdi: string; kind: string; label: string; system?: string; phase2?: any; phase3?: any }[] }
+
+const _torqueCell = (c: any): string => {
+  if (!c) return '<span style="color:#B0BEC5;">—</span>';
+  const METHOD: Record<string, string> = { hand_tightened: 'Hand-tightened', not_recorded: 'Not recorded' };
+  const val = c.applied_ncm != null ? `${c.applied_ncm} Ncm` : (METHOD[c.method] || _esc(c.method));
+  const off = c.deviation === 'below' || c.deviation === 'above';
+  const delta = c.delta ? ` <span style="font-size:10px;font-weight:700;color:${off ? '#C62828' : '#E65100'};">(${c.delta > 0 ? '+' : ''}${c.delta})</span>` : '';
+  const date = c.visit_date ? `<div style="font-size:9.5px;color:#78909C;">${_esc(c.visit_date)}</div>` : '';
+  return `<span style="font-weight:700;color:${off ? '#C62828' : '#1A2332'};">${val}</span>${delta}${date}`;
+};
+
+/** Phase 1 final plan + provisional prosthesis (planned / delivered / re-evaluated) + provisional screw torque. */
+const _prostheticPlanCardsHtml = (p: any, torque?: HandoffTorque | null): string => {
+  const plan = composePhase1Plan(p);
+  const prov = provisionalStages(p);
+  const done = immediateLoadingDone(p);
+  const provRows = [
+    ['Planned (Phase 1)', prov.planned], ['Delivered (Phase 2)', prov.delivered], ['Phase 3 re-evaluation', prov.reevaluated],
+  ].filter(([, v]) => v);
+  const planCard = `
+  <div class="card">
+    <h2>Prosthetic Plan &amp; Provisional</h2>
+    <div class="grid" style="grid-template-columns: 1fr;">
+      <div><div class="k">Final Prosthetic Plan (Phase 1)</div><div class="v">${_esc(plan) || '<span style="color:#B0BEC5;font-style:italic;">Not recorded</span>'}</div></div>
+    </div>
+    <div style="margin-top:10px;font-size:10px;letter-spacing:0.4px;text-transform:uppercase;font-weight:800;color:#00695C;">Provisional Prosthesis${done ? ' · Immediate loading done in Phase 2' : ''}</div>
+    ${provRows.length ? `<div class="grid" style="margin-top:4px;">${provRows.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${_esc(v)}</div></div>`).join('')}</div>`
+      : '<div style="font-size:11px;color:#B0BEC5;font-style:italic;margin-top:2px;">No provisional prosthesis recorded.</div>'}
+  </div>`;
+  const rows = (torque?.rows || []).filter((r) => r.phase2 || r.phase3);
+  if (!rows.length) return planCard;
+  const torqueCard = `
+  <div class="card">
+    <h2>Provisional Prosthesis – Screw Torque</h2>
+    <table class="implants">
+      <thead><tr>
+        <th style="width:14%;">Implant</th><th style="width:30%;">Screw joint</th>
+        <th style="width:28%;text-align:center;">Phase 2 (surgery day)</th><th style="width:28%;text-align:center;">Phase 3 (re-check)</th>
+      </tr></thead>
+      <tbody>
+        ${rows.map((r) => `<tr>
+          <td style="padding:7px 8px;border-bottom:1px solid #ECEFF1;font-weight:800;">FDI ${_esc(r.fdi)}${r.system ? `<div style="font-size:9.5px;color:#78909C;font-weight:400;">${_esc(r.system)}</div>` : ''}</td>
+          <td style="padding:7px 8px;border-bottom:1px solid #ECEFF1;">${_esc(r.label)}</td>
+          <td style="padding:7px 8px;border-bottom:1px solid #ECEFF1;text-align:center;">${_torqueCell(r.phase2)}</td>
+          <td style="padding:7px 8px;border-bottom:1px solid #ECEFF1;text-align:center;">${_torqueCell(r.phase3)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    <div style="font-size:9.5px;color:#78909C;margin-top:6px;">Values in brackets show the change from Phase 2. Red = outside the manufacturer's recommended torque.</div>
+  </div>`;
+  return planCard + torqueCard;
+};
+
+export const buildPhase3HandoffHtml = (procedure: any, torque?: HandoffTorque | null): string => {
   const p = procedure || {};
   const patientName = _esc(p.patient_name || "—");
   const age = _esc(p.patient_age ?? "—");
@@ -1993,6 +2049,8 @@ export const buildPhase3HandoffHtml = (procedure: any): string => {
     </div>
   </div>
 
+  ${_prostheticPlanCardsHtml(p, torque)}
+
   <div class="card">
     <h2>Per-implant Prosthetic Component Status</h2>
     <table class="implants">
@@ -2034,9 +2092,16 @@ export const buildPhase3HandoffHtml = (procedure: any): string => {
 };
 
 /** Export the Phase-3 hand-off — Save-As-PDF / share sheet on native, new tab on web. */
+/** Best-effort fetch of the provisional torque for the hand-off sheet; the sheet still renders without it. */
+const _loadHandoffTorque = async (procedure: any): Promise<HandoffTorque | null> => {
+  const pid = procedure?._id || procedure?.id;
+  if (!pid) return null;
+  try { return (await api.get(`/procedures/${pid}/screw-torque/comparison`)).data; } catch { return null; }
+};
+
 export const generatePhase3HandoffPDF = async (procedure: any) => {
   try {
-    const html = buildPhase3HandoffHtml(procedure);
+    const html = buildPhase3HandoffHtml(procedure, await _loadHandoffTorque(procedure));
     if (Platform.OS === "web") {
       const blob = new Blob([html], { type: "text/html" });
       const url = URL.createObjectURL(blob);
@@ -2071,7 +2136,7 @@ export const generatePhase3HandoffPDF = async (procedure: any) => {
 /** Open the native print dialog with the Phase-3 hand-off report. */
 export const printPhase3HandoffPDF = async (procedure: any) => {
   try {
-    const html = buildPhase3HandoffHtml(procedure);
+    const html = buildPhase3HandoffHtml(procedure, await _loadHandoffTorque(procedure));
     if (Platform.OS === "web") {
       const blob = new Blob([html], { type: "text/html" });
       const url = URL.createObjectURL(blob);

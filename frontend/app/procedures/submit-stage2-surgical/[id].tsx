@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -15,7 +15,8 @@ import {
   Modal,
 } from "react-native";
 import ScrollView from "@/components/KeyboardAwareScrollView";
-import IntraoralPhotosSection, { IntraoralPhotoSlots, emptyIntraoralSlots, slotsFromSaved, photosPayload } from '@/components/IntraoralPhotosSection';
+import { IntraoralPhotoSlots, emptyIntraoralSlots, slotsFromSaved, photosPayload } from '@/components/IntraoralPhotosSection';
+import PatientPhotographSection from '@/components/photos/PatientPhotographSection';
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import api, { getAuthFileUrl, getToken } from "../../../utils/api";
@@ -29,6 +30,9 @@ import { draftStorageKey, loadDraft, clearDraft, useDraftAutosave, useUnsavedCha
 import { Ionicons } from "@expo/vector-icons";
 import { CHECKLIST_DATA } from "../../../constants/checklist";
 import DoneDatePicker, { todayIso } from "../../../components/DoneDatePicker";
+import ProvisionalProsthesisPicker from "../../../components/ProvisionalProsthesisPicker";
+import TorqueSection, { type TorqueHandle } from "../../../components/torque/TorqueSection";
+import { composePhase1Plan } from "../../../utils/prostheticPlan";
 // iter-Jun-2026 (v13, Chunk D, Ask 1): PhaseTabbedAutoFetch removed from Phase 3.
 
 const CHECKLIST_ITEMS = CHECKLIST_DATA.second_stage.items;
@@ -64,6 +68,13 @@ export default function Stage2SurgicalSubmissionScreen() {
   const [phase1PlanSummary, setPhase1PlanSummary] = useState<string>('');
   const [phase2ProsthesisOther, setPhase2ProsthesisOther] = useState<string>('');
   const [phase2HealingCuffs, setPhase2HealingCuffs] = useState<string[]>([]);
+  // Phase 3 re-evaluation of the Phase 2 provisional (immediate loading): saved as new Phase 3 values.
+  const [provType, setProvType] = useState('');
+  const [provOther, setProvOther] = useState('');
+  const [procType, setProcType] = useState('');
+  const [numImplantsP1, setNumImplantsP1] = useState('');
+  const [teethCountP1, setTeethCountP1] = useState(0);
+  const torqueRef = useRef<TorqueHandle>(null);
   const [createdById, setCreatedById] = useState<string | null>(null);
   const [supervisorId, setSupervisorId] = useState<string | null>(null);
   const [createdByRole, setCreatedByRole] = useState<string | null>(null);
@@ -176,6 +187,8 @@ export default function Stage2SurgicalSubmissionScreen() {
   const [editNote, setEditNote] = useState("");
   const [editSubmitting, setEditSubmitting] = useState(false);
   const isOwner = !!user && user.role === "student";
+  // Immediately loaded implants as the server resolves them (same list as the Phase 2 torque section).
+  const [immediateFdis, setImmediateFdis] = useState<string[]>([]);
 
   useEffect(() => {
     loadImplantPlan();
@@ -229,53 +242,23 @@ export default function Stage2SurgicalSubmissionScreen() {
       setPhase2Component(p2.prosthetic_component || "");
       setPhase2ProsthesisType(p2.prosthesis_type || "");
       setPhase2ProsthesisOther(p2.prosthesis_type_other || "");
+      const p3 = d.phase3_data || {};
+      if ([p2.prosthetic_component, ...(p2.prosthetic_components || [])].includes('Immediate Loading Done')) {
+        try {
+          const t = await api.get(`/procedures/${id}/screw-torque`, { params: { context: 'phase2_temporary' } });
+          setImmediateFdis((t.data.implants || []).map((c: any) => String(c.fdi)));
+        } catch {}
+      }
+      setProvType(p3.provisional_prosthesis_type || p2.prosthesis_type || '');
+      setProvOther(p3.provisional_prosthesis_type_other || p2.prosthesis_type_other || '');
+      setProcType(d.implant_procedure_type || '');
+      setNumImplantsP1(d.num_implants || '');
+      setTeethCountP1(Array.isArray(d.teeth_present) ? d.teeth_present.length : 0);
       // iter-Jun-2026 (v13, Chunk D, Ask 4): Prosthetic Plan (from Phase 1,
       // possibly overridden in Phase 2 via iter-419) surfaced in Phase 3.
       setProstheticPlan(d.prosthetic_plan || '');
       setProstheticPlanOther(d.prosthetic_plan_other || '');
-      // iter-Feb-2026-D — Compose the Phase 1 plan for the Phase 3 banner
-      // across SC / Group A / Group B / Group C workflows (also handles
-      // the 5 overlap types via num_implants). Falls back to the legacy
-      // `prosthetic_plan` when none of the new fields are populated.
-      const pType = d.implant_procedure_type || '';
-      const numImpl = d.num_implants || '';
-      const OVERLAP = new Set([
-        'Immediate Implant', 'Partial Extraction Therapy',
-        'Implant Placement with Guided Bone Regeneration', 'Guided Surgery', 'Sinus Lift',
-      ]);
-      const isSCEff = pType === 'Single Conventional Implant'
-        || (OVERLAP.has(pType) && numImpl === 'Single Implant');
-      const GROUP_C = new Set([
-        'Quad Zygoma Implants', 'Zygoma and Pterygoid Implants',
-        'Zygoma and Conventional Implants', 'Zygoma, Pterygoid and Conventional Implants',
-      ]);
-      const GROUP_B = new Set(['All on 4', 'All on 6', 'All on X', 'Implant Overdenture']);
-      const GROUP_A = new Set(['Multiple Conventional Implants', 'Pterygoid and Conventional Implants']);
-      const _resolve = (v: string, o: string) => (v === 'Other' && o) ? `Other — ${o}` : v;
-      let summary = '';
-      if (isSCEff) {
-        const bits: string[] = [];
-        if (d.sc_abutment_type) bits.push(`Abutment: ${_resolve(d.sc_abutment_type, d.sc_abutment_type_other || '')}`);
-        if (d.sc_retention_type) bits.push(`Retention: ${_resolve(d.sc_retention_type, d.sc_retention_type_other || '')}`);
-        if (d.sc_crown_material) bits.push(`Crown: ${_resolve(d.sc_crown_material, d.sc_crown_material_other || '')}`);
-        summary = bits.join(' · ');
-      } else if (GROUP_A.has(pType) || (OVERLAP.has(pType) && numImpl === 'Multiple Implants')) {
-        const bits: string[] = [];
-        if (d.ma_prosthesis_type) bits.push(`Prosthesis: ${_resolve(d.ma_prosthesis_type, d.ma_prosthesis_type_other || '')}`);
-        if (d.ma_abutment_type) bits.push(`Abutment: ${_resolve(d.ma_abutment_type, d.ma_abutment_type_other || '')}`);
-        if (d.ma_retention_type) bits.push(`Retention: ${_resolve(d.ma_retention_type, d.ma_retention_type_other || '')}`);
-        if (d.ma_crown_material) bits.push(`Material: ${_resolve(d.ma_crown_material, d.ma_crown_material_other || '')}`);
-        summary = bits.join(' · ');
-      } else if (GROUP_B.has(pType) && d.fa_prosthetic_plan) {
-        summary = _resolve(d.fa_prosthetic_plan, d.fa_prosthetic_plan_other || '');
-      } else if (GROUP_C.has(pType) && d.zp_prosthetic_plan) {
-        summary = _resolve(d.zp_prosthetic_plan, d.zp_prosthetic_plan_other || '');
-      }
-      // Fallback for legacy cases (Existing Implant, Single Implant classic, etc.)
-      if (!summary) {
-        summary = _resolve(d.prosthetic_plan || '', d.prosthetic_plan_other || '');
-      }
-      setPhase1PlanSummary(summary);
+      setPhase1PlanSummary(composePhase1Plan(d));
       setCreatedById(d.created_by_id || null);
       setSupervisorId(d.supervisor_id || null);
       setCreatedByRole(d.created_by_role || null);
@@ -525,6 +508,9 @@ export default function Stage2SurgicalSubmissionScreen() {
       return;
     }
 
+    const torqueBody = immediateFdis.length > 0 ? torqueRef.current?.collect() : null;
+    if (torqueBody === false) return;
+
     setLoading(true);
     try {
       // iter-357: When haConfig is populated, we send both the legacy
@@ -562,8 +548,15 @@ export default function Stage2SurgicalSubmissionScreen() {
         intraoral_photos: photosPayload(intraoralPhotos),
         student_notes: studentNotes || null,
         done_date: doneDate || null,
+        provisional_prosthesis_type: immediateFdis.length > 0 ? (provType || null) : null,
+        provisional_prosthesis_type_other: immediateFdis.length > 0 && provType === 'Other' ? (provOther.trim() || null) : null,
       });
       await clearDraft(draftKey);
+      let torqueNote = '';
+      if (torqueBody) {
+        try { await api.post(`/procedures/${id}/screw-torque`, torqueBody); }
+        catch (e: any) { torqueNote = `\n\nScrew torque could not be saved (${e?.response?.data?.detail || 'network error'}). Please record it from the case page.`; }
+      }
       const isInchargeSelfCreated =
         user?.role === "implant_incharge" &&
         createdByRole === "implant_incharge" &&
@@ -578,11 +571,12 @@ export default function Stage2SurgicalSubmissionScreen() {
             comment: "",
           });
         } catch {}
+        if (torqueNote) Alert.alert('Phase 3 submitted', torqueNote.trim());
         setDoneCompleted(true);
       } else {
         Alert.alert(
           "Success",
-          "Phase 3 submitted successfully! Awaiting approval.",
+          `Phase 3 submitted successfully! Awaiting approval.${torqueNote}`,
           [{ text: "OK", onPress: () => goBackOrHome() }],
         );
       }
@@ -619,7 +613,7 @@ export default function Stage2SurgicalSubmissionScreen() {
           </View>
 
           {/* ── Phase 2 summary banner (per product spec) ── */}
-          {phase2Component === "Immediate Loading Done" && (
+          {(phase2Component === "Immediate Loading Done" || phase2Components.includes("Immediate Loading Done")) && (
             <View
               style={[
                 s.section,
@@ -772,6 +766,19 @@ export default function Stage2SurgicalSubmissionScreen() {
                   </Text>
                 </TouchableOpacity>
               )}
+            </View>
+          )}
+
+          {immediateFdis.length > 0 && (
+            <View style={[s.section, { borderLeftWidth: 4, borderLeftColor: '#E65100' }]} testID="phase3-provisional-reeval">
+              <Text style={{ fontSize: 15, fontWeight: '800', color: '#BF360C' }}>Provisional Prosthesis – Re-Evaluation</Text>
+              <Text style={{ marginTop: 4, marginBottom: 8, fontSize: 12, color: '#6D4C41' }}>
+                Phase 2: {phase2ProsthesisType ? (phase2ProsthesisType === 'Other' ? (phase2ProsthesisOther || 'Other') : phase2ProsthesisType) : '—'}. Change it below if the provisional was modified or replaced.
+              </Text>
+              <ProvisionalProsthesisPicker procedureType={procType} numImplants={numImplantsP1} teethCount={teethCountP1}
+                value={provType} other={provOther} onChange={setProvType} onOtherChange={setProvOther} testID="phase3-provisional-dropdown" />
+              <TorqueSection ref={torqueRef} deferred procedureId={String(id)} context="phase3_second_stage" style={{ marginHorizontal: 0, marginTop: 12 }}
+                title="Provisional Prosthesis – Screw Torque Phase 3" fdis={immediateFdis} />
             </View>
           )}
 
@@ -1485,13 +1492,6 @@ export default function Stage2SurgicalSubmissionScreen() {
 
           {/* ── Clinical / Radiographical Assessment Notes ── */}
           <View style={s.section}>
-            {/* ── Patient Intra-oral Photograph (Phase 3) — same UI as Phase 1 ── */}
-            <IntraoralPhotosSection
-              value={intraoralPhotos}
-              onChange={setIntraoralPhotos}
-              testIDPrefix="phase3-intraoral"
-            />
-
             <View style={s.sectionHeader}>
               <Ionicons
                 name="document-text-outline"
@@ -1575,6 +1575,8 @@ export default function Stage2SurgicalSubmissionScreen() {
             </View>
           ) : (
             <View style={{ padding: 16, paddingBottom: 32 }}>
+              {/* Patient Photograph section — end of the phase form, just above the date. */}
+              <PatientPhotographSection procedureId={String(id)} phase={3} embedded initiallyOpen />
               {/* iter-332: actual date this Phase 3 work was performed.
                   Defaults to today; up to 30 days back. */}
               <DoneDatePicker
