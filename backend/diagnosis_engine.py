@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import additional_findings as AF
+import site_procedures as SP
 
 LO, MOD, HI = "favourable", "modify", "high"
 BAND_LABEL = {LO: "Favourable", MOD: "Modify plan", HI: "High risk / defer"}
@@ -69,7 +70,7 @@ def modality(proc: Dict[str, Any]) -> str:
         return "immediate"
     if t == "Implant Placement with Guided Bone Regeneration":
         return "gbr"
-    if t == "Multiple Conventional Implants":
+    if t in SP.MULTIPLE_IMPLANT_TYPES:
         return "multiple"
     return "single"
 
@@ -419,23 +420,58 @@ def modality_findings(proc: Dict[str, Any], mod: str) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     teeth = [str(t) for t in (proc.get("missing_teeth") or []) if t]
 
+    plan = SP.site_plan_for(proc)
     if mod == "sinus":
         S = "Sinus floor elevation"
-        slt = _s(proc.get("sinus_lift_type"))
-        if slt.startswith("Direct"):
-            out.append(_f("S-RBH", S, "Sinus approach", "Lateral window (direct)", MOD,
-                          "Indicates residual bone height below ~5 mm: lateral-window augmentation; staged placement when primary stability cannot be achieved; confirm membrane thickness and ostium patency on CBCT."))
-        elif slt.startswith("Indirect"):
-            out.append(_f("S-RBH", S, "Sinus approach", "Transcrestal (indirect)", MOD,
-                          "Indicates residual bone height ~5–8 mm: transcrestal elevation with simultaneous placement or a short implant; avoid membrane perforation."))
+        per_site = SP.sinus_lift_sites(plan)
+        if per_site:
+            # Dec 2026: sinus lift recorded per site (some sites may need none).
+            for kind in (SP.SINUS_DIRECT, SP.SINUS_INDIRECT):
+                kteeth = SP.sorted_teeth(t for t, k in per_site.items() if k == kind)
+                if not kteeth:
+                    continue
+                if kind == SP.SINUS_DIRECT:
+                    out.append(_f("S-RBH", S, "Sinus approach", f"Lateral window (direct) — {', '.join(kteeth)}", MOD,
+                                  "Indicates residual bone height below ~5 mm: lateral-window augmentation; staged placement when primary stability cannot be achieved; confirm membrane thickness and ostium patency on CBCT."))
+                else:
+                    out.append(_f("S-RBH", S, "Sinus approach", f"Transcrestal (indirect) — {', '.join(kteeth)}", MOD,
+                                  "Indicates residual bone height ~5–8 mm: transcrestal elevation with simultaneous placement or a short implant; avoid membrane perforation."))
+        else:
+            slt = _s(proc.get("sinus_lift_type"))
+            if slt.startswith("Direct"):
+                out.append(_f("S-RBH", S, "Sinus approach", "Lateral window (direct)", MOD,
+                              "Indicates residual bone height below ~5 mm: lateral-window augmentation; staged placement when primary stability cannot be achieved; confirm membrane thickness and ostium patency on CBCT."))
+            elif slt.startswith("Indirect"):
+                out.append(_f("S-RBH", S, "Sinus approach", "Transcrestal (indirect)", MOD,
+                              "Indicates residual bone height ~5–8 mm: transcrestal elevation with simultaneous placement or a short implant; avoid membrane perforation."))
         out.append(_f("S-SIN", S, "Sinus health", "To be confirmed on CBCT", MOD,
                       "Membrane thickening ≥ 5 mm, ostium obstruction or a fluid level require ENT assessment before any sinus surgery; odontogenic sinusitis from an adjacent tooth must be removed first."))
 
-    if mod == "immediate":
+    # Dec 2026: extraction sites inside a mixed (Multiple Implants / GBR /
+    # Sinus Lift) case get the immediate-placement findings for those teeth.
+    ext_teeth = SP.extraction_teeth(plan)
+    if mod == "immediate" or ext_teeth:
         S = "Immediate placement"
-        out.append(_f("S-APX", S, "Primary stability", "Requires ≥ 3–5 mm of apical / palatal bone", MOD,
+        site_note = f" — {', '.join(ext_teeth)}" if (ext_teeth and mod != "immediate") else ""
+        out.append(_f("S-APX", S, "Primary stability" + site_note, "Requires ≥ 3–5 mm of apical / palatal bone", MOD,
                       "Confirm apical and palatal bone on CBCT; aim for insertion torque ≥ 30–35 Ncm if an immediate provisional is planned, otherwise use a healing abutment and delayed loading."))
-        if not any(AF.site_value(proc, t, "buccal_mm") is not None for t in teeth):
+        if mod != "immediate":
+            teeth = ext_teeth
+        for t in ext_teeth:
+            e = plan.get(t) or {}
+            bp = e.get("buccal_plate")
+            if bp in ("Intact, thin (<1 mm)", "Dehiscence", "Fenestration", "Absent"):
+                out.append(_f("S-BBT", S, f"Buccal plate — {t}", bp, HI if bp in ("Dehiscence", "Absent") else MOD,
+                              "Thin or deficient buccal bone: palatal/lingual implant position, gap graft and soft-tissue thickening; a missing wall (Elian Type II/III) favours GBR or early placement instead.", site=t))
+            inf = e.get("infection")
+            if inf in ("Acute infection / abscess",):
+                out.append(_f("S-INF", S, f"Infection — {t}", inf, HI,
+                              "Acute infection at the extraction site: control infection first; consider early (Type 2) placement rather than immediate.", site=t))
+            elif inf in ("Chronic periapical lesion", "Periodontal infection"):
+                out.append(_f("S-INF", S, f"Infection — {t}", inf, MOD,
+                              "Thorough socket debridement; immediate placement is possible with adequate primary stability.", site=t))
+        if not any(AF.site_value(proc, t, "buccal_mm") is not None for t in teeth) and not any(
+                (plan.get(t) or {}).get("buccal_plate") for t in ext_teeth):
             out.append(_f("S-BBT", S, "Buccal plate", "To be confirmed on CBCT", MOD,
                           "Buccal plate ≤ 1 mm resorbs after extraction: palatal implant position, gap graft (≥ 2 mm gap) and often a connective-tissue graft in the esthetic zone."))
 

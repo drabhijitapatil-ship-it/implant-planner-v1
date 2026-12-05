@@ -259,6 +259,7 @@ V14_SYNONYMS = {
 PROCEDURE_MAP = {  # app procedure name → (site_mode, base modules, options)
     "Single Conventional Implant": ("teeth", ["CORE"], {}), "Conventional Single Implant": ("teeth", ["CORE"], {}),
     "Multiple Conventional Implants": ("teeth", ["CORE", "MULTI"], {}),
+    "Multiple Implants": ("teeth", ["CORE", "MULTI"], {}),
     "Immediate Implant": ("teeth", ["CORE"], {"flapless": True, "provisional": True, "socket": True}),
     "Sinus Lift": ("teeth", ["CORE", "POST", "SINUS", "T_SIN"], {"approach": "lateral"}),
     "Partial Extraction Therapy": ("teeth", ["CORE", "ANT", "PET"], {"flapless": True, "provisional": True, "socket": True}),
@@ -349,6 +350,20 @@ def resolve_case_protocol(proc: Dict[str, Any], options: Optional[Dict[str, Any]
             modules.append("MULTI")
         if ptype == "Immediate Implant":
             modules.append("IMM_ANT" if ant and not post else "IMM_POST")
+        elif ptype in ("Multiple Implants", "Multiple Conventional Implants"):
+            # Dec 2026: per-site plan — add the immediate-placement module for
+            # the extraction sites of a mixed multiple-implant case.
+            ext = []
+            for t, e in (proc.get("site_plan") or {}).items():
+                if (e or {}).get("site_type") in ("immediate", "pet"):
+                    try:
+                        ext.append(int(t))
+                    except (TypeError, ValueError):
+                        pass
+            if ext:
+                ext_ant = [t for t in ext if t in ANTERIOR]
+                ext_post = [t for t in ext if t in POSTERIOR]
+                modules.append("IMM_ANT" if ext_ant and not ext_post else "IMM_POST")
         if any(t in {34, 35, 36, 37, 44, 45, 46, 47} for t in teeth):
             modules.append("T_IAN")
         if any(t in {34, 35, 44, 45} for t in teeth):

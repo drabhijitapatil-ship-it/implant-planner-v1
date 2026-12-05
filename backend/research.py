@@ -20,6 +20,8 @@ import statistics
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Optional
 
+import site_procedures as _sites
+
 STUDY_TYPES = ["prospective_cohort", "retrospective_cohort", "rct", "case_series", "split_mouth", "cross_sectional"]
 STUDY_STATUSES = ["draft", "active", "recruitment_closed", "follow_up_complete", "data_locked", "archived"]
 LEVELS = ["patient", "implant", "site"]
@@ -45,7 +47,7 @@ def today() -> date:
 # Case Field Registry  (path → how to read it from a procedure / implant)
 # --------------------------------------------------------------------------
 YES_NO = [{"code": "Yes", "label": "Yes"}, {"code": "No", "label": "No"}]
-_PROC_TYPES = ["Single Conventional Implant", "Multiple Conventional Implants", "Immediate Implant", "Sinus Lift",
+_PROC_TYPES = ["Single Conventional Implant", "Multiple Implants", "Immediate Implant", "Sinus Lift", "Partial Extraction Therapy",
                "Implant Overdenture", "All on 4", "All on 6", "All on X",
                "Implant Placement with Guided Bone Regeneration", "Existing Implant", "Zygomatic / Pterygoid"]
 
@@ -118,6 +120,27 @@ def _i(k, conv=_str):
     return lambda p, i: conv((i or {}).get(k))
 
 
+def _implant_site_label(p, i):
+    """Placement protocol of one implant — the Phase 2 value when recorded,
+    else the Phase 1 site plan (derived for older cases)."""
+    i = i or {}
+    st = i.get("placement_protocol")
+    if not st:
+        st = (_sites.site_plan_for(p or {}).get(str(i.get("tooth_number") or "")) or {}).get("site_type")
+    return _sites.SITE_TYPE_LABELS.get(st) if st else None
+
+
+def _implant_grafted(p, i):
+    i = i or {}
+    if isinstance(i.get("grafted"), bool):
+        return i["grafted"]
+    by_site = ((p or {}).get("phase2_data") or {}).get("augmentation_by_site") or {}
+    tooth = str(i.get("tooth_number") or "")
+    if tooth and by_site:
+        return tooth in by_site
+    return None
+
+
 def _st(path, conv=None):
     """Screw torque spec §6.7 — per-implant values cached on the case by screw_torque.refresh_summary (keyed by FDI)."""
     def g(p, i):
@@ -167,7 +190,10 @@ _REG: list[tuple] = [
      _opts(["No", "Oral", "IV"]), 1, _med("bisphosphonate")),
     ("patient.medical_risk_level", "Medical risk level", "patient", "single_select", None,
      _opts(["Low Risk", "Moderate Risk", "High Risk"]), 1, _p("medical_risk_level")),
-    ("case.procedure_type", "Procedure type", "patient", "single_select", None, _opts(_PROC_TYPES), 1, _p("implant_procedure_type")),
+    ("case.procedure_type", "Procedure type", "patient", "single_select", None, _opts(_PROC_TYPES), 1,
+     lambda p, i: _str(_sites.normalize_procedure_type(p.get("implant_procedure_type")))),
+    ("case.procedure_components", "Procedures in the case (per site)", "patient", "multi_select", None, None, 1,
+     lambda p, i: _list(p.get("procedure_components") or _sites.procedure_components(_sites.site_plan_for(p), p.get("implant_procedure_type")))),
     ("case.arch", "Arch", "patient", "single_select", None, _opts(["Maxilla", "Mandible", "Both"]), 1, _p("arch")),
     ("case.status", "Case status", "patient", "text", None, None, 0, _p("status")),
     # iter-455: Phase 1 Atlas diagnosis verdict
@@ -205,6 +231,11 @@ _REG: list[tuple] = [
     ("implant.bone_height_mm", "Bone height", "implant", "decimal", "mm", None, 2, _i("bone_height", _num)),
     ("implant.insertion_torque_ncm", "Insertion torque", "implant", "integer", "Ncm", None, 2, _i("insertion_torque_ncm", _num)),
     ("implant.placement_date", "Placement date", "implant", "date", None, None, 2, _i("placement_date")),
+    # Dec 2026: per-site placement protocol (ITI Type 1 / 2-3 / 4) and grafting.
+    ("implant.placement_protocol", "Placement protocol (site type)", "implant", "single_select", None,
+     _opts(list(_sites.SITE_TYPE_LABELS.values())), 2, lambda p, i: _implant_site_label(p, i)),
+    ("implant.grafted_at_placement", "Grafted at implant placement (Phase 2)", "implant", "boolean", None, None, 2,
+     lambda p, i: _implant_grafted(p, i)),
     # screw tightening torque (spec v1.3 §6.7) — carried-forward rows give no value (BR-13)
     ("phase2.provisional.implant_level_torque_ncm", "Provisional screw torque, implant level (Phase 2)", "implant", "integer", "Ncm", None, 2, _st("phase2.provisional.implant_level_torque_ncm", _num)),
     ("phase2.provisional.abutment_level_torque_ncm", "Provisional screw torque, abutment level (Phase 2)", "implant", "integer", "Ncm", None, 2, _st("phase2.provisional.abutment_level_torque_ncm", _num)),

@@ -32,6 +32,7 @@ from augmentation_checklist import generate_augmentation_checklist
 import aesthetic_risk as _era
 import diagnosis_engine as _dx
 import additional_findings as _addf
+import site_procedures as _sites
 import prescription as _rx
 from clinical_rules import evaluate_case as evaluate_clinical_rules
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -840,6 +841,10 @@ class ProcedureCreate(BaseModel):
     edentulous_site_measurements: Optional[Dict[str, Dict[str, Any]]] = None
     # Research Module: Elian extraction-socket type per tooth (FDI → 'Type I'|'Type II'|'Type III').
     socket_types: Optional[Dict[str, str]] = None
+    # Dec 2026: per-site plan keyed by FDI tooth — site type (healed / early /
+    # immediate / pet), extraction-socket findings, per-site sinus lift.
+    # See site_procedures.py.
+    site_plan: Optional[Dict[str, Dict[str, Any]]] = None
     # Phase 1 "Prescribe Pre-operative Medications" toggle + the Rx itself
     # ({prescribed_date, diagnosis, allergies, advice, drugs}). Signatures and
     # status are server-managed; see _merge_preop_rx.
@@ -999,6 +1004,8 @@ class ProcedureUpdate(BaseModel):
     edentulous_site_measurements: Optional[Dict[str, Dict[str, Any]]] = None
     # Research Module: Elian extraction-socket type per tooth (FDI → 'Type I'|'Type II'|'Type III').
     socket_types: Optional[Dict[str, str]] = None
+    # Dec 2026: per-site plan (see ProcedureCreate / site_procedures.py).
+    site_plan: Optional[Dict[str, Dict[str, Any]]] = None
     # Phase 1 "Prescribe Pre-operative Medications" toggle + the Rx itself
     # ({prescribed_date, diagnosis, allergies, advice, drugs}). Signatures and
     # status are server-managed; see _merge_preop_rx.
@@ -1129,6 +1136,11 @@ class Phase2Submit(BaseModel):
     torque_values: Optional[List[float]] = None
     bone_graft_used: Optional[bool] = False
     bone_graft_details: Optional[str] = Field(None, max_length=1000)
+    # Dec 2026: per-site grafting keyed by FDI tooth (may include a tooth with
+    # no implant, e.g. socket preservation at a pontic site), and per-implant
+    # "done as planned" + extraction details. See site_procedures.py.
+    augmentation_by_site: Optional[Dict[str, Dict[str, Any]]] = None
+    site_outcomes: Optional[Dict[str, Dict[str, Any]]] = None
     # iter-395: "Bone and Soft Tissue Augmentation" — full Step-2-style capture
     # done simultaneously during Phase 2 implant surgery (no separate approval).
     augmentation: Optional[Dict[str, Any]] = None
@@ -7188,14 +7200,17 @@ PROSTHETIC_OPTIONS = {
     ],
 }
 
+# Dec 2026: "Multiple Conventional Implants" renamed "Multiple Implants" (each
+# site now carries its own site type — healed / early / immediate / PET), and
+# "Guided Surgery" removed (guided vs free-hand is the separate Procedure Type
+# cascade). Legacy values on stored cases are still read — see site_procedures.
 PROCEDURE_TYPES = [
     "Single Conventional Implant",
-    "Multiple Conventional Implants",
+    "Multiple Implants",
     "Immediate Implant",
     "Sinus Lift",
     "Partial Extraction Therapy",
     "Implant Placement with Guided Bone Regeneration",
-    "Guided Surgery",
     "Implant Overdenture",
     "All on 4",
     "All on 6",
@@ -7239,7 +7254,7 @@ async def get_prosthetic_options(procedure_type: str = "", loading_type: str = "
         "Partial Extraction Therapy", "Implant Placement with GBR",
     }
     bridge_types = {
-        "Multiple Conventional Implants", "Immediate Implant",
+        "Multiple Implants", "Multiple Conventional Implants", "Immediate Implant",
         "Partial Extraction Therapy", "Implant Placement with GBR",
     }
     full_arch_types = {"All on 4", "All on 6", "All on X"}
@@ -7277,7 +7292,8 @@ ALL_FDI_TEETH = [
 
 # Procedure types that use the FDI chart. Full-arch types (All on 4/6/X) do not.
 _HEALED_EDENTULOUS = {
-    "Conventional Single Implant",
+    "Single Conventional Implant",
+    "Multiple Implants",
     "Multiple Conventional Implants",
     "Implant Placement with Guided Bone Regeneration",
     "Guided Surgery",
@@ -7309,14 +7325,14 @@ def _validate_missing_teeth(proc_type: Optional[str], missing_teeth: Optional[Li
     teeth = [t for t in (missing_teeth or []) if t in ALL_FDI_TEETH]
     asks_num = proc_type in _NUM_IMPLANTS_QUESTION_TYPES
     single = proc_type == "Single Conventional Implant" or (asks_num and num_implants == "Single Implant")
-    multiple = proc_type == "Multiple Conventional Implants" or (asks_num and num_implants == "Multiple Implants")
+    multiple = _sites.is_multiple_implants(proc_type) or (asks_num and num_implants == "Multiple Implants")
     if single and len(teeth) > 1:
         raise HTTPException(status_code=400, detail=f"Single implant selected — only 1 tooth can be marked on the FDI chart ({len(teeth)} marked).")
     if final and single and len(teeth) != 1:
         raise HTTPException(status_code=400, detail="Single implant selected — mark exactly 1 tooth on the FDI chart.")
     # Multiple Conventional keeps its always-on rule; the Number-of-Implants
     # types are checked at submission (their answer may still be changing).
-    if multiple and len(teeth) < 2 and (final or proc_type == "Multiple Conventional Implants"):
+    if multiple and len(teeth) < 2 and (final or _sites.is_multiple_implants(proc_type)):
         raise HTTPException(status_code=400, detail=f"Multiple implants selected — mark at least 2 teeth on the FDI chart ({len(teeth)} marked).")
     if proc_type in (_HEALED_EDENTULOUS | _EXTRACT_AND_PLACE) and len(teeth) < 1:
         raise HTTPException(status_code=400, detail=f"{proc_type} requires at least 1 tooth to be marked on the FDI chart.")
@@ -7402,8 +7418,8 @@ async def create_procedure_with_existing_implants(
         # PDF, dashboard widgets) that key off implant_procedure_type don't
         # break. We pick the closest matching label given the count.
         "implant_procedure_type": (
-            payload.original_procedure_type
-            or ("Single Conventional Implant" if existing_impl_count == 1 else "Multiple Conventional Implants")
+            _sites.normalize_procedure_type(payload.original_procedure_type)
+            or ("Single Conventional Implant" if existing_impl_count == 1 else "Multiple Implants")
         ),
         "number_of_implants": existing_impl_count,
         "loading_type": [],
@@ -7513,12 +7529,87 @@ async def create_procedure_with_existing_implants(
     return {"id": new_id, "case_id": case_id_resp, "status": new_status, "current_phase": new_phase}
 
 
+def _apply_sites_or_400(payload: Dict[str, Any], existing: Optional[Dict[str, Any]] = None,
+                        final: bool = False, require_socket_findings: Optional[bool] = None) -> None:
+    """Per-site plan normalisation (site_procedures.apply_phase1_site_fields)
+    with validation problems surfaced as HTTP 400."""
+    try:
+        _sites.apply_phase1_site_fields(payload, existing, final=final,
+                                        require_socket_findings=require_socket_findings)
+    except _sites.SiteError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+def _site_plan_lines(procedure: Dict[str, Any]) -> List[Tuple[str, str]]:
+    """[(label, value)] rows describing the Phase 1 site plan, one per tooth —
+    used by the case PDF, consent forms and the sinus-lift briefing."""
+    if not _sites.uses_site_plan(procedure.get("implant_procedure_type")):
+        return []
+    plan = _sites.site_plan_for(procedure)
+    rows: List[Tuple[str, str]] = []
+    for t in _sites.sorted_teeth(plan.keys()):
+        e = plan[t] or {}
+        st = e.get("site_type")
+        parts = [_sites.SITE_TYPE_LABELS.get(st, st or "-")]
+        if st == _sites.SITE_EARLY and e.get("weeks_since_extraction"):
+            parts.append(f"{e['weeks_since_extraction']} weeks since extraction")
+        if st in _sites.EXTRACTION_SITE_TYPES:
+            cond = e.get("tooth_condition_other") if e.get("tooth_condition") == "Other" else e.get("tooth_condition")
+            if cond:
+                parts.append(f"tooth to be extracted: {cond}")
+            for key, label in (("socket_type", "socket"), ("buccal_plate", "buccal plate"),
+                               ("infection", "infection"), ("roots", "roots")):
+                if e.get(key):
+                    parts.append(f"{label}: {e[key]}")
+        if e.get("sinus_lift") in (_sites.SINUS_DIRECT, _sites.SINUS_INDIRECT):
+            parts.append(_sites.SINUS_LIFT_LABELS[e["sinus_lift"]])
+        rows.append((f"Site {t}", "; ".join(parts)))
+    return rows
+
+
+def _phase2_graft_text(procedure: Dict[str, Any]) -> str:
+    """One-line summary of Phase 2 grafting by site, e.g.
+    '46: Socket Augmentation (Xenograft; Collagen membrane)'."""
+    out = []
+    for site, aug in _sites.augmentation_records(procedure):
+        mats = []
+        if aug.get("autogenous_used") == "Yes":
+            mats.append("Autogenous")
+        if aug.get("allograft_used") == "Yes":
+            mats.append("Allograft")
+        mats.extend(aug.get("other_graft_materials") or [])
+        if aug.get("membrane_used") == "Yes":
+            mats.extend(aug.get("membrane_types") or ["Membrane"])
+        what = ", ".join(aug.get("procedures_performed") or []) or "Augmentation"
+        if mats:
+            what += f" ({'; '.join(mats)})"
+        where = site if site else "site not recorded"
+        if site and aug.get("implant_site") is False:
+            where += " (no implant)"
+        out.append(f"{where}: {what}")
+    return " | ".join(out)
+
+
+def _reject_retired_procedure_type(proc_type: Optional[str]) -> None:
+    if (proc_type or "").strip() in _sites.RETIRED_PROCEDURE_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=("'Guided Surgery' is no longer a Type of Implant Procedure. Choose the implant procedure "
+                    "(e.g. Single Conventional Implant or Multiple Implants) and select Guided Surgery under "
+                    "Procedure Type instead."),
+        )
+
+
 @api_router.post("/procedures")
 async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depends(get_current_user)):
     # Students, supervisors, and implant_incharge can create procedures
     allowed_roles = {"student", "supervisor", "implant_incharge", "administrator"}
     if current_user["role"] not in allowed_roles:
         raise HTTPException(status_code=403, detail="You do not have permission to create procedures")
+    # Dec 2026: legacy "Multiple Conventional Implants" → "Multiple Implants";
+    # the retired "Guided Surgery" type is refused for new cases.
+    _reject_retired_procedure_type(procedure.implant_procedure_type)
+    procedure.implant_procedure_type = _sites.normalize_procedure_type(procedure.implant_procedure_type)
     
     is_student = current_user["role"] == "student"
     is_supervisor = current_user["role"] == "supervisor"
@@ -7648,9 +7739,9 @@ async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depe
 
     # Validate mandatory fields
     valid_procedure_types = [
-        "Single Conventional Implant", "Multiple Conventional Implants",
+        "Single Conventional Implant", "Multiple Implants",
         "Immediate Implant", "Partial Extraction Therapy",
-        "Implant Placement with Guided Bone Regeneration", "Guided Surgery",
+        "Implant Placement with Guided Bone Regeneration",
         # iter-328: Sinus Lift — maxillary-posterior-only adjunctive
         # procedure that grafts bone via the sinus floor.
         "Sinus Lift",
@@ -7674,7 +7765,10 @@ async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depe
     # iter-328: Sinus Lift gates — validate the cascading sub-fields and
     # restrict the tooth set to the maxillary posterior (14-17, 24-27).
     if procedure.implant_procedure_type == "Sinus Lift":
-        if procedure.sinus_lift_type not in ("Direct Sinus Lift", "Indirect Sinus Lift"):
+        # Dec 2026: newer clients send the sinus lift per site in `site_plan`
+        # (some marked sites may need no lift); the case-level type is then
+        # derived. Older clients still send one case-level type.
+        if not procedure.site_plan and procedure.sinus_lift_type not in ("Direct Sinus Lift", "Indirect Sinus Lift"):
             raise HTTPException(status_code=400, detail="Sinus Lift requires a Type of Sinus Lift (Direct or Indirect).")
         if not (procedure.bone_graft_material_details or "").strip():
             raise HTTPException(status_code=400, detail="Sinus Lift requires Details of Bone Graft Material.")
@@ -7756,6 +7850,7 @@ async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depe
     # per-procedure-type count rules and derive `teeth_present` for back-compat.
     _validate_missing_teeth(procedure.implant_procedure_type, procedure.missing_teeth, procedure.num_implants)
     _apply_missing_teeth_derive(procedure_dict)
+    _apply_sites_or_400(procedure_dict, final=False)
     procedure_dict["aesthetic_risk"] = _era.sanitize_aesthetic_risk(procedure.aesthetic_risk, procedure_dict.get("missing_teeth"))
     procedure_dict["additional_findings"] = _addf.sanitize(procedure.additional_findings, procedure_dict.get("missing_teeth"), procedure_dict.get("implant_procedure_type"))
     _era.stamp_overall(procedure_dict)
@@ -8617,6 +8712,119 @@ async def update_prosthetic_plan(
 
 
 # ─────────────────────────────────────────────────────────────
+# Dec 2026: Implant In-Charge correction of per-site details
+# ─────────────────────────────────────────────────────────────
+# Cases recorded before per-site procedures existed (or recorded wrongly) can
+# be corrected by the Implant In-Charge at any stage, including completed
+# cases: the Phase 1 site plan (e.g. 45 healed, 46 immediate), the Phase 2
+# "done as planned" record, and which site(s) were grafted. Every change is
+# appended to `site_corrections` (full before/after) and `edit_log`.
+class SiteDetailsCorrection(BaseModel):
+    site_plan: Optional[Dict[str, Dict[str, Any]]] = None
+    site_outcomes: Optional[Dict[str, Dict[str, Any]]] = None
+    bone_graft_used: Optional[bool] = None
+    augmentation_by_site: Optional[Dict[str, Dict[str, Any]]] = None
+    reason: str = Field(..., min_length=5, max_length=500)
+
+
+@api_router.put("/procedures/{procedure_id}/site-details")
+async def correct_site_details(
+    procedure_id: str,
+    body: SiteDetailsCorrection,
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+):
+    if normalize_role(current_user.get("role", "")) != "implant_incharge":
+        raise HTTPException(status_code=403, detail="Only the Implant In-Charge can correct site details.")
+    try:
+        proc = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
+    except Exception:
+        proc = None
+    if not proc:
+        raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(proc, current_user)
+    ptype = proc.get("implant_procedure_type")
+    if not _sites.uses_site_plan(ptype):
+        raise HTTPException(status_code=400, detail=f"Site details do not apply to {ptype or 'this case type'}.")
+    if body.site_plan is None and body.site_outcomes is None and body.bone_graft_used is None \
+            and body.augmentation_by_site is None:
+        raise HTTPException(status_code=400, detail="Nothing to correct.")
+
+    update: Dict[str, Any] = {}
+    p2 = dict(proc.get("phase2_data") or {})
+    has_p2 = bool(proc.get("phase2_data"))
+    positions = [str(pl.get("position")) for pl in (proc.get("implant_plans") or []) if pl.get("position")]
+    try:
+        if body.site_plan is not None:
+            payload: Dict[str, Any] = {"site_plan": body.site_plan,
+                                       "implant_procedure_type": _sites.normalize_procedure_type(ptype)}
+            _sites.apply_phase1_site_fields(payload, existing=proc, final=True, require_socket_findings=False)
+            update.update(payload)
+        plan = update.get("site_plan") or _sites.site_plan_for(proc)
+        if (body.site_outcomes is not None or body.bone_graft_used is not None
+                or body.augmentation_by_site is not None) and not has_p2:
+            raise _sites.SiteError("Phase 2 has not been recorded for this case yet.")
+        if has_p2 and (body.site_outcomes is not None or body.site_plan is not None):
+            p2["site_outcomes"] = _sites.clean_site_outcomes(
+                body.site_outcomes if body.site_outcomes is not None else p2.get("site_outcomes"),
+                plan, positions, ptype, final=False)
+        if has_p2 and (body.bone_graft_used is not None or body.augmentation_by_site is not None):
+            used = body.bone_graft_used if body.bone_graft_used is not None else bool(p2.get("bone_graft_used"))
+            aug_by_site, legacy, unrecorded = _sites.resolve_phase2_grafting(
+                used, body.augmentation_by_site, None if body.augmentation_by_site is not None else p2.get("augmentation"),
+                positions, final=body.augmentation_by_site is not None)
+            p2.update({"bone_graft_used": used, "augmentation_by_site": aug_by_site,
+                       "augmentation": legacy, "augmentation_site_unrecorded": unrecorded})
+    except _sites.SiteError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    if has_p2:
+        update["phase2_data"] = p2
+        # Re-stamp per-implant placement protocol / grafting on implants[].
+        implants = list(proc.get("implants") or [])
+        for imp in implants:
+            tooth = imp.get("tooth_number") or imp.get("tooth")
+            meta = _sites.implant_site_meta(tooth, plan, p2.get("site_outcomes") or {}, p2.get("augmentation_by_site") or {})
+            if imp.get("added_in_phase") and not meta.get("augmentation") and imp.get("augmentation"):
+                meta.pop("augmentation", None)  # keep a mid-treatment addition's own record
+                meta.pop("grafted", None)
+            imp.update(meta)
+        if implants:
+            update["implants"] = implants
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    editor = current_user.get("name") or current_user.get("_id")
+    before = {"site_plan": proc.get("site_plan"), "implant_procedure_type": ptype,
+              "site_outcomes": (proc.get("phase2_data") or {}).get("site_outcomes"),
+              "bone_graft_used": (proc.get("phase2_data") or {}).get("bone_graft_used"),
+              "augmentation_by_site": (proc.get("phase2_data") or {}).get("augmentation_by_site"),
+              "augmentation": (proc.get("phase2_data") or {}).get("augmentation")}
+    after = {"site_plan": update.get("site_plan", proc.get("site_plan")),
+             "implant_procedure_type": update.get("implant_procedure_type", ptype),
+             "site_outcomes": p2.get("site_outcomes"), "bone_graft_used": p2.get("bone_graft_used"),
+             "augmentation_by_site": p2.get("augmentation_by_site"), "augmentation": p2.get("augmentation")}
+    correction = {"reason": body.reason.strip(), "by_id": current_user.get("_id"), "by_name": editor,
+                  "by_role": current_user.get("role", ""), "at": now_iso, "before": before, "after": after}
+    log_entries = [{
+        "field": key, "old_value": before[key], "new_value": after[key],
+        "edited_by": editor, "edited_by_role": current_user.get("role", ""), "edited_at": now_iso,
+        "reason": body.reason.strip(),
+    } for key in before if before[key] != after[key]]
+    update.update({"updated_at": now_iso, "last_edited_by": editor, "last_edited_at": now_iso})
+    push: Dict[str, Any] = {"site_corrections": correction}
+    if log_entries:
+        push["edit_log"] = {"$each": log_entries}
+    await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update, "$push": push})
+    await log_access(action="site_details_corrected", resource_type="procedure", resource_id=procedure_id,
+                     user=current_user, request=request,
+                     extra={"fields": [e["field"] for e in log_entries], "reason": body.reason.strip()})
+    updated = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
+    updated["_id"] = str(updated["_id"])
+    updated["id"] = updated["_id"]
+    return updated
+
+
+# ─────────────────────────────────────────────────────────────
 # iter-Jun-2026 (v10, Chunk 3): Unified tabbed Phase 2-5 tabbed-data endpoint
 # ─────────────────────────────────────────────────────────────
 # Lightweight PATCH used by the new tabbed per-implant + advanced-clinical UI
@@ -8695,7 +8903,7 @@ _ADDITION_STATUS_PHASE = {
     "stage2_surgical_approved": 4, "pending_stage2_prosthetic": 4,
     "stage2_prosthetic_step1_approved": 4, "pending_final_delivery": 4,
 }
-_ADDITION_CASE_TYPES = {"Multiple Conventional Implants", "All on 4", "All on 6", "All on X"}
+_ADDITION_CASE_TYPES = {"Multiple Implants", "Multiple Conventional Implants", "All on 4", "All on 6", "All on X"}
 _FDI_CODES = {str(q * 10 + t) for q in (1, 2, 3, 4) for t in range(1, 9)}
 
 
@@ -9943,6 +10151,12 @@ async def get_procedure(procedure_id: str, request: Request, current_user: dict 
     if active_ref:
         procedure["active_referral"] = await _serialize_referral(active_ref)
 
+    # Dec 2026: older cases have no stored site plan — return the one implied
+    # by their procedure type (not saved) so screens can show it uniformly.
+    if not procedure.get("site_plan") and _sites.uses_site_plan(procedure.get("implant_procedure_type")):
+        procedure["site_plan"] = _sites.site_plan_for(procedure)
+        procedure["site_plan_source"] = "derived"
+
     if viewer_is_assistant:
         # iter-Jun-2026: assistants see Phase 1-4 only — strip Phase 5 data.
         procedure["viewer_is_assistant"] = True
@@ -10005,11 +10219,21 @@ async def update_procedure(
     # If the FDI `missing_teeth` was edited, re-validate against the procedure type
     # (use the payload's new type if provided, else the stored one) and re-derive
     # `teeth_present` so back-compat fields stay in sync with reality.
+    if "implant_procedure_type" in update_data:
+        if update_data["implant_procedure_type"] != procedure.get("implant_procedure_type"):
+            _reject_retired_procedure_type(update_data["implant_procedure_type"])
+        update_data["implant_procedure_type"] = _sites.normalize_procedure_type(update_data["implant_procedure_type"])
     if "missing_teeth" in update_data:
         effective_proc_type = update_data.get("implant_procedure_type") or procedure.get("implant_procedure_type")
         effective_num = update_data.get("num_implants") if "num_implants" in update_data else procedure.get("num_implants")
         _validate_missing_teeth(effective_proc_type, update_data.get("missing_teeth"), effective_num)
         _apply_missing_teeth_derive(update_data)
+    # Dec 2026: per-site plan — cleaned on every edit, completeness enforced
+    # when the case is submitted for Phase 1 approval.
+    _apply_sites_or_400(
+        update_data, existing=procedure,
+        final=update_data.get("status") == "pending_phase1" and procedure.get("status") == "draft",
+    )
     if "additional_findings" in update_data:
         update_data["additional_findings"] = _addf.sanitize(
             update_data["additional_findings"], update_data.get("missing_teeth") or procedure.get("missing_teeth"),
@@ -10235,8 +10459,17 @@ async def edit_procedure_fields(procedure_id: str, request: Request, current_use
         raise HTTPException(status_code=400, detail="No fields to update")
     
     # Prevent editing protected fields
-    protected = {"_id", "id", "created_by_id", "created_by_name", "created_by_role", "created_at", "edit_log", "org_id", "department_id"}
+    protected = {"_id", "id", "created_by_id", "created_by_name", "created_by_role", "created_at", "edit_log", "org_id", "department_id",
+                 "site_corrections"}
     fields = {k: v for k, v in fields.items() if k not in protected}
+    # Dec 2026: keep the procedure-type rename / site plan consistent when a
+    # faculty member edits these fields directly.
+    if "implant_procedure_type" in fields:
+        if fields["implant_procedure_type"] != proc.get("implant_procedure_type"):
+            _reject_retired_procedure_type(fields["implant_procedure_type"])
+        fields["implant_procedure_type"] = _sites.normalize_procedure_type(fields["implant_procedure_type"])
+    if any(k in fields for k in ("implant_procedure_type", "site_plan", "missing_teeth")):
+        _apply_sites_or_400(fields, existing=proc, final=False)
     
     # Enforce referred department phase restrictions
     active_referral = await db.case_referrals.find_one({"case_id": procedure_id, "status": "active"})
@@ -11243,6 +11476,11 @@ async def _build_consent_pdf(procedure: dict) -> bytes:
     if (procedure.get("implant_procedure_type") or "") == "Sinus Lift":
         proc_rows.insert(1, ["Type of Sinus Lift:", procedure.get("sinus_lift_type") or "____________________"])
         proc_rows.insert(2, ["Bone Graft Material:", procedure.get("bone_graft_material_details") or "____________________"])
+    # Dec 2026: name every site and what is planned there — including any
+    # tooth to be extracted — so the consent covers each procedure.
+    _sp_rows = [[f"{_lbl}:", _val] for _lbl, _val in _site_plan_lines(procedure)]
+    for _k, _r in enumerate(_sp_rows):
+        proc_rows.insert(3 + _k, _r)
     # iter-387: surgical-approach cascade rows (Procedure Type → guided detail)
     _gs_rows = []
     if procedure.get("procedure_surgery_type"):
@@ -11514,6 +11752,8 @@ async def get_consent_content(procedure_id: str, current_user: dict = Depends(ge
     if (procedure.get("implant_procedure_type") or "") == "Sinus Lift":
         proc_rows.append(["Type of Sinus Lift", procedure.get("sinus_lift_type") or "—"])
         proc_rows.append(["Bone Graft Material", procedure.get("bone_graft_material_details") or "—"])
+    for _lbl, _val in _site_plan_lines(procedure):
+        proc_rows.append([_lbl, _val])
     if procedure.get("overdenture_type"):
         proc_rows.append(["Type of Overdenture", procedure.get("overdenture_type")])
     for label, key in [
@@ -14064,6 +14304,9 @@ def _build_case_context(proc: dict) -> str:
     if proc.get('chief_complaint'):
         parts.append(f"Chief Complaint: {proc.get('chief_complaint')}")
     parts.append(f"Procedure Type: {proc.get('implant_procedure_type','N/A')}")
+    # Dec 2026: per-site plan so the AI knows e.g. 45 healed vs 46 immediate.
+    for _lbl, _val in _site_plan_lines(proc):
+        parts.append(f"{_lbl}: {_val}")
     parts.append(f"Status: {proc.get('status','N/A')}")
     if proc.get('arch'):
         parts.append(f"Arch: {proc.get('arch')}")
@@ -14211,7 +14454,7 @@ def _build_case_context(proc: dict) -> str:
         if p2.get('drilling_type'):
             parts.append(f"Drilling Type: {p2.get('drilling_type')}")
         if p2.get('bone_graft_used'):
-            parts.append(f"Bone Graft Used: Yes — {p2.get('bone_graft_details','')}")
+            parts.append(f"Bone Graft Used: Yes — {_phase2_graft_text(proc) or p2.get('bone_graft_details','')}")
         if p2.get('prosthetic_component'):
             parts.append(f"Prosthetic Component: {p2.get('prosthetic_component')}")
         if p2.get('healing_abutment_cuff_height'):
@@ -14402,7 +14645,7 @@ async def _build_smart_tips_block(proc: dict, max_tips: int = 3) -> str:
             category_hints.append("Full Arch")
         if (proc.get("phase2_data") or {}).get("flap_design"):
             category_hints.append("Soft Tissue")
-        if proc.get("augmentation_required") or (proc.get("phase2_data") or {}).get("augmentation") \
+        if proc.get("augmentation_required") or _sites.has_phase2_augmentation(proc) \
                 or status.startswith("augmentation"):
             category_hints.append("Bone Augmentation")
         # Query: active tips matching the phase, prefer hinted categories.
@@ -16424,7 +16667,7 @@ Anesthesia: {phase2.get('anesthesia_details','N/A')}
 Flap Design: {phase2.get('flap_design','N/A')}
 Drilling Type: {phase2.get('drilling_type','N/A')}
 {drill_info}
-Bone Graft Used: {'Yes — ' + str(phase2.get('bone_graft_details','')) if phase2.get('bone_graft_used') else 'No'}
+Bone Graft Used: {'Yes — ' + (_phase2_graft_text(proc) or str(phase2.get('bone_graft_details',''))) if phase2.get('bone_graft_used') else 'No'}
 Prosthetic Component: {phase2.get('prosthetic_component','N/A')}
 Sutures: {phase2.get('sutures_placed','N/A')}
 Hemostasis Achieved: {'Yes' if phase2.get('hemostasis_achieved') else 'N/A'}
@@ -17419,6 +17662,9 @@ async def generate_case_report(
     if (procedure.get("implant_procedure_type") or "") == "Sinus Lift":
         add_field("Type of Sinus Lift", procedure.get("sinus_lift_type"))
         add_field("Bone Graft Material Details", procedure.get("bone_graft_material_details"))
+    # Dec 2026: per-site plan (site type, socket findings, sinus lift per site).
+    for _lbl, _val in _site_plan_lines(procedure):
+        add_field(_lbl, _val)
     if procedure.get("overdenture_type"):
         add_field("Type of Overdenture", procedure.get("overdenture_type"))
     add_field("Loading Type", ", ".join(procedure.get("loading_type", [])))
@@ -18026,11 +18272,29 @@ async def generate_case_report(
             pdf.ln(2)
     # Bone and Soft Tissue Augmentation (iter-395; legacy: Bone Graft and Membrane)
     p2 = procedure.get("phase2_data", {})
-    p2aug = p2.get("augmentation") if isinstance(p2, dict) else None
-    if isinstance(p2aug, dict) and p2aug:
+    # Dec 2026: grafting is recorded per site; older cases have one
+    # case-level record (shown as "site not recorded" when several implants).
+    _aug_recs = _sites.augmentation_records(procedure) if isinstance(p2, dict) else []
+    _so = (p2.get("site_outcomes") or {}) if isinstance(p2, dict) else {}
+    for _pos, _o in sorted(_so.items(), key=lambda kv: _sites._fdi_sort_key(kv[0])):
+        _done = _sites.SITE_TYPE_SHORT.get(_o.get("site_type_done"), _o.get("site_type_done") or "")
+        _line = _done
+        if _o.get("site_type_done") != _o.get("site_type_planned"):
+            _line += f" (planned {_sites.SITE_TYPE_SHORT.get(_o.get('site_type_planned'), '')}; reason: {_o.get('deviation_reason') or '-'})"
+        if _o.get("site_type_done") in _sites.EXTRACTION_SITE_TYPES:
+            _line += (f"; atraumatic extraction: {_o.get('extraction_atraumatic') or '-'}"
+                      f"; buccal plate after extraction: {_o.get('buccal_plate_after_extraction') or '-'}"
+                      f"; jumping gap: {_o.get('jumping_gap_mm') or '-'} mm")
+        add_field(f"Implant {_pos} - placement", _line)
+    if _aug_recs:
         add_field("Bone & Soft Tissue Augmentation", "Yes")
+    for _site, p2aug in _aug_recs:
+        if _site:
+            _tag = f" - {_site}" + ("" if p2aug.get("implant_site", True) else " (no implant)")
+        else:
+            _tag = " - site not recorded" if len(procedure.get("implant_plans") or []) > 1 else ""
         if p2aug.get("procedures_performed"):
-            add_field("Augmentation Procedure", ", ".join(p2aug["procedures_performed"]))
+            add_field(f"Augmentation Procedure{_tag}", ", ".join(p2aug["procedures_performed"]))
         mats = []
         if p2aug.get("autogenous_used") == "Yes":
             mats.append("Autogenous (" + ", ".join(p2aug.get("autogenous_sites") or []) + ")")
@@ -18038,16 +18302,18 @@ async def generate_case_report(
             mats.append("Allograft")
         mats.extend(p2aug.get("other_graft_materials") or [])
         if mats:
-            add_field("Graft Materials", ", ".join(mats))
+            add_field(f"Graft Materials{_tag}", ", ".join(mats))
         if p2aug.get("membrane_used") == "Yes":
-            add_field("Membrane", ", ".join(p2aug.get("membrane_types") or []) or "Yes")
+            add_field(f"Membrane{_tag}", ", ".join(p2aug.get("membrane_types") or []) or "Yes")
         if p2aug.get("fixation"):
-            add_field("Fixation", ", ".join(p2aug["fixation"]))
+            add_field(f"Fixation{_tag}", ", ".join(p2aug["fixation"]))
         if p2aug.get("soft_tissue_graft") == "Yes":
-            add_field("Soft Tissue Graft", ", ".join(p2aug.get("soft_tissue_types") or []) or "Yes")
+            add_field(f"Soft Tissue Graft{_tag}", ", ".join(p2aug.get("soft_tissue_types") or []) or "Yes")
         if p2aug.get("healing_protocol"):
             hp = p2aug["healing_protocol"]
-            add_field("Healing Protocol", p2aug.get("healing_custom_text") or hp if hp == "Custom" else hp)
+            add_field(f"Healing Protocol{_tag}", (p2aug.get("healing_custom_text") or hp) if hp == "Custom" else hp)
+    if _aug_recs:
+        pass
     elif isinstance(p2, dict) and p2.get("bone_graft_used"):
         add_field("Bone Graft & Membrane", "Yes")
         if p2.get("bone_graft_details"):
@@ -18516,6 +18782,9 @@ async def generate_preop_briefing(
     kv_row("Age / Sex", ", ".join(age_sex) if age_sex else None)
     kv_row("Scheduled procedure", "Sinus Lift + Implant placement")
     kv_row("Type of sinus lift", procedure.get("sinus_lift_type"))
+    _sl_detail = _sites.sinus_lift_detail(_sites.site_plan_for(procedure))
+    if _sl_detail:
+        kv_row("Sinus lift at", _sl_detail)
     kv_row("Tooth / teeth area", f"{sites}  (your upper back teeth)")
     kv_row("Number of implants planned", procedure.get("num_implants"))
     kv_row("Bone graft material", procedure.get("bone_graft_material_details"))
@@ -18540,13 +18809,26 @@ async def generate_preop_briefing(
 
     # Direct vs Indirect — only the chosen one renders
     h2("Your chosen approach")
-    if (procedure.get("sinus_lift_type") or "").startswith("Direct"):
+    _slt = procedure.get("sinus_lift_type") or ""
+    if _slt == "Direct and Indirect Sinus Lift":
+        # Dec 2026: mixed case — one approach at some sites, the other elsewhere.
+        para(
+            "Direct Sinus Lift (at " + ", ".join(_sites.sorted_teeth(t for t, k in _sites.sinus_lift_sites(_sites.site_plan_for(procedure)).items() if k == "direct")) + "): "
+            "your surgeon will make a tiny window on the side of your cheekbone (under the gum - no visible scar) "
+            "to lift the sinus floor and place the bone graft, because the bone there is thin (less than about 5 mm)."
+        )
+        para(
+            "Indirect Sinus Lift (at " + ", ".join(_sites.sorted_teeth(t for t, k in _sites.sinus_lift_sites(_sites.site_plan_for(procedure)).items() if k == "indirect")) + "): "
+            "the sinus floor is lifted through the same hole used to place the implant - no separate window is needed, "
+            "because there is already a moderate amount of bone (about 5 - 8 mm)."
+        )
+    elif _slt.startswith("Direct"):
         para(
             "Direct Sinus Lift: your surgeon will make a tiny window on the side of your cheekbone "
             "(under the gum - no visible scar). Through this window, the sinus floor is lifted and the "
             "bone graft is placed. We use this approach when the existing bone is thin (less than about 5 mm)."
         )
-    elif (procedure.get("sinus_lift_type") or "").startswith("Indirect"):
+    elif _slt.startswith("Indirect"):
         para(
             "Indirect Sinus Lift: your surgeon will lift the sinus floor through the same hole used to "
             "place the implant - no separate window is needed. This is a gentler approach used when "
@@ -19502,9 +19784,30 @@ async def submit_phase2(
     
     # Build the update data
     existing_checklist = procedure.get("checklist") or {}
-    
+
+    # Dec 2026: per-site Phase 2 — "done as planned" + extraction details per
+    # implant, and grafting recorded against the site(s) where it was done.
+    # Older app builds send neither field; they keep working (see
+    # site_procedures.resolve_phase2_grafting for how their data is stored).
+    _p2_plan = _sites.site_plan_for(procedure)
+    _p2_positions = [str(pl.get("position")) for pl in (procedure.get("implant_plans") or []) if pl.get("position")]
+    try:
+        _p2_outcomes = _sites.clean_site_outcomes(
+            phase2_data.site_outcomes, _p2_plan, _p2_positions, procedure.get("implant_procedure_type"),
+            final=phase2_data.site_outcomes is not None,
+        ) if _sites.uses_site_plan(procedure.get("implant_procedure_type")) else {}
+        _p2_aug_by_site, _p2_legacy_aug, _p2_aug_unrecorded = _sites.resolve_phase2_grafting(
+            bool(phase2_data.bone_graft_used), phase2_data.augmentation_by_site, phase2_data.augmentation,
+            _p2_positions, final=phase2_data.augmentation_by_site is not None,
+        )
+    except _sites.SiteError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
     # Store full Phase 2 surgical data
     phase2_surgical_data = {
+        "site_outcomes": _p2_outcomes,
+        "augmentation_by_site": _p2_aug_by_site,
+        "augmentation_site_unrecorded": _p2_aug_unrecorded,
         "intraoral_photos": phase2_data.intraoral_photos or [],
         "pre_surgery_checklist": phase2_data.pre_surgery_checklist or {},
         "anesthesia_adequate": phase2_data.anesthesia_adequate,
@@ -19520,7 +19823,9 @@ async def submit_phase2(
         "torque_values": phase2_data.torque_values or [],
         "bone_graft_used": phase2_data.bone_graft_used or False,
         "bone_graft_details": phase2_data.bone_graft_details,
-        "augmentation": phase2_data.augmentation,
+        # Legacy case-level record — only kept when an older build could not
+        # say which of several implants was grafted.
+        "augmentation": _p2_legacy_aug,
         "implant_other_notes": phase2_data.implant_other_notes,
         "prosthetic_component": phase2_data.prosthetic_component,
         # iter-356: per-implant Prosthetic Component (multi-implant non-full-arch).
@@ -19650,6 +19955,9 @@ async def submit_phase2(
                 "insertion_torque_ncm": (torques[i] if i < len(torques) else None),
                 "placement_date": update_data["phase2_actual_done_date"],
             }
+            # Dec 2026: per-implant placement protocol, extraction details and
+            # the grafting done at this site.
+            entry.update(_sites.implant_site_meta(plan.get("position"), _p2_plan, _p2_outcomes, _p2_aug_by_site))
             # iter-401: mid-treatment additions carry their own capture data on
             # the plan entry — preserve it when re-materializing implants[].
             if plan.get("added_in_phase"):
@@ -20111,7 +20419,7 @@ async def submit_stage2_prosthetic(
         "Zygoma, Pterygoid and Conventional Implants",
     }
     _group_b_set = {"All on 4", "All on 6", "All on X"}
-    _group_a_set = {"Multiple Conventional Implants", "Pterygoid and Conventional Implants"}
+    _group_a_set = {"Multiple Implants", "Multiple Conventional Implants", "Pterygoid and Conventional Implants"}
     _overlap_set = {
         "Immediate Implant",
         "Partial Extraction Therapy",
@@ -21062,10 +21370,12 @@ async def complete_phase1_after_augmentation(
         raise HTTPException(status_code=400, detail="This case is not cleared to proceed to Phase 2 yet.")
     if proc.get("status") not in ("augmentation_in_progress", "draft"):
         raise HTTPException(status_code=400, detail="Phase 1 has already been completed for this case.")
+    _reject_retired_procedure_type(procedure.implant_procedure_type)
+    procedure.implant_procedure_type = _sites.normalize_procedure_type(procedure.implant_procedure_type)
     valid_types = {
-        "Single Conventional Implant", "Multiple Conventional Implants",
+        "Single Conventional Implant", "Multiple Implants",
         "Immediate Implant", "Partial Extraction Therapy",
-        "Implant Placement with Guided Bone Regeneration", "Guided Surgery",
+        "Implant Placement with Guided Bone Regeneration",
         "Sinus Lift", "Implant Overdenture", "All on 4", "All on 6", "All on X",
     }
     if procedure.implant_procedure_type not in valid_types:
@@ -21093,6 +21403,7 @@ async def complete_phase1_after_augmentation(
     _validate_missing_teeth(procedure.implant_procedure_type, procedure.missing_teeth, getattr(procedure, "num_implants", None), final=True)
     procedure_dict = procedure.model_dump()
     _apply_missing_teeth_derive(procedure_dict)
+    _apply_sites_or_400(procedure_dict, final=True)
     procedure_dict["aesthetic_risk"] = _era.sanitize_aesthetic_risk(procedure.aesthetic_risk, procedure_dict.get("missing_teeth"))
     procedure_dict["additional_findings"] = _addf.sanitize(procedure.additional_findings, procedure_dict.get("missing_teeth"), procedure_dict.get("implant_procedure_type"))
     _era.stamp_overall(procedure_dict)
@@ -21220,6 +21531,7 @@ async def get_augmentation_analytics(
         match["procedure_date"] = date_clause
     procs = await db.procedures.find(match, {
         "augmentations": 1, "augmentation_outcome": 1, "phase2_data.augmentation": 1,
+        "phase2_data.augmentation_by_site": 1,
         "phase2_survival_review": 1, "implants": 1, "existing_implants": 1, "implant_plans": 1,
         "status": 1, "procedure_date": 1,
     }).to_list(20000)
@@ -21283,9 +21595,10 @@ async def get_augmentation_analytics(
 
     for p in procs:
         rounds = p.get("augmentations") or []
-        p2aug = ((p.get("phase2_data") or {}).get("augmentation")) or None
+        # Dec 2026: one simultaneous (Phase 2) grafting event per grafted site.
+        p2aug_list = [a for _s, a in _sites.augmentation_records(p)]
         has_staged = bool(rounds)
-        has_sim = bool(p2aug)
+        has_sim = bool(p2aug_list)
         if has_staged:
             staged_cases += 1
         if has_sim:
@@ -21334,7 +21647,7 @@ async def get_augmentation_analytics(
                     rb["n"] += 1
                     if outcome == "Successful":
                         rb["success"] += 1
-        if p2aug:
+        for p2aug in p2aug_list:
             _apply_event(p2aug, "simultaneous", None, False, None, None)
 
         group = ("Both (Staged + Simultaneous)" if has_staged and has_sim
@@ -26530,13 +26843,16 @@ def _forum_can_access(user: dict) -> bool:
 
 def _derive_forum_tags(procedure: dict) -> List[str]:
     tags: List[str] = []
-    ptype = procedure.get("implant_procedure_type")
+    ptype = _sites.normalize_procedure_type(procedure.get("implant_procedure_type"))
     if ptype:
         tags.append(ptype)
+    # Dec 2026: per-site procedures (e.g. "Immediate implant" in a mixed case).
+    if _sites.is_multiple_implants(ptype):
+        tags.extend(c for c in (procedure.get("procedure_components") or []) if c != "Conventional implant")
     arch = procedure.get("arch")
     if arch:
         tags.append(arch)
-    if procedure.get("bone_graft_specifications"):
+    if procedure.get("bone_graft_specifications") or _sites.has_phase2_augmentation(procedure):
         tags.append("Bone Graft")
     ridge = (procedure.get("ridge_contour") or "").lower()
     if "narrow" in ridge or "knife" in ridge:
@@ -27745,7 +28061,7 @@ async def _get_user_primary_case_context(user_id: str) -> dict:
     augmentation = bool(
         proc.get("augmentation_required") or status.startswith("augmentation")
         or "augmentation" in (proc.get("implant_procedure_type") or "").lower()
-        or (proc.get("phase2_data") or {}).get("augmentation"))
+        or _sites.has_phase2_augmentation(proc))
     return {"case_type": case_type, "bone_density": bone_density, "phase": phase, "augmentation": augmentation}
 
 
@@ -29403,6 +29719,8 @@ def _po_pick_procedure_type(p: Dict[str, Any]) -> str:
     t = (p.get("implant_procedure_type") or "").strip()
     if t.lower() == "existing implant" and p.get("original_procedure_type"):
         t = str(p.get("original_procedure_type")).strip()
+    # Dec 2026: old and new names of the multiple-implant type group together.
+    t = _sites.normalize_procedure_type(t)
     return t or "Unspecified"
 
 
@@ -29439,7 +29757,7 @@ async def _load_procedure_overview_docs(
 
     projection = {
         "_id": 1, "status": 1,
-        "implant_procedure_type": 1, "original_procedure_type": 1,
+        "implant_procedure_type": 1, "original_procedure_type": 1, "site_plan": 1,
         "student_id": 1, "student_name": 1,
         "supervisor_id": 1, "supervisor_name": 1,
         "procedure_date": 1,
@@ -29592,7 +29910,7 @@ async def get_procedure_overview_analytics(
     if granularity not in ("monthly", "yearly"):
         granularity = "monthly"
 
-    ptype_filter = [t for t in (procedure_type or "").split(",") if t.strip()] or None
+    ptype_filter = [_sites.normalize_procedure_type(t) for t in (procedure_type or "").split(",") if t.strip()] or None
 
     # Own scope (respects role)
     own_procs = await _load_procedure_overview_docs(
@@ -29684,7 +30002,7 @@ async def export_procedure_overview_csv(
     if granularity not in ("monthly", "yearly"):
         granularity = "monthly"
 
-    ptype_filter = [t for t in (procedure_type or "").split(",") if t.strip()] or None
+    ptype_filter = [_sites.normalize_procedure_type(t) for t in (procedure_type or "").split(",") if t.strip()] or None
 
     procs = await _load_procedure_overview_docs(
         from_date, to_date, scope_user=current_user,
@@ -29790,7 +30108,7 @@ async def _load_advanced_analytics_docs(
 
     projection = {
         "_id": 1, "status": 1,
-        "implant_procedure_type": 1, "original_procedure_type": 1,
+        "implant_procedure_type": 1, "original_procedure_type": 1, "site_plan": 1,
         "student_id": 1, "student_name": 1,
         "supervisor_id": 1, "supervisor_name": 1,
         "procedure_date": 1,
@@ -30265,6 +30583,7 @@ async def get_learning_curve(
 _CMI_WEIGHTS = {
     "Single Conventional Implant": 1.0,
     "Existing Implant": 1.0,
+    "Multiple Implants": 1.5,
     "Multiple Conventional Implants": 1.5,
     "Immediate Implant": 2.0,
     "Sinus Lift": 2.5,
@@ -30302,6 +30621,10 @@ async def get_case_mix_index(
         row = per_user.setdefault(uid, {"user_id": uid, "user_name": uname, "n": 0, "cmi_sum": 0.0, "types": {}})
         ptype = _po_pick_procedure_type(p)
         w = _CMI_WEIGHTS.get(ptype, 1.0)
+        # Dec 2026: a multiple-implant case with an extraction site is at
+        # least as complex as an immediate-implant case.
+        if _sites.extraction_teeth(p.get("site_plan") or {}):
+            w = max(w, _CMI_WEIGHTS["Immediate Implant"])
         row["n"] += 1
         row["cmi_sum"] += w
         row["types"][ptype] = row["types"].get(ptype, 0) + 1
