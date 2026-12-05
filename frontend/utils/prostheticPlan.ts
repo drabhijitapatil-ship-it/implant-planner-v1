@@ -9,7 +9,7 @@ export const resolveOther = (v?: string | null, other?: string | null): string =
 const OVERLAP = new Set(['Immediate Implant', 'Partial Extraction Therapy', 'Implant Placement with Guided Bone Regeneration', 'Guided Surgery', 'Sinus Lift']);
 const GROUP_C = new Set(['Quad Zygoma Implants', 'Zygoma and Pterygoid Implants', 'Zygoma and Conventional Implants', 'Zygoma, Pterygoid and Conventional Implants']);
 const GROUP_B = new Set(['All on 4', 'All on 6', 'All on X', 'Implant Overdenture']);
-const GROUP_A = new Set(['Multiple Conventional Implants', 'Pterygoid and Conventional Implants']);
+const GROUP_A = new Set(['Multiple Implants', 'Multiple Conventional Implants', 'Pterygoid and Conventional Implants']);
 
 /** Final prosthetic plan from Phase 1 across SC / Group A / B / C workflows, falling back to the legacy `prosthetic_plan`. */
 export function composePhase1Plan(d: any): string {

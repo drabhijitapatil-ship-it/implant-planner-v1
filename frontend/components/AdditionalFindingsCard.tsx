@@ -42,7 +42,7 @@ export function dxModality(t: string): string {
   if (t === 'Sinus Lift') return 'sinus';
   if (t === 'Immediate Implant' || t === 'Partial Extraction Therapy') return 'immediate';
   if (t === 'Implant Placement with Guided Bone Regeneration') return 'gbr';
-  if (t === 'Multiple Conventional Implants') return 'multiple';
+  if (t === 'Multiple Conventional Implants' || t === 'Multiple Implants') return 'multiple';
   return 'single';
 }
 

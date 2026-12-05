@@ -52,7 +52,7 @@ export function getImmediateLoadingOptions(
 ): string[] {
   if (isFullArchProcedure(procedureType)) return [];
   if (procedureType === 'Single Conventional Implant') return [...SINGLE_TOOTH_OPTIONS];
-  if (procedureType === 'Multiple Conventional Implants') return [...MULTI_TOOTH_OPTIONS];
+  if (procedureType === 'Multiple Conventional Implants' || procedureType === 'Multiple Implants') return [...MULTI_TOOTH_OPTIONS];
   // Fallback for any other named procedure type — decide by tooth count.
   const n = toothCount || 0;
   return n > 1 ? [...MULTI_TOOTH_OPTIONS] : [...SINGLE_TOOTH_OPTIONS];

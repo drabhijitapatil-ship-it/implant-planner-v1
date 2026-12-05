@@ -42,6 +42,22 @@ import PredictiveRiskCard from "../../components/PredictiveRiskCard";
 import { AtrophyClassificationChip } from "../../components/AtrophyClassificationChip";
 import ExistingImplantSection from "../../components/ExistingImplantSection";
 import FdiAnatomicalChart from "../../components/FdiAnatomicalChart";
+import SitePlanSection from "../../components/SitePlanSection";
+import {
+  SitePlan,
+  syncSitePlan,
+  sitePlanMissing,
+  sinusLiftCaseLabel,
+  isExtractionSite,
+  isMultipleImplants,
+  normalizeProcedureType,
+  usesSitePlan,
+  LEGACY_GUIDED_SURGERY,
+  SITE_TYPE_COLORS,
+  SITE_TYPE_SHORT,
+  SiteType,
+  sitePlanSummary,
+} from "../../constants/sitePlan";
 import {
   validateImplantSelection,
   findMissingRuns,
@@ -784,6 +800,8 @@ export default function NewProcedureScreen() {
       { oc?: string; md?: string }
     >,
     socket_types: {} as Record<string, string>,
+    // Dec 2026: per-site plan (FDI → site type, socket findings, sinus lift).
+    site_plan: {} as SitePlan,
     preop_prescription_required: false,
     preop_prescription: null as any,
     arch: "",
@@ -1206,6 +1224,7 @@ export default function NewProcedureScreen() {
   // positions are still required for implant selection in Step 2.
   const CONVENTIONAL_IMPLANT_TYPES = new Set([
     "Single Conventional Implant",
+    "Multiple Implants",
     "Multiple Conventional Implants",
   ]);
   const isConventionalImplant = CONVENTIONAL_IMPLANT_TYPES.has(
@@ -1215,6 +1234,14 @@ export default function NewProcedureScreen() {
     isNonFullArch &&
     !isConventionalImplant &&
     formData.prosthetic_plan === "Overdenture with Attachment";
+  // Dec 2026: Clinical Examination — healed-ridge measurements apply only to
+  // sites that are not extraction sockets (Immediate / PET in the Site Plan).
+  const socketTeethCE = (formData.missing_teeth || []).filter((t) =>
+    isExtractionSite(formData.site_plan?.[t]?.site_type),
+  );
+  const ridgeTeethCE = (formData.missing_teeth || []).filter(
+    (t) => !isExtractionSite(formData.site_plan?.[t]?.site_type),
+  );
 
   // iter-231: sync the lifted existing-implant tooth positions into the
   // form's `missing_teeth` so the Clinical Examination's cluster utilities
@@ -1289,7 +1316,16 @@ export default function NewProcedureScreen() {
                 procedure_time: proc.procedure_time || "",
                 assistant_id: proc.assistant_id || "",
                 assistant_name: proc.assistant_name || "",
-                implant_procedure_type: proc.implant_procedure_type || "",
+                // Dec 2026: legacy "Multiple Conventional Implants" → "Multiple
+                // Implants"; the retired "Guided Surgery" type must be re-picked.
+                implant_procedure_type:
+                  proc.implant_procedure_type === LEGACY_GUIDED_SURGERY
+                    ? ""
+                    : normalizeProcedureType(proc.implant_procedure_type),
+                site_plan:
+                  proc.site_plan && typeof proc.site_plan === "object"
+                    ? proc.site_plan
+                    : {},
                 num_implants: proc.num_implants || "",
                 sinus_lift_type: proc.sinus_lift_type || "",
                 bone_graft_material_details:
@@ -1603,6 +1639,7 @@ export default function NewProcedureScreen() {
             { oc?: string; md?: string }
           >,
           socket_types: {} as Record<string, string>,
+          site_plan: {} as SitePlan,
           preop_prescription_required: false,
           preop_prescription: null as any,
           arch: "",
@@ -1932,6 +1969,22 @@ export default function NewProcedureScreen() {
   const updateForm = useCallback((field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   }, []);
+
+  // Dec 2026: keep the per-site plan in step with the FDI chart and the
+  // procedure type (adds newly marked teeth, drops unmarked ones, clears
+  // options the type no longer allows).
+  useEffect(() => {
+    setFormData((prev) => {
+      const next = syncSitePlan(
+        prev.site_plan,
+        prev.implant_procedure_type,
+        prev.missing_teeth || [],
+      );
+      if (JSON.stringify(next) === JSON.stringify(prev.site_plan || {}))
+        return prev;
+      return { ...prev, site_plan: next };
+    });
+  }, [formData.implant_procedure_type, formData.missing_teeth]);
 
   // iter-242 / iter-296-fix: gentle auto-pulse on the "Case Details" pill
   // until the user types the very first field. MOVED here from below the
@@ -2314,7 +2367,7 @@ export default function NewProcedureScreen() {
     if (
       !sanitized.periodontal_status &&
       (sanitized.implant_procedure_type === "Single Conventional Implant" ||
-        sanitized.implant_procedure_type === "Multiple Conventional Implants" ||
+        isMultipleImplants(sanitized.implant_procedure_type) ||
         sanitized.implant_procedure_type === "Immediate Implant" ||
         sanitized.implant_procedure_type === "Partial Extraction Therapy" ||
         sanitized.implant_procedure_type ===
@@ -2341,13 +2394,10 @@ export default function NewProcedureScreen() {
         );
         return;
       }
-      if (
-        sanitized.implant_procedure_type === "Multiple Conventional Implants" &&
-        n < 2
-      ) {
+      if (isMultipleImplants(sanitized.implant_procedure_type) && n < 2) {
         Alert.alert(
           "Multiple implants selected",
-          `Multiple Conventional Implants needs at least 2 teeth on the FDI chart, but ${n} ${n === 1 ? "is" : "are"} marked. ` +
+          `Multiple Implants needs at least 2 teeth on the FDI chart, but ${n} ${n === 1 ? "is" : "are"} marked. ` +
             "Mark the remaining teeth or change the procedure to Single Conventional Implant.",
         );
         return;
@@ -2399,13 +2449,8 @@ export default function NewProcedureScreen() {
     }
 
     if (sanitized.implant_procedure_type === "Sinus Lift") {
-      if (!sanitized.sinus_lift_type) {
-        Alert.alert(
-          "Missing Field",
-          "Please select Type of Sinus Lift (Direct or Indirect).",
-        );
-        return;
-      }
+      // Dec 2026: Type of Sinus Lift is chosen per site in the Site Plan
+      // (checked below); the case-level value is derived on save.
       if (!sanitized.bone_graft_material_details?.trim()) {
         Alert.alert(
           "Missing Field",
@@ -2419,6 +2464,22 @@ export default function NewProcedureScreen() {
           "Sinus Lift procedure selected, choose appropriate tooth/teeth",
           `Sinus Lift is only applicable to the maxillary posterior teeth (14, 15, 16, 17, 24, 25, 26, 27). ` +
             `These selected teeth are not eligible: ${invalid.join(", ")}.`,
+        );
+        return;
+      }
+    }
+    // Dec 2026: Site Plan — a site type for every marked tooth, socket
+    // findings for teeth to be extracted, sinus lift at ≥1 site (Sinus Lift).
+    if (usesSitePlan(sanitized.implant_procedure_type)) {
+      const spMissing = sitePlanMissing(
+        sanitized.site_plan || {},
+        sanitized.implant_procedure_type,
+        sanitized.missing_teeth || [],
+      );
+      if (spMissing.length > 0) {
+        Alert.alert(
+          "Site Plan incomplete",
+          `Please complete the Site Plan below the FDI chart:\n\n• ${spMissing.join("\n• ")}`,
         );
         return;
       }
@@ -2672,6 +2733,20 @@ export default function NewProcedureScreen() {
         overdenture_type: isImplantOverdenture(sanitized.implant_procedure_type)
           ? sanitized.overdenture_type || ""
           : "",
+        // Dec 2026: per-site plan; the case-level sinus-lift label and the
+        // Elian socket map (Research Module) are derived from it.
+        site_plan: usesSitePlan(sanitized.implant_procedure_type)
+          ? sanitized.site_plan || {}
+          : {},
+        sinus_lift_type:
+          sanitized.implant_procedure_type === "Sinus Lift"
+            ? sinusLiftCaseLabel(sanitized.site_plan || {})
+            : "",
+        socket_types: Object.fromEntries(
+          Object.entries(sanitized.site_plan || {})
+            .filter(([, e]) => !!e?.socket_type)
+            .map(([t, e]) => [t, e.socket_type as string]),
+        ),
         checklist: {
           pre_surgical: {
             items: CHECKLIST_DATA.pre_surgical.items.map((item) => ({
@@ -2977,6 +3052,7 @@ export default function NewProcedureScreen() {
           <CaseImplantPlanning
             procedureId={createdProcedureId}
             procedureType={formData.implant_procedure_type}
+            sitePlan={formData.site_plan}
             procedureStatus="draft"
             isOwner={true}
             userRole={user?.role || "student"}
@@ -3354,6 +3430,9 @@ export default function NewProcedureScreen() {
             <>
               {row("Procedure Type", formData.implant_procedure_type)}
               {row("Number of Implants", formData.num_implants)}
+              {/* Dec 2026: per-site plan summary */}
+              {usesSitePlan(formData.implant_procedure_type) &&
+                row("Site Plan", sitePlanSummary(formData.site_plan || {}))}
               {row(
                 "Missing Teeth (FDI)",
                 (formData.missing_teeth || []).join(", "),
@@ -3626,9 +3705,17 @@ export default function NewProcedureScreen() {
       )
         missImplantDetails.push("At least one missing tooth on FDI chart");
       // iter-328: Sinus Lift extras surfaced in the missing-fields panel
+      // Dec 2026: Site Plan (per marked tooth).
+      if (usesSitePlan(formData.implant_procedure_type)) {
+        missImplantDetails.push(
+          ...sitePlanMissing(
+            formData.site_plan || {},
+            formData.implant_procedure_type,
+            formData.missing_teeth || [],
+          ),
+        );
+      }
       if (formData.implant_procedure_type === "Sinus Lift") {
-        if (!formData.sinus_lift_type)
-          missImplantDetails.push("Type of Sinus Lift");
         if (!formData.bone_graft_material_details?.trim())
           missImplantDetails.push("Details of Bone Graft Material");
         const invalid = getInvalidSinusLiftTeeth(formData.missing_teeth || []);
@@ -3655,7 +3742,8 @@ export default function NewProcedureScreen() {
       formData.implant_procedure_type !== "Single Conventional Implant";
 
     if (isClusterMode) {
-      const runs = findMissingRuns(missingTeeth);
+      // Dec 2026: extraction sites (Immediate / PET) have no ridge to measure.
+      const runs = findMissingRuns(ridgeTeethCE);
       const measurements = formData.edentulous_site_measurements || {};
       const perSite = formData.clinical_exam_per_site || {};
       const ridgeRequired =
@@ -3686,7 +3774,11 @@ export default function NewProcedureScreen() {
             missClinical.push(`Ridge contour (FDI ${t})`);
         }
       }
-    } else if (!isFullArch && !isOverdentureNonFullArch) {
+    } else if (
+      !isFullArch &&
+      !isOverdentureNonFullArch &&
+      socketTeethCE.length === 0
+    ) {
       if (!formData.occlusocervical_height)
         missClinical.push("Occlusocervical height");
       if (!formData.mesiodistal_space) missClinical.push("Mesiodistal space");
@@ -5396,6 +5488,8 @@ export default function NewProcedureScreen() {
                   // persist into a non-sinus-lift case.
                   updateForm("sinus_lift_type", "");
                   updateForm("bone_graft_material_details", "");
+                  // Dec 2026: the Site Plan depends on the procedure type.
+                  updateForm("site_plan", {});
                   updateForm("overdenture_type", "");
                   // iter-387: Tooth Supported Guide is not offered for full-arch
                   // procedures; Existing Implant hides the whole approach cascade.
@@ -5519,16 +5613,9 @@ export default function NewProcedureScreen() {
               {/* iter-328: Sinus Lift cascade — Type of Sinus Lift dropdown
             renders directly under the procedure-type picker and only
             when Sinus Lift is the chosen type. Required. */}
-              {formData.implant_procedure_type === "Sinus Lift" && (
-                <Dropdown
-                  label="Type of Sinus Lift"
-                  value={formData.sinus_lift_type}
-                  options={["Direct Sinus Lift", "Indirect Sinus Lift"]}
-                  onChange={(v) => updateForm("sinus_lift_type", v)}
-                  required
-                  data-testid="sinus-lift-type-dropdown"
-                />
-              )}
+              {/* Dec 2026: the sinus lift (none / indirect / direct) is now
+                  chosen per site in the Site Plan below the FDI chart, since
+                  not every marked site needs one. */}
 
               {/* iter-307: "Number of Implants" sub-question — only shown for
             Immediate / PET / GBR / Guided Surgery / Sinus Lift procedure
@@ -6101,14 +6188,37 @@ export default function NewProcedureScreen() {
                         "Partial Extraction Therapy",
                       ]);
                       const isExtractFlow = EXTRACT_SET.has(ptype);
+                      // Dec 2026: in a Multiple Implants case each marked tooth
+                      // may be a healed site, an early site, or a tooth to be
+                      // extracted (immediate / PET) — chosen in the Site Plan.
+                      const isMixedFlow = isMultipleImplants(ptype);
                       const sectionTitle = isExtractFlow
                         ? "Select teeth"
-                        : "Missing Teeth";
+                        : isMixedFlow
+                          ? "Implant Sites"
+                          : "Missing Teeth";
                       const subLabel = isExtractFlow
                         ? ptype === "Immediate Implant"
                           ? "Mark tooth/teeth for Immediate Implant"
                           : "Mark tooth/teeth for Partial Extraction Therapy"
-                        : "Select missing tooth/teeth";
+                        : isMixedFlow
+                          ? "Mark every implant site — missing teeth and teeth to be extracted. Then set each site in the Site Plan below."
+                          : "Select missing tooth/teeth";
+                      const sp: SitePlan = formData.site_plan || {};
+                      const usedTypes = Array.from(
+                        new Set(
+                          Object.values(sp)
+                            .map((e) => e?.site_type)
+                            .filter(Boolean),
+                        ),
+                      ) as SiteType[];
+                      const toothColors: Record<string, string> = {};
+                      if (isMixedFlow) {
+                        for (const t of Object.keys(sp)) {
+                          const st = sp[t]?.site_type as SiteType;
+                          if (st) toothColors[t] = SITE_TYPE_COLORS[st];
+                        }
+                      }
                       const missing = formData.missing_teeth || [];
                       // Single vs Multiple — from the procedure type itself or,
                       // for GBR / Immediate / PET / Guided / Sinus Lift, from
@@ -6121,7 +6231,7 @@ export default function NewProcedureScreen() {
                         (askedNum &&
                           formData.num_implants === "Single Implant");
                       const multipleMode =
-                        ptype === "Multiple Conventional Implants" ||
+                        isMultipleImplants(ptype) ||
                         (askedNum &&
                           formData.num_implants === "Multiple Implants");
                       let countError: string | null = null;
@@ -6179,7 +6289,18 @@ export default function NewProcedureScreen() {
                             selectedLabel={
                               isExtractFlow
                                 ? "Selected for extraction"
-                                : "Missing"
+                                : isMixedFlow
+                                  ? "Implant site"
+                                  : "Missing"
+                            }
+                            toothColors={isMixedFlow ? toothColors : undefined}
+                            legendItems={
+                              isMixedFlow && usedTypes.length
+                                ? usedTypes.map((t) => ({
+                                    label: SITE_TYPE_SHORT[t],
+                                    color: SITE_TYPE_COLORS[t],
+                                  }))
+                                : undefined
                             }
                             testIDPrefix="fdi"
                           />
@@ -6210,6 +6331,17 @@ export default function NewProcedureScreen() {
                             >
                               {countError}
                             </Text>
+                          )}
+                          {/* Dec 2026: Site Plan — per marked tooth. */}
+                          {usesSitePlan(ptype) && missing.length > 0 && (
+                            <View style={{ marginTop: 12 }}>
+                              <SitePlanSection
+                                procedureType={ptype}
+                                missingTeeth={missing}
+                                value={sp}
+                                onChange={(next) => updateForm("site_plan", next)}
+                              />
+                            </View>
                           )}
                         </View>
                       );
@@ -6312,15 +6444,58 @@ export default function NewProcedureScreen() {
                     >
                       Edentulous Site
                     </Text>
+                    {/* Dec 2026: teeth to be extracted (Immediate / PET sites in
+                        the Site Plan) have no healed ridge to measure — their
+                        socket findings are in the Site Plan; only soft-tissue
+                        findings are asked here. */}
+                    {socketTeethCE.length > 0 && (
+                      <View
+                        style={{
+                          backgroundColor: "#FFF3E0",
+                          borderRadius: 8,
+                          padding: 8,
+                          marginBottom: 8,
+                        }}
+                        testID="socket-sites-note"
+                      >
+                        <Text style={{ fontSize: 12, color: "#E65100", fontWeight: "700" }}>
+                          {socketTeethCE.join(", ")}: tooth to be extracted — socket findings are in the Site Plan.
+                        </Text>
+                        {(formData.missing_teeth || []).length >= 2 &&
+                          socketTeethCE.map((t) => {
+                            const site = (formData.clinical_exam_per_site || {})[t] || {};
+                            const setSiteField = (field: "soft_tissue_thickness" | "keratinized_mucosa", v: string) => {
+                              const next = { ...(formData.clinical_exam_per_site || {}) };
+                              next[t] = { ...(next[t] || {}), [field]: v };
+                              updateForm("clinical_exam_per_site", next);
+                            };
+                            return (
+                              <View key={`sock-soft-${t}`} style={{ marginTop: 6 }}>
+                                <Text style={{ fontSize: 12, fontWeight: "700", color: "#37474F" }}>FDI {t}</Text>
+                                <Dropdown
+                                  label="Soft Tissue Thickness"
+                                  value={site.soft_tissue_thickness || ""}
+                                  options={SOFT_TISSUE_OPTIONS}
+                                  onChange={(v) => setSiteField("soft_tissue_thickness", v)}
+                                />
+                                <Dropdown
+                                  label="Keratinized Mucosa"
+                                  value={site.keratinized_mucosa || ""}
+                                  options={KERATINIZED_MUCOSA_OPTIONS}
+                                  onChange={(v) => setSiteField("keratinized_mucosa", v)}
+                                />
+                              </View>
+                            );
+                          })}
+                      </View>
+                    )}
                     {(formData.missing_teeth || []).length >= 2 ? (
                       // Cluster-aware per-tooth rows. Adjacent missing teeth in the
                       // same arch share a single Mesiodistal Space (the contiguous
                       // edentulous span), but each tooth keeps its own per-tooth
                       // Occlusocervical Height. Singletons render with both fields.
                       (() => {
-                        const runs = findMissingRuns(
-                          formData.missing_teeth || [],
-                        );
+                        const runs = findMissingRuns(ridgeTeethCE);
                         const setOc = (tooth: string, v: string) => {
                           const next = {
                             ...(formData.edentulous_site_measurements || {}),
@@ -6770,7 +6945,7 @@ export default function NewProcedureScreen() {
                           </View>
                         );
                       })()
-                    ) : (
+                    ) : socketTeethCE.length > 0 ? null : (
                       // Single-tooth (or nothing marked yet) — current fields unchanged
                       <>
                         <View style={{ marginBottom: 8 }}>
@@ -6830,12 +7005,14 @@ export default function NewProcedureScreen() {
                       formData.implant_procedure_type ===
                         "Single Conventional Implant") && (
                       <>
-                        <Dropdown
-                          label="Ridge Contour"
-                          value={formData.ridge_contour}
-                          options={RIDGE_CONTOUR_OPTIONS}
-                          onChange={(v) => updateForm("ridge_contour", v)}
-                        />
+                        {socketTeethCE.length === 0 && (
+                          <Dropdown
+                            label="Ridge Contour"
+                            value={formData.ridge_contour}
+                            options={RIDGE_CONTOUR_OPTIONS}
+                            onChange={(v) => updateForm("ridge_contour", v)}
+                          />
+                        )}
                         <Dropdown
                           label="Soft Tissue Thickness"
                           value={formData.soft_tissue_thickness}
@@ -6907,40 +7084,14 @@ export default function NewProcedureScreen() {
                   </>
                 )}
 
-                {/* Research Module: Elian extraction-socket type per site (immediate placement) */}
-                {(formData.implant_procedure_type === "Immediate Implant" ||
-                  formData.implant_procedure_type === "Partial Extraction Therapy") &&
-                  (formData.missing_teeth || []).length > 0 && (
-                    <View style={styles.medicalSection} testID="socket-type-section" data-testid="socket-type-section">
-                      <Text style={styles.subSectionTitle}>Extraction Socket Type (Elian)</Text>
-                      <Text style={{ fontSize: 12, color: "#546E7A", marginBottom: 8 }}>
-                        Type I: intact facial plate + soft tissue · Type II: soft tissue intact, facial plate lost · Type III: both lost.
-                      </Text>
-                      {(formData.missing_teeth || []).map((tooth: string) => (
-                        <View key={tooth} style={styles.medicalRow}>
-                          <Text style={styles.medicalLabel}>Tooth {tooth}</Text>
-                          <View style={styles.yesNoRow}>
-                            {["Type I", "Type II", "Type III"].map((opt) => (
-                              <TouchableOpacity
-                                key={opt}
-                                style={[styles.yesNoBtn, formData.socket_types?.[tooth] === opt && styles.yesActive]}
-                                onPress={() => updateForm("socket_types", { ...(formData.socket_types || {}), [tooth]: opt })}
-                                testID={`socket-${tooth}-${opt.replace(" ", "-")}`}
-                              >
-                                <Text style={[styles.yesNoText, formData.socket_types?.[tooth] === opt && styles.yesNoTextActive]}>{opt}</Text>
-                              </TouchableOpacity>
-                            ))}
-                          </View>
-                        </View>
-                      ))}
-                    </View>
-                  )}
+                {/* Dec 2026: the Elian extraction-socket type is now recorded per
+                    tooth in the Site Plan (with the other socket findings) and
+                    mirrored into socket_types for the Research Module. */}
 
                 {/* Periodontal Status – shown for specific procedure types */}
                 {(formData.implant_procedure_type ===
                   "Single Conventional Implant" ||
-                  formData.implant_procedure_type ===
-                    "Multiple Conventional Implants" ||
+                  isMultipleImplants(formData.implant_procedure_type) ||
                   formData.implant_procedure_type === "Immediate Implant" ||
                   formData.implant_procedure_type ===
                     "Partial Extraction Therapy" ||

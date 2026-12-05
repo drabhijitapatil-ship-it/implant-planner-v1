@@ -44,6 +44,10 @@ type Props = {
   presentLabel?: string;                           // legend caption, default "Present"
   showLegend?: boolean;
   hidePresentLegend?: boolean;                     // iter-Feb-2026 (v3): hide the "Present" legend chip entirely
+  /** Dec 2026: per-tooth fill for selected teeth (e.g. by Site Plan type). */
+  toothColors?: Record<string, string>;
+  /** Dec 2026: replaces the single "selected" legend chip when given. */
+  legendItems?: { label: string; color: string }[];
   testIDPrefix?: string;
 };
 
@@ -59,6 +63,8 @@ export default function FdiAnatomicalChart({
   showLegend = true,
   hidePresentLegend = false,
   testIDPrefix = 'fdi',
+  toothColors,
+  legendItems,
 }: Props) {
   const selected: string[] = mode === 'multi'
     ? (Array.isArray(value) ? value : [])
@@ -87,7 +93,7 @@ export default function FdiAnatomicalChart({
           width: w,
           height: h,
           borderRadius: r,
-          backgroundColor: isSelected ? selectedColor : presentColor,
+          backgroundColor: isSelected ? (toothColors?.[t] || selectedColor) : presentColor,
           borderWidth: 1.5,
           borderColor: isSelected ? '#B71C1C' : presentBorderColor,
           alignItems: 'center',
@@ -105,17 +111,19 @@ export default function FdiAnatomicalChart({
   return (
     <View>
       {showLegend && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
           {!hidePresentLegend && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: presentColor }} />
               <Text style={{ fontSize: 10, color: '#546E7A' }}>{presentLabel}</Text>
             </View>
           )}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: selectedColor }} />
-            <Text style={{ fontSize: 10, color: '#546E7A' }}>{selectedLabel}</Text>
-          </View>
+          {(legendItems && legendItems.length ? legendItems : [{ label: selectedLabel, color: selectedColor }]).map((li) => (
+            <View key={li.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: li.color }} />
+              <Text style={{ fontSize: 10, color: '#546E7A' }}>{li.label}</Text>
+            </View>
+          ))}
         </View>
       )}
 

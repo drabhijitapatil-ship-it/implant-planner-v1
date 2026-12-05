@@ -562,7 +562,9 @@ def resolve_phase2_grafting(bone_graft_used: bool, augmentation_by_site: Any, le
         if len(fdi_positions) == 1:
             one = clean_augmentation_by_site({fdi_positions[0]: legacy_augmentation}, fdi_positions, final=False)
             return one, None, False
-        return {}, legacy_augmentation, True
+        # Several FDI implants → site unknown (flag for the In-Charge). No FDI
+        # positions at all (zygoma / pterygoid only) → case-level is correct.
+        return {}, legacy_augmentation, len(fdi_positions) > 1
     if final:
         raise SiteError("Bone and Soft Tissue Augmentation is marked Yes — select the site(s) where it was done.")
     return {}, None, False

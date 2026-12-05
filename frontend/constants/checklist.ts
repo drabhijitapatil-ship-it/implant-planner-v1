@@ -146,9 +146,14 @@ export const PROCEDURE_TIME_SLOTS = [
 ];
 
 // ─── Procedure Type Options ───────────────────────────
+// Dec 2026: 'Multiple Conventional Implants' → 'Multiple Implants' (each
+// marked tooth now carries its own site type — healed / early / immediate /
+// PET — in the Site Plan), and 'Guided Surgery' removed (guided vs free-hand
+// is chosen under "Procedure Type"). Older cases keep their stored value;
+// the sets below still recognise both legacy names.
 export const PROCEDURE_TYPES = [
   'Single Conventional Implant',
-  'Multiple Conventional Implants',
+  'Multiple Implants',
   'Immediate Implant',
   // iter-329: per user feedback, Sinus Lift sits between Immediate
   // Implant and Partial Extraction Therapy in the picker — places
@@ -156,7 +161,6 @@ export const PROCEDURE_TYPES = [
   'Sinus Lift',
   'Partial Extraction Therapy',
   'Implant Placement with Guided Bone Regeneration',
-  'Guided Surgery',
   'Implant Overdenture',
   'All on 4',
   'All on 6',
@@ -314,6 +318,7 @@ export function getInvalidSinusLiftTeeth(teeth: string[] | undefined | null): st
 // Group A: Shows Edentulous Site in clinical exam
 export const CLINICAL_EXAM_GROUP = new Set([
   'Single Conventional Implant',
+  'Multiple Implants',
   'Multiple Conventional Implants',
   'Implant Placement with Guided Bone Regeneration',
   'Guided Surgery',
@@ -333,6 +338,7 @@ export const SINGLE_GROUP = new Set([
 ]);
 
 export const MULTIPLE_GROUP = new Set([
+  'Multiple Implants',
   'Multiple Conventional Implants',
   'Immediate Implant',
   'Partial Extraction Therapy',
@@ -363,6 +369,7 @@ export const FULL_ARCH_GROUP = new Set([
 // All non-full-arch procedures (for Occlusal Analysis + Aesthetic Risk)
 export const NON_FULL_ARCH_TYPES = new Set([
   'Single Conventional Implant',
+  'Multiple Implants',
   'Multiple Conventional Implants',
   'Immediate Implant',
   'Partial Extraction Therapy',
@@ -616,7 +623,7 @@ export function getProstheticOptions(
   }
 
   // Multiple Conventional Implants → also add Multiple Single Crown options
-  if (procedureType === 'Multiple Conventional Implants') {
+  if (procedureType === 'Multiple Implants' || procedureType === 'Multiple Conventional Implants') {
     for (const o of MULTIPLE_SINGLE_CROWN_OPTIONS) {
       if (!options.includes(o)) options.push(o);
     }

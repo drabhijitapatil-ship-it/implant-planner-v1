@@ -111,7 +111,7 @@ export default function ProcedureOverviewScreen() {
     // Union of currently returned procedure types + any staples so the picker
     // still shows the expected list even if no cases of a given type exist yet.
     const staples = [
-      'Single Conventional Implant', 'Multiple Conventional Implants',
+      'Single Conventional Implant', 'Multiple Implants', 'Partial Extraction Therapy',
       'Immediate Implant', 'Sinus Lift', 'Implant Overdenture', 'All on 4', 'All on 6', 'All on X',
       'Implant Placement with Guided Bone Regeneration', 'Existing Implant',
     ];

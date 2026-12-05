@@ -156,7 +156,7 @@ export function validateImplantSelection(
     return result;
   }
 
-  if (procedureType === 'Multiple Conventional Implants') {
+  if (procedureType === 'Multiple Conventional Implants' || procedureType === 'Multiple Implants') {
     result.bridgeCandidates = detectBridgeCandidates(teethPresent, positions);
     result.cantileverCandidates = detectCantileverCandidates(teethPresent, positions);
   }

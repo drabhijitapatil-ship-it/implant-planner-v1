@@ -162,6 +162,7 @@ import StaffPickerRow from "../../components/StaffPickerRow";
 import { uploadConsentFile, consentUploadError } from "../../utils/consentUpload";
 import PulsingDoubleArrow from "../../components/onboarding/primitives/PulsingDoubleArrow";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import SiteDetailsCard, { Phase2GraftBySite } from "../../components/SiteDetailsCard";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -5554,6 +5555,12 @@ export default function ProcedureDetailScreen() {
                               fieldKey="num_implants"
                             />
                           )}
+                          {/* Dec 2026: per-site plan + In-Charge correction */}
+                          <SiteDetailsCard
+                            procedure={procedure}
+                            canCorrect={user?.role === "implant_incharge"}
+                            onUpdated={(p) => setProcedure(p)}
+                          />
                           {procedure.arch && (
                             <InfoRow
                               icon="tablet-landscape"
@@ -8615,7 +8622,13 @@ export default function ProcedureDetailScreen() {
                   Achieved" card (rendered at the top of this Phase 2
                   accordion, next to Implant Traceability) is the single source
                   of truth so the value isn't displayed twice on the case page. */}
-                          {procedure.phase2_data.augmentation ? (
+                          {/* Dec 2026: grafting recorded per site */}
+                          {Object.keys(
+                            procedure.phase2_data.augmentation_by_site || {},
+                          ).length > 0 ||
+                          procedure.phase2_data.augmentation_site_unrecorded ? (
+                            <Phase2GraftBySite procedure={procedure} />
+                          ) : procedure.phase2_data.augmentation ? (
                             <>
                               <InfoRow
                                 icon="fitness"

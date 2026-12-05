@@ -42,6 +42,8 @@ import {
 } from '../../../constants/checklist';
 import { getCuffHeightsFor } from '../../../constants/attachmentCuffCatalogue';
 import AugStep2Form, { emptyAugStep2 } from '../../../components/AugStep2Form';
+import { ImplantSiteOutcomes, GraftSitesPicker, buildSiteOutcomesPayload, isFdi } from '../../../components/Phase2SiteSections';
+import { SitePlan, SiteOutcomes, siteOutcomesMissing, usesSitePlan } from '../../../constants/sitePlan';
 import PhaseStep2TabbedView from '@/components/PhaseStep2TabbedView';
 import PrescriptionEditor from '@/components/PrescriptionEditor';
 import GroupedDescDropdown from '../../../components/GroupedDescDropdown';
@@ -100,6 +102,11 @@ export default function Phase2SubmissionScreen() {
   const [boneGraftUsed, setBoneGraftUsed] = useState(false);
   const [boneGraftDetails, setBoneGraftDetails] = useState('');
   const [augData, setAugData] = useState<any>(emptyAugStep2());
+  // Dec 2026: per-site Phase 2 — Phase 1 site plan, per-implant "done as
+  // planned" + extraction details, and grafting recorded per site.
+  const [sitePlan, setSitePlan] = useState<SitePlan>({});
+  const [siteOutcomes, setSiteOutcomes] = useState<SiteOutcomes>({});
+  const [augBySite, setAugBySite] = useState<Record<string, any>>({});
   const [implantOtherNotes, setImplantOtherNotes] = useState('');
   const [prostheticComponent, setProstheticComponent] = useState('');
   const [prostheticOpen, setProstheticOpen] = useState(false);
@@ -185,6 +192,10 @@ export default function Phase2SubmissionScreen() {
 
   const FULL_ARCH_SET = new Set(['All on 4', 'All on 6', 'All on X', 'Implant Overdenture']);
   const isFullArch = FULL_ARCH_SET.has(procedureType);
+  // Dec 2026: FDI implant sites (zygoma / pterygoid codes excluded) and
+  // whether this case type records per-site placement (Site Plan types).
+  const fdiImplantPositions = implantPositions.filter((p) => isFdi(String(p)));
+  const usesSiteRecords = usesSitePlan(procedureType) && fdiImplantPositions.length > 0;
   const isSingleImplant = procedureType === 'Single Conventional Implant';
   // iter-356: per-implant Prosthetic Component applies to multi-implant
   // cases except Single-Conventional and full-arch (All-on-4/6/X). Those
@@ -220,7 +231,7 @@ export default function Phase2SubmissionScreen() {
     phase2ActualDoneDate, preSurgeryChecklist, preopNotes,
     anesthesiaAdequate, anesthesiaDetails, flapDesign, drillingType,
     implantSeated, implantSeatedComment, torqueValues,
-    boneGraftUsed, boneGraftDetails, augData, implantOtherNotes,
+    boneGraftUsed, boneGraftDetails, augData, implantOtherNotes, siteOutcomes, augBySite,
     prostheticComponent, prostheticComponents, prosthesisType, prosthesisTypeOther,
     healingAbutmentCuffHeight, accessChannelOpenings,
     suturesPlaced, hemostasisAchieved, postOpChecklist,
@@ -242,6 +253,8 @@ export default function Phase2SubmissionScreen() {
     if (d.boneGraftUsed !== undefined) setBoneGraftUsed(d.boneGraftUsed);
     if (d.boneGraftDetails !== undefined) setBoneGraftDetails(d.boneGraftDetails);
     if (d.augData !== undefined) setAugData(d.augData);
+    if (d.siteOutcomes && typeof d.siteOutcomes === 'object') setSiteOutcomes(d.siteOutcomes);
+    if (d.augBySite && typeof d.augBySite === 'object') setAugBySite(d.augBySite);
     if (d.implantOtherNotes !== undefined) setImplantOtherNotes(d.implantOtherNotes);
     if (d.prostheticComponent !== undefined) setProstheticComponent(d.prostheticComponent);
     if (d.prostheticComponents !== undefined) setProstheticComponents(d.prostheticComponents);
@@ -334,6 +347,14 @@ export default function Phase2SubmissionScreen() {
 
       const pType = procRes.data.implant_procedure_type || '';
       setProcedureType(pType);
+      // Dec 2026: Phase 1 site plan (server returns the implied plan for
+      // older cases) + any earlier Phase 2 per-site record (resubmission).
+      setSitePlan(procRes.data.site_plan || {});
+      {
+        const prevP2 = (procRes.data.phase2_data || {}) as any;
+        if (prevP2.site_outcomes && typeof prevP2.site_outcomes === 'object') setSiteOutcomes(prevP2.site_outcomes);
+        if (prevP2.augmentation_by_site && typeof prevP2.augmentation_by_site === 'object') setAugBySite(prevP2.augmentation_by_site);
+      }
       // iter-391: pre-fill the Drilling Type cascade from the Phase-1 surgical
       // plan — the student only edits it when the protocol changed intra-op.
       const p1Plan = {
@@ -615,6 +636,26 @@ export default function Phase2SubmissionScreen() {
         return;
       }
     }
+    // Dec 2026: per-implant placement record + grafting site(s).
+    if (usesSiteRecords) {
+      const miss = siteOutcomesMissing(siteOutcomes, implantPositions, sitePlan, procedureType);
+      if (miss.length > 0) {
+        Alert.alert('Implant Sites incomplete', `• ${miss.join('\n• ')}`);
+        return;
+      }
+    }
+    if (boneGraftUsed && fdiImplantPositions.length > 0) {
+      const sites = Object.keys(augBySite);
+      if (sites.length === 0) {
+        Alert.alert('Bone and Soft Tissue Augmentation', 'Select the site(s) where the augmentation was done.');
+        return;
+      }
+      const noProc = sites.filter((t) => !(augBySite[t]?.procedures_performed || []).length);
+      if (noProc.length > 0) {
+        Alert.alert('Bone and Soft Tissue Augmentation', `Choose the procedure performed at: ${noProc.join(', ')}.`);
+        return;
+      }
+    }
     if (usePerImplantProsthetic) {
       // iter-356: every implant must have a Prosthetic Component selected.
       const missingIdxs: number[] = [];
@@ -737,7 +778,13 @@ export default function Phase2SubmissionScreen() {
         mua_details: muaPlaced ? muaDetails : null,
         bone_graft_used: boneGraftUsed,
         bone_graft_details: null,
-        augmentation: boneGraftUsed ? augData : null,
+        // Dec 2026: grafting per site when the case has FDI implant sites;
+        // zygoma / pterygoid-only cases keep the single case-level form.
+        augmentation: boneGraftUsed && fdiImplantPositions.length === 0 ? augData : null,
+        augmentation_by_site: fdiImplantPositions.length > 0 ? (boneGraftUsed ? augBySite : {}) : null,
+        site_outcomes: usesSiteRecords
+          ? buildSiteOutcomesPayload(implantPositions, sitePlan, procedureType, siteOutcomes)
+          : null,
         implant_other_notes: implantOtherNotes || null,
         prosthetic_component: caseLevelPc,
         // iter-356: per-implant array. null when single/full-arch (unchanged flow).
@@ -903,6 +950,13 @@ export default function Phase2SubmissionScreen() {
       const v = parseFloat(torqueValues[i]);
       if (isNaN(v) || v < 10 || v > 90) missSurgery.push(`Torque for implant ${i + 1} (10-90 Ncm)`);
     }
+    if (usesSiteRecords) missSurgery.push(...siteOutcomesMissing(siteOutcomes, implantPositions, sitePlan, procedureType));
+    if (boneGraftUsed && fdiImplantPositions.length > 0) {
+      const sites = Object.keys(augBySite);
+      if (sites.length === 0) missSurgery.push('Augmentation site(s)');
+      sites.filter((t) => !(augBySite[t]?.procedures_performed || []).length)
+        .forEach((t) => missSurgery.push(`Augmentation procedure at ${t}`));
+    }
     if (usePerImplantProsthetic) {
       // iter-356: per-implant validation for the progress pill.
       const missIdxs: number[] = [];
@@ -959,7 +1013,8 @@ export default function Phase2SubmissionScreen() {
 return [missPreop, missSurgery, missRadiographs, missPostOp, []];
   }, [isPreopUnlocked, flapDesign, drillingType, guidedSurgeryType, staticGuideType, sleeveType, dynamicNavSystem, torqueValues, prostheticComponent, prostheticComponents, usePerImplantProsthetic, implantPositions,
       prosthesisType, prosthesisTypeOther, iopaFiles, isFullArch, opgFile, postOpChecklist,
-      needsOpg, needsIopa, zygPtrImplantPositions]);
+      needsOpg, needsIopa, zygPtrImplantPositions, siteOutcomes, augBySite, boneGraftUsed, sitePlan, procedureType,
+      usesSiteRecords, fdiImplantPositions.length]);
   const stepDone = stepMissing.map(arr => arr.length === 0);
 
   return (
@@ -1293,6 +1348,17 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               ))}
             </View>
 
+            {/* Dec 2026: per-implant placement record (Phase 1 Site Plan vs surgery) */}
+            {usesSiteRecords && (
+              <ImplantSiteOutcomes
+                positions={implantPositions}
+                sitePlan={sitePlan}
+                procedureType={procedureType}
+                value={siteOutcomes}
+                onChange={setSiteOutcomes}
+              />
+            )}
+
             {/* iter-Jun-2026: Implant Traceability — scan the GS1 DataMatrix on
                 each implant box (GTIN / Lot / Serial / Expiry) or enter manually. */}
             <View style={s.traceSection} testID="implant-traceability-section">
@@ -1451,15 +1517,17 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[s.toggleBtn, !boneGraftUsed && s.toggleBtnActive]}
-                  onPress={() => { setBoneGraftUsed(false); setBoneGraftDetails(''); setAugData(emptyAugStep2()); }}
+                  onPress={() => { setBoneGraftUsed(false); setBoneGraftDetails(''); setAugData(emptyAugStep2()); setAugBySite({}); }}
                   data-testid="bone-graft-no"
                 >
                   <Text style={[s.toggleBtnText, !boneGraftUsed && s.toggleBtnTextActive]}>No</Text>
                 </TouchableOpacity>
               </View>
-              {boneGraftUsed && (
+              {boneGraftUsed && (fdiImplantPositions.length > 0 ? (
+                <GraftSitesPicker implantPositions={implantPositions} value={augBySite} onChange={setAugBySite} />
+              ) : (
                 <AugStep2Form value={augData} onChange={setAugData} testPrefix="p2aug" />
-              )}
+              ))}
             </View>
 
             {/* Other Notes */}

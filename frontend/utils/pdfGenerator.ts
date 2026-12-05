@@ -12,6 +12,15 @@ import {
 } from "./aestheticRisk";
 import { fmtBytes } from "./scanUpload";
 import { asaDisplay } from "../constants/asa";
+import {
+  sitePlanOf,
+  sortTeeth,
+  usesSitePlan,
+  isExtractionSite,
+  SITE_TYPE_LABELS,
+  SITE_TYPE_SHORT,
+  SiteType,
+} from "../constants/sitePlan";
 import { composePhase1Plan, provisionalStages, immediateLoadingDone } from "./prostheticPlan";
 
 // ── Organization letterhead (name + logo) for generated documents ──
@@ -61,6 +70,58 @@ const augStep2RowsHtml = (a: any): string => {
     ${a.soft_tissue_graft ? `<tr><td class="info-label">Soft Tissue Graft:</td><td class="info-value">${a.soft_tissue_graft === "Yes" ? `${(a.soft_tissue_types || []).join(", ") || "Yes"}${(a.soft_tissue_donor_sites || []).length ? ` · Donor: ${a.soft_tissue_donor_sites.join(", ")}` : ""}${(a.soft_tissue_indications || []).length ? ` · Indication: ${a.soft_tissue_indications.join(", ")}` : ""}` : "No"}</td></tr>` : ""}
     ${a.healing_protocol ? `<tr><td class="info-label">Healing Protocol:</td><td class="info-value">${a.healing_protocol === "Custom" ? a.healing_custom_text || "Custom" : a.healing_protocol}</td></tr>` : ""}
   `;
+};
+
+// Dec 2026: Phase 1 Site Plan rows (one per tooth).
+const sitePlanRowsHtml = (procedure: any): string => {
+  if (!usesSitePlan(procedure?.implant_procedure_type)) return "";
+  const plan = sitePlanOf(procedure);
+  return sortTeeth(Object.keys(plan))
+    .map((t) => {
+      const e: any = plan[t] || {};
+      const bits: string[] = [SITE_TYPE_LABELS[e.site_type as SiteType] || "—"];
+      if (e.site_type === "early" && e.weeks_since_extraction) bits.push(`${e.weeks_since_extraction} weeks since extraction`);
+      if (isExtractionSite(e.site_type)) {
+        const cond = e.tooth_condition === "Other" ? e.tooth_condition_other : e.tooth_condition;
+        if (cond) bits.push(`tooth to be extracted: ${cond}`);
+        if (e.socket_type) bits.push(`socket ${e.socket_type}`);
+        if (e.buccal_plate) bits.push(`buccal plate: ${e.buccal_plate}`);
+        if (e.infection) bits.push(`infection: ${e.infection}`);
+        if (e.roots) bits.push(e.roots);
+      }
+      if (e.sinus_lift === "direct" || e.sinus_lift === "indirect")
+        bits.push(`${e.sinus_lift === "direct" ? "Direct" : "Indirect"} sinus lift`);
+      return `<tr><td class="info-label">Site ${t}:</td><td class="info-value">${bits.join("; ")}</td></tr>`;
+    })
+    .join("");
+};
+
+// Dec 2026: Phase 2 per-implant placement record + grafting by site.
+const phase2SiteRowsHtml = (p2: any): string => {
+  if (!p2) return "";
+  const out: string[] = [];
+  const so = p2.site_outcomes || {};
+  for (const pos of sortTeeth(Object.keys(so))) {
+    const o = so[pos] || {};
+    let line = SITE_TYPE_SHORT[o.site_type_done as SiteType] || o.site_type_done || "";
+    if (o.site_type_done !== o.site_type_planned)
+      line += ` (planned ${SITE_TYPE_SHORT[o.site_type_planned as SiteType] || ""}; ${o.deviation_reason || "no reason given"})`;
+    if (isExtractionSite(o.site_type_done))
+      line += `; atraumatic extraction: ${o.extraction_atraumatic || "—"}; buccal plate: ${o.buccal_plate_after_extraction || "—"}; jumping gap: ${o.jumping_gap_mm || "—"} mm`;
+    out.push(`<tr><td class="info-label">Implant ${pos}:</td><td class="info-value">${line}</td></tr>`);
+  }
+  const bySite = p2.augmentation_by_site || {};
+  const teeth = sortTeeth(Object.keys(bySite));
+  if (teeth.length) {
+    out.push(`<tr><td class="info-label">Bone &amp; Soft Tissue Augmentation:</td><td class="info-value">Yes — at ${teeth.join(", ")}</td></tr>`);
+    for (const t of teeth) {
+      out.push(`<tr><td class="info-label" colspan="2"><b>Site ${t}${bySite[t]?.implant_site === false ? " (no implant)" : ""}</b></td></tr>`);
+      out.push(augStep2RowsHtml(bySite[t]));
+    }
+  }
+  if (p2.augmentation_site_unrecorded)
+    out.push(`<tr><td class="info-label">Augmentation site:</td><td class="info-value">Not recorded (case-level record)</td></tr>`);
+  return out.join("");
 };
 
 // Pre-Implant Augmentation section — all Step 1–3 data per round.
@@ -233,6 +294,7 @@ export const buildProcedurePdfHtml = (
             <div class="section-title">Procedure Details</div>
             <table>
               <tr><td class="info-label">Procedure Type:</td><td class="info-value">${procedure.implant_procedure_type}</td></tr>
+              ${sitePlanRowsHtml(procedure)}
               ${procedure.overdenture_type ? `<tr><td class="info-label">Type of Overdenture:</td><td class="info-value">${procedure.overdenture_type}</td></tr>` : ""}
               ${procedure.procedure_surgery_type ? `<tr><td class="info-label">Surgical Approach:</td><td class="info-value">${procedure.procedure_surgery_type}</td></tr>` : ""}
               ${procedure.guided_surgery_type ? `<tr><td class="info-label">Type of Guided Surgery:</td><td class="info-value">${procedure.guided_surgery_type}</td></tr>` : ""}
@@ -499,7 +561,8 @@ ${(() => {
               ${procedure.phase2_data.implant_seated_correctly !== undefined ? `<tr><td class="info-label">Implant Seated Correctly:</td><td class="info-value">${procedure.phase2_data.implant_seated_correctly ? "Yes" : "No"}</td></tr>` : ""}
               ${procedure.phase2_data.implant_seated_comment ? `<tr><td class="info-label">Seating Notes:</td><td class="info-value">${procedure.phase2_data.implant_seated_comment}</td></tr>` : ""}
               ${procedure.phase2_data.torque_values?.length ? `<tr><td class="info-label">Torque Values:</td><td class="info-value" style="font-weight:bold;color:#E65100;">${procedure.phase2_data.torque_values.map((tv: number, i: number) => (procedure.implant_plans?.[i]?.position ? "Tooth " + procedure.implant_plans[i].position : "Implant " + (i + 1)) + ": " + tv + " Ncm").join(", ")}</td></tr>` : ""}
-              ${procedure.phase2_data.augmentation ? `<tr><td class="info-label">Bone &amp; Soft Tissue Augmentation:</td><td class="info-value">Yes — during implant surgery</td></tr>${augStep2RowsHtml(procedure.phase2_data.augmentation)}` : procedure.phase2_data.bone_graft_used !== undefined ? `<tr><td class="info-label">Bone &amp; Soft Tissue Augmentation:</td><td class="info-value">${procedure.phase2_data.bone_graft_used ? `Yes${procedure.phase2_data.bone_graft_details ? ` — ${procedure.phase2_data.bone_graft_details}` : ""}` : "No"}</td></tr>` : ""}
+              ${phase2SiteRowsHtml(procedure.phase2_data)}
+              ${Object.keys(procedure.phase2_data.augmentation_by_site || {}).length ? "" : procedure.phase2_data.augmentation ? `<tr><td class="info-label">Bone &amp; Soft Tissue Augmentation:</td><td class="info-value">Yes — during implant surgery</td></tr>${augStep2RowsHtml(procedure.phase2_data.augmentation)}` : procedure.phase2_data.bone_graft_used !== undefined ? `<tr><td class="info-label">Bone &amp; Soft Tissue Augmentation:</td><td class="info-value">${procedure.phase2_data.bone_graft_used ? `Yes${procedure.phase2_data.bone_graft_details ? ` — ${procedure.phase2_data.bone_graft_details}` : ""}` : "No"}</td></tr>` : ""}
               ${procedure.phase2_data.implant_other_notes ? `<tr><td class="info-label">Other Implant Notes:</td><td class="info-value">${procedure.phase2_data.implant_other_notes}</td></tr>` : ""}
               ${procedure.phase2_data.prosthetic_component ? `<tr><td class="info-label">Prosthetic Component:</td><td class="info-value">${procedure.phase2_data.prosthetic_component}</td></tr>` : ""}
               ${procedure.phase2_data.healing_abutment_cuff_height ? `<tr><td class="info-label">Cuff Height:</td><td class="info-value">${procedure.phase2_data.healing_abutment_cuff_height} mm</td></tr>` : ""}

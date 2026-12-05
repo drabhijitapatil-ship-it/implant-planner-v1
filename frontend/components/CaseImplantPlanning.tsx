@@ -22,6 +22,7 @@ import ExportPrintMenu from "./ExportPrintMenu";
 import BackButton from "./BackButton";
 import { getImplantDetails } from "../constants/implantIndications";
 import ColorStripe from "./ColorStripe";
+import { SitePlan, libraryProcedureNames } from "../constants/sitePlan";
 import {
   evaluateImplantSafety,
   shortSafetyChip,
@@ -309,6 +310,10 @@ interface Props {
   }) => void;
   /** Callback fired whenever implant plans are updated, passing current plans and completion status. */
   onPlanUpdated?: (plans: ImplantPlanItem[], isComplete: boolean) => void;
+  /** Dec 2026: Phase 1 per-site plan (FDI → site type / sinus lift) so the
+   *  implant picker matches indications per site, e.g. an immediate site in a
+   *  Multiple Implants case. */
+  sitePlan?: SitePlan;
 }
 
 // ── Drilling Protocol Generator ────────────────────────────
@@ -1357,6 +1362,7 @@ export default function CaseImplantPlanning({
   defaultMesiodistal,
   onBridgeConfirmed,
   onPlanUpdated,
+  sitePlan,
 }: Props) {
   const [plans, setPlans] = useState<ImplantPlanItem[]>([]);
   const [systems, setSystems] = useState<ImplantSystem[]>([]);
@@ -1570,7 +1576,10 @@ export default function CaseImplantPlanning({
     // ── Bridge nudge — surface AFTER save so the implant list reflects reality.
     // Only the *new* candidate (one that didn't exist before this add) is shown,
     // to avoid re-prompting on every edit of an already-known bridge case.
-    if (procedureType === "Multiple Conventional Implants") {
+    if (
+      procedureType === "Multiple Conventional Implants" ||
+      procedureType === "Multiple Implants"
+    ) {
       const beforeKeys = new Set(
         detectBridgeCandidates(teethPresent || [], otherPositions).map((c) =>
           c.pontics.join(","),
@@ -2711,6 +2720,7 @@ export default function CaseImplantPlanning({
         editItem={editingIdx !== null ? plans[editingIdx] : undefined}
         medicalAssessment={medicalAssessment}
         procedureType={procedureType}
+        sitePlan={sitePlan}
         procedureId={procedureId}
         allowedTeeth={allowedTeethForModal}
         missingTeeth={allowedTeethForModal}
@@ -2870,7 +2880,9 @@ function ImplantPlanModal({
   missingTeeth,
   procedureStatus,
   showDrillingProtocol: showDrillingProtocolProp,
+  sitePlan,
 }: {
+  sitePlan?: SitePlan;
   visible: boolean;
   onClose: () => void;
   onSave: (item: ImplantPlanItem) => void;
@@ -3141,6 +3153,7 @@ function ImplantPlanModal({
         handleConfirm={handleConfirm}
         toothInfo={toothInfo}
         procedureType={procedureType}
+        sitePlan={sitePlan}
         procedureId={procedureId}
         allowedTeeth={allowedTeeth}
         streamlinedEdit={streamlinedEdit}
@@ -3192,12 +3205,25 @@ function ModalContent(props: any) {
     systems,
     usedPositions,
     onSave,
-    procedureType,
+    procedureType: caseProcedureType,
+    sitePlan,
     procedureId,
     allowedTeeth,
     streamlinedEdit,
     procedureStatus,
   } = props;
+  // Dec 2026: per-site effective procedure. A Sinus Lift case site with no
+  // lift is checked like a conventional site (sinus clearance warning), and
+  // the implant library match uses the site type (e.g. immediate site).
+  const siteEntry = (sitePlan as SitePlan | undefined)?.[position];
+  const procedureType =
+    caseProcedureType === "Sinus Lift" && siteEntry?.sinus_lift === "none"
+      ? "Single Conventional Implant"
+      : caseProcedureType;
+  const siteProcedureNames = libraryProcedureNames(
+    siteEntry?.site_type || undefined,
+    caseProcedureType || "",
+  );
   const showDrillingProtocol =
     props.showDrillingProtocol !== undefined
       ? props.showDrillingProtocol
@@ -5277,8 +5303,10 @@ function ModalContent(props: any) {
                   position &&
                   item.indicated_teeth.includes(position);
                 const isProcMatch =
-                  procedureType &&
-                  item.indicated_procedures?.includes(procedureType);
+                  !!caseProcedureType &&
+                  (item.indicated_procedures || []).some((p: string) =>
+                    siteProcedureNames.includes(p),
+                  );
                 return (
                   <TouchableOpacity
                     style={[

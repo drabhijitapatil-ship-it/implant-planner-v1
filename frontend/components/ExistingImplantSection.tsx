@@ -42,6 +42,7 @@ import { useAuth } from '../contexts/AuthContext';
 // `submit-stage2-prosthetic/[id].tsx`.
 const SINGLE_PROCEDURES = new Set(['Single Conventional Implant']);
 const MULTIPLE_PROCEDURES = new Set([
+  'Multiple Implants',
   'Multiple Conventional Implants',
   'Immediate Implant',
   'Partial Extraction Therapy',
@@ -170,13 +171,13 @@ function getProsthesisDefaults(originalProcedure: string, stage: 'temporary' | '
 
 // "Type of Implant Procedure Done" (excludes "Existing Implant" so the user
 // can't pick it recursively per Q1 spec).
+// Dec 2026: renamed Multiple Implants; Guided Surgery removed (see checklist.ts).
 const ORIGINAL_PROCEDURE_TYPES = [
   'Single Conventional Implant',
-  'Multiple Conventional Implants',
+  'Multiple Implants',
   'Immediate Implant',
   'Partial Extraction Therapy',
   'Implant Placement with Guided Bone Regeneration',
-  'Guided Surgery',
   'Implant Overdenture',
   'All on 4',
   'All on 6',

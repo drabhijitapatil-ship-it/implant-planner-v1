@@ -249,7 +249,7 @@ export function getWorkflowGroup(procType: string | null | undefined): WorkflowG
       || procType === 'Implant Overdenture') return 'B';
 
   // Group A — Multiple Conventional / Pterygoid+Conventional (user override)
-  if (procType === 'Multiple Conventional Implants'
+  if (procType === 'Multiple Conventional Implants' || procType === 'Multiple Implants'
       || procType === 'Pterygoid and Conventional Implants') return 'A';
 
   return null;
