@@ -41,7 +41,7 @@ interface ImplantPlan {
 
 interface PerImplantRecord {
   torque_ncm?: number | string;
-  isq?: number | string;               // Conventional only — NEVER stored for zygoma/pterygoid
+  isq?: number | string;               // Conventional only, optional — NEVER stored for zygoma/pterygoid
   insertion_date?: string;
   timing_type?: string;                // immediate | delayed | early
   mua_angulation?: string;             // 0 | 17 | 30 | 45 | Other
@@ -97,9 +97,11 @@ const isRecordComplete = (r: PerImplantRecord | undefined, type: ImplantType): b
   if (!r) return false;
   const hasTorque = r.torque_ncm !== undefined && r.torque_ncm !== '' && r.torque_ncm !== null;
   const hasInsertion = !!r.insertion_date;
-  // ISQ only required for conventional
-  const isqOk = type === 'conventional' ? (r.isq !== undefined && r.isq !== '' && r.isq !== null) : true;
-  return hasTorque && hasInsertion && isqOk;
+  // ISQ is optional for every implant (Dec 2026) — it is captured for
+  // conventional implants when measured but never required. `type` is kept
+  // in the signature for the per-type tab counts.
+  void type;
+  return hasTorque && hasInsertion;
 };
 
 const rowTitle = (p: ImplantPlan, idx: number): string => {
@@ -206,7 +208,7 @@ const PerImplantPhaseCard: React.FC<{
             </View>
             {showIsq && (
               <View style={{ flex: 1, marginLeft: 8 }}>
-                <Text style={styles.label}>ISQ *</Text>
+                <Text style={styles.label}>ISQ (optional)</Text>
                 <TextInput
                   style={styles.input}
                   keyboardType="numeric"
