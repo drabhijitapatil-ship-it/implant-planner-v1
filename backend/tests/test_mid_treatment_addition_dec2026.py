@@ -279,3 +279,13 @@ def test_addendum_pdf_builds():
         pdf = await server._build_consent_pdf(proc, addendum=add)
         assert pdf[:4] == b"%PDF"
     run(go())
+
+
+def test_isq_optional_for_every_case_type():
+    async def go():
+        for ptype, tooth in (("All on 4", "24"), ("Zygoma and Conventional Implants", "24"),
+                             ("Multiple Implants", "46")):
+            pid = await _insert(_case(ptype=ptype, arch="" if ptype == "Multiple Implants" else "Maxillary"))
+            r = await server.request_implant_addition(pid, _payload(tooth=tooth, isq=None), INCHARGE)
+            assert r["request"]["status"] == "approved", ptype
+    run(go())

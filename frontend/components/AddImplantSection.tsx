@@ -266,7 +266,6 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
     return [...zyg, ...fdi];
   }, [usedSites, ptype, procedure?.arch, isZygCase]);
   const site = form.tooth_number.split(' ')[0];
-  const isZygSite = /^(ZR|ZL|PR|PL)\d$/.test(site);
 
   const openModal = async () => {
     setModalOpen(true);
@@ -392,7 +391,6 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
     if (!form.diameter || !form.length) return 'Enter diameter and length.';
     if (!form.placement_date) return 'Select the placement date.';
     if (form.insertion_torque_ncm === '' || isNaN(parseFloat(form.insertion_torque_ncm))) return 'Enter the insertion torque (Ncm).';
-    if (isZygCase && !isZygSite && !form.isq) return 'ISQ is required for a conventional implant in a Zygoma / Pterygoid case.';
     if (!form.iopa_url) return 'The post-operative radiograph is mandatory.';
     if (!form.prosthetic_component) return 'Select the prosthetic component placed on the new implant.';
     if (form.prosthetic_component === 'Healing Abutment Placed' && !form.healing_abutment_cuff_height.trim()) return 'Enter the healing abutment cuff height.';
@@ -648,7 +646,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                     onChangeText={v => patch({ insertion_torque_ncm: v })} testID="add-implant-torque" data-testid="add-implant-torque" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.lbl}>ISQ{isZygCase && !isZygSite ? ' *' : ''}{phase === 4 ? ' (else flagged pending stage-2)' : ''}</Text>
+                  <Text style={s.lbl}>ISQ (optional){phase === 4 ? ' — else flagged pending stage-2' : ''}</Text>
                   <TextInput style={s.input} placeholder="e.g. 72" keyboardType="decimal-pad" value={form.isq}
                     onChangeText={v => patch({ isq: v })} testID="add-implant-isq" data-testid="add-implant-isq" />
                 </View>

@@ -9126,8 +9126,6 @@ def _validate_addition_payload(proc: Dict[str, Any], payload: "ImplantAdditionCr
             raise HTTPException(status_code=400, detail="MUA angulation must be between 0° and 45°")
         if cuff is None or not (0 <= cuff <= 10):
             raise HTTPException(status_code=400, detail="MUA cuff height must be between 0 and 10 mm")
-    if ptype in _ADDITION_ZYGOMA_TYPES and not is_zyg_code and payload.isq is None:
-        raise HTTPException(status_code=400, detail="ISQ is required for a conventional implant in a Zygoma / Pterygoid case")
     fn = payload.consent_form.filename.strip()
     if not fn or "/" in fn or "\\" in fn or ".." in fn:
         raise HTTPException(status_code=400, detail="Patient consent for the added implant is required")
