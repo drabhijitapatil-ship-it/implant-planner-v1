@@ -8896,29 +8896,195 @@ async def patch_tabbed_phase_data(
     }
 
 
-# ── iter-401: Mid-treatment implant addition (same case, Phase 2/3/4) ────
+# ── Dec 2026: Mid-Treatment Implant Addition (same case, after Phase 2) ────
+# An implant is added to an ongoing treatment only once Phase 2 is done
+# (planned implants placed, their Phase 2 recorded AND approved). Only the
+# new implant's details are captured; on final approval they are merged into
+# the existing Phase 2 record (torque, IOPA, traceability, MUA, prosthetic
+# component, grafting) so nothing is asked again for the implants already
+# placed. Every addition carries its own patient consent (upload or e-sign);
+# the original consent is never touched. Full-arch case types are re-derived
+# from the number of active implants on final approval (All on 4 → All on 6 /
+# All on X), and a soft warning is raised when the brand + system differs from
+# the implants already placed.
+#
+# Status → phase the case is in when the implant is added. Phase 2 must be
+# approved, so `phase1_approved` / `pending_phase2` / `rejected_phase2` are
+# deliberately absent. 2 = "after Phase 2", 3 = Phase 3, 4 = Phase 4.
 _ADDITION_STATUS_PHASE = {
-    "phase1_approved": 2, "pending_phase2": 2,
-    "phase2_approved": 3, "pending_stage2_surgical": 3,
-    "stage2_surgical_approved": 4, "pending_stage2_prosthetic": 4,
-    "stage2_prosthetic_step1_approved": 4, "pending_final_delivery": 4,
+    "phase2_approved": 2,
+    "pending_stage2_surgical": 3, "stage2_surgical_rejected": 3, "stage2_surgical_approved": 4,
+    "pending_stage2_prosthetic": 4, "stage2_prosthetic_rejected": 4,
+    "stage2_prosthetic_step1_approved": 4, "stage2_prosthetic_approved": 4,
+    "pending_phase4_step1": 4, "phase4_step1_approved": 4,
+    "pending_phase4_step2": 4, "phase4_step2_approved": 4,
+    "pending_final_delivery": 4,
 }
-_ADDITION_CASE_TYPES = {"Multiple Implants", "Multiple Conventional Implants", "All on 4", "All on 6", "All on X"}
+# Case types that always have more than one implant.
+_ADDITION_MULTI_TYPES = {
+    "Multiple Implants", "Multiple Conventional Implants",
+    "All on 4", "All on 6", "All on X", "Implant Overdenture",
+    "Quad Zygoma Implants", "Zygoma and Pterygoid Implants",
+    "Pterygoid and Conventional Implants", "Zygoma and Conventional Implants",
+    "Zygoma, Pterygoid and Conventional Implants",
+}
+# Types that ask "Number of Implants" in Phase 1 — eligible when answered
+# "Multiple Implants" (or when the plan already has 2+ implants).
+_ADDITION_NUM_QUESTION_TYPES = {
+    "Immediate Implant", "Partial Extraction Therapy",
+    "Implant Placement with Guided Bone Regeneration", "Implant Placement with GBR",
+    "Guided Surgery", "Sinus Lift",
+}
+_ADDITION_EXCLUDED_TYPES = {"Single Conventional Implant", "Conventional Single Implant", "Existing Implant"}
+_ADDITION_ZYGOMA_TYPES = {
+    "Quad Zygoma Implants", "Zygoma and Pterygoid Implants",
+    "Pterygoid and Conventional Implants", "Zygoma and Conventional Implants",
+    "Zygoma, Pterygoid and Conventional Implants",
+}
+_FULL_ARCH_TYPE_SET = {"All on 4", "All on 6", "All on X"}
+_ADDITION_ARCH_TYPES = _FULL_ARCH_TYPE_SET | {"Implant Overdenture"}
 _FDI_CODES = {str(q * 10 + t) for q in (1, 2, 3, 4) for t in range(1, 9)}
+_ZYG_CODE_RE = re.compile(r"^(ZR|ZL|PR|PL)([1-9])$")
+_ADDITION_PROSTHETIC_COMPONENTS = {"Cover Screw Placed", "Healing Abutment Placed", "Immediate Loading Done"}
+
+
+def _addition_eligible(proc: Dict[str, Any]) -> bool:
+    """Every implant procedure with more than one implant, except Single
+    Conventional and Existing Implant cases."""
+    ptype = proc.get("implant_procedure_type") or ""
+    if not ptype or ptype in _ADDITION_EXCLUDED_TYPES:
+        return False
+    if ptype in _ADDITION_MULTI_TYPES:
+        return True
+    if ptype in _ADDITION_NUM_QUESTION_TYPES and proc.get("num_implants") == "Multiple Implants":
+        return True
+    return len([p for p in (proc.get("implant_plans") or []) if p.get("position")]) >= 2
+
+
+def _active_implant_count(proc: Dict[str, Any]) -> int:
+    return len([i for i in _resolve_active_implants_inline(proc) if i.get("_active_in_treatment") is not False])
+
+
+def _full_arch_type_for_count(current_type: Optional[str], active_count: int) -> Optional[str]:
+    """Case type a full-arch case should carry for `active_count` active
+    implants. Only ever moves upward from an addition:
+      6 implants → All on 6;  7+ → All on X;
+      5 implants → All on X when the case was All on 4 (All on 6 / X keep
+      their type, e.g. an All on 6 that lost one implant and got it back);
+      4 or fewer → unchanged."""
+    if current_type not in _FULL_ARCH_TYPE_SET:
+        return current_type
+    if active_count == 6:
+        return "All on 6"
+    if active_count > 6:
+        return "All on X"
+    if active_count == 5 and current_type == "All on 4":
+        return "All on X"
+    return current_type
+
+
+def _arch_quadrants(arch: Optional[str]) -> Optional[set]:
+    a = (arch or "").strip().lower()
+    if a.startswith("max") or a == "upper":
+        return {"1", "2"}
+    if a.startswith("man") or a == "lower":
+        return {"3", "4"}
+    return None
+
+
+def _split_system_label(label: str) -> Tuple[str, str]:
+    if " — " in label:
+        b, s = label.split(" — ", 1)
+        return b.strip(), s.strip()
+    return label.strip(), label.strip()
+
+
+def _norm(s: Any) -> str:
+    return re.sub(r"\s+", " ", str(s or "")).strip().lower()
+
+
+def _existing_system_labels(proc: Dict[str, Any]) -> List[Tuple[str, str]]:
+    """(brand, system) pairs of the implants currently active in the case."""
+    out: List[Tuple[str, str]] = []
+    active = [i for i in _resolve_active_implants_inline(proc) if i.get("_active_in_treatment") is not False]
+    plans = proc.get("implant_plans") or []
+    for idx, imp in enumerate(active):
+        brand = imp.get("brand") or ""
+        system = imp.get("system_name") or ""
+        if not system:
+            raw = imp.get("system") or ""
+            if " — " in raw:
+                brand, system = _split_system_label(raw)
+            elif idx < len(plans) and plans[idx].get("system"):
+                system = plans[idx].get("system")
+            else:
+                system = raw
+        if brand or system:
+            pair = (str(brand).strip(), str(system).strip())
+            if pair not in out:
+                out.append(pair)
+    if not out:
+        for p in plans:
+            pair = (str(p.get("brand") or "").strip(), str(p.get("system") or "").strip())
+            if any(pair) and pair not in out and "TBD" not in pair:
+                out.append(pair)
+    return out
+
+
+def _system_mismatch(proc: Dict[str, Any], system_label: str) -> Optional[Dict[str, Any]]:
+    """None when the new implant's brand AND system match an implant already
+    in the case; otherwise the existing systems for the soft warning."""
+    existing = _existing_system_labels(proc)
+    if not existing:
+        return None
+    brand, system = _split_system_label(system_label)
+    nb, ns, nl = _norm(brand), _norm(system), _norm(system_label)
+    for eb, es in existing:
+        if _norm(eb) == nb and _norm(es) == ns:
+            return None
+        # Free-text "Other" entries: accept an exact "Brand System" match.
+        if " — " not in system_label and nl in (_norm(f"{eb} {es}"), _norm(f"{eb} — {es}")):
+            return None
+    return {
+        "existing_systems": [f"{b} — {s}" if b and s and b != s else (b or s) for b, s in existing],
+        "new_system": system_label,
+    }
+
+
+class ImplantAdditionConsent(BaseModel):
+    filename: str = Field(..., min_length=1, max_length=200)
+    original_name: Optional[str] = Field("", max_length=300)
+    content_type: Optional[str] = Field("", max_length=100)
+    esigned: Optional[bool] = False
+    signature_filename: Optional[str] = Field(None, max_length=200)
+    esign: Optional[Dict[str, Any]] = None
 
 
 class ImplantAdditionCreate(BaseModel):
     tooth_number: str = Field(..., max_length=4)
     system: str = Field(..., max_length=160)
     diameter: float = Field(..., gt=0, lt=10)
-    length: float = Field(..., gt=0, lt=30)
+    length: float = Field(..., gt=0, lt=60)
     placement_date: str = Field(..., max_length=30)
-    insertion_torque_ncm: Optional[float] = None
-    isq: Optional[float] = None
+    insertion_torque_ncm: float = Field(..., ge=0, le=150)
+    isq: Optional[float] = Field(None, ge=0, le=100)
     lot_number: Optional[str] = Field("", max_length=60)
     iopa_url: str = Field(..., min_length=1, max_length=500)
+    iopa_original_name: Optional[str] = Field("", max_length=300)
     reason: str = Field(..., min_length=3, max_length=1000)
     augmentation: Optional[Dict[str, Any]] = None
+    # Phase 2 prosthetic data for the new implant (all case types; MUA and
+    # access channel are what full-arch cases record per implant).
+    prosthetic_component: str = Field(..., max_length=60)
+    healing_abutment_cuff_height: Optional[str] = Field("", max_length=20)
+    access_channel_opening: Optional[str] = Field("", max_length=40)
+    mua_placed: bool = False
+    mua_angulation: Optional[str] = Field("", max_length=20)
+    mua_cuff_height: Optional[str] = Field("", max_length=20)
+    # Consent for the added implant (uploaded signed form or e-signed addendum).
+    consent_form: ImplantAdditionConsent
+    # Soft warning: must be ticked when brand/system differs from the case.
+    system_mismatch_acknowledged: bool = False
 
 
 class ImplantAdditionResolve(BaseModel):
@@ -8926,15 +9092,79 @@ class ImplantAdditionResolve(BaseModel):
     comment: Optional[str] = Field("", max_length=500)
 
 
-async def _apply_implant_addition(proc: Dict[str, Any], req: Dict[str, Any]) -> None:
-    """Append the approved implant to the case's implants[] + implant_plans[]
-    (index-aligned, never re-indexed) so survival review, lab slip, PDFs and
-    analytics pick it up automatically."""
+def _num_or_none(v: Any) -> Optional[float]:
+    try:
+        return float(v) if v not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _validate_addition_payload(proc: Dict[str, Any], payload: "ImplantAdditionCreate") -> Tuple[str, Optional[Dict[str, Any]]]:
+    """Shared validation for an addition request. Returns (site, mismatch)."""
+    ptype = proc.get("implant_procedure_type") or ""
+    tooth = payload.tooth_number.strip().upper()
+    is_zyg_code = bool(_ZYG_CODE_RE.match(tooth))
+    if is_zyg_code:
+        if ptype not in _ADDITION_ZYGOMA_TYPES:
+            raise HTTPException(status_code=400, detail="Zygoma / Pterygoid sites can only be added to Zygoma / Pterygoid cases")
+    elif tooth not in _FDI_CODES:
+        raise HTTPException(status_code=400, detail="Invalid FDI tooth number")
+    if not is_zyg_code and ptype in _ADDITION_ARCH_TYPES:
+        quads = _arch_quadrants(proc.get("arch"))
+        if quads and tooth[0] not in quads:
+            raise HTTPException(status_code=400, detail=f"Site {tooth} is not in the {proc.get('arch')} arch treated in this case")
+    if payload.prosthetic_component not in _ADDITION_PROSTHETIC_COMPONENTS:
+        raise HTTPException(status_code=400, detail="Select the prosthetic component placed on the new implant")
+    if payload.prosthetic_component == "Healing Abutment Placed" and not (payload.healing_abutment_cuff_height or "").strip():
+        raise HTTPException(status_code=400, detail="Enter the healing abutment cuff height")
+    if payload.prosthetic_component == "Immediate Loading Done" and not (payload.access_channel_opening or "").strip():
+        raise HTTPException(status_code=400, detail="Select the access channel opening")
+    if payload.mua_placed:
+        ang = _num_or_none(str(payload.mua_angulation or "").replace("°", ""))
+        cuff = _num_or_none(payload.mua_cuff_height)
+        if ang is None or not (0 <= ang <= 45):
+            raise HTTPException(status_code=400, detail="MUA angulation must be between 0° and 45°")
+        if cuff is None or not (0 <= cuff <= 10):
+            raise HTTPException(status_code=400, detail="MUA cuff height must be between 0 and 10 mm")
+    if ptype in _ADDITION_ZYGOMA_TYPES and not is_zyg_code and payload.isq is None:
+        raise HTTPException(status_code=400, detail="ISQ is required for a conventional implant in a Zygoma / Pterygoid case")
+    fn = payload.consent_form.filename.strip()
+    if not fn or "/" in fn or "\\" in fn or ".." in fn:
+        raise HTTPException(status_code=400, detail="Patient consent for the added implant is required")
+    mismatch = _system_mismatch(proc, payload.system.strip())
+    if mismatch and not payload.system_mismatch_acknowledged:
+        raise HTTPException(
+            status_code=400,
+            detail=(f"The selected implant ({payload.system.strip()}) differs from the implant system already used in this case "
+                    f"({', '.join(mismatch['existing_systems'])}). Tick the acknowledgement to continue."),
+        )
+    return tooth, mismatch
+
+
+def _pad(lst: Any, n: int, fill: Any) -> List[Any]:
+    out = list(lst) if isinstance(lst, list) else []
+    while len(out) < n:
+        out.append(fill)
+    return out
+
+
+async def _apply_implant_addition(proc: Dict[str, Any], req: Dict[str, Any], approver: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """On final approval: append the implant to implants[] + implant_plans[]
+    (index-aligned, never re-indexed), merge its Phase 2 data into the
+    existing phase2_data record, attach its consent, and re-derive the
+    full-arch case type from the number of active implants. Returns a summary
+    ({type_change: {...} | None})."""
+    # Re-read so concurrent approvals see the latest arrays.
+    proc = await db.procedures.find_one({"_id": proc["_id"]}) or proc
     phase = req.get("phase_at_request") or _ADDITION_STATUS_PHASE.get(proc.get("status"), 2)
     system_label = req["system"]
-    brand = system_label.split(" — ")[0].strip() if " — " in system_label else system_label
-    system_name = system_label.split(" — ")[1].strip() if " — " in system_label else system_label
+    brand, system_name = _split_system_label(system_label)
+    tooth = req["tooth_number"]
+    zyg = _ZYG_CODE_RE.match(tooth)
     pending_s2 = phase == 4 and req.get("isq") in (None, "")
+    now_iso = datetime.now(timezone.utc).isoformat()
+    mua = ({"placed": True, "angulation": req.get("mua_angulation") or "", "cuff_height": req.get("mua_cuff_height") or ""}
+           if req.get("mua_placed") else None)
     meta = {
         "insertion_torque_ncm": req.get("insertion_torque_ncm"),
         "isq": req.get("isq"),
@@ -8942,36 +9172,158 @@ async def _apply_implant_addition(proc: Dict[str, Any], req: Dict[str, Any]) -> 
         "placement_date": req.get("placement_date"),
         "iopa_url": req.get("iopa_url"),
         "augmentation": req.get("augmentation"),
+        "prosthetic_component": req.get("prosthetic_component"),
+        "healing_abutment_mm": req.get("healing_abutment_cuff_height") or None,
+        "access_channel_opening": req.get("access_channel_opening") or None,
+        "mua": mua,
         "added_in_phase": phase,
+        "added_after_phase2": True,
+        "addition_request_id": req.get("id"),
         "added_by_id": req.get("requested_by_id"),
         "added_by_name": req.get("requested_by_name"),
-        "added_at": datetime.now(timezone.utc).isoformat(),
+        "added_at": now_iso,
         "addition_reason": req.get("reason"),
         "pending_stage2_verification": pending_s2,
     }
     imp = {
-        "tooth_number": req["tooth_number"], "tooth": req["tooth_number"],
-        "system": system_label, "brand": brand,
+        "tooth_number": tooth, "tooth": tooth,
+        "system": system_label, "brand": brand, "system_name": system_name,
         "diameter": req["diameter"], "length": req["length"],
         **meta,
     }
     plan = {
-        "position": req["tooth_number"], "tooth": req["tooth_number"],
+        "position": tooth, "tooth": tooth,
         "brand": brand, "system": system_name,
         "diameter": str(req["diameter"]), "length": str(req["length"]),
         **meta,
     }
-    implants = _extract_procedure_implants(proc)
+    if zyg:
+        kind = "zygoma" if zyg.group(1).startswith("Z") else "pterygoid"
+        side = "Right" if zyg.group(1).endswith("R") else "Left"
+        for d in (imp, plan):
+            d.update({"implant_type": kind, "side": side, "row_label": f"{kind.title()} {side} #{zyg.group(2)}"})
+
+    plans_before = list(proc.get("implant_plans") or [])
+    idx = len(plans_before)
+    implants = list(_extract_procedure_implants(proc))
+
+    set_ops: Dict[str, Any] = {"implants": implants + [imp], "updated_at": datetime.utcnow()}
     push_ops: Dict[str, Any] = {"implant_plans": plan}
     if isinstance(proc.get("torque_values"), list):
-        push_ops["torque_values"] = req.get("insertion_torque_ncm")
-    if req["tooth_number"] not in (proc.get("missing_teeth") or []):
-        push_ops["missing_teeth"] = req["tooth_number"]
-    await db.procedures.update_one(
-        {"_id": proc["_id"]},
-        {"$set": {"implants": list(implants) + [imp], "updated_at": datetime.utcnow()},
-         "$push": push_ops},
-    )
+        set_ops["torque_values"] = _pad(proc.get("torque_values"), idx, None) + [req.get("insertion_torque_ncm")]
+        push_ops.pop("torque_values", None)
+    if not zyg and proc.get("implant_procedure_type") not in _ADDITION_ARCH_TYPES \
+            and tooth not in (proc.get("missing_teeth") or []):
+        push_ops["missing_teeth"] = tooth
+
+    # ── Merge into the existing Phase 2 record ──
+    p2 = dict(proc.get("phase2_data") or {})
+    if p2:
+        if isinstance(p2.get("torque_values"), list):
+            p2["torque_values"] = _pad(p2["torque_values"], idx, None) + [req.get("insertion_torque_ncm")]
+        iopas = [f for f in (p2.get("iopa_files") or []) if f]
+        iopas.append({"filename": req.get("iopa_url"),
+                      "original_name": req.get("iopa_original_name") or f"Radiograph — {tooth} (added)",
+                      "tooth_label": f"{tooth} (added)"})
+        p2["iopa_files"] = iopas
+        if req.get("lot_number"):
+            trace = dict(p2.get("implant_traceability") or {})
+            trace[tooth] = {"lot": str(req["lot_number"])[:200], "model_brand": brand, "model_system": system_name,
+                            "source": "manual", "recorded_by": req.get("requested_by_name"),
+                            "recorded_at": now_iso}
+            p2["implant_traceability"] = trace
+        if req.get("augmentation"):
+            by_site = dict(p2.get("augmentation_by_site") or {})
+            by_site[tooth] = req["augmentation"]
+            p2["augmentation_by_site"] = by_site
+            p2["bone_graft_used"] = True
+        if mua:
+            details = dict(p2.get("mua_details") or {})
+            details[tooth] = {"cuff_height": mua["cuff_height"], "angulation": mua["angulation"], "placed": True}
+            p2["mua_details"] = details
+            p2["mua_placed"] = True
+            if isinstance(p2.get("multi_unit_abutment_details"), list):
+                p2["multi_unit_abutment_details"] = list(p2["multi_unit_abutment_details"]) + [
+                    {"tooth": tooth, "angulation": mua["angulation"], "cuff_height": mua["cuff_height"]}]
+        if isinstance(p2.get("prosthetic_components"), list):
+            p2["prosthetic_components"] = _pad(p2["prosthetic_components"], idx, "") + [req.get("prosthetic_component") or ""]
+        if isinstance(p2.get("healing_abutment_cuff_height"), list):
+            p2["healing_abutment_cuff_height"] = _pad(p2["healing_abutment_cuff_height"], idx, "") + [
+                req.get("healing_abutment_cuff_height") or ""]
+        if isinstance(p2.get("access_channel_openings"), list):
+            p2["access_channel_openings"] = _pad(p2["access_channel_openings"], idx, "") + [
+                req.get("access_channel_opening") or ""]
+        per_implant = dict(p2.get("per_implant") or {})
+        per_implant[tooth] = {
+            "torque_ncm": req.get("insertion_torque_ncm"),
+            "isq": req.get("isq"),
+            "insertion_date": req.get("placement_date"),
+            "prosthetic_component": req.get("prosthetic_component"),
+            "healing_abutment_cuff_height": req.get("healing_abutment_cuff_height") or None,
+            "access_channel_opening": req.get("access_channel_opening") or None,
+            "mua": mua,
+            "lot_number": req.get("lot_number") or None,
+            "added_after_phase2": True,
+            "addition_request_id": req.get("id"),
+        }
+        p2["per_implant"] = per_implant
+        added = list(p2.get("added_implants") or [])
+        added.append({"tooth_number": tooth, "system": system_label, "diameter": req["diameter"],
+                      "length": req["length"], "placement_date": req.get("placement_date"),
+                      "request_id": req.get("id"), "added_in_phase": phase, "approved_at": now_iso})
+        p2["added_implants"] = added
+        set_ops["phase2_data"] = p2
+
+    # ── Consent for the added implant (original consent untouched) ──
+    consent = dict(req.get("consent_form") or {})
+    if consent.get("filename"):
+        push_ops["additional_consent_forms"] = {
+            **consent,
+            "tooth_number": tooth,
+            "addition_request_id": req.get("id"),
+            "uploaded_by_id": req.get("requested_by_id"),
+            "uploaded_by_name": req.get("requested_by_name"),
+            "uploaded_at": req.get("requested_at") or now_iso,
+            "attached_at": now_iso,
+        }
+
+    # ── Full-arch case type follows the active implant count ──
+    type_change = None
+    ptype = proc.get("implant_procedure_type")
+    if ptype in _FULL_ARCH_TYPE_SET:
+        active_after = _active_implant_count(proc) + 1
+        new_type = _full_arch_type_for_count(ptype, active_after)
+        if new_type and new_type != ptype:
+            type_change = {"from": ptype, "to": new_type, "active_implants": active_after,
+                           "addition_request_id": req.get("id"), "tooth_number": tooth, "at": now_iso,
+                           "by_id": (approver or {}).get("_id"), "by_name": (approver or {}).get("name")}
+            set_ops["implant_procedure_type"] = new_type
+            if not proc.get("implant_procedure_type_original"):
+                set_ops["implant_procedure_type_original"] = ptype
+            push_ops["procedure_type_changes"] = type_change
+            push_ops["edit_log"] = {
+                "field": "implant_procedure_type", "old_value": ptype, "new_value": new_type,
+                "edited_by": (approver or {}).get("name") or "System",
+                "edited_by_role": (approver or {}).get("role", ""),
+                "edited_at": now_iso,
+                "reason": f"Automatic: implant added at site {tooth} — {active_after} active implants",
+            }
+    if "number_of_implants" in proc:
+        set_ops["number_of_implants"] = idx + 1
+
+    await db.procedures.update_one({"_id": proc["_id"]}, {"$set": set_ops, "$push": push_ops})
+    if type_change:
+        msg = (f"{proc.get('patient_name')}: case type changed from {type_change['from']} to {type_change['to']} "
+               f"after an implant was added at site {tooth} ({type_change['active_implants']} active implants)")
+        for uid in {proc.get("student_id"), proc.get("supervisor_id"), proc.get("implant_incharge_id"), proc.get("created_by_id")}:
+            if uid:
+                await db.notifications.insert_one({"user_id": uid, "procedure_id": str(proc["_id"]), "message": msg,
+                                                   "type": "info", "read": False, "created_at": datetime.utcnow()})
+    try:
+        await _screw_torque_refresh(str(proc["_id"]))
+    except Exception as exc:  # non-blocking
+        logging.warning("screw-torque refresh after implant addition failed: %s", exc)
+    return {"type_change": type_change}
 
 
 async def _notify_addition(user_id: Optional[str], procedure_id: str, message: str):
@@ -8987,6 +9339,51 @@ async def _notify_addition(user_id: Optional[str], procedure_id: str, message: s
     })
 
 
+def _assert_can_request_addition(proc: Dict[str, Any], current_user: dict) -> int:
+    role, uid = current_user["role"], current_user["_id"]
+    if role == "nurse":
+        raise HTTPException(status_code=403, detail="Not permitted")
+    if role == "student" and proc.get("student_id") != uid:
+        raise HTTPException(status_code=403, detail="Only the treating student can add an implant to this case")
+    if role == "supervisor" and proc.get("supervisor_id") != uid and proc.get("created_by_id") != uid:
+        raise HTTPException(status_code=403, detail="Only this case's supervisor can add an implant")
+    if not _addition_eligible(proc):
+        raise HTTPException(status_code=400, detail="Adding an implant is available for implant procedures with multiple implants only")
+    phase = _ADDITION_STATUS_PHASE.get(proc.get("status"))
+    if phase is None:
+        raise HTTPException(status_code=400, detail="An implant can be added only after Phase 2 is completed and approved, up to final delivery")
+    return phase
+
+
+@api_router.get("/procedures/{procedure_id}/add-implant/context")
+async def implant_addition_context(procedure_id: str, current_user: dict = Depends(get_current_user)):
+    """What the Add Implant form needs: eligibility, the systems already used
+    (for the soft warning), the arch, active implant count and the case type
+    each extra implant would lead to."""
+    try:
+        proc = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
+    except Exception:
+        proc = None
+    if not proc:
+        raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(proc, current_user)
+    ptype = proc.get("implant_procedure_type")
+    active = _active_implant_count(proc)
+    approved_pending = sum(1 for r in (proc.get("implant_addition_requests") or [])
+                           if str(r.get("status", "")).startswith("pending"))
+    return {
+        "eligible": _addition_eligible(proc),
+        "phase": _ADDITION_STATUS_PHASE.get(proc.get("status")),
+        "procedure_type": ptype,
+        "procedure_type_original": proc.get("implant_procedure_type_original"),
+        "arch": proc.get("arch"),
+        "active_implants": active,
+        "pending_additions": approved_pending,
+        "type_if_added": _full_arch_type_for_count(ptype, active + 1),
+        "existing_systems": [f"{b} — {s}" if b and s and b != s else (b or s) for b, s in _existing_system_labels(proc)],
+    }
+
+
 @api_router.post("/procedures/{procedure_id}/add-implant")
 async def request_implant_addition(procedure_id: str, payload: ImplantAdditionCreate, current_user: dict = Depends(get_current_user)):
     try:
@@ -8995,42 +9392,36 @@ async def request_implant_addition(procedure_id: str, payload: ImplantAdditionCr
         proc = None
     if not proc:
         raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(proc, current_user)
     role, uid = current_user["role"], current_user["_id"]
-    if role == "nurse":
-        raise HTTPException(status_code=403, detail="Not permitted")
-    if role == "student" and proc.get("student_id") != uid:
-        raise HTTPException(status_code=403, detail="Only the treating student can add an implant to this case")
-    if role == "supervisor" and proc.get("supervisor_id") != uid and proc.get("created_by_id") != uid:
-        raise HTTPException(status_code=403, detail="Only this case's supervisor can add an implant")
-    phase = _ADDITION_STATUS_PHASE.get(proc.get("status"))
-    if phase is None:
-        raise HTTPException(status_code=400, detail="Implants can only be added while the case is in Phase 2, 3 or 4")
-    if (proc.get("implant_procedure_type") or "") not in _ADDITION_CASE_TYPES:
-        raise HTTPException(status_code=400, detail="Adding implants is only available for Multiple Implants and full-arch (All on 4/6/X) cases")
-    tooth = payload.tooth_number.strip()
-    if tooth not in _FDI_CODES:
-        raise HTTPException(status_code=400, detail="Invalid FDI tooth number")
+    phase = _assert_can_request_addition(proc, current_user)
+    tooth, mismatch = _validate_addition_payload(proc, payload)
     active_sites = {
-        str(i.get("tooth_number") or i.get("tooth"))
+        str(i.get("tooth_number") or i.get("tooth")).upper()
         for i in _resolve_active_implants_inline(proc)
         if i.get("_active_in_treatment") is not False
     }
     pending_sites = {
-        r.get("tooth_number") for r in (proc.get("implant_addition_requests") or [])
+        str(r.get("tooth_number")).upper() for r in (proc.get("implant_addition_requests") or [])
         if str(r.get("status", "")).startswith("pending")
     }
     if tooth in active_sites or tooth in pending_sites:
         raise HTTPException(status_code=400, detail=f"Site {tooth} already has an active implant or a pending addition request")
     now_iso = datetime.now(timezone.utc).isoformat()
+    data = payload.model_dump()
+    data["system"] = payload.system.strip()
+    data["consent_form"] = {**payload.consent_form.model_dump(), "filename": payload.consent_form.filename.strip()}
     req = {
         "id": str(uuid.uuid4()),
-        **payload.model_dump(),
+        **data,
         "tooth_number": tooth,
+        "system_mismatch": mismatch,
         "requested_by_id": uid,
         "requested_by_name": current_user.get("name"),
         "requested_by_role": role,
         "requested_at": now_iso,
         "phase_at_request": phase,
+        "procedure_type_at_request": proc.get("implant_procedure_type"),
         "status": "pending_supervisor",
         "supervisor_action": None,
         "incharge_action": None,
@@ -9045,14 +9436,21 @@ async def request_implant_addition(procedure_id: str, payload: ImplantAdditionCr
         req["supervisor_action"] = auto
     await db.procedures.update_one({"_id": proc["_id"]}, {"$push": {"implant_addition_requests": req}})
     who = current_user.get("name")
-    msg = f"Implant addition (site {tooth}, Phase {phase}) requested by {who} for patient {proc.get('patient_name')}"
+    warn = " — different implant system" if mismatch else ""
+    msg = f"Implant addition (site {tooth}, after Phase 2) requested by {who} for patient {proc.get('patient_name')}{warn}"
+    result: Dict[str, Any] = {}
     if req["status"] == "approved":
-        await _apply_implant_addition(proc, req)
+        result = await _apply_implant_addition(proc, req, current_user)
+        if result.get("type_change"):
+            req["type_change"] = result["type_change"]
+            await db.procedures.update_one(
+                {"_id": proc["_id"], "implant_addition_requests.id": req["id"]},
+                {"$set": {"implant_addition_requests.$.type_change": result["type_change"]}})
     elif req["status"] == "pending_supervisor":
         await _notify_addition(proc.get("supervisor_id"), procedure_id, msg)
     else:
         await _notify_addition(proc.get("implant_incharge_id"), procedure_id, msg)
-    return {"ok": True, "request": req}
+    return {"ok": True, "request": req, "type_change": result.get("type_change")}
 
 
 @api_router.post("/procedures/{procedure_id}/add-implant/{request_id}/resolve")
@@ -9063,6 +9461,7 @@ async def resolve_implant_addition(procedure_id: str, request_id: str, body: Imp
         proc = None
     if not proc:
         raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(proc, current_user)
     reqs = proc.get("implant_addition_requests") or []
     req = next((r for r in reqs if r.get("id") == request_id), None)
     if not req:
@@ -9089,22 +9488,29 @@ async def resolve_implant_addition(procedure_id: str, request_id: str, body: Imp
             raise HTTPException(status_code=403, detail="Only the implant in-charge can give final approval")
         req["incharge_action"] = stamp
         req["status"] = "approved" if body.action == "approve" else "declined"
+    if req["status"] == "approved" and _ADDITION_STATUS_PHASE.get(proc.get("status")) is None:
+        raise HTTPException(status_code=400, detail="The case is no longer between Phase 2 approval and final delivery — this addition cannot be approved")
+    result: Dict[str, Any] = {}
+    if req["status"] == "approved":
+        result = await _apply_implant_addition(proc, req, current_user)
+        if result.get("type_change"):
+            req["type_change"] = result["type_change"]
     await db.procedures.update_one(
         {"_id": proc["_id"], "implant_addition_requests.id": request_id},
         {"$set": {"implant_addition_requests.$": req}},
     )
     if req["status"] == "approved":
-        await _apply_implant_addition(proc, req)
+        tc = result.get("type_change")
+        extra = f" Case type is now {tc['to']} (was {tc['from']})." if tc else ""
         await _notify_addition(req.get("requested_by_id"), procedure_id,
-                               f"Implant addition (site {req['tooth_number']}) approved — the implant is now part of the case for {proc.get('patient_name')}")
+                               f"Implant addition (site {req['tooth_number']}) approved — the implant is now part of the case for {proc.get('patient_name')}.{extra}")
     elif req["status"] == "declined":
         await _notify_addition(req.get("requested_by_id"), procedure_id,
                                f"Implant addition (site {req['tooth_number']}) was declined by {current_user.get('name')}")
     else:
         await _notify_addition(proc.get("implant_incharge_id"), procedure_id,
                                f"Implant addition (site {req['tooth_number']}) for {proc.get('patient_name')} awaits your final approval")
-    return {"ok": True, "request": req}
-
+    return {"ok": True, "request": req, "type_change": result.get("type_change")}
 
 
 @api_router.get("/procedures/archived")
@@ -11391,10 +11797,15 @@ ALLOWED_EXTENSIONS = {'.pdf', '.png', '.jpg', '.jpeg', '.heif', '.heic'}
 MAX_FILE_SIZE = 25 * 1024 * 1024  # 25MB
 
 
-async def _build_consent_pdf(procedure: dict) -> bytes:
+async def _build_consent_pdf(procedure: dict, addendum: Optional[dict] = None) -> bytes:
     """The printable Patient Consent Form for a case. Once the patient has
     e-signed, the signature, date and witness line are filled in, so the same
-    PDF is the complete signed form."""
+    PDF is the complete signed form.
+
+    With `addendum` (Dec 2026, mid-treatment implant addition) the form is the
+    consent ADDENDUM for one additional implant: the implants already placed
+    are listed for reference, the new implant is named, and the signature block
+    uses the addendum's own e-signature (never the original consent's)."""
     branding = await _get_procedure_org_branding(procedure)
     org_name = branding["name"]
 
@@ -11435,8 +11846,13 @@ async def _build_consent_pdf(procedure: dict) -> bytes:
     if org_name:
         from xml.sax.saxutils import escape as _xml_escape
         story.append(Paragraph(_xml_escape(org_name), styles['OrgHeader']))
-    story.append(Paragraph("INFORMED CONSENT — DENTAL IMPLANT PROCEDURE", styles['TitleC']))
-    story.append(Paragraph("Please read carefully before signing. Keep one signed copy for your records.", styles['SubC']))
+    if addendum is not None:
+        story.append(Paragraph("INFORMED CONSENT ADDENDUM — ADDITIONAL DENTAL IMPLANT", styles['TitleC']))
+        story.append(Paragraph("This addendum supplements the patient's original consent on file for this case, which remains valid "
+                               "for the implants already placed. Please read carefully before signing.", styles['SubC']))
+    else:
+        story.append(Paragraph("INFORMED CONSENT — DENTAL IMPLANT PROCEDURE", styles['TitleC']))
+        story.append(Paragraph("Please read carefully before signing. Keep one signed copy for your records.", styles['SubC']))
     story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor('#CFD8DC'), spaceAfter=3))
     
     # ── Patient Information ──
@@ -11512,11 +11928,16 @@ async def _build_consent_pdf(procedure: dict) -> bytes:
     implants = procedure.get("implants") or procedure.get("selected_implants") or []
     if implants:
         implant_rows = [["#", "Site", "Brand / System", "Diameter × Length"]]
+        _plans_for_label = procedure.get("implant_plans") or []
         for i, imp in enumerate(implants, 1):
-            site = imp.get("tooth") or imp.get("site") or imp.get("fdi") or "—"
+            site = imp.get("tooth") or imp.get("tooth_number") or imp.get("site") or imp.get("fdi") or "—"
             brand = imp.get("brand") or imp.get("manufacturer") or "—"
-            system = imp.get("system") or imp.get("line") or ""
-            label = f"{brand} {system}".strip()
+            system = imp.get("system_name") or imp.get("system") or imp.get("line") or ""
+            if " — " in system:
+                brand, system = _split_system_label(system)
+            elif system == brand and i - 1 < len(_plans_for_label):
+                system = _plans_for_label[i - 1].get("system") or ""
+            label = f"{brand} {system}".strip() if system and system != brand else brand
             dia = imp.get("diameter") or imp.get("width") or "—"
             length = imp.get("length") or "—"
             implant_rows.append([str(i), str(site), label, f"{dia} × {length} mm"])
@@ -11531,8 +11952,34 @@ async def _build_consent_pdf(procedure: dict) -> bytes:
             ('BOTTOMPADDING', (0,0), (-1,-1), 4),
             ('TOPPADDING', (0,0), (-1,-1), 4),
         ]))
-        story.append(Paragraph("Planned Implant(s)", styles['H2']))
+        story.append(Paragraph("Implants Already Placed" if addendum is not None else "Planned Implant(s)", styles['H2']))
         story.append(it)
+    if addendum is not None:
+        from xml.sax.saxutils import escape as _xesc
+        add_rows = [["Site", "Brand / System", "Diameter × Length"],
+                    [addendum.get("tooth_number") or "______",
+                     (addendum.get("system") or "").replace(" — ", " ") or "______________________",
+                     f"{addendum.get('diameter') or '___'} × {addendum.get('length') or '___'} mm"]]
+        at = Table(add_rows, colWidths=[30*mm, 95*mm, 45*mm])
+        at.setStyle(TableStyle([
+            ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0,0), (-1,-1), 8.5),
+            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#FFF3E0')),
+            ('TEXTCOLOR', (0,0), (-1,-1), colors.HexColor('#263238')),
+            ('GRID', (0,0), (-1,-1), 0.4, colors.HexColor('#FFCC80')),
+            ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+            ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+            ('TOPPADDING', (0,0), (-1,-1), 4),
+        ]))
+        story.append(Paragraph("Additional Implant Covered by This Addendum", styles['H2']))
+        story.append(at)
+        if addendum.get("reason"):
+            story.append(Paragraph(f"<b>Reason for the additional implant:</b> {_xesc(addendum['reason'])}", styles['Body']))
+        tc = addendum.get("type_change") or {}
+        if tc.get("to"):
+            story.append(Paragraph(
+                f"<b>Treatment type:</b> with this implant the treatment changes from {_xesc(tc.get('from') or '')} "
+                f"to {_xesc(tc['to'])}.", styles['Body']))
     
     # ── Nature, Risks, Alternatives, Responsibilities (compact) ──
     story.append(Paragraph("1. Nature of the Procedure", styles['H2']))
@@ -11595,7 +12042,7 @@ async def _build_consent_pdf(procedure: dict) -> bytes:
     story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor('#CFD8DC'), spaceAfter=2))
     story.append(Paragraph("Signatures", styles['H2']))
     sig_line = "__________________________"
-    esign = procedure.get("consent_esign") or {}
+    esign = ((addendum or {}).get("esign") or {}) if addendum is not None else (procedure.get("consent_esign") or {})
     patient_sig_cell = sig_line
     patient_date_cell = "____________"
     if esign.get("filename"):
@@ -11630,7 +12077,8 @@ async def _build_consent_pdf(procedure: dict) -> bytes:
         ))
     else:
         story.append(Paragraph(
-            "Print — get patient to sign — scan or photograph — upload in the Implanr app to unlock Phase 2.",
+            "Print — get patient to sign — scan or photograph — upload in the Implanr app "
+            + ("with the implant addition request." if addendum is not None else "to unlock Phase 2."),
             styles['SmallGrey']
         ))
     
@@ -11993,6 +12441,150 @@ async def esign_consent(procedure_id: str, body: ConsentEsignBody, current_user:
     except Exception as exc:
         logging.warning("Signed consent PDF not generated for %s (signature image kept): %s", procedure_id, exc)
     return {"ok": True, "consent_esign": esign_meta, "patient_consent_form": consent_entry}
+
+
+# ── Dec 2026: Consent for a mid-treatment implant addition ────────────────
+# Same two routes as the main consent: print the pre-filled addendum, get it
+# signed and upload it (via /uploads/consent-temp), or e-sign it on the
+# device. Either way the result is a consent file attached to the addition
+# request; on final approval it joins `additional_consent_forms[]`. The
+# original `patient_consent_form` is never replaced.
+def _addition_consent_stakeholder(procedure: Dict[str, Any], current_user: dict) -> bool:
+    role = current_user.get("role")
+    uid = current_user.get("_id")
+    return (
+        procedure.get("created_by_id") == uid or
+        procedure.get("student_id") == uid or
+        procedure.get("supervisor_id") == uid or
+        procedure.get("implant_incharge_id") == uid or
+        role in ("nurse", "implant_incharge", "administrator", "supervisor")
+    )
+
+
+def _addition_addendum(procedure: Dict[str, Any], tooth: str, system: str, diameter: Any, length: Any,
+                       reason: str = "") -> Dict[str, Any]:
+    ptype = procedure.get("implant_procedure_type")
+    new_type = _full_arch_type_for_count(ptype, _active_implant_count(procedure) + 1)
+    return {
+        "tooth_number": (tooth or "").strip().upper()[:4],
+        "system": (system or "").strip()[:160],
+        "diameter": str(diameter or "").strip()[:8],
+        "length": str(length or "").strip()[:8],
+        "reason": (reason or "").strip()[:500],
+        "type_change": ({"from": ptype, "to": new_type} if new_type and new_type != ptype else None),
+    }
+
+
+async def _load_addition_consent_case(procedure_id: str, current_user: dict) -> Dict[str, Any]:
+    try:
+        procedure = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
+    except Exception:
+        procedure = None
+    if not procedure:
+        raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(procedure, current_user)
+    if not _addition_consent_stakeholder(procedure, current_user):
+        raise HTTPException(status_code=403, detail="Not allowed to handle consent for this case")
+    if not _addition_eligible(procedure):
+        raise HTTPException(status_code=400, detail="Adding an implant is available for implant procedures with multiple implants only")
+    return procedure
+
+
+@api_router.get("/procedures/{procedure_id}/add-implant/consent-template")
+async def addition_consent_template(
+    procedure_id: str,
+    tooth_number: str = Query("", max_length=4),
+    system: str = Query("", max_length=160),
+    diameter: str = Query("", max_length=8),
+    length: str = Query("", max_length=8),
+    reason: str = Query("", max_length=500),
+    current_user: dict = Depends(get_current_user),
+):
+    """Printable consent addendum for the implant being added, pre-filled with
+    the case, the implants already placed and the new implant."""
+    procedure = await _load_addition_consent_case(procedure_id, current_user)
+    addendum = _addition_addendum(procedure, tooth_number, system, diameter, length, reason)
+    buf = io.BytesIO(await _build_consent_pdf(procedure, addendum=addendum))
+    site = addendum["tooth_number"] or "site"
+    filename = f"Consent_Addendum_{site}_{(procedure.get('patient_name') or 'Patient').replace(' ', '_')}.pdf"
+    return StreamingResponse(buf, media_type="application/pdf",
+                             headers={"Content-Disposition": f'inline; filename="{filename}"'})
+
+
+class AdditionConsentEsignBody(BaseModel):
+    strokes: List[List[List[float]]]
+    pad_width: float = Field(..., gt=0, le=2000)
+    pad_height: float = Field(..., gt=0, le=1000)
+    consent_version: str = Field(CONSENT_CURRENT_VERSION, max_length=10)
+    language: str = Field("en", pattern="^(en|hi|mr)$")
+    confirmed_explained: bool = Field(...)
+    tooth_number: str = Field(..., min_length=2, max_length=4)
+    system: str = Field(..., min_length=1, max_length=160)
+    diameter: str = Field(..., min_length=1, max_length=8)
+    length: str = Field(..., min_length=1, max_length=8)
+    reason: Optional[str] = Field("", max_length=500)
+
+
+@api_router.post("/procedures/{procedure_id}/add-implant/consent/esign")
+async def esign_addition_consent(procedure_id: str, body: AdditionConsentEsignBody,
+                                 current_user: dict = Depends(get_current_user)):
+    """E-sign the consent addendum for an implant being added. Returns the
+    signed addendum PDF reference to attach to the addition request."""
+    procedure = await _load_addition_consent_case(procedure_id, current_user)
+    if not body.confirmed_explained:
+        raise HTTPException(status_code=400, detail="The explanation confirmation must be ticked")
+    total_pts = sum(len(s) for s in body.strokes)
+    if not body.strokes or total_pts < 8:
+        raise HTTPException(status_code=400, detail="Patient signature required")
+    if total_pts > 20000:
+        raise HTTPException(status_code=400, detail="Signature data too large")
+    if body.consent_version not in CONSENT_TEXTS:
+        raise HTTPException(status_code=400, detail="Unknown consent version")
+
+    png = _render_signature_png(body.strokes, body.pad_width, body.pad_height)
+    if len(png) > 2 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Signature image exceeds 2MB")
+    sha256 = hashlib.sha256(png).hexdigest()
+    sig_name = f"consent_addendum_esign_{uuid.uuid4().hex}.png"
+    sig_path = UPLOADS_DIR / sig_name
+    with open(sig_path, "wb") as f:
+        f.write(png)
+    try:
+        await _s3_put_async(sig_path, content_type="image/png")
+    except Exception as exc:
+        logging.warning("S3 sync for addendum e-sign skipped: %s", exc)
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    esign_meta = {
+        "filename": sig_name,
+        "signed_at": now_iso,
+        "consent_version": body.consent_version,
+        "language": body.language,
+        "confirmed_explained": True,
+        "witnessed_by_id": current_user.get("_id"),
+        "witnessed_by_name": current_user.get("name", ""),
+        "witnessed_by_role": current_user.get("role", ""),
+        "sha256": sha256,
+    }
+    addendum = _addition_addendum(procedure, body.tooth_number, body.system, body.diameter, body.length, body.reason or "")
+    addendum["esign"] = esign_meta
+    pdf_bytes = await _build_consent_pdf(procedure, addendum=addendum)
+    pdf_name = f"consent_addendum_{uuid.uuid4().hex}.pdf"
+    pdf_path = UPLOADS_DIR / pdf_name
+    with open(pdf_path, "wb") as f:
+        f.write(pdf_bytes)
+    await _s3_put_async(pdf_path, content_type="application/pdf")
+    return {
+        "ok": True,
+        "consent_form": {
+            "filename": pdf_name,
+            "original_name": f"Consent-Addendum-{addendum['tooth_number']}-eSigned.pdf",
+            "content_type": "application/pdf",
+            "esigned": True,
+            "signature_filename": sig_name,
+            "esign": esign_meta,
+        },
+    }
 
 
 @api_router.post("/procedures/{procedure_id}/upload-consent")
@@ -12727,6 +13319,8 @@ async def serve_upload(
         {"cbct_files.filename": filename},
         {"ios_file": filename},
         {"patient_consent_form.filename": filename},
+        {"additional_consent_forms.filename": filename},
+        {"implant_addition_requests.consent_form.filename": filename},
         {"phase2_data.iopa_files.filename": filename},
         {"phase2_data.opg_file.filename": filename},
         {"phase3_data.iopa_files.filename": filename},
@@ -12758,6 +13352,10 @@ async def serve_upload(
             and procedure["patient_consent_form"].get("filename") == filename
         ):
             orig_filename = procedure["patient_consent_form"].get("original_name") or filename
+        elif any(isinstance(c, dict) and c.get("filename") == filename
+                 for c in (procedure.get("additional_consent_forms") or [])):
+            orig_filename = next(c.get("original_name") or filename for c in procedure["additional_consent_forms"]
+                                 if isinstance(c, dict) and c.get("filename") == filename)
         elif procedure.get("cbct_files"):
             for f in procedure["cbct_files"]:
                 if isinstance(f, dict) and f.get("filename") == filename:

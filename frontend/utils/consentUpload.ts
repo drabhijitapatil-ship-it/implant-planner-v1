@@ -52,6 +52,32 @@ export async function uploadConsentFile(procedureId: string, picked: NonNullable
   return res.data;
 }
 
+/**
+ * Dec 2026 — upload a signed consent WITHOUT attaching it to the case yet
+ * (mid-treatment implant addition: the consent travels with the addition
+ * request and is attached to the case on final approval). Returns
+ * {filename, original_name, content_type}.
+ */
+export async function uploadConsentTemp(picked: NonNullable<PickedFile>) {
+  const name = fileNameFor(picked);
+  const ext = name.slice(name.lastIndexOf('.')).toLowerCase();
+  const type = picked.type && picked.type !== 'application/octet-stream'
+    ? picked.type
+    : TYPE_BY_EXT[ext] || 'application/pdf';
+  const payload = new FormData();
+  if (Platform.OS === 'web') {
+    const blob = await fetch(picked.uri).then(r => r.blob());
+    payload.append('file', blob, name);
+  } else {
+    payload.append('file', { uri: picked.uri, name, type } as any);
+  }
+  const res = await api.post('/uploads/consent-temp', payload, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 120000,
+  });
+  return res.data as { filename: string; original_name: string; content_type: string };
+}
+
 /** A readable reason for a failed file upload, for the error alert. */
 export function uploadErrorMessage(err: any, fallback = 'Could not upload the file'): string {
   const status = err?.response?.status;

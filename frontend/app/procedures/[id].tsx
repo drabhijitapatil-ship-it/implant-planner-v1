@@ -4213,6 +4213,41 @@ export default function ProcedureDetailScreen() {
                 </View>
               );
             })()}
+            {/* Dec 2026: consents for implants added mid-treatment. Each
+                addition carries its own consent; the original consent above
+                stays on file untouched. */}
+            {Array.isArray(procedure.additional_consent_forms) &&
+              procedure.additional_consent_forms.length > 0 && (
+                <View
+                  style={[styles.consentActionRow, { flexDirection: "column", alignItems: "stretch", gap: 6 }]}
+                  testID="additional-consents-row"
+                >
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#37474F" }}>
+                    Consent for added implant{procedure.additional_consent_forms.length > 1 ? "s" : ""}
+                  </Text>
+                  {procedure.additional_consent_forms.map((c: any, i: number) => (
+                    <TouchableOpacity
+                      key={`${c.filename}-${i}`}
+                      style={[styles.consentActionBtn, styles.consentActionBtnSecondary]}
+                      onPress={async () => {
+                        try {
+                          const fileUrl = await mintFileToken(c.filename);
+                          await openDocument(fileUrl, c.filename);
+                        } catch {
+                          Alert.alert("Error", "Could not open consent form");
+                        }
+                      }}
+                      testID={`additional-consent-${i}`}
+                    >
+                      <Ionicons name="document-text-outline" size={16} color="#FFF" />
+                      <Text style={styles.consentActionBtnTextSecondary}>
+                        Site {c.tooth_number}
+                        {c.esigned ? " · e-signed" : ""} · {String(c.uploaded_at || c.attached_at || "").slice(0, 10)}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
             {(procedure.status === "pending_phase1" ||
               procedure.status === "pending_phase2" ||
               procedure.status === "pending_stage2_surgical" ||

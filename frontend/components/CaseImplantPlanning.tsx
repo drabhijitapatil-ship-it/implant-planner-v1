@@ -2001,7 +2001,7 @@ export default function CaseImplantPlanning({
                     {!!(plan as any).added_in_phase && (
                     <View style={[st.revChip, { backgroundColor: '#E1F5FE' }]}
                       testID={`implant-plan-added-${idx}`} data-testid={`implant-plan-added-${idx}`}>
-                      <Text style={[st.revChipText, { color: '#01579B' }]}>Added in Phase {(plan as any).added_in_phase}</Text>
+                      <Text style={[st.revChipText, { color: '#01579B' }]}>{(plan as any).added_after_phase2 && (plan as any).added_in_phase === 2 ? 'Added after Phase 2' : `Added in Phase ${(plan as any).added_in_phase}`}</Text>
                     </View>
                   )}
                   {!!(plan as any).pending_stage2_verification && (

@@ -109,3 +109,78 @@ export async function printConsentTemplate(procedureId: string) {
     Alert.alert('Print failed', msg);
   }
 }
+
+/**
+ * Dec 2026 — Consent ADDENDUM for a mid-treatment implant addition. Same
+ * pre-filled form as the main consent, naming the implants already placed
+ * and the implant being added. `mode` 'print' opens the print dialog,
+ * 'open' opens / shares the PDF.
+ */
+export type AdditionConsentParams = {
+  tooth_number: string;
+  system: string;
+  diameter: string;
+  length: string;
+  reason?: string;
+};
+
+function additionTemplatePath(procedureId: string, p: AdditionConsentParams): string {
+  const qs = Object.entries(p)
+    .filter(([, v]) => v !== undefined && v !== null && String(v) !== '')
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
+    .join('&');
+  return `/procedures/${procedureId}/add-implant/consent-template${qs ? `?${qs}` : ''}`;
+}
+
+export async function openAdditionConsentTemplate(
+  procedureId: string,
+  params: AdditionConsentParams,
+  mode: 'open' | 'print' = 'open',
+) {
+  const path = additionTemplatePath(procedureId, params);
+  try {
+    if (Platform.OS === 'web') {
+      const res = await api.get(path, { responseType: 'blob' });
+      const url = URL.createObjectURL(res.data as Blob);
+      if (mode === 'print') {
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        iframe.src = url;
+        document.body.appendChild(iframe);
+        iframe.onload = () => {
+          try { iframe.contentWindow?.focus(); iframe.contentWindow?.print(); } catch { window.open(url, '_blank'); }
+        };
+        setTimeout(() => { try { document.body.removeChild(iframe); } catch {} URL.revokeObjectURL(url); }, 60000);
+      } else {
+        window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+      }
+      return;
+    }
+    const token = await getToken('access_token');
+    if (!token) {
+      Alert.alert('Session expired', 'Please log in again.');
+      return;
+    }
+    const localUri = `${FileSystem.cacheDirectory}consent_addendum_${procedureId}_${Date.now()}.pdf`;
+    const result = await FileSystem.downloadAsync(`${api.defaults.baseURL || ''}${path}`, localUri, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (result.status !== 200) {
+      Alert.alert('Download failed', `Server returned ${result.status}.`);
+      return;
+    }
+    if (mode === 'print') {
+      await Print.printAsync({ uri: result.uri });
+    } else if (await Sharing.isAvailableAsync()) {
+      await Sharing.shareAsync(result.uri, { mimeType: 'application/pdf', dialogTitle: 'Consent Addendum', UTI: 'com.adobe.pdf' });
+    } else {
+      await WebBrowser.openBrowserAsync(result.uri);
+    }
+  } catch (err: any) {
+    Alert.alert('Consent addendum', err?.response?.data?.detail || err?.message || 'Could not generate the consent addendum');
+  }
+}
