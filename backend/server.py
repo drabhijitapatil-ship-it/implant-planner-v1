@@ -8695,7 +8695,48 @@ _ADDITION_STATUS_PHASE = {
     "stage2_surgical_approved": 4, "pending_stage2_prosthetic": 4,
     "stage2_prosthetic_step1_approved": 4, "pending_final_delivery": 4,
 }
-_ADDITION_CASE_TYPES = {"Multiple Conventional Implants", "All on 4", "All on 6", "All on X"}
+_ADDITION_CASE_TYPES = {"Multiple Conventional Implants", "All on 4", "All on 6", "All on X", "Implant Overdenture",
+                        "Quad Zygoma Implants", "Zygoma and Pterygoid Implants", "Pterygoid and Conventional Implants",
+                        "Zygoma and Conventional Implants", "Zygoma, Pterygoid and Conventional Implants"}
+
+
+def _implant_system_label(imp: Dict[str, Any]) -> str:
+    """'Brand — System' for an implant record (Phase 2 placement, survival replacement or approved addition)."""
+    brand = str(imp.get("brand") or "").strip()
+    system = str(imp.get("system_name") or imp.get("system") or "").strip()
+    if " — " in system:
+        return system
+    if brand and system and not system.lower().startswith(brand.lower()):
+        return f"{brand} — {system}"
+    return system or brand
+
+
+def _norm_system(label: str) -> str:
+    return "".join(ch for ch in str(label or "").lower() if ch.isalnum())
+
+
+def _case_systems_used(proc: Dict[str, Any]) -> List[str]:
+    """Implant systems already used in this case (active implants), unique, in placement order."""
+    out: List[str] = []
+    seen = set()
+    for imp in _resolve_active_implants_inline(proc):
+        if imp.get("_active_in_treatment") is False:
+            continue
+        label = _implant_system_label(imp)
+        key = _norm_system(label)
+        if key and key not in seen:
+            seen.add(key)
+            out.append(label)
+    return out
+
+
+def _system_change_from(proc: Dict[str, Any], selected: str) -> List[str]:
+    """Systems used previously when the selected one is different from all of them (else [])."""
+    used = _case_systems_used(proc)
+    sel = _norm_system(selected)
+    if not used or not sel or any(_norm_system(u) == sel for u in used):
+        return []
+    return used
 _FDI_CODES = {str(q * 10 + t) for q in (1, 2, 3, 4) for t in range(1, 9)}
 
 
@@ -8779,6 +8820,21 @@ async def _notify_addition(user_id: Optional[str], procedure_id: str, message: s
     })
 
 
+@api_router.get("/procedures/{procedure_id}/implant-systems-used")
+async def implant_systems_used(procedure_id: str, current_user: dict = Depends(get_current_user)):
+    """Implant systems already used in the case — the add-implant form warns when a different one is chosen."""
+    try:
+        proc = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
+    except Exception:
+        proc = None
+    if not proc:
+        raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(proc, current_user)
+    if current_user["role"] == "student" and proc.get("student_id") != current_user["_id"]:
+        raise HTTPException(status_code=403, detail="Access denied")
+    return {"systems": _case_systems_used(proc)}
+
+
 @api_router.post("/procedures/{procedure_id}/add-implant")
 async def request_implant_addition(procedure_id: str, payload: ImplantAdditionCreate, current_user: dict = Depends(get_current_user)):
     try:
@@ -8787,6 +8843,7 @@ async def request_implant_addition(procedure_id: str, payload: ImplantAdditionCr
         proc = None
     if not proc:
         raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(proc, current_user)
     role, uid = current_user["role"], current_user["_id"]
     if role == "nurse":
         raise HTTPException(status_code=403, detail="Not permitted")
@@ -8798,7 +8855,7 @@ async def request_implant_addition(procedure_id: str, payload: ImplantAdditionCr
     if phase is None:
         raise HTTPException(status_code=400, detail="Implants can only be added while the case is in Phase 2, 3 or 4")
     if (proc.get("implant_procedure_type") or "") not in _ADDITION_CASE_TYPES:
-        raise HTTPException(status_code=400, detail="Adding implants is only available for Multiple Implants and full-arch (All on 4/6/X) cases")
+        raise HTTPException(status_code=400, detail="Adding implants is only available for Multiple Implants, full-arch (All on 4/6/X), overdenture and Zygoma / Pterygoid cases")
     tooth = payload.tooth_number.strip()
     if tooth not in _FDI_CODES:
         raise HTTPException(status_code=400, detail="Invalid FDI tooth number")
@@ -8814,9 +8871,13 @@ async def request_implant_addition(procedure_id: str, payload: ImplantAdditionCr
     if tooth in active_sites or tooth in pending_sites:
         raise HTTPException(status_code=400, detail=f"Site {tooth} already has an active implant or a pending addition request")
     now_iso = datetime.now(timezone.utc).isoformat()
+    # Different implant system / company from the one(s) already used in this case — warned on screen,
+    # recorded on the request so approvers see it (matters for Phase 4 prosthetic components).
+    system_change_from = _system_change_from(proc, payload.system)
     req = {
         "id": str(uuid.uuid4()),
         **payload.model_dump(),
+        "system_change_from": system_change_from or None,
         "tooth_number": tooth,
         "requested_by_id": uid,
         "requested_by_name": current_user.get("name"),
@@ -8838,6 +8899,8 @@ async def request_implant_addition(procedure_id: str, payload: ImplantAdditionCr
     await db.procedures.update_one({"_id": proc["_id"]}, {"$push": {"implant_addition_requests": req}})
     who = current_user.get("name")
     msg = f"Implant addition (site {tooth}, Phase {phase}) requested by {who} for patient {proc.get('patient_name')}"
+    if system_change_from:
+        msg += f" — Change in Implant System: {' / '.join(system_change_from)} used previously, {payload.system} selected"
     if req["status"] == "approved":
         await _apply_implant_addition(proc, req)
     elif req["status"] == "pending_supervisor":
@@ -8855,6 +8918,7 @@ async def resolve_implant_addition(procedure_id: str, request_id: str, body: Imp
         proc = None
     if not proc:
         raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(proc, current_user)
     reqs = proc.get("implant_addition_requests") or []
     req = next((r for r in reqs if r.get("id") == request_id), None)
     if not req:

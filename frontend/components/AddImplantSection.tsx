@@ -26,7 +26,22 @@ import AugStep2Form, { emptyAugStep2 } from './AugStep2Form';
 import PlacementDatePicker from './PlacementDatePicker';
 import { showUploadPicker } from '../utils/uploadPicker';
 
-const ELIGIBLE_TYPES = ['Multiple Conventional Implants', 'All on 4', 'All on 6', 'All on X', 'Implant Overdenture'];
+const ELIGIBLE_TYPES = ['Multiple Conventional Implants', 'All on 4', 'All on 6', 'All on X', 'Implant Overdenture',
+  'Quad Zygoma Implants', 'Zygoma and Pterygoid Implants', 'Pterygoid and Conventional Implants',
+  'Zygoma and Conventional Implants', 'Zygoma, Pterygoid and Conventional Implants'];
+
+// Same normalisation as the server (_norm_system): compare 'Brand — System' labels ignoring case / punctuation.
+const normSystem = (v: string) => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** Systems used previously when the selected one differs from all of them (else []). */
+export function systemChangeFrom(used: string[], selected: string): string[] {
+  const sel = normSystem(selected);
+  if (!used.length || !sel || used.some(u => normSystem(u) === sel)) return [];
+  return used;
+}
+
+export const systemChangeMessage = (prev: string[], selected: string) =>
+  `Change in Implant System - ${prev.join(' / ')} Implant System used previously and currently selected implant system is ${selected}. Kindly check and proceed.`;
 const STATUS_PHASE: Record<string, number> = {
   phase1_approved: 2, pending_phase2: 2,
   phase2_approved: 3, pending_stage2_surgical: 3,
@@ -78,6 +93,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
   const { user } = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
   const [catalog, setCatalog] = useState<any[]>([]);
+  const [usedSystems, setUsedSystems] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [resolving, setResolving] = useState<string | null>(null);
   const [form, setForm] = useState({
@@ -111,6 +127,9 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
 
   const openModal = async () => {
     setModalOpen(true);
+    api.get(`/procedures/${procedure._id || procedure.id}/implant-systems-used`)
+      .then(r => setUsedSystems(r.data?.systems || []))
+      .catch(() => setUsedSystems([]));
     try {
       // iter-402: same 76-system implant library as Phase 1 / Survival Review.
       // iter-Feb-2026 (v4): For Zygoma/Pterygoid cases, unlock the full
@@ -179,9 +198,23 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
     return null;
   };
 
-  const submit = async () => {
+  const selectedSystem = form.system_is_other ? form.system_other_text.trim() : form.system;
+  const changeFrom = systemChangeFrom(usedSystems, selectedSystem);
+
+  const submit = () => {
     const err = validate();
     if (err) { Alert.alert('Incomplete', err); return; }
+    if (!changeFrom.length) { doSubmit(); return; }
+    // Different implant system / company from the one already used — confirm before adding (Phase 4 components).
+    const msg = systemChangeMessage(changeFrom, selectedSystem);
+    if (Platform.OS === 'web') { if (window.confirm(`Change in Implant System\n\n${msg}`)) doSubmit(); return; }
+    Alert.alert('Change in Implant System', msg, [
+      { text: 'Check again', style: 'cancel' },
+      { text: 'Proceed', onPress: doSubmit },
+    ]);
+  };
+
+  const doSubmit = async () => {
     setSaving(true);
     try {
       const res = await api.post(`/procedures/${procedure._id || procedure.id}/add-implant`, {
@@ -250,6 +283,9 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               <Text style={s.reqTitle}>Site {r.tooth_number} · {r.system} · Ø{r.diameter} × {r.length}mm</Text>
               <Text style={s.reqSub}>Phase {r.phase_at_request} · by {r.requested_by_name} · {String(r.requested_at || '').slice(0, 10)}</Text>
               {!!r.reason && <Text style={s.reqSub}>Reason: {r.reason}</Text>}
+              {Array.isArray(r.system_change_from) && r.system_change_from.length > 0 && (
+                <Text style={s.sysWarnInline}>⚠ Change in Implant System — previously {r.system_change_from.join(' / ')}</Text>
+              )}
               <View style={[s.chip, { backgroundColor: chip.bg }]}>
                 <Text style={[s.chipT, { color: chip.fg }]}>{chip.label}</Text>
               </View>
@@ -299,6 +335,15 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               {form.system_is_other && (
                 <TextInput style={s.input} placeholder="Enter implant system manually" value={form.system_other_text}
                   onChangeText={v => patch({ system_other_text: v })} testID="add-implant-system-other" data-testid="add-implant-system-other" />
+              )}
+              {changeFrom.length > 0 && (
+                <View style={s.sysWarn} testID="add-implant-system-change">
+                  <Ionicons name="warning" size={18} color="#E65100" />
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.sysWarnTitle}>Change in Implant System</Text>
+                    <Text style={s.sysWarnText}>{systemChangeMessage(changeFrom, selectedSystem).replace(/^Change in Implant System - /, '')}</Text>
+                  </View>
+                </View>
               )}
 
               <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -475,6 +520,10 @@ const s = StyleSheet.create({
   pillOn: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
   pillT: { fontSize: 12.5, fontWeight: '700', color: '#546E7A' },
   pillTOn: { color: '#FFF' },
+  sysWarn: { flexDirection: 'row', gap: 8, backgroundColor: '#FFF3E0', borderColor: '#FFB74D', borderWidth: 1, borderRadius: 10, padding: 10, marginTop: 8 },
+  sysWarnTitle: { fontSize: 13, fontWeight: '800', color: '#E65100' },
+  sysWarnText: { fontSize: 12, color: '#5D4037', marginTop: 2, lineHeight: 17 },
+  sysWarnInline: { fontSize: 12, fontWeight: '700', color: '#E65100', marginTop: 3 },
   submitBtn: { backgroundColor: '#2E7D32', borderRadius: 999, paddingVertical: 12, alignItems: 'center', marginTop: 16, marginBottom: 6 },
   submitT: { color: '#FFF', fontSize: 14, fontWeight: '800' },
 });
