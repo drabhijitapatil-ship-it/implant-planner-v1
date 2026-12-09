@@ -170,6 +170,16 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
             return None
         return {i["idx"] for i in implants_of(proc)} if pc == "Immediate Loading Done" else set()
 
+    def phase3_provisional_idxs(proc) -> Optional[set]:
+        """Phase 3 torque applies only to implants carrying a provisional prosthesis (Immediate Loading in
+        Phase 2), minus any given a healing abutment in Phase 3. None until Phase 2 is submitted."""
+        imm = phase2_immediate_idxs(proc)
+        if imm is None:
+            return None
+        ha = ((proc.get("phase3_data") or {}).get("phase3_healing_abutment_config")) or []
+        healed = {i for i, c in enumerate(ha) if isinstance(c, dict) and c.get("mode") in ("standard", "customised")}
+        return imm - healed
+
     async def recommendation(imp: Dict[str, Any], kind: str, stage: str, mua_angled: Optional[bool]) -> Dict[str, Any]:
         """§6.2 — manufacturer value from the implant library for that system & component type, never a generic value."""
         none = {"min": None, "max": None, "source": "none", "text": "No manufacturer value on file", "library_record_id": None, "library_version": None}
@@ -431,6 +441,10 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
         imm = phase2_immediate_idxs(proc)
         if context == "phase2_temporary" and imm is not None and not all_implants:
             imps = [i for i in imps if i["idx"] in imm]  # only immediately loaded implants (Phase 2 Prosthetic Component)
+        if context == "phase3_second_stage" and not all_implants:
+            prov = phase3_provisional_idxs(proc)
+            if prov is not None:
+                imps = [i for i in imps if i["idx"] in prov]  # provisional prosthesis only; healing abutments have no screw torque
         if delayed_temporary_id:
             dt = await db.delayed_temporaries.find_one({"_id": oid(delayed_temporary_id), "procedure_id": pid})
             if not dt:
@@ -589,7 +603,8 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
         visit_date = body.visit_date or date.today().isoformat()
         snap = None
         warns, cfg, todo = [], {}, []
-        imm = phase2_immediate_idxs(proc) if body.context == "phase2_temporary" else None
+        imm = (phase2_immediate_idxs(proc) if body.context == "phase2_temporary"
+               else phase3_provisional_idxs(proc) if body.context == "phase3_second_stage" else None)
         for ii in body.implants:
             imp = imps.get(ii.fdi)
             if not imp or ii.retention not in MATRIX or (imm is not None and imp["idx"] not in imm):

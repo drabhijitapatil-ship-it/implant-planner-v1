@@ -20,15 +20,17 @@ import {
 } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
-import api from '../utils/api';
+import api, { mintFileToken } from '../utils/api';
+import { Linking } from 'react-native';
 import { useAuth } from '../contexts/AuthContext';
 import AugStep2Form, { emptyAugStep2 } from './AugStep2Form';
 import PlacementDatePicker from './PlacementDatePicker';
 import { showUploadPicker } from '../utils/uploadPicker';
 
-const ELIGIBLE_TYPES = ['Multiple Conventional Implants', 'All on 4', 'All on 6', 'All on X', 'Implant Overdenture',
-  'Quad Zygoma Implants', 'Zygoma and Pterygoid Implants', 'Pterygoid and Conventional Implants',
-  'Zygoma and Conventional Implants', 'Zygoma, Pterygoid and Conventional Implants'];
+// Every procedure type except a single conventional implant can add implants mid-treatment.
+const EXCLUDED_TYPES = ['Single Conventional Implant'];
+const PROSTHETIC_COMPONENTS = ['Cover Screw Placed', 'Healing Abutment Placed', 'Immediate Loading Done'];
+const MUA_ANGULATIONS = ['0°', '17°', '30°', '45°'];
 
 // Same normalisation as the server (_norm_system): compare 'Brand — System' labels ignoring case / punctuation.
 const normSystem = (v: string) => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -43,7 +45,6 @@ export function systemChangeFrom(used: string[], selected: string): string[] {
 export const systemChangeMessage = (prev: string[], selected: string) =>
   `Change in Implant System - ${prev.join(' / ')} Implant System used previously and currently selected implant system is ${selected}. Kindly check and proceed.`;
 const STATUS_PHASE: Record<string, number> = {
-  phase1_approved: 2, pending_phase2: 2,
   phase2_approved: 3, pending_stage2_surgical: 3,
   stage2_surgical_approved: 4, pending_stage2_prosthetic: 4,
   stage2_prosthetic_step1_approved: 4, pending_final_delivery: 4,
@@ -89,6 +90,18 @@ const STATUS_CHIP: Record<string, { bg: string; fg: string; label: string }> = {
   declined: { bg: '#FFEBEE', fg: '#C62828', label: 'Declined' },
 };
 
+const EMPTY_FORM = {
+  tooth_number: '', system: '', system_is_other: false, system_other_text: '',
+  diameter: '', length: '', placement_date: '', insertion_torque_ncm: '', isq: '',
+  iopa_url: '', iopa_uploading: false, reason: '',
+  aug_used: 'No' as 'Yes' | 'No',
+  // Phase 2 details for this implant only
+  lot_number: '', prosthetic_component: '', healing_abutment_cuff_height: '',
+  mua_placed: false, mua_angulation: '', mua_cuff_height: '', implant_notes: '',
+  // Patient consent for the additional implant
+  consent: null as null | { filename: string; original_name: string; content_type?: string }, consent_uploading: false,
+};
+
 export default function AddImplantSection({ procedure, onChanged }: { procedure: any; onChanged: () => void }) {
   const { user } = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
@@ -96,16 +109,11 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
   const [usedSystems, setUsedSystems] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [resolving, setResolving] = useState<string | null>(null);
-  const [form, setForm] = useState({
-    tooth_number: '', system: '', system_is_other: false, system_other_text: '',
-    diameter: '', length: '', placement_date: '', insertion_torque_ncm: '', isq: '',
-    iopa_url: '', iopa_uploading: false, reason: '',
-    aug_used: 'No' as 'Yes' | 'No', augmentation: emptyAugStep2(),
-  });
+  const [form, setForm] = useState({ ...EMPTY_FORM, augmentation: emptyAugStep2() });
   const patch = (p: Partial<typeof form>) => setForm(prev => ({ ...prev, ...p }));
 
   const phase = STATUS_PHASE[procedure?.status];
-  const eligibleType = ELIGIBLE_TYPES.includes(procedure?.implant_procedure_type || '');
+  const eligibleType = !!procedure?.implant_procedure_type && !EXCLUDED_TYPES.includes(procedure.implant_procedure_type);
   const requests: any[] = procedure?.implant_addition_requests || [];
   const role = user?.role;
   const canAdd = eligibleType && !!phase && (
@@ -127,6 +135,15 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
 
   const openModal = async () => {
     setModalOpen(true);
+    // Full-arch Phase 2 records one prosthetic component / MUA choice for the whole arch —
+    // start the new implant from the same values (editable).
+    const p2 = procedure?.phase2_data || {};
+    if (!form.prosthetic_component && PROSTHETIC_COMPONENTS.includes(p2.prosthetic_component)) {
+      patch({
+        prosthetic_component: p2.prosthetic_component,
+        ...(p2.multi_unit_abutment_placed === 'yes' || p2.mua_placed === true ? { mua_placed: true } : {}),
+      });
+    }
     api.get(`/procedures/${procedure._id || procedure.id}/implant-systems-used`)
       .then(r => setUsedSystems(r.data?.systems || []))
       .catch(() => setUsedSystems([]));
@@ -188,12 +205,46 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
     }
   };
 
+  const openFile = async (filename: string) => {
+    try { await Linking.openURL(await mintFileToken(filename)); }
+    catch { Alert.alert('Error', 'Could not open the file'); }
+  };
+
+  const handleConsent = async () => {
+    try {
+      setModalOpen(false);
+      await new Promise(r => setTimeout(r, 250));
+      const picked = await showUploadPicker(['application/pdf', 'image/png', 'image/jpeg', 'image/heic', 'image/heif']);
+      setModalOpen(true);
+      if (!picked) return;
+      patch({ consent_uploading: true });
+      const fd = new FormData();
+      if (Platform.OS === 'web') {
+        const blob = await (await fetch(picked.uri)).blob();
+        // @ts-ignore RN-web FormData accepts File.
+        fd.append('file', new File([blob], picked.name || 'consent.pdf', { type: picked.type || 'application/pdf' }));
+      } else {
+        // @ts-ignore native FormData blob shape.
+        fd.append('file', { uri: picked.uri, name: picked.name || 'consent.pdf', type: picked.type || 'application/pdf' });
+      }
+      const up = await api.post('/uploads/consent-temp', fd, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120000 });
+      if (!up.data?.filename) throw new Error('Upload returned no filename');
+      patch({ consent: { filename: up.data.filename, original_name: up.data.original_name, content_type: up.data.content_type }, consent_uploading: false });
+    } catch (e: any) {
+      setModalOpen(true);
+      patch({ consent_uploading: false });
+      Alert.alert('Upload failed', e?.response?.data?.detail || e?.message || 'Could not upload the consent form.');
+    }
+  };
+
   const validate = (): string | null => {
     if (!form.tooth_number) return 'Select the FDI tooth site.';
     if (!form.system || (form.system_is_other && !form.system_other_text.trim())) return 'Select or enter the implant system.';
     if (!form.diameter || !form.length) return 'Enter diameter and length.';
     if (!form.placement_date) return 'Select the placement date.';
     if (!form.iopa_url) return 'IOPA radiograph is mandatory.';
+    if (!form.prosthetic_component) return 'Select the prosthetic component placed on this implant.';
+    if (!form.consent) return 'Upload the patient consent form for this additional implant.';
     if (form.reason.trim().length < 3) return 'Enter the reason for adding this implant.';
     return null;
   };
@@ -228,9 +279,17 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
         iopa_url: form.iopa_url,
         reason: form.reason.trim(),
         augmentation: form.aug_used === 'Yes' ? form.augmentation : null,
+        lot_number: form.lot_number.trim(),
+        prosthetic_component: form.prosthetic_component,
+        healing_abutment_cuff_height: form.prosthetic_component === 'Healing Abutment Placed' ? (form.healing_abutment_cuff_height.trim() || null) : null,
+        mua_placed: form.mua_placed,
+        mua_angulation: form.mua_placed ? (form.mua_angulation || null) : null,
+        mua_cuff_height: form.mua_placed ? (form.mua_cuff_height.trim() || null) : null,
+        implant_notes: form.implant_notes.trim() || null,
+        consent_form: form.consent,
       });
       setModalOpen(false);
-      setForm({ tooth_number: '', system: '', system_is_other: false, system_other_text: '', diameter: '', length: '', placement_date: '', insertion_torque_ncm: '', isq: '', iopa_url: '', iopa_uploading: false, reason: '', aug_used: 'No', augmentation: emptyAugStep2() });
+      setForm({ ...EMPTY_FORM, augmentation: emptyAugStep2() });
       Alert.alert('Submitted', res.data?.request?.status === 'approved'
         ? 'Implant added to this case.'
         : 'Implant addition submitted for approval.');
@@ -283,6 +342,21 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               <Text style={s.reqTitle}>Site {r.tooth_number} · {r.system} · Ø{r.diameter} × {r.length}mm</Text>
               <Text style={s.reqSub}>Phase {r.phase_at_request} · by {r.requested_by_name} · {String(r.requested_at || '').slice(0, 10)}</Text>
               {!!r.reason && <Text style={s.reqSub}>Reason: {r.reason}</Text>}
+              {(!!r.consent_form?.filename || !!r.iopa_url) && (
+                <View style={{ flexDirection: 'row', gap: 14, marginTop: 4 }}>
+                  {!!r.consent_form?.filename && (
+                    <TouchableOpacity onPress={() => openFile(r.consent_form.filename)} testID={`implant-addition-consent-${r.id}`}>
+                      <Text style={s.fileLink}>View consent</Text>
+                    </TouchableOpacity>
+                  )}
+                  {!!r.iopa_url && (
+                    <TouchableOpacity onPress={() => openFile(r.iopa_url)} testID={`implant-addition-iopa-${r.id}`}>
+                      <Text style={s.fileLink}>View IOPA</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
+              {!!r.prosthetic_component && <Text style={s.reqSub}>{r.prosthetic_component}{r.lot_number ? ` · Lot ${r.lot_number}` : ''}</Text>}
               {Array.isArray(r.system_change_from) && r.system_change_from.length > 0 && (
                 <Text style={s.sysWarnInline}>⚠ Change in Implant System — previously {r.system_change_from.join(' / ')}</Text>
               )}
@@ -401,6 +475,66 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                 )}
               </TouchableOpacity>
 
+              <Text style={s.sectionHint}>Phase 2 details for this implant only — the earlier implants' Phase 2 record stays as it is.</Text>
+
+              <Text style={s.lbl}>Lot number</Text>
+              <TextInput style={s.input} placeholder="From the implant box" value={form.lot_number}
+                onChangeText={v => patch({ lot_number: v })} testID="add-implant-lot" data-testid="add-implant-lot" />
+
+              <Text style={s.lbl}>Prosthetic Component *</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+                {PROSTHETIC_COMPONENTS.map(pc => (
+                  <TouchableOpacity key={pc} style={[s.pill, form.prosthetic_component === pc && s.pillOn]}
+                    onPress={() => patch({ prosthetic_component: pc })} testID={`add-implant-pc-${pc}`}>
+                    <Text style={[s.pillT, form.prosthetic_component === pc && s.pillTOn]}>{pc}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              {form.prosthetic_component === 'Healing Abutment Placed' && (
+                <>
+                  <Text style={s.lbl}>Healing abutment cuff height (mm)</Text>
+                  <TextInput style={s.input} placeholder="e.g. 3" keyboardType="decimal-pad" value={form.healing_abutment_cuff_height}
+                    onChangeText={v => patch({ healing_abutment_cuff_height: v })} testID="add-implant-ha-cuff" />
+                </>
+              )}
+
+              <Text style={s.lbl}>Multi-unit abutment placed?</Text>
+              <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
+                {([[true, 'Yes'], [false, 'No']] as const).map(([v, l]) => (
+                  <TouchableOpacity key={l} style={[s.pill, form.mua_placed === v && s.pillOn]} onPress={() => patch({ mua_placed: v })} testID={`add-implant-mua-${l}`}>
+                    <Text style={[s.pillT, form.mua_placed === v && s.pillTOn]}>{l}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              {form.mua_placed && (
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.lbl}>Angulation</Text>
+                    <Dropdown value={form.mua_angulation} options={MUA_ANGULATIONS} placeholder="Select" onChange={v => patch({ mua_angulation: v })} testID="add-implant-mua-ang" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.lbl}>Cuff height (mm)</Text>
+                    <TextInput style={s.input} placeholder="e.g. 2.5" keyboardType="decimal-pad" value={form.mua_cuff_height}
+                      onChangeText={v => patch({ mua_cuff_height: v })} testID="add-implant-mua-cuff" />
+                  </View>
+                </View>
+              )}
+
+              <Text style={s.lbl}>Patient Consent Form (for this implant) *</Text>
+              <TouchableOpacity style={[s.iopaBtn, !!form.consent && s.iopaBtnDone]} onPress={handleConsent}
+                disabled={form.consent_uploading} testID="add-implant-consent-btn" data-testid="add-implant-consent-btn">
+                {form.consent_uploading ? <ActivityIndicator size="small" color="#1565C0" /> : (
+                  <>
+                    <Ionicons name={form.consent ? 'checkmark-circle' : 'document-attach-outline'} size={16}
+                      color={form.consent ? '#2E7D32' : '#1565C0'} />
+                    <Text style={[s.iopaT, !!form.consent && { color: '#2E7D32' }]} numberOfLines={1}>
+                      {form.consent ? `Consent uploaded · ${form.consent.original_name}` : 'Upload consent form (mandatory)'}
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
+              <Text style={s.sectionHint}>The original consent form stays on the case; this one is added beside it.</Text>
+
               <Text style={s.lbl}>Bone and Soft Tissue Augmentation</Text>
               <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
                 <TouchableOpacity style={[s.pill, form.aug_used === 'Yes' && s.pillOn]}
@@ -415,6 +549,10 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               {form.aug_used === 'Yes' && (
                 <AugStep2Form value={form.augmentation} onChange={(v: any) => patch({ augmentation: v })} testPrefix="add-implant-aug" />
               )}
+
+              <Text style={s.lbl}>Notes</Text>
+              <TextInput style={s.input} placeholder="Optional notes for this implant" value={form.implant_notes}
+                onChangeText={v => patch({ implant_notes: v })} multiline testID="add-implant-notes" />
 
               <Text style={s.lbl}>Reason for Addition *</Text>
               <TextInput style={[s.input, { minHeight: 64, textAlignVertical: 'top' }]} multiline
@@ -520,6 +658,8 @@ const s = StyleSheet.create({
   pillOn: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
   pillT: { fontSize: 12.5, fontWeight: '700', color: '#546E7A' },
   pillTOn: { color: '#FFF' },
+  fileLink: { fontSize: 12, fontWeight: '700', color: '#1565C0', textDecorationLine: 'underline' },
+  sectionHint: { fontSize: 12, color: '#546E7A', marginTop: 12, fontStyle: 'italic' },
   sysWarn: { flexDirection: 'row', gap: 8, backgroundColor: '#FFF3E0', borderColor: '#FFB74D', borderWidth: 1, borderRadius: 10, padding: 10, marginTop: 8 },
   sysWarnTitle: { fontSize: 13, fontWeight: '800', color: '#E65100' },
   sysWarnText: { fontSize: 12, color: '#5D4037', marginTop: 2, lineHeight: 17 },

@@ -8,20 +8,46 @@ import { Platform } from 'react-native';
 import { fetch as expoFetch } from 'expo/fetch';
 import api, { getToken } from '../../utils/api';
 
+// Forms carrying React Native {uri,name,type} parts — these go through axios (XHR), which
+// streams the file natively, instead of expo/fetch.
+const rnPartForms = new WeakSet<FormData>();
+
+function mimeFor(name: string): string {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  return ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic: 'image/heic', heif: 'image/heif',
+    webp: 'image/webp', pdf: 'application/pdf' } as Record<string, string>)[ext] || 'image/jpeg';
+}
+
 export async function appendFile(form: FormData, field: string, uri: string, name: string) {
   if (Platform.OS === 'web') {
     const blob = await (await fetch(uri)).blob();
     form.append(field, blob, name);
-  } else {
+    return;
+  }
+  // Android: React Native's Blob cannot be built from an ArrayBuffer ("Creating blobs from
+  // 'ArrayBuffer' and 'ArrayBufferView' are not supported"), so expo/fetch(...).blob() fails
+  // there — send the file as a native {uri,name,type} part, as the IOPA / OPG uploads do.
+  if (Platform.OS === 'android') {
+    form.append(field, { uri, name, type: mimeFor(name) } as any);
+    rnPartForms.add(form);
+    return;
+  }
+  try {
     const res = await expoFetch(uri);
     const blob = await res.blob();
     if (!blob || blob.size === 0) throw new Error('The selected file could not be read on this device. Please pick it again.');
     form.append(field, blob, name);
+  } catch {
+    form.append(field, { uri, name, type: mimeFor(name) } as any);
+    rnPartForms.add(form);
   }
 }
 
 export async function uploadForm<T = any>(path: string, form: FormData, timeoutMs = 120000): Promise<{ data: T }> {
   if (Platform.OS === 'web') return api.post<T>(path, form, { timeout: timeoutMs });
+  if (rnPartForms.has(form)) {
+    return api.post<T>(path, form, { timeout: timeoutMs, headers: { 'Content-Type': 'multipart/form-data' } });
+  }
   // Native: send with expo/fetch (the same implementation that produced the Blob
   // parts) — axios/XHR can serialise expo Blobs as empty parts, which the server
   // rejects as "not a readable image".
