@@ -66,12 +66,14 @@ export default function RescheduleModal({
   const [reason, setReason] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
-  // iter-274/275: per-date slot map — captures the actual booked times
-  // ("10:00", "14:00", or raw values like "2:00 PM") so we can both:
-  //   • compute calendar density dots (iter-274)
-  //   • show a per-slot Booked/Free tag below each time pill (iter-275).
-  // Drafts and the current case being rescheduled are excluded.
-  const [bookedSlotsMap, setBookedSlotsMap] = useState<Record<string, string[]>>({});
+  // Department slot setup for the picked date (mode, that day's slots, seats per
+  // slot, full slots) — scoped to THIS case's department, excluding the case itself.
+  type DayInfo = { mode: 'default' | 'custom' | 'open'; daySlots: { time: string; label: string }[];
+    full: Record<string, any>; counts: Record<string, number>; seats: number };
+  const [dayInfo, setDayInfo] = useState<DayInfo | null>(null);
+  // Month occupancy for the calendar dots: date -> { booked, capacity }.
+  const [monthMap, setMonthMap] = useState<Record<string, { booked: number; capacity: number | null }>>({});
+  const [calMonth, setCalMonth] = useState<string>((currentDate || isoToday()).slice(0, 7));
 
   // Reset state every time the modal is re-opened so we don't carry
   // over a half-typed reason from a previous attempt.
@@ -82,34 +84,65 @@ export default function RescheduleModal({
       setReason('');
       setSubmitting(false);
       setShowCalendar(false);
+      setCalMonth((currentDate || isoToday()).slice(0, 7));
     }
   }, [visible, currentDate, currentTime]);
 
-  // iter-274: fetch booking density once per open.
+  React.useEffect(() => {
+    if (!visible || !/^\d{4}-\d{2}-\d{2}$/.test(newDate)) return;
+    let cancelled = false;
+    api.get(`/procedures/slots/${newDate}`, { params: { procedure_id: procedureId } })
+      .then(({ data }) => {
+        if (cancelled) return;
+        setDayInfo({
+          mode: data?.mode || 'default',
+          daySlots: data?.day_slots || [],
+          full: data?.booked_slots || {},
+          counts: data?.slot_counts || {},
+          seats: data?.seats_per_slot || 1,
+        });
+      })
+      .catch(() => { if (!cancelled) setDayInfo(null); });
+    return () => { cancelled = true; };
+  }, [visible, newDate, procedureId]);
+
   React.useEffect(() => {
     if (!visible) return;
     let cancelled = false;
-    (async () => {
-      try {
-        const { data } = await api.get('/procedures');
-        if (cancelled || !Array.isArray(data)) return;
-        const map: Record<string, string[]> = {};
-        for (const p of data) {
-          if (!p?.procedure_date || !p?.procedure_time) continue;
-          if (p.status === 'draft') continue;
-          if (String(p.id) === String(procedureId)) continue; // exclude self
-          const norm = normaliseTime(String(p.procedure_time));
-          const arr = map[p.procedure_date] || [];
-          if (!arr.includes(norm)) arr.push(norm);
-          map[p.procedure_date] = arr;
+    api.get(`/procedures/slots-month/${calMonth}`)
+      .then(({ data }) => {
+        if (cancelled) return;
+        const m: Record<string, { booked: number; capacity: number | null }> = {};
+        for (const [d, v] of Object.entries<any>(data?.days || {})) {
+          m[d] = { booked: v?.booked ?? Object.keys(v?.slots || {}).length, capacity: v?.capacity ?? v?.total ?? null };
         }
-        setBookedSlotsMap(map);
-      } catch {
-        // best-effort — calendar still works without dots
-      }
-    })();
+        // Replace this month outright so deleted / cancelled bookings drop off.
+        setMonthMap((prev) => {
+          const next: typeof prev = {};
+          for (const [d, v] of Object.entries(prev)) if (!d.startsWith(`${calMonth}-`)) next[d] = v;
+          return { ...next, ...m };
+        });
+      })
+      .catch(() => {}); // best-effort — calendar still works without dots
     return () => { cancelled = true; };
-  }, [visible, procedureId]);
+  }, [visible, calMonth]);
+
+  const mode = dayInfo?.mode || 'default';
+  const seats = dayInfo?.seats || 1;
+  const fmt12 = (t: string) => {
+    const [h, mi] = t.split(':').map(Number);
+    return `${h % 12 || 12}:${String(mi || 0).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  };
+  // Time choices for the picked date, following the department's slot mode.
+  const timeSlots = useMemo(() => {
+    if (mode === 'custom') return (dayInfo?.daySlots || []).map((x) => ({ value: x.time, label: x.label || fmt12(x.time) }));
+    if (mode === 'open') return Array.from({ length: 11 }, (_, i) => {
+      const t = `${String(8 + i).padStart(2, '0')}:00`;
+      return { value: t, label: fmt12(t) };
+    });
+    const d = new Date(`${newDate}T00:00:00`);
+    return d.getDay() === 6 ? TIME_SLOTS.filter((x) => x.value === '10:00') : TIME_SLOTS;
+  }, [mode, dayInfo, newDate]);
 
   const dateError = useMemo(() => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
@@ -117,10 +150,14 @@ export default function RescheduleModal({
     }
     const d = new Date(`${newDate}T00:00:00`);
     if (Number.isNaN(d.getTime())) return 'Pick a valid date';
-    if (d.getDay() === 0) return 'Sundays are not available for scheduling';
-    if (d.getDay() === 6 && newTime !== '10:00') return 'Saturdays only allow the 10:00 AM slot';
+    if (mode === 'default') {
+      if (d.getDay() === 0) return 'Sundays are not available for scheduling';
+      if (d.getDay() === 6 && newTime !== '10:00') return 'Saturdays only allow the 10:00 AM slot';
+    }
+    if (dayInfo && timeSlots.length === 0) return 'No procedure slots are configured for this day';
+    if (dayInfo && mode !== 'open' && !timeSlots.some((x) => x.value === newTime)) return 'Pick one of the time slots below';
     return null;
-  }, [newDate, newTime]);
+  }, [newDate, newTime, mode, dayInfo, timeSlots]);
 
   const sameAsCurrent = newDate === currentDate && newTime === currentTime;
 
@@ -132,27 +169,21 @@ export default function RescheduleModal({
   // only allow 1 slot so a single booking already saturates the day.
   const markedDates = useMemo(() => {
     const m: Record<string, any> = {};
-    for (const [date, slots] of Object.entries(bookedSlotsMap)) {
-      const count = slots.length;
-      let dotColor: string | null = null;
-      const isSat = new Date(`${date}T00:00:00`).getDay() === 6;
-      if (count >= 2 || (isSat && count >= 1)) dotColor = '#C62828';
-      else if (count === 1) dotColor = '#F9A825';
-      if (dotColor) m[date] = { marked: true, dotColor };
+    for (const [date, v] of Object.entries(monthMap)) {
+      if (!v.booked) continue;
+      const full = v.capacity != null && v.booked >= v.capacity;
+      m[date] = { marked: true, dotColor: full ? '#C62828' : '#F9A825' };
     }
     if (newDate) {
       m[newDate] = { ...(m[newDate] || {}), selected: true, selectedColor: '#1565C0' };
     }
     return m;
-  }, [bookedSlotsMap, newDate]);
+  }, [monthMap, newDate]);
 
-  // iter-275: helper used by each time-slot pill to show a live Booked/Free
-  // tag that reacts to the picked date.
-  const isSlotBooked = (slotValue: string): boolean => {
-    if (!newDate) return false;
-    const taken = bookedSlotsMap[newDate] || [];
-    return taken.includes(normaliseTime(slotValue));
-  };
+  // Full = every seat of that slot is taken (open mode: the server checks overlaps).
+  const isSlotBooked = (slotValue: string): boolean =>
+    !!dayInfo && dayInfo.mode !== 'open' && !!dayInfo.full[normaliseTime(slotValue)];
+  const seatsUsed = (slotValue: string): number => dayInfo?.counts[normaliseTime(slotValue)] || 0;
 
   const minDate = isoToday();
 
@@ -229,7 +260,8 @@ export default function RescheduleModal({
                   minDate={minDate}
                   current={newDate || minDate}
                   markedDates={markedDates}
-                  disabledDaysIndexes={[0] /* block Sundays */}
+                  disabledDaysIndexes={mode === 'default' ? [0] /* block Sundays */ : []}
+                  onMonthChange={(mo: any) => setCalMonth(`${mo.year}-${String(mo.month).padStart(2, '0')}`)}
                   onDayPress={(day: any) => {
                     setNewDate(day.dateString);
                     setShowCalendar(false);
@@ -264,7 +296,7 @@ export default function RescheduleModal({
 
             <Text style={s.label}>New time</Text>
             <View style={s.slotRow}>
-              {TIME_SLOTS.map(slot => {
+              {timeSlots.map(slot => {
                 const active = newTime === slot.value;
                 const booked = isSlotBooked(slot.value);
                 return (
@@ -287,7 +319,7 @@ export default function RescheduleModal({
                       <Text style={[
                         s.slotStatusTxt,
                         { color: active ? '#FFFFFF' : booked ? '#C62828' : '#2E7D32' },
-                      ]}>{booked ? 'Booked' : 'Free'}</Text>
+                      ]}>{booked ? (seats > 1 ? 'Full' : 'Booked') : seats > 1 && seatsUsed(slot.value) > 0 ? `${seatsUsed(slot.value)}/${seats}` : 'Free'}</Text>
                     </View>
                   </TouchableOpacity>
                 );

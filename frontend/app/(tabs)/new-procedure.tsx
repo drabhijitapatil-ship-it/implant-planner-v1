@@ -1773,6 +1773,9 @@ export default function NewProcedureScreen() {
     { time: string; label: string; days: string[] }[]
   >([]);
   const [openWindowHours, setOpenWindowHours] = useState<number>(2);
+  // Department chairs: a slot is locked only when all its seats are booked.
+  const [seatsPerSlot, setSeatsPerSlot] = useState<number>(1);
+  const [slotCounts, setSlotCounts] = useState<Record<string, number>>({});
   // Open-mode manual time entry (hour 1-12 + minute + AM/PM), composed into
   // formData.procedure_time as 24h "HH:MM" on change.
   const [openHour, setOpenHour] = useState<number | null>(null);
@@ -1892,6 +1895,8 @@ export default function NewProcedureScreen() {
         setBookedSlots(res.data?.booked_slots || {});
         setSchedMode(res.data?.mode || "default");
         setDaySlots(res.data?.day_slots || []);
+        setSeatsPerSlot(res.data?.seats_per_slot || 1);
+        setSlotCounts(res.data?.slot_counts || {});
         if (res.data?.open_window_hours)
           setOpenWindowHours(res.data.open_window_hours);
       } catch {
@@ -1913,6 +1918,8 @@ export default function NewProcedureScreen() {
           setBookedSlots(res.data?.booked_slots || {});
           setSchedMode(res.data?.mode || "default");
           setDaySlots(res.data?.day_slots || []);
+          setSeatsPerSlot(res.data?.seats_per_slot || 1);
+          setSlotCounts(res.data?.slot_counts || {});
           if (res.data?.open_window_hours)
             setOpenWindowHours(res.data.open_window_hours);
         })
@@ -4537,7 +4544,7 @@ export default function NewProcedureScreen() {
                 (() => {
                   const d = new Date(formData.procedure_date + "T00:00:00");
                   const dayOfWeek = d.getDay();
-                  if (dayOfWeek === 0) {
+                  if (dayOfWeek === 0 && schedMode === "default") {
                     return (
                       <View
                         style={[
@@ -4567,9 +4574,29 @@ export default function NewProcedureScreen() {
                     "Sat",
                   ];
                   const dayName = dayNames[dayOfWeek];
-                  const availableSlots = PROCEDURE_TIME_SLOTS.filter((sl) =>
-                    sl.days.includes(dayName),
-                  );
+                  // Same department slot mode as regular case booking.
+                  const fmt12 = (t: string) => {
+                    const [h, m] = t.split(":").map(Number);
+                    return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+                  };
+                  const availableSlots =
+                    schedMode === "custom"
+                      ? daySlots.map((x) => ({ value: x.time, label: x.label || fmt12(x.time) }))
+                      : schedMode === "open"
+                        ? Array.from({ length: 11 }, (_, i) => {
+                            const t = `${String(8 + i).padStart(2, "0")}:00`;
+                            return { value: t, label: fmt12(t) };
+                          })
+                        : PROCEDURE_TIME_SLOTS.filter((sl) => sl.days.includes(dayName));
+                  if (availableSlots.length === 0) {
+                    return (
+                      <View style={[styles.riskBadge, { backgroundColor: "#FFF3E0" }]}>
+                        <Text style={{ color: "#E65100", fontWeight: "600", fontSize: 13 }}>
+                          No procedure slots are configured for this day.
+                        </Text>
+                      </View>
+                    );
+                  }
                   return (
                     <View style={styles.fieldContainer}>
                       <Text style={styles.label}>
@@ -4615,14 +4642,22 @@ export default function NewProcedureScreen() {
                                   />
                                 )}
                               </TouchableOpacity>
-                              {isBooked && (
-                                <Text
-                                  style={styles.bookedInfo}
-                                  numberOfLines={1}
-                                >
-                                  {booked.patient_name} ({booked.scheduled_by})
-                                </Text>
-                              )}
+                              {(() => {
+                                const n = slotCounts[slot.value] || 0;
+                                if (isBooked)
+                                  return (
+                                    <Text style={styles.bookedInfo} numberOfLines={1}>
+                                      {seatsPerSlot > 1 ? `Full · ${seatsPerSlot}/${seatsPerSlot} seats` : `${booked.patient_name} (${booked.scheduled_by})`}
+                                    </Text>
+                                  );
+                                if (seatsPerSlot > 1 && n > 0)
+                                  return (
+                                    <Text style={styles.bookedInfo} numberOfLines={1}>
+                                      {n}/{seatsPerSlot} seats booked
+                                    </Text>
+                                  );
+                                return null;
+                              })()}
                             </View>
                           );
                         })}
@@ -4767,14 +4802,22 @@ export default function NewProcedureScreen() {
                                   />
                                 )}
                               </TouchableOpacity>
-                              {isBooked && (
-                                <Text
-                                  style={styles.bookedInfo}
-                                  numberOfLines={1}
-                                >
-                                  {booked.patient_name} ({booked.scheduled_by})
-                                </Text>
-                              )}
+                              {(() => {
+                                const n = slotCounts[slot.value] || 0;
+                                if (isBooked)
+                                  return (
+                                    <Text style={styles.bookedInfo} numberOfLines={1}>
+                                      {seatsPerSlot > 1 ? `Full · ${seatsPerSlot}/${seatsPerSlot} seats` : `${booked.patient_name} (${booked.scheduled_by})`}
+                                    </Text>
+                                  );
+                                if (seatsPerSlot > 1 && n > 0)
+                                  return (
+                                    <Text style={styles.bookedInfo} numberOfLines={1}>
+                                      {n}/{seatsPerSlot} seats booked
+                                    </Text>
+                                  );
+                                return null;
+                              })()}
                             </View>
                           );
                         })}
@@ -4861,11 +4904,22 @@ export default function NewProcedureScreen() {
                                 />
                               )}
                             </TouchableOpacity>
-                            {isBooked && (
-                              <Text style={styles.bookedInfo} numberOfLines={1}>
-                                {booked.patient_name} ({booked.scheduled_by})
-                              </Text>
-                            )}
+                            {(() => {
+                              const n = slotCounts[slot.time] || 0;
+                              if (isBooked)
+                                return (
+                                  <Text style={styles.bookedInfo} numberOfLines={1}>
+                                    {seatsPerSlot > 1 ? `Full · ${seatsPerSlot}/${seatsPerSlot} seats` : `${booked.patient_name} (${booked.scheduled_by})`}
+                                  </Text>
+                                );
+                              if (seatsPerSlot > 1 && n > 0)
+                                return (
+                                  <Text style={styles.bookedInfo} numberOfLines={1}>
+                                    {n}/{seatsPerSlot} seats booked
+                                  </Text>
+                                );
+                              return null;
+                            })()}
                           </View>
                         );
                       })}
