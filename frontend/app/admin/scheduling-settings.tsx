@@ -118,6 +118,8 @@ export default function SchedulingSettingsScreen() {
   const [mode, setMode] = useState<'default' | 'custom' | 'open'>('default');
   const [customSlots, setCustomSlots] = useState<CustomSlot[]>([emptySlot()]);
   const [openWindowHours, setOpenWindowHours] = useState('2');
+  // Chairs in the operatory: how many cases can share one slot.
+  const [seatsPerSlot, setSeatsPerSlot] = useState('1');
   const [activePickerSlotIdx, setActivePickerSlotIdx] = useState<number | null>(null);
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [usesDeptOverride, setUsesDeptOverride] = useState(false);
@@ -130,6 +132,7 @@ export default function SchedulingSettingsScreen() {
       setCustomSlots([emptySlot()]);
     }
     setOpenWindowHours(cfg?.open_window_hours ? String(cfg.open_window_hours) : '2');
+    setSeatsPerSlot(cfg?.seats_per_slot ? String(cfg.seats_per_slot) : '1');
   };
 
   const load = async () => {
@@ -251,9 +254,14 @@ export default function SchedulingSettingsScreen() {
         return;
       }
     }
+    const seats = parseInt(seatsPerSlot, 10);
+    if (Number.isNaN(seats) || seats < 1 || seats > 20) {
+      Alert.alert('Invalid seats', 'Seats per slot must be a whole number between 1 and 20.');
+      return;
+    }
     setSaving(true);
     try {
-      const payload: any = { mode };
+      const payload: any = { mode, seats_per_slot: seats };
       if (mode === 'custom') {
         payload.custom_slots = customSlots.map(s => ({ time: s.time, label: s.label || formatTime(s.time), days: s.days }));
       } else if (mode === 'open') {
@@ -578,6 +586,26 @@ export default function SchedulingSettingsScreen() {
                 )}
               </View>
             )}
+
+            <View style={s.modeBody}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Text style={s.durationLabel}>Seats per slot</Text>
+                <TextInput
+                  style={s.durationInput}
+                  value={seatsPerSlot}
+                  onChangeText={(v) => setSeatsPerSlot(v.replace(/[^0-9]/g, ''))}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  testID="seats-per-slot"
+                />
+                <Text style={s.durationUnit}>{parseInt(seatsPerSlot, 10) === 1 ? 'chair' : 'chairs'}</Text>
+              </View>
+              <Text style={s.modeBodyHint}>
+                {mode === 'open'
+                  ? `Up to ${parseInt(seatsPerSlot, 10) || 1} booking(s) may overlap at the same time.`
+                  : `Each time slot can be booked for up to ${parseInt(seatsPerSlot, 10) || 1} patient(s) — one per chair.`}
+              </Text>
+            </View>
 
             <TouchableOpacity
               style={[s.saveBtnSolid, saving && { opacity: 0.6 }]}

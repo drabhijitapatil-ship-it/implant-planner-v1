@@ -309,7 +309,17 @@ DEFAULT_SCHEDULING_CONFIG: Dict[str, Any] = {
     "mode": "default",
     "custom_slots": [],       # [{"time": "HH:MM", "label": str, "days": ["Mon", ...]}]
     "open_window_hours": 2.0,
+    # Chairs / seats in the department's operatory: how many cases can be booked
+    # into the same slot (open mode: how many bookings may overlap). 1 = legacy.
+    "seats_per_slot": 1,
 }
+
+
+def _seats_per_slot(cfg: Dict[str, Any]) -> int:
+    try:
+        return max(1, min(20, int(cfg.get("seats_per_slot") or 1)))
+    except (TypeError, ValueError):
+        return 1
 _WEEKDAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 
@@ -5087,6 +5097,7 @@ class SchedulingConfigUpdate(BaseModel):
     mode: str  # "default" | "custom" | "open"
     custom_slots: Optional[List[CustomSlotIn]] = None
     open_window_hours: Optional[float] = None
+    seats_per_slot: Optional[int] = None
 
 
 def _build_scheduling_config(payload: SchedulingConfigUpdate) -> Dict[str, Any]:
@@ -5096,7 +5107,10 @@ def _build_scheduling_config(payload: SchedulingConfigUpdate) -> Dict[str, Any]:
         raise HTTPException(status_code=400, detail="mode must be 'default', 'custom', or 'open'")
 
     valid_days = set(_WEEKDAY_NAMES)
-    cfg: Dict[str, Any] = {"mode": payload.mode, "custom_slots": [], "open_window_hours": 2.0}
+    seats = payload.seats_per_slot if payload.seats_per_slot is not None else 1
+    if seats < 1 or seats > 20:
+        raise HTTPException(status_code=400, detail="Seats per slot must be between 1 and 20")
+    cfg: Dict[str, Any] = {"mode": payload.mode, "custom_slots": [], "open_window_hours": 2.0, "seats_per_slot": seats}
 
     if payload.mode == "custom":
         if not payload.custom_slots:
@@ -5121,6 +5135,88 @@ def _build_scheduling_config(payload: SchedulingConfigUpdate) -> Dict[str, Any]:
         cfg["open_window_hours"] = hours
 
     return cfg
+
+
+def _validate_slot_rules(sched_cfg: Dict[str, Any], date_str: str, time_str: str) -> datetime:
+    """Day / time rules of the department's slot mode. Returns the parsed start."""
+    try:
+        dt = datetime.strptime(f"{date_str} {time_str}", "%Y-%m-%d %H:%M")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid date/time format. Expected YYYY-MM-DD and HH:MM.")
+    mode = sched_cfg.get("mode", "default")
+    day_name = _WEEKDAY_NAMES[dt.weekday()]
+    if mode == "default":
+        if dt.weekday() == 6:
+            raise HTTPException(status_code=400, detail="No scheduling is available on Sundays.")
+        if dt.weekday() == 5 and time_str != "10:00":
+            raise HTTPException(status_code=400, detail="Only 10:00 AM slot is available on Saturdays.")
+        if time_str not in ("10:00", "14:00"):
+            raise HTTPException(status_code=400, detail="Selected time slot is not available.")
+    elif mode == "custom":
+        day_slots = [x for x in (sched_cfg.get("custom_slots") or []) if day_name in (x.get("days") or [])]
+        if not day_slots:
+            raise HTTPException(status_code=400, detail=f"No procedure slots are configured for {day_name}.")
+        if time_str not in {x.get("time") for x in day_slots}:
+            raise HTTPException(status_code=400, detail="Selected time slot is not available on this day.")
+    return dt
+
+
+async def _assert_slot_available(sched_cfg: Dict[str, Any], org_id: Optional[str], department_id: Optional[str],
+                                 date_str: str, time_str: str, start: datetime,
+                                 user_id: Optional[str] = None, exclude_id: Optional[Any] = None) -> None:
+    """409 when every seat of the slot is taken in this department (open mode: when
+    `seats_per_slot` bookings already overlap the new window). The caller's own
+    draft never counts against them."""
+    seats = _seats_per_slot(sched_cfg)
+    mode = sched_cfg.get("mode", "default")
+    q: Dict[str, Any] = {"org_id": org_id, "department_id": department_id, "archived": {"$ne": True},
+                         "procedure_date": date_str, "status": {"$ne": "cancelled"}}
+    if exclude_id is not None:
+        q["_id"] = {"$ne": exclude_id}
+    if mode != "open":
+        q["procedure_time"] = time_str
+    others = await db.procedures.find(
+        q, {"_id": 1, "procedure_time": 1, "patient_name": 1, "created_by_name": 1,
+            "student_name": 1, "status": 1, "created_by_id": 1, "student_id": 1},
+    ).to_list(500)
+    others = [o for o in others if not (o.get("status") == "draft" and user_id
+                                        and user_id in (o.get("created_by_id"), o.get("student_id")))]
+    if mode == "open":
+        hours = float(sched_cfg.get("open_window_hours") or 2.0)
+        end = start + timedelta(hours=hours)
+        clashing = []
+        for o in others:
+            try:
+                o_start = datetime.strptime(f"{date_str} {o['procedure_time']}", "%Y-%m-%d %H:%M")
+            except (ValueError, KeyError, TypeError):
+                continue
+            if start < o_start + timedelta(hours=hours) and o_start < end:
+                clashing.append((o_start, o))
+        if len(clashing) < seats:
+            return
+        if seats == 1:
+            o_start, o = clashing[0]
+            o_end = o_start + timedelta(hours=hours)
+            raise HTTPException(status_code=409, detail=(
+                f"This time overlaps an existing booking ({o_start.strftime('%I:%M %p')}–{o_end.strftime('%I:%M %p')}) "
+                f"for patient {o.get('patient_name', 'Unknown')} (scheduled by {o.get('created_by_name') or o.get('student_name') or 'Unknown'}). "
+                "Please choose a different time."))
+        raise HTTPException(status_code=409, detail=(
+            f"All {seats} seats are already booked for this time ({len(clashing)} overlapping bookings). Please choose a different time."))
+    if len(others) < seats:
+        return
+    if mode == "custom":
+        match = next((x for x in (sched_cfg.get("custom_slots") or []) if x.get("time") == time_str), None)
+        slot_label = (match or {}).get("label") or time_str
+    else:
+        slot_label = "10:00 AM" if time_str == "10:00" else "2:00 PM" if time_str == "14:00" else time_str
+    if seats == 1:
+        o = others[0]
+        raise HTTPException(status_code=409, detail=(
+            f"The {slot_label} slot on {date_str} is already booked for patient {o.get('patient_name', 'Unknown')} "
+            f"(scheduled by {o.get('created_by_name') or o.get('student_name') or 'Unknown'}). Please choose a different time or date."))
+    raise HTTPException(status_code=409, detail=(
+        f"All {seats} seats in the {slot_label} slot on {date_str} are booked. Please choose a different time or date."))
 
 
 @api_router.put("/organizations/me/scheduling-config")
@@ -7671,71 +7767,10 @@ async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depe
                     detail=f"{role_label} cannot schedule procedures less than 24 hours in advance. Please select a date at least 24 hours from now."
                 )
 
-    # ── Slot conflict check ──
-    if sched_mode == "open" and procedure_datetime is not None:
-        # Open-window mode: a booking at T occupies [T, T + open_window_hours).
-        # Same-day bookings conflict if their windows overlap. Uses the org's
-        # CURRENT duration setting for existing bookings too (duration isn't
-        # stored per-booking) — if the in-charge changes it later, past
-        # bookings are reinterpreted under the new duration for this check.
-        window_hours = float(sched_cfg.get("open_window_hours") or 2.0)
-        new_end = procedure_datetime + timedelta(hours=window_hours)
-        same_day = await db.procedures.find(
-            {
-                "org_id": org_id, "department_id": department_id,
-                "procedure_date": procedure.procedure_date, "status": {"$ne": "cancelled"},
-            },
-            {"_id": 1, "procedure_time": 1, "patient_name": 1, "created_by_name": 1,
-             "student_name": 1, "status": 1, "created_by_id": 1, "student_id": 1},
-        ).to_list(200)
-        for other in same_day:
-            is_own_draft = other.get("status") == "draft" and (
-                other.get("created_by_id") == current_user["_id"] or
-                other.get("student_id") == current_user["_id"]
-            )
-            if is_own_draft:
-                continue
-            try:
-                other_start = datetime.strptime(f"{procedure.procedure_date} {other['procedure_time']}", "%Y-%m-%d %H:%M")
-            except (ValueError, KeyError, TypeError):
-                continue
-            other_end = other_start + timedelta(hours=window_hours)
-            if procedure_datetime < other_end and other_start < new_end:
-                booked_by = other.get("created_by_name") or other.get("student_name") or "Unknown"
-                patient = other.get("patient_name", "Unknown")
-                raise HTTPException(
-                    status_code=409,
-                    detail=f"This time overlaps an existing booking ({other_start.strftime('%I:%M %p')}–{other_end.strftime('%I:%M %p')}) for patient {patient} (scheduled by {booked_by}). Please choose a different time."
-                )
-    else:
-        # ── Duplicate slot check: only 1 patient per slot per day, PER DEPARTMENT
-        # (default/custom modes) — each department has its own operatory, so
-        # this must never collide across departments (or orgs) ──
-        existing = await db.procedures.find_one({
-            "org_id": org_id,
-            "department_id": department_id,
-            "procedure_date": procedure.procedure_date,
-            "procedure_time": procedure.procedure_time,
-            "status": {"$ne": "cancelled"},
-        })
-        if existing:
-            # Allow if it's the user's own draft being continued
-            is_own_draft = existing.get("status") == "draft" and (
-                existing.get("created_by_id") == current_user["_id"] or
-                existing.get("student_id") == current_user["_id"]
-            )
-            if not is_own_draft:
-                booked_by = existing.get("created_by_name") or existing.get("student_name") or "Unknown"
-                patient = existing.get("patient_name", "Unknown")
-                if sched_mode == "custom":
-                    match = next((s for s in (sched_cfg.get("custom_slots") or []) if s.get("time") == procedure.procedure_time), None)
-                    slot_label = (match or {}).get("label") or procedure.procedure_time
-                else:
-                    slot_label = "10:00 AM" if procedure.procedure_time == "10:00" else "2:00 PM"
-                raise HTTPException(
-                    status_code=409,
-                    detail=f"The {slot_label} slot on {procedure.procedure_date} is already booked for patient {patient} (scheduled by {booked_by}). Please choose a different time or date."
-                )
+    # ── Slot capacity check (department seats per slot; open mode: overlapping bookings) ──
+    if procedure_datetime is not None:
+        await _assert_slot_available(sched_cfg, org_id, department_id, procedure.procedure_date,
+                                     procedure.procedure_time, procedure_datetime, user_id=current_user["_id"])
 
     # Validate mandatory fields
     valid_procedure_types = [
@@ -7935,7 +7970,7 @@ async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depe
 
 
 @api_router.get("/procedures/slots/{date}")
-async def get_booked_slots(date: str, current_user: dict = Depends(get_current_user)):
+async def get_booked_slots(date: str, procedure_id: Optional[str] = None, current_user: dict = Depends(get_current_user)):
     """Return booked time slots for a given date with patient/scheduler info,
     plus the caller's org scheduling config so the case-creation picker can
     render whichever mode (default/custom/open) is active without a second
@@ -7944,29 +7979,49 @@ async def get_booked_slots(date: str, current_user: dict = Depends(get_current_u
     # only this organisation's cases, and only the caller's own department
     # (each department has its own operatory). Org admins keep org-wide view.
     query: Dict[str, Any] = {"procedure_date": date, "status": {"$ne": "cancelled"}, "archived": {"$ne": True}}
-    org_scope = await _org_scope_match(current_user)
-    if org_scope:
-        query.update(org_scope)
-    dept_id = current_user.get("department_id")
-    if dept_id and not current_user.get("is_admin") and not current_user.get("is_super_admin"):
-        query["department_id"] = dept_id
+    cfg_org, cfg_dept = current_user.get("org_id"), current_user.get("department_id")
+    if procedure_id:
+        # Rescheduling: occupancy of THAT case's department, without the case itself.
+        try:
+            case = await db.procedures.find_one({"_id": ObjectId(procedure_id)}, {"org_id": 1, "department_id": 1, "student_id": 1})
+        except Exception:
+            case = None
+        if not case:
+            raise HTTPException(status_code=404, detail="Procedure not found")
+        await _assert_procedure_org_access(case, current_user)
+        cfg_org, cfg_dept = case.get("org_id"), case.get("department_id")
+        query.update({"org_id": cfg_org, "department_id": cfg_dept, "_id": {"$ne": case["_id"]}})
+    else:
+        org_scope = await _org_scope_match(current_user)
+        if org_scope:
+            query.update(org_scope)
+        dept_id = current_user.get("department_id")
+        if dept_id and not current_user.get("is_admin") and not current_user.get("is_super_admin"):
+            query["department_id"] = dept_id
     booked = await db.procedures.find(
         query,
         {"_id": 0, "procedure_time": 1, "patient_name": 1, "student_name": 1, "created_by_name": 1, "created_by_role": 1},
-    ).to_list(200)
-    slots = {}
+    ).to_list(500)
+    sched_cfg = await _get_dept_scheduling_config(cfg_org, cfg_dept)
+    sched_mode = sched_cfg.get("mode", "default")
+    seats = _seats_per_slot(sched_cfg)
+    counts: Dict[str, int] = {}
+    last: Dict[str, Dict[str, Any]] = {}
     for b in booked:
         t = b.get("procedure_time", "")
-        slots[t] = {
+        counts[t] = counts.get(t, 0) + 1
+        last[t] = {
             "patient_name": b.get("patient_name", ""),
             "scheduled_by": b.get("created_by_name") or b.get("student_name") or "",
         }
+    # `booked_slots` lists only FULL slots (every seat taken) so the pickers lock
+    # exactly those; open mode lists every booking (shown for information).
+    slots = {t: {**info, "count": counts[t]} for t, info in last.items()
+             if sched_mode == "open" or counts[t] >= seats}
 
     # Department's own Time Slot Mode (set in Scheduling Settings), falling
     # back to the org-wide one — previously this read only the org-wide config,
     # so a department set to Custom / Open still showed the default slots.
-    sched_cfg = await _get_dept_scheduling_config(current_user.get("org_id"), current_user.get("department_id"))
-    sched_mode = sched_cfg.get("mode", "default")
     day_slots: List[Dict[str, Any]] = []
     if sched_mode == "custom":
         try:
@@ -7981,6 +8036,8 @@ async def get_booked_slots(date: str, current_user: dict = Depends(get_current_u
         "mode": sched_mode,
         "day_slots": day_slots,  # populated only in "custom" mode
         "open_window_hours": sched_cfg.get("open_window_hours") if sched_mode == "open" else None,
+        "seats_per_slot": seats,
+        "slot_counts": counts,  # bookings per start time (all, not only full slots)
     }
 
 
@@ -8022,9 +8079,12 @@ async def get_booked_slots_month(month: str, current_user: dict = Depends(get_cu
         d, t = p.get("procedure_date"), p.get("procedure_time")
         if not d or not t:
             continue
-        raw_days.setdefault(d, {})[t] = {
+        day = raw_days.setdefault(d, {})
+        prev = day.get(t)
+        day[t] = {
             "scheduled_by": p.get("created_by_name") or p.get("student_name") or "",
             "procedure_type": p.get("implant_procedure_type") or "",
+            "count": (prev or {}).get("count", 0) + 1,
         }
 
     sched_cfg = await _get_dept_scheduling_config(current_user.get("org_id"), dept_id)
@@ -8044,10 +8104,17 @@ async def get_booked_slots_month(month: str, current_user: dict = Depends(get_cu
             return len([s for s in (sched_cfg.get("custom_slots") or []) if day_name in (s.get("days") or [])])
         return None  # open mode: no fixed capacity to compare against
 
-    days: Dict[str, Dict[str, Any]] = {
-        d: {"slots": slots, "total": _total_for_date(d)} for d, slots in raw_days.items()
-    }
-    return {"month": month, "days": days, "mode": sched_mode}
+    seats = _seats_per_slot(sched_cfg)
+    days: Dict[str, Dict[str, Any]] = {}
+    for d, slots in raw_days.items():
+        total = _total_for_date(d)
+        days[d] = {
+            "slots": slots,
+            "total": total,                                   # number of slots that day
+            "capacity": total * seats if total is not None else None,  # seats across those slots
+            "booked": sum(x.get("count", 1) for x in slots.values()),  # bookings that day
+        }
+    return {"month": month, "days": days, "mode": sched_mode, "seats_per_slot": seats}
 
 
 @api_router.get("/procedures")
@@ -9182,6 +9249,7 @@ async def _apply_implant_addition(proc: Dict[str, Any], req: Dict[str, Any], app
         "added_at": now_iso,
         "addition_reason": req.get("reason"),
         "pending_stage2_verification": pending_s2,
+        "healing_abutment_cuff_height": req.get("healing_abutment_cuff_height"),
     }
     imp = {
         "tooth_number": tooth, "tooth": tooth,
@@ -9226,7 +9294,8 @@ async def _apply_implant_addition(proc: Dict[str, Any], req: Dict[str, Any], app
         p2["iopa_files"] = iopas
         if req.get("lot_number"):
             trace = dict(p2.get("implant_traceability") or {})
-            trace[tooth] = {"lot": str(req["lot_number"])[:200], "model_brand": brand, "model_system": system_name,
+            trace[tooth] = {"lot": str(req["lot_number"])[:200], "model_label": system_label,
+                            "model_brand": brand, "model_system": system_name,
                             "source": "manual", "recorded_by": req.get("requested_by_name"),
                             "recorded_at": now_iso}
             p2["implant_traceability"] = trace
@@ -9240,9 +9309,12 @@ async def _apply_implant_addition(proc: Dict[str, Any], req: Dict[str, Any], app
             details[tooth] = {"cuff_height": mua["cuff_height"], "angulation": mua["angulation"], "placed": True}
             p2["mua_details"] = details
             p2["mua_placed"] = True
-            if isinstance(p2.get("multi_unit_abutment_details"), list):
-                p2["multi_unit_abutment_details"] = list(p2["multi_unit_abutment_details"]) + [
+            # Full-arch Immediate Loading keeps MUAs as a list (shown on the case page / PDFs).
+            if isinstance(p2.get("multi_unit_abutment_details"), list) or proc.get("implant_procedure_type") in _ADDITION_ARCH_TYPES:
+                rows = [r for r in (p2.get("multi_unit_abutment_details") or []) if str((r or {}).get("tooth")) != tooth]
+                p2["multi_unit_abutment_details"] = rows + [
                     {"tooth": tooth, "angulation": mua["angulation"], "cuff_height": mua["cuff_height"]}]
+                p2["multi_unit_abutment_placed"] = "yes"
         if isinstance(p2.get("prosthetic_components"), list):
             p2["prosthetic_components"] = _pad(p2["prosthetic_components"], idx, "") + [req.get("prosthetic_component") or ""]
         if isinstance(p2.get("healing_abutment_cuff_height"), list):
@@ -9306,8 +9378,13 @@ async def _apply_implant_addition(proc: Dict[str, Any], req: Dict[str, Any], app
                 "edited_at": now_iso,
                 "reason": f"Automatic: implant added at site {tooth} — {active_after} active implants",
             }
-    if "number_of_implants" in proc:
+    if proc.get("number_of_implants") is not None or plans_before:
         set_ops["number_of_implants"] = idx + 1
+
+    # Implant Site (Patient Information) includes the new site.
+    sites = [x.strip() for x in str(proc.get("implant_site") or "").split(",") if x.strip()]
+    if tooth not in sites:
+        set_ops["implant_site"] = ", ".join(sites + [tooth])
 
     await db.procedures.update_one({"_id": proc["_id"]}, {"$set": set_ops, "$push": push_ops})
     if type_change:
@@ -11530,35 +11607,16 @@ async def reschedule_procedure(
             detail="This case can no longer be rescheduled because Phase 2 (or a later phase) has already been initiated.",
         )
 
-    # Validate scheduling rules (Sunday block + Saturday-only 10:00 slot).
-    try:
-        new_dt = datetime.strptime(f"{body.procedure_date} {body.procedure_time}", "%Y-%m-%d %H:%M")
-    except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid date/time format. Expected YYYY-MM-DD and HH:MM.")
+    # The case's own department slot rules (mode + seats), as at case creation.
+    sched_cfg = await _get_dept_scheduling_config(proc.get("org_id"), proc.get("department_id"))
+    new_dt = _validate_slot_rules(sched_cfg, body.procedure_date, body.procedure_time)
 
-    if new_dt.weekday() == 6:
-        raise HTTPException(status_code=400, detail="No scheduling is available on Sundays.")
-    if new_dt.weekday() == 5 and body.procedure_time != "10:00":
-        raise HTTPException(status_code=400, detail="Only 10:00 AM slot is available on Saturdays.")
-
-    # Slot conflict — skip for existing-implant cases (their date is synthetic
-    # per the create-procedure-from-existing handler).
-    is_existing_implants_case = bool(proc.get("existing_implants"))
-    if not is_existing_implants_case:
-        clash = await db.procedures.find_one({
-            "_id": {"$ne": ObjectId(procedure_id)},
-            "procedure_date": body.procedure_date,
-            "procedure_time": body.procedure_time,
-            "status": {"$nin": ["draft", "cancelled"]},
-        })
-        if clash:
-            booked_by = clash.get("created_by_name") or clash.get("student_name") or "Unknown"
-            patient = clash.get("patient_name", "Unknown")
-            slot_label = "10:00 AM" if body.procedure_time == "10:00" else body.procedure_time
-            raise HTTPException(
-                status_code=409,
-                detail=f"The {slot_label} slot on {body.procedure_date} is already booked for patient {patient} (scheduled by {booked_by}). Please choose a different time or date.",
-            )
+    # Seat check, scoped to this organisation + department — skipped for
+    # existing-implant cases (their date is synthetic).
+    if not proc.get("existing_implants"):
+        await _assert_slot_available(sched_cfg, proc.get("org_id"), proc.get("department_id"),
+                                     body.procedure_date, body.procedure_time, new_dt,
+                                     exclude_id=ObjectId(procedure_id))
 
     # No-op guard
     if proc.get("procedure_date") == body.procedure_date and proc.get("procedure_time") == body.procedure_time:
@@ -13319,6 +13377,8 @@ async def serve_upload(
         {"patient_consent_form.filename": filename},
         {"additional_consent_forms.filename": filename},
         {"implant_addition_requests.consent_form.filename": filename},
+        {"consent_history.filename": filename},
+        {"implant_addition_requests.iopa_url": filename},
         {"phase2_data.iopa_files.filename": filename},
         {"phase2_data.opg_file.filename": filename},
         {"phase3_data.iopa_files.filename": filename},
@@ -16083,6 +16143,64 @@ async def list_implant_catalog(current_user: dict = Depends(get_current_user)):
 
 _TRACE_FIELDS = {"gtin", "lot", "serial", "expiry", "mfg_date", "raw", "model_brand",
                  "model_system", "model_label", "label_photo", "label_photo_name", "source", "scanned_at"}
+
+
+class ImplantTraceabilityUpdate(BaseModel):
+    trace: Dict[str, Any]
+
+
+_TRACE_EDIT_STATUSES = {
+    "pending_phase2", "phase2_approved", "pending_stage2_surgical", "stage2_surgical_approved",
+    "pending_stage2_prosthetic", "stage2_prosthetic_step1_approved", "pending_final_delivery", "rejected_phase2",
+}
+
+
+@api_router.put("/procedures/{procedure_id}/implant-traceability/{position}")
+async def update_implant_traceability(procedure_id: str, position: str, body: ImplantTraceabilityUpdate,
+                                      current_user: dict = Depends(get_current_user)):
+    """Record / correct one implant's box code (GTIN, lot, serial, expiry) after Phase 2 was submitted —
+    the Phase 2 form is the usual place, this covers review and later phases."""
+    try:
+        proc = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
+    except Exception:
+        proc = None
+    if not proc:
+        raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(proc, current_user)
+    role, uid = current_user["role"], current_user["_id"]
+    allowed = (
+        (role == "student" and proc.get("student_id") == uid)
+        or (role == "supervisor" and uid in (proc.get("supervisor_id"), proc.get("created_by_id")))
+        or role == "implant_incharge"
+        or proc.get("created_by_id") == uid
+        or current_user.get("is_super_admin") or current_user.get("is_admin")
+    )
+    if not allowed:
+        raise HTTPException(status_code=403, detail="You don't have permission to edit implant traceability")
+    if proc.get("status") not in _TRACE_EDIT_STATUSES:
+        raise HTTPException(status_code=400, detail="Implant traceability can be edited once Phase 2 is submitted and until the case is completed")
+    await _assert_phase_edit_allowed(proc, current_user, 2)
+    pos = str(position)[:20]
+    valid = {str(p.get("position")) for p in (proc.get("implant_plans") or []) if p.get("position")}
+    if valid and pos not in valid and not (pos.startswith("idx") and pos[3:].isdigit()):
+        raise HTTPException(status_code=400, detail="Unknown implant position")
+    rec = {k: (str(v)[:200] if v is not None else None) for k, v in (body.trace or {}).items() if k in _TRACE_FIELDS}
+    if not any(rec.get(k) for k in ("gtin", "lot", "serial", "expiry", "model_label")):
+        raise HTTPException(status_code=400, detail="Enter at least the lot number or scan the box")
+    rec["source"] = rec.get("source") if rec.get("source") in ("scan", "manual") else "manual"
+    now_iso = datetime.now(timezone.utc).isoformat()
+    rec["recorded_by"] = current_user.get("name") or current_user.get("full_name") or current_user.get("username")
+    rec["recorded_at"] = rec.get("scanned_at") or now_iso
+    p2 = proc.get("phase2_data") or {}
+    old = (p2.get("implant_traceability") or {}).get(pos)
+    await db.procedures.update_one({"_id": proc["_id"]}, {
+        "$set": {"phase2_data.implant_traceability": {**(p2.get("implant_traceability") or {}), pos: rec},
+                 "updated_at": datetime.utcnow()},
+        "$push": {"edit_log": {"field": f"phase2_data.implant_traceability.{pos}",
+                               "old_value": (old or {}).get("lot"), "new_value": rec.get("lot"),
+                               "edited_by": rec["recorded_by"], "edited_by_role": role, "edited_at": now_iso}},
+    })
+    return {"position": pos, "trace": rec}
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -21740,26 +21858,14 @@ async def create_augmentation_case(payload: AugmentationCaseCreate, current_user
     if current_user["role"] not in allowed_roles:
         raise HTTPException(status_code=403, detail="You do not have permission to create procedures")
     is_student = current_user["role"] == "student"
-    try:
-        dt = datetime.strptime(f"{payload.procedure_date} {payload.procedure_time}", "%Y-%m-%d %H:%M")
-        if dt.weekday() == 6:
-            raise HTTPException(status_code=400, detail="No scheduling is available on Sundays.")
-        if dt.weekday() == 5 and payload.procedure_time != "10:00":
-            raise HTTPException(status_code=400, detail="Only 10:00 AM slot is available on Saturdays.")
-        if is_student and (dt - datetime.now()).total_seconds() / 3600 < 24:
-            raise HTTPException(status_code=400, detail="Students cannot schedule procedures less than 24 hours in advance.")
-    except ValueError:
-        pass
-    existing = await db.procedures.find_one({
-        "procedure_date": payload.procedure_date,
-        "procedure_time": payload.procedure_time,
-    })
-    if existing:
-        booked_by = existing.get("created_by_name") or existing.get("student_name") or "Unknown"
-        raise HTTPException(
-            status_code=409,
-            detail=f"That slot on {payload.procedure_date} is already booked for patient {existing.get('patient_name', 'Unknown')} (scheduled by {booked_by}).",
-        )
+    # Department slot mode + seats per slot, as for any other case booking.
+    org_id, department_id = current_user.get("org_id"), current_user.get("department_id")
+    sched_cfg = await _get_dept_scheduling_config(org_id, department_id)
+    dt = _validate_slot_rules(sched_cfg, payload.procedure_date, payload.procedure_time)
+    if is_student and (dt - datetime.now()).total_seconds() / 3600 < 24:
+        raise HTTPException(status_code=400, detail="Students cannot schedule procedures less than 24 hours in advance.")
+    await _assert_slot_available(sched_cfg, org_id, department_id, payload.procedure_date,
+                                 payload.procedure_time, dt, user_id=current_user["_id"])
     now = datetime.utcnow()
     now_iso = datetime.now(timezone.utc).isoformat()
     doc = payload.dict()
@@ -21768,6 +21874,8 @@ async def create_augmentation_case(payload: AugmentationCaseCreate, current_user
         "status": "augmentation_in_progress",
         "current_phase": 1,
         "augmentation_required": True,
+        "org_id": org_id,
+        "department_id": department_id,
         "augmentations": [{
             "round": 1,
             "status": "step1_pending",
@@ -21976,26 +22084,17 @@ async def complete_phase1_after_augmentation(
     }
     if procedure.implant_procedure_type not in valid_types:
         raise HTTPException(status_code=400, detail=f"Invalid implant procedure type: {procedure.implant_procedure_type}")
-    try:
-        dt = datetime.strptime(f"{procedure.procedure_date} {procedure.procedure_time}", "%Y-%m-%d %H:%M")
-        if dt.weekday() == 6:
-            raise HTTPException(status_code=400, detail="No scheduling is available on Sundays.")
-        if dt.weekday() == 5 and procedure.procedure_time != "10:00":
-            raise HTTPException(status_code=400, detail="Only 10:00 AM slot is available on Saturdays.")
-        if current_user["role"] == "student" and (dt - datetime.now()).total_seconds() / 3600 < 24:
-            raise HTTPException(status_code=400, detail="Students cannot schedule procedures less than 24 hours in advance.")
-    except ValueError:
-        pass
-    existing = await db.procedures.find_one({
-        "procedure_date": procedure.procedure_date,
-        "procedure_time": procedure.procedure_time,
-    })
-    if existing and str(existing["_id"]) != procedure_id:
-        booked_by = existing.get("created_by_name") or existing.get("student_name") or "Unknown"
-        raise HTTPException(
-            status_code=409,
-            detail=f"That slot on {procedure.procedure_date} is already booked for patient {existing.get('patient_name', 'Unknown')} (scheduled by {booked_by}).",
-        )
+    # The case's department slot mode + seats (older augmentation cases have no
+    # org/department stored — fall back to the caller's).
+    case_org = proc.get("org_id") or current_user.get("org_id")
+    case_dept = proc.get("department_id") if proc.get("org_id") else current_user.get("department_id")
+    sched_cfg = await _get_dept_scheduling_config(case_org, case_dept)
+    dt = _validate_slot_rules(sched_cfg, procedure.procedure_date, procedure.procedure_time)
+    if current_user["role"] == "student" and (dt - datetime.now()).total_seconds() / 3600 < 24:
+        raise HTTPException(status_code=400, detail="Students cannot schedule procedures less than 24 hours in advance.")
+    await _assert_slot_available(sched_cfg, case_org, case_dept, procedure.procedure_date,
+                                 procedure.procedure_time, dt, user_id=current_user["_id"],
+                                 exclude_id=proc["_id"])
     _validate_missing_teeth(procedure.implant_procedure_type, procedure.missing_teeth, getattr(procedure, "num_implants", None), final=True)
     procedure_dict = procedure.model_dump()
     _apply_missing_teeth_derive(procedure_dict)

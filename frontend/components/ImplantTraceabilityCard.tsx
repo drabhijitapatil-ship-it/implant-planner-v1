@@ -1,12 +1,13 @@
 /**
- * ImplantTraceabilityCard — read-only "Implant Traceability" block for the
+ * ImplantTraceabilityCard — "Implant Traceability" block for the
  * Case Details Phase 2 review (students, supervisors, in-charge) listing the
  * GS1 box-code data captured per implant, with the label-photo thumbnail.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Linking } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Linking, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { getAuthFileUrl } from '../utils/api';
+import api, { getAuthFileUrl } from '../utils/api';
+import ImplantScanSheet from './ImplantScanSheet';
 
 type Trace = {
   gtin?: string; lot?: string; serial?: string; expiry?: string; mfg_date?: string;
@@ -24,40 +25,84 @@ function Thumb({ filename }: { filename: string }) {
   );
 }
 
-export default function ImplantTraceabilityCard({ traceability, labelFor }: {
+type Plan = { position?: string; brand?: string; system?: string };
+
+export default function ImplantTraceabilityCard({ traceability, labelFor, plans, procedureId, canEdit, onChanged }: {
   traceability: Record<string, Trace> | null | undefined;
   labelFor?: (pos: string) => string;
+  /** Planned implants — every one gets a row, so a missing box code can be added after Phase 2. */
+  plans?: Plan[];
+  procedureId?: string;
+  canEdit?: boolean;
+  onChanged?: () => void;
 }) {
-  const entries = Object.entries(traceability || {}).filter(([, t]) => t && typeof t === 'object');
-  if (!entries.length) return null;
+  const [editPos, setEditPos] = useState<string | null>(null);
+  const recorded = Object.fromEntries(Object.entries(traceability || {}).filter(([, t]) => t && typeof t === 'object')) as Record<string, Trace>;
+  const planPositions = (plans || []).map((p) => String(p.position || '')).filter(Boolean);
+  const positions = [...planPositions, ...Object.keys(recorded).filter((k) => !planPositions.includes(k))];
+  const editable = !!canEdit && !!procedureId;
+  if (!positions.length || (!editable && !Object.keys(recorded).length)) return null;
   const posLabel = (pos: string) => pos.startsWith('idx') ? `Implant ${parseInt(pos.slice(3), 10) + 1}` : (labelFor ? labelFor(pos) : pos);
+  const planFor = (pos: string) => (plans || []).find((p) => String(p.position) === pos);
+
+  const save = async (pos: string, t: any) => {
+    try {
+      await api.put(`/procedures/${procedureId}/implant-traceability/${encodeURIComponent(pos)}`, { trace: t });
+      onChanged?.();
+    } catch (e: any) {
+      Alert.alert('Could not save', e?.response?.data?.detail || e?.message || 'Try again');
+    }
+  };
+
   return (
     <View style={st.card} testID="implant-traceability-card">
       <View style={st.head}>
         <Ionicons name="qr-code-outline" size={20} color="#00695C" />
         <Text style={st.title}>Implant Traceability</Text>
       </View>
-      {entries.map(([pos, t]) => {
-        const expired = !!t.expiry && /^\d{4}-\d{2}-\d{2}$/.test(t.expiry) && new Date(t.expiry) < new Date();
+      {positions.map((pos) => {
+        const t = recorded[pos];
+        const expired = !!t?.expiry && /^\d{4}-\d{2}-\d{2}$/.test(t.expiry) && new Date(t.expiry) < new Date();
         return (
           <View key={pos} style={st.row} testID={`trace-row-${pos}`}>
             <View style={{ flex: 1 }}>
               <View style={st.rowHead}>
                 <Text style={st.pos}>{posLabel(pos)}</Text>
-                <View style={[st.badge, t.source === 'scan' ? st.badgeScan : st.badgeManual]}>
-                  <Text style={st.badgeText}>{t.source === 'scan' ? 'Scanned' : 'Manual'}</Text>
-                </View>
+                {!!t && (
+                  <View style={[st.badge, t.source === 'scan' ? st.badgeScan : st.badgeManual]}>
+                    <Text style={st.badgeText}>{t.source === 'scan' ? 'Scanned' : 'Manual'}</Text>
+                  </View>
+                )}
               </View>
-              <Text style={st.model}>{t.model_label || 'Model not recorded'}</Text>
-              <Text style={st.meta}>GTIN {t.gtin || '—'}</Text>
-              <Text style={st.meta}>Lot {t.lot || '—'}  ·  SN {t.serial || '—'}</Text>
-              <Text style={[st.meta, expired && st.expired]}>Expiry {t.expiry || '—'}{expired ? '  (expired)' : ''}</Text>
-              {!!t.recorded_by && <Text style={st.by}>Recorded by {t.recorded_by}</Text>}
+              {t ? (<>
+                <Text style={st.model}>{t.model_label || 'Model not recorded'}</Text>
+                <Text style={st.meta}>GTIN {t.gtin || '—'}</Text>
+                <Text style={st.meta}>Lot {t.lot || '—'}  ·  SN {t.serial || '—'}</Text>
+                <Text style={[st.meta, expired && st.expired]}>Expiry {t.expiry || '—'}{expired ? '  (expired)' : ''}</Text>
+                {!!t.recorded_by && <Text style={st.by}>Recorded by {t.recorded_by}</Text>}
+              </>) : <Text style={st.missing}>Lot / box code not recorded</Text>}
+              {editable && (
+                <TouchableOpacity style={[st.btn, !!t && st.btnDone]} onPress={() => setEditPos(pos)} testID={`trace-edit-${pos}`}>
+                  <Ionicons name={t ? 'create-outline' : 'scan-outline'} size={15} color={t ? '#00695C' : '#FFF'} />
+                  <Text style={[st.btnText, !!t && st.btnTextDone]}>{t ? 'Edit' : 'Add lot / scan box'}</Text>
+                </TouchableOpacity>
+              )}
             </View>
-            {!!t.label_photo && <Thumb filename={t.label_photo} />}
+            {!!t?.label_photo && <Thumb filename={t.label_photo} />}
           </View>
         );
       })}
+      {editable && (
+        <ImplantScanSheet
+          visible={editPos !== null}
+          onClose={() => setEditPos(null)}
+          positionLabel={editPos ? posLabel(editPos) : ''}
+          initial={editPos ? (recorded[editPos] as any) || null : null}
+          suggestedBrand={editPos ? planFor(editPos)?.brand : undefined}
+          suggestedSystem={editPos ? planFor(editPos)?.system : undefined}
+          onSave={(t) => { if (editPos) save(editPos, t); }}
+        />
+      )}
     </View>
   );
 }
@@ -83,5 +128,10 @@ const st = StyleSheet.create({
   meta: { fontSize: 12, color: '#546E7A' },
   expired: { color: '#D32F2F', fontWeight: '600' },
   by: { fontSize: 11, color: '#90A4AE', marginTop: 4 },
+  missing: { fontSize: 12, color: '#E65100', fontWeight: '600', marginTop: 2 },
+  btn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 8, backgroundColor: '#00897B', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
+  btnDone: { backgroundColor: '#E0F2F1' },
+  btnText: { fontSize: 12.5, fontWeight: '700', color: '#FFF' },
+  btnTextDone: { color: '#00695C' },
   thumb: { width: 72, height: 72, borderRadius: 10, backgroundColor: '#ECEFF1' },
 });

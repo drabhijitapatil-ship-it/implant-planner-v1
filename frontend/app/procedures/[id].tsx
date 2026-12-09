@@ -549,6 +549,7 @@ export default function ProcedureDetailScreen() {
   // ── AI Summary editing state (Clinical + Surgical) ─────────────────
   const [editingAiClinical, setEditingAiClinical] = useState(false);
   const [editingAiSurgical, setEditingAiSurgical] = useState(false);
+  const [aiSurgicalOpen, setAiSurgicalOpen] = useState(false);
   const [aiClinicalDraft, setAiClinicalDraft] = useState("");
   const [aiSurgicalDraft, setAiSurgicalDraft] = useState("");
   const [aiSavingClinical, setAiSavingClinical] = useState(false);
@@ -4959,6 +4960,9 @@ export default function ProcedureDetailScreen() {
                           color: "#0F172A",
                           letterSpacing: 0.2,
                         }}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.8}
                       >
                         Phase 1 — Diagnosis & Planning
                       </Text>
@@ -8182,6 +8186,9 @@ export default function ProcedureDetailScreen() {
                             color: "#0F172A",
                             letterSpacing: 0.2,
                           }}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.8}
                         >
                           Phase 2 — Implant Surgery
                         </Text>
@@ -8557,6 +8564,17 @@ export default function ProcedureDetailScreen() {
                             procedure.phase2_data?.implant_traceability
                           }
                           labelFor={(pos) => `Implant ${pos}`}
+                          plans={procedure.implant_plans || []}
+                          procedureId={String(id)}
+                          canEdit={
+                            user?.role !== "nurse" &&
+                            procedure.status !== "completed" &&
+                            (user?.id === procedure.student_id ||
+                              user?.id === procedure.created_by_id ||
+                              user?.id === procedure.supervisor_id ||
+                              user?.role === "implant_incharge")
+                          }
+                          onChanged={loadProcedure}
                         />
 
                         {procedure.torque_values &&
@@ -9110,8 +9128,9 @@ export default function ProcedureDetailScreen() {
                           ) &&
                             procedure.phase2_data.prosthetic_component ===
                               "Healing Abutment Placed" &&
-                            !procedure.phase2_data
-                              .healing_abutment_cuff_height &&
+                            // [""] (blank cuff saved by older builds) counts as missing too.
+                            ![].concat(procedure.phase2_data.healing_abutment_cuff_height ?? [])
+                              .some((v: any) => String(v ?? "").trim() !== "") &&
                             (procedure.implant_plans?.length || 0) <= 1 && (
                               <InfoRow
                                 icon="resize"
@@ -9779,131 +9798,102 @@ export default function ProcedureDetailScreen() {
               if (user?.role === "nurse") return null;
               if (!phase2Approved && !procedure.ai_surgical_notes) return null;
               const hasNotes = !!procedure.ai_surgical_notes;
+              const open = aiSurgicalOpen || editingAiSurgical;
+              // No summary yet: just a compact button.
+              if (!hasNotes) {
+                if (!phase2Approved) return null;
+                return (
+                  <TouchableOpacity
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      alignSelf: "flex-start",
+                      gap: 6,
+                      marginHorizontal: 12,
+                      marginBottom: 12,
+                      borderWidth: 1.5,
+                      borderColor: "#3F51B5",
+                      borderRadius: 20,
+                      paddingVertical: 8,
+                      paddingHorizontal: 14,
+                      backgroundColor: "#FFF",
+                      opacity: aiSurgicalLoading ? 0.6 : 1,
+                    }}
+                    onPress={async () => {
+                      await generateAiSurgicalSummary();
+                      setAiSurgicalOpen(true);
+                    }}
+                    disabled={aiSurgicalLoading}
+                    testID="ai-surgical-generate-btn"
+                  >
+                    {aiSurgicalLoading ? (
+                      <ActivityIndicator color="#3F51B5" size="small" />
+                    ) : (
+                      <Ionicons name="document-text-outline" size={16} color="#3F51B5" />
+                    )}
+                    <Text style={{ color: "#3F51B5", fontSize: 13, fontWeight: "700" }}>
+                      {aiSurgicalLoading ? "Generating…" : "Generate Surgical Summary"}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              }
               return (
                 <View
                   style={[
                     styles.section,
-                    { borderLeftWidth: 4, borderLeftColor: "#3F51B5" },
+                    { borderLeftWidth: 4, borderLeftColor: "#3F51B5", paddingVertical: 12 },
                   ]}
                   testID="ai-surgical-summary-section"
                 >
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      marginBottom: 12,
-                    }}
+                  <TouchableOpacity
+                    style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                    onPress={() => setAiSurgicalOpen(!aiSurgicalOpen)}
+                    disabled={editingAiSurgical}
+                    testID="ai-surgical-toggle"
                   >
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 8,
-                        flex: 1,
-                      }}
-                    >
-                      <Ionicons name="sparkles" size={20} color="#3F51B5" />
-                      <Text
-                        style={[
-                          styles.sectionTitle,
-                          { marginBottom: 0, color: "#3F51B5", fontSize: 17 },
-                        ]}
-                      >
-                        AI Surgical Summary
-                      </Text>
-                    </View>
-                    {hasNotes && !editingAiSurgical && (
-                      <View style={{ flexDirection: "row", gap: 8 }}>
-                        <TouchableOpacity
-                          onPress={() => {
-                            setAiSurgicalDraft(
-                              procedure.ai_surgical_notes || "",
-                            );
-                            setEditingAiSurgical(true);
-                          }}
-                          style={{
-                            padding: 6,
-                            borderRadius: 8,
-                            backgroundColor: "#E8EAF6",
-                          }}
-                          data-testid="ai-surgical-edit-btn"
-                        >
-                          <Ionicons name="pencil" size={16} color="#3F51B5" />
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() =>
-                            Alert.alert(
-                              "Regenerate Summary",
-                              "This will replace the current AI Surgical Summary with a freshly generated one. Edits you have made will be lost. Continue?",
-                              [
-                                { text: "Cancel", style: "cancel" },
-                                {
-                                  text: "Regenerate",
-                                  style: "destructive",
-                                  onPress: generateAiSurgicalSummary,
-                                },
-                              ],
-                            )
-                          }
-                          disabled={aiSurgicalLoading}
-                          style={{
-                            padding: 6,
-                            borderRadius: 8,
-                            backgroundColor: "#E8EAF6",
-                            opacity: aiSurgicalLoading ? 0.5 : 1,
-                          }}
-                          testID="ai-surgical-regenerate-btn"
-                        >
-                          {aiSurgicalLoading ? (
-                            <ActivityIndicator size="small" color="#3F51B5" />
-                          ) : (
-                            <Ionicons
-                              name="refresh"
-                              size={16}
-                              color="#3F51B5"
-                            />
-                          )}
-                        </TouchableOpacity>
-                      </View>
-                    )}
-                  </View>
-
-                  {!hasNotes && phase2Approved && (
-                    <TouchableOpacity
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 8,
-                        backgroundColor: "#3F51B5",
-                        borderRadius: 12,
-                        paddingVertical: 14,
-                        paddingHorizontal: 20,
-                        opacity: aiSurgicalLoading ? 0.7 : 1,
-                      }}
-                      onPress={generateAiSurgicalSummary}
-                      disabled={aiSurgicalLoading}
-                      testID="ai-surgical-generate-btn"
-                    >
-                      {aiSurgicalLoading ? (
-                        <ActivityIndicator color="#FFF" size="small" />
-                      ) : (
-                        <Ionicons name="sparkles" size={18} color="#FFF" />
-                      )}
-                      <Text
-                        style={{
-                          color: "#FFF",
-                          fontSize: 14,
-                          fontWeight: "700",
+                    <Ionicons name="document-text-outline" size={18} color="#3F51B5" />
+                    <Text style={{ flex: 1, fontSize: 15, fontWeight: "700", color: "#3F51B5" }}>
+                      Surgical Summary
+                    </Text>
+                    <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#546E7A" />
+                  </TouchableOpacity>
+                  {open && !editingAiSurgical && (
+                    <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end", marginTop: 8, marginBottom: 8 }}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setAiSurgicalDraft(procedure.ai_surgical_notes || "");
+                          setEditingAiSurgical(true);
                         }}
+                        style={{ padding: 6, borderRadius: 8, backgroundColor: "#E8EAF6" }}
+                        data-testid="ai-surgical-edit-btn"
                       >
-                        Generate AI Surgical Summary
-                      </Text>
-                    </TouchableOpacity>
+                        <Ionicons name="pencil" size={16} color="#3F51B5" />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() =>
+                          Alert.alert(
+                            "Regenerate Summary",
+                            "This will replace the current Surgical Summary with a freshly generated one. Edits you have made will be lost. Continue?",
+                            [
+                              { text: "Cancel", style: "cancel" },
+                              { text: "Regenerate", style: "destructive", onPress: generateAiSurgicalSummary },
+                            ],
+                          )
+                        }
+                        disabled={aiSurgicalLoading}
+                        style={{ padding: 6, borderRadius: 8, backgroundColor: "#E8EAF6", opacity: aiSurgicalLoading ? 0.5 : 1 }}
+                        testID="ai-surgical-regenerate-btn"
+                      >
+                        {aiSurgicalLoading ? (
+                          <ActivityIndicator size="small" color="#3F51B5" />
+                        ) : (
+                          <Ionicons name="refresh" size={16} color="#3F51B5" />
+                        )}
+                      </TouchableOpacity>
+                    </View>
                   )}
-
-                  {hasNotes && !editingAiSurgical && (
+                  {editingAiSurgical && <View style={{ height: 10 }} />}
+                  {open && !editingAiSurgical && (
                     <View
                       style={{
                         backgroundColor: "#E8EAF6",
@@ -9923,7 +9913,7 @@ export default function ProcedureDetailScreen() {
                     </View>
                   )}
 
-                  {hasNotes && editingAiSurgical && (
+                  {editingAiSurgical && (
                     <View>
                       <TextInput
                         style={{
@@ -10082,6 +10072,9 @@ export default function ProcedureDetailScreen() {
                             color: "#0F172A",
                             letterSpacing: 0.2,
                           }}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.8}
                         >
                           Phase 3 — Healing & Second Stage
                         </Text>
@@ -10845,7 +10838,7 @@ export default function ProcedureDetailScreen() {
                           )}
 
                         {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && (
-                          <TorqueSection lockable procedureId={String(id)} context="phase3_second_stage" title="Provisional Prosthesis – Screw Torque Phase 3" showHealingToggle style={{ marginHorizontal: 0, marginBottom: 8 }} onSaved={torqueSaved} />
+                          <TorqueSection lockable procedureId={String(id)} context="phase3_second_stage" title="Provisional Prosthesis – Screw Torque Phase 3" showHealingToggle hideWhenEmpty style={{ marginHorizontal: 0, marginBottom: 8 }} onSaved={torqueSaved} />
                         )}
                         {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && (
                           <TorqueWarningsCard procedureId={String(id)} context="phase3_second_stage" refreshKey={torqueVersion} style={{ marginHorizontal: 0, marginBottom: 8 }} />
@@ -11781,7 +11774,7 @@ export default function ProcedureDetailScreen() {
 
             {/* Phase 3 screw torque before any Phase 3 data exists, and the delayed temporary prosthesis */}
             {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && !(procedure.phase3_data || procedure.stage2_surgical_remark || procedure.phase3_student_notes) && (
-              <TorqueSection lockable procedureId={String(id)} context="phase3_second_stage" title="Provisional Prosthesis – Screw Torque Phase 3" showHealingToggle onSaved={torqueSaved} />
+              <TorqueSection lockable procedureId={String(id)} context="phase3_second_stage" title="Provisional Prosthesis – Screw Torque Phase 3" showHealingToggle hideWhenEmpty onSaved={torqueSaved} />
             )}
             {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && (
               <DelayedTemporarySection procedureId={String(id)} onTorqueSaved={torqueSaved} />
@@ -11860,6 +11853,9 @@ export default function ProcedureDetailScreen() {
                             color: "#0F172A",
                             letterSpacing: 0.2,
                           }}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.8}
                         >
                           Phase 4 — Prosthetic Protocol & Delivery
                         </Text>

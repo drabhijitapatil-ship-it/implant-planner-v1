@@ -441,9 +441,17 @@ const formatTimeLabel = (t: string): string => {
 };
 
 type DaySlots = {
-  slots: Record<string, { scheduled_by: string; procedure_type: string }>;
+  slots: Record<string, { scheduled_by: string; procedure_type: string; count?: number }>;
   total: number | null;
+  /** seats across the day's slots (total × seats per slot) */
+  capacity?: number | null;
+  /** bookings that day (a slot with 3 chairs can hold 3) */
+  booked?: number;
 };
+
+const dayBooked = (day?: DaySlots) =>
+  day?.booked ?? Object.keys(day?.slots || {}).length;
+const dayCapacity = (day?: DaySlots) => day?.capacity ?? day?.total ?? null;
 
 function ProcedureCalendar({
   procedures,
@@ -476,7 +484,15 @@ function ProcedureCalendar({
         .get(`/procedures/slots-month/${visibleMonth}`)
         .then((res) => {
           if (cancelled) return;
-          setSlotDays((prev) => ({ ...prev, ...(res.data?.days || {}) }));
+          // Replace this month's days outright — merging kept days whose last
+          // booking was deleted / archived / cancelled showing a stale dot.
+          setSlotDays((prev) => {
+            const next: Record<string, DaySlots> = {};
+            for (const [d, v] of Object.entries(prev)) {
+              if (!d.startsWith(`${visibleMonth}-`)) next[d] = v;
+            }
+            return { ...next, ...(res.data?.days || {}) };
+          });
           if (res.data?.mode) setSchedMode(res.data.mode);
         })
         .catch(() => {}); // dots are best-effort; calendar still works without them
@@ -495,14 +511,14 @@ function ProcedureCalendar({
   // day) — no per-procedure status dot.
   const markedDates: Record<string, any> = {};
   Object.entries(slotDays).forEach(([date, day]) => {
-    const booked = Object.keys(day?.slots || {}).length;
+    const booked = dayBooked(day);
     if (!booked) return;
     markedDates[date] = {
       marked: true,
       dots: [
         {
           key: "slot-occupancy",
-          color: isFullyBooked(booked, day.total) ? "#F44336" : "#FF9800",
+          color: isFullyBooked(booked, dayCapacity(day)) ? "#F44336" : "#FF9800",
         },
       ],
     };
@@ -546,14 +562,16 @@ function ProcedureCalendar({
         </Text>
         {slotsForDate.length > 0 &&
           (() => {
-            const total = selectedDay?.total ?? null;
-            const fullyBooked = isFullyBooked(slotsForDate.length, total);
+            const total = dayCapacity(selectedDay);
+            const bookedCount = dayBooked(selectedDay);
+            const perSeat = (selectedDay?.capacity ?? null) !== (selectedDay?.total ?? null);
+            const fullyBooked = isFullyBooked(bookedCount, total);
             return (
               <View style={s.slotInfoCard} data-testid="booked-slots-info">
                 <Text style={s.slotInfoHeader}>
                   {total != null
-                    ? `${slotsForDate.length} of ${total} slot${total === 1 ? "" : "s"} booked`
-                    : `${slotsForDate.length} booking${slotsForDate.length === 1 ? "" : "s"} today`}
+                    ? `${bookedCount} of ${total} ${perSeat ? "seat" : "slot"}${total === 1 ? "" : "s"} booked`
+                    : `${bookedCount} booking${bookedCount === 1 ? "" : "s"} today`}
                 </Text>
                 {slotsForDate.map(([t, info]: any) => (
                   <View key={t} style={s.slotInfoRow}>
@@ -569,7 +587,7 @@ function ProcedureCalendar({
                       <Text style={{ fontWeight: "700" }}>
                         {SLOT_LABELS[t] || formatTimeLabel(t)}
                       </Text>
-                      {" — booked by "}
+                      {(info.count || 1) > 1 ? ` — ${info.count} booked, latest by ` : " — booked by "}
                       {info.scheduled_by || "Unknown"}
                       {info.procedure_type ? ` · ${info.procedure_type}` : ""}
                     </Text>

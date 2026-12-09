@@ -96,12 +96,14 @@ interface Props { procedureId: string; context: Ctx; title: string; delayedTempo
   /** Phase 2 form: no Save button — the parent collects the body via ref and posts it after its own submit. */
   deferred?: boolean; fdis?: string[]; insertionTorques?: Record<string, number | null>; style?: any;
   /** Saved values show read-only until the user taps Edit (Phase 2 review). */
-  lockable?: boolean }
+  lockable?: boolean;
+  /** Render nothing once loaded if no implant qualifies (e.g. Phase 3 with no provisional prosthesis). */
+  hideWhenEmpty?: boolean }
 /** collect(): false = validation failed (alert / reason sheet shown), null = nothing loaded, otherwise the POST body. */
 export interface TorqueHandle { collect: () => any }
 
 /** T1 / T2 / T3 / T8 — tightening torque per implant (FDI) and screw joint. The app records what the clinician reads off the wrench. */
-const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ procedureId, context, title, delayedTemporaryId, showHealingToggle, onSaved, deferred, fdis, insertionTorques, style, lockable }, ref) {
+const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ procedureId, context, title, delayedTemporaryId, showHealingToggle, onSaved, deferred, fdis, insertionTorques, style, lockable, hideWhenEmpty }, ref) {
   const [open, setOpen] = useState(!!deferred || !!lockable);
   const [locked, setLocked] = useState(true);
   const [data, setData] = useState<any>(null);
@@ -225,6 +227,10 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
   const canEdit = !!data?.can_edit && !isLocked;
   const reasonsFor = (codes: string[]) => (meta?.reasons || []).filter((r) => r.for.some((f) => codes.includes(f)));
 
+  if (hideWhenEmpty && data && shown.length === 0) return null;
+  // Phase 3: wrench / tick-all only when at least one implant carries a provisional prosthesis.
+  const anyTorque = !showHealingToggle || shown.some((c) => !c.healing_abutment_placed);
+
   return (
     <View style={[styles.wrap, style]} testID={`torque-section-${context}`}>
       <TouchableOpacity style={styles.head} onPress={() => setOpen(!open)} testID={`torque-toggle-${context}`}>
@@ -244,8 +250,8 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
             </View>
           ) : <Text style={styles.small}>{"Manufacturer's recommended torque is shown for reference. Enter the value read off your torque wrench."}</Text>}
           {!!lockable && !locked && hasRecords && <TouchableOpacity style={styles.editBtn} onPress={() => { setLocked(true); load(); }} testID={`torque-cancel-edit-${context}`}><Text style={styles.linkText}>Cancel editing</Text></TouchableOpacity>}
-          {canEdit && <WrenchBlock value={wrench} onChange={setWrench} />}
-          {canEdit && <TouchableOpacity onPress={tickAll} style={styles.tickAll} testID="tick-all-retorque"><Ionicons name="checkmark-done" size={16} color="#4527A0" /><Text style={styles.linkText}>Tick for all screws: re-tightened after 10 minutes</Text></TouchableOpacity>}
+          {canEdit && anyTorque && <WrenchBlock value={wrench} onChange={setWrench} />}
+          {canEdit && anyTorque && <TouchableOpacity onPress={tickAll} style={styles.tickAll} testID="tick-all-retorque"><Ionicons name="checkmark-done" size={16} color="#4527A0" /><Text style={styles.linkText}>Tick for all screws: re-tightened after 10 minutes</Text></TouchableOpacity>}
           {shown.length === 0 && <Text style={styles.small}>No implants for this section.</Text>}
           {isLocked && shown.map((c) => (
             <View key={c.fdi} style={styles.sumCard} testID={`torque-summary-${context}-${c.fdi}`}>
@@ -268,11 +274,17 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
               <Text style={styles.cardTitle}>FDI {c.fdi} · {[c.brand, c.system].filter(Boolean).join(' ')}{c.diameter ? ` · ${c.diameter} × ${c.length} mm` : ''}</Text>
               {insertionOf(c) != null && <Text style={styles.small}>Insertion torque {insertionOf(c)} Ncm</Text>}
               {!!data.loading?.[c.fdi]?.label && <Text style={styles.loadText}>{data.loading[c.fdi].label}{data.loading[c.fdi].loading_date ? ` · ${data.loading[c.fdi].loading_date}` : ''}{data.loading[c.fdi].final_loading_date ? `\nFinal loading · ${data.loading[c.fdi].final_loading_date}` : ''}</Text>}
-              {showHealingToggle && (
-                <View style={styles.rowBetween}><Text style={styles.label}>Healing abutment placed</Text>
-                  <Switch value={!!c.healing_abutment_placed} disabled={!canEdit} onValueChange={(v) => setCard(c.fdi, { healing_abutment_placed: v })} testID={`ha-placed-${c.fdi}`} /></View>
-              )}
-              {showHealingToggle && c.healing_abutment_placed ? <Text style={styles.small}>Healing abutment section applies — no torque recorded.</Text> : (<>
+              {showHealingToggle && (<>
+                <Text style={styles.label}>Placed on this implant in Phase 3</Text>
+                <View style={styles.chips}>
+                  {([[false, 'Provisional Prosthesis'], [true, 'Healing Abutment']] as const).map(([v, l]) => (
+                    <TouchableOpacity key={l} disabled={!canEdit} style={[styles.chip, !!c.healing_abutment_placed === v && styles.chipOn]}
+                      onPress={() => setCard(c.fdi, { healing_abutment_placed: v })} testID={`ha-placed-${c.fdi}-${v ? 'ha' : 'prov'}`}>
+                      <Text style={[styles.chipText, !!c.healing_abutment_placed === v && styles.chipTextOn]}>{l}</Text>
+                    </TouchableOpacity>))}
+                </View>
+              </>)}
+              {showHealingToggle && c.healing_abutment_placed ? <Text style={styles.small}>Healing abutment placed — no screw torque recorded.</Text> : (<>
                 <Text style={styles.label}>How is the prosthesis retained?</Text>
                 <Dropdown testID={`ret-dropdown-${c.fdi}`} disabled={!canEdit} placeholder="Select retention" value={c.retention}
                   options={meta?.retentions || data.retentions} onChange={(k2) => changeRetention(c, k2)} />

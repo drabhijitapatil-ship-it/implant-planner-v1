@@ -336,14 +336,22 @@ export default function Phase2SubmissionScreen() {
         if (typeof p2.mua_placed === 'boolean') setMuaPlaced(p2.mua_placed);
         if (p2.mua_details && typeof p2.mua_details === 'object') setMuaDetails(p2.mua_details);
       }
-      setTorqueValues(new Array(count).fill(''));
-      setHealingAbutmentCuffHeight(new Array(count).fill(''));
-      setAccessChannelOpenings(new Array(count).fill(''));
-      // iter-356: seed per-implant prosthetic components (empty selections).
-      setProstheticComponents(new Array(count).fill(''));
-      // iter-139: seed MUA arrays to match implant count. Resets on every load.
-      setMuaAngulation(new Array(count).fill(''));
-      setMuaCuffHeight(new Array(count).fill(''));
+      // Size the per-implant arrays to the implant count, KEEPING what the user already
+      // entered — this also runs again when the prescription editor reports a change,
+      // and a reset there wiped the cuff height / torque before submission.
+      const fit = (prev: string[]) => {
+        const out = (Array.isArray(prev) ? prev : []).slice(0, count);
+        while (out.length < count) out.push('');
+        return out;
+      };
+      setTorqueValues(fit);
+      setHealingAbutmentCuffHeight(fit);
+      setAccessChannelOpenings(fit);
+      // iter-356: per-implant prosthetic components (empty selections on first load).
+      setProstheticComponents(fit);
+      // iter-139: MUA arrays match the implant count.
+      setMuaAngulation(fit);
+      setMuaCuffHeight(fit);
 
       const pType = procRes.data.implant_procedure_type || '';
       setProcedureType(pType);
