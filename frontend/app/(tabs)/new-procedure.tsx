@@ -3067,6 +3067,7 @@ export default function NewProcedureScreen() {
             medicalAssessment={formData.medical_assessment}
             teethPresent={formData.teeth_present}
             missingTeeth={formData.missing_teeth}
+            arch={formData.arch}
             onPlanUpdated={(plans, isComplete) => setIsPlanComplete(isComplete)}
             onBridgeConfirmed={async (info) => {
               // Persist the default prosthesis on the procedure so Phase 2 can pre-fill it.

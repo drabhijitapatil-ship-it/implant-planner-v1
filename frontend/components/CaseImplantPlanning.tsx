@@ -314,6 +314,23 @@ interface Props {
    *  implant picker matches indications per site, e.g. an immediate site in a
    *  Multiple Implants case. */
   sitePlan?: SitePlan;
+  /** Case arch ("Maxillary" / "Mandibular"). For Overdenture and full-arch
+   *  cases the tooth picker is limited to that jaw. */
+  arch?: string;
+}
+
+// Overdenture / full-arch cases: the tooth picker offers only the case's jaw.
+// Maxillary → 11-17, 21-27; Mandibular → 31-37, 41-47. Any other arch value
+// (e.g. "Both" or not set) leaves the picker unrestricted.
+const ARCH_LIMITED_TYPES = new Set(["Implant Overdenture", "All on 4", "All on 6", "All on X"]);
+const jawTeeth = (quadrants: number[]) =>
+  quadrants.flatMap((q) => [1, 2, 3, 4, 5, 6, 7].map((t) => `${q}${t}`));
+function archTeeth(procedureType?: string, arch?: string): string[] | undefined {
+  if (!ARCH_LIMITED_TYPES.has(procedureType || "")) return undefined;
+  const a = (arch || "").toLowerCase();
+  if (a.startsWith("maxill")) return jawTeeth([1, 2]);
+  if (a.startsWith("mandib")) return jawTeeth([3, 4]);
+  return undefined;
 }
 
 // ── Drilling Protocol Generator ────────────────────────────
@@ -1363,6 +1380,7 @@ export default function CaseImplantPlanning({
   onBridgeConfirmed,
   onPlanUpdated,
   sitePlan,
+  arch,
 }: Props) {
   const [plans, setPlans] = useState<ImplantPlanItem[]>([]);
   const [systems, setSystems] = useState<ImplantSystem[]>([]);
@@ -1730,9 +1748,14 @@ export default function CaseImplantPlanning({
         (p) => p.implant_type === "zygoma" || p.implant_type === "pterygoid",
       )
     : [];
+  // Full-arch / Overdenture cases don't mark teeth on the FDI chart, so
+  // `missingTeeth` is []. An empty list must mean "no restriction", not
+  // "no tooth allowed" (which locked every position in the picker).
   const allowedTeethForModal: string[] | undefined = isZygCase
     ? convLocations
-    : missingTeeth;
+    : missingTeeth && missingTeeth.length > 0
+      ? missingTeeth
+      : archTeeth(procedureType, arch);
 
   return (
     <View style={st.container} data-testid="case-implant-planning">
@@ -3373,9 +3396,13 @@ function ModalContent(props: any) {
                   fontStyle: "italic",
                 }}
               >
-                Only the {allowedTeeth.length}{" "}
-                {allowedTeeth.length === 1 ? "tooth" : "teeth"} marked missing
-                in Phase 1 Step 1 can be selected.
+                {allowedTeeth.length === 14 &&
+                allowedTeeth.every((t) => /^[12][1-7]$/.test(t))
+                  ? "Maxillary arch: only upper teeth (11–17, 21–27) can be selected."
+                  : allowedTeeth.length === 14 &&
+                      allowedTeeth.every((t) => /^[34][1-7]$/.test(t))
+                    ? "Mandibular arch: only lower teeth (31–37, 41–47) can be selected."
+                    : `Only the ${allowedTeeth.length} ${allowedTeeth.length === 1 ? "tooth" : "teeth"} marked missing in Phase 1 Step 1 can be selected.`}
               </Text>
             )}
             {position && toothInfo && (

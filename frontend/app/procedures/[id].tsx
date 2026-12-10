@@ -7995,6 +7995,7 @@ export default function ProcedureDetailScreen() {
                               patientId={procedure.patient_id}
                               procedureDate={procedure.procedure_date}
                               missingTeeth={procedure.missing_teeth}
+                              arch={procedure.arch}
                             />
                           </View>
                         )}
@@ -12933,6 +12934,7 @@ export default function ProcedureDetailScreen() {
                   patientId={procedure.patient_id}
                   procedureDate={procedure.procedure_date}
                   missingTeeth={procedure.missing_teeth}
+                  arch={procedure.arch}
                 />
               )}
 
