@@ -19857,6 +19857,9 @@ async def approve_procedure(
                 {"$set": update_fields}
             )
             await _maybe_notify_assistant_added(procedure_id)
+            # Dec 2026: build the Pre-Surgical Case Presentation in the background.
+            if update_fields.get("status") == "phase1_approved":
+                _case_presentations.schedule(procedure_id, "pre_surgical", "phase1_approved")
         else:
             # Reject Phase 1
             rej_type = action.rejection_type or "permanent"
@@ -21697,6 +21700,9 @@ async def approve_phase4_step2(
             )
 
         await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_fields})
+        # Dec 2026: build the complete Case Presentation in the background once Phase 4 is done.
+        if update_fields.get("status") == "completed":
+            _case_presentations.schedule(procedure_id, "case", "phase4_completed")
     else:
         # Rejection - go back to step1_approved so student can re-submit step 2
         rej_reason = action.rejection_reason or "No reason provided"
@@ -32459,6 +32465,44 @@ async def _screw_torque_refresh(procedure_id: str):
         await _screw_torque_router.refresh_summary(procedure_id)
     except Exception as e:
         logger.warning(f"screw torque summary refresh failed for {procedure_id}: {e}")
+
+
+# Case presentations — "Pre-Surgical Case Presentation" (after Phase 1 approval)
+# and "Case Presentation" (after Phase 4). See case_presentation.py.
+import case_presentation as _case_presentation
+from implant_indications import get_details as _cp_indication_details
+
+# Drilling families whose target insertion torque is system-specific. For any
+# other family the drilling generator falls back to a generic range, which the
+# deck must not present as a manufacturer value (spec BR-06).
+_CP_SPECIFIC_TORQUE_FAMILIES = {"helix", "drive", "titamax", "ankylos", "mis_lance", "cowellmedi", "cowellmedi_short",
+                                "bredent_sky", "osstem", "tsx", "straumann_blx", "straumann_blt", "conical_rbt",
+                                "alpha_bio_spi", "refirm"}
+
+
+async def _cp_drilling(brand, system, diameter, length, bone):
+    proto = DRILLING_PROTOCOLS.get(f"{brand}|{system}")
+    if not proto:
+        return None
+    try:
+        out = await generate_drilling_protocol({"brand": brand, "system": system, "diameter": diameter, "length": length,
+                                                "bone_density": bone or "D2"}, current_user={})
+    except Exception:
+        return None
+    if proto.get("protocol_family", "") not in _CP_SPECIFIC_TORQUE_FAMILIES:
+        out["notes"] = [n for n in (out.get("notes") or []) if "insertion torque" not in str(n).lower()]
+    return out
+
+
+_case_presentations = _case_presentation.PresentationService(
+    db, _photo_svc, UPLOADS_DIR, log_access,
+    _case_presentation.ImplantData(db, _cp_drilling, _cp_indication_details),
+    resolve_implants=_resolve_active_implants_inline,
+    branding_cb=_get_procedure_org_branding,
+    torque_cb=_screw_torque.comparison,
+    logo_path=ROOT_DIR / "email_assets" / "logo.png",
+)
+api_router.include_router(_case_presentation.build_router(db, get_current_user, _research_user_from_token, _photo_svc, _case_presentations))
 
 
 @api_router.get("/procedures/{procedure_id}/screw-torque/research-values")

@@ -151,6 +151,7 @@ import ClinicalEvaluationBanner from "../../components/ClinicalEvaluationBanner"
 import EndTreatmentPendingBanner from "../../components/EndTreatmentPendingBanner";
 import PatientHistoryStrip from "../../components/PatientHistoryStrip";
 import PatientPhotographSection from "../../components/photos/PatientPhotographSection";
+import CasePresentationSection from "../../components/CasePresentationSection";
 import TorqueSection from "../../components/torque/TorqueSection";
 import TorqueWarningsCard from "../../components/torque/TorqueWarningsCard";
 import LoadingDatesCard from "../../components/torque/LoadingDatesCard";
@@ -8119,6 +8120,13 @@ export default function ProcedureDetailScreen() {
                         </View>
                       )}
 
+                      {/* Dec 2026: Pre-Surgical Case Presentation — available once Phase 1 is approved */}
+                      {user?.role !== "nurse" &&
+                        !["draft", "pending_phase1", "rejected"].includes(procedure.status) &&
+                        procedure.case_origin !== "existing_implants" && (
+                          <CasePresentationSection procedureId={String(id)} kind="pre_surgical" accent="#2563EB" />
+                        )}
+
                     </>
                   )}
                 </>
@@ -12647,6 +12655,12 @@ export default function ProcedureDetailScreen() {
                               </View>
                             )}
                           </View>
+                        )}
+
+                        {/* Dec 2026: Case Presentation — the whole case, available once Phase 4 is complete */}
+                        {(["completed", "pending_end_treatment_supervisor", "pending_end_treatment_incharge"].includes(procedure.status) ||
+                          !!procedure.treatment_completed_at) && (
+                          <CasePresentationSection procedureId={String(id)} kind="case" accent="#EA580C" />
                         )}
                       </>
                     )}
