@@ -81,6 +81,12 @@ IMPLANT_SYSTEM_DETAILS: Dict[str, Dict[str, str]] = {
 }
 
 
+# ── Dec 2026 — DIO UF II / UF III (DIO catalogue Ver 4) ────────────────────
+from dio_catalog import SYSTEM_DETAILS as _DIO_SYSTEM_DETAILS  # noqa: E402
+
+IMPLANT_SYSTEM_DETAILS.update(_DIO_SYSTEM_DETAILS)
+
+
 def get_details(brand: Optional[str], system: Optional[str]) -> Optional[Dict[str, str]]:
     """Fuzzy prefix-match against the dropdown label so storage variants resolve."""
     if not brand and not system:

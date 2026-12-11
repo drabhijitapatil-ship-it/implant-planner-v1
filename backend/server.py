@@ -24075,6 +24075,10 @@ IMPLANT_INDICATIONS = {
     },
 }
 
+# ── DIO UF II / UF III (Dec 2026) — DIO catalogue Ver 4 selection guide. ────
+from dio_catalog import SERVER_INDICATIONS as _DIO_SERVER_INDICATIONS  # noqa: E402
+IMPLANT_INDICATIONS.update(_DIO_SERVER_INDICATIONS)
+
 # Map Suggest Me procedure types → New Case procedure types for indication matching
 SUGGEST_ME_TO_CASE_PROCEDURES = {
     "Conventional Implant Placement": ["Single Conventional Implant", "Multiple Conventional Implants"],
@@ -25325,6 +25329,10 @@ for _gd_sys, _gd_kit in (
         "kit": _gd_kit,
     }
 del _gd_sys, _gd_kit
+
+# ── DIO UF II / UF III Drilling (Dec 2026) — kit tray paths, DIO catalogue Ver 4.
+from dio_catalog import DRILLING_PROTOCOL_ENTRIES as _DIO_DRILLING  # noqa: E402
+DRILLING_PROTOCOLS.update(_DIO_DRILLING)
 
 def _generate_ankylos_protocol(proto, implant_diameter, implant_length, bone):
     """Generate drilling protocol for Dentsply Sirona Ankylos C/X system.
@@ -26846,7 +26854,10 @@ async def generate_drilling_protocol(
     if not proto:
         raise HTTPException(status_code=404, detail=f"No drilling protocol available for {brand} {system}")
 
-    if proto.get("protocol_family") == "conical_rbt":
+    if proto.get("protocol_family") == "dio":
+        from dio_catalog import generate_dio_protocol
+        steps = generate_dio_protocol(system, diameter, length, bone)
+    elif proto.get("protocol_family") == "conical_rbt":
         steps = _generate_conical_rbt_protocol(proto, diameter, length, bone)
     elif proto.get("protocol_family") == "alpha_bio_spi":
         steps = _generate_alpha_bio_spi_protocol(proto, diameter, length, bone)
@@ -26889,7 +26900,10 @@ async def generate_drilling_protocol(
         steps = _generate_pro_protocol(proto, diameter, length, bone)
 
     family = proto.get("protocol_family", "")
-    if family == "conical_rbt":
+    if family == "dio":
+        from dio_catalog import protocol_type_label as _dio_label
+        protocol_type = _dio_label(system, bone)
+    elif family == "conical_rbt":
         protocol_type = "Reduced Protocol (Conical RBT)" if bone == "D4" else ("Conventional Protocol (Conical RBT)" if bone in ("D1", "D2", "D3") else "Standard Protocol (Conical RBT)")
     elif family == "alpha_bio_spi":
         protocol_type = f"Dense Bone Protocol (Alpha-Bio SPI)" if bone in ("D1", "D2") else f"Under-Preparation Protocol (Alpha-Bio SPI)"
@@ -26953,7 +26967,7 @@ async def generate_drilling_protocol(
     else:
         protocol_type = "Reduced Protocol" if bone == "D4" else "Conventional Protocol"
 
-    insertion_torque = "60 Ncm" if family in ("helix", "drive", "titamax") else ("25-35 Ncm" if family == "ankylos" else ("35-50 Ncm" if family == "mis_lance" else ('25-45 Ncm' if family in ("cowellmedi", "cowellmedi_short", "bredent_sky") else ("~40 Ncm" if family == "osstem" else ("≤90 Ncm" if family == "tsx" else ("30-80 Ncm (target 35 Ncm)" if family == "straumann_blx" else ("≤35 Ncm (target — check bed if >35 Ncm reached early)" if family == "straumann_blt" else ("Not specified by Adin catalog — refer to Adin surgical guide" if family == "adin" else ("35-45 Ncm" if family in ("conical_rbt", "alpha_bio_spi", "refirm") else "35-45 Ncm")))))))))
+    insertion_torque = "60 Ncm" if family in ("helix", "drive", "titamax") else ("25-35 Ncm" if family == "ankylos" else ("35-50 Ncm" if family == "mis_lance" else ('25-45 Ncm' if family in ("cowellmedi", "cowellmedi_short", "bredent_sky") else ("~40 Ncm" if family == "osstem" else ("≤90 Ncm" if family == "tsx" else ("30-80 Ncm (target 35 Ncm)" if family == "straumann_blx" else ("≤35 Ncm (target — check bed if >35 Ncm reached early)" if family == "straumann_blt" else ("Not specified by Adin catalog — refer to Adin surgical guide" if family == "adin" else ("Not specified by DIO catalogue — refer to the DIO surgical manual" if family == "dio" else ("35-45 Ncm" if family in ("conical_rbt", "alpha_bio_spi", "refirm") else "35-45 Ncm"))))))))))
 
     # Add Ankylos series info to response
     ankylos_info = {}
@@ -26981,6 +26995,10 @@ async def generate_drilling_protocol(
         ],
         **({"ankylos_info": ankylos_info} if ankylos_info else {}),
     }
+    if family == "dio":
+        from dio_catalog import protocol_notes as _dio_notes
+        response["notes"] = [f"Depth marks {length:g} mm (tray drills carry a 0.5 mm tip beyond the mark)",
+                             f"Target insertion torque: {insertion_torque}", *_dio_notes(system)]
 
     # Add alternate kit for TSX (Driva Original)
     if family == "tsx":
@@ -27114,6 +27132,9 @@ async def export_drilling_pdf(
     if proto.get("protocol_family") == "client":
         # steps already assembled from client payload above
         pass
+    elif proto.get("protocol_family") == "dio":
+        from dio_catalog import generate_dio_protocol
+        steps = generate_dio_protocol(system, diameter, length, bone)
     elif proto.get("protocol_family") == "conical_rbt":
         steps = _generate_conical_rbt_protocol(proto, diameter, length, bone)
     elif proto.get("protocol_family") == "alpha_bio_spi":
@@ -27155,7 +27176,10 @@ async def export_drilling_pdf(
         steps = _generate_pro_protocol(proto, diameter, length, bone)
 
     family = proto.get("protocol_family", "")
-    if family == "conical_rbt":
+    if family == "dio":
+        from dio_catalog import protocol_type_label as _dio_label
+        protocol_type = _dio_label(system, bone)
+    elif family == "conical_rbt":
         protocol_type = "Reduced Protocol (Conical RBT)" if bone == "D4" else ("Conventional Protocol (Conical RBT)" if bone in ("D1", "D2", "D3") else "Standard Protocol (Conical RBT)")
     elif family == "alpha_bio_spi":
         protocol_type = f"Dense Bone Protocol (Alpha-Bio SPI)" if bone in ("D1", "D2") else f"Under-Preparation Protocol (Alpha-Bio SPI)"
@@ -27348,13 +27372,18 @@ async def export_drilling_pdf(
     cell_style = ParagraphStyle('cell', parent=styles['BodyText'], fontSize=9.5, leading=11, alignment=TA_CENTER)
     header = ["Step", "Drill Type", "Code", "Diameter", "Depth", "RPM", "Irrigation"]
     table_data = [header]
+    import re as _re_mm
     for s in steps:
-        depth_str = f"{s['depth']} mm" if not str(s['depth']).lower().endswith('mm') else str(s['depth'])
+        # Numbers (or numeric strings) get " mm"; words such as "Crestal" or
+        # "Cortex only" and values already ending in mm are printed as-is.
+        depth_str = (f"{s['depth']} mm" if _re_mm.fullmatch(r"\d+(\.\d+)?", str(s['depth']).strip())
+                     else str(s['depth']))
         table_data.append([
             str(s["step"]),
             Paragraph(str(s["drill_type"]), cell_style),
             str(s["code"]),
-            f"{s['diameter']} mm",
+            (f"{s['diameter']} mm" if _re_mm.fullmatch(r"\d+(\.\d+)?", str(s['diameter']).strip())
+             else str(s['diameter'])),
             Paragraph(depth_str, cell_style),
             str(s["rpm"]),
             "Yes" if s["irrigation"] else "No",
@@ -27395,7 +27424,8 @@ async def export_drilling_pdf(
     notes = [
         f"All drills use depth marking {length} mm.",
         "Maintain copious irrigation during drilling.",
-        "Target insertion torque: 35-45 Ncm.",
+        ("Target insertion torque: Not specified by DIO catalogue — refer to the DIO surgical manual."
+         if proto.get("protocol_family") == "dio" else "Target insertion torque: 35-45 Ncm."),
         "Verify primary stability before prosthetic loading.",
     ]
     for n in notes:

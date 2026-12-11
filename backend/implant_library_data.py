@@ -799,3 +799,9 @@ SYSTEMS: Dict[Tuple[str, str], List[Tuple[float, float]]] = {
 
 # Stats — 680 (d,L) rows across 50 systems / 18 brands
 
+
+# ── DIO UF II / UF III (Dec 2026) — DIO India Products Catalogue Ver 4. ────
+# Sizes live in dio_catalog.FIXTURES (HSA grid; UV Active is a subset).
+from dio_catalog import LIBRARY_SIZES as _DIO_LIBRARY_SIZES  # noqa: E402
+
+SYSTEMS.update(_DIO_LIBRARY_SIZES)
