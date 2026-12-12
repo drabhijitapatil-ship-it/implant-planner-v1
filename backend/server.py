@@ -32462,7 +32462,25 @@ async def _research_user_from_token(token: str):
         return None
 
 
-api_router.include_router(_research_routes.build_router(db, get_current_user, _research_user_from_token))
+_research_router = _research_routes.build_router(db, get_current_user, _research_user_from_token)
+api_router.include_router(_research_router)
+
+# Systematic Review & Meta-analysis (Research Module) — sr_*.py, mounted under
+# /api/research/reviews and /api/research/access (institutional literature access policy).
+import sr_routes as _sr_routes
+
+
+async def _sr_ai(system: str, prompt: str) -> str:
+    """AI screening / protocol assistant. Goes through LlmChat, so the AI-consent
+    guard and outgoing de-identification apply exactly as for every other AI call."""
+    chat = LlmChat(api_key=_get_anthropic_key() or os.environ.get("EMERGENT_LLM_KEY", ""),
+                   session_id=f"sr-{uuid.uuid4().hex[:10]}", system_message=system).with_model("anthropic", "claude-sonnet-5")
+    return await chat.send_message(UserMessage(text=prompt))
+
+
+api_router.include_router(_sr_routes.build_router(
+    db, get_current_user, _research_user_from_token, ai_fn=_sr_ai, uploads_dir=UPLOADS_DIR,
+    secret=SECRET_KEY or "", dashboard_fn=getattr(_research_router, "study_dashboard", None)))
 
 # Implant Information Card (IIC) — issued on treatment completion.
 import implant_card as _implant_card

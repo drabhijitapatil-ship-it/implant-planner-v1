@@ -102,6 +102,14 @@ export default function ResearchHome() {
         contentContainerStyle={{ paddingBottom: 40 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
         ListHeaderComponent={<>
+          <TouchableOpacity style={s.guideCard} onPress={() => router.push('/research/review' as any)} activeOpacity={0.85} testID="research-sr-card">
+            <View style={s.guideIcon}><Ionicons name="library-outline" size={20} color={RC.primary} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.guideTitle}>Systematic reviews & meta-analysis</Text>
+              <Text style={s.guideSub} numberOfLines={2}>Protocol → multi-database search → de-duplication → dual screening → extraction & risk of bias → meta-analysis → GRADE → PRISMA report.</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={RC.muted} />
+          </TouchableOpacity>
           <TouchableOpacity style={s.guideCard} onPress={() => router.push('/research/guide')} activeOpacity={0.85} testID="research-guide-card">
             <View style={s.guideIcon}><Ionicons name="book-outline" size={20} color={RC.primary} /></View>
             <View style={{ flex: 1 }}>

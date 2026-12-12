@@ -92,6 +92,19 @@ export default function RootLayout() {
               <Stack.Screen name="research/[id]/audit" options={{ headerShown: false }} />
               <Stack.Screen name="research/inclusion/[rid]" options={{ headerShown: false }} />
               <Stack.Screen name="research/enrolment/[eid]" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/index" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/new" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/access" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/[rid]/index" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/[rid]/protocol" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/[rid]/search" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/[rid]/dedup" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/[rid]/screening" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/[rid]/studies" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/[rid]/study/[sid]" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/[rid]/analysis" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/[rid]/grade" options={{ headerShown: false }} />
+              <Stack.Screen name="research/review/[rid]/report" options={{ headerShown: false }} />
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="super-admin-dashboard" options={{ headerShown: false }} />
               <Stack.Screen name="procedures/album/[id]" options={{ headerShown: false }} />
