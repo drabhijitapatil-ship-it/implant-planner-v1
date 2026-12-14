@@ -1317,8 +1317,26 @@ export default function ProcedureDetailScreen() {
       "pending_final_delivery",
       "pending_end_treatment",
     ]);
+    if (!PENDING.has(procedure.status)) return false;
 
-    return PENDING.has(procedure.status);
+    // Two-step approval: the case stays "pending_*" until BOTH the supervisor
+    // and the In-Charge approve. Hide the box for an approver whose own slot
+    // is already approved (it used to stay visible, with the comment, after
+    // the supervisor approved, until the In-Charge acted too).
+    const SLOT: Record<string, string> = {
+      pending_phase1: "phase1",
+      pending_phase2: "phase2",
+      pending_stage2_surgical: "stage2_surgical",
+      pending_stage2_prosthetic: "stage2_prosthetic",
+      pending_final_delivery: "final_delivery",
+    };
+    const slot = SLOT[procedure.status];
+    if (!slot) return true;
+    const supDone = !!procedure[`supervisor_${slot}_approved`];
+    const incDone = !!procedure[`implant_incharge_${slot}_approved`];
+    const actsAsSup = uid === supId;
+    const actsAsInc = uid === incId || selfCreatedIncharge;
+    return (actsAsSup && !supDone) || (actsAsInc && !incDone);
   };
 
   const canSubmitPhase2 = () => {

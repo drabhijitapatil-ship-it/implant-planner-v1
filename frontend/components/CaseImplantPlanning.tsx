@@ -319,14 +319,13 @@ interface Props {
   arch?: string;
 }
 
-// Overdenture / full-arch cases: the tooth picker offers only the case's jaw.
-// Maxillary → 11-17, 21-27; Mandibular → 31-37, 41-47. Any other arch value
-// (e.g. "Both" or not set) leaves the picker unrestricted.
-const ARCH_LIMITED_TYPES = new Set(["Implant Overdenture", "All on 4", "All on 6", "All on X"]);
+// Cases without FDI-marked teeth — Implant Overdenture, All on 4/6/X, and a
+// non-full-arch procedure with an "Overdenture with Attachment" plan — offer
+// only the case's jaw in the tooth picker: Maxillary → 11-17, 21-27;
+// Mandibular → 31-37, 41-47. No arch chosen → unrestricted.
 const jawTeeth = (quadrants: number[]) =>
   quadrants.flatMap((q) => [1, 2, 3, 4, 5, 6, 7].map((t) => `${q}${t}`));
-function archTeeth(procedureType?: string, arch?: string): string[] | undefined {
-  if (!ARCH_LIMITED_TYPES.has(procedureType || "")) return undefined;
+function archTeeth(arch?: string): string[] | undefined {
   const a = (arch || "").toLowerCase();
   if (a.startsWith("maxill")) return jawTeeth([1, 2]);
   if (a.startsWith("mandib")) return jawTeeth([3, 4]);
@@ -1755,7 +1754,7 @@ export default function CaseImplantPlanning({
     ? convLocations
     : missingTeeth && missingTeeth.length > 0
       ? missingTeeth
-      : archTeeth(procedureType, arch);
+      : archTeeth(arch);
 
   return (
     <View style={st.container} data-testid="case-implant-planning">

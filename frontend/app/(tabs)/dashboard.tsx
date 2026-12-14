@@ -9,6 +9,8 @@ import {
   Image,
   Alert,
   useWindowDimensions,
+  DeviceEventEmitter,
+  Platform,
 } from "react-native";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -653,6 +655,49 @@ function ProcedureCalendar({
 }
 
 // ── Student Dashboard ─────────────────────────────────────
+// Delete button on a dashboard draft card. Drafts could only be deleted from
+// Step 2 of the case form, so a draft resumed at Step 1 (or never past it)
+// had no way to be removed. Server allows the creator to delete own drafts.
+const DASHBOARD_RELOAD = "dashboard:reload";
+function DraftDeleteButton({ proc, testPrefix }: { proc: any; testPrefix: string }) {
+  const [busy, setBusy] = useState(false);
+  const doDelete = async () => {
+    setBusy(true);
+    try {
+      await api.delete(`/procedures/${proc.id}`);
+      DeviceEventEmitter.emit(DASHBOARD_RELOAD);
+    } catch (e: any) {
+      Alert.alert("Error", String(e?.response?.data?.detail || "Failed to delete draft"));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const confirm = () => {
+    const msg = `Delete the draft case for ${proc.patient_name || "this patient"}? This cannot be undone.`;
+    // Alert buttons are not supported on react-native-web.
+    if (Platform.OS === "web") {
+      if ((window as any).confirm(msg)) doDelete();
+      return;
+    }
+    Alert.alert("Delete Draft", msg, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: doDelete },
+    ]);
+  };
+  return (
+    <TouchableOpacity
+      style={{ padding: 8, marginLeft: 6, borderRadius: 8, backgroundColor: "#FFEBEE" }}
+      onPress={confirm}
+      disabled={busy}
+      testID={`${testPrefix}-delete-btn-${proc.id}`}
+      // @ts-ignore
+      data-testid={`${testPrefix}-delete-btn-${proc.id}`}
+    >
+      {busy ? <ActivityIndicator size="small" color="#D32F2F" /> : <Ionicons name="trash-outline" size={16} color="#D32F2F" />}
+    </TouchableOpacity>
+  );
+}
+
 function StudentDashboard({
   stats,
   procedures,
@@ -868,6 +913,7 @@ function StudentDashboard({
                     <Ionicons name="play-circle" size={14} color="#FFF" />
                     <Text style={s.continueBtnText}>Continue</Text>
                   </TouchableOpacity>
+                  <DraftDeleteButton proc={proc} testPrefix="draft" />
                 </View>
               ))}
             </View>
@@ -1400,6 +1446,7 @@ function SupervisorDashboard({
                     <Ionicons name="play-circle" size={14} color="#FFF" />
                     <Text style={s.continueBtnText}>Continue</Text>
                   </TouchableOpacity>
+                  <DraftDeleteButton proc={proc} testPrefix="sup-draft" />
                 </View>
               ))}
             </View>
@@ -1875,6 +1922,7 @@ function InChargeDashboard({
                     <Ionicons name="play-circle" size={14} color="#FFF" />
                     <Text style={s.continueBtnText}>Continue</Text>
                   </TouchableOpacity>
+                  <DraftDeleteButton proc={proc} testPrefix="ic-draft" />
                 </View>
               ))}
             </View>
@@ -2726,6 +2774,11 @@ export default function DashboardScreen() {
       loadData();
     }, []),
   );
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener(DASHBOARD_RELOAD, () => loadData());
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const loadData = async () => {
     if (!user) return;
