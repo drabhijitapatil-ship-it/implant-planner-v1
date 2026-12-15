@@ -1862,4 +1862,7 @@ def build_router(db, get_current_user, user_from_token=None):
         tasks.sort(key=lambda t: (order.get(t["status"], 9), t.get("due_date") or ""))
         return tasks
 
+    # Exposed for the Systematic Review module (sr_routes): pools a locked Implanr study's
+    # summary statistics with the study's own access rules (caller must be on the study team).
+    router.study_dashboard = dashboard  # type: ignore[attr-defined]
     return router

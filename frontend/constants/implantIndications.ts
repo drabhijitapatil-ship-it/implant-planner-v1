@@ -253,6 +253,32 @@ export const IMPLANT_SYSTEM_DETAILS: Record<string, ImplantSystemDetail> = {
     features:
       'Ultra-Short cylindrical body (L=4 mm). External Conical Connection on a dedicated prosthetic platform. Self-tapping thread. SA² surface. Titanium. Diameters Ø4.0 and Ø4.5. Dedicated twinkone 4 Surgical Kit.',
   },
+  // ── Dec 2026 — DIO UF II / UF III (DIO India Products Catalogue Ver 4) ────
+  // Mirrors backend/dio_catalog.SYSTEM_DETAILS; keys follow keyOf().
+  'dio uf ii narrow': {
+    indications:
+      "Narrow ridges and narrow interdental spaces. Ø3.0 anterior region only; Ø3.3 narrow sites. UF II recommended for D1–D2 and mandibular sites; acceptable in D3–D4.",
+    features:
+      "Taper-combined UF II body. Narrow platform (hex 1.7). Ø3.0 / 3.3 × 8.5–15 mm. 11° dual Morse taper + internal hex, platform switching. HSA (Hybrid SLA) surface; UV Active option (VUV photofunctionalised, 20 s in UV Activator 2). Guided option: DIO NAVI.",
+  },
+  'dio uf ii regular': {
+    indications:
+      "All bone qualities; recommended for D1–D2, maxillary anterior and mandibular sites. Short Regular (5.5 mm) for reduced bone height.",
+    features:
+      "Taper-combined UF II body. Regular platform (hex 2.5). Ø3.8–5.5 × 5.5–18 mm. 11° dual Morse taper + internal hex, platform switching. HSA (Hybrid SLA) surface; UV Active option (VUV photofunctionalised, 20 s in UV Activator 2). Guided option: DIO NAVI.",
+  },
+  'dio uf ii wide': {
+    indications:
+      "Molar sites and wide ridges. Short Wide (5.5 mm) at Ø5.9 / 6.4.",
+    features:
+      "UF II Wide Ø5.9 / 6.4 / 6.9 × 5.5–15 mm on the hex 2.5 Regular-Wide platform. Wide Kit with profile and tap drills. 11° dual Morse taper + internal hex, platform switching. HSA (Hybrid SLA) surface; UV Active option (VUV photofunctionalised, 20 s in UV Activator 2). Guided option: DIO NAVI.",
+  },
+  'dio uf iii': {
+    indications:
+      "Soft bone (D2–D4), maxillary sites, sinus cases and immediate placement. Not recommended for the mandibular anterior region.",
+    features:
+      "Fully tapered UF III body; +0.05 mm diameter, +0.1 mm thread pitch, long sharp cutting edge for self-tapping in under-prepared sites. Ø3.8–5.0 × 7–13 mm, hex 2.5. 11° dual Morse taper + internal hex, platform switching. HSA (Hybrid SLA) surface; UV Active option (VUV photofunctionalised, 20 s in UV Activator 2). Guided option: DIO NAVI.",
+  },
 };
 
 /** Normalise `${brand} – ${system}` so spacing / hyphen / case variants resolve. */

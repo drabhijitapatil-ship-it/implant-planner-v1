@@ -2741,6 +2741,9 @@ _apply_iter162(
 # ── iter-169 — Refirm full prosthetic catalog (PDF-extracted). ────────────
 from refirm_catalog import REFIRM_RECORD as _REFIRM_RECORD
 
+# ── Dec 2026 — DIO UF II Narrow / Regular / Wide and UF III (DIO catalogue Ver 4).
+from dio_catalog import CATALOG_RECORDS as _DIO_RECORDS
+
 CATALOG_EXTRA: List[Dict[str, Any]] = [
     OSSTEM_TSIV, OSSTEM_SSIII, OSSTEM_MS, OSSTEM_ETIII_NH,
     NOBEL_ACTIVE_NP, NOBEL_ACTIVE_RP, NOBEL_ACTIVE_WP,
@@ -2757,6 +2760,8 @@ CATALOG_EXTRA: List[Dict[str, Any]] = [
     *_COWELL_NEW_RECORDS,
     # iter-169 — Refirm Implant System (PDF-extracted, single-platform conical)
     _REFIRM_RECORD,
+    # Dec 2026 — DIO (four systems, full prosthetic catalogue)
+    *_DIO_RECORDS,
 ]
 
 # ── Stub records for the other registered systems ──────────────────────────

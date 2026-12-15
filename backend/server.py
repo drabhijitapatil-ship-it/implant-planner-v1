@@ -19857,6 +19857,9 @@ async def approve_procedure(
                 {"$set": update_fields}
             )
             await _maybe_notify_assistant_added(procedure_id)
+            # Dec 2026: build the Pre-Surgical Case Presentation in the background.
+            if update_fields.get("status") == "phase1_approved":
+                _case_presentations.schedule(procedure_id, "pre_surgical", "phase1_approved")
         else:
             # Reject Phase 1
             rej_type = action.rejection_type or "permanent"
@@ -21697,6 +21700,9 @@ async def approve_phase4_step2(
             )
 
         await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_fields})
+        # Dec 2026: build the complete Case Presentation in the background once Phase 4 is done.
+        if update_fields.get("status") == "completed":
+            _case_presentations.schedule(procedure_id, "case", "phase4_completed")
     else:
         # Rejection - go back to step1_approved so student can re-submit step 2
         rej_reason = action.rejection_reason or "No reason provided"
@@ -24069,6 +24075,10 @@ IMPLANT_INDICATIONS = {
     },
 }
 
+# ── DIO UF II / UF III (Dec 2026) — DIO catalogue Ver 4 selection guide. ────
+from dio_catalog import SERVER_INDICATIONS as _DIO_SERVER_INDICATIONS  # noqa: E402
+IMPLANT_INDICATIONS.update(_DIO_SERVER_INDICATIONS)
+
 # Map Suggest Me procedure types → New Case procedure types for indication matching
 SUGGEST_ME_TO_CASE_PROCEDURES = {
     "Conventional Implant Placement": ["Single Conventional Implant", "Multiple Conventional Implants"],
@@ -25319,6 +25329,10 @@ for _gd_sys, _gd_kit in (
         "kit": _gd_kit,
     }
 del _gd_sys, _gd_kit
+
+# ── DIO UF II / UF III Drilling (Dec 2026) — kit tray paths, DIO catalogue Ver 4.
+from dio_catalog import DRILLING_PROTOCOL_ENTRIES as _DIO_DRILLING  # noqa: E402
+DRILLING_PROTOCOLS.update(_DIO_DRILLING)
 
 def _generate_ankylos_protocol(proto, implant_diameter, implant_length, bone):
     """Generate drilling protocol for Dentsply Sirona Ankylos C/X system.
@@ -26840,7 +26854,10 @@ async def generate_drilling_protocol(
     if not proto:
         raise HTTPException(status_code=404, detail=f"No drilling protocol available for {brand} {system}")
 
-    if proto.get("protocol_family") == "conical_rbt":
+    if proto.get("protocol_family") == "dio":
+        from dio_catalog import generate_dio_protocol
+        steps = generate_dio_protocol(system, diameter, length, bone)
+    elif proto.get("protocol_family") == "conical_rbt":
         steps = _generate_conical_rbt_protocol(proto, diameter, length, bone)
     elif proto.get("protocol_family") == "alpha_bio_spi":
         steps = _generate_alpha_bio_spi_protocol(proto, diameter, length, bone)
@@ -26883,7 +26900,10 @@ async def generate_drilling_protocol(
         steps = _generate_pro_protocol(proto, diameter, length, bone)
 
     family = proto.get("protocol_family", "")
-    if family == "conical_rbt":
+    if family == "dio":
+        from dio_catalog import protocol_type_label as _dio_label
+        protocol_type = _dio_label(system, bone)
+    elif family == "conical_rbt":
         protocol_type = "Reduced Protocol (Conical RBT)" if bone == "D4" else ("Conventional Protocol (Conical RBT)" if bone in ("D1", "D2", "D3") else "Standard Protocol (Conical RBT)")
     elif family == "alpha_bio_spi":
         protocol_type = f"Dense Bone Protocol (Alpha-Bio SPI)" if bone in ("D1", "D2") else f"Under-Preparation Protocol (Alpha-Bio SPI)"
@@ -26947,7 +26967,7 @@ async def generate_drilling_protocol(
     else:
         protocol_type = "Reduced Protocol" if bone == "D4" else "Conventional Protocol"
 
-    insertion_torque = "60 Ncm" if family in ("helix", "drive", "titamax") else ("25-35 Ncm" if family == "ankylos" else ("35-50 Ncm" if family == "mis_lance" else ('25-45 Ncm' if family in ("cowellmedi", "cowellmedi_short", "bredent_sky") else ("~40 Ncm" if family == "osstem" else ("≤90 Ncm" if family == "tsx" else ("30-80 Ncm (target 35 Ncm)" if family == "straumann_blx" else ("≤35 Ncm (target — check bed if >35 Ncm reached early)" if family == "straumann_blt" else ("Not specified by Adin catalog — refer to Adin surgical guide" if family == "adin" else ("35-45 Ncm" if family in ("conical_rbt", "alpha_bio_spi", "refirm") else "35-45 Ncm")))))))))
+    insertion_torque = "60 Ncm" if family in ("helix", "drive", "titamax") else ("25-35 Ncm" if family == "ankylos" else ("35-50 Ncm" if family == "mis_lance" else ('25-45 Ncm' if family in ("cowellmedi", "cowellmedi_short", "bredent_sky") else ("~40 Ncm" if family == "osstem" else ("≤90 Ncm" if family == "tsx" else ("30-80 Ncm (target 35 Ncm)" if family == "straumann_blx" else ("≤35 Ncm (target — check bed if >35 Ncm reached early)" if family == "straumann_blt" else ("Not specified by Adin catalog — refer to Adin surgical guide" if family == "adin" else ("Not specified by DIO catalogue — refer to the DIO surgical manual" if family == "dio" else ("35-45 Ncm" if family in ("conical_rbt", "alpha_bio_spi", "refirm") else "35-45 Ncm"))))))))))
 
     # Add Ankylos series info to response
     ankylos_info = {}
@@ -26975,6 +26995,10 @@ async def generate_drilling_protocol(
         ],
         **({"ankylos_info": ankylos_info} if ankylos_info else {}),
     }
+    if family == "dio":
+        from dio_catalog import protocol_notes as _dio_notes
+        response["notes"] = [f"Depth marks {length:g} mm (tray drills carry a 0.5 mm tip beyond the mark)",
+                             f"Target insertion torque: {insertion_torque}", *_dio_notes(system)]
 
     # Add alternate kit for TSX (Driva Original)
     if family == "tsx":
@@ -27108,6 +27132,9 @@ async def export_drilling_pdf(
     if proto.get("protocol_family") == "client":
         # steps already assembled from client payload above
         pass
+    elif proto.get("protocol_family") == "dio":
+        from dio_catalog import generate_dio_protocol
+        steps = generate_dio_protocol(system, diameter, length, bone)
     elif proto.get("protocol_family") == "conical_rbt":
         steps = _generate_conical_rbt_protocol(proto, diameter, length, bone)
     elif proto.get("protocol_family") == "alpha_bio_spi":
@@ -27149,7 +27176,10 @@ async def export_drilling_pdf(
         steps = _generate_pro_protocol(proto, diameter, length, bone)
 
     family = proto.get("protocol_family", "")
-    if family == "conical_rbt":
+    if family == "dio":
+        from dio_catalog import protocol_type_label as _dio_label
+        protocol_type = _dio_label(system, bone)
+    elif family == "conical_rbt":
         protocol_type = "Reduced Protocol (Conical RBT)" if bone == "D4" else ("Conventional Protocol (Conical RBT)" if bone in ("D1", "D2", "D3") else "Standard Protocol (Conical RBT)")
     elif family == "alpha_bio_spi":
         protocol_type = f"Dense Bone Protocol (Alpha-Bio SPI)" if bone in ("D1", "D2") else f"Under-Preparation Protocol (Alpha-Bio SPI)"
@@ -27342,13 +27372,18 @@ async def export_drilling_pdf(
     cell_style = ParagraphStyle('cell', parent=styles['BodyText'], fontSize=9.5, leading=11, alignment=TA_CENTER)
     header = ["Step", "Drill Type", "Code", "Diameter", "Depth", "RPM", "Irrigation"]
     table_data = [header]
+    import re as _re_mm
     for s in steps:
-        depth_str = f"{s['depth']} mm" if not str(s['depth']).lower().endswith('mm') else str(s['depth'])
+        # Numbers (or numeric strings) get " mm"; words such as "Crestal" or
+        # "Cortex only" and values already ending in mm are printed as-is.
+        depth_str = (f"{s['depth']} mm" if _re_mm.fullmatch(r"\d+(\.\d+)?", str(s['depth']).strip())
+                     else str(s['depth']))
         table_data.append([
             str(s["step"]),
             Paragraph(str(s["drill_type"]), cell_style),
             str(s["code"]),
-            f"{s['diameter']} mm",
+            (f"{s['diameter']} mm" if _re_mm.fullmatch(r"\d+(\.\d+)?", str(s['diameter']).strip())
+             else str(s['diameter'])),
             Paragraph(depth_str, cell_style),
             str(s["rpm"]),
             "Yes" if s["irrigation"] else "No",
@@ -27389,7 +27424,8 @@ async def export_drilling_pdf(
     notes = [
         f"All drills use depth marking {length} mm.",
         "Maintain copious irrigation during drilling.",
-        "Target insertion torque: 35-45 Ncm.",
+        ("Target insertion torque: Not specified by DIO catalogue — refer to the DIO surgical manual."
+         if proto.get("protocol_family") == "dio" else "Target insertion torque: 35-45 Ncm."),
         "Verify primary stability before prosthetic loading.",
     ]
     for n in notes:
@@ -32426,7 +32462,25 @@ async def _research_user_from_token(token: str):
         return None
 
 
-api_router.include_router(_research_routes.build_router(db, get_current_user, _research_user_from_token))
+_research_router = _research_routes.build_router(db, get_current_user, _research_user_from_token)
+api_router.include_router(_research_router)
+
+# Systematic Review & Meta-analysis (Research Module) — sr_*.py, mounted under
+# /api/research/reviews and /api/research/access (institutional literature access policy).
+import sr_routes as _sr_routes
+
+
+async def _sr_ai(system: str, prompt: str) -> str:
+    """AI screening / protocol assistant. Goes through LlmChat, so the AI-consent
+    guard and outgoing de-identification apply exactly as for every other AI call."""
+    chat = LlmChat(api_key=_get_anthropic_key() or os.environ.get("EMERGENT_LLM_KEY", ""),
+                   session_id=f"sr-{uuid.uuid4().hex[:10]}", system_message=system).with_model("anthropic", "claude-sonnet-5")
+    return await chat.send_message(UserMessage(text=prompt))
+
+
+api_router.include_router(_sr_routes.build_router(
+    db, get_current_user, _research_user_from_token, ai_fn=_sr_ai, uploads_dir=UPLOADS_DIR,
+    secret=SECRET_KEY or "", dashboard_fn=getattr(_research_router, "study_dashboard", None)))
 
 # Implant Information Card (IIC) — issued on treatment completion.
 import implant_card as _implant_card
@@ -32459,6 +32513,44 @@ async def _screw_torque_refresh(procedure_id: str):
         await _screw_torque_router.refresh_summary(procedure_id)
     except Exception as e:
         logger.warning(f"screw torque summary refresh failed for {procedure_id}: {e}")
+
+
+# Case presentations — "Pre-Surgical Case Presentation" (after Phase 1 approval)
+# and "Case Presentation" (after Phase 4). See case_presentation.py.
+import case_presentation as _case_presentation
+from implant_indications import get_details as _cp_indication_details
+
+# Drilling families whose target insertion torque is system-specific. For any
+# other family the drilling generator falls back to a generic range, which the
+# deck must not present as a manufacturer value (spec BR-06).
+_CP_SPECIFIC_TORQUE_FAMILIES = {"helix", "drive", "titamax", "ankylos", "mis_lance", "cowellmedi", "cowellmedi_short",
+                                "bredent_sky", "osstem", "tsx", "straumann_blx", "straumann_blt", "conical_rbt",
+                                "alpha_bio_spi", "refirm"}
+
+
+async def _cp_drilling(brand, system, diameter, length, bone):
+    proto = DRILLING_PROTOCOLS.get(f"{brand}|{system}")
+    if not proto:
+        return None
+    try:
+        out = await generate_drilling_protocol({"brand": brand, "system": system, "diameter": diameter, "length": length,
+                                                "bone_density": bone or "D2"}, current_user={})
+    except Exception:
+        return None
+    if proto.get("protocol_family", "") not in _CP_SPECIFIC_TORQUE_FAMILIES:
+        out["notes"] = [n for n in (out.get("notes") or []) if "insertion torque" not in str(n).lower()]
+    return out
+
+
+_case_presentations = _case_presentation.PresentationService(
+    db, _photo_svc, UPLOADS_DIR, log_access,
+    _case_presentation.ImplantData(db, _cp_drilling, _cp_indication_details),
+    resolve_implants=_resolve_active_implants_inline,
+    branding_cb=_get_procedure_org_branding,
+    torque_cb=_screw_torque.comparison,
+    logo_path=ROOT_DIR / "email_assets" / "logo.png",
+)
+api_router.include_router(_case_presentation.build_router(db, get_current_user, _research_user_from_token, _photo_svc, _case_presentations))
 
 
 @api_router.get("/procedures/{procedure_id}/screw-torque/research-values")
