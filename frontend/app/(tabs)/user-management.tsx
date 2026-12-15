@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -27,6 +27,7 @@ import api from "../../utils/api";
 import { useAuth } from "../../contexts/AuthContext";
 import BackButton from "../../components/BackButton";
 import { ROLE_OPTIONS, CLINIC_ROLE_OPTIONS } from "../../constants/checklist";
+import { useScrollTopOnTabPress } from "@/hooks/useScrollTopOnTabPress";
 
 const ROLE_COLORS: Record<string, string> = {
   administrator: "#9C27B0",
@@ -129,6 +130,9 @@ function parseCsvText(text: string): string[][] {
 }
 
 export default function UserManagementScreen() {
+  // Tap the bottom-tab icon → scroll this screen back to the top.
+  const tabScrollRef = useRef<any>(null);
+  useScrollTopOnTabPress(tabScrollRef);
   const { user } = useAuth();
   const router = useRouter();
   const [users, setUsers] = useState<any[]>([]);
@@ -1239,7 +1243,7 @@ export default function UserManagementScreen() {
           <ActivityIndicator size="large" color="#1A73E8" />
         </View>
       ) : (
-        <FlatList
+        <FlatList ref={tabScrollRef}
           data={[
             { id: "header-org", type: "org" },
             { id: "header-tabs", type: "tabs" },

@@ -1750,11 +1750,17 @@ export default function CaseImplantPlanning({
   // Full-arch / Overdenture cases don't mark teeth on the FDI chart, so
   // `missingTeeth` is []. An empty list must mean "no restriction", not
   // "no tooth allowed" (which locked every position in the picker).
-  const allowedTeethForModal: string[] | undefined = isZygCase
+  // Teeth actually marked for implants (FDI chart / zygoma conventional
+  // sites). Drives the "Pending Implant Selection" chips and gap sizing — the
+  // arch-only list below must NOT, or an Overdenture case lists every tooth
+  // of the arch as pending.
+  const markedTeeth: string[] | undefined = isZygCase
     ? convLocations
     : missingTeeth && missingTeeth.length > 0
       ? missingTeeth
-      : archTeeth(arch);
+      : undefined;
+  const allowedTeethForModal: string[] | undefined =
+    markedTeeth ?? archTeeth(arch);
 
   return (
     <View style={st.container} data-testid="case-implant-planning">
@@ -2652,11 +2658,11 @@ export default function CaseImplantPlanning({
 
       {canAddImplant &&
         showConventionalSection &&
-        Array.isArray(allowedTeethForModal) &&
-        allowedTeethForModal.length > 0 &&
+        Array.isArray(markedTeeth) &&
+        markedTeeth.length > 0 &&
         (() => {
           const planned = new Set(conventionalOnlyPlans.map((p) => p.position));
-          const pending = allowedTeethForModal.filter((t) => !planned.has(t));
+          const pending = markedTeeth.filter((t) => !planned.has(t));
           if (pending.length === 0) return null;
           return (
             <View
@@ -2745,7 +2751,7 @@ export default function CaseImplantPlanning({
         sitePlan={sitePlan}
         procedureId={procedureId}
         allowedTeeth={allowedTeethForModal}
-        missingTeeth={allowedTeethForModal}
+        missingTeeth={markedTeeth}
         edentulousSiteMeasurements={edentulousSiteMeasurements}
         defaultOcclusocervical={defaultOcclusocervical}
         defaultMesiodistal={defaultMesiodistal}

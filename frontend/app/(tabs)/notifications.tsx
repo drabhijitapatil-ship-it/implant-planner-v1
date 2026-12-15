@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -17,8 +17,12 @@ import { useRouter } from 'expo-router';
 import { format } from 'date-fns';
 import { useAuth } from '../../contexts/AuthContext';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { useScrollTopOnTabPress } from "@/hooks/useScrollTopOnTabPress";
 
 export default function NotificationsScreen() {
+  // Tap the bottom-tab icon → scroll this screen back to the top.
+  const tabScrollRef = useRef<any>(null);
+  useScrollTopOnTabPress(tabScrollRef);
   const { user } = useAuth();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -267,7 +271,7 @@ export default function NotificationsScreen() {
           <Text style={styles.emptyText}>No notifications yet</Text>
         </View>
       ) : (
-        <FlatList
+        <FlatList ref={tabScrollRef}
           data={filteredNotifications}
           renderItem={renderNotification}
           keyExtractor={(item: any) => item.id}

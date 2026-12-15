@@ -33,6 +33,9 @@ import ReferredCaseAssignModal from "../../components/ReferredCaseAssignModal";
 import SafeDeleteModal from "../../components/SafeDeleteModal";
 import CaseRiskPills from '../../components/CaseRiskPills';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { useScrollTopOnTabPress } from "@/hooks/useScrollTopOnTabPress";
+import { PROCEDURE_TYPES } from "../../constants/checklist";
+import { normalizeProcedureType } from "../../constants/sitePlan";
 
 
 export default function ProceduresScreen() {
@@ -84,6 +87,9 @@ export const PHASE_OPTIONS = [
   { key: "augmentation", label: "Augmentation" },
   { key: "follow_up", label: "Follow-up" },
 ];
+
+const procTypeOf = (p: any): string =>
+  normalizeProcedureType(p?.implant_procedure_type || "");
 
 export const isNeedsMyAction = (p: any, user: any): boolean => {
   if (!user || !p) return false;
@@ -210,6 +216,9 @@ export const matchesPhase = (p: any, phaseKey: string): boolean => {
 };
 
 function DefaultProceduresScreen() {
+  // Tap the bottom-tab icon → scroll this screen back to the top.
+  const tabScrollRef = useRef<any>(null);
+  useScrollTopOnTabPress(tabScrollRef);
   const { width } = useWindowDimensions();
   const isTablet = width >= 768;
   const { user } = useAuth();
@@ -238,6 +247,10 @@ function DefaultProceduresScreen() {
   const [tempFilter, setTempFilter] = useState<string>("all");
   const [tempPhaseFilter, setTempPhaseFilter] = useState<string>("all");
   const [tempDeptFilter, setTempDeptFilter] = useState<string>("all");
+  // Filter by Type of Implant Procedure ("all" = no filter). Legacy
+  // "Multiple Conventional Implants" is grouped with "Multiple Implants".
+  const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [tempTypeFilter, setTempTypeFilter] = useState<string>("all");
   const [shareCase, setShareCase] = useState<{
     id: string;
     patientName?: string;
@@ -958,9 +971,21 @@ function DefaultProceduresScreen() {
         if (!matchesPhase(p, phaseFilter)) return false;
       }
 
+      // 3. Type of Implant Procedure
+      if (typeFilter !== "all" && procTypeOf(p) !== typeFilter) return false;
+
       return true;
     });
-  }, [filter, phaseFilter, searchFiltered, user]);
+  }, [filter, phaseFilter, typeFilter, searchFiltered, user]);
+
+  // Types offered in the filter: the standard list (in picker order) plus
+  // any other type present on this user's cases (e.g. Existing Implant).
+  const typeOptions = useMemo(() => {
+    const present = new Set(procedures.map(procTypeOf).filter(Boolean));
+    const ordered = (PROCEDURE_TYPES as string[]).filter((t) => present.has(t));
+    const extra = Array.from(present).filter((t) => !ordered.includes(t)).sort();
+    return [...ordered, ...extra];
+  }, [procedures]);
 
   if (loading) {
     return (
@@ -1005,12 +1030,13 @@ function DefaultProceduresScreen() {
           <TouchableOpacity
             style={[
               styles.filterIconButton,
-              (filter !== "all" || phaseFilter !== "all" || deptFilter !== "all") && styles.filterIconButtonActive,
+              (filter !== "all" || phaseFilter !== "all" || deptFilter !== "all" || typeFilter !== "all") && styles.filterIconButtonActive,
             ]}
             onPress={() => {
               setTempFilter(filter);
               setTempPhaseFilter(phaseFilter);
               setTempDeptFilter(deptFilter);
+              setTempTypeFilter(typeFilter);
               setShowFilterModal(true);
             }}
             data-testid="open-filter-modal-btn"
@@ -1018,9 +1044,9 @@ function DefaultProceduresScreen() {
             <Ionicons
               name="options-outline"
               size={20}
-              color={(filter !== "all" || phaseFilter !== "all" || deptFilter !== "all") ? "#FFF" : "#1565C0"}
+              color={(filter !== "all" || phaseFilter !== "all" || deptFilter !== "all" || typeFilter !== "all") ? "#FFF" : "#1565C0"}
             />
-            {(filter !== "all" || phaseFilter !== "all" || deptFilter !== "all") && (
+            {(filter !== "all" || phaseFilter !== "all" || deptFilter !== "all" || typeFilter !== "all") && (
               <View style={styles.filterBadgeDot} />
             )}
           </TouchableOpacity>
@@ -1123,7 +1149,7 @@ function DefaultProceduresScreen() {
       </View>
 
       {/* Applied Filters Chips Bar */}
-      {(filter !== "all" || phaseFilter !== "all" || deptFilter !== "all") && (
+      {(filter !== "all" || phaseFilter !== "all" || deptFilter !== "all" || typeFilter !== "all") && (
         <View style={[styles.appliedFiltersRow, isTablet && { maxWidth: 960, alignSelf: "center", width: "100%" }]}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: "center", gap: 8 }}>
             {filter !== "all" && (
@@ -1148,6 +1174,15 @@ function DefaultProceduresScreen() {
               </View>
             )}
 
+            {typeFilter !== "all" && (
+              <View style={styles.appliedChip}>
+                <Text style={styles.appliedChipText}>Type: {typeFilter}</Text>
+                <TouchableOpacity onPress={() => setTypeFilter("all")}>
+                  <Ionicons name="close-circle" size={16} color="#1565C0" />
+                </TouchableOpacity>
+              </View>
+            )}
+
             {deptFilter !== "all" && (
               <View style={styles.appliedChip}>
                 <Text style={styles.appliedChipText}>
@@ -1164,6 +1199,7 @@ function DefaultProceduresScreen() {
                 setFilter("all" as any);
                 setPhaseFilter("all");
                 setDeptFilter("all");
+                setTypeFilter("all");
               }}
               style={{ paddingVertical: 4, paddingHorizontal: 6 }}
             >
@@ -1190,7 +1226,7 @@ function DefaultProceduresScreen() {
           </Text>
         </View>
       ) : (
-        <FlatList
+        <FlatList ref={tabScrollRef}
           key={isTablet ? "tablet-grid" : "mobile-list"}
           numColumns={isTablet ? 2 : 1}
           columnWrapperStyle={isTablet ? { justifyContent: "space-between" } : undefined}
@@ -1512,6 +1548,33 @@ function DefaultProceduresScreen() {
                 })}
               </View>
 
+              {/* Type of Implant Procedure */}
+              {typeOptions.length > 0 && (
+                <>
+                  <Text style={[styles.filterSectionTitle, { marginTop: 20 }]}>
+                    Type of Implant Procedure
+                  </Text>
+                  <View style={styles.chipGroup}>
+                    {["all", ...typeOptions].map((t) => {
+                      const isActive = tempTypeFilter === t;
+                      return (
+                        <TouchableOpacity
+                          key={t}
+                          testID={`modal-type-${t}`}
+                          {...({ 'data-testid': `modal-type-${t}` } as any)}
+                          style={[styles.modalChip, isActive && styles.modalChipActive]}
+                          onPress={() => setTempTypeFilter(t)}
+                        >
+                          <Text style={[styles.modalChipText, isActive && styles.modalChipTextActive]}>
+                            {t === "all" ? "All Types" : t}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </>
+              )}
+
               {/* Department Section */}
               {user?.is_admin && departments.length > 0 && (
                 <>
@@ -1570,6 +1633,7 @@ function DefaultProceduresScreen() {
                   setTempFilter("all");
                   setTempPhaseFilter("all");
                   setTempDeptFilter("all");
+                  setTempTypeFilter("all");
                 }}
               >
                 <Text style={styles.resetFilterText}>Reset All</Text>
@@ -1581,6 +1645,7 @@ function DefaultProceduresScreen() {
                   setFilter(tempFilter as any);
                   setPhaseFilter(tempPhaseFilter);
                   setDeptFilter(tempDeptFilter);
+                  setTypeFilter(tempTypeFilter);
                   setShowFilterModal(false);
                 }}
               >

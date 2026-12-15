@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -22,6 +22,7 @@ import { getImplantDetails } from '../../constants/implantIndications';
 import ColorStripe from '../../components/ColorStripe';
 import { evaluateImplantSafety, annotateImplantSafety, shortSafetyChip, rankImplantsByCloseness, type SafetyVerdict } from '../../utils/implantSafety';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { useScrollTopOnTabPress } from "@/hooks/useScrollTopOnTabPress";
 
 // ── Types ──────────────────────────────────────────────────
 type ImplantSystem = {
@@ -144,6 +145,9 @@ function ToothRecBox({ tooth, info }: { tooth: string; info: ToothRec }) {
 
 // ── MAIN SCREEN ────────────────────────────────────────────
 export default function ImplantSelectionScreen() {
+  // Tap the bottom-tab icon → scroll this screen back to the top.
+  const tabScrollRef = useRef<any>(null);
+  useScrollTopOnTabPress(tabScrollRef);
   const [activeTab, setActiveTab] = useState<'choose' | 'suggest'>('choose');
   const [systems, setSystems] = useState<ImplantSystem[]>([]);
   const [toothRecs, setToothRecs] = useState<Record<string, ToothRec>>({});
@@ -274,7 +278,7 @@ export default function ImplantSelectionScreen() {
 
   return (
     <SafeAreaView style={s.container} edges={['bottom']}>
-      <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: TAB_BAR_CLEARANCE }]} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={tabScrollRef} contentContainerStyle={[s.scroll, { paddingBottom: TAB_BAR_CLEARANCE }]} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={s.header}>
           <Ionicons name="medical" size={26} color="#1E88E5" />

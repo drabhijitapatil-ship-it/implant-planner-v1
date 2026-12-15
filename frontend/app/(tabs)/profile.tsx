@@ -32,10 +32,14 @@ import AssistantLogbookCard from '../../components/AssistantLogbookCard';
 import InstitutionNameSetting from '../../components/InstitutionNameSetting';
 import { HIDE_COMMERCE } from '../../utils/storePolicy';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { useScrollTopOnTabPress } from "@/hooks/useScrollTopOnTabPress";
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
 export default function ProfileScreen() {
+  // Tap the bottom-tab icon → scroll this screen back to the top.
+  const tabScrollRef = useRef<any>(null);
+  useScrollTopOnTabPress(tabScrollRef);
   const { user, logout, updateProfilePhoto, refreshUser } = useAuth();
   const [aiSaving, setAiSaving] = useState(false);
   // Profile → Privacy → AI features. Turning ON shows the full consent
@@ -292,7 +296,7 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: TAB_BAR_CLEARANCE }}>
+      <ScrollView ref={tabScrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: TAB_BAR_CLEARANCE }}>
         {/* Header Block */}
         <View style={styles.profileHeader}>
           <TouchableOpacity 

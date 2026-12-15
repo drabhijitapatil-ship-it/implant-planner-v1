@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useRef, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert, ActivityIndicator, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,8 +7,12 @@ import { useAuth } from '../../contexts/AuthContext';
 import api from '../../utils/api';
 import SafeDeleteModal from '../../components/SafeDeleteModal';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { useScrollTopOnTabPress } from "@/hooks/useScrollTopOnTabPress";
 
 export default function ArchivedScreen() {
+  // Tap the bottom-tab icon → scroll this screen back to the top.
+  const tabScrollRef = useRef<any>(null);
+  useScrollTopOnTabPress(tabScrollRef);
   const { user } = useAuth();
   const [procedures, setProcedures] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -111,7 +115,7 @@ export default function ArchivedScreen() {
           <Text style={s.emptyText}>No archived cases</Text>
         </View>
       ) : (
-        <FlatList data={filtered} renderItem={renderItem} keyExtractor={item => item.id || item._id || Math.random().toString()} contentContainerStyle={{ padding: 16, paddingBottom: TAB_BAR_CLEARANCE }} />
+        <FlatList ref={tabScrollRef} data={filtered} renderItem={renderItem} keyExtractor={item => item.id || item._id || Math.random().toString()} contentContainerStyle={{ padding: 16, paddingBottom: TAB_BAR_CLEARANCE }} />
       )}
       {safeDeleteCase && (
         <SafeDeleteModal

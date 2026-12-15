@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import React, { useRef, useState, useMemo, useCallback, useEffect } from "react";
 import {
   View,
   Text,
@@ -37,6 +37,7 @@ import {
 import AssistingTodayStrip from "../../components/AssistingTodayStrip";
 import { HIDE_COMMERCE } from "../../utils/storePolicy";
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { useScrollTopOnTabPress } from "@/hooks/useScrollTopOnTabPress";
 
 // ── Status helpers ────────────────────────────────────────
 const ACTION_NEEDED_MAP: Record<
@@ -2746,6 +2747,9 @@ function StatCard({
 // ── Main Dashboard ────────────────────────────────────────
 
 export default function DashboardScreen() {
+  // Tap the bottom-tab icon → scroll this screen back to the top.
+  const tabScrollRef = useRef<any>(null);
+  useScrollTopOnTabPress(tabScrollRef);
   const { width } = useWindowDimensions();
   const isTablet = width >= 768;
   const [procedures, setProcedures] = useState<any[]>([]);
@@ -2864,7 +2868,7 @@ export default function DashboardScreen() {
           {!HIDE_COMMERCE && <Ionicons name="chevron-forward" size={16} color="#FFF" />}
         </TouchableOpacity>
       )}
-      <ScrollView
+      <ScrollView ref={tabScrollRef}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
