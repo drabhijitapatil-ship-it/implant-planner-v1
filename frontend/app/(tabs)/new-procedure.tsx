@@ -63,6 +63,7 @@ import {
   findMissingRuns,
   clusterLeader,
 } from "../../utils/implantValidation";
+import { buildEdentulousSiteRows, edentulousSiteSummary } from "../../utils/edentulousSites";
 import ExistingPatientBanner from "../../components/ExistingPatientBanner";
 import PatientNameMatchBanner from "../../components/PatientNameMatchBanner";
 import ZygomaPterygoidPhase1Form, {
@@ -2714,7 +2715,14 @@ export default function NewProcedureScreen() {
       let legacySoft = sanitized.soft_tissue_thickness;
       let legacyKera = sanitized.keratinized_mucosa;
       if (usingPerSite) {
-        const runs = findMissingRuns(sanitized.missing_teeth || []);
+        // Same grouping as the form: extraction-socket teeth are not part of
+        // a ridge run, so take the first healed-ridge site when there is one.
+        const ridgeTeeth = (sanitized.missing_teeth || []).filter(
+          (t: string) => !isExtractionSite(sanitized.site_plan?.[t]?.site_type),
+        );
+        const runs = findMissingRuns(
+          ridgeTeeth.length ? ridgeTeeth : sanitized.missing_teeth || [],
+        );
         const firstLeader =
           runs.length > 0
             ? clusterLeader(runs[0].positions) || runs[0].positions[0]
@@ -3459,12 +3467,11 @@ export default function NewProcedureScreen() {
               {row("Ridge Contour", formData.ridge_contour)}
               {row("Soft Tissue Thickness", formData.soft_tissue_thickness)}
               {row("Keratinized Mucosa", formData.keratinized_mucosa)}
-              {row(
-                "Per-tooth measurements",
-                Object.keys(formData.edentulous_site_measurements || {}).length
-                  ? `${Object.keys(formData.edentulous_site_measurements).length} tooth site(s) recorded`
-                  : null,
-              )}
+              {buildEdentulousSiteRows(formData).map((r) => (
+                <React.Fragment key={`site-${r.label}`}>
+                  {row(`Site ${r.label}`, edentulousSiteSummary(r))}
+                </React.Fragment>
+              ))}
             </>,
           )}
 

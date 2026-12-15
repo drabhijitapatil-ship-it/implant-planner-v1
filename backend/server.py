@@ -18441,6 +18441,7 @@ async def generate_case_report(
         "occlusocervical_height", "mesiodistal_space",
         "edentulous_sites", "edentulous_site", "arch_condition",
         "ridge_contour", "soft_tissue_thickness", "keratinized_mucosa", "periodontal_status",
+        "edentulous_site_measurements", "clinical_exam_per_site",
     ])
     if has_clinical:
         add_section_title("Clinical Examination — Intraoral", 30, 136, 229)
@@ -18450,6 +18451,33 @@ async def generate_case_report(
             pdf.set_font("Helvetica", "", 10)
             add_field("Occlusocervical Height", f"{procedure.get('occlusocervical_height', '')} mm" if procedure.get("occlusocervical_height") else None)
             add_field("Mesiodistal Space", f"{procedure.get('mesiodistal_space', '')} mm" if procedure.get("mesiodistal_space") else None)
+        # Per-tooth findings (2+ missing teeth): edentulous_site_measurements
+        # holds {oc, md} per tooth, clinical_exam_per_site the intraoral
+        # findings per site (keyed by the site's first tooth).
+        _meas = procedure.get("edentulous_site_measurements") or {}
+        _per_site = procedure.get("clinical_exam_per_site") or {}
+        _fdi_key = lambda t: int(t) if str(t).isdigit() else 0
+        if isinstance(_meas, dict) and any((v or {}).get("oc") or (v or {}).get("md") for v in _meas.values()):
+            pdf.set_font("Helvetica", "B", 10)
+            pdf.cell(0, 6, "Edentulous Site - per tooth", new_x="LMARGIN", new_y="NEXT")
+            pdf.set_font("Helvetica", "", 10)
+            for tooth in sorted(_meas.keys(), key=_fdi_key):
+                m = _meas.get(tooth) or {}
+                bits = []
+                if m.get("oc"):
+                    bits.append(f"Occlusocervical {m['oc']} mm")
+                if m.get("md"):
+                    bits.append(f"Mesiodistal {m['md']} mm")
+                if bits:
+                    add_field(f"Tooth {tooth}", " | ".join(bits))
+        if isinstance(_per_site, dict):
+            for leader in sorted(_per_site.keys(), key=_fdi_key):
+                f = _per_site.get(leader) or {}
+                bits = [f"{lbl}: {f[k]}" for k, lbl in (
+                    ("ridge_contour", "Ridge"), ("soft_tissue_thickness", "Soft tissue"),
+                    ("keratinized_mucosa", "Keratinized mucosa")) if f.get(k)]
+                if bits:
+                    add_field(f"Site {leader}", " | ".join(bits))
         sites = procedure.get("edentulous_sites", [])
         if sites:
             add_field("Edentulous Sites", ", ".join(str(s) for s in sites))

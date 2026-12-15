@@ -311,8 +311,8 @@ export default function Phase4Step2Screen() {
     // Conventional implants — mixed cases must supply both.
     if (needsOpg && !opgUpload) {
       Alert.alert('OPG Required',
-        zygPtrImplantPositions.length > 0
-          ? 'Upload the Post-Delivery OPG for the Zygoma / Pterygoid implants.'
+        effectiveProcType
+          ? `Upload the Post-Delivery OPG for this ${effectiveProcType} case.`
           : 'Upload the Post-Delivery OPG for this full-arch case.',
       );
       return;
@@ -455,7 +455,7 @@ export default function Phase4Step2Screen() {
               <View style={s.sectionHeader}>
                 <Ionicons name="images-outline" size={20} color="#0D47A1" />
                 <Text style={[s.sectionTitle, { flex: 1, flexShrink: 1, flexWrap: 'wrap' }]}>
-                  Post-Delivery OPG{zygPtrImplantPositions.length > 0 ? ' (Zygoma / Pterygoid)' : ''}
+                  Post-Delivery OPG{effectiveProcType ? ` (${effectiveProcType})` : zygPtrImplantPositions.length > 0 ? ' (Zygoma / Pterygoid)' : ''}
                   <Text style={{ color: '#DC3545' }}> *</Text>
                 </Text>
               </View>

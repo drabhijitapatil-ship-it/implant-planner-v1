@@ -141,6 +141,8 @@ import AddImplantSection from "../../components/AddImplantSection";
 import ScanFilesSection from "../../components/ScanFilesSection";
 import AssistantCard from "../../components/AssistantCard";
 import ClinicalDiagnosisCard from "../../components/ClinicalDiagnosisCard";
+import { buildEdentulousSiteRows, edentulousSiteSummary } from "../../utils/edentulousSites";
+import { additionalFindingsRows } from "../../components/AdditionalFindingsCard";
 // Treatment Complete banner above the timeline.
 import ImplantLifecycleTimeline from "../../components/ImplantLifecycleTimeline";
 import ExportPrintMenu from "../../components/ExportPrintMenu";
@@ -5613,6 +5615,20 @@ export default function ProcedureDetailScreen() {
                               fieldKey="num_implants"
                             />
                           )}
+                          {!!procedure.attachment_type && (
+                            <InfoRow
+                              icon="link"
+                              label="Type of Attachment"
+                              value={procedure.attachment_type}
+                            />
+                          )}
+                          {!!procedure.bone_graft_material_details && (
+                            <InfoRow
+                              icon="cube"
+                              label="Details of Bone Graft Material"
+                              value={procedure.bone_graft_material_details}
+                            />
+                          )}
                           {/* Dec 2026: per-site plan + In-Charge correction */}
                           <SiteDetailsCard
                             procedure={procedure}
@@ -6225,7 +6241,13 @@ export default function ProcedureDetailScreen() {
                         )}
 
                       {/* Clinical Examination */}
-                      {(procedure.occlusocervical_height ||
+                      {(() => {
+                        const siteRows = buildEdentulousSiteRows(procedure);
+                        const perSiteIntraoral = siteRows.some(
+                          (r) => r.ridge_contour || r.soft_tissue_thickness || r.keratinized_mucosa,
+                        );
+                        return (siteRows.length > 0 ||
+                        procedure.occlusocervical_height ||
                         procedure.mesiodistal_space ||
                         procedure.edentulous_sites?.length > 0 ||
                         procedure.edentulous_site ||
@@ -6233,7 +6255,7 @@ export default function ProcedureDetailScreen() {
                         procedure.ridge_contour ||
                         procedure.soft_tissue_thickness ||
                         procedure.keratinized_mucosa ||
-                        procedure.periodontal_status) && (
+                        procedure.periodontal_status) ? (
                         <View
                           style={[
                             styles.section,
@@ -6288,6 +6310,28 @@ export default function ProcedureDetailScreen() {
                               )}
                             </View>
                           )}
+                          {siteRows.length > 0 && (
+                            <View style={{ marginBottom: 6 }} testID="edentulous-site-rows">
+                              <Text
+                                style={{
+                                  fontSize: 14,
+                                  fontWeight: "700",
+                                  color: "#1565C0",
+                                  marginBottom: 4,
+                                }}
+                              >
+                                Edentulous Site — per tooth
+                              </Text>
+                              {siteRows.map((r) => (
+                                <InfoRow
+                                  key={r.label}
+                                  icon="resize"
+                                  label={`Site ${r.label}`}
+                                  value={edentulousSiteSummary(r)}
+                                />
+                              ))}
+                            </View>
+                          )}
                           {procedure.edentulous_sites?.length > 0 && (
                             <InfoRow
                               icon="grid"
@@ -6319,7 +6363,7 @@ export default function ProcedureDetailScreen() {
                               fieldKey="arch_condition"
                             />
                           )}
-                          {procedure.ridge_contour && (
+                          {procedure.ridge_contour && !perSiteIntraoral && (
                             <InfoRow
                               icon="analytics"
                               label="Ridge Contour"
@@ -6327,7 +6371,7 @@ export default function ProcedureDetailScreen() {
                               fieldKey="ridge_contour"
                             />
                           )}
-                          {procedure.soft_tissue_thickness && (
+                          {procedure.soft_tissue_thickness && !perSiteIntraoral && (
                             <InfoRow
                               icon="layers"
                               label="Soft Tissue Thickness"
@@ -6335,7 +6379,7 @@ export default function ProcedureDetailScreen() {
                               fieldKey="soft_tissue_thickness"
                             />
                           )}
-                          {procedure.keratinized_mucosa && (
+                          {procedure.keratinized_mucosa && !perSiteIntraoral && (
                             <InfoRow
                               icon="resize"
                               label="Keratinized Mucosa"
@@ -6352,7 +6396,45 @@ export default function ProcedureDetailScreen() {
                             />
                           )}
                         </View>
-                      )}
+                      ) : null;
+                      })()}
+
+                      {/* Additional diagnostic findings (optional Atlas inputs) */}
+                      {(() => {
+                        const afRows = additionalFindingsRows(procedure.additional_findings);
+                        if (!afRows.length) return null;
+                        return (
+                          <View
+                            style={[
+                              styles.section,
+                              { borderLeftWidth: 4, borderLeftColor: "#00897B" },
+                            ]}
+                            testID="additional-findings-section"
+                          >
+                            <View
+                              style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                gap: 8,
+                                marginBottom: 8,
+                              }}
+                            >
+                              <Ionicons name="clipboard-outline" size={20} color="#00897B" />
+                              <Text
+                                style={[
+                                  styles.sectionTitle,
+                                  { marginBottom: 0, color: "#00695C" },
+                                ]}
+                              >
+                                Additional Diagnostic Findings
+                              </Text>
+                            </View>
+                            {afRows.map((r) => (
+                              <InfoRow key={r.label} icon="ellipse-outline" label={r.label} value={r.value} />
+                            ))}
+                          </View>
+                        );
+                      })()}
 
                       {/* Occlusal Analysis */}
                       {(procedure.occlusal_scheme ||

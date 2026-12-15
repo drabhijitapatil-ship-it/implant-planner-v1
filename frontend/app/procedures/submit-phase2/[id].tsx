@@ -513,6 +513,9 @@ export default function Phase2SubmissionScreen() {
   );
   const needsOpg = isFullArch || zygPtrImplantPositions.length > 0;
   const needsIopa = iopaImplantPositions.length > 0;
+  // OPG label names the planned procedure type (e.g. "Implant Overdenture",
+  // "All on 4", "Quad Zygoma Implants") instead of a fixed Zygoma/Pterygoid tag.
+  const opgTypeLabel = procedureType || (zygPtrImplantPositions.length > 0 ? 'Zygoma / Pterygoid Implants' : '');
 
   const getIopaLabel = (idx: number): string => {
     // With the Ask-2 split, iopaFiles indices align 1:1 with
@@ -713,8 +716,8 @@ export default function Phase2SubmissionScreen() {
     if (needsOpg && !opgFile) {
       Alert.alert(
         'Missing OPG',
-        zygPtrImplantPositions.length > 0
-          ? 'Please upload the OPG for Zygoma / Pterygoid implants before submitting.'
+        opgTypeLabel
+          ? `Please upload the OPG for this ${opgTypeLabel} case before submitting.`
           : 'Please upload the OPG before submitting.',
       );
       return;
@@ -999,8 +1002,8 @@ export default function Phase2SubmissionScreen() {
     }
     if (needsOpg && !opgFile) {
       missRadiographs.push(
-        zygPtrImplantPositions.length > 0
-          ? 'Post Surgical Radiograph - OPG (Zygoma/Pterygoid implants)'
+        opgTypeLabel
+          ? `Post Surgical Radiograph - OPG (${opgTypeLabel})`
           : 'OPG Radiograph (full-arch case)',
       );
     }
@@ -2187,9 +2190,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
             {needsOpg && (
               <View style={[s.uploadSection, { marginTop: 12 }]}>
                 <Text style={s.uploadTitle}>
-                  {needsIopa
-                    ? 'Post Surgical Radiographs - OPG (Zygoma / Pterygoid Implants)'
-                    : 'Upload OPG'}
+                  {`Post Surgical Radiographs - OPG${opgTypeLabel ? ` (${opgTypeLabel})` : ''}`}
                 </Text>
                 <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
                   {opgFile ? (

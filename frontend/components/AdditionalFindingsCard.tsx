@@ -255,3 +255,31 @@ const styles = StyleSheet.create({
   site: { marginTop: 8, padding: 12, borderRadius: 10, backgroundColor: '#F5F8FA', borderWidth: 1, borderColor: '#E3EAEF' },
   siteTitle: { fontSize: 14, fontWeight: '700', color: '#263238' },
 });
+
+/** Read-only label/value rows for the filled Additional diagnostic findings
+ *  (case detail). Empty fields are skipped. */
+export function additionalFindingsRows(v?: AdditionalFindings | null): Array<{ label: string; value: string }> {
+  const out: Array<{ label: string; value: string }> = [];
+  if (!v || typeof v !== 'object') return out;
+  const add = (label: string, x: any, unit = '') => { if (filled(x)) out.push({ label, value: `${String(x).trim()}${unit}` }); };
+  if (v.perio_na) out.push({ label: 'Periodontal & hygiene', value: 'Not applicable — completely edentulous' });
+  add('Plaque score', v.plaque_pct, '%');
+  add('Bleeding score', v.bop_pct, '%');
+  add('Periodontitis stage', v.perio_stage);
+  add('Periodontitis grade', v.perio_grade);
+  if (v.occlusion_na) out.push({ label: 'Occlusion', value: 'Not applicable — completely edentulous' });
+  add('Bruxism', v.bruxism);
+  add('Inter-implant distance', v.inter_implant_mm, ' mm');
+  add('Hygiene capability / dexterity', v.dexterity);
+  add('Antero-posterior spread', v.ap_spread_mm, ' mm');
+  add('Lip support (flange test)', v.lip_support);
+  add('Transition line', v.transition_line);
+  const sites = v.sites || {};
+  Object.keys(sites).sort().forEach((tooth) => {
+    const s = sites[tooth] || {};
+    (Object.keys(SITE_LABEL) as SiteKey[]).forEach((k) => {
+      if (filled(s[k])) out.push({ label: `${tooth} — ${SITE_LABEL[k].replace(' (mm)', '')}`, value: `${String(s[k]).trim()}${k.endsWith('_mm') ? ' mm' : ''}` });
+    });
+  });
+  return out;
+}
