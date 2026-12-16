@@ -27,6 +27,8 @@ import BackToDashboard from "../../../components/BackToDashboard";
 import { PhaseHeader } from "../../../components/PhaseHeader";
 import SaveDraftButton from "../../../components/SaveDraftButton";
 import { draftStorageKey, loadDraft, clearDraft, useDraftAutosave, useUnsavedChangesGuard } from "../../../utils/draftAutosave";
+import { activeRevision, saveFormSnapshot, serverFormSnapshot } from "../../../utils/phaseRevision";
+import RevisionRequestBanner from "../../../components/RevisionRequestBanner";
 import { Ionicons } from "@expo/vector-icons";
 import { CHECKLIST_DATA } from "../../../constants/checklist";
 import DoneDatePicker, { todayIso } from "../../../components/DoneDatePicker";
@@ -148,6 +150,11 @@ export default function Stage2SurgicalSubmissionScreen() {
   // captured; server-sourced reference data (Phase 2 readback, implant
   // positions) is re-fetched fresh every time via loadImplantPlan().
   const [screenLoaded, setScreenLoaded] = useState(false);
+  // Reject with Consideration: case document + student's corrective action.
+  const [procDoc, setProcDoc] = useState<any>(null);
+  const procDocRef = useRef<any>(null);
+  const [revisionResponse, setRevisionResponse] = useState("");
+  const revision = activeRevision(procDoc, "phase3");
   const draftKey = draftStorageKey("stage2surgical", String(id), user?.id);
   const getDraftSnapshot = () => ({
     intraoralPhotos,
@@ -232,6 +239,8 @@ export default function Stage2SurgicalSubmissionScreen() {
     try {
       const p = await api.get(`/procedures/${id}`);
       const d = p.data || {};
+      procDocRef.current = d;
+      setProcDoc(d);
       if (Array.isArray(d.phase3_data?.intraoral_photos) && d.phase3_data.intraoral_photos.length) setIntraoralPhotos(slotsFromSaved(d.phase3_data.intraoral_photos));
       const p2 = d.phase2_data || {};
       // iter-356: hydrate per-implant Prosthetic Components (falls back to [] if
@@ -303,9 +312,11 @@ export default function Stage2SurgicalSubmissionScreen() {
       setPendingEditRequest(reqs.find((r) => r?.status === "pending") || null);
     } catch {}
 
-    // Overlay any locally-saved draft on top of the server prefill.
+    // Overlay any locally-saved draft on top of the server prefill; a phase
+    // sent back with consideration re-opens exactly as it was submitted.
     const draft = await loadDraft(draftKey);
-    if (draft) applyDraftSnapshot(draft);
+    const snap = draft || (activeRevision(procDocRef.current, "phase3") ? serverFormSnapshot(procDocRef.current, "phase3") : null);
+    if (snap) applyDraftSnapshot(snap);
     setScreenLoaded(true);
   };
 
@@ -422,6 +433,10 @@ export default function Stage2SurgicalSubmissionScreen() {
   };
 
   const handleSubmit = async () => {
+    if (revision && !revisionResponse.trim()) {
+      Alert.alert("Corrective action required", "Phase 3 was Rejected with Consideration. Describe the corrective action taken (box at the top of this form) before resubmitting.");
+      return;
+    }
     // iter-262: holistic pre-flight — list all missing sections at once.
     const missing: string[] = [];
     const unanswered = CHECKLIST_ITEMS_FILTERED.filter(
@@ -534,6 +549,7 @@ export default function Stage2SurgicalSubmissionScreen() {
             }))
           : null;
       await api.post(`/procedures/${id}/stage2/surgical`, {
+        ...(revision ? { revision_response: revisionResponse.trim() } : {}),
         checklist_items: checklistState,
         isq_value: isqValues.length === 1 ? isqValues[0] || null : isqValues,
         healing_abutment_height: legacyCuffs || null,
@@ -551,6 +567,7 @@ export default function Stage2SurgicalSubmissionScreen() {
         provisional_prosthesis_type: immediateFdis.length > 0 ? (provType || null) : null,
         provisional_prosthesis_type_other: immediateFdis.length > 0 && provType === 'Other' ? (provOther.trim() || null) : null,
       });
+      await saveFormSnapshot(String(id), "phase3", getDraftSnapshot());
       await clearDraft(draftKey);
       let torqueNote = '';
       if (torqueBody) {
@@ -602,6 +619,13 @@ export default function Stage2SurgicalSubmissionScreen() {
         style={{ flex: 1 }}
       >
         <ScrollView contentContainerStyle={s.scroll} nestedScrollEnabled>
+          {revision && (
+            <RevisionRequestBanner
+              info={revision}
+              response={revisionResponse}
+              onResponseChange={setRevisionResponse}
+            />
+          )}
            {/* iter-Jun-2026 (v13, Chunk D, Ask 1): Removed the Zygoma / Pterygoid / Conventional 3-tab per-implant sub-view from Phase 3 — the equivalent per-implant data is captured via the Healing Abutment Configuration and Checklist sections below. */}
           <View style={s.infoBox}>
             <Ionicons name="information-circle" size={22} color="#1565C0" />

@@ -29,6 +29,8 @@ import ImplantScanSheet, { type ImplantTraceability } from '../../../components/
 import { PhaseHeader } from '../../../components/PhaseHeader';
 import SaveDraftButton from '../../../components/SaveDraftButton';
 import { draftStorageKey, loadDraft, clearDraft, useDraftAutosave, useUnsavedChangesGuard } from '../../../utils/draftAutosave';
+import { activeRevision, saveFormSnapshot, serverFormSnapshot } from '../../../utils/phaseRevision';
+import RevisionRequestBanner from '../../../components/RevisionRequestBanner';
 import DoneDatePicker, { todayIso } from '../../../components/DoneDatePicker';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -225,6 +227,9 @@ export default function Phase2SubmissionScreen() {
   // captured; server-sourced reference data (implant positions, procedure
   // type, etc.) is re-fetched fresh every time via loadImplantPlan().
   const [screenLoaded, setScreenLoaded] = useState(false);
+  // Reject with Consideration: reviewer comment + student's corrective action.
+  const [revisionResponse, setRevisionResponse] = useState('');
+  const snapshotRestoredRef = useRef(false);
   const draftKey = draftStorageKey('phase2', String(id), user?.id);
   const getDraftSnapshot = () => ({
     intraoralPhotos,
@@ -431,6 +436,16 @@ export default function Phase2SubmissionScreen() {
       // Auto-collapse the checklist once it's signed off (saves real-estate
       // for the much-longer Surgical Procedure section).
       if (preopAt) setPreopExpanded(false);
+      // Once per screen: restore this device's unsaved draft, or — when the
+      // phase was Rejected with Consideration — the form exactly as it was
+      // submitted, so the student corrects it instead of re-entering it.
+      if (!snapshotRestoredRef.current) {
+        snapshotRestoredRef.current = true;
+        const local = await loadDraft(draftKey);
+        const snap = local || (activeRevision(procRes.data, 'phase2') ? serverFormSnapshot(procRes.data, 'phase2') : null);
+        if (snap) applyDraftSnapshot(snap);
+        setScreenLoaded(true);
+      }
     } catch {
       setTorqueValues(['']);
       setHealingAbutmentCuffHeight(['']);
@@ -605,6 +620,11 @@ export default function Phase2SubmissionScreen() {
   };
 
   const handleSubmit = async () => {
+    if (activeRevision(procedure, 'phase2') && !revisionResponse.trim()) {
+      Alert.alert('Corrective action required', 'Phase 2 was Rejected with Consideration. Describe the corrective action taken (box at the top of this form) before resubmitting.');
+      scrollRef.current?.scrollTo?.({ y: 0, animated: true });
+      return;
+    }
     // iter-258: holistic pre-flight guard using the per-step completion
     // logic that powers the sticky progress strip. The granular
     // field-level Alerts below still serve as the authoritative messages,
@@ -767,6 +787,7 @@ export default function Phase2SubmissionScreen() {
         : (prostheticComponent === 'Immediate Loading Done' ? accessChannelOpenings : null);
 
       await api.post(`/procedures/${id}/submit-phase2`, {
+        ...(activeRevision(procedure, 'phase2') ? { revision_response: revisionResponse.trim() } : {}),
         pre_surgery_checklist: preSurgeryChecklist,
         // iter-332: actual surgery date (may differ from planned procedure_date)
         actual_done_date: phase2ActualDoneDate || null,
@@ -835,6 +856,7 @@ export default function Phase2SubmissionScreen() {
               }))
             : null,
       });
+      await saveFormSnapshot(String(id), 'phase2', getDraftSnapshot());
       await clearDraft(draftKey);
       let torqueNote = '';
       if (torqueBody) {
@@ -1132,6 +1154,13 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               })}
             </View>
           </View>
+          {activeRevision(procedure, 'phase2') && (
+            <RevisionRequestBanner
+              info={activeRevision(procedure, 'phase2')!}
+              response={revisionResponse}
+              onResponseChange={setRevisionResponse}
+            />
+          )}
 
           {/* iter-Jun-2026 (v13, Chunk A, Ask 2): PhaseStep2TabbedView was
               removed from Phase 2 — the same per-implant data (torque,

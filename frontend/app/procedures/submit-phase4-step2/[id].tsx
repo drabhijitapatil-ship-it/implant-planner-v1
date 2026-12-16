@@ -25,6 +25,8 @@ import {
   useDraftAutosave,
   useUnsavedChangesGuard,
 } from '../../../utils/draftAutosave';
+import { activeRevision, saveFormSnapshot, serverFormSnapshot } from '../../../utils/phaseRevision';
+import RevisionRequestBanner from '../../../components/RevisionRequestBanner';
 // iter-Jun-2026 (v13, Chunk D, Ask 1): PhaseTabbedAutoFetch removed from Phase 4 Step 2.
 import { Ionicons } from '@expo/vector-icons';
 import { CHECKLIST_DATA } from '../../../constants/checklist';
@@ -82,6 +84,9 @@ export default function Phase4Step2Screen() {
   // captured; server-sourced reference data (`procedure`, implant positions)
   // is re-fetched fresh every time via loadProcedure().
   const [screenLoaded, setScreenLoaded] = useState(false);
+  // Reject with Consideration: student's corrective action for this step.
+  const [revisionResponse, setRevisionResponse] = useState('');
+  const revision = activeRevision(procedure, 'phase4_step2');
   const draftKey = draftStorageKey('phase4step2', String(id), user?.id);
   const getDraftSnapshot = () => ({
     doneDate,
@@ -118,9 +123,11 @@ export default function Phase4Step2Screen() {
 
   useEffect(() => {
     (async () => {
+      let loadedProcDoc: any = null;
       try {
         const res = await api.get(`/procedures/${id}`);
         setProcedure(res.data);
+        loadedProcDoc = res.data;
         // Fetch active implants; if the survival review hasn't been submitted
         // the backend returns every Phase 2 implant so behavior is unchanged.
         try {
@@ -136,9 +143,11 @@ export default function Phase4Step2Screen() {
         setLoadingProc(false);
       }
 
-      // Overlay any locally-saved draft on top of the server prefill.
+      // Overlay any locally-saved draft on top of the server prefill; a step
+      // sent back with consideration re-opens exactly as it was submitted.
       const draft = await loadDraft(draftKey);
-      if (draft) applyDraftSnapshot(draft);
+      const snap = draft || (activeRevision(loadedProcDoc, 'phase4_step2') ? serverFormSnapshot(loadedProcDoc, 'phase4_step2') : null);
+      if (snap) applyDraftSnapshot(snap);
       setScreenLoaded(true);
     })();
   }, [id]);
@@ -296,6 +305,10 @@ export default function Phase4Step2Screen() {
   };
 
   const handleSubmit = async () => {
+    if (revision && !revisionResponse.trim()) {
+      Alert.alert('Corrective action required', 'Phase 4 Step 2 was Rejected with Consideration. Describe the corrective action taken (box at the top of this form) before resubmitting.');
+      return;
+    }
     const unchecked = TRIAL_ITEMS.filter(i => !trialChecklist[i.id]);
     if (unchecked.length > 0) {
       Alert.alert('Checklist Incomplete', `Please complete: ${unchecked[0].label}`);
@@ -338,6 +351,7 @@ export default function Phase4Step2Screen() {
     setLoading(true);
     try {
       await api.post(`/procedures/${id}/stage2/prosthetic/step2`, {
+        ...(revision ? { revision_response: revisionResponse.trim() } : {}),
         trial_checklist: trialChecklist,
         student_notes: studentNotes || null,
         confirmation_statement: confirmed,
@@ -352,6 +366,7 @@ export default function Phase4Step2Screen() {
         done_date: doneDate || null,
       });
 
+      await saveFormSnapshot(String(id), 'phase4_step2', getDraftSnapshot());
       await clearDraft(draftKey);
       if (isInchargeSelfCreated) {
         await callApproveForSelfCreated();
@@ -397,6 +412,13 @@ export default function Phase4Step2Screen() {
       <PhaseHeader title="Phase 4 - Prosthetic Rehabilitation" subtitle="Step 2 of 2: Final Restoration" testID="phase4-step2-submit-header" />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={s.scroll} nestedScrollEnabled>
+          {revision && (
+            <RevisionRequestBanner
+              info={revision}
+              response={revisionResponse}
+              onResponseChange={setRevisionResponse}
+            />
+          )}
           {/* iter-Jun-2026 (v13, Chunk D, Ask 1): Zygoma/Pterygoid/Conventional
               3-tab sub-view removed from Phase 4 Step 2. */}
           {/* iter-Jun-2026 (v13, Chunk I, Ask 1): Baseline compare now

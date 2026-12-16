@@ -40,6 +40,8 @@ import {
   useDraftAutosave,
   useUnsavedChangesGuard,
 } from "../../../utils/draftAutosave";
+import { activeRevision, saveFormSnapshot, serverFormSnapshot } from "../../../utils/phaseRevision";
+import RevisionRequestBanner from "../../../components/RevisionRequestBanner";
 // iter-Jun-2026 (v13, Chunk D, Ask 1): PhaseTabbedAutoFetch removed from Phase 4 Step 1.
 import DoneDatePicker, { todayIso } from "../../../components/DoneDatePicker";
 import { Ionicons } from "@expo/vector-icons";
@@ -190,6 +192,10 @@ export default function Phase4Step1Screen() {
   // captured; server-sourced reference data (`procedure`, implant positions)
   // is re-fetched fresh every time via loadProcedure().
   const [screenLoaded, setScreenLoaded] = useState(false);
+  // Reject with Consideration: student's corrective action for this step.
+  const [revisionResponse, setRevisionResponse] = useState("");
+  const revision = activeRevision(procedure, "phase4");
+  let loadedProcDoc: any = null;
   const draftKey = draftStorageKey("phase4step1", String(id), user?.id);
   const getDraftSnapshot = () => ({
     intraoralPhotos,
@@ -312,6 +318,7 @@ export default function Phase4Step1Screen() {
         api.get(`/procedures/${id}/implant-plan`),
       ]);
       setProcedure(procRes.data);
+      loadedProcDoc = procRes.data;
       // iter-211: existing-implant cases (Path A) skip Phase 1 — `implant_plans`
       // is empty. Synthesize positions from `existing_implants` so the rest
       // of this form (per-implant prosthesis selectors, shade slots, MUA
@@ -503,9 +510,11 @@ export default function Phase4Step1Screen() {
       }
     } catch {}
 
-    // Overlay any locally-saved draft on top of the server prefill.
+    // Overlay any locally-saved draft on top of the server prefill; a step
+    // sent back with consideration re-opens exactly as it was submitted.
     const draft = await loadDraft(draftKey);
-    if (draft) applyDraftSnapshot(draft);
+    const snap = draft || (activeRevision(loadedProcDoc, "phase4") ? serverFormSnapshot(loadedProcDoc, "phase4") : null);
+    if (snap) applyDraftSnapshot(snap);
     setScreenLoaded(true);
   };
 
@@ -840,6 +849,10 @@ export default function Phase4Step1Screen() {
   };
 
   const handleSubmit = async () => {
+    if (revision && !revisionResponse.trim()) {
+      Alert.alert("Corrective action required", "Phase 4 Step 1 was Rejected with Consideration. Describe the corrective action taken (box at the top of this form) before resubmitting.");
+      return;
+    }
     const err = validateForm();
     if (err) {
       Alert.alert("Missing", err);
@@ -848,7 +861,9 @@ export default function Phase4Step1Screen() {
     setLoading(true);
     try {
       const payload = buildPayload();
+      if (revision) payload.revision_response = revisionResponse.trim();
       await api.post(`/procedures/${id}/stage2/prosthetic`, payload);
+      await saveFormSnapshot(String(id), "phase4", getDraftSnapshot());
       await clearDraft(draftKey);
       const isInchargeSelfCreated =
         user?.role === "implant_incharge" &&
@@ -987,6 +1002,13 @@ export default function Phase4Step1Screen() {
         style={{ flex: 1 }}
       >
         <ScrollView contentContainerStyle={s.scroll} nestedScrollEnabled>
+          {revision && (
+            <RevisionRequestBanner
+              info={revision}
+              response={revisionResponse}
+              onResponseChange={setRevisionResponse}
+            />
+          )}
           {/* iter-Jun-2026 (v13, Chunk D, Ask 1): 3-tab sub-view removed. */}
           {/* ── Final Prosthesis Selection ── */}
           <View style={s.section}>

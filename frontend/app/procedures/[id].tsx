@@ -143,6 +143,7 @@ import AssistantCard from "../../components/AssistantCard";
 import ClinicalDiagnosisCard from "../../components/ClinicalDiagnosisCard";
 import { buildEdentulousSiteRows, edentulousSiteSummary } from "../../utils/edentulousSites";
 import { additionalFindingsRows } from "../../components/AdditionalFindingsCard";
+import { activeRevision, REVISION_PHASES } from "../../utils/phaseRevision";
 // Treatment Complete banner above the timeline.
 import ImplantLifecycleTimeline from "../../components/ImplantLifecycleTimeline";
 import ExportPrintMenu from "../../components/ExportPrintMenu";
@@ -4455,110 +4456,126 @@ export default function ProcedureDetailScreen() {
               </View>
             )}
 
-            {/* Rejected with Consideration Banner */}
-            {procedure.rejected_phase &&
-              procedure.status !== "permanently_rejected" &&
-              (() => {
-                const phase = procedure.rejected_phase;
-                const isReconsider =
-                  (phase === "phase1" &&
-                    procedure.rejection_type === "reconsider") ||
-                  (phase === "phase2" &&
-                    procedure.phase2_rejection_type === "reconsider") ||
-                  (phase === "phase3" &&
-                    procedure.stage2_surgical_rejection_type ===
-                      "reconsider") ||
-                  (phase === "phase4" &&
-                    procedure.stage2_prosthetic_rejection_type ===
-                      "reconsider");
-                const reason =
-                  phase === "phase1"
-                    ? procedure.rejection_reason
-                    : phase === "phase2"
-                      ? procedure.phase2_rejection_reason
-                      : phase === "phase3"
-                        ? procedure.stage2_surgical_rejection_reason
-                        : procedure.stage2_prosthetic_rejection_reason;
-                const rejBy =
-                  phase === "phase1"
-                    ? procedure.rejected_by
-                    : phase === "phase2"
-                      ? procedure.phase2_rejected_by
-                      : phase === "phase3"
-                        ? procedure.stage2_surgical_rejected_by
-                        : procedure.stage2_prosthetic_rejected_by;
-
-                if (!isReconsider) return null;
-                return (
-                  <View
-                    style={{
-                      margin: 16,
-                      padding: 16,
-                      backgroundColor: "#FFF3E0",
-                      borderRadius: 12,
-                      borderWidth: 2,
-                      borderColor: "#F57C00",
-                    }}
-                    data-testid="reconsider-rejection-banner"
-                  >
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 8,
-                        marginBottom: 8,
-                      }}
-                    >
-                      <Ionicons name="refresh" size={22} color="#E65100" />
-                      <Text
-                        style={{
-                          fontSize: 16,
-                          fontWeight: "700",
-                          color: "#E65100",
-                        }}
-                      >
-                        Revision Requested
-                      </Text>
-                    </View>
-                    <Text
-                      style={{
-                        fontSize: 13,
-                        color: "#BF360C",
-                        marginBottom: 6,
-                      }}
-                    >
-                      Phase {phase.replace("phase", "")} was sent back for
-                      revision by {rejBy || "reviewer"}.
-                    </Text>
-                    <View
-                      style={{
-                        backgroundColor: "#FFF",
-                        padding: 10,
-                        borderRadius: 8,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 12,
-                          color: "#666",
-                          fontWeight: "600",
-                        }}
-                      >
-                        Feedback:
-                      </Text>
-                      <Text
-                        style={{ fontSize: 13, color: "#333", marginTop: 2 }}
-                      >
-                        {reason || "No reason provided"}
-                      </Text>
-                    </View>
-                    <Text style={{ fontSize: 11, color: "#888", marginTop: 8 }}>
-                      Please make the required changes and resubmit this phase
-                      for approval.
+            {/* Rejected with Consideration Banner — the case stays at the
+                rejected phase; the owner re-opens exactly that phase. */}
+            {(() => {
+              const r = activeRevision(procedure);
+              if (!r) return null;
+              const isOwner =
+                user?.id === procedure.student_id ||
+                user?.id === procedure.created_by_id;
+              return (
+                <View
+                  style={{
+                    margin: 16,
+                    padding: 16,
+                    backgroundColor: "#FFF3E0",
+                    borderRadius: 12,
+                    borderWidth: 2,
+                    borderColor: "#F57C00",
+                  }}
+                  data-testid="reconsider-rejection-banner"
+                  testID="reconsider-rejection-banner"
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                    <Ionicons name="refresh" size={22} color="#E65100" />
+                    <Text style={{ fontSize: 16, fontWeight: "700", color: "#E65100", flex: 1 }}>
+                      {r.label}: Rejected with Consideration
                     </Text>
                   </View>
-                );
-              })()}
+                  <Text style={{ fontSize: 13, color: "#BF360C", marginBottom: 6 }}>
+                    {r.label} was sent back for correction by {r.by || "the reviewer"}
+                    {r.at ? ` on ${new Date(r.at).toLocaleDateString()}` : ""}.
+                  </Text>
+                  <View style={{ backgroundColor: "#FFF", padding: 10, borderRadius: 8 }}>
+                    <Text style={{ fontSize: 12, color: "#666", fontWeight: "600" }}>
+                      Reviewer's comment:
+                    </Text>
+                    <Text style={{ fontSize: 13, color: "#333", marginTop: 2 }}>
+                      {r.reason || "No reason provided"}
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: 11, color: "#888", marginTop: 8 }}>
+                    {isOwner
+                      ? `Open ${r.label}, correct the details, describe the corrective action taken and resubmit.`
+                      : `Waiting for the student to correct and resubmit ${r.label}.`}
+                  </Text>
+                  {isOwner && (
+                    <TouchableOpacity
+                      onPress={() => router.push(r.route as any)}
+                      style={{
+                        marginTop: 10,
+                        backgroundColor: "#EF6C00",
+                        borderRadius: 8,
+                        paddingVertical: 10,
+                        flexDirection: "row",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        gap: 6,
+                      }}
+                      testID="revise-phase-btn"
+                    >
+                      <Ionicons name="create-outline" size={18} color="#FFF" />
+                      <Text style={{ color: "#FFF", fontWeight: "700" }}>
+                        Revise {r.label}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              );
+            })()}
+
+            {/* Student's written responses to "Rejected with Consideration" */}
+            {Array.isArray(procedure.revision_history) &&
+              procedure.revision_history.length > 0 && (
+                <View
+                  style={{
+                    margin: 16,
+                    padding: 14,
+                    backgroundColor: "#E3F2FD",
+                    borderRadius: 12,
+                    borderWidth: 1.5,
+                    borderColor: "#64B5F6",
+                  }}
+                  testID="revision-history-card"
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                    <Ionicons name="chatbubbles-outline" size={20} color="#1565C0" />
+                    <Text style={{ fontSize: 15, fontWeight: "800", color: "#0D47A1" }}>
+                      Rejected with Consideration — corrective actions
+                    </Text>
+                  </View>
+                  {[...procedure.revision_history].reverse().map((r: any, i: number) => (
+                    <View
+                      key={`${r.responded_at || i}`}
+                      style={{
+                        backgroundColor: "#FFF",
+                        borderRadius: 8,
+                        padding: 10,
+                        marginTop: 6,
+                      }}
+                    >
+                      <Text style={{ fontSize: 11, fontWeight: "800", color: "#0D47A1", marginBottom: 4 }}>
+                        {(REVISION_PHASES as any)[r.phase]?.label || "Phase"}
+                      </Text>
+                      <Text style={{ fontSize: 12, fontWeight: "700", color: "#BF360C" }}>
+                        Reviewer's comment{r.rejected_by ? ` (${r.rejected_by})` : ""}
+                        {r.rejected_at ? ` · ${new Date(r.rejected_at).toLocaleDateString()}` : ""}
+                      </Text>
+                      <Text style={{ fontSize: 13, color: "#333", marginTop: 2 }}>
+                        {r.rejection_reason || "No reason provided"}
+                      </Text>
+                      <Text style={{ fontSize: 12, fontWeight: "700", color: "#1565C0", marginTop: 8 }}>
+                        Corrective action{r.responded_by ? ` (${r.responded_by})` : ""}
+                        {r.responded_at ? ` · ${new Date(r.responded_at).toLocaleDateString()}` : ""}
+                      </Text>
+                      <Text style={{ fontSize: 13, color: "#333", marginTop: 2 }}>
+                        {r.response}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              )}
 
             {/* Submit Phase 2 Button — gated by Patient Consent Form.
                 iter-393 Fix #3: when an approved Pre-Implant Augmentation
@@ -5023,6 +5040,8 @@ export default function ProcedureDetailScreen() {
                     />
                   </TouchableOpacity>
 
+                  {/* Reject with Consideration — reviewer comment under this phase */}
+                  <PhaseRevisionNote procedure={procedure} phases={["phase1"]} />
                   {/* Phase 1 Content */}
                   {isOpen && (
                     <>
@@ -8340,7 +8359,9 @@ export default function ProcedureDetailScreen() {
                       />
                     </TouchableOpacity>
 
-                    {/* Phase 2 Content */}
+                    {/* Reject with Consideration — reviewer comment under this phase */}
+                  <PhaseRevisionNote procedure={procedure} phases={["phase2"]} />
+                  {/* Phase 2 Content */}
                     {isOpen2 && (
                       <View
                         style={[
@@ -10226,7 +10247,9 @@ export default function ProcedureDetailScreen() {
                       />
                     </TouchableOpacity>
 
-                    {/* Phase 3 Content */}
+                    {/* Reject with Consideration — reviewer comment under this phase */}
+                  <PhaseRevisionNote procedure={procedure} phases={["phase3"]} />
+                  {/* Phase 3 Content */}
                     {isOpen3 && (
                       <View
                         style={[
@@ -12007,7 +12030,9 @@ export default function ProcedureDetailScreen() {
                       />
                     </TouchableOpacity>
 
-                    {/* Phase 4 Content */}
+                    {/* Reject with Consideration — reviewer comment under this phase */}
+                  <PhaseRevisionNote procedure={procedure} phases={["phase4", "phase4_step2"]} />
+                  {/* Phase 4 Content */}
                     {isOpen4 && (
                       <>
                         {/* Step 1 Section */}
@@ -14131,6 +14156,33 @@ export default function ProcedureDetailScreen() {
 
 // Patient Intra-oral Photograph card — the Phase 1 display, shared so Phase 2,
 // Phase 3 and Phase 4 render their photos with exactly the same UI.
+
+/** Compact "Rejected with Consideration" note shown under the phase header. */
+function PhaseRevisionNote({ procedure, phases }: { procedure: any; phases: string[] }) {
+  const r = activeRevision(procedure);
+  if (!r || !phases.includes(r.phase)) return null;
+  return (
+    <View
+      style={{
+        marginHorizontal: 12,
+        marginBottom: 8,
+        padding: 10,
+        backgroundColor: "#FFF3E0",
+        borderRadius: 10,
+        borderLeftWidth: 4,
+        borderLeftColor: "#EF6C00",
+      }}
+      testID={`phase-revision-note-${r.phase}`}
+    >
+      <Text style={{ fontSize: 13, fontWeight: "800", color: "#E65100" }}>
+        {r.label}: Rejected with Consideration{r.by ? ` by ${r.by}` : ""}
+      </Text>
+      <Text style={{ fontSize: 13, color: "#333", marginTop: 4 }}>
+        {r.reason || "No reason provided"}
+      </Text>
+    </View>
+  );
+}
 
 function InfoRow({
   icon,

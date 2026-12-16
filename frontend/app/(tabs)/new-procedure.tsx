@@ -63,6 +63,7 @@ import {
   findMissingRuns,
   clusterLeader,
 } from "../../utils/implantValidation";
+import RevisionRequestBanner, { revisionInfoOf, RevisionInfo } from "../../components/RevisionRequestBanner";
 import { buildEdentulousSiteRows, edentulousSiteSummary } from "../../utils/edentulousSites";
 import ExistingPatientBanner from "../../components/ExistingPatientBanner";
 import PatientNameMatchBanner from "../../components/PatientNameMatchBanner";
@@ -673,6 +674,9 @@ export default function NewProcedureScreen() {
     const [phase1Diagnosis, setPhase1Diagnosis] = useState<Phase1Diagnosis | null>(null);
   const [phase1Done, setPhase1Done] = useState(false);
   const [isDraftResume, setIsDraftResume] = useState(false);
+  // Phase 1 "Rejected with Consideration" — feedback + the student's response.
+  const [revisionInfo, setRevisionInfo] = useState<RevisionInfo | null>(null);
+  const [revisionResponse, setRevisionResponse] = useState("");
   // iter-222: full procedure record when resuming an existing-implant draft.
   // ExistingImplantSection hydrates its internal state from this snapshot.
   const [existingImplantDraft, setExistingImplantDraft] = useState<any | null>(
@@ -1289,8 +1293,10 @@ export default function NewProcedureScreen() {
           try {
             const res = await api.get(`/procedures/${params.draftId}`);
             const proc = res.data;
-            if (proc.status === "draft") {
+            if (proc.status === "draft" || proc.status === "rejected_phase1") {
               setCreatedProcedureId(params.draftId!);
+              setRevisionInfo(revisionInfoOf(proc));
+              setRevisionResponse("");
               setPhase1Diagnosis(proc.phase1_diagnosis?.text ? proc.phase1_diagnosis : null);
               setIsDraftResume(true);
               setFormData((prev) => ({
@@ -1541,7 +1547,9 @@ export default function NewProcedureScreen() {
                 }));
                 setStep("details");
               } else {
-                setStep("implants");
+                // Sent back for revision → open Phase 1 itself so every
+                // detail can be edited; a plain draft resumes at Step 2.
+                setStep(revisionInfoOf(proc) ? "details" : "implants");
               }
             }
           } catch {
@@ -1594,6 +1602,8 @@ export default function NewProcedureScreen() {
         // moment loadDraft set the id — racing against `setExistingImplantDraft`
         // and clearing it before ExistingImplantSection saw the data.)
         setExistingImplantDraft(null);
+        setRevisionInfo(null);
+        setRevisionResponse("");
         setFormData({
           patient_name: "",
           age: "",
@@ -2933,11 +2943,16 @@ export default function NewProcedureScreen() {
           `/procedures/${augResumeId}/augmentation/complete-phase1`,
           payload,
         );
+      } else if (createdProcedureId) {
+        // Existing draft (resumed, or sent back for revision): save the
+        // edited Phase 1 onto the SAME case instead of creating a new one.
+        res = await api.put(`/procedures/${createdProcedureId}/phase1`, payload);
       } else {
         res = await api.post("/procedures", payload);
       }
 
-      const procId = res.data.id || res.data._id || augResumeId;
+      const procId =
+        res.data.id || res.data._id || augResumeId || createdProcedureId;
 
       // ── Persist Atrophy Assessment for Full-Arch cases (silent guidance) ──
       if (isFullArch && procId) {
@@ -3008,6 +3023,7 @@ export default function NewProcedureScreen() {
             testID="step2-back-btn"
           />
           <Text style={styles.stepTitle}>Step 2: Implant Selection</Text>
+          {!revisionInfo && (
           <TouchableOpacity
             style={{
               marginLeft: "auto",
@@ -3053,6 +3069,7 @@ export default function NewProcedureScreen() {
               Delete
             </Text>
           </TouchableOpacity>
+          )}
         </View>
         <ScrollView
           style={{ flex: 1 }}
@@ -3099,6 +3116,13 @@ export default function NewProcedureScreen() {
               procedureId={createdProcedureId}
               initial={phase1Diagnosis}
               onChange={setPhase1Diagnosis}
+            />
+          )}
+          {revisionInfo && (
+            <RevisionRequestBanner
+              info={revisionInfo}
+              response={revisionResponse}
+              onResponseChange={setRevisionResponse}
             />
           )}
         </ScrollView>
@@ -3218,6 +3242,14 @@ export default function NewProcedureScreen() {
                     // Plan endpoint failed — don't block submission, but log.
                   }
 
+                  if (revisionInfo && !revisionResponse.trim()) {
+                    Alert.alert(
+                      "Corrective action required",
+                      "Please describe the corrective action taken (box above the Submit button) before resubmitting.",
+                    );
+                    return;
+                  }
+
                   // iter-348: Supervisor / Implant In-Charge self-created cases
                   // get auto-approved on submit with no independent second
                   // reviewer — route them through a Review screen first instead
@@ -3243,6 +3275,9 @@ export default function NewProcedureScreen() {
                           try {
                             await api.put(`/procedures/${createdProcedureId}`, {
                               status: "pending_phase1",
+                              ...(revisionInfo
+                                ? { revision_response: revisionResponse.trim() }
+                                : {}),
                             });
                             Alert.alert(
                               "Success",
@@ -3269,7 +3304,9 @@ export default function NewProcedureScreen() {
                 <Text style={styles.submitBtnText}>
                   {user?.role === "implant_incharge"
                     ? "Done"
-                    : "Submit for Approval"}
+                    : revisionInfo
+                      ? "Resubmit for Approval"
+                      : "Submit for Approval"}
                 </Text>
               </TouchableOpacity>
               {!isPlanComplete && (
@@ -3359,6 +3396,9 @@ export default function NewProcedureScreen() {
       try {
         await api.put(`/procedures/${createdProcedureId}`, {
           status: "pending_phase1",
+          ...(revisionInfo
+            ? { revision_response: revisionResponse.trim() }
+            : {}),
         });
         if (isInchargeUser) {
           try {
@@ -4104,6 +4144,8 @@ export default function NewProcedureScreen() {
         ) : (
           <View />
         )}
+
+        {revisionInfo && <RevisionRequestBanner info={revisionInfo} />}
 
         {/* ─── Patient Info ─── */}
         <View

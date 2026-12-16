@@ -24,6 +24,7 @@ import { STATUS_LABELS, getStatusMeta } from "../../constants/statusMeta";
 import { THEME } from "../../constants/theme";
 import { useAuth } from "../../contexts/AuthContext";
 import CaseSubmissionStatus from "../../components/CaseSubmissionStatus";
+import { activeRevision } from "../../utils/phaseRevision";
 import NurseCasesScreen from "../../components/NurseCasesScreen";
 import ShareToForumModal from "../../components/ShareToForumModal";
 import RescheduleModal from "../../components/RescheduleModal";
@@ -675,12 +676,21 @@ function DefaultProceduresScreen() {
         </View>
 
         {/* Status Banner */}
-        <View style={[styles.statusBanner, { backgroundColor: statusStyle.bg }]}>
-          <Ionicons name={statusStyle.icon} size={16} color={statusStyle.text} />
-          <Text style={[styles.statusText, { color: statusStyle.text }]} numberOfLines={1}>
-            {STATUS_LABELS[item.status as keyof typeof STATUS_LABELS] || item.status}
-          </Text>
-        </View>
+        {activeRevision(item) ? (
+          <View style={[styles.statusBanner, { backgroundColor: "#EF6C00" }]} testID={`revision-status-${item.id}`}>
+            <Ionicons name="refresh-circle" size={16} color="#FFF" />
+            <Text style={[styles.statusText, { color: "#FFF" }]} numberOfLines={1}>
+              {activeRevision(item)!.label}: Rejected with Consideration — revise & resubmit
+            </Text>
+          </View>
+        ) : (
+          <View style={[styles.statusBanner, { backgroundColor: statusStyle.bg }]}>
+            <Ionicons name={statusStyle.icon} size={16} color={statusStyle.text} />
+            <Text style={[styles.statusText, { color: statusStyle.text }]} numberOfLines={1}>
+              {STATUS_LABELS[item.status as keyof typeof STATUS_LABELS] || item.status}
+            </Text>
+          </View>
+        )}
 
         {/* Referred Case Chip (conditional) */}
         {!!item.active_referral && (

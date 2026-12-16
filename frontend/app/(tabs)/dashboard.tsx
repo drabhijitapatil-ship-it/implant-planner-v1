@@ -37,6 +37,7 @@ import {
 import AssistingTodayStrip from "../../components/AssistingTodayStrip";
 import { HIDE_COMMERCE } from "../../utils/storePolicy";
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { activeRevision } from "../../utils/phaseRevision";
 import { useScrollTopOnTabPress } from "@/hooks/useScrollTopOnTabPress";
 
 // ── Status helpers ────────────────────────────────────────
@@ -124,6 +125,52 @@ function needsMyApproval(p: any, userId?: string | null): boolean {
 }
 
 // A draft belongs on Home only for the person who created it.
+/** Cases a reviewer sent back "with Consideration" — the student re-opens
+ *  the exact rejected phase from here. */
+function RevisionCasesSection({ procedures, userId }: { procedures: any[]; userId?: string | null }) {
+  const router = useRouter();
+  const mine = procedures.filter((p: any) => {
+    if (!activeRevision(p)) return false;
+    if (!userId) return true;
+    return [p.student_id, p.created_by_id].some((o) => String(o || "") === String(userId));
+  });
+  if (mine.length === 0) return null;
+  return (
+    <View style={[s.section, { borderLeftWidth: 4, borderLeftColor: "#EF6C00" }]} testID="revision-cases-section">
+      <View style={s.sectionHeader}>
+        <Ionicons name="refresh-circle" size={18} color="#E65100" />
+        <Text style={[s.sectionTitle, { color: "#E65100" }]}>
+          Rejected with Consideration ({mine.length})
+        </Text>
+      </View>
+      {mine.map((proc: any) => {
+        const r = activeRevision(proc)!;
+        return (
+          <View key={proc.id} style={s.draftCard} testID={`revision-card-${proc.id}`}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.draftPatient}>{proc.patient_name}</Text>
+              <Text style={{ fontSize: 12, fontWeight: "800", color: "#E65100", marginTop: 2 }}>
+                {r.label} sent back{r.by ? ` by ${r.by}` : ""}
+              </Text>
+              <Text style={{ fontSize: 12, color: "#BF360C" }} numberOfLines={2}>
+                {r.reason || "No reason provided"}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={[s.continueBtn, { backgroundColor: "#EF6C00" }]}
+              onPress={() => router.push(r.route as any)}
+              testID={`revision-open-${proc.id}`}
+            >
+              <Ionicons name="create-outline" size={14} color="#FFF" />
+              <Text style={s.continueBtnText}>Revise</Text>
+            </TouchableOpacity>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 function isMyDraft(p: any, userId?: string | null): boolean {
   if (p.status !== "draft" || !userId) return false;
   const owner = p.created_by_id || p.student_id;
@@ -881,6 +928,8 @@ function StudentDashboard({
             </View>
           )}
 
+          <RevisionCasesSection procedures={procedures} userId={null} />
+
           {/* Draft Cases */}
           {draftCases.length > 0 && (
             <View style={s.section} data-testid="draft-cases-section">
@@ -1414,6 +1463,8 @@ function SupervisorDashboard({
             </View>
           </View>
 
+          <RevisionCasesSection procedures={procedures} userId={userId} />
+
           {/* Draft Cases */}
           {draftCases.length > 0 && (
             <View style={s.section} data-testid="sup-draft-cases-section">
@@ -1889,6 +1940,8 @@ function InChargeDashboard({
               ))}
             </View>
           </View>
+
+          <RevisionCasesSection procedures={procedures} userId={me?.id} />
 
           {/* Draft Cases */}
           {draftCases.length > 0 && (

@@ -33,6 +33,7 @@ import aesthetic_risk as _era
 import diagnosis_engine as _dx
 import additional_findings as _addf
 import site_procedures as _sites
+import phase_revision as _rev
 import prescription as _rx
 from clinical_rules import evaluate_case as evaluate_clinical_rules
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -1070,6 +1071,9 @@ class ProcedureUpdate(BaseModel):
     zygoma_pterygoid_configuration: Optional[str] = Field(None, max_length=100)
     # iter-Feb-2026 (v3): Conventional implant sites for mixed advanced+conventional cases.
     conventional_implant_locations: Optional[List[str]] = None
+    # Student's written response when resubmitting a Phase 1 that was
+    # "Rejected with Consideration" (required for that resubmission).
+    revision_response: Optional[str] = Field(None, max_length=2000)
 
     @field_validator('patient_name')
     @classmethod
@@ -1108,6 +1112,9 @@ class ApprovalAction(BaseModel):
         return v
 
 class Phase2Submit(BaseModel):
+    # Corrective action written by the student when resubmitting a phase that
+    # was Rejected with Consideration (required for that resubmission).
+    revision_response: Optional[str] = Field(None, max_length=2000)
     # Pre-surgery checklist (legacy; iter-189 splits this into a separate
     # phase2_preop submission that must complete before surgical fields are sent)
     pre_surgery_checklist: Optional[Dict[str, bool]] = None
@@ -1198,6 +1205,9 @@ class Phase2PreOpSubmit(BaseModel):
     notes: Optional[str] = Field(None, max_length=2000)
 
 class Stage2SurgicalSubmit(BaseModel):
+    # Corrective action written by the student when resubmitting a phase that
+    # was Rejected with Consideration (required for that resubmission).
+    revision_response: Optional[str] = Field(None, max_length=2000)
     # Second Stage checklist items
     checklist_items: Optional[Dict[str, bool]] = None
     # Additional data fields
@@ -1230,6 +1240,9 @@ class Stage2SurgicalSubmit(BaseModel):
     done_date: Optional[str] = Field(None, max_length=10)
 
 class Stage2ProstheticSubmit(BaseModel):
+    # Corrective action written by the student when resubmitting a phase that
+    # was Rejected with Consideration (required for that resubmission).
+    revision_response: Optional[str] = Field(None, max_length=2000)
     # Patient intra-oral photographs for this phase — same shape as Phase 1
     # `intraoral_photos`: [{filename, original_name, content_type, label}].
     intraoral_photos: Optional[List[Dict[str, str]]] = None
@@ -1308,6 +1321,9 @@ class Stage2ProstheticSubmit(BaseModel):
     done_date: Optional[str] = Field(None, max_length=10)
 
 class Phase4Step2Submit(BaseModel):
+    # Corrective action written by the student when resubmitting a phase that
+    # was Rejected with Consideration (required for that resubmission).
+    revision_response: Optional[str] = Field(None, max_length=2000)
     # Step 2: Trial & Delivery
     trial_checklist: Optional[Dict[str, bool]] = None
     student_notes: Optional[str] = Field(None, max_length=2000)
@@ -1394,7 +1410,7 @@ class PushTokenRegister(BaseModel):
 # Helper to notify the case creator about rejection
 async def notify_rejection(procedure: dict, procedure_id: str, phase_label: str, rejection_type: str, rejection_reason: str, rejected_by: str):
     """Send rejection notification to the case creator (student or faculty who created it)."""
-    type_label = "permanently rejected" if rejection_type == "permanent" else "rejected with consideration"
+    type_label = "Rejected Permanently" if rejection_type == "permanent" else "Rejected with Consideration"
     
     # Determine the case creator to notify
     notify_ids = []
@@ -1410,7 +1426,12 @@ async def notify_rejection(procedure: dict, procedure_id: str, phase_label: str,
             await db.notifications.insert_one({
                 "user_id": uid,
                 "procedure_id": procedure_id,
-                "message": f"{phase_label}: Case {type_label} by {rejected_by}. Reason: {rejection_reason}",
+                "message": (
+                    f"{phase_label} of {procedure.get('patient_name', 'your case')} was {type_label} by {rejected_by}. "
+                    f"Reason: {rejection_reason or 'Not given'}."
+                    + (" Open the phase, correct it, describe the corrective action taken and resubmit."
+                       if rejection_type != "permanent" else " This case cannot proceed further.")
+                ),
                 "type": "rejected",
                 "read": False,
                 "created_at": datetime.utcnow()
@@ -1429,11 +1450,11 @@ async def notify_rejection(procedure: dict, procedure_id: str, phase_label: str,
     
     # Push notification to creator
     if creator_id:
-        resubmit_note = " You can make changes and resubmit." if rejection_type == "reconsider" else ""
+        resubmit_note = " Please address the comments and resubmit." if rejection_type == "reconsider" else ""
         await send_expo_push_notifications(
             [creator_id],
-            f"{phase_label} {'Rejected' if rejection_type == 'permanent' else 'Needs Revision'}",
-            f"{type_label.capitalize()} by {rejected_by}. {rejection_reason}{resubmit_note}",
+            f"{phase_label} — {type_label}",
+            f"{type_label} by {rejected_by}. {rejection_reason}{resubmit_note}",
             {"procedure_id": procedure_id, "type": "rejected"},
         )
 
@@ -6640,7 +6661,7 @@ async def get_organization_detail(org_id: str, current_user: dict = Depends(get_
     completed = await db.procedures.count_documents({**base_match, "status": "completed"})
 
     pipeline = {
-        "phase1": await db.procedures.count_documents({**base_match, "status": {"$in": ["draft", "pending_phase1"]}}),
+        "phase1": await db.procedures.count_documents({**base_match, "status": {"$in": ["draft", "pending_phase1", "rejected_phase1"]}}),
         "phase2": await db.procedures.count_documents({**base_match, "status": {"$in": ["phase1_approved", "pending_phase2"]}}),
         "phase3": await db.procedures.count_documents({**base_match, "status": {"$in": ["phase2_approved", "pending_stage2_surgical"]}}),
         "phase4": await db.procedures.count_documents({**base_match, "status": {"$in": ["stage2_surgical_approved", "pending_stage2_prosthetic", "stage2_prosthetic_step1_approved", "pending_final_delivery"]}}),
@@ -8208,7 +8229,7 @@ async def get_procedures(
     
     if phase and current_user["role"] != "nurse":
         phase_status_map = {
-            "1": ["draft", "pending_phase1"],
+            "1": ["draft", "pending_phase1", "rejected_phase1"],
             "2": ["phase1_approved", "pending_phase2"],
             "3": ["phase2_approved", "pending_stage2_surgical"],
             "4": ["stage2_surgical_approved", "pending_stage2_prosthetic", "stage2_prosthetic_step1_approved", "pending_final_delivery"],
@@ -9833,7 +9854,7 @@ async def get_student_summary(student_id: str, current_user: dict = Depends(get_
 
     # Phase pipeline counts (mirrors the dashboard's main pipeline groups)
     phase_groups = {
-        "phase1": ["draft", "pending_phase1"],
+        "phase1": ["draft", "pending_phase1", "rejected_phase1"],
         "phase2": ["phase1_approved", "pending_phase2"],
         "phase3": ["phase2_approved", "pending_stage2_surgical"],
         "phase4": ["stage2_surgical_approved", "pending_stage2_prosthetic", "stage2_prosthetic_step1_approved", "pending_final_delivery"],
@@ -10244,7 +10265,7 @@ async def get_incharge_summary(incharge_id: str, current_user: dict = Depends(ge
     }
 
     phase_groups = {
-        "phase1": ["draft", "pending_phase1"],
+        "phase1": ["draft", "pending_phase1", "rejected_phase1"],
         "phase2": ["phase1_approved", "pending_phase2"],
         "phase3": ["phase2_approved", "pending_stage2_surgical"],
         "phase4": ["stage2_surgical_approved", "pending_stage2_prosthetic", "stage2_prosthetic_step1_approved", "pending_final_delivery"],
@@ -10669,7 +10690,7 @@ async def update_procedure(
         # Students can only edit their own draft/pending procedures
         if procedure["student_id"] != current_user["_id"]:
             raise HTTPException(status_code=403, detail="Access denied")
-        if procedure["status"] not in ("draft", "pending_supervisor", "pending_phase1"):
+        if procedure["status"] not in ("draft", "pending_supervisor", "pending_phase1", "rejected_phase1"):
             raise HTTPException(status_code=403, detail="Cannot edit approved procedures")
     elif current_user["role"] == "supervisor":
         # Instructors can edit if they are the supervisor
@@ -10678,6 +10699,7 @@ async def update_procedure(
     # implant_incharge can edit all
     
     update_data = {k: v for k, v in procedure_update.model_dump().items() if v is not None}
+    revision_response = (update_data.pop("revision_response", None) or "").strip()
     # Pre-op prescription from the case form: merged, never overwritten wholesale.
     if "preop_prescription" in update_data or update_data.get("preop_prescription_required") is not None:
         raw_preop = update_data.pop("preop_prescription", None)
@@ -10713,7 +10735,7 @@ async def update_procedure(
     # when the case is submitted for Phase 1 approval.
     _apply_sites_or_400(
         update_data, existing=procedure,
-        final=update_data.get("status") == "pending_phase1" and procedure.get("status") == "draft",
+        final=update_data.get("status") == "pending_phase1" and procedure.get("status") in ("draft", "rejected_phase1"),
     )
     if "additional_findings" in update_data:
         update_data["additional_findings"] = _addf.sanitize(
@@ -10724,6 +10746,7 @@ async def update_procedure(
     if "status" in update_data:
         valid_transitions = {
             "draft": {"pending_phase1"},
+            "rejected_phase1": {"pending_phase1"},
         }
         current_status = procedure["status"]
         new_status = update_data["status"]
@@ -10748,12 +10771,22 @@ async def update_procedure(
                 final=True,
             )
     
+    # Resubmitting a Phase 1 that was "Rejected with Consideration": the
+    # student must describe the corrective action (see phase_revision.py).
+    revision_fields = (
+        _rev.resubmission_fields(procedure, "phase1", revision_response, current_user)
+        if update_data.get("status") == "pending_phase1" else {}
+    )
+    update_data.update(revision_fields)
+
     update_data["updated_at"] = datetime.utcnow()
     
     await db.procedures.update_one(
         {"_id": ObjectId(procedure_id)},
         {"$set": update_data}
     )
+
+    await _rev.notify_resubmission(db, procedure, procedure_id, "phase1", revision_fields, current_user, send_expo_push_notifications)
     
     updated_procedure = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
     updated_procedure["_id"] = str(updated_procedure["_id"])
@@ -14137,7 +14170,7 @@ async def save_implant_plan(
     if not is_assigned_faculty and not is_student_owner:
         raise HTTPException(status_code=403, detail="You do not have permission to modify this implant plan")
 
-    editable_statuses = {"draft", "pending_phase1", "phase1_approved", "pending_phase2"}
+    editable_statuses = {"draft", "pending_phase1", "rejected_phase1", "phase1_approved", "pending_phase2"}
 
     # Students locked after Phase 2 approval; supervisors/incharge can edit at all stages
     if is_student_owner and not is_assigned_faculty:
@@ -14440,6 +14473,33 @@ _AI_ROUTE: "_contextvars.ContextVar[str]" = _contextvars.ContextVar("ai_route", 
 @app.middleware("http")
 async def _ai_route_context(request: Request, call_next):
     _AI_ROUTE.set(f"{request.method} {request.url.path}")
+    return await call_next(request)
+
+
+# Reject Permanently closes the case: a student can no longer change anything
+# on it (uploads, notes, phase forms, …). Read-only helpers that happen to use
+# POST (AI summaries, exports, sharing to the forum) stay available.
+_CASE_WRITE_RE = re.compile(r"^/api/procedures/([0-9a-f]{24})(?:/|$)")
+_CLOSED_CASE_READ_LIKE = ("summary", "export", "pdf", "forum", "share", "explain", "chat", "ask", "/ai")
+
+
+@app.middleware("http")
+async def _closed_case_guard(request: Request, call_next):
+    if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        path = request.url.path
+        m = _CASE_WRITE_RE.match(path)
+        auth = request.headers.get("authorization") or ""
+        if m and auth.lower().startswith("bearer ") and not any(k in path.lower() for k in _CLOSED_CASE_READ_LIKE):
+            try:
+                uid = jwt.decode(auth[7:], SECRET_KEY, algorithms=[ALGORITHM]).get("user_id")
+                proc = await db.procedures.find_one({"_id": ObjectId(m.group(1))}, {"status": 1}) if uid else None
+                if proc and proc.get("status") == "permanently_rejected":
+                    u = await db.users.find_one({"_id": ObjectId(uid)}, {"role": 1})
+                    if u and u.get("role") == "student":
+                        return JSONResponse(status_code=403, content={
+                            "detail": "This case was Rejected Permanently and is closed — no further changes or submissions are allowed."})
+            except Exception:
+                pass  # token problems are reported by the endpoint's own auth
     return await call_next(request)
 
 
@@ -19892,11 +19952,12 @@ async def approve_procedure(
             # Reject Phase 1
             rej_type = action.rejection_type or "permanent"
             if rej_type == "reconsider":
-                # Soft reject: go back to draft so student can edit and resubmit
+                # Reject with Consideration: Phase 1 re-opens for the student
+                # (status rejected_phase1 — the case is NOT sent back to Draft).
                 await db.procedures.update_one(
                     {"_id": ObjectId(procedure_id)},
                     {"$set": {
-                        "status": "draft",
+                        "status": "rejected_phase1",
                         "rejection_reason": action.rejection_reason,
                         "rejection_type": "reconsider",
                         "rejected_by": current_user["name"],
@@ -20714,10 +20775,13 @@ async def submit_phase2(
             implants_array.append(entry)
         update_data["implants"] = implants_array
 
+    _rev_fields = _rev.resubmission_fields(procedure, "phase2", phase2_data.revision_response, current_user)
+    update_data.update(_rev_fields)
     await db.procedures.update_one(
         {"_id": ObjectId(procedure_id)},
         {"$set": update_data}
     )
+    await _rev.notify_resubmission(db, procedure, procedure_id, "phase2", _rev_fields, current_user, send_expo_push_notifications)
     await _photo_signoff_notice(procedure_id, 2, current_user)
     await _screw_torque_refresh(procedure_id)
 
@@ -20904,7 +20968,10 @@ async def submit_stage2_surgical(
         label="Phase 3 Done Date",
     )
 
+    _rev_fields = _rev.resubmission_fields(procedure, "phase3", data.revision_response, current_user)
+    update_data.update(_rev_fields)
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
+    await _rev.notify_resubmission(db, procedure, procedure_id, "phase3", _rev_fields, current_user, send_expo_push_notifications)
     await _photo_signoff_notice(procedure_id, 3, current_user)
 
     # Notify approvers
@@ -21243,7 +21310,10 @@ async def submit_stage2_prosthetic(
         change_log.append(audit_entry)
         update_data["prosthetic_plan_change_log"] = change_log
 
+    _rev_fields = {} if save_only else _rev.resubmission_fields(procedure, "phase4", data.revision_response, current_user)
+    update_data.update(_rev_fields)
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
+    await _rev.notify_resubmission(db, procedure, procedure_id, "phase4", _rev_fields, current_user, send_expo_push_notifications)
     if changed_fields:
         # Screw torque BR-02 / AC-7: final prosthesis changed after torque was recorded → ask for re-entry.
         try:
@@ -21520,7 +21590,7 @@ async def approve_stage2_prosthetic(
                 }}
             )
         
-        await notify_rejection(procedure, procedure_id, "Phase 4", rej_type, action.rejection_reason or "", current_user["name"])
+        await notify_rejection(procedure, procedure_id, "Phase 4 Step 1", rej_type, action.rejection_reason or "", current_user["name"])
 
     updated = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
     updated["_id"] = str(updated["_id"])
@@ -21600,7 +21670,10 @@ async def submit_phase4_step2(
         data.done_date, prev_date=_prev2, label="Phase 4 Step 2 Done Date",
     )
 
+    _rev_fields = _rev.resubmission_fields(procedure, "phase4_step2", data.revision_response, current_user)
+    update_data.update(_rev_fields)
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
+    await _rev.notify_resubmission(db, procedure, procedure_id, "phase4_step2", _rev_fields, current_user, send_expo_push_notifications)
     await _photo_signoff_notice(procedure_id, 4, current_user)
     await _screw_torque_refresh(procedure_id)
 
@@ -21732,18 +21805,23 @@ async def approve_phase4_step2(
         if update_fields.get("status") == "completed":
             _case_presentations.schedule(procedure_id, "case", "phase4_completed")
     else:
-        # Rejection - go back to step1_approved so student can re-submit step 2
+        # Reject with Consideration → back to Step 1 approved so the student
+        # re-opens Step 2; Reject Permanently → the case stops here.
         rej_reason = action.rejection_reason or "No reason provided"
+        rej_type = action.rejection_type or "permanent"
         await db.procedures.update_one(
             {"_id": ObjectId(procedure_id)},
             {"$set": {
-                "status": "stage2_prosthetic_step1_approved",
+                "status": "stage2_prosthetic_step1_approved" if rej_type == "reconsider" else "permanently_rejected",
                 "phase4_step2_rejection_reason": rej_reason,
+                "phase4_step2_rejection_type": "reconsider" if rej_type == "reconsider" else "permanent",
                 "phase4_step2_rejected_by": current_user["name"],
                 "phase4_step2_rejected_at": datetime.utcnow(),
+                "rejected_phase": "phase4_step2",
                 "updated_at": datetime.utcnow()
             }}
         )
+        await notify_rejection(procedure, procedure_id, "Phase 4 Step 2", rej_type, rej_reason, current_user["name"])
 
     updated = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
     # IIC: issue the Implant Information Card as soon as treatment completes.
@@ -22151,6 +22229,121 @@ async def complete_phase1_after_augmentation(
     procedure_dict["augmentation_checklist_generated_by"] = current_user.get("_id") or ""
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": procedure_dict})
     return {"message": "Phase 1 implant details saved — continue to Implant Selection", "id": procedure_id}
+
+
+class FormSnapshotBody(BaseModel):
+    data: Dict[str, Any]
+
+
+_FORM_SNAPSHOT_PHASES = {"phase2", "phase3", "phase4", "phase4_step2"}
+
+
+@api_router.put("/procedures/{procedure_id}/form-snapshot/{phase}")
+async def save_form_snapshot(
+    procedure_id: str,
+    phase: str,
+    body: FormSnapshotBody,
+    current_user: dict = Depends(get_current_user),
+):
+    """Store the submitted Phase 2/3/4 form exactly as the student filled it.
+
+    If the phase is later Rejected with Consideration, the form re-opens from
+    this snapshot (on any device) so every field can be corrected instead of
+    re-entered. Only the case owner / assigned faculty can write it."""
+    if phase not in _FORM_SNAPSHOT_PHASES:
+        raise HTTPException(status_code=400, detail="Unknown phase")
+    try:
+        proc = await db.procedures.find_one({"_id": ObjectId(procedure_id)}, {
+            "student_id": 1, "created_by_id": 1, "supervisor_id": 1, "implant_incharge_id": 1,
+            "org_id": 1, "department_id": 1})
+    except Exception:
+        proc = None
+    if not proc:
+        raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(proc, current_user)
+    uid = current_user["_id"]
+    if uid not in (proc.get("student_id"), proc.get("created_by_id"), proc.get("supervisor_id"),
+                   proc.get("implant_incharge_id")) and current_user["role"] != "implant_incharge":
+        raise HTTPException(status_code=403, detail="Not allowed")
+    if len(json.dumps(body.data, default=str)) > 400_000:
+        raise HTTPException(status_code=413, detail="Form snapshot too large")
+    await db.procedures.update_one({"_id": proc["_id"]}, {"$set": {
+        f"form_snapshots.{phase}": {"data": body.data, "saved_at": datetime.utcnow(), "saved_by": uid},
+    }})
+    return {"ok": True}
+
+
+@api_router.put("/procedures/{procedure_id}/phase1")
+async def save_phase1_details(
+    procedure_id: str,
+    procedure: ProcedureCreate,
+    current_user: dict = Depends(get_current_user),
+):
+    """Save the full Phase 1 form onto an EXISTING draft case.
+
+    Used when a draft is reopened from Step 2 — in particular a Phase 1 that
+    was "Rejected with Consideration", which returns to draft so the student
+    can edit every Phase 1 detail. Previously the form always POSTed a new
+    case, so going back to Step 1 created a duplicate. Only fields the form
+    actually sent are written (exclude_unset), so files, photos, the implant
+    plan and approval history on the case are kept."""
+    try:
+        proc = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
+    except Exception:
+        proc = None
+    if not proc:
+        raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(proc, current_user)
+    if current_user["_id"] not in (proc.get("student_id"), proc.get("created_by_id")):
+        raise HTTPException(status_code=403, detail="Only the case owner can edit Phase 1")
+    if proc.get("status") not in ("draft", "rejected_phase1"):
+        raise HTTPException(status_code=400, detail="Phase 1 can only be edited while the case is a draft or sent back for revision.")
+
+    _reject_retired_procedure_type(procedure.implant_procedure_type)
+    procedure.implant_procedure_type = _sites.normalize_procedure_type(procedure.implant_procedure_type)
+    if procedure.implant_procedure_type == "Implant Overdenture" and procedure.overdenture_type not in OVERDENTURE_TYPES:
+        raise HTTPException(status_code=400, detail="Implant Overdenture requires a Type of Overdenture (Implant Retained or Implant Supported).")
+
+    # Re-check the slot only when the date / time actually changed.
+    if (procedure.procedure_date, procedure.procedure_time) != (proc.get("procedure_date"), proc.get("procedure_time")) \
+            and procedure.procedure_date and procedure.procedure_time:
+        case_org = proc.get("org_id") or current_user.get("org_id")
+        case_dept = proc.get("department_id") if proc.get("org_id") else current_user.get("department_id")
+        sched_cfg = await _get_dept_scheduling_config(case_org, case_dept)
+        dt = _validate_slot_rules(sched_cfg, procedure.procedure_date, procedure.procedure_time)
+        if current_user["role"] == "student" and (dt - datetime.now()).total_seconds() / 3600 < 24:
+            raise HTTPException(status_code=400, detail="Students cannot schedule procedures less than 24 hours in advance.")
+        await _assert_slot_available(sched_cfg, case_org, case_dept, procedure.procedure_date,
+                                     procedure.procedure_time, dt, user_id=current_user["_id"],
+                                     exclude_id=proc["_id"])
+
+    _validate_missing_teeth(procedure.implant_procedure_type, procedure.missing_teeth, getattr(procedure, "num_implants", None))
+    procedure_dict = procedure.model_dump(exclude_unset=True)
+    # Never let the form re-assign ownership / workflow state.
+    for k in ("status", "student_id", "created_by_id", "created_by_role", "org_id", "department_id"):
+        procedure_dict.pop(k, None)
+    _apply_missing_teeth_derive(procedure_dict)
+    _apply_sites_or_400(procedure_dict, existing=proc, final=False)
+    if "aesthetic_risk" in procedure_dict:
+        procedure_dict["aesthetic_risk"] = _era.sanitize_aesthetic_risk(procedure.aesthetic_risk, procedure_dict.get("missing_teeth"))
+    if "additional_findings" in procedure_dict:
+        procedure_dict["additional_findings"] = _addf.sanitize(
+            procedure.additional_findings, procedure_dict.get("missing_teeth"), procedure_dict.get("implant_procedure_type"))
+    _era.stamp_overall(procedure_dict)
+    if "assistant_id" in procedure_dict:
+        procedure_dict["assistant_id"], procedure_dict["assistant_name"] = await _resolve_assistant(
+            procedure.assistant_id, [proc.get("student_id"), proc.get("created_by_id")]
+        )
+    raw_preop = procedure_dict.pop("preop_prescription", None)
+    if procedure_dict.get("preop_prescription_required"):
+        procedure_dict["preop_prescription"] = _merge_preop_rx(proc.get("preop_prescription") or {}, raw_preop or {}, current_user)
+    merged = {**proc, **procedure_dict}
+    procedure_dict["augmentation_checklist"] = generate_augmentation_checklist(merged)
+    procedure_dict["augmentation_checklist_generated_at"] = datetime.now(timezone.utc).isoformat()
+    procedure_dict["augmentation_checklist_generated_by"] = current_user.get("_id") or ""
+    procedure_dict["updated_at"] = datetime.utcnow()
+    await db.procedures.update_one({"_id": proc["_id"]}, {"$set": procedure_dict})
+    return {"message": "Phase 1 details saved", "id": procedure_id}
 
 
 @api_router.post("/procedures/{procedure_id}/augmentation/approve")
@@ -23454,7 +23647,7 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
 
     # Phase pipeline counts
     pipeline = {
-        "phase1": await db.procedures.count_documents({**query, "status": {"$in": ["draft", "pending_phase1"]}}),
+        "phase1": await db.procedures.count_documents({**query, "status": {"$in": ["draft", "pending_phase1", "rejected_phase1"]}}),
         "phase2": await db.procedures.count_documents({**query, "status": {"$in": ["phase1_approved", "pending_phase2"]}}),
         "phase3": await db.procedures.count_documents({**query, "status": {"$in": ["phase2_approved", "pending_stage2_surgical"]}}),
         "phase4": await db.procedures.count_documents({**query, "status": {"$in": ["stage2_surgical_approved", "pending_stage2_prosthetic", "stage2_prosthetic_step1_approved", "pending_final_delivery"]}}),
