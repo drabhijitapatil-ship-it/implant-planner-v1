@@ -56,7 +56,7 @@ import api, {
 } from "../../utils/api";
 import { CaramesSeverityStrip } from "../../components/AtrophyClassificationChip";
 import { useAuth } from "../../contexts/AuthContext";
-import PhaseEditBar from "../../components/PhaseEditBar";
+import PhaseEditBar, { RemarkEditIcon } from "../../components/PhaseEditBar";
 import { showUploadPicker } from "../../utils/uploadPicker";
 import {
   downloadConsentTemplate,
@@ -8172,16 +8172,19 @@ export default function ProcedureDetailScreen() {
                               }}
                               data-testid="phase1-supervisor-comment"
                             >
-                              <Text
-                                style={{
-                                  fontSize: 14,
-                                  fontWeight: "700",
-                                  color: "#6A1B9A",
-                                  marginBottom: 8,
-                                }}
-                              >
-                                Supervisor Comment
-                              </Text>
+                              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+                                <Text
+                                  style={{
+                                    fontSize: 14,
+                                    fontWeight: "700",
+                                    color: "#6A1B9A",
+                                    marginBottom: 8,
+                                  }}
+                                >
+                                  Supervisor Comment
+                                </Text>
+                                <RemarkEditIcon procedure={procedure} user={user} phase="phase1" seat="supervisor" onChanged={() => loadProcedure()} />
+                              </View>
                               <Text
                                 style={{
                                   fontSize: 14,
@@ -8203,16 +8206,19 @@ export default function ProcedureDetailScreen() {
                               }}
                               data-testid="phase1-incharge-comment"
                             >
-                              <Text
-                                style={{
-                                  fontSize: 14,
-                                  fontWeight: "700",
-                                  color: "#2E7D32",
-                                  marginBottom: 8,
-                                }}
-                              >
-                                Implant In-Charge Comment
-                              </Text>
+                              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+                                <Text
+                                  style={{
+                                    fontSize: 14,
+                                    fontWeight: "700",
+                                    color: "#2E7D32",
+                                    marginBottom: 8,
+                                  }}
+                                >
+                                  Implant In-Charge Comment
+                                </Text>
+                                <RemarkEditIcon procedure={procedure} user={user} phase="phase1" seat="incharge" onChanged={() => loadProcedure()} />
+                              </View>
                               <Text
                                 style={{
                                   fontSize: 14,
@@ -9841,16 +9847,19 @@ export default function ProcedureDetailScreen() {
                               padding: 12,
                             }}
                           >
-                            <Text
-                              style={{
-                                fontSize: 14,
-                                fontWeight: "700",
-                                color: "#6A1B9A",
-                                marginBottom: 8,
-                              }}
-                            >
-                              Remarks by Supervising Faculty
-                            </Text>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+                              <Text
+                                style={{
+                                  fontSize: 14,
+                                  fontWeight: "700",
+                                  color: "#6A1B9A",
+                                  marginBottom: 8,
+                                }}
+                              >
+                                Remarks by Supervising Faculty
+                              </Text>
+                              <RemarkEditIcon procedure={procedure} user={user} phase="phase2" seat="supervisor" onChanged={() => loadProcedure()} />
+                            </View>
                             <Text
                               style={{
                                 fontSize: 14,
@@ -9871,16 +9880,19 @@ export default function ProcedureDetailScreen() {
                               padding: 12,
                             }}
                           >
-                            <Text
-                              style={{
-                                fontSize: 14,
-                                fontWeight: "700",
-                                color: "#2E7D32",
-                                marginBottom: 8,
-                              }}
-                            >
-                              Remarks by Implant In-Charge
-                            </Text>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+                              <Text
+                                style={{
+                                  fontSize: 14,
+                                  fontWeight: "700",
+                                  color: "#2E7D32",
+                                  marginBottom: 8,
+                                }}
+                              >
+                                Remarks by Implant In-Charge
+                              </Text>
+                              <RemarkEditIcon procedure={procedure} user={user} phase="phase2" seat="incharge" onChanged={() => loadProcedure()} />
+                            </View>
                             <Text
                               style={{
                                 fontSize: 14,
@@ -11009,16 +11021,19 @@ export default function ProcedureDetailScreen() {
                               padding: 12,
                             }}
                           >
-                            <Text
-                              style={{
-                                fontSize: 14,
-                                fontWeight: "700",
-                                color: "#6A1B9A",
-                                marginBottom: 8,
-                              }}
-                            >
-                              Remarks by Supervising Faculty
-                            </Text>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+                              <Text
+                                style={{
+                                  fontSize: 14,
+                                  fontWeight: "700",
+                                  color: "#6A1B9A",
+                                  marginBottom: 8,
+                                }}
+                              >
+                                Remarks by Supervising Faculty
+                              </Text>
+                              <RemarkEditIcon procedure={procedure} user={user} phase="phase3" seat="supervisor" onChanged={() => loadProcedure()} />
+                            </View>
                             <Text
                               style={{
                                 fontSize: 14,
@@ -11039,16 +11054,19 @@ export default function ProcedureDetailScreen() {
                               padding: 12,
                             }}
                           >
-                            <Text
-                              style={{
-                                fontSize: 14,
-                                fontWeight: "700",
-                                color: "#2E7D32",
-                                marginBottom: 8,
-                              }}
-                            >
-                              Remarks by Implant In-Charge
-                            </Text>
+                            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+                              <Text
+                                style={{
+                                  fontSize: 14,
+                                  fontWeight: "700",
+                                  color: "#2E7D32",
+                                  marginBottom: 8,
+                                }}
+                              >
+                                Remarks by Implant In-Charge
+                              </Text>
+                              <RemarkEditIcon procedure={procedure} user={user} phase="phase3" seat="incharge" onChanged={() => loadProcedure()} />
+                            </View>
                             <Text
                               style={{
                                 fontSize: 14,
@@ -12226,16 +12244,19 @@ export default function ProcedureDetailScreen() {
                                   padding: 12,
                                 }}
                               >
-                                <Text
-                                  style={{
-                                    fontSize: 14,
-                                    fontWeight: "700",
-                                    color: "#6A1B9A",
-                                    marginBottom: 8,
-                                  }}
-                                >
-                                  Supervisor Comment
-                                </Text>
+                                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+                                  <Text
+                                    style={{
+                                      fontSize: 14,
+                                      fontWeight: "700",
+                                      color: "#6A1B9A",
+                                      marginBottom: 8,
+                                    }}
+                                  >
+                                    Supervisor Comment
+                                  </Text>
+                                  <RemarkEditIcon procedure={procedure} user={user} phase="phase4" seat="supervisor" onChanged={() => loadProcedure()} />
+                                </View>
                                 <Text
                                   style={{
                                     fontSize: 14,
@@ -12258,16 +12279,19 @@ export default function ProcedureDetailScreen() {
                                   padding: 12,
                                 }}
                               >
-                                <Text
-                                  style={{
-                                    fontSize: 14,
-                                    fontWeight: "700",
-                                    color: "#2E7D32",
-                                    marginBottom: 8,
-                                  }}
-                                >
-                                  Remarks by Implant In-Charge
-                                </Text>
+                                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+                                  <Text
+                                    style={{
+                                      fontSize: 14,
+                                      fontWeight: "700",
+                                      color: "#2E7D32",
+                                      marginBottom: 8,
+                                    }}
+                                  >
+                                    Remarks by Implant In-Charge
+                                  </Text>
+                                  <RemarkEditIcon procedure={procedure} user={user} phase="phase4" seat="incharge" onChanged={() => loadProcedure()} />
+                                </View>
                                 <Text
                                   style={{
                                     fontSize: 14,
@@ -12669,16 +12693,19 @@ export default function ProcedureDetailScreen() {
                                   padding: 12,
                                 }}
                               >
-                                <Text
-                                  style={{
-                                    fontSize: 14,
-                                    fontWeight: "700",
-                                    color: "#6A1B9A",
-                                    marginBottom: 8,
-                                  }}
-                                >
-                                  Supervisor Comment
-                                </Text>
+                                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+                                  <Text
+                                    style={{
+                                      fontSize: 14,
+                                      fontWeight: "700",
+                                      color: "#6A1B9A",
+                                      marginBottom: 8,
+                                    }}
+                                  >
+                                    Supervisor Comment
+                                  </Text>
+                                  <RemarkEditIcon procedure={procedure} user={user} phase="phase4_step2" seat="supervisor" onChanged={() => loadProcedure()} />
+                                </View>
                                 <Text
                                   style={{
                                     fontSize: 14,
@@ -12699,16 +12726,19 @@ export default function ProcedureDetailScreen() {
                                   padding: 12,
                                 }}
                               >
-                                <Text
-                                  style={{
-                                    fontSize: 14,
-                                    fontWeight: "700",
-                                    color: "#2E7D32",
-                                    marginBottom: 8,
-                                  }}
-                                >
-                                  In-Charge Comment
-                                </Text>
+                                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+                                  <Text
+                                    style={{
+                                      fontSize: 14,
+                                      fontWeight: "700",
+                                      color: "#2E7D32",
+                                      marginBottom: 8,
+                                    }}
+                                  >
+                                    In-Charge Comment
+                                  </Text>
+                                  <RemarkEditIcon procedure={procedure} user={user} phase="phase4_step2" seat="incharge" onChanged={() => loadProcedure()} />
+                                </View>
                                 <Text
                                   style={{
                                     fontSize: 14,

@@ -68,6 +68,8 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
   const [showPresented, setShowPresented] = useState(false);
   const [viewer, setViewer] = useState<Version | null>(null);
   const [showOlder, setShowOlder] = useState(false);
+  // Collapsed by default so the card doesn't crowd the phase section.
+  const [expanded, setExpanded] = useState(false);
   const polls = useRef(0);
 
   const load = useCallback(async () => {
@@ -130,15 +132,27 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
 
   return (
     <View style={[st.wrap, { borderLeftColor: accent }]} testID={`case-presentation-${kind}`}>
-      <View style={st.head}>
+      <TouchableOpacity style={[st.head, !expanded && { marginBottom: 0 }]} onPress={() => setExpanded(!expanded)}
+        activeOpacity={0.7} testID={`case-presentation-toggle-${kind}`}>
         <View style={[st.icon, { backgroundColor: `${accent}18` }]}>
           <Ionicons name="easel-outline" size={18} color={accent} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={[st.title, { color: accent }]}>{meta.title}</Text>
-          <Text style={st.sub}>PowerPoint built from the {kind === 'case' ? 'completed case record' : 'approved Phase 1 record'}</Text>
+          <Text style={st.sub}>
+            {expanded
+              ? `PowerPoint built from the ${kind === 'case' ? 'completed case record' : 'approved Phase 1 record'}`
+              : isBuilding
+                ? 'Building…'
+                : latest?.status === 'ready'
+                  ? `Version ${latest.version} · ${latest.slide_count} slides${!latest.is_current ? ' · update available' : ''}${latest.presented ? ' · presented' : ''} · tap to open`
+                  : 'Tap to open'}
+          </Text>
         </View>
-      </View>
+        <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={20} color="#64748B" />
+      </TouchableOpacity>
+
+      {expanded && (<>
 
       {isBuilding && (
         <View style={st.building} testID="case-presentation-building">
@@ -207,6 +221,7 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
           )}
         </View>
       ))}
+      </>)}
 
       {showText && (
         <TextModal kind={kind} initial={meta.text} onClose={() => setShowText(false)}
