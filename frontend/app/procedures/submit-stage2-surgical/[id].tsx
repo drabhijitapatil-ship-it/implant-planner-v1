@@ -28,6 +28,7 @@ import { PhaseHeader } from "../../../components/PhaseHeader";
 import SaveDraftButton from "../../../components/SaveDraftButton";
 import { draftStorageKey, loadDraft, clearDraft, useDraftAutosave, useUnsavedChangesGuard } from "../../../utils/draftAutosave";
 import { activeRevision, saveFormSnapshot, serverFormSnapshot } from "../../../utils/phaseRevision";
+import { isAwaitingApproval } from "../../../utils/phaseEdit";
 import RevisionRequestBanner from "../../../components/RevisionRequestBanner";
 import { Ionicons } from "@expo/vector-icons";
 import { CHECKLIST_DATA } from "../../../constants/checklist";
@@ -315,7 +316,7 @@ export default function Stage2SurgicalSubmissionScreen() {
     // Overlay any locally-saved draft on top of the server prefill; a phase
     // sent back with consideration re-opens exactly as it was submitted.
     const draft = await loadDraft(draftKey);
-    const snap = draft || (activeRevision(procDocRef.current, "phase3") ? serverFormSnapshot(procDocRef.current, "phase3") : null);
+    const snap = draft || (activeRevision(procDocRef.current, "phase3") || isAwaitingApproval(procDocRef.current, "phase3") ? serverFormSnapshot(procDocRef.current, "phase3") : null);
     if (snap) applyDraftSnapshot(snap);
     setScreenLoaded(true);
   };

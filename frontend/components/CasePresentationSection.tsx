@@ -9,8 +9,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, TextInput, Switch, ScrollView,
-  Image, Platform, Share, useWindowDimensions,
+  Image, Platform, Share, useWindowDimensions, KeyboardAvoidingView, Keyboard, Pressable,
 } from 'react-native';
+import DoneDatePicker from './DoneDatePicker';
 import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -177,9 +178,6 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
             <Btn icon="download-outline" label="PowerPoint" color={accent} busy={busy === `pptx-${latest.version}`} onPress={() => download(latest, 'pptx')} testID="case-presentation-download-pptx" />
             {latest.has_pdf && <Btn icon="document-outline" label="PDF" color={accent} busy={busy === `pdf-${latest.version}`} onPress={() => download(latest, 'pdf')} testID="case-presentation-download-pdf" />}
           </View>
-          {!latest.has_pdf && !meta.pdf_supported && (
-            <Text style={st.note}>Slide preview needs the PDF converter (LibreOffice) on the server. The PowerPoint download works.</Text>
-          )}
         </>
       )}
 
@@ -250,15 +248,23 @@ function Btn({ icon, label, color, onPress, busy, solid, testID }: { icon: any; 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.backdrop}>
-        <View style={st.sheet}>
-          <View style={st.sheetHead}>
-            <Text style={st.sheetTitle}>{title}</Text>
-            <TouchableOpacity onPress={onClose}><Ionicons name="close" size={22} color="#455A64" /></TouchableOpacity>
-          </View>
-          <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
-        </View>
-      </View>
+      {/* Keyboard-aware: the sheet lifts above the keyboard so inputs, Save and
+          the close button stay reachable; tapping outside hides the keyboard. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <Pressable style={st.backdrop} onPress={Keyboard.dismiss}>
+          <Pressable style={st.sheet} onPress={Keyboard.dismiss}>
+            <View style={st.sheetHead}>
+              <Text style={st.sheetTitle}>{title}</Text>
+              <TouchableOpacity onPress={() => { Keyboard.dismiss(); onClose(); }} hitSlop={10} testID="case-presentation-sheet-close">
+                <Ionicons name="close" size={22} color="#455A64" />
+              </TouchableOpacity>
+            </View>
+            <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}>
+              {children}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -325,10 +331,10 @@ function PresentedModal({ onClose, onSave }: { onClose: () => void; onSave: (b: 
   const [saving, setSaving] = useState(false);
   return (
     <Sheet title="Mark as presented" onClose={onClose}>
-      <Text style={st.label}>Date presented (YYYY-MM-DD)</Text>
-      <TextInput value={on} onChangeText={setOn} style={st.input} testID="case-presentation-presented-on" />
+      <DoneDatePicker label="Date presented" value={on} onChange={setOn} testID="case-presentation-presented-on" />
       <Text style={st.label}>Comment</Text>
-      <TextInput value={comment} onChangeText={(v) => setComment(v.slice(0, 500))} multiline style={[st.input, { minHeight: 80 }]} testID="case-presentation-presented-comment" />
+      <TextInput value={comment} onChangeText={(v) => setComment(v.slice(0, 500))} multiline style={[st.input, { minHeight: 80 }]}
+        returnKeyType="done" blurOnSubmit onSubmitEditing={() => Keyboard.dismiss()} testID="case-presentation-presented-comment" />
       <TouchableOpacity style={st.primary} disabled={saving} testID="case-presentation-save-presented"
         onPress={async () => { setSaving(true); try { await onSave({ presented_on: on, comment }); } finally { setSaving(false); } }}>
         {saving ? <ActivityIndicator color="#FFF" /> : <Text style={st.primaryText}>Save</Text>}

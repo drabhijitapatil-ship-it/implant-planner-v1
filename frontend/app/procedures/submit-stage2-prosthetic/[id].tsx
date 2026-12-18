@@ -41,6 +41,7 @@ import {
   useUnsavedChangesGuard,
 } from "../../../utils/draftAutosave";
 import { activeRevision, saveFormSnapshot, serverFormSnapshot } from "../../../utils/phaseRevision";
+import { isAwaitingApproval } from "../../../utils/phaseEdit";
 import RevisionRequestBanner from "../../../components/RevisionRequestBanner";
 // iter-Jun-2026 (v13, Chunk D, Ask 1): PhaseTabbedAutoFetch removed from Phase 4 Step 1.
 import DoneDatePicker, { todayIso } from "../../../components/DoneDatePicker";
@@ -513,7 +514,7 @@ export default function Phase4Step1Screen() {
     // Overlay any locally-saved draft on top of the server prefill; a step
     // sent back with consideration re-opens exactly as it was submitted.
     const draft = await loadDraft(draftKey);
-    const snap = draft || (activeRevision(loadedProcDoc, "phase4") ? serverFormSnapshot(loadedProcDoc, "phase4") : null);
+    const snap = draft || (activeRevision(loadedProcDoc, "phase4") || isAwaitingApproval(loadedProcDoc, "phase4") ? serverFormSnapshot(loadedProcDoc, "phase4") : null);
     if (snap) applyDraftSnapshot(snap);
     setScreenLoaded(true);
   };

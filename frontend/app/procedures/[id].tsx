@@ -56,6 +56,7 @@ import api, {
 } from "../../utils/api";
 import { CaramesSeverityStrip } from "../../components/AtrophyClassificationChip";
 import { useAuth } from "../../contexts/AuthContext";
+import PhaseEditBar from "../../components/PhaseEditBar";
 import { showUploadPicker } from "../../utils/uploadPicker";
 import {
   downloadConsentTemplate,
@@ -149,7 +150,6 @@ import ImplantLifecycleTimeline from "../../components/ImplantLifecycleTimeline"
 import ExportPrintMenu from "../../components/ExportPrintMenu";
 import Phase2EditModal from "../../components/Phase2EditModal";
 import RescheduleModal from "../../components/RescheduleModal";
-import AugmentationChecklist from "../../components/AugmentationChecklist";
 import ClinicalEvaluationBanner from "../../components/ClinicalEvaluationBanner";
 import EndTreatmentPendingBanner from "../../components/EndTreatmentPendingBanner";
 import PatientHistoryStrip from "../../components/PatientHistoryStrip";
@@ -2082,20 +2082,6 @@ export default function ProcedureDetailScreen() {
             automaticallyAdjustKeyboardInsets
             keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "none"}
           >
-            {/* Pre-Op Augmentation Checklist (iter-136) — auto-derived rule-based
-            augmentation/grafting plan items. Hidden on completed cases (already
-            signed off; reviewable inside the phase data sections). */}
-            {procedure.status !== "completed" && (
-              <AugmentationChecklist
-                procedureId={String(id)}
-                canSignOff={[
-                  "supervisor",
-                  "implant_incharge",
-                  "administrator",
-                ].includes(user?.role || "")}
-                readOnly={!!procedure.viewer_is_assistant}
-              />
-            )}
             {/* iter-Jun-2026: read-only banner for the named assistant */}
             {procedure.viewer_is_assistant && (
               <View
@@ -5042,6 +5028,7 @@ export default function ProcedureDetailScreen() {
 
                   {/* Reject with Consideration — reviewer comment under this phase */}
                   <PhaseRevisionNote procedure={procedure} phases={["phase1"]} />
+                  <PhaseEditBar procedure={procedure} user={user} phases={["phase1"]} onChanged={() => loadProcedure()} />
                   {/* Phase 1 Content */}
                   {isOpen && (
                     <>
@@ -8361,6 +8348,7 @@ export default function ProcedureDetailScreen() {
 
                     {/* Reject with Consideration — reviewer comment under this phase */}
                   <PhaseRevisionNote procedure={procedure} phases={["phase2"]} />
+                  <PhaseEditBar procedure={procedure} user={user} phases={["phase2"]} onChanged={() => loadProcedure()} />
                   {/* Phase 2 Content */}
                     {isOpen2 && (
                       <View
@@ -10249,6 +10237,7 @@ export default function ProcedureDetailScreen() {
 
                     {/* Reject with Consideration — reviewer comment under this phase */}
                   <PhaseRevisionNote procedure={procedure} phases={["phase3"]} />
+                  <PhaseEditBar procedure={procedure} user={user} phases={["phase3"]} onChanged={() => loadProcedure()} />
                   {/* Phase 3 Content */}
                     {isOpen3 && (
                       <View
@@ -12032,6 +12021,7 @@ export default function ProcedureDetailScreen() {
 
                     {/* Reject with Consideration — reviewer comment under this phase */}
                   <PhaseRevisionNote procedure={procedure} phases={["phase4", "phase4_step2"]} />
+                  <PhaseEditBar procedure={procedure} user={user} phases={["phase4", "phase4_step2"]} onChanged={() => loadProcedure()} />
                   {/* Phase 4 Content */}
                     {isOpen4 && (
                       <>

@@ -64,6 +64,7 @@ import {
   clusterLeader,
 } from "../../utils/implantValidation";
 import RevisionRequestBanner, { revisionInfoOf, RevisionInfo } from "../../components/RevisionRequestBanner";
+import { isAwaitingApproval } from "../../utils/phaseEdit";
 import { buildEdentulousSiteRows, edentulousSiteSummary } from "../../utils/edentulousSites";
 import ExistingPatientBanner from "../../components/ExistingPatientBanner";
 import PatientNameMatchBanner from "../../components/PatientNameMatchBanner";
@@ -677,6 +678,9 @@ export default function NewProcedureScreen() {
   // Phase 1 "Rejected with Consideration" — feedback + the student's response.
   const [revisionInfo, setRevisionInfo] = useState<RevisionInfo | null>(null);
   const [revisionResponse, setRevisionResponse] = useState("");
+  // Phase 1 submitted but not yet approved by both reviewers — the owner may
+  // still edit it (see utils/phaseEdit.ts).
+  const [pendingEdit, setPendingEdit] = useState(false);
   // iter-222: full procedure record when resuming an existing-implant draft.
   // ExistingImplantSection hydrates its internal state from this snapshot.
   const [existingImplantDraft, setExistingImplantDraft] = useState<any | null>(
@@ -1293,9 +1297,14 @@ export default function NewProcedureScreen() {
           try {
             const res = await api.get(`/procedures/${params.draftId}`);
             const proc = res.data;
-            if (proc.status === "draft" || proc.status === "rejected_phase1") {
+            if (
+              proc.status === "draft" ||
+              proc.status === "rejected_phase1" ||
+              isAwaitingApproval(proc, "phase1")
+            ) {
               setCreatedProcedureId(params.draftId!);
               setRevisionInfo(revisionInfoOf(proc));
+              setPendingEdit(proc.status === "pending_phase1");
               setRevisionResponse("");
               setPhase1Diagnosis(proc.phase1_diagnosis?.text ? proc.phase1_diagnosis : null);
               setIsDraftResume(true);
@@ -1549,7 +1558,11 @@ export default function NewProcedureScreen() {
               } else {
                 // Sent back for revision → open Phase 1 itself so every
                 // detail can be edited; a plain draft resumes at Step 2.
-                setStep(revisionInfoOf(proc) ? "details" : "implants");
+                setStep(
+                  revisionInfoOf(proc) || proc.status === "pending_phase1"
+                    ? "details"
+                    : "implants",
+                );
               }
             }
           } catch {
@@ -1603,6 +1616,7 @@ export default function NewProcedureScreen() {
         // and clearing it before ExistingImplantSection saw the data.)
         setExistingImplantDraft(null);
         setRevisionInfo(null);
+        setPendingEdit(false);
         setRevisionResponse("");
         setFormData({
           patient_name: "",
@@ -3023,7 +3037,7 @@ export default function NewProcedureScreen() {
             testID="step2-back-btn"
           />
           <Text style={styles.stepTitle}>Step 2: Implant Selection</Text>
-          {!revisionInfo && (
+          {!revisionInfo && !pendingEdit && (
           <TouchableOpacity
             style={{
               marginLeft: "auto",
@@ -3265,8 +3279,10 @@ export default function NewProcedureScreen() {
                   }
 
                   Alert.alert(
-                    "Submit for Approval",
-                    "Are you sure you want to submit this case?",
+                    pendingEdit ? "Save Changes" : "Submit for Approval",
+                    pendingEdit
+                      ? "Save your changes to Phase 1? Both reviewers will be asked to review the updated case (any approval already given is withdrawn)."
+                      : "Are you sure you want to submit this case?",
                     [
                       { text: "Cancel" },
                       {
@@ -3306,7 +3322,9 @@ export default function NewProcedureScreen() {
                     ? "Done"
                     : revisionInfo
                       ? "Resubmit for Approval"
-                      : "Submit for Approval"}
+                      : pendingEdit
+                        ? "Save Changes & Resubmit"
+                        : "Submit for Approval"}
                 </Text>
               </TouchableOpacity>
               {!isPlanComplete && (

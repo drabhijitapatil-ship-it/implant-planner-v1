@@ -30,6 +30,7 @@ import { PhaseHeader } from '../../../components/PhaseHeader';
 import SaveDraftButton from '../../../components/SaveDraftButton';
 import { draftStorageKey, loadDraft, clearDraft, useDraftAutosave, useUnsavedChangesGuard } from '../../../utils/draftAutosave';
 import { activeRevision, saveFormSnapshot, serverFormSnapshot } from '../../../utils/phaseRevision';
+import { isAwaitingApproval } from '../../../utils/phaseEdit';
 import RevisionRequestBanner from '../../../components/RevisionRequestBanner';
 import DoneDatePicker, { todayIso } from '../../../components/DoneDatePicker';
 import { Ionicons } from '@expo/vector-icons';
@@ -442,7 +443,7 @@ export default function Phase2SubmissionScreen() {
       if (!snapshotRestoredRef.current) {
         snapshotRestoredRef.current = true;
         const local = await loadDraft(draftKey);
-        const snap = local || (activeRevision(procRes.data, 'phase2') ? serverFormSnapshot(procRes.data, 'phase2') : null);
+        const snap = local || (activeRevision(procRes.data, 'phase2') || isAwaitingApproval(procRes.data, 'phase2') ? serverFormSnapshot(procRes.data, 'phase2') : null);
         if (snap) applyDraftSnapshot(snap);
         setScreenLoaded(true);
       }

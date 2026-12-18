@@ -34,6 +34,7 @@ import diagnosis_engine as _dx
 import additional_findings as _addf
 import site_procedures as _sites
 import phase_revision as _rev
+import phase_edit as _pe
 import prescription as _rx
 from clinical_rules import evaluate_case as evaluate_clinical_rules
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -10735,7 +10736,7 @@ async def update_procedure(
     # when the case is submitted for Phase 1 approval.
     _apply_sites_or_400(
         update_data, existing=procedure,
-        final=update_data.get("status") == "pending_phase1" and procedure.get("status") in ("draft", "rejected_phase1"),
+        final=update_data.get("status") == "pending_phase1" and procedure.get("status") in ("draft", "rejected_phase1", "pending_phase1"),
     )
     if "additional_findings" in update_data:
         update_data["additional_findings"] = _addf.sanitize(
@@ -10747,6 +10748,8 @@ async def update_procedure(
         valid_transitions = {
             "draft": {"pending_phase1"},
             "rejected_phase1": {"pending_phase1"},
+            # Owner saving edits while Phase 1 still awaits both approvals.
+            "pending_phase1": {"pending_phase1"},
         }
         current_status = procedure["status"]
         new_status = update_data["status"]
@@ -10778,6 +10781,13 @@ async def update_procedure(
         if update_data.get("status") == "pending_phase1" else {}
     )
     update_data.update(revision_fields)
+    # Owner edited Phase 1 while it still awaits approval: withdraw any partial
+    # approval and ask both reviewers to look again (see phase_edit.py).
+    edit_fields = {}
+    if update_data.get("status") == "pending_phase1" and procedure.get("status") == "pending_phase1":
+        _pe.assert_owner_edit(procedure, "phase1", current_user)
+        edit_fields = _pe.student_edit_fields(procedure, "phase1", current_user)
+        update_data.update(edit_fields)
 
     update_data["updated_at"] = datetime.utcnow()
     
@@ -10787,6 +10797,7 @@ async def update_procedure(
     )
 
     await _rev.notify_resubmission(db, procedure, procedure_id, "phase1", revision_fields, current_user, send_expo_push_notifications)
+    await _pe.notify_edit(db, procedure, procedure_id, "phase1", edit_fields, current_user, send_expo_push_notifications)
     
     updated_procedure = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
     updated_procedure["_id"] = str(updated_procedure["_id"])
@@ -20571,7 +20582,10 @@ async def submit_phase2(
     await _assert_phase_edit_allowed(procedure, current_user, 2)
 
     # Check if Phase 1 is approved
-    if procedure["status"] != "phase1_approved":
+    _p2_editing = procedure["status"] == "pending_phase2"
+    if _p2_editing:
+        _pe.assert_owner_edit(procedure, "phase2", current_user)
+    elif procedure["status"] != "phase1_approved":
         raise HTTPException(status_code=400, detail="Phase 1 must be approved before submitting Phase 2")
     
     # iter-189: Pre-Surgical Checklist must be completed first
@@ -20777,6 +20791,10 @@ async def submit_phase2(
 
     _rev_fields = _rev.resubmission_fields(procedure, "phase2", phase2_data.revision_response, current_user)
     update_data.update(_rev_fields)
+    _edit_fields = _pe.student_edit_fields(procedure, "phase2", current_user)
+    if _edit_fields:
+        update_data.update(_edit_fields)
+        update_data.pop("phase2_submitted_at", None)  # keep the first submission time
     await db.procedures.update_one(
         {"_id": ObjectId(procedure_id)},
         {"$set": update_data}
@@ -20784,6 +20802,13 @@ async def submit_phase2(
     await _rev.notify_resubmission(db, procedure, procedure_id, "phase2", _rev_fields, current_user, send_expo_push_notifications)
     await _photo_signoff_notice(procedure_id, 2, current_user)
     await _screw_torque_refresh(procedure_id)
+
+    if _edit_fields:
+        await _pe.notify_edit(db, procedure, procedure_id, "phase2", _edit_fields, current_user, send_expo_push_notifications)
+        updated_procedure = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
+        updated_procedure["_id"] = str(updated_procedure["_id"])
+        updated_procedure["id"] = updated_procedure["_id"]
+        return updated_procedure
 
     # Notify both supervisor and implant incharge
     await db.notifications.insert_one({
@@ -20921,7 +20946,9 @@ async def submit_stage2_surgical(
     if not (is_student or is_supervisor or is_incharge or is_creator):
         raise HTTPException(status_code=403, detail="You don't have permission to submit Phase 3")
     await _assert_phase_edit_allowed(procedure, current_user, 3)
-    if procedure["status"] != "phase2_approved":
+    if procedure["status"] == "pending_stage2_surgical":
+        _pe.assert_owner_edit(procedure, "phase3", current_user)
+    elif procedure["status"] != "phase2_approved":
         raise HTTPException(status_code=400, detail="Phase 2 must be approved before starting Phase 3")
 
     existing_checklist = procedure.get("checklist") or {}
@@ -20970,12 +20997,18 @@ async def submit_stage2_surgical(
 
     _rev_fields = _rev.resubmission_fields(procedure, "phase3", data.revision_response, current_user)
     update_data.update(_rev_fields)
+    _edit_fields = _pe.student_edit_fields(procedure, "phase3", current_user)
+    if _edit_fields:
+        update_data.update(_edit_fields)
+        update_data.pop("stage2_surgical_submitted_at", None)
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
     await _rev.notify_resubmission(db, procedure, procedure_id, "phase3", _rev_fields, current_user, send_expo_push_notifications)
     await _photo_signoff_notice(procedure_id, 3, current_user)
 
     # Notify approvers
-    for uid in [procedure["supervisor_id"], procedure["implant_incharge_id"]]:
+    if _edit_fields:
+        await _pe.notify_edit(db, procedure, procedure_id, "phase3", _edit_fields, current_user, send_expo_push_notifications)
+    for uid in ([] if _edit_fields else [procedure["supervisor_id"], procedure["implant_incharge_id"]]):
         await db.notifications.insert_one({
             "user_id": uid,
             "procedure_id": procedure_id,
@@ -20985,14 +21018,15 @@ async def submit_stage2_surgical(
             "created_at": datetime.utcnow()
         })
 
-    push_recipients = list(set([procedure["supervisor_id"], procedure["implant_incharge_id"]]))
-    await send_expo_push_notifications(
-        push_recipients,
-        "Phase 3: Healing and Second Stage Surgery Requires Approval",
-        f"{procedure['student_name']} submitted Phase 3 Healing and Second Stage Surgery for {procedure['patient_name']}",
-        {"procedure_id": procedure_id, "type": "approval_request"},
-        redact=[procedure['patient_name']],
-    )
+    push_recipients = [] if _edit_fields else list(set([procedure["supervisor_id"], procedure["implant_incharge_id"]]))
+    if push_recipients:
+        await send_expo_push_notifications(
+            push_recipients,
+            "Phase 3: Healing and Second Stage Surgery Requires Approval",
+            f"{procedure['student_name']} submitted Phase 3 Healing and Second Stage Surgery for {procedure['patient_name']}",
+            {"procedure_id": procedure_id, "type": "approval_request"},
+            redact=[procedure['patient_name']],
+        )
 
     updated = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
     updated["_id"] = str(updated["_id"])
@@ -21312,8 +21346,14 @@ async def submit_stage2_prosthetic(
 
     _rev_fields = {} if save_only else _rev.resubmission_fields(procedure, "phase4", data.revision_response, current_user)
     update_data.update(_rev_fields)
+    # Edit while Step 1 still awaits both approvals (phase_edit.py).
+    _edit_fields = {} if save_only else _pe.student_edit_fields(procedure, "phase4", current_user)
+    if _edit_fields:
+        update_data.update(_edit_fields)
+        update_data.pop("stage2_prosthetic_submitted_at", None)
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
     await _rev.notify_resubmission(db, procedure, procedure_id, "phase4", _rev_fields, current_user, send_expo_push_notifications)
+    await _pe.notify_edit(db, procedure, procedure_id, "phase4", _edit_fields, current_user, send_expo_push_notifications)
     if changed_fields:
         # Screw torque BR-02 / AC-7: final prosthesis changed after torque was recorded → ask for re-entry.
         try:
@@ -21322,7 +21362,7 @@ async def submit_stage2_prosthetic(
             logger.warning(f"screw torque prosthesis-changed flag failed for {procedure_id}: {e}")
 
     # iter-194: in save_only (lab-slip draft) mode we skip notifying approvers.
-    if not save_only:
+    if not save_only and not _edit_fields:
         for uid in [procedure["supervisor_id"], procedure["implant_incharge_id"]]:
             await db.notifications.insert_one({
                 "user_id": uid,
@@ -21618,7 +21658,9 @@ async def submit_phase4_step2(
     if not (is_student or is_supervisor or is_incharge or is_creator):
         raise HTTPException(status_code=403, detail="You don't have permission")
     await _assert_phase_edit_allowed(procedure, current_user, 4)
-    if procedure["status"] != "stage2_prosthetic_step1_approved":
+    if procedure["status"] == "pending_final_delivery":
+        _pe.assert_owner_edit(procedure, "phase4_step2", current_user)
+    elif procedure["status"] != "stage2_prosthetic_step1_approved":
         raise HTTPException(status_code=400, detail="Phase 4 Step 1 must be approved before submitting Step 2")
 
     # ── Validate IOPA / OPG / Prosthesis-photo uploads ──────────────────
@@ -21672,13 +21714,19 @@ async def submit_phase4_step2(
 
     _rev_fields = _rev.resubmission_fields(procedure, "phase4_step2", data.revision_response, current_user)
     update_data.update(_rev_fields)
+    _edit_fields = _pe.student_edit_fields(procedure, "phase4_step2", current_user)
+    if _edit_fields:
+        update_data.update(_edit_fields)
+        update_data.pop("phase4_step2_submitted_at", None)
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
     await _rev.notify_resubmission(db, procedure, procedure_id, "phase4_step2", _rev_fields, current_user, send_expo_push_notifications)
     await _photo_signoff_notice(procedure_id, 4, current_user)
     await _screw_torque_refresh(procedure_id)
 
     # Notify supervisor and incharge
-    for uid in filter(None, [procedure.get("supervisor_id"), procedure.get("implant_incharge_id")]):
+    if _edit_fields:
+        await _pe.notify_edit(db, procedure, procedure_id, "phase4_step2", _edit_fields, current_user, send_expo_push_notifications)
+    for uid in filter(None, [] if _edit_fields else [procedure.get("supervisor_id"), procedure.get("implant_incharge_id")]):
         await db.notifications.insert_one({
             "user_id": uid,
             "procedure_id": procedure_id,
@@ -22273,6 +22321,33 @@ async def save_form_snapshot(
     return {"ok": True}
 
 
+class PhaseRemarkUpdate(BaseModel):
+    phase: str = Field(..., max_length=20)
+    comment: Optional[str] = Field(None, max_length=2000)
+
+
+@api_router.put("/procedures/{procedure_id}/phase-remark")
+async def edit_phase_remark(
+    procedure_id: str,
+    body: PhaseRemarkUpdate,
+    current_user: dict = Depends(get_current_user),
+):
+    """Supervisor / Implant In-Charge edits their own remark on a phase while
+    that phase still awaits approval from both (see phase_edit.py)."""
+    try:
+        proc = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
+    except Exception:
+        proc = None
+    if not proc:
+        raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(proc, current_user)
+    fields = _pe.remark_fields(proc, body.phase, body.comment, current_user)
+    fields["updated_at"] = datetime.utcnow()
+    await db.procedures.update_one({"_id": proc["_id"]}, {"$set": fields})
+    await _pe.notify_remark_edit(db, proc, procedure_id, body.phase, current_user, send_expo_push_notifications)
+    return {"message": "Remark updated", "fields": [k for k in fields if k.endswith("_notes")]}
+
+
 @api_router.put("/procedures/{procedure_id}/phase1")
 async def save_phase1_details(
     procedure_id: str,
@@ -22296,8 +22371,10 @@ async def save_phase1_details(
     await _assert_procedure_org_access(proc, current_user)
     if current_user["_id"] not in (proc.get("student_id"), proc.get("created_by_id")):
         raise HTTPException(status_code=403, detail="Only the case owner can edit Phase 1")
-    if proc.get("status") not in ("draft", "rejected_phase1"):
-        raise HTTPException(status_code=400, detail="Phase 1 can only be edited while the case is a draft or sent back for revision.")
+    if proc.get("status") == "pending_phase1":
+        _pe.assert_owner_edit(proc, "phase1", current_user)
+    elif proc.get("status") not in ("draft", "rejected_phase1"):
+        raise HTTPException(status_code=400, detail="Phase 1 can only be edited while the case is a draft, awaiting approval, or sent back for revision.")
 
     _reject_retired_procedure_type(procedure.implant_procedure_type)
     procedure.implant_procedure_type = _sites.normalize_procedure_type(procedure.implant_procedure_type)
@@ -22341,6 +22418,10 @@ async def save_phase1_details(
     procedure_dict["augmentation_checklist"] = generate_augmentation_checklist(merged)
     procedure_dict["augmentation_checklist_generated_at"] = datetime.now(timezone.utc).isoformat()
     procedure_dict["augmentation_checklist_generated_by"] = current_user.get("_id") or ""
+    # Editing a Phase 1 that awaits approval withdraws any partial approval
+    # right away (reviewers are notified when the student resubmits).
+    if proc.get("status") == "pending_phase1":
+        procedure_dict.update(_pe.student_edit_fields(proc, "phase1", current_user))
     procedure_dict["updated_at"] = datetime.utcnow()
     await db.procedures.update_one({"_id": proc["_id"]}, {"$set": procedure_dict})
     return {"message": "Phase 1 details saved", "id": procedure_id}
