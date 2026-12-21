@@ -14445,6 +14445,7 @@ async def _ai_route_context(request: Request, call_next):
 
 # Endpoint path → the feature name shown in the log.
 _AI_FEATURES = (
+    ("tutor", "Implanr Tutor"),
     ("radiograph", "Radiograph comparison"), ("iopa", "Radiograph comparison"), ("cbct", "Radiograph comparison"),
     ("exit-summary", "Exit summary"), ("assistant", "Ask Implanr AI"), ("summary", "Case summary"), ("explain", "Recommendation explanation"), ("note", "Clinical notes"),
     ("ask", "Ask Implanr AI"), ("chat", "Ask Implanr AI"), ("diagnosis", "Clinical diagnosis"),
@@ -32553,6 +32554,33 @@ _case_presentations = _case_presentation.PresentationService(
 api_router.include_router(_case_presentation.build_router(db, get_current_user, _research_user_from_token, _photo_svc, _case_presentations))
 
 
+# ── Implanr Tutor: AI clinical-teaching agent, Phases 1–5 (spec v2.1, docs/tutor/) ──
+from tutor import routes as _tutor_routes, service as _tutor_service, pubmed as _tutor_pubmed  # noqa: E402
+
+
+async def _tutor_llm_send(session_id: str, system_message: str, text: str) -> str:
+    """Tutor, curator and on-demand literature triage go through the guarded
+    LlmChat path: AI-consent check, outgoing PHI scrub and the AI usage log."""
+    return await _claude_send(session_id, system_message, text, timeout=180)
+
+
+async def _tutor_llm_send_scheduled(session_id: str, system_message: str, text: str) -> str:
+    """The weekly literature watch has no signed-in user. It sends only PubMed
+    abstracts and the evidence library (no patient data), so it runs with consent
+    set for this call only and is logged as a scheduled Tutor call."""
+    tok_c, tok_r = _AI_CONSENT.set(True), _AI_ROUTE.set("SCHEDULE /api/tutor/literature")
+    try:
+        return await _claude_send(session_id, system_message, text, timeout=180)
+    finally:
+        _AI_CONSENT.reset(tok_c)
+        _AI_ROUTE.reset(tok_r)
+
+
+_tutor_svc = _tutor_service.TutorService(db, _tutor_llm_send, _redact_phi_from_ai_text, _ai_track_proc)
+_tutor_svc_scheduled = _tutor_service.TutorService(db, _tutor_llm_send_scheduled, _redact_phi_from_ai_text, _ai_track_proc)
+api_router.include_router(_tutor_routes.build_router(db, get_current_user, _tutor_svc, _assert_procedure_org_access, _org_scope_match))
+
+
 @api_router.get("/procedures/{procedure_id}/screw-torque/research-values")
 async def screw_torque_research_values(procedure_id: str, current_user: dict = Depends(get_current_user)):
     proc = await _photo_svc.load_proc(procedure_id, current_user)
@@ -33382,6 +33410,18 @@ async def ensure_access_log_indexes_on_start():
 async def ensure_forum_indexes_on_start():
     """Forum: ensure thread/post indexes for listing + full-text search."""
     await _ensure_forum_indexes()
+
+@app.on_event("startup")
+async def start_tutor_on_start():
+    """Implanr Tutor: indexes for the tutor_* collections and the weekly literature watch."""
+    try:
+        await _tutor_routes.ensure_indexes(db)
+    except Exception as e:
+        logging.warning(f"Tutor indexes: {e}")
+    if os.environ.get("TUTOR_LITERATURE_WATCH", "1") != "0":
+        import httpx as _httpx
+        asyncio.create_task(_tutor_service.literature_loop(_tutor_svc_scheduled, lambda: _httpx.AsyncClient(), _tutor_pubmed))
+        logging.info("Implanr Tutor literature watch started (weekly per institution).")
 
 @app.on_event("startup")
 async def ensure_org_indexes_on_start():
