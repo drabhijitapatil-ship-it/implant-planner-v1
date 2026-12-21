@@ -230,3 +230,12 @@ def test_search_evidence_never_returns_superseded_ac05():
     hits = library.search_evidence(entries, "buccal bone wall thickness", 1, {"E12"})
     assert hits and all(h["id"] != "E12" for h in hits)
     assert any(h["id"] == "E12" for h in library.search_evidence(entries, "buccal bone wall thickness", 1, set()))
+
+
+def test_oncology_antiresorptive_from_medications_is_critical():
+    p = real_case()
+    add = [{"phase": 1, "key": "medications", "value": "Zoledronic acid 4 mg IV yearly, pantoprazole"}]
+    sites = adapter.build_sites(p, 1, add)
+    res = engine.evaluate_sites(1, sites, adapter.decision_defaults(p, 1, sites), RB, {"fixtures": LIB["fixtures"]}, add)
+    r10 = next(r for r in res if r["rule_id"] == "P1-R10")
+    assert r10["severity"] == "critical" and "MRONJ" in r10["detail"] and "PPI" in r10["detail"]

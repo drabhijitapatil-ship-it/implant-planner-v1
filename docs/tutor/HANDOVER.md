@@ -8,7 +8,7 @@
 | Not in this drop | M1 Case Q&A / phase readiness; M3 drafts; M4 research and competency dashboards |
 | Base commit | `fe03d39` on `conflict_3` (Systematic Review module) |
 | Reference prototype | `prototypes/implanr-tutor/` · live copy https://claude.ai/artifact/VNpwfpjC1KF6iKvbZKzvUc |
-| Tests | 195 new backend tests (engine 179, API 16), all passing; no new TypeScript errors (the branch's 9 existing errors are unchanged) |
+| Tests | 196 new backend tests (engine 180, API 16), all passing; no new TypeScript errors (the branch's 9 existing errors are unchanged) |
 
 This replaces the earlier tutor patch (`Implanr-Tutor-conflict_3.patch`), which was never pushed and can no longer be applied. Everything here was rebuilt on the current branch from the spec and the prototype.
 
@@ -244,7 +244,7 @@ Every other field of phases ≤ n reaches the tutor as additional data automatic
 
 ```bash
 cd backend
-python -m pytest tests/test_tutor_engine_dec2026.py tests/test_tutor_api_dec2026.py -q     # 195 passed
+python -m pytest tests/test_tutor_engine_dec2026.py tests/test_tutor_api_dec2026.py -q     # 196 passed
 cd ../frontend && npx tsc --noEmit                                                          # only the 9 existing errors
 ```
 
@@ -318,7 +318,7 @@ Use one college with an Implant In-Charge, a supervisor and two students.
 | T7 | Weekly literature triage runs without a signed-in user | Consent is set for that call only; it sends PubMed abstracts and the evidence library, never patient data |
 | T8 | One tutor session per phase per case, with rules per site | As built |
 | T9 | Context pack vs live tool use | Context pack (same tools, run first) |
-| T10 | Bisphosphonate = low-dose oral antiresorptive | As built; IV / oncology doses need a `medications` entry |
+| T10 | The app's "Osteoporosis medication (bisphosphonate)" = low-dose oral antiresorptive | As built; oncology-dose therapy (zoledronic acid, pamidronate, denosumab 120 mg, antiangiogenics) is flagged critical when named in a `medications` additional-data entry |
 | T11 | The existing `clinical_rules` banner says "ISQ ≥ 70 **or** ≥ 35 Ncm" and cites "ITI Group 3, 2024"; the tutor's P2-R01 requires **both** (department default) and cites Morton 2023 Group 5 | Unchanged; owner to decide |
 
 ---

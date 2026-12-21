@@ -254,6 +254,8 @@ def _medical(proc: Dict[str, Any], additional: List[Dict[str, Any]]) -> Dict[str
     meds = _add(additional, "medications", 1, None)
     if meds:
         h["medications"] += [m.strip() for m in re.split(r"[,;]", meds) if m.strip()]
+        if re.search(r"zoledron|pamidron|xgeva|denosumab\s*120|iv\s+bisphosph|bevacizumab|sunitinib", meds, re.I):
+            h["antiresorptive"] = "iv_high_dose"  # oncology-dose antiresorptive / antiangiogenic → critical MRONJ flag
     return h
 
 
