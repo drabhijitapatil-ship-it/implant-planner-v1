@@ -185,7 +185,7 @@ export default function IntraoralPhotosSection({
         <Ionicons name="add-circle" size={26} color="#4CAF50" />
         <Text style={{ color: '#4CAF50', fontWeight: '700', fontSize: 14 }}>Add Photograph</Text>
       </TouchableOpacity>
-      <Text style={{ fontSize: 11, color: '#999', marginTop: 2 }}>
+      <Text style={{ fontSize: 12, color: '#999', marginTop: 2 }}>
         {required ? 'Minimum 2 Photographs required. ' : ''}Accepted: PNG, JPEG, HEIC (Max 20 MB each)
       </Text>
     </View>

@@ -125,7 +125,7 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#F3E5F5', minHeight: 48 },
   eligible: { backgroundColor: '#FAF5FC', borderRadius: 10, paddingHorizontal: 8, borderTopWidth: 0, marginTop: 6 },
   code: { fontSize: 13, fontWeight: '700', color: RC.text },
-  sub: { fontSize: 11, color: RC.sub, marginTop: 1 },
+  sub: { fontSize: 12, color: RC.sub, marginTop: 1 },
   add: { fontSize: 12, fontWeight: '700', color: RC.purple, marginLeft: 6 },
   overlay: { flex: 1, backgroundColor: 'rgba(15,25,40,0.45)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, paddingBottom: 30 },

@@ -351,7 +351,7 @@ const s = StyleSheet.create({
     backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center',
   },
   headerTitle: { fontSize: 16, fontWeight: '800', color: '#1E1B4B' },
-  headerSub: { fontSize: 11, color: '#64748B', marginTop: 2 },
+  headerSub: { fontSize: 12, color: '#64748B', marginTop: 2 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
   emptyText: { color: '#475569', fontSize: 14, fontWeight: '600', marginTop: 14, textAlign: 'center' },
   
@@ -379,7 +379,7 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', marginRight: 12,
   },
   statsTitle: { fontSize: 13, fontWeight: '700', color: '#1E1B4B' },
-  statsSub: { fontSize: 11, color: '#64748B', marginTop: 1 },
+  statsSub: { fontSize: 12, color: '#64748B', marginTop: 1 },
   statsBadge: {
     backgroundColor: '#EA580C', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12,
   },
@@ -406,7 +406,7 @@ const s = StyleSheet.create({
   
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
   chip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  chipText: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
+  chipText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
 
   timelineContainer: { marginTop: 16, paddingLeft: 4 },
   timelineRow: { flexDirection: 'row', minHeight: 70, marginBottom: 12 },

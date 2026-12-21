@@ -108,7 +108,7 @@ export default function AssistantPicker({
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.dropdownItemText, selected && { color: '#1565C0', fontWeight: '700' }]}>{c.name}</Text>
                   {nameCount[c.name.trim().toLowerCase()] > 1 && !!c.email && (
-                    <Text style={{ fontSize: 11, color: '#78909C', marginTop: 1 }}>{c.email}</Text>
+                    <Text style={{ fontSize: 12, color: '#78909C', marginTop: 1 }}>{c.email}</Text>
                   )}
                 </View>
               </TouchableOpacity>

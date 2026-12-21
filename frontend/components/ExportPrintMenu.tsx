@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
     color: '#263238',
   },
   optionSub: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#78909C',
     marginTop: 1,
   },

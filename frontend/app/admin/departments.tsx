@@ -1195,7 +1195,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  roleBadgeText: { fontSize: 10, fontWeight: "700", color: "#475569" },
+  roleBadgeText: { fontSize: 11, fontWeight: "700", color: "#475569" },
   inchargeActionsRow: {
     flexDirection: "row",
     gap: 8,

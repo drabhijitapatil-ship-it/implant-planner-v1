@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 3, borderLeftColor: '#0D47A1',
   },
   aiHeader: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
-  aiLabel: { fontSize: 10, color: '#0D47A1', fontWeight: '800' },
+  aiLabel: { fontSize: 12, color: '#0D47A1', fontWeight: '800' },
   aiText: { color: '#263238', fontSize: 12, lineHeight: 18 },
   cursor: { color: '#0D47A1', fontWeight: '900' },
 });

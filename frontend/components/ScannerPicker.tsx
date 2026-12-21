@@ -202,5 +202,5 @@ const st = StyleSheet.create({
     marginTop: 8, minHeight: 44, borderWidth: 1.5, borderColor: '#FFB74D', borderRadius: 10,
     paddingHorizontal: 12, fontSize: 14, color: '#222', backgroundColor: '#FFF8E1',
   },
-  hint: { fontSize: 11, color: '#78909C', marginTop: 6 },
+  hint: { fontSize: 12, color: '#78909C', marginTop: 6 },
 });

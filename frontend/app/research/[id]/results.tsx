@@ -105,7 +105,7 @@ export default function Results() {
           {dash.completed_forms === 0 && <Text style={u.kv}>No completed forms yet — summaries appear once visits are completed.</Text>}
           {dash.results.filter((r: any) => r.timepoints.some((c: any) => c.n > 0)).map((r: any) => (
             <View key={r.key} style={s.resBlock}>
-              <Text style={u.strong}>{r.label}{r.unit ? ` (${r.unit})` : ''} <Text style={{ color: RC.muted, fontWeight: '500', fontSize: 11 }}>{r.key}</Text></Text>
+              <Text style={u.strong}>{r.label}{r.unit ? ` (${r.unit})` : ''} <Text style={{ color: RC.muted, fontWeight: '500', fontSize: 12 }}>{r.key}</Text></Text>
               {r.timepoints.filter((c: any) => c.n > 0).map((c: any) => (
                 <View key={c.timepoint_key} style={{ marginTop: 6 }}>
                   <Text style={s.tpLbl}>{c.label} · n = {c.n}</Text>
@@ -170,12 +170,12 @@ const s = StyleSheet.create({
   flowRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, gap: 4 },
   flowBox: { flex: 1, backgroundColor: '#F7F9FC', borderRadius: 10, paddingVertical: 8, alignItems: 'center' },
   flowN: { fontSize: 16, fontWeight: '800', color: RC.text },
-  flowL: { fontSize: 9, color: RC.sub, textTransform: 'uppercase', textAlign: 'center', marginTop: 2 },
+  flowL: { fontSize: 12, color: RC.sub, textTransform: 'uppercase', textAlign: 'center', marginTop: 2 },
   warnBox: { flexDirection: 'row', backgroundColor: RC.amberSoft, borderRadius: 10, padding: 10, marginTop: 10, alignItems: 'flex-start' },
   warnTxt: { flex: 1, marginLeft: 8, fontSize: 12, color: '#7A4100', lineHeight: 17 },
   bar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: '#E8EDF3', marginTop: 4 },
   resBlock: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F0F3F7' },
-  tpLbl: { fontSize: 11, fontWeight: '700', color: RC.sub },
+  tpLbl: { fontSize: 12, fontWeight: '700', color: RC.sub },
   stats: { fontSize: 12, color: RC.text, lineHeight: 17 },
   expRow: { flexDirection: 'row', alignItems: 'center', padding: 10, borderRadius: 12, borderWidth: 1, borderColor: RC.border, minHeight: 56 },
   expIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: RC.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: 10 },

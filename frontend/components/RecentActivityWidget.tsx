@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   },
   emptyState: { alignItems: 'center', paddingVertical: 22, gap: 4 },
   emptyText: { fontSize: 13, color: '#78909C', fontWeight: '600', marginTop: 4 },
-  emptySubtext: { fontSize: 11, color: '#B0BEC5', textAlign: 'center', paddingHorizontal: 16 },
+  emptySubtext: { fontSize: 12, color: '#B0BEC5', textAlign: 'center', paddingHorizontal: 16 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -174,9 +174,9 @@ const styles = StyleSheet.create({
   rowTitle: { fontSize: 13, fontWeight: '700', color: '#0D47A1' },
   rowPatient: { fontSize: 12, fontWeight: '500', color: '#78909C' },
   diffRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  oldVal: { fontSize: 11, color: '#B0BEC5', textDecorationLine: 'line-through', maxWidth: '42%' },
-  newVal: { fontSize: 11, color: '#2E7D32', fontWeight: '600', maxWidth: '42%' },
-  rowMeta: { fontSize: 10, color: '#90A4AE', marginTop: 2 },
+  oldVal: { fontSize: 12, color: '#B0BEC5', textDecorationLine: 'line-through', maxWidth: '42%' },
+  newVal: { fontSize: 12, color: '#2E7D32', fontWeight: '600', maxWidth: '42%' },
+  rowMeta: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
   showMoreBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 6, paddingVertical: 10, marginTop: 6, marginBottom: 4,

@@ -261,7 +261,7 @@ const s = StyleSheet.create({
     borderColor: '#E8EEF5',
   },
   statValue: { fontSize: 20, fontWeight: '800', color: '#0D47A1' },
-  statLabel: { fontSize: 11, color: '#78909C', marginTop: 2 },
+  statLabel: { fontSize: 12, color: '#78909C', marginTop: 2 },
   roleChipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   roleChip: { borderRadius: 12, paddingHorizontal: 9, paddingVertical: 4 },
   roleChipText: { fontSize: 11, fontWeight: '700' },

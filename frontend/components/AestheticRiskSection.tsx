@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   itemText: { fontSize: 14, color: '#333', flex: 1 },
   itemTextActive: { color: '#1A73E8', fontWeight: '600' },
   miniDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 8 },
-  derivedNote: { fontSize: 11, color: '#78909C', marginTop: 4 },
+  derivedNote: { fontSize: 12, color: '#78909C', marginTop: 4 },
   siteCard: { marginBottom: 4 },
   siteCardMulti: { borderWidth: 1.5, borderColor: '#F8BBD0', borderRadius: 14, padding: 12, marginBottom: 14, backgroundColor: '#FFFBFC' },
   siteHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },

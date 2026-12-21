@@ -1009,7 +1009,7 @@ export default function Phase4Step1Screen() {
               >
                 <Text
                   style={{
-                    fontSize: 11,
+                    fontSize: 12,
                     color: "#1976D2",
                     fontWeight: "600",
                     letterSpacing: 0.5,
@@ -1751,7 +1751,7 @@ export default function Phase4Step1Screen() {
                           </Text>
                           <Text
                             style={{
-                              fontSize: 11,
+                              fontSize: 12,
                               color: "#78909C",
                               marginTop: 2,
                             }}
@@ -1784,7 +1784,7 @@ export default function Phase4Step1Screen() {
                         <View key={group.family} style={{ marginTop: 8 }}>
                           <Text
                             style={{
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: "700",
                               color: "#78909C",
                               textTransform: "uppercase",
@@ -1956,7 +1956,7 @@ export default function Phase4Step1Screen() {
                         <Text style={{ color: "#DC3545" }}>*</Text>{" "}
                         <Text
                           style={{
-                            fontSize: 11,
+                            fontSize: 12,
                             color: "#78909C",
                             fontWeight: "500",
                           }}
@@ -2047,7 +2047,7 @@ export default function Phase4Step1Screen() {
                 Shade Selection <Text style={{ color: "#DC3545" }}>*</Text>
               </Text>
             </View>
-            <Text style={{ fontSize: 11, color: "#8D6E63", marginBottom: 12 }}>
+            <Text style={{ fontSize: 12, color: "#8D6E63", marginBottom: 12 }}>
               {isFullArch
                 ? "Full-arch case — record one shade for the anterior segment and one for the posterior segment."
                 : "Record one shade per implant. Use the natural standard (Vita Classic / Vita 3D-Master / chairside reference)."}
@@ -2472,7 +2472,7 @@ export default function Phase4Step1Screen() {
                     />
                     <Text
                       style={{
-                        fontSize: 11,
+                        fontSize: 12,
                         color: overLimit ? "#C62828" : "#7B1FA2",
                         marginTop: 4,
                         textAlign: "right",
@@ -2750,7 +2750,7 @@ const s = StyleSheet.create({
     minWidth: 90,
   },
   muaInputLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
     color: "#0277BD",
     marginBottom: 4,
@@ -2829,7 +2829,7 @@ function Phase1PlanReferenceBanner({
     >
       <Text
         style={{
-          fontSize: 11,
+          fontSize: 12,
           color: "#8D6E63",
           fontWeight: "800",
           letterSpacing: 0.5,
@@ -2849,7 +2849,7 @@ function Phase1PlanReferenceBanner({
       ))}
       <Text
         style={{
-          fontSize: 11,
+          fontSize: 12,
           color: "#8D6E63",
           marginTop: 6,
           fontStyle: "italic",

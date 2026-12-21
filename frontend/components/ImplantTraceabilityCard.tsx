@@ -127,7 +127,7 @@ const st = StyleSheet.create({
   model: { fontSize: 14, fontWeight: '600', color: '#0D47A1', marginBottom: 2 },
   meta: { fontSize: 12, color: '#546E7A' },
   expired: { color: '#D32F2F', fontWeight: '600' },
-  by: { fontSize: 11, color: '#90A4AE', marginTop: 4 },
+  by: { fontSize: 12, color: '#90A4AE', marginTop: 4 },
   missing: { fontSize: 12, color: '#E65100', fontWeight: '600', marginTop: 2 },
   btn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 8, backgroundColor: '#00897B', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
   btnDone: { backgroundColor: '#E0F2F1' },

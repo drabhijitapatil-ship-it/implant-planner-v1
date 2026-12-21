@@ -20,6 +20,7 @@ import { useRouter } from 'expo-router';
 import api from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
 import CenteredHeader from '../components/CenteredHeader';
+import { CARD_ROLE } from '../utils/a11y';
 
 /**
  * Cross-department case referral inbox/outbox/approvals.
@@ -233,7 +234,7 @@ export default function ReferralsScreen() {
     const regNo = item.registration_number ? item.registration_number.replace(/^#/, '') : null;
 
     return (
-      <TouchableOpacity accessibilityRole="button"
+      <TouchableOpacity accessibilityRole={CARD_ROLE}
         style={styles.card}
         onPress={() => router.push(`/procedures/${item.case_id}` as any)}
         activeOpacity={0.88}
@@ -676,7 +677,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   statusBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.4,
   },

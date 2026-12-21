@@ -17,6 +17,7 @@ import { useRouter } from 'expo-router';
 import { format } from 'date-fns';
 import { useAuth } from '../../contexts/AuthContext';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { CARD_ROLE } from '../../utils/a11y';
 
 export default function NotificationsScreen() {
   const { user } = useAuth();
@@ -180,7 +181,7 @@ export default function NotificationsScreen() {
       );
     }
     return (
-      <TouchableOpacity accessibilityRole="button"
+      <TouchableOpacity accessibilityRole={CARD_ROLE}
         style={[styles.notificationCard, !item.read && styles.unreadCard]}
         onPress={() => { setMenuOpenId(null); handleNotificationPress(item); }}
       >
@@ -355,7 +356,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   timestamp: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#999',
   },
   unreadDot: {

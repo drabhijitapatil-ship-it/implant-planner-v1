@@ -207,8 +207,8 @@ export default function Screening() {
 const s = StyleSheet.create({
   card: { backgroundColor: '#FFF', marginHorizontal: 14, marginTop: 10, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border },
   ruleTxt: { fontSize: 12, color: RC.text, marginLeft: 6, flex: 1 },
-  otherTxt: { fontSize: 11, color: RC.amber, marginTop: 6, fontWeight: '600' },
-  treatTxt: { fontSize: 11, color: RC.sub, marginTop: 2 },
+  otherTxt: { fontSize: 12, color: RC.amber, marginTop: 6, fontWeight: '600' },
+  treatTxt: { fontSize: 12, color: RC.sub, marginTop: 2 },
   reqBox: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: RC.purpleSoft, borderRadius: 10, padding: 8, marginTop: 8, borderWidth: 1, borderColor: '#E1BEE7' },
   reqTxt: { flex: 1, marginLeft: 6, fontSize: 12, color: RC.purple, lineHeight: 16 },
   overlay: { flex: 1, backgroundColor: 'rgba(15,25,40,0.45)', justifyContent: 'flex-end' },

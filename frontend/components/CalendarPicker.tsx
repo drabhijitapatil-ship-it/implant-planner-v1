@@ -21,6 +21,7 @@ import {
   Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { CARD_ROLE } from '../utils/a11y';
 
 type Props = {
   value: string;
@@ -403,7 +404,7 @@ export default function CalendarPicker({
           {required && <Text style={{ color: "#DC3545" }}> *</Text>}
         </Text>
       ) : null}
-      <TouchableOpacity accessibilityRole="button"
+      <TouchableOpacity accessibilityRole={CARD_ROLE}
         style={compact ? (variant === "standard" ? cs.triggerCompactStandard : cs.triggerCompact) : cs.trigger}
         onPress={() => setOpen(!open)}
         testID={testID || "calendar-trigger"}
@@ -475,7 +476,7 @@ const cs = StyleSheet.create({
   wrap: { marginBottom: 12 },
   wrapCompact: { flex: 1 },
   label: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: "#546E7A",
     letterSpacing: 0.4,
@@ -585,7 +586,7 @@ const cs = StyleSheet.create({
   monthYear: { fontSize: 14, fontWeight: "800", color: "#1A2332" },
   weekRow: { flexDirection: "row", marginBottom: 4 },
   dayHead: { flex: 1, alignItems: "center" },
-  dayHeadTxt: { fontSize: 10, color: "#78909C", fontWeight: "700" },
+  dayHeadTxt: { fontSize: 12, color: "#78909C", fontWeight: "700" },
   gridWrap: { flexDirection: "row", flexWrap: "wrap" },
   dayCell: {
     width: `${100 / 7}%`,

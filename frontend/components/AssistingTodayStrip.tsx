@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   },
   dateChip: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: '#F3E5F5', minWidth: 62, alignItems: 'center' },
   dateChipToday: { backgroundColor: '#5E35B1' },
-  dateTxt: { fontSize: 11, fontWeight: '700', color: '#4527A0' },
+  dateTxt: { fontSize: 12, fontWeight: '700', color: '#4527A0' },
   patient: { fontSize: 14, fontWeight: '600', color: '#222' },
   meta: { fontSize: 12, color: '#666', marginTop: 2 },
 });

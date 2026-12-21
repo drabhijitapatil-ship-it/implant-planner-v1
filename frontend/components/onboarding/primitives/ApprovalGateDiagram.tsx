@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     position: 'absolute', width: 76, height: 76, borderRadius: 22, borderWidth: 3,
   },
   tileLabel: { marginTop: 10, fontSize: 12, color: '#455A64', textAlign: 'center', lineHeight: 15, fontWeight: '600' },
-  youAre: { marginTop: 2, fontSize: 10, color: '#1565C0', fontWeight: '700' },
+  youAre: { marginTop: 2, fontSize: 12, color: '#1565C0', fontWeight: '700' },
   arrowGap: {
     flex: 1,
     justifyContent: 'center',

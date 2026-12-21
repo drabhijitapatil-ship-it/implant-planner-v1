@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tileLabel: { color: 'rgba(255,255,255,0.9)', fontSize: 11, fontWeight: '600', letterSpacing: 0.3, textTransform: 'uppercase' },
+  tileLabel: { color: 'rgba(255,255,255,0.9)', fontSize: 12, fontWeight: '600', letterSpacing: 0.3, textTransform: 'uppercase' },
   tileCount: { color: '#FFF', fontSize: 22, fontWeight: '800', marginTop: 1 },
   calendarWrap: {
     backgroundColor: '#FFF',
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 10, color: '#78909C' },
+  legendText: { fontSize: 12, color: '#78909C' },
   selectedBlock: {
     marginTop: 10,
     marginBottom: 6,
@@ -348,10 +348,10 @@ const styles = StyleSheet.create({
     minWidth: 72,
     justifyContent: 'center',
   },
-  timePillText: { color: '#FFF', fontSize: 10, fontWeight: '700' },
+  timePillText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
   patientName: { fontSize: 13, fontWeight: '700', color: '#0D47A1' },
-  meta: { fontSize: 11, color: '#546E7A', marginTop: 2 },
-  metaStudent: { fontSize: 11, color: '#546E7A', marginTop: 2 },
+  meta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  metaStudent: { fontSize: 12, color: '#546E7A', marginTop: 2 },
   statusPill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',

@@ -381,7 +381,7 @@ export const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   title: { flex: 1, fontSize: 15, fontWeight: '700', color: '#263238' },
   small: { fontSize: 12, color: '#546E7A', marginVertical: 2 },
-  tiny: { fontSize: 11, color: '#78909C' },
+  tiny: { fontSize: 12, color: '#78909C' },
   label: { fontSize: 13, fontWeight: '600', color: '#37474F', marginTop: 8, marginBottom: 4 },
   card: { borderWidth: 1, borderColor: '#E3EAF3', borderRadius: 12, padding: 12, marginTop: 10 },
   cardTitle: { fontSize: 14, fontWeight: '700', color: '#263238' },

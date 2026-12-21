@@ -171,7 +171,7 @@ export default function Analysis() {
             )}
             <Card>
               <SectionTitle title="Reproduce in R (metafor)" icon="code-slash-outline" right={<SmallBtn label="Copy" icon="copy-outline" onPress={() => copy(cur.r_script, 'R script copied')} />} />
-              <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 10, color: RC.text, backgroundColor: '#F5F7FA', padding: 8, borderRadius: 8 }}>{cur.r_script}</Text>
+              <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, color: RC.text, backgroundColor: '#F5F7FA', padding: 8, borderRadius: 8 }}>{cur.r_script}</Text>
             </Card>
             {(cur.history || []).length > 0 && (
               <Card>

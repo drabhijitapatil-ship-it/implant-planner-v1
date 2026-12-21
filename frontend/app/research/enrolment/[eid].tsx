@@ -181,7 +181,7 @@ export default function FormEntry() {
                 <View key={k} style={s.linkedRow}>
                   <View style={{ flex: 1 }}>
                     <Text style={s.lbl}>{vars[k].label}</Text>
-                    {l.changed && <Text style={{ fontSize: 10, color: RC.amber }}>Source changed after lock · now {fmt(l.live, vars[k])}</Text>}
+                    {l.changed && <Text style={{ fontSize: 12, color: RC.amber }}>Source changed after lock · now {fmt(l.live, vars[k])}</Text>}
                   </View>
                   <Text style={[s.linkedVal, l.value == null && { color: RC.muted }]} testID={`linked-${k}`}>{fmt(l.value, vars[k])}</Text>
                 </View>); })}
@@ -206,7 +206,7 @@ export default function FormEntry() {
                     )}
                     {editable && (
                       <TouchableOpacity accessibilityRole="button" onPress={() => setNotDone(s => { const n = { ...s }; if (nd) delete n[k]; else { n[k] = ''; setValues(vv => ({ ...vv, [k]: null })); } return n; })} style={u.row} testID={`nd-toggle-${k}`}>
-                        <Text style={{ fontSize: 11, color: nd ? RC.amber : RC.muted, marginRight: 4 }}>not done</Text>
+                        <Text style={{ fontSize: 12, color: nd ? RC.amber : RC.muted, marginRight: 4 }}>not done</Text>
                         <Switch value={nd} onValueChange={() => setNotDone(s => { const n = { ...s }; if (nd) delete n[k]; else { n[k] = ''; setValues(vv => ({ ...vv, [k]: null })); } return n; })} style={{ transform: [{ scale: 0.8 }] }} />
                       </TouchableOpacity>
                     )}
@@ -245,7 +245,7 @@ export default function FormEntry() {
               <SectionTitle title="Derived (computed on save)" icon="calculator-outline" />
               {derivedKeys.map(k => (
                 <View key={k} style={s.linkedRow}>
-                  <View style={{ flex: 1 }}><Text style={s.lbl}>{vars[k].label}{vars[k].unit ? ` (${vars[k].unit})` : ''}</Text><Text style={{ fontSize: 10, color: RC.muted }}>{vars[k].formula}</Text></View>
+                  <View style={{ flex: 1 }}><Text style={s.lbl}>{vars[k].label}{vars[k].unit ? ` (${vars[k].unit})` : ''}</Text><Text style={{ fontSize: 12, color: RC.muted }}>{vars[k].formula}</Text></View>
                   <Text style={[s.linkedVal, form.derived?.[k] == null && { color: RC.muted }]} testID={`derived-${k}`}>{fmt(form.derived?.[k], vars[k])}</Text>
                 </View>
               ))}
@@ -300,10 +300,10 @@ const s = StyleSheet.create({
   caseBtnTxt: { color: RC.primary, fontWeight: '700', fontSize: 12 },
   tpChip: { borderWidth: 1.5, borderColor: RC.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#FFF', minHeight: 44, justifyContent: 'center' },
   tpChipTxt: { fontSize: 12, fontWeight: '700', color: RC.text },
-  tpChipSub: { fontSize: 10, color: RC.muted },
+  tpChipSub: { fontSize: 11, color: RC.muted },
   lockTxt: { marginTop: 8, fontSize: 12, color: RC.purple, backgroundColor: RC.purpleSoft, padding: 8, borderRadius: 8 },
   linkedRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 7, borderTopWidth: 1, borderTopColor: '#F0F3F7' },
   lbl: { fontSize: 13, fontWeight: '600', color: RC.text },
   linkedVal: { fontSize: 14, fontWeight: '700', color: RC.primary, marginLeft: 10 },
-  method: { fontSize: 11, color: RC.sub, marginTop: 2, fontStyle: 'italic' },
+  method: { fontSize: 12, color: RC.sub, marginTop: 2, fontStyle: 'italic' },
 });

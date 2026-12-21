@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   legendCode: { 
-    fontSize: 11, 
+    fontSize: 12, 
     fontWeight: '600', 
     color: '#334155', 
     fontFamily: 'monospace',

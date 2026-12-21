@@ -309,8 +309,8 @@ const styles = StyleSheet.create({
   },
   patientName: { fontSize: 15, fontWeight: '700', color: '#0D47A1' },
   meta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  metaStudent: { fontSize: 11, color: '#546E7A', marginTop: 2 },
-  metaDate: { fontSize: 11, color: '#1565C0', marginTop: 2, fontWeight: '600' },
+  metaStudent: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  metaDate: { fontSize: 12, color: '#1565C0', marginTop: 2, fontWeight: '600' },
   pill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',

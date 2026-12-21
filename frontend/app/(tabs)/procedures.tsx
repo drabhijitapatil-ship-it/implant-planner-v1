@@ -33,6 +33,7 @@ import ReferredCaseAssignModal from "../../components/ReferredCaseAssignModal";
 import SafeDeleteModal from "../../components/SafeDeleteModal";
 import CaseRiskPills from '../../components/CaseRiskPills';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { CARD_ROLE } from '../../utils/a11y';
 
 
 export default function ProceduresScreen() {
@@ -618,7 +619,7 @@ function DefaultProceduresScreen() {
     const statusStyle = getStatusBadgeStyle(item.status);
 
     return (
-      <TouchableOpacity accessibilityRole="button"
+      <TouchableOpacity accessibilityRole={CARD_ROLE}
         style={[
           styles.procedureCard,
           isTablet && {
@@ -683,7 +684,7 @@ function DefaultProceduresScreen() {
             marginTop: 6,
           }}>
             <Ionicons name="swap-horizontal" size={14} color="#1D4ED8" style={{ marginRight: 6 }} />
-            <Text style={{ fontSize: 11, fontWeight: '700', color: '#1E40AF', flex: 1 }} numberOfLines={1}>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: '#1E40AF', flex: 1 }} numberOfLines={1}>
               Referred: {item.active_referral.from_department_name || 'Primary Dept'} ➔ {item.active_referral.to_department_name || 'Referred Dept'}
               {item.active_referral.assigned_phase ? ` (${item.active_referral.assigned_phase})` : ''}
             </Text>
@@ -722,7 +723,7 @@ function DefaultProceduresScreen() {
             marginTop: 6,
           }} data-testid={`aug-done-badge-${item.id}`}>
             <Ionicons name="bandage" size={14} color="#5D4037" style={{ marginRight: 6 }} />
-            <Text style={{ fontSize: 11, fontWeight: '700', color: '#5D4037', flex: 1 }} numberOfLines={1}>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: '#5D4037', flex: 1 }} numberOfLines={1}>
               Pre-Implant Augmentation ✓
             </Text>
           </View>
@@ -1638,7 +1639,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#1565C0",
   },
   filterText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
     color: "#666",
   },
@@ -1646,7 +1647,7 @@ const styles = StyleSheet.create({
     color: "#FFF",
   },
   filterCount: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "700",
     color: "#9AA0A6",
   },
@@ -2113,7 +2114,7 @@ const styles = StyleSheet.create({
     borderColor: "#D1C4E9",
   },
   assistingChipTxt: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "700",
     color: "#4527A0",
   },
@@ -2155,7 +2156,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   detailLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#64748B",
     fontWeight: "500",
     marginBottom: 2,
@@ -2198,7 +2199,7 @@ const styles = StyleSheet.create({
     maxWidth: 240,
   },
   zygPillTxt: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.3,
   },

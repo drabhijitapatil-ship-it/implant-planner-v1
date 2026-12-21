@@ -53,10 +53,10 @@ export default function RadiographThumb({ filename, testID, label }: Props) {
         <Image source={{ uri }} style={{ width: 56, height: 56, borderRadius: 8, backgroundColor: '#FFF' }} />
       )}
       <View style={{ flex: 1 }}>
-        {label ? <Text style={{ fontSize: 11, fontWeight: '800', color: '#33691E', letterSpacing: 0.3, marginBottom: 1 }} numberOfLines={1}>{label}</Text> : null}
+        {label ? <Text style={{ fontSize: 12, fontWeight: '800', color: '#33691E', letterSpacing: 0.3, marginBottom: 1 }} numberOfLines={1}>{label}</Text> : null}
         <Text style={{ fontSize: 12, fontWeight: '700', color: '#1B5E20' }} numberOfLines={1}>✓ Uploaded</Text>
-        <Text style={{ fontSize: 11, color: '#558B2F' }} numberOfLines={1}>{filename}</Text>
-        <Text style={{ fontSize: 11, color: '#1565C0', fontWeight: '700', marginTop: 2 }}>Tap to view</Text>
+        <Text style={{ fontSize: 12, color: '#558B2F' }} numberOfLines={1}>{filename}</Text>
+        <Text style={{ fontSize: 12, color: '#1565C0', fontWeight: '700', marginTop: 2 }}>Tap to view</Text>
       </View>
       <Ionicons name="open-outline" size={20} color="#1565C0" />
     </TouchableOpacity>

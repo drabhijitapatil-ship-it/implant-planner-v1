@@ -1047,7 +1047,7 @@ const s = StyleSheet.create({
   gridWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   gridCard: { width: '48%', backgroundColor: '#FFF', borderColor: '#B3E5FC', borderWidth: 1, borderRadius: 10, padding: 12, minHeight: 90, justifyContent: 'space-between' },
   gridCardActive: { backgroundColor: '#0277BD', borderColor: '#0277BD' },
-  gridCardBrand: { fontSize: 10, fontWeight: '700', color: '#607D8B', textTransform: 'uppercase', letterSpacing: 0.4 },
+  gridCardBrand: { fontSize: 12, fontWeight: '700', color: '#607D8B', textTransform: 'uppercase', letterSpacing: 0.4 },
   gridCardName: { fontSize: 13, fontWeight: '700', color: '#01579B', marginTop: 2 },
   gridCardCount: { fontSize: 11, color: '#0277BD', fontWeight: '600', marginTop: 6 },
   // Picker modal

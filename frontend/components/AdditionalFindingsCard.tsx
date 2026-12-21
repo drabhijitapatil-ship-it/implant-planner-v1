@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   field: { flex: 1, marginTop: 8 },
   row2: { flexDirection: 'row', gap: 12 },
   label: { fontSize: 13, fontWeight: '600', color: '#455A64', marginTop: 8, marginBottom: 4 },
-  hint: { fontSize: 11.5, color: '#78909C', marginBottom: 4 },
+  hint: { fontSize: 12, color: '#78909C', marginBottom: 4 },
   input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, paddingHorizontal: 12, minHeight: 44, fontSize: 15, color: '#263238', backgroundColor: '#FAFAFA' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderRadius: 22, borderWidth: 1, borderColor: '#B0BEC5', backgroundColor: '#FFF' },

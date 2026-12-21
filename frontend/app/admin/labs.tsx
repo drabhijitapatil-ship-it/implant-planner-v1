@@ -109,7 +109,7 @@ const s = StyleSheet.create({
   subtitle: { fontSize: 12, color: '#777', marginTop: 1 },
   card: { backgroundColor: '#FFF', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#ECEFF1', marginBottom: 20 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: '#1A1A1A' },
-  lbl: { fontSize: 11, fontWeight: '600', color: '#78909C', marginBottom: 4 },
+  lbl: { fontSize: 12, fontWeight: '600', color: '#78909C', marginBottom: 4 },
   input: { minHeight: 44, borderWidth: 1, borderColor: '#D0DCE8', borderRadius: 8, paddingHorizontal: 10, fontSize: 14, color: '#222', backgroundColor: '#FAFAFA' },
   btn: { minHeight: 46, borderRadius: 10, backgroundColor: '#1565C0', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   btnTxt: { color: '#FFF', fontWeight: '700', fontSize: 14 },

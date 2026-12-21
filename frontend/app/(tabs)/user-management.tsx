@@ -27,6 +27,7 @@ import api from "../../utils/api";
 import { useAuth } from "../../contexts/AuthContext";
 import BackButton from "../../components/BackButton";
 import { ROLE_OPTIONS, CLINIC_ROLE_OPTIONS } from "../../constants/checklist";
+import { CARD_ROLE } from '../../utils/a11y';
 
 const ROLE_COLORS: Record<string, string> = {
   administrator: "#9C27B0",
@@ -741,7 +742,7 @@ export default function UserManagementScreen() {
     const timeOfDay = formatTime(lastSeen);
 
     return (
-      <TouchableOpacity accessibilityRole="button"
+      <TouchableOpacity accessibilityRole={CARD_ROLE}
         style={styles.userCard}
         onPress={() => openEditModal(item)}
       >
@@ -2560,7 +2561,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#F1F5F9",
   },
   tabCardLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
   },
   tabCardCount: {
@@ -2570,13 +2571,13 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   tabCardSubtitleTrend: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: "800",
     color: "#2E7D32",
     marginTop: 2,
   },
   tabCardSubtitleAction: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: "800",
     color: "#E65100",
     marginTop: 2,
@@ -2755,7 +2756,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   roleText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: "700",
   },
   deptBadge: {
@@ -2772,7 +2773,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   deptBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "700",
     color: "#546E7A",
   },
@@ -2788,7 +2789,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   adminBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "700",
     color: "#B8860B",
   },
@@ -2814,7 +2815,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   userEmail: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#64748B",
     fontWeight: "500",
     flex: 1,
@@ -3150,7 +3151,7 @@ const styles = StyleSheet.create({
     marginLeft: 26,
   },
   resultEmailedText: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#78909C",
   },
   resultError: {
@@ -3235,7 +3236,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   csvTableHeaderText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: "#666",
     textTransform: "uppercase",
@@ -3259,7 +3260,7 @@ const styles = StyleSheet.create({
     color: "#333",
   },
   csvRowErrorText: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#C62828",
     marginTop: 3,
   },
@@ -3279,7 +3280,7 @@ const styles = StyleSheet.create({
     color: "#1A1A1A",
   },
   orgPickerType: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#888",
     marginTop: 2,
   },
@@ -3295,7 +3296,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   orgRequiredHint: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#E65100",
     marginTop: 8,
   },

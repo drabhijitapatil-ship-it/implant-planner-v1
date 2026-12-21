@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   checkboxChecked: { backgroundColor: '#4CAF50', borderColor: '#4CAF50' },
   labelContainer: { flex: 1 },
   checkboxLabel: { fontSize: 14, color: '#1A1A1A' },
-  uploadHint: { fontSize: 11, color: '#1565C0', marginTop: 2, fontStyle: 'italic' },
+  uploadHint: { fontSize: 12, color: '#1565C0', marginTop: 2, fontStyle: 'italic' },
   fileSection: {
     marginLeft: 36, marginBottom: 8, marginTop: 4,
   },
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F8FF', borderRadius: 8, padding: 8, marginBottom: 4,
   },
   fileName: { flex: 1, fontSize: 12, color: '#333', fontWeight: '500' },
-  fileSize: { fontSize: 10, color: '#999' },
+  fileSize: { fontSize: 12, color: '#999' },
   deleteFileBtn: { padding: 2 },
   uploadBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',

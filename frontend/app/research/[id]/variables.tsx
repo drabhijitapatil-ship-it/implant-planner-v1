@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../../../utils/api';
 import { RC, Card, Chip, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, Variable, errText, u } from '../../../components/research/ResearchUI';
 import { sourceColor } from './index';
+import { CARD_ROLE } from '../../../utils/a11y';
 
 const DT_LABEL: Record<string, string> = { integer: 'Whole number', decimal: 'Decimal', text: 'Text', single_select: 'Single choice', multi_select: 'Multiple choice', boolean: 'Yes / No', date: 'Date', scale: 'Score / scale' };
 
@@ -87,7 +88,7 @@ export default function VariablesEditor() {
             <Card key={level}>
               <SectionTitle title={`${level} level`} icon={level === 'patient' ? 'person-outline' : level === 'implant' ? 'hardware-chip-outline' : 'locate-outline'} />
               {list.map(({ v, i }) => (
-                <TouchableOpacity accessibilityRole="button" key={v.key} style={s.varRow} onPress={() => openEdit(i, v)} testID={`var-${v.key}`}>
+                <TouchableOpacity accessibilityRole={CARD_ROLE} key={v.key} style={s.varRow} onPress={() => openEdit(i, v)} testID={`var-${v.key}`}>
                   <Chip label={v.source} color={sourceColor(v.source).c} bg={sourceColor(v.source).b} small />
                   <View style={{ flex: 1, marginLeft: 8 }}>
                     <Text style={u.strong} numberOfLines={1}>{v.label}{v.required ? ' *' : ''}</Text>
@@ -198,7 +199,7 @@ export default function VariablesEditor() {
 
 const s = StyleSheet.create({
   varRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, borderTopWidth: 1, borderTopColor: '#F0F3F7', minHeight: 50 },
-  help: { marginHorizontal: 14, marginTop: 14, fontSize: 11, color: RC.sub, lineHeight: 16 },
+  help: { marginHorizontal: 14, marginTop: 14, fontSize: 12, color: RC.sub, lineHeight: 16 },
   linkBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: RC.primarySoft, borderRadius: 12, padding: 12, marginBottom: 12, minHeight: 56 },
   regRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F3F7', backgroundColor: '#FFF' },
 });

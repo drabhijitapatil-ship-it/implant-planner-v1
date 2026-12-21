@@ -935,7 +935,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                       >
                         <Text
                           style={{
-                            fontSize: 10,
+                            fontSize: 12,
                             fontWeight: "700",
                             color: "#00695C",
                             letterSpacing: 0.3,
@@ -1011,7 +1011,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                           cfg.cuff_height_mm !== cfg.phase2_cuff_height_mm && (
                             <Text
                               style={{
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: "#E65100",
                                 fontStyle: "italic",
                               }}
@@ -1047,7 +1047,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                           style={{
                             textAlign: "right",
                             marginTop: 4,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: "600",
                             color: overWords
                               ? "#F44336"

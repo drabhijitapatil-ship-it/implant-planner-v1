@@ -251,7 +251,7 @@ export default function AugmentationStep1() {
             {medicalComplete && (
               <View style={[s.riskBadge, { backgroundColor: `${risk.color}22`, borderColor: risk.color }]} testID="aug-risk-badge">
                 <Text style={{ color: risk.color, fontWeight: '800', fontSize: 13 }}>{risk.level}</Text>
-                {risk.warnings.map((w, i) => <Text key={i} style={{ color: '#5D4037', fontSize: 11.5, marginTop: 2 }}>• {w}</Text>)}
+                {risk.warnings.map((w, i) => <Text key={i} style={{ color: '#5D4037', fontSize: 12, marginTop: 2 }}>• {w}</Text>)}
               </View>
             )}
 
@@ -261,7 +261,7 @@ export default function AugmentationStep1() {
                 <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 12.5, fontWeight: '600', color: '#455A64' }}>{f.label}</Text>
-                    {f.hint ? <Text style={{ fontSize: 10.5, color: '#90A4AE' }}>{f.hint}</Text> : null}
+                    {f.hint ? <Text style={{ fontSize: 12, color: '#90A4AE' }}>{f.hint}</Text> : null}
                   </View>
                   <TextInput accessibilityLabel={String(f.placeholder ?? "")} style={[s.input, { width: 110, minHeight: 38 }]} value={medical[f.id] || ''}
                     onChangeText={t => updateMedical(f.id, t)}
@@ -314,7 +314,7 @@ const s = StyleSheet.create({
   yesNoTextActive: { color: '#FFF' },
   hba1cRow: { paddingHorizontal: 4, paddingTop: 4, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E0E7EE', backgroundColor: '#FAFBFD' },
   hba1cLabel: { fontSize: 13, color: '#37474F', fontWeight: '600', marginBottom: 6 },
-  hba1cOptional: { fontSize: 11, color: '#78909C', fontWeight: '400' },
+  hba1cOptional: { fontSize: 12, color: '#78909C', fontWeight: '400' },
   hba1cInput: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, color: '#263238', backgroundColor: '#FFF', maxWidth: 180 },
   submitBtn: { flexDirection: 'row', backgroundColor: '#1B5E20', borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8 },
   submitText: { color: '#FFF', fontSize: 16, fontWeight: '700' },

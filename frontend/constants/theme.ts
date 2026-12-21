@@ -57,6 +57,9 @@ export const THEME = {
 
   typography: {
     fontFamily: undefined, // uses system font
+    // Minimums (UI/UX plan item 2): badges and tab labels 11 pt, all other
+    // text 12 pt, body text 14 pt. Lint rejects literal sizes below 11.
+    minFontSize: 11,
     badgeFontSize: 11,
     tabLabelFontSize: 11,
     captionFontSize: 12,

@@ -137,11 +137,11 @@ const s = StyleSheet.create({
   meta: { fontSize: 13, color: '#546E7A', marginTop: 4 },
   person: { fontSize: 14, color: '#263238', marginTop: 6, fontWeight: '600' },
   message: { fontSize: 13, color: '#455A64', marginTop: 6, fontStyle: 'italic' },
-  when: { fontSize: 11, color: '#90A4AE', marginTop: 6 },
+  when: { fontSize: 12, color: '#90A4AE', marginTop: 6 },
   actions: { flexDirection: 'row', gap: 8, marginTop: 10 },
   action: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: '#E3F2FD' },
   actionText: { fontSize: 12, color: '#1565C0', fontWeight: '600', flexShrink: 1 },
   statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
   statusBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: '#CFD8DC' },
-  statusBtnText: { fontSize: 11, color: '#455A64', fontWeight: '600' },
+  statusBtnText: { fontSize: 12, color: '#455A64', fontWeight: '600' },
 });

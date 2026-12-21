@@ -403,7 +403,7 @@ export default function SupervisorDrillDown() {
                       
                       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 6 }}>
                         <Ionicons name="calendar-outline" size={12} color="#1565C0" />
-                        <Text style={{ fontSize: 11, color: "#546E7A", marginLeft: 4 }}>
+                        <Text style={{ fontSize: 12, color: "#546E7A", marginLeft: 4 }}>
                           {p.procedure_date
                             ? (() => { try { return format(new Date(p.procedure_date), 'MMM dd, yyyy'); } catch { return p.procedure_date; } })()
                             : 'N/A'
@@ -411,7 +411,7 @@ export default function SupervisorDrillDown() {
                         </Text>
                         <Text style={{ marginHorizontal: 6, color: "#CFD8DC" }}>|</Text>
                         <Ionicons name="time-outline" size={12} color="#1565C0" />
-                        <Text style={{ fontSize: 11, color: "#546E7A", marginLeft: 4 }}>
+                        <Text style={{ fontSize: 12, color: "#546E7A", marginLeft: 4 }}>
                           {p.procedure_time || "N/A"}
                         </Text>
                       </View>
@@ -569,13 +569,13 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, alignSelf: 'flex-start',
     paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999,
   },
-  headerDeptText: { fontSize: 11, color: '#37474F', fontWeight: '600' },
+  headerDeptText: { fontSize: 12, color: '#37474F', fontWeight: '600' },
   nudgeBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999,
     backgroundColor: '#6A1B9A',
   },
-  nudgeBtnText: { fontSize: 11, fontWeight: '800', color: '#FFF', letterSpacing: 0.3 },
+  nudgeBtnText: { fontSize: 12, fontWeight: '800', color: '#FFF', letterSpacing: 0.3 },
 
   staleBanner: {
     marginHorizontal: 16, marginTop: 14, padding: 12,
@@ -591,7 +591,7 @@ const s = StyleSheet.create({
     borderLeftWidth: 4, gap: 4,
   },
   kpiValue: { fontSize: 22, fontWeight: '800' },
-  kpiLabel: { fontSize: 11, color: '#546E7A', fontWeight: '600', letterSpacing: 0.3 },
+  kpiLabel: { fontSize: 12, color: '#546E7A', fontWeight: '600', letterSpacing: 0.3 },
 
   section: { paddingHorizontal: 16, marginTop: 18 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
@@ -604,7 +604,7 @@ const s = StyleSheet.create({
   peerCardGood: { backgroundColor: '#E8F5E9', borderColor: '#A5D6A7' },
   peerCardWarn: { backgroundColor: '#FFF3E0', borderColor: '#FFCC80' },
   peerHeadline: { fontSize: 12, fontWeight: '800', letterSpacing: 0.2 },
-  peerSub: { fontSize: 10, color: '#546E7A', fontWeight: '600' },
+  peerSub: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
 
   pipelineRow: {
     flexDirection: 'row', justifyContent: 'space-between',
@@ -614,7 +614,7 @@ const s = StyleSheet.create({
   phaseBarOuter: { width: 22, height: 80, backgroundColor: '#ECEFF1', borderRadius: 6, justifyContent: 'flex-end', overflow: 'hidden' },
   phaseBarInner: { width: '100%' },
   phaseVal: { fontSize: 14, fontWeight: '800' },
-  phaseLbl: { fontSize: 10, color: '#90A4AE', fontWeight: '600' },
+  phaseLbl: { fontSize: 12, color: '#90A4AE', fontWeight: '600' },
 
   sparkRow: {
     flexDirection: 'row', justifyContent: 'space-between',
@@ -625,23 +625,23 @@ const s = StyleSheet.create({
   sparkBarOuter: { width: 9, height: 60, backgroundColor: '#F3E5F5', borderRadius: 3, justifyContent: 'flex-end', overflow: 'hidden' },
   sparkBarApproved: { width: '100%', backgroundColor: '#4CAF50', borderTopLeftRadius: 3, borderTopRightRadius: 3 },
   sparkBarRejected: { width: '100%', backgroundColor: '#F44336', borderTopLeftRadius: 3, borderTopRightRadius: 3 },
-  sparkVal: { fontSize: 10, fontWeight: '700', color: '#4A148C' },
-  sparkLbl: { fontSize: 9, color: '#90A4AE', fontWeight: '600' },
+  sparkVal: { fontSize: 12, fontWeight: '700', color: '#4A148C' },
+  sparkLbl: { fontSize: 12, color: '#90A4AE', fontWeight: '600' },
   legendRow: { flexDirection: 'row', justifyContent: 'center', gap: 16, marginTop: 8 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 10, color: '#546E7A', fontWeight: '600' },
+  legendText: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
 
   studentMiniCard: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: '#FFF', borderRadius: 12, padding: 12, marginBottom: 8,
   },
   studentMiniRank: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#E3F2FD', justifyContent: 'center', alignItems: 'center' },
-  studentMiniRankText: { fontSize: 11, fontWeight: '800', color: '#1565C0' },
+  studentMiniRankText: { fontSize: 12, fontWeight: '800', color: '#1565C0' },
   studentMiniName: { fontSize: 14, fontWeight: '700', color: '#0D47A1' },
   perfStats: { flexDirection: 'row', gap: 6, marginTop: 4, flexWrap: 'wrap' },
   perfChip: { backgroundColor: '#F5F7FA', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
-  perfChipText: { fontSize: 10, fontWeight: '600' },
+  perfChipText: { fontSize: 11, fontWeight: '600' },
 
   filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 },
   filterPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FFF' },
@@ -686,7 +686,7 @@ const s = StyleSheet.create({
   caseStatusText: { fontSize: 12, fontWeight: '700' },
   caseTitle: { fontSize: 16, fontWeight: '700', color: '#4A148C' },
   caseMeta: { fontSize: 13, color: '#546E7A', marginTop: 2 },
-  caseMetaSub: { fontSize: 10, color: '#90A4AE', marginTop: 1 },
+  caseMetaSub: { fontSize: 12, color: '#90A4AE', marginTop: 1 },
 
   actionRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
@@ -694,5 +694,5 @@ const s = StyleSheet.create({
   },
   actionDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#6A1B9A' },
   actionField: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
-  actionMeta: { fontSize: 10, color: '#90A4AE', marginTop: 2 },
+  actionMeta: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
 });

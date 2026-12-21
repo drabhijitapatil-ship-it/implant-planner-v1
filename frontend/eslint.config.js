@@ -11,7 +11,7 @@ module.exports = defineConfig([
   {
     // Accessibility: every tappable control must have a role a screen reader
     // can announce, and roles and states must be valid values.
-    files: ['app/**/*.tsx', 'components/**/*.tsx'],
+    files: ['app/**/*.{ts,tsx}', 'components/**/*.{ts,tsx}'],
     plugins: { 'react-native-a11y': a11y },
     rules: {
       'no-restricted-syntax': [
@@ -21,6 +21,10 @@ module.exports = defineConfig([
             "JSXOpeningElement[name.name=/^(TouchableOpacity|Pressable|TouchableHighlight)$/]:not(:has(JSXAttribute[name.name=/^(accessibilityRole|role|accessible)$/])):not(:has(JSXSpreadAttribute))",
           message:
             'Tappable controls need accessibilityRole (and accessibilityLabel when they show only an icon). Use accessible={false} for a container that is not a control.',
+        },
+        {
+          selector: "Property[key.name='fontSize'] > Literal[value<11]",
+          message: 'Text smaller than 11 pt is hard to read. Use THEME.typography sizes (11 pt badges, 12 pt captions, 14 pt body).',
         },
       ],
       'react-native-a11y/has-valid-accessibility-role': 'error',

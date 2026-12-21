@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1.5, marginBottom: 8, backgroundColor: '#FFF',
   },
-  label: { fontSize: 11, color: '#37474F', textAlign: 'center', lineHeight: 14, fontWeight: '600' },
+  label: { fontSize: 12, color: '#37474F', textAlign: 'center', lineHeight: 14, fontWeight: '600' },
   arrowGap: {
     flex: 1,
     justifyContent: 'center',

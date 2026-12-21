@@ -23,6 +23,6 @@ const styles = StyleSheet.create({
   pillLarge: { paddingHorizontal: 14, paddingVertical: 7, gap: 8 },
   dot: { width: 7, height: 7, borderRadius: 4 },
   dotLarge: { width: 10, height: 10, borderRadius: 5 },
-  text: { fontSize: 11, fontWeight: '700', letterSpacing: 0.2 },
+  text: { fontSize: 12, fontWeight: '700', letterSpacing: 0.2 },
   textLarge: { fontSize: 14 },
 });

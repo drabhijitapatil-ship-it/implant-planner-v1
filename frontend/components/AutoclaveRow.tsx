@@ -205,14 +205,14 @@ const styles = StyleSheet.create({
     color: '#455A64',
   },
   labelCompact: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.3,
   },
   labelCompactOn: { color: '#FFF' },
   labelCompactOff: { color: '#546E7A' },
   hint: {
-    fontSize: 10,
+    fontSize: 12,
     color: '#78909C',
     marginTop: 2,
   },

@@ -1152,7 +1152,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               {isPreopUnlocked && (
                 <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <View style={{ backgroundColor: '#E8F5E9', borderColor: '#66BB6A', borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 }}>
-                    <Text style={{ color: '#2E7D32', fontSize: 11, fontWeight: '700' }}>COMPLETED</Text>
+                    <Text style={{ color: '#2E7D32', fontSize: 12, fontWeight: '700' }}>COMPLETED</Text>
                   </View>
                   <Ionicons name={preopExpanded ? 'chevron-up' : 'chevron-down'} size={16} color="#78909C" />
                 </View>
@@ -1167,7 +1167,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                   <Text style={{ color: '#2E7D32', fontSize: 13, fontWeight: '700' }}>
                     Signed off by {preopCompletedByName || 'you'}
                   </Text>
-                  <Text style={{ color: '#558B2F', fontSize: 11, marginTop: 2 }}>
+                  <Text style={{ color: '#558B2F', fontSize: 12, marginTop: 2 }}>
                     {preopCompletedAt ? new Date(preopCompletedAt).toLocaleString() : ''}
                   </Text>
                 </View>
@@ -1219,7 +1219,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
 
             {!isPreopUnlocked && (
               <>
-                <Text style={{ fontSize: 11, color: '#78909C', marginTop: 4, marginBottom: 8 }}>
+                <Text style={{ fontSize: 12, color: '#78909C', marginTop: 4, marginBottom: 8 }}>
                   Tick all applicable items. Items marked <Text style={{ color: '#DC3545', fontWeight: '700' }}>*</Text> are mandatory before unlocking the Surgical Procedure section.
                 </Text>
                 <TouchableOpacity accessibilityRole="button"
@@ -1318,7 +1318,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                     {c.field}: <Text style={{ fontWeight: '700' }}>{c.planned}</Text> {'→'} <Text style={{ fontWeight: '700', color: '#E65100' }}>{c.actual}</Text>
                   </Text>
                 ))}
-                <Text style={{ fontSize: 11, color: '#8D6E63', fontStyle: 'italic', marginTop: 6 }}>
+                <Text style={{ fontSize: 12, color: '#8D6E63', fontStyle: 'italic', marginTop: 6 }}>
                   This deviation will be visible to the reviewing faculty on the case record.
                 </Text>
               </View>
@@ -1557,19 +1557,19 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 marginBottom: 10, padding: 10, borderRadius: 8,
                 backgroundColor: '#EDE7F6', borderWidth: 1, borderColor: '#B39DDB',
               }} testID="phase1-treatment-plan-ref">
-                <Text style={{ fontSize: 10, fontWeight: '800', color: '#4527A0', letterSpacing: 0.4, marginBottom: 4 }}>
+                <Text style={{ fontSize: 12, fontWeight: '800', color: '#4527A0', letterSpacing: 0.4, marginBottom: 4 }}>
                   PHASE 1 PROSTHETIC TREATMENT PLAN (REFERENCE)
                 </Text>
                 {loadingType && loadingType.length > 0 && (
                   <>
-                    <Text style={{ fontSize: 10, color: '#4527A0', fontWeight: '700', marginTop: 4, marginBottom: 4 }}>Type of Loading</Text>
+                    <Text style={{ fontSize: 12, color: '#4527A0', fontWeight: '700', marginTop: 4, marginBottom: 4 }}>Type of Loading</Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
                       {loadingType.map((lt: string) => (
                         <View key={lt} style={{
                           paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10,
                           backgroundColor: '#5E35B1',
                         }}>
-                          <Text style={{ color: '#FFF', fontSize: 10, fontWeight: '700' }}>{lt}</Text>
+                          <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }}>{lt}</Text>
                         </View>
                       ))}
                     </View>
@@ -1579,20 +1579,20 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 {/* Prosthetic Plan row (editable) */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, gap: 6 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 10, color: '#4527A0', fontWeight: '700', marginBottom: 4 }}>Prosthetic Plan</Text>
+                    <Text style={{ fontSize: 12, color: '#4527A0', fontWeight: '700', marginBottom: 4 }}>Prosthetic Plan</Text>
                     {phase1StructuredPlan ? (
                       <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: '#7E57C2' }} testID="phase1-prosthetic-plan-chip">
-                        <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '700' }}>{phase1StructuredPlan}</Text>
+                        <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }}>{phase1StructuredPlan}</Text>
                       </View>
                     ) : phase1ProstheticPlan ? (
                       <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: '#7E57C2' }} testID="phase1-prosthetic-plan-chip">
-                        <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '700' }}>
+                        <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }}>
                           {phase1ProstheticPlan}
                           {phase1ProstheticPlan === 'Other' && phase1ProstheticPlanOther ? ` — ${phase1ProstheticPlanOther}` : ''}
                         </Text>
                       </View>
                     ) : (
-                      <Text style={{ fontSize: 11, color: '#78909C', fontStyle: 'italic' }}>Not selected in Phase 1</Text>
+                      <Text style={{ fontSize: 12, color: '#78909C', fontStyle: 'italic' }}>Not selected in Phase 1</Text>
                     )}
                   </View>
                   {!phase1StructuredPlan && ['student', 'supervisor', 'implant_incharge', 'administrator'].includes(String(user?.role || '').toLowerCase()) && (
@@ -1602,12 +1602,12 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: '#5E35B1' }}
                     >
                       <Ionicons name="pencil" size={12} color="#FFF" />
-                      <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '700' }}>Edit</Text>
+                      <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }}>Edit</Text>
                     </TouchableOpacity>
                   )}
                 </View>
 
-                <Text style={{ fontSize: 10, color: '#5E35B1', fontStyle: 'italic', marginTop: 6 }}>
+                <Text style={{ fontSize: 12, color: '#5E35B1', fontStyle: 'italic', marginTop: 6 }}>
                   {phase1StructuredPlan
                     ? 'Pick your Phase 2 Prosthetic Component below. The plan above was set in Phase 1 and is corrected from the Phase 1 form.'
                     : 'Pick your Phase 2 Prosthetic Component below against the same option set. You can also change the Prosthetic Plan above if it needs correcting; the change will be audit-logged.'}
@@ -1654,7 +1654,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 <Text style={{ fontSize: 14, fontWeight: '700', color: '#1A2332', marginBottom: 8, letterSpacing: 0.2 }}>
                   Prosthetic Component <Text style={{ color: '#E53935' }}>*</Text>
                 </Text>
-                <Text style={{ fontSize: 11, color: '#78909C', fontStyle: 'italic', marginBottom: 10 }}>
+                <Text style={{ fontSize: 12, color: '#78909C', fontStyle: 'italic', marginBottom: 10 }}>
                   Select per implant — a case can mix Cover Screw, Healing Abutment and Immediate Loading across sites.
                 </Text>
                 {implantPositions.map((pos, idx) => {
@@ -1745,7 +1745,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               <View style={s.torqueSection}>
                 <Text style={s.torqueTitle}>Healing Abutment Cuff Height (mm)</Text>
                 {catalogue && (
-                  <Text style={[s.torqueTitle, { fontSize: 11, fontWeight: '600', color: '#1565C0', marginTop: -4, marginBottom: 8 }]}>
+                  <Text style={[s.torqueTitle, { fontSize: 12, fontWeight: '600', color: '#1565C0', marginTop: -4, marginBottom: 8 }]}>
                     Catalogue: {attachmentType} · {catalogue.length} SKU{catalogue.length === 1 ? '' : 's'}
                   </Text>
                 )}
@@ -1912,11 +1912,11 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                     borderWidth: 1,
                     borderColor: '#FFE082',
                   }}>
-                  <Text style={{ fontSize: 11, color: '#8D6E63', fontWeight: '800', letterSpacing: 0.5, marginBottom: 4 }}>
+                  <Text style={{ fontSize: 12, color: '#8D6E63', fontWeight: '800', letterSpacing: 0.5, marginBottom: 4 }}>
                     PHASE 1 TYPE OF PROVISIONAL (REFERENCE)
                   </Text>
                   <Text style={{ fontSize: 13, color: '#3E2723' }}>{phase1ProvisionalRef}</Text>
-                  <Text style={{ fontSize: 11, color: '#8D6E63', marginTop: 6, fontStyle: 'italic' }}>
+                  <Text style={{ fontSize: 12, color: '#8D6E63', marginTop: 6, fontStyle: 'italic' }}>
                     Pre-filled below from Phase 1 — change it if a different provisional was delivered at surgery.
                   </Text>
                 </View>
@@ -2408,7 +2408,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               <Ionicons name="close" size={22} color="#78909C" />
             </TouchableOpacity>
           </View>
-          <Text style={{ fontSize: 11, color: '#5E35B1', fontStyle: 'italic', marginBottom: 10 }}>
+          <Text style={{ fontSize: 12, color: '#5E35B1', fontStyle: 'italic', marginBottom: 10 }}>
             Options auto-derived from the Phase 1 Procedure Type
             {procedureType ? ` (${procedureType})` : ''}
             {loadingType && loadingType.length ? ` + Loading (${loadingType.join(', ')})` : ''}
@@ -2473,7 +2473,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
           {prosthPlanSaving && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
               <ActivityIndicator size="small" color="#5E35B1" />
-              <Text style={{ fontSize: 11, color: '#5E35B1' }}>Saving…</Text>
+              <Text style={{ fontSize: 12, color: '#5E35B1' }}>Saving…</Text>
             </View>
           )}
         </View>
@@ -2572,8 +2572,8 @@ const s = StyleSheet.create({
   stepPillActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
   stepPillDone: { backgroundColor: '#E8F5E9', borderColor: '#A5D6A7' },
   stepPillLocked: { backgroundColor: '#ECEFF1', borderColor: '#CFD8DC', opacity: 0.55 },
-  stepPillNum: { fontSize: 10, fontWeight: '700', color: '#37474F', marginRight: 4, lineHeight: 13 },
-  stepPillText: { fontSize: 10, fontWeight: '600', color: '#37474F', letterSpacing: 0.1, lineHeight: 13, flexShrink: 1 },
+  stepPillNum: { fontSize: 11, fontWeight: '700', color: '#37474F', marginRight: 4, lineHeight: 13 },
+  stepPillText: { fontSize: 11, fontWeight: '600', color: '#37474F', letterSpacing: 0.1, lineHeight: 13, flexShrink: 1 },
   stepPillTextActive: { color: '#FFFFFF' },
   stepPillTextDone: { color: '#2E7D32' },
   stepPillTextLocked: { color: '#90A4AE' },
@@ -2609,7 +2609,7 @@ const muaStyles = StyleSheet.create({
     marginBottom: 4,
   },
   thText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     color: '#01579B',
     textTransform: 'uppercase',
@@ -2629,7 +2629,7 @@ const muaStyles = StyleSheet.create({
   colCuff:    { flex: 1.2, paddingHorizontal: 2, minWidth: 0 },
   colAng:     { flex: 1.4, paddingLeft: 2, minWidth: 0 },
   rowLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#01579B',
   },
@@ -2645,7 +2645,7 @@ const muaStyles = StyleSheet.create({
     alignItems: 'center',
   },
   miniChipOn: { backgroundColor: '#0288D1', borderColor: '#0277BD' },
-  miniChipText: { fontSize: 10, fontWeight: '700', color: '#01579B' },
+  miniChipText: { fontSize: 11, fontWeight: '700', color: '#01579B' },
   miniChipTextOn: { color: '#FFF' },
   cellInput: {
     backgroundColor: '#FFF',
@@ -2654,7 +2654,7 @@ const muaStyles = StyleSheet.create({
     borderColor: '#0288D1',
     paddingHorizontal: 4,
     paddingVertical: 6,
-    fontSize: 11,
+    fontSize: 12,
     color: '#01579B',
     textAlign: 'center',
     flex: 1,
@@ -2667,5 +2667,5 @@ const muaStyles = StyleSheet.create({
   },
   angInputWrap: { flexDirection: 'row', alignItems: 'center', flex: 1, minWidth: 0 },
   angInput: { flex: 1, minWidth: 0 },
-  angSuffix: { fontSize: 11, fontWeight: '700', color: '#01579B', marginLeft: 2 },
+  angSuffix: { fontSize: 12, fontWeight: '700', color: '#01579B', marginLeft: 2 },
 });

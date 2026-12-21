@@ -1544,8 +1544,8 @@ function RadiographThumb({ filename, testID }: { filename: string; testID?: stri
       )}
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 12, fontWeight: '700', color: '#1B5E20' }} numberOfLines={1}>✓ Uploaded</Text>
-        <Text style={{ fontSize: 11, color: '#558B2F' }} numberOfLines={1}>{filename}</Text>
-        <Text style={{ fontSize: 11, color: '#1565C0', fontWeight: '700', marginTop: 2 }}>Tap to view</Text>
+        <Text style={{ fontSize: 12, color: '#558B2F' }} numberOfLines={1}>{filename}</Text>
+        <Text style={{ fontSize: 12, color: '#1565C0', fontWeight: '700', marginTop: 2 }}>Tap to view</Text>
       </View>
       <Ionicons name="open-outline" size={20} color="#1565C0" />
     </TouchableOpacity>
@@ -1615,7 +1615,7 @@ function NativeCalendarTrigger({ value, onChange, testID }: { value: string; onC
               </TouchableOpacity>
             </View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-              {dayNames.map(d => <Text key={d} style={{ fontSize: 11, fontWeight: '700', color: '#90A4AE', width: 36, textAlign: 'center' }}>{d}</Text>)}
+              {dayNames.map(d => <Text key={d} style={{ fontSize: 12, fontWeight: '700', color: '#90A4AE', width: 36, textAlign: 'center' }}>{d}</Text>)}
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
               {cells.map((d, i) => (
@@ -1679,7 +1679,7 @@ const styles = StyleSheet.create({
   subSectionTitle: { fontSize: 14, fontWeight: '700', color: '#1565C0', marginTop: 14, marginBottom: 10, paddingBottom: 8, borderBottomWidth: 1.5, borderBottomColor: '#E3F2FD' },
   fieldContainer: { marginBottom: 14 },
   label: { fontSize: 13, fontWeight: '600', color: '#1565C0', marginBottom: 6, letterSpacing: 0.2 },
-  optional: { fontSize: 11, fontWeight: '500', color: '#90A4AE', fontStyle: 'italic' },
+  optional: { fontSize: 12, fontWeight: '500', color: '#90A4AE', fontStyle: 'italic' },
   helperText: { fontSize: 12, color: '#546E7A', marginBottom: 10, fontStyle: 'italic' },
   fdiSummary: { fontSize: 13, color: '#1565C0', fontWeight: '700', marginTop: 10, textAlign: 'center', letterSpacing: 0.3 },
 
@@ -1727,7 +1727,7 @@ const styles = StyleSheet.create({
   // Locked-collapsed card (sequential lock)
   implantCardLocked: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#ECEFF1', borderRadius: 14, borderWidth: 1.5, borderColor: '#CFD8DC', padding: 14, marginBottom: 12, opacity: 0.85 },
   lockedTitle: { fontSize: 14, fontWeight: '700', color: '#546E7A' },
-  lockedHint: { fontSize: 11, color: '#90A4AE', marginTop: 2, fontStyle: 'italic' },
+  lockedHint: { fontSize: 12, color: '#90A4AE', marginTop: 2, fontStyle: 'italic' },
 
   // Save Implant button
   saveImplantBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#43A047', borderRadius: 12, padding: 14, marginTop: 10, shadowColor: '#43A047', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 3 },
@@ -1735,12 +1735,12 @@ const styles = StyleSheet.create({
 
   // Spacing utilities
   conditionalGap: { marginTop: 16 },
-  helperHint: { fontSize: 11, color: '#78909C', marginTop: 4, fontStyle: 'italic' },
+  helperHint: { fontSize: 12, color: '#78909C', marginTop: 4, fontStyle: 'italic' },
 
   // Auto-fill connection / platform display
   autoFillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
   autoFillChip: { backgroundColor: '#E8F5E9', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#A5D6A7', flexDirection: 'row', alignItems: 'center', gap: 6 },
-  autoFillLabel: { fontSize: 11, fontWeight: '600', color: '#2E7D32' },
+  autoFillLabel: { fontSize: 12, fontWeight: '600', color: '#2E7D32' },
   autoFillValue: { fontSize: 13, fontWeight: '800', color: '#1B5E20' },
 
   // Add implant button (full-arch)

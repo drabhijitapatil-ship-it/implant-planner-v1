@@ -166,7 +166,7 @@ const s = StyleSheet.create({
   id: { fontSize: 12, fontWeight: '800', color: RC.primary },
   topic: { fontSize: 14, fontWeight: '700', color: RC.text, flexShrink: 1 },
   cite: { fontSize: 13, color: RC.text, marginVertical: 8, lineHeight: 19 },
-  small: { fontSize: 11, color: RC.sub, marginTop: 4, lineHeight: 16 },
+  small: { fontSize: 12, color: RC.sub, marginTop: 4, lineHeight: 16 },
   link: { color: RC.primary, fontWeight: '700', fontSize: 12 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 2 },
   txt: { fontSize: 13, color: RC.text },

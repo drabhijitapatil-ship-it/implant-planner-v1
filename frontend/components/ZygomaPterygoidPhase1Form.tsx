@@ -865,8 +865,8 @@ const s = StyleSheet.create({
   chipTextSelected: { color: '#fff', fontWeight: '600' },
   bilateralRow: { flexDirection: 'row', gap: 8 as any },
   bilateralHalf: { flex: 1 },
-  sideLabel: { fontSize: 11, color: '#78909C', marginBottom: 4, fontWeight: '600' },
-  helper: { fontSize: 11, color: '#78909C', fontStyle: 'italic', marginTop: 4 },
+  sideLabel: { fontSize: 12, color: '#78909C', marginBottom: 4, fontWeight: '600' },
+  helper: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginTop: 4 },
   cautionGroup: { marginTop: 8, marginBottom: 8 },
   warning: {
     // iter-Feb-2026 (v3): switched to column layout — icon+title on top,
@@ -920,7 +920,7 @@ const s = StyleSheet.create({
     }),
   },
   generateBtnText: { color: '#fff', fontWeight: '700', fontSize: 13, marginLeft: 6 },
-  generateHelper: { fontSize: 11, color: '#78909C', fontStyle: 'italic', marginBottom: 10, lineHeight: 15 },
+  generateHelper: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginBottom: 10, lineHeight: 15 },
   // iter-Feb-2026 (v2): Pterygoid-lite variant banner (blue, informational)
   liteBanner: {
     flexDirection: 'row', alignItems: 'flex-start',

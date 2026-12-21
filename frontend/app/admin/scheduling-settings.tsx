@@ -809,7 +809,7 @@ const s = StyleSheet.create({
     color: '#1A73E8',
   },
   inheritedHint: {
-    fontSize: 11.5,
+    fontSize: 12,
     color: '#94A3B8',
     fontStyle: 'italic',
     marginTop: 6,
@@ -855,7 +855,7 @@ const s = StyleSheet.create({
     color: '#1A73E8',
   },
   modeCardDesc: {
-    fontSize: 10,
+    fontSize: 12,
     color: '#64748B',
     textAlign: 'center',
     lineHeight: 14,
@@ -932,7 +932,7 @@ const s = StyleSheet.create({
     height: 52,
   },
   inputInsideLabel: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     color: '#64748B',
     marginBottom: 2,

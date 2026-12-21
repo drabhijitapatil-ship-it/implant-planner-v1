@@ -106,6 +106,6 @@ const s = StyleSheet.create({
   body: { fontSize: 12, marginTop: 6, lineHeight: 17, fontWeight: '500' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   chip: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, borderWidth: 1, backgroundColor: 'rgba(255,255,255,0.6)' },
-  chipTxt: { fontSize: 10, fontWeight: '700' },
-  footnote: { fontSize: 10, color: '#78909C', marginTop: 8, fontStyle: 'italic' },
+  chipTxt: { fontSize: 11, fontWeight: '700' },
+  footnote: { fontSize: 12, color: '#78909C', marginTop: 8, fontStyle: 'italic' },
 });

@@ -92,11 +92,11 @@ const styles = StyleSheet.create({
   } as any,
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   h1: { fontSize: 14, fontWeight: '800', color: '#0D47A1' },
-  h2: { fontSize: 11, color: '#78909C', marginTop: 1 },
+  h2: { fontSize: 12, color: '#78909C', marginTop: 1 },
   divider: { height: 1, backgroundColor: '#ECEFF1', marginVertical: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3 },
-  rowLabel: { fontSize: 11, color: '#546E7A' },
-  rowValue: { fontSize: 11, color: '#263238', fontWeight: '600' },
+  rowLabel: { fontSize: 12, color: '#546E7A' },
+  rowValue: { fontSize: 12, color: '#263238', fontWeight: '600' },
   line: { height: 4, backgroundColor: '#ECEFF1', borderRadius: 2, marginTop: 6 },
   qrBadge: {
     position: 'absolute', right: 12, bottom: 12,
@@ -108,5 +108,5 @@ const styles = StyleSheet.create({
   qrRow: { flexDirection: 'row', gap: 2 },
   qrCell: { width: 6, height: 6, backgroundColor: '#FFF' },
   qrCellOn: { backgroundColor: '#0D47A1' },
-  qrLabel: { fontSize: 8, color: '#0D47A1', fontWeight: '800', marginTop: 4 },
+  qrLabel: { fontSize: 12, color: '#0D47A1', fontWeight: '800', marginTop: 4 },
 });

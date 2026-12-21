@@ -372,7 +372,7 @@ const s = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E3F2FD', borderWidth: 1, borderColor: '#BBDEFB', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16 },
   chipTxt: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
   chipCount: { backgroundColor: '#1565C0', minWidth: 20, paddingHorizontal: 5, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  chipCountTxt: { fontSize: 10, color: '#FFF', fontWeight: '700' },
+  chipCountTxt: { fontSize: 11, color: '#FFF', fontWeight: '700' },
   chipClear: { backgroundColor: '#FFEBEE', borderColor: '#FFCDD2' },
   chipClearTxt: { fontSize: 12, fontWeight: '700', color: '#B71C1C' },
   userRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },

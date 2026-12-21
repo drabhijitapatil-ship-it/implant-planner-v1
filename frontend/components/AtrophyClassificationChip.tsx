@@ -87,15 +87,15 @@ export const CaramesSeverityStrip: React.FC<{
           }}
           data-testid={`severity-band-${testIdSuffix}-${b.key}${active ? '-active' : ''}`}
         >
-          <Text style={{ fontSize: 10, fontWeight: '800', color: '#FFFFFF', letterSpacing: 0.5, flex: 1 }}>
+          <Text style={{ fontSize: 12, fontWeight: '800', color: '#FFFFFF', letterSpacing: 0.5, flex: 1 }}>
             {b.label}
           </Text>
-          <Text style={{ fontSize: 10, color: '#FFFFFF', fontWeight: '700' }}>
+          <Text style={{ fontSize: 12, color: '#FFFFFF', fontWeight: '700' }}>
             {thresholdLabel} mm
           </Text>
           {active ? (
             <View style={{ marginLeft: 8, backgroundColor: '#FFFFFF', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4 }}>
-              <Text style={{ fontSize: 10, color: '#263238', fontWeight: '800' }}>
+              <Text style={{ fontSize: 12, color: '#263238', fontWeight: '800' }}>
                 ← {measuredHeight || '?'} mm{measuredWidth ? ` / w ${measuredWidth}` : ''}
               </Text>
             </View>
@@ -258,12 +258,12 @@ export const AtrophyClassificationChip: React.FC<Props> = (p) => {
                   </Text>
                   {isRec ? (
                     <View style={{ backgroundColor: '#33691E', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 }}>
-                      <Text style={{ fontSize: 10, color: '#FFFFFF', fontWeight: '800' }}>RECOMMENDED FOR THIS PATIENT</Text>
+                      <Text style={{ fontSize: 12, color: '#FFFFFF', fontWeight: '800' }}>RECOMMENDED FOR THIS PATIENT</Text>
                     </View>
                   ) : null}
                 </View>
                 {isRec && result.recommendation_reason ? (
-                  <Text style={{ fontSize: 11, color: '#33691E', marginTop: 4, fontStyle: 'italic' }} data-testid={`atrophy-recommendation-reason-${p.arch}`}>
+                  <Text style={{ fontSize: 12, color: '#33691E', marginTop: 4, fontStyle: 'italic' }} data-testid={`atrophy-recommendation-reason-${p.arch}`}>
                     Why: {result.recommendation_reason}
                   </Text>
                 ) : null}
@@ -278,7 +278,7 @@ export const AtrophyClassificationChip: React.FC<Props> = (p) => {
                     data-testid={`atrophy-option-toggle-${p.arch}-${i}`}
                     hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                   >
-                    <Text style={{ fontSize: 11, color: palette.fg, fontWeight: '600' }}>
+                    <Text style={{ fontSize: 12, color: palette.fg, fontWeight: '600' }}>
                       {isOpen ? 'Show less' : 'Read full description'}
                     </Text>
                     <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={12} color={palette.fg} />
@@ -288,12 +288,12 @@ export const AtrophyClassificationChip: React.FC<Props> = (p) => {
             );
           })}
           {result.loading_recommendation ? (
-            <Text style={{ fontSize: 11, color: '#455A64', marginTop: 10, fontStyle: 'italic' }}>
+            <Text style={{ fontSize: 12, color: '#455A64', marginTop: 10, fontStyle: 'italic' }}>
               Loading: {result.loading_recommendation}
             </Text>
           ) : null}
           {result.augmentation_note ? (
-            <Text style={{ fontSize: 11, color: '#455A64', marginTop: 4, fontStyle: 'italic' }}>
+            <Text style={{ fontSize: 12, color: '#455A64', marginTop: 4, fontStyle: 'italic' }}>
               Augmentation guidance: {result.augmentation_note}
             </Text>
           ) : null}

@@ -473,7 +473,7 @@ const d = StyleSheet.create({
   divider: { height: 1, backgroundColor: '#ECEFF1', marginVertical: 12 },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 4 },
   menuLabel: { flex: 1, fontSize: 15, fontWeight: '500', color: '#37474F' },
-  appName: { fontSize: 11, color: '#B0BEC5', textAlign: 'center' },
+  appName: { fontSize: 12, color: '#B0BEC5', textAlign: 'center' },
 });
 
 // ── Tab Layout ─────────────────────────────────────────────
@@ -808,7 +808,7 @@ const badgeStyles = StyleSheet.create({
   },
   badgeText: {
     color: '#FFF',
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
   },
   reddot: {

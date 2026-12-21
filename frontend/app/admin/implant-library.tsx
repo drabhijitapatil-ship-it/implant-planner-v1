@@ -19,6 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
 import { useAuth } from '../../contexts/AuthContext';
 import CenteredHeader from '../../components/CenteredHeader';
+import { CARD_ROLE } from '../../utils/a11y';
 
 /**
  * Implant Size Library management — Administrator only.
@@ -303,7 +304,7 @@ export default function ImplantLibraryAdmin() {
             const expanded = expandedKey === key;
             return (
               <View style={s.sysCard} data-testid={`library-system-${key}`}>
-                <TouchableOpacity accessibilityRole="button" style={s.sysCardHeader} onPress={() => toggleExpand(item)}>
+                <TouchableOpacity accessibilityRole={CARD_ROLE} style={s.sysCardHeader} onPress={() => toggleExpand(item)}>
                   <View style={{ flex: 1 }}>
                     <Text style={s.sysBrand}>{item.brand}</Text>
                     <Text style={s.sysName}>{item.system}</Text>
@@ -521,7 +522,7 @@ const s = StyleSheet.create({
   rowsBlock: { paddingHorizontal: 14, paddingBottom: 14, borderTopWidth: 1, borderTopColor: '#F0F4F8' },
   sizeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F5F7FA' },
   sizeRowText: { fontSize: 13, fontWeight: '600', color: '#263238', flex: 1 },
-  sizeRowMeta: { fontSize: 11, color: '#94A3B8' },
+  sizeRowMeta: { fontSize: 12, color: '#94A3B8' },
   addSizeBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10 },
   addSizeBtnText: { fontSize: 13, fontWeight: '700', color: '#0277BD' },
   emptyState: { alignItems: 'center', justifyContent: 'center', paddingVertical: 64, gap: 8 },

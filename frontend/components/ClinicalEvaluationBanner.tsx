@@ -183,12 +183,12 @@ const styles = StyleSheet.create({
 
   hit: { borderLeftWidth: 4, borderRadius: 10, padding: 12, marginBottom: 10 },
   hitHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
-  hitSeverity: { fontSize: 11, fontWeight: '800', marginLeft: 6, textTransform: 'uppercase', letterSpacing: 0.8 },
-  hitPhase: { fontSize: 10, color: '#5A6B86', marginLeft: 8, fontWeight: '600' },
+  hitSeverity: { fontSize: 12, fontWeight: '800', marginLeft: 6, textTransform: 'uppercase', letterSpacing: 0.8 },
+  hitPhase: { fontSize: 12, color: '#5A6B86', marginLeft: 8, fontWeight: '600' },
   hitTitle: { fontSize: 14, fontWeight: '700', marginBottom: 4 },
   hitMessage: { fontSize: 13, color: '#263238', lineHeight: 19 },
   citationBox: { marginTop: 8, padding: 10, backgroundColor: 'rgba(255,255,255,0.65)', borderRadius: 8 },
   citationTitle: { fontSize: 12, fontWeight: '700', color: '#37474F' },
-  citationSource: { fontSize: 11, color: '#5A6B86', marginTop: 2 },
+  citationSource: { fontSize: 12, color: '#5A6B86', marginTop: 2 },
   citationTakeaway: { fontSize: 12, fontStyle: 'italic', color: '#263238', marginTop: 6, lineHeight: 17 },
 });

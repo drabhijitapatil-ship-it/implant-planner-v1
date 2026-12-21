@@ -127,7 +127,7 @@ const s = StyleSheet.create({
   rowMain: { fontSize: 13, fontWeight: '600', color: '#0F172A' },
   rowSub: { fontSize: 12, color: '#64748B', marginTop: 2 },
   count: { fontSize: 12, fontWeight: '700', color: '#E65100' },
-  mono: { fontFamily: 'Courier', fontSize: 11, color: '#334155', backgroundColor: '#F1F5F9', padding: 6, borderRadius: 6 },
+  mono: { fontFamily: 'Courier', fontSize: 12, color: '#334155', backgroundColor: '#F1F5F9', padding: 6, borderRadius: 6 },
   input: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, padding: 10, minHeight: 130, fontSize: 12, textAlignVertical: 'top', marginTop: 8, backgroundColor: '#fff', fontFamily: 'Courier' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 10 },
   btn: { backgroundColor: '#1565C0', borderRadius: 10, minHeight: 44, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },

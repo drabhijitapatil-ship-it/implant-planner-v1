@@ -246,5 +246,5 @@ const s = StyleSheet.create({
   extractTitle: { fontSize: 12, fontWeight: '800', color: '#E65100' },
   graftCard: { marginTop: 10, padding: 8, borderRadius: 8, backgroundColor: '#EFEBE9' },
   copyChip: { borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: '#D7CCC8' },
-  copyText: { fontSize: 11, fontWeight: '700', color: '#4E342E' },
+  copyText: { fontSize: 12, fontWeight: '700', color: '#4E342E' },
 });

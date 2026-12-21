@@ -84,11 +84,11 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 },
   barTitle: { fontSize: 14, fontWeight: '800', color: RC.text },
   txt: { flex: 1, fontSize: 13, color: RC.text, marginRight: 8 },
-  small: { fontSize: 11, color: RC.sub, marginTop: 2 },
+  small: { fontSize: 12, color: RC.sub, marginTop: 2 },
   link: { color: RC.primary, fontWeight: '700', fontSize: 12, marginTop: 6 },
   tabs: { paddingHorizontal: 14, paddingTop: 12, gap: 8 },
   tab: { backgroundColor: '#FFF', borderWidth: 1, borderColor: RC.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, minWidth: 92 },
   tabOn: { backgroundColor: RC.primary, borderColor: RC.primary },
   tabTxt: { fontSize: 13, fontWeight: '800', color: RC.text },
-  tabSub: { fontSize: 10, color: RC.sub, marginTop: 2 },
+  tabSub: { fontSize: 12, color: RC.sub, marginTop: 2 },
 });

@@ -116,7 +116,7 @@ const s = StyleSheet.create({
   id: { fontSize: 12, fontWeight: '800', color: RC.primary },
   name: { fontSize: 14, fontWeight: '700', color: RC.text, flexShrink: 1 },
   text: { fontSize: 13, color: RC.text, marginTop: 6, lineHeight: 19 },
-  small: { fontSize: 11, color: RC.sub, marginTop: 4, lineHeight: 16 },
+  small: { fontSize: 12, color: RC.sub, marginTop: 4, lineHeight: 16 },
   flag: { backgroundColor: RC.amberSoft, borderRadius: 8, padding: 8, marginTop: 8 },
   flagTxt: { fontSize: 12, color: RC.text },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 },

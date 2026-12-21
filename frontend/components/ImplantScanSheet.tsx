@@ -436,7 +436,7 @@ const st = StyleSheet.create({
   modelBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#E3F2FD', borderRadius: 12, padding: 12, marginBottom: 12 },
   modelText: { fontSize: 15, fontWeight: '600', color: '#0D47A1' },
   modelMissing: { color: '#E65100', fontWeight: '500' },
-  learned: { fontSize: 11, color: '#2E7D32', marginTop: 2 },
+  learned: { fontSize: 12, color: '#2E7D32', marginTop: 2 },
   pickBtn: { backgroundColor: '#FFF', borderWidth: 1, borderColor: '#1565C0', borderRadius: 10, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
   pickBtnText: { color: '#1565C0', fontWeight: '600' },
   warnRow: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF3E0', padding: 10, borderRadius: 10, marginBottom: 12 },

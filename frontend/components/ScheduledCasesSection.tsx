@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   section: { paddingHorizontal: 16, marginTop: 20 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 },
   title: { fontSize: 16, fontWeight: '700', color: '#37474F' },
-  sub: { fontSize: 11, color: '#78909C', marginBottom: 10 },
+  sub: { fontSize: 12, color: '#78909C', marginBottom: 10 },
   countBadge: {
     backgroundColor: '#2E7D32',
     borderRadius: 10,
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     color: '#455A64',
   },
   autoclaveHint: {
-    fontSize: 10,
+    fontSize: 12,
     color: '#78909C',
     marginTop: 2,
   },
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
   },
   patientName: { fontSize: 14, fontWeight: '700', color: '#0D47A1' },
   meta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  studentLine: { fontSize: 11, color: '#546E7A', marginTop: 2 },
+  studentLine: { fontSize: 12, color: '#546E7A', marginTop: 2 },
   showMoreBtn: {
     flexDirection: 'row',
     alignItems: 'center',

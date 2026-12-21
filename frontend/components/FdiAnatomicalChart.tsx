@@ -103,7 +103,7 @@ export default function FdiAnatomicalChart({
         testID={`${testIDPrefix}-${t}`}
         /* @ts-ignore */ data-testid={`${testIDPrefix}-${t}`}
       >
-        <Text style={{ fontWeight: '700', fontSize: 9, color: '#FFF' }}>{t}</Text>
+        <Text style={{ fontWeight: '700', fontSize: 12, color: '#FFF' }}>{t}</Text>
       </TouchableOpacity>
     );
   };
@@ -115,13 +115,13 @@ export default function FdiAnatomicalChart({
           {!hidePresentLegend && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: presentColor }} />
-              <Text style={{ fontSize: 10, color: '#546E7A' }}>{presentLabel}</Text>
+              <Text style={{ fontSize: 12, color: '#546E7A' }}>{presentLabel}</Text>
             </View>
           )}
           {(legendItems && legendItems.length ? legendItems : [{ label: selectedLabel, color: selectedColor }]).map((li) => (
             <View key={li.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: li.color }} />
-              <Text style={{ fontSize: 10, color: '#546E7A' }}>{li.label}</Text>
+              <Text style={{ fontSize: 12, color: '#546E7A' }}>{li.label}</Text>
             </View>
           ))}
         </View>

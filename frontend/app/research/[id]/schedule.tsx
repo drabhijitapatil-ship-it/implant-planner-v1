@@ -9,6 +9,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../../utils/api';
 import { RC, Card, Chip, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, Timepoint, Variable, ANCHOR_LABEL, errText, u } from '../../../components/research/ResearchUI';
+import { CARD_ROLE } from '../../../utils/a11y';
 
 const blankTp = (): Timepoint => ({ key: '', label: '', anchor_event: 'placement_date', anchor_variable_key: null, offset_days: 0, window_before_days: 0, window_after_days: 7, is_baseline: false, variables: [] });
 
@@ -64,7 +65,7 @@ export default function ScheduleEditor() {
       <ScrollView contentContainerStyle={{ paddingBottom: 80 }}>
         {tps.map((t, i) => (
           <Card key={t.key}>
-            <TouchableOpacity accessibilityRole="button" onPress={() => setEditing({ idx: i, t: { ...t, variables: [...t.variables] } })} testID={`tp-${t.key}`}>
+            <TouchableOpacity accessibilityRole={CARD_ROLE} onPress={() => setEditing({ idx: i, t: { ...t, variables: [...t.variables] } })} testID={`tp-${t.key}`}>
               <View style={u.row}>
                 <Text style={u.strong}>{t.label}</Text>
                 {t.is_baseline && <View style={{ marginLeft: 6 }}><Chip label="Baseline" color={RC.primary} bg={RC.primarySoft} small /></View>}
@@ -137,6 +138,6 @@ export default function ScheduleEditor() {
 }
 
 const s = StyleSheet.create({
-  help: { marginHorizontal: 14, marginTop: 14, fontSize: 11, color: RC.sub, lineHeight: 16 },
+  help: { marginHorizontal: 14, marginTop: 14, fontSize: 12, color: RC.sub, lineHeight: 16 },
   varRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#F0F3F7', minHeight: 48 },
 });

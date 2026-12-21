@@ -141,7 +141,7 @@ const s = StyleSheet.create({
   rowNameUnread: { color: '#0D47A1' },
   rowPreview: { fontSize: 13, color: '#78909C', marginTop: 2 },
   rowPreviewUnread: { color: '#37474F', fontWeight: '600' },
-  rowTime: { fontSize: 11, color: '#90A4AE' },
+  rowTime: { fontSize: 12, color: '#90A4AE' },
   unreadBadge: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: '#1565C0', alignItems: 'center', justifyContent: 'center' },
   unreadBadgeTxt: { fontSize: 11, fontWeight: '700', color: '#FFF' },
   empty: { alignItems: 'center', padding: 40 },

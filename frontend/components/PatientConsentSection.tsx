@@ -247,9 +247,9 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   patientName: { fontSize: 14, fontWeight: '700', color: '#0D47A1' },
   meta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  statusText: { fontSize: 11, color: '#FB8C00', fontWeight: '600', marginTop: 2 },
-  dateText: { fontSize: 10, color: '#90A4AE', marginTop: 2 },
-  scheduleText: { fontSize: 11, color: '#1565C0', fontWeight: '600' },
+  statusText: { fontSize: 12, color: '#FB8C00', fontWeight: '600', marginTop: 2 },
+  dateText: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
+  scheduleText: { fontSize: 12, color: '#1565C0', fontWeight: '600' },
   showMoreBtn: {
     flexDirection: 'row',
     alignItems: 'center',

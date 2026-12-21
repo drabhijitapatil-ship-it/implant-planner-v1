@@ -338,5 +338,5 @@ const s = StyleSheet.create({
   count: { minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center' },
   countText: { color: '#FFF', fontSize: 13, fontWeight: '800' },
 
-  footer: { textAlign: 'center', fontSize: 11, color: '#94A3B8', marginTop: 24 },
+  footer: { textAlign: 'center', fontSize: 12, color: '#94A3B8', marginTop: 24 },
 });

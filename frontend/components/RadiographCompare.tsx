@@ -1003,7 +1003,7 @@ const s = StyleSheet.create({
     backgroundColor: "#000",
   },
   thumbCaption: {
-    fontSize: 10,
+    fontSize: 12,
     color: "#37474F",
     fontWeight: "600",
     textAlign: "center",
@@ -1045,7 +1045,7 @@ const s = StyleSheet.create({
   paneEmptyText: { color: "#90A4AE", fontSize: 12, fontWeight: "600" },
   paneHint: {
     color: "#78909C",
-    fontSize: 10,
+    fontSize: 12,
     textAlign: "center",
     fontStyle: "italic",
   },
@@ -1073,10 +1073,10 @@ const s = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  aiChipText: { color: "#FFD54F", fontSize: 10, fontWeight: "700" },
+  aiChipText: { color: "#FFD54F", fontSize: 11, fontWeight: "700" },
   aiDisclaimer: {
     color: "#90A4AE",
-    fontSize: 11,
+    fontSize: 12,
     fontStyle: "italic",
     lineHeight: 16,
   },
@@ -1101,7 +1101,7 @@ const s = StyleSheet.create({
     borderRadius: 8,
   },
   aiLoadingText: { color: "#90CAF9", fontSize: 12, flex: 1 },
-  aiHint: { color: "#FFB74D", fontSize: 11, fontStyle: "italic" },
+  aiHint: { color: "#FFB74D", fontSize: 12, fontStyle: "italic" },
   aiEditorWrap: {
     backgroundColor: "#0A1620",
     borderRadius: 8,
@@ -1146,5 +1146,5 @@ const s = StyleSheet.create({
   },
   aiSaveBtnText: { color: "#1A1A1A", fontSize: 12, fontWeight: "800" },
   aiMeta: { gap: 2 },
-  aiMetaLine: { color: "#78909C", fontSize: 10, fontStyle: "italic" },
+  aiMetaLine: { color: "#78909C", fontSize: 12, fontStyle: "italic" },
 });

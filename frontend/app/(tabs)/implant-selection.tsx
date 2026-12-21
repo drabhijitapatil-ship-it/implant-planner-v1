@@ -82,7 +82,7 @@ function Tooth({ tooth, isSelected, onPress, isUpper }: {
 }
 const toothS = StyleSheet.create({
   tooth: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, marginHorizontal: 1 },
-  num: { fontWeight: '700', fontSize: 10 },
+  num: { fontWeight: '700', fontSize: 12 },
 });
 
 // ── Shared: FDI Dental Chart Component ─────────────────────
@@ -584,7 +584,7 @@ function BoneInputs({ width, height, setWidth, setHeight, enabled, tooth }: {
         <Text style={s.inputLabel}>Bone Width (mm)</Text>
         {widthInfo ? <Ionicons name="information-circle" size={18} color="#1565C0" /> : null}
       </View>
-      {widthInfo && !widthFocused ? <Text style={{ fontSize: 11, color: '#1565C0', marginBottom: 4, marginLeft: 2, fontStyle: 'italic' }}>{widthInfo}</Text> : null}
+      {widthInfo && !widthFocused ? <Text style={{ fontSize: 12, color: '#1565C0', marginBottom: 4, marginLeft: 2, fontStyle: 'italic' }}>{widthInfo}</Text> : null}
       <View style={s.inputRow}>
         <Ionicons name="resize-outline" size={18} color="#1E88E5" />
         <TextInput style={s.measureInput} value={width} onChangeText={setWidth} placeholder="e.g. 7"
@@ -597,7 +597,7 @@ function BoneInputs({ width, height, setWidth, setHeight, enabled, tooth }: {
         <Text style={s.inputLabel}>Bone Height (mm)</Text>
         {heightInfo ? <Ionicons name="information-circle" size={18} color="#1565C0" /> : null}
       </View>
-      {heightInfo && !heightFocused ? <Text style={{ fontSize: 11, color: '#1565C0', marginBottom: 4, marginLeft: 2, fontStyle: 'italic' }}>{heightInfo}</Text> : null}
+      {heightInfo && !heightFocused ? <Text style={{ fontSize: 12, color: '#1565C0', marginBottom: 4, marginLeft: 2, fontStyle: 'italic' }}>{heightInfo}</Text> : null}
       <View style={s.inputRow}>
         <Ionicons name="arrow-up-outline" size={18} color="#1E88E5" />
         <TextInput style={s.measureInput} value={height} onChangeText={setHeight} placeholder="e.g. 12"
@@ -1529,7 +1529,7 @@ const hcS = StyleSheet.create({
   recDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#1565C0' },
   recText: { fontSize: 13, color: '#455A64' },
   warnRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: '#FFF8E1', borderRadius: 6, padding: 8, marginTop: 4, borderLeftWidth: 3 },
-  warnText: { flex: 1, fontSize: 11, color: '#37474F', lineHeight: 16 },
+  warnText: { flex: 1, fontSize: 12, color: '#37474F', lineHeight: 16 },
 });
 
 // ── Narrow Ridge Treatment Protocol Display ────────────────
@@ -1641,13 +1641,13 @@ const nrS = StyleSheet.create({
   recommendText: { flex: 1, fontSize: 12, color: '#1565C0', fontWeight: '600', lineHeight: 17 },
   warnings: { marginTop: 8 },
   warningRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: '#FFF8E1', borderRadius: 6, padding: 8, marginBottom: 4, borderLeftWidth: 3 },
-  warningText: { flex: 1, fontSize: 11, color: '#37474F', lineHeight: 16 },
+  warningText: { flex: 1, fontSize: 12, color: '#37474F', lineHeight: 16 },
   blockedCard: { alignItems: 'center', justifyContent: 'center' as const, backgroundColor: '#FFEBEE', borderRadius: 16, padding: 30, marginVertical: 20, borderWidth: 1.5, borderColor: '#EF9A9A', gap: 12 },
   blockedTitle: { fontSize: 18, fontWeight: '700', color: '#B71C1C' },
   blockedText: { fontSize: 14, color: '#5D4037', textAlign: 'center' as const, lineHeight: 20 },
   ridgeBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 10, padding: 12, marginTop: 10, borderWidth: 1 },
   ridgeLabel: { fontSize: 13, fontWeight: '700' },
-  ridgeSubtext: { fontSize: 11, color: '#666', marginTop: 2 },
+  ridgeSubtext: { fontSize: 12, color: '#666', marginTop: 2 },
   noNarrowWarning: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFF3E0', borderRadius: 10, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: '#FFB74D' },
   noNarrowWarningText: { flex: 1, fontSize: 12, color: '#E65100', fontWeight: '600', lineHeight: 17 },
 });
@@ -1720,10 +1720,10 @@ const s = StyleSheet.create({
   ddItemActive: { backgroundColor: '#E3F2FD' },
   ddItemRestricted: { backgroundColor: '#FAFAFA', opacity: 0.6 },
   ddItemTitle: { fontSize: 14, fontWeight: '600', color: '#263238' },
-  ddItemInd: { fontSize: 11, color: '#1565C0', marginTop: 2, fontStyle: 'italic' },
-  ddItemSizes: { fontSize: 11, color: '#78909C', marginTop: 2 },
+  ddItemInd: { fontSize: 12, color: '#1565C0', marginTop: 2, fontStyle: 'italic' },
+  ddItemSizes: { fontSize: 12, color: '#78909C', marginTop: 2 },
   restrictBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, backgroundColor: '#FFEBEE', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, alignSelf: 'flex-start' },
-  restrictText: { fontSize: 10, color: '#E53935', fontWeight: '600' },
+  restrictText: { fontSize: 12, color: '#E53935', fontWeight: '600' },
 
   // Procedure chips (Suggest Me)
   procChip: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: '#E0E0E0', borderRadius: 10, marginBottom: 8, backgroundColor: '#FAFAFA' },
@@ -1778,7 +1778,7 @@ const s = StyleSheet.create({
   guidLabel: { fontSize: 13, color: '#37474F' },
   guidVal: { fontSize: 13, fontWeight: '600', color: '#1565C0' },
   safetyBox: { flexDirection: 'row', gap: 6, backgroundColor: '#FFF3E0', borderRadius: 8, padding: 8, marginTop: 8, alignItems: 'flex-start' },
-  safetyText: { flex: 1, fontSize: 11, color: '#E65100', lineHeight: 16 },
+  safetyText: { flex: 1, fontSize: 12, color: '#E65100', lineHeight: 16 },
 
   // Warnings
   warningBox: { flexDirection: 'row', gap: 8, backgroundColor: '#FFF3E0', borderRadius: 10, padding: 12, marginBottom: 14, alignItems: 'flex-start' },
@@ -1794,11 +1794,11 @@ const s = StyleSheet.create({
   sugSysCard: { backgroundColor: '#F1F8E9', borderRadius: 12, padding: 14, marginBottom: 10, flexDirection: 'row', alignItems: 'stretch', gap: 10 },
   sugSysHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   sugSysName: { fontSize: 14, fontWeight: '700', color: '#263238', flex: 1 },
-  sugSysInd: { fontSize: 11, color: '#1565C0', fontStyle: 'italic', marginBottom: 6, marginLeft: 28 },
+  sugSysInd: { fontSize: 12, color: '#1565C0', fontStyle: 'italic', marginBottom: 6, marginLeft: 28 },
   sugSysSizes: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginLeft: 28 },
   sugSizeBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#C8E6C9', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1.5, borderColor: 'transparent' },
   sugSizeBadgeSelected: { borderColor: '#0D47A1', backgroundColor: '#BBDEFB' },
-  sugSizeText: { fontSize: 11, fontWeight: '600', color: '#2E7D32' },
+  sugSizeText: { fontSize: 12, fontWeight: '600', color: '#2E7D32' },
 
   // Actions
   actions: { marginTop: 16, gap: 10 },
@@ -1823,13 +1823,13 @@ const s = StyleSheet.create({
   riskMeterTrack: { height: 10, backgroundColor: '#ECEFF1', borderRadius: 5, overflow: 'hidden' },
   riskMeterFill: { height: '100%', borderRadius: 5 },
   riskMeterLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  riskMeterLabel: { fontSize: 10, fontWeight: '600' },
+  riskMeterLabel: { fontSize: 12, fontWeight: '600' },
   riskTable: { backgroundColor: '#FAFAFA', borderRadius: 10, overflow: 'hidden', marginBottom: 14 },
   riskTableHeader: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#ECEFF1', paddingVertical: 8, paddingHorizontal: 12 },
   riskTableHCol: { flex: 1, fontSize: 12, fontWeight: '700', color: '#37474F' },
   riskTableRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
   riskTableCell: { fontSize: 13, fontWeight: '600', color: '#263238' },
-  riskTableDetail: { fontSize: 10, color: '#90A4AE', marginTop: 1 },
+  riskTableDetail: { fontSize: 12, color: '#90A4AE', marginTop: 1 },
   riskBadge: { flex: 1, borderRadius: 6, paddingVertical: 3, paddingHorizontal: 6, alignItems: 'center' },
   riskBadgeText: { fontSize: 11, fontWeight: '700' },
   riskTableScore: { flex: 1, fontSize: 14, fontWeight: '700', textAlign: 'center' },
@@ -1839,9 +1839,9 @@ const s = StyleSheet.create({
   riskActionText: { fontSize: 12, color: '#BF360C', flex: 1 },
 
   // Selection & Drilling Protocol
-  selectHint: { fontSize: 11, color: '#78909C', marginBottom: 8, fontStyle: 'italic' },
+  selectHint: { fontSize: 12, color: '#78909C', marginBottom: 8, fontStyle: 'italic' },
   bestBadge: { backgroundColor: '#FFF8E1', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: '#FFD54F' },
-  bestBadgeText: { fontSize: 10, fontWeight: '700', color: '#F57F17' },
+  bestBadgeText: { fontSize: 11, fontWeight: '700', color: '#F57F17' },
   safetyChip: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, marginTop: 6, borderWidth: 1 },
   safetyChipBlocked: { backgroundColor: '#FFEBEE', borderColor: '#FFCDD2' },
   safetyChipWarn: { backgroundColor: '#FFF3E0', borderColor: '#FFE0B2' },

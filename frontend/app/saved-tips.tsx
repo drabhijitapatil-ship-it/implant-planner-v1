@@ -295,7 +295,7 @@ const s = StyleSheet.create({
     borderRadius: 3 
   },
   evTxt: { 
-    fontSize: 11, 
+    fontSize: 12, 
     fontWeight: '600' 
   },
   cardBody: { 

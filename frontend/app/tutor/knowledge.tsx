@@ -136,7 +136,7 @@ export default function TutorKnowledge() {
 const s = StyleSheet.create({
   id: { fontSize: 12, fontWeight: '800', color: RC.primary },
   stmt: { fontSize: 14, color: RC.text, marginTop: 8, lineHeight: 20 },
-  small: { fontSize: 11, color: RC.sub, marginTop: 4, lineHeight: 16 },
+  small: { fontSize: 12, color: RC.sub, marginTop: 4, lineHeight: 16 },
   h: { fontSize: 12, fontWeight: '800', color: RC.text, textTransform: 'uppercase' },
   pRow: { flexDirection: 'row', paddingVertical: 4, gap: 8 },
   pName: { flex: 1, fontSize: 13, color: RC.text, fontWeight: '600' },

@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9, paddingHorizontal: 12, fontSize: 14, color: '#1e2a44',
     backgroundColor: '#FFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
-  helper: { fontSize: 11, color: '#78909C', marginTop: 4 },
+  helper: { fontSize: 12, color: '#78909C', marginTop: 4 },
 });
 
 const calStyles = StyleSheet.create({
