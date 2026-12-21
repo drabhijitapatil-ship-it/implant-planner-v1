@@ -58,10 +58,10 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
   return (
     <View style={styles.section} testID="assistant-card" data-testid="assistant-card">
       <View style={styles.headerRow}>
-        <Text style={styles.sectionTitle}>Assistant</Text>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>Assistant</Text>
         {canManage ? (
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.pill}
               onPress={() => { setPickId(procedure.assistant_id || ''); setPickName(procedure.assistant_name || ''); setOpen(true); }}
               testID="assistant-change-btn"
@@ -71,7 +71,7 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
               <Text style={styles.pillTxt}>{hasAssistant ? 'Change' : 'Add'}</Text>
             </TouchableOpacity>
             {hasAssistant ? (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[styles.pill, styles.pillDanger]}
                 onPress={confirmRemove}
                 disabled={saving}
@@ -107,7 +107,7 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
           <View style={styles.sheet}>
             <View style={styles.headerRow}>
               <Text style={styles.sheetTitle}>{hasAssistant ? 'Change assistant' : 'Add assistant'}</Text>
-              <TouchableOpacity onPress={() => setOpen(false)} style={{ padding: 6 }} testID="assistant-modal-close">
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setOpen(false)} style={{ padding: 6 }} testID="assistant-modal-close">
                 <Ionicons name="close" size={22} color="#666" />
               </TouchableOpacity>
             </View>
@@ -118,7 +118,7 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
               excludeIds={[procedure.student_id, procedure.created_by_id]}
               helper="Only Postgraduate Students can be assistants. The selected student is notified once Phase 1 is approved."
             />
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.saveBtn, (saving || pickId === (procedure.assistant_id || '')) && { opacity: 0.5 }]}
               disabled={saving || pickId === (procedure.assistant_id || '')}
               onPress={() => save(pickId)}

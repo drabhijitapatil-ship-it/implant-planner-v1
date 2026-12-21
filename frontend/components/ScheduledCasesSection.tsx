@@ -114,7 +114,7 @@ function AutoclaveRow({ caseId, locked, marked, markedAt, onToggled }: Autoclave
 
   const canInteract = !locked;
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       onPress={toggle}
       activeOpacity={canInteract ? 0.7 : 1}
       disabled={busy || !canInteract}
@@ -192,7 +192,7 @@ export function ScheduledCasesSection({ router }: { router: any }) {
           </View>
         )}
         <View style={{ flex: 1 }} />
-        <TouchableOpacity onPress={load} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID="scheduled-refresh">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh" onPress={load} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID="scheduled-refresh">
           <Ionicons name="refresh" size={16} color="#78909C" />
         </TouchableOpacity>
       </View>
@@ -220,7 +220,7 @@ export function ScheduledCasesSection({ router }: { router: any }) {
                 const marked = !!c.instruments_autoclaved?.marked;
                 const consentUploaded = !!c.consent_uploaded;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={c.id}
                     style={styles.card}
                     onPress={() => router.push(`/procedures/${c.id}`)}
@@ -277,7 +277,7 @@ export function ScheduledCasesSection({ router }: { router: any }) {
             </View>
           ))}
           {cases.length > 5 && (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={() => setShowAll(!showAll)}
               style={styles.showMoreBtn}
               testID="scheduled-show-more-btn"

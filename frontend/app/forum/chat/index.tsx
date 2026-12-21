@@ -51,11 +51,11 @@ export default function ChatListScreen() {
         <BackButton testID="chat-back-btn" />
         <View style={s.segmentWrap}>
           <View style={s.segment}>
-            <TouchableOpacity style={s.segmentBtn} onPress={() => router.replace('/forum' as any)}>
+            <TouchableOpacity accessibilityRole="button" style={s.segmentBtn} onPress={() => router.replace('/forum' as any)}>
               <Ionicons name="chatbubbles-outline" size={14} color="#1565C0" />
               <Text style={s.segmentTxt}>Forum</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[s.segmentBtn, s.segmentBtnActive]} disabled>
+            <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: true, disabled: true }} style={[s.segmentBtn, s.segmentBtnActive]} disabled>
               <Ionicons name="chatbox-ellipses" size={14} color="#FFF" />
               <Text style={s.segmentTxtActive}>Chat</Text>
             </TouchableOpacity>
@@ -65,9 +65,9 @@ export default function ChatListScreen() {
       </View>
       <View style={s.searchBar}>
         <Ionicons name="search" size={18} color="#90A4AE" />
-        <TextInput style={s.searchInput} placeholder="Search groups..." value={q} onChangeText={setQ} returnKeyType="search" onSubmitEditing={load} />
+        <TextInput accessibilityLabel="Search groups" style={s.searchInput} placeholder="Search groups..." value={q} onChangeText={setQ} returnKeyType="search" onSubmitEditing={load} />
       </View>
-      <TouchableOpacity style={s.newGroupBtn} onPress={() => router.push('/forum/chat/create' as any)} testID="new-group-btn" accessibilityLabel="new-group-btn" /* @ts-ignore */ data-testid="new-group-btn">
+      <TouchableOpacity accessibilityRole="button" style={s.newGroupBtn} onPress={() => router.push('/forum/chat/create' as any)} testID="new-group-btn" accessibilityLabel="New group" /* @ts-ignore */ data-testid="new-group-btn">
         <View style={s.newGroupIcon}><Ionicons name="people" size={20} color="#FFF" /></View>
         <Text style={s.newGroupTxt}>Start New Group Chat</Text>
         <Ionicons name="add" size={22} color="#FFF" />
@@ -79,7 +79,7 @@ export default function ChatListScreen() {
           contentContainerStyle={{ padding: 12, paddingBottom: 40 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
           renderItem={({ item }) => (
-            <TouchableOpacity style={s.row} onPress={() => router.push(`/forum/chat/${item.id}` as any)} testID={`chat-group-${item.id}`} accessibilityLabel={`chat-group-${item.id}`} /* @ts-ignore */ data-testid={`chat-group-${item.id}`}>
+            <TouchableOpacity accessibilityRole="button" style={s.row} onPress={() => router.push(`/forum/chat/${item.id}` as any)} testID={`chat-group-${item.id}`} accessibilityLabel={`${item.name}${(item.unread_count || 0) > 0 ? `, ${item.unread_count} unread` : ""}`} /* @ts-ignore */ data-testid={`chat-group-${item.id}`}>
               <View style={s.avatar}>
                 {item.kind === 'all_staff' ? <Ionicons name="business" size={22} color="#FFF" /> : item.kind === 'dm' ? <Ionicons name="person" size={22} color="#FFF" /> : <Ionicons name="people" size={22} color="#FFF" />}
               </View>

@@ -78,7 +78,7 @@ export default function TutorLiterature() {
               </View>
               <Text style={s.cite}>{p.cite}</Text>
               <Text style={u.label}>Key point (edit before adding)</Text>
-              <TextInput style={[u.input, { minHeight: 70 }]} multiline value={kp[p.id] ?? p.triage.key_point} onChangeText={t => setKp(k => ({ ...k, [p.id]: t }))} editable={d.can_run} />
+              <TextInput accessibilityLabel="Key point (edit before adding)" style={[u.input, { minHeight: 70 }]} multiline value={kp[p.id] ?? p.triage.key_point} onChangeText={t => setKp(k => ({ ...k, [p.id]: t }))} editable={d.can_run} />
               {!!p.triage.note && <Text style={s.small}>Curator: {p.triage.note}</Text>}
               {[...p.triage.affected_entries, ...p.triage.affected_rules].length > 0 && (
                 <View style={[u.row, { flexWrap: 'wrap', gap: 6, marginTop: 6 }]}>
@@ -95,8 +95,8 @@ export default function TutorLiterature() {
                 </View>
               )}
               <View style={[u.row, { gap: 14, marginTop: 8 }]}>
-                {!!p.doi && <TouchableOpacity onPress={() => Linking.openURL(`https://doi.org/${p.doi}`)}><Text style={s.link}>DOI {p.doi}</Text></TouchableOpacity>}
-                <TouchableOpacity onPress={() => Linking.openURL(`https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`)}><Text style={s.link}>PubMed {p.pmid}</Text></TouchableOpacity>
+                {!!p.doi && <TouchableOpacity accessibilityRole="button" onPress={() => Linking.openURL(`https://doi.org/${p.doi}`)}><Text style={s.link}>DOI {p.doi}</Text></TouchableOpacity>}
+                <TouchableOpacity accessibilityRole="button" onPress={() => Linking.openURL(`https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`)}><Text style={s.link}>PubMed {p.pmid}</Text></TouchableOpacity>
               </View>
               {d.can_run && (
                 <View style={[u.row, { gap: 8, marginTop: 10 }]}>

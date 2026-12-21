@@ -67,13 +67,13 @@ export default function WhatsNewScreen() {
       {/* Header Block */}
       <View style={styles.headerContainer}>
         {isHistory ? (
-          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backButton} onPress={() => router.back()}>
             <Ionicons name="arrow-back" size={24} color="#0F172A" />
           </TouchableOpacity>
         ) : (
           <View style={{ width: 24 }} />
         )}
-        <Text style={styles.headerTitle}>What's new</Text>
+        <Text accessibilityRole="header" style={styles.headerTitle}>What's new</Text>
         <View style={{ width: 24 }} />
       </View>
 
@@ -118,7 +118,7 @@ export default function WhatsNewScreen() {
 
       {!isHistory && (
         <View style={styles.bottomBar}>
-          <TouchableOpacity style={styles.primary} onPress={gotIt} disabled={busy} testID="whatsnew-gotit-btn">
+          <TouchableOpacity accessibilityRole="button" style={styles.primary} onPress={gotIt} disabled={busy} testID="whatsnew-gotit-btn">
             {busy ? <ActivityIndicator color="#FFF" /> : <Text style={styles.primaryText}>Got it — take me to my dashboard</Text>}
           </TouchableOpacity>
         </View>

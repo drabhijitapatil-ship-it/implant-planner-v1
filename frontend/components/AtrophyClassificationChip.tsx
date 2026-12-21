@@ -271,7 +271,7 @@ export const AtrophyClassificationChip: React.FC<Props> = (p) => {
                   {isOpen ? opt.description : shortTxt}
                 </Text>
                 {hasMore ? (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     onPress={() => setExpanded(prev => ({ ...prev, [i]: !prev[i] }))}
                     style={{ marginTop: 4, flexDirection: 'row', alignItems: 'center', gap: 4 }}
                     testID={`atrophy-option-toggle-${p.arch}-${i}`}

@@ -34,14 +34,14 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
         <Text selectable style={{ fontSize: 12, color: '#78909C', marginTop: 10, textAlign: 'center' }}>
           {String(error?.message || error)}
         </Text>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => retry()}
           style={{ marginTop: 20, backgroundColor: '#1565C0', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 }}
           testID="consent-sign-retry-btn"
         >
           <Text style={{ color: '#FFF', fontWeight: '700' }}>Try Again</Text>
         </TouchableOpacity>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => globalRouter.back()}
           style={{ marginTop: 10, paddingHorizontal: 24, paddingVertical: 10 }}
           testID="consent-sign-error-back-btn"
@@ -183,7 +183,7 @@ export default function ConsentSignScreen() {
 
         {(content?.sections || []).map((sec: any, i: number) => (
           <View key={i} testID={`consent-section-${i + 1}`}>
-            <Text style={s.sectionTitle}>{sec.title}</Text>
+            <Text accessibilityRole="header" style={s.sectionTitle}>{sec.title}</Text>
             <Text style={s.sectionBody}>{sec.body}</Text>
           </View>
         ))}
@@ -192,7 +192,7 @@ export default function ConsentSignScreen() {
         <Text style={[s.sectionLabel, { marginTop: 18 }]}>Consent Statement — Patient's Language</Text>
         <View style={s.langRow}>
           {LANGS.map(l => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={l.code}
               style={[s.langChip, lang === l.code && s.langChipActive]}
               onPress={() => setLang(l.code as any)}
@@ -208,7 +208,7 @@ export default function ConsentSignScreen() {
         </View>
 
         {/* Explanation confirmation */}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(confirmed) }}
           style={s.checkRow}
           onPress={() => setConfirmed(!confirmed)}
           activeOpacity={0.8}
@@ -227,7 +227,7 @@ export default function ConsentSignScreen() {
         {/* Signature pad */}
         <View style={s.sigHeaderRow}>
           <Text style={s.sectionLabel}>Patient Signature</Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => setStrokes([])}
             disabled={strokes.length === 0}
             style={[s.clearBtn, strokes.length === 0 && { opacity: 0.4 }]}
@@ -255,7 +255,7 @@ export default function ConsentSignScreen() {
           </View>
         )}
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[s.submitBtn, (submitting || totalPts < 8 || !confirmed) && s.submitBtnDim]}
           onPress={submit}
           disabled={submitting}

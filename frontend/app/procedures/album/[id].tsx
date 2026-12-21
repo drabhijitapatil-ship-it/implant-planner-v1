@@ -192,7 +192,7 @@ export default function AlbumBuilderScreen() {
   const stepIdx = STEPS.findIndex((s) => s.key === step);
 
   const renderReq = (r: Requirement) => (
-    <TouchableOpacity key={r.key} style={styles.reqRow} onPress={() => { if (canEdit) { setReasonPick(false); setPicker(r); } }} testID={`req-${r.key}`}>
+    <TouchableOpacity accessibilityRole="button" key={r.key} style={styles.reqRow} onPress={() => { if (canEdit) { setReasonPick(false); setPicker(r); } }} testID={`req-${r.key}`}>
       {r.photo ? <Image source={{ uri: photoFileUrl(r.photo, procedureId, 'thumb', token) }} style={styles.reqThumb} resizeMode="cover" />
         : <View style={[styles.reqThumb, styles.reqMissing]}><Ionicons name={r.status === 'not_available' ? 'remove-circle-outline' : 'image-outline'} size={20} color={STATUS_COLOR[r.status]} /></View>}
       <View style={{ flex: 1 }}>
@@ -207,10 +207,10 @@ export default function AlbumBuilderScreen() {
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} testID="album-back"><Ionicons name="arrow-back" size={24} color="#263238" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.backBtn} testID="album-back"><Ionicons name="arrow-back" size={24} color="#263238" /></TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerKicker}>Phase 4 · Patient Photograph</Text>
-          <Text style={styles.headerTitle}>{album?.name || 'Case album'}</Text>
+          <Text accessibilityRole="header" style={styles.headerTitle}>{album?.name || 'Case album'}</Text>
         </View>
         {busy && <ActivityIndicator color="#AD1457" />}
       </View>
@@ -223,7 +223,7 @@ export default function AlbumBuilderScreen() {
         <>
           <View style={styles.stepper} testID="album-stepper">
             {STEPS.map((s, i) => (
-              <TouchableOpacity key={s.key} style={styles.stepItem} disabled={!canEdit || (i > 0 && !req.complete)} onPress={() => goStep(s.key)} testID={`step-${s.key}`}>
+              <TouchableOpacity accessibilityRole="button" key={s.key} style={styles.stepItem} disabled={!canEdit || (i > 0 && !req.complete)} onPress={() => goStep(s.key)} testID={`step-${s.key}`}>
                 <View style={[styles.stepDot, i <= stepIdx && styles.stepDotOn, i > 0 && !req.complete && styles.stepDotLocked]}><Text style={styles.stepNum}>{i + 1}</Text></View>
                 <Text style={[styles.stepLabel, i === stepIdx && { color: '#AD1457', fontWeight: '700' }]}>{s.label}</Text>
               </TouchableOpacity>
@@ -231,7 +231,7 @@ export default function AlbumBuilderScreen() {
           </View>
           <Animated.ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
             {step !== 'match_photos' && !req.complete && (
-              <TouchableOpacity style={styles.warnBox} onPress={() => goStep('match_photos')} testID="incomplete-banner">
+              <TouchableOpacity accessibilityRole="button" style={styles.warnBox} onPress={() => goStep('match_photos')} testID="incomplete-banner">
                 <Ionicons name="alert-circle-outline" size={18} color="#E65100" />
                 <Text style={styles.warnText}>{req.required_total - req.ready} required photo(s) are missing since this album was set up — tap to match them.</Text>
               </TouchableOpacity>
@@ -260,7 +260,7 @@ export default function AlbumBuilderScreen() {
                           <Text style={styles.tabHead}>Other photos in this phase</Text>
                           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 6 }}>
                             {others.map((p) => (
-                              <TouchableOpacity key={p.id} style={{ width: 104 }} onPress={() => canEdit && setUseFor(p)} testID={`other-photo-${p.id}`}>
+                              <TouchableOpacity accessibilityRole="button" key={p.id} style={{ width: 104 }} onPress={() => canEdit && setUseFor(p)} testID={`other-photo-${p.id}`}>
                                 <Image source={{ uri: photoFileUrl(p, procedureId, 'thumb', token) }} style={{ width: 104, height: 78, borderRadius: 8, backgroundColor: '#ECEFF1' }} resizeMode="cover" />
                                 <Text style={styles.otherLabel} numberOfLines={2}>{p.label_text || 'Unlabelled'}</Text>
                                 <Text style={styles.useFor}>Use for…</Text>
@@ -278,7 +278,7 @@ export default function AlbumBuilderScreen() {
                     <Text style={styles.groupLabel}>Live preview · {meta.layouts.find((l) => l.key === album.layout)?.label || album.layout} · {pages.page_count} page{pages.page_count === 1 ? '' : 's'}</Text>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
                       {meta.layouts.map((l) => (
-                        <TouchableOpacity key={l.key} style={[styles.chip, album.layout === l.key && styles.chipActive]} disabled={!canEdit || !!busy || album.layout === l.key} onPress={() => patch({ layout: l.key }, 'layout')} testID={`preview-layout-${l.key}`}>
+                        <TouchableOpacity accessibilityRole="button" key={l.key} style={[styles.chip, album.layout === l.key && styles.chipActive]} disabled={!canEdit || !!busy || album.layout === l.key} onPress={() => patch({ layout: l.key }, 'layout')} testID={`preview-layout-${l.key}`}>
                           <Text style={[styles.chipText, album.layout === l.key && styles.chipTextActive]}>{l.label}</Text>
                         </TouchableOpacity>
                       ))}
@@ -286,7 +286,7 @@ export default function AlbumBuilderScreen() {
                     </ScrollView>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingBottom: 4 }}>
                       {pages.pages.map((p) => (
-                        <TouchableOpacity key={p.index} onPress={() => setViewerAt(p.index - 1)} activeOpacity={0.8} testID={`preview-thumb-${p.index}`}>
+                        <TouchableOpacity accessibilityRole="button" key={p.index} onPress={() => setViewerAt(p.index - 1)} activeOpacity={0.8} testID={`preview-thumb-${p.index}`}>
                           <AlbumPage page={p} width={Math.min(200, width * 0.45)} theme={theme} token={token} />
                           <Text style={styles.pageNum}>Page {p.index}{p.index === 1 ? ' · Cover' : ''}</Text>
                         </TouchableOpacity>
@@ -295,7 +295,7 @@ export default function AlbumBuilderScreen() {
                   </View>
                 )}
                 {canEdit && (
-                  <TouchableOpacity style={[styles.primaryBtn, (!req.complete || !sel || sel.unlabelled_selected > 0 || !sel.selected) && { opacity: 0.45 }]} disabled={!req.complete || !sel || sel.unlabelled_selected > 0 || !sel.selected || !!busy} onPress={() => goStep('layout')} testID="next-layout">
+                  <TouchableOpacity accessibilityRole="button" style={[styles.primaryBtn, (!req.complete || !sel || sel.unlabelled_selected > 0 || !sel.selected) && { opacity: 0.45 }]} disabled={!req.complete || !sel || sel.unlabelled_selected > 0 || !sel.selected || !!busy} onPress={() => goStep('layout')} testID="next-layout">
                     <Text style={styles.primaryText}>Next: choose layout</Text>
                   </TouchableOpacity>
                 )}
@@ -307,24 +307,24 @@ export default function AlbumBuilderScreen() {
                 <Text style={styles.groupLabel}>Layout (pages 2 onward)</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
                   {meta.layouts.map((l) => (
-                    <TouchableOpacity key={l.key} style={[styles.chip, album.layout === l.key && styles.chipActive]} onPress={() => canEdit && patch({ layout: l.key })} testID={`layout-${l.key}`}>
+                    <TouchableOpacity accessibilityRole="button" key={l.key} style={[styles.chip, album.layout === l.key && styles.chipActive]} onPress={() => canEdit && patch({ layout: l.key })} testID={`layout-${l.key}`}>
                       <Text style={[styles.chipText, album.layout === l.key && styles.chipTextActive]}>{l.label}</Text>
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
                 {album.layout === 'timeline' && (
                   <View><Text style={styles.groupLabel}>Timeline tab</Text><View style={styles.chipWrap}>
-                    {Object.entries(TAB_LABELS).map(([k, l]) => <TouchableOpacity key={k} style={[styles.chipSm, opts.timeline_tab === k && styles.chipActive]} onPress={() => canEdit && patch({ options: { timeline_tab: k } })}><Text style={[styles.chipText, opts.timeline_tab === k && styles.chipTextActive]}>{l}</Text></TouchableOpacity>)}
+                    {Object.entries(TAB_LABELS).map(([k, l]) => <TouchableOpacity accessibilityRole="button" key={k} style={[styles.chipSm, opts.timeline_tab === k && styles.chipActive]} onPress={() => canEdit && patch({ options: { timeline_tab: k } })}><Text style={[styles.chipText, opts.timeline_tab === k && styles.chipTextActive]}>{l}</Text></TouchableOpacity>)}
                   </View></View>
                 )}
                 <Text style={styles.groupLabel}>View for before / after and the cover</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  {Object.entries(meta.views).map(([k, l]) => <TouchableOpacity key={k} style={[styles.chip, opts.matched_view === k && styles.chipActive]} onPress={() => canEdit && patch({ options: { matched_view: k } })} testID={`view-${k}`}><Text style={[styles.chipText, opts.matched_view === k && styles.chipTextActive]}>{l}</Text></TouchableOpacity>)}
+                  {Object.entries(meta.views).map(([k, l]) => <TouchableOpacity accessibilityRole="button" key={k} style={[styles.chip, opts.matched_view === k && styles.chipActive]} onPress={() => canEdit && patch({ options: { matched_view: k } })} testID={`view-${k}`}><Text style={[styles.chipText, opts.matched_view === k && styles.chipTextActive]}>{l}</Text></TouchableOpacity>)}
                 </ScrollView>
                 <Text style={styles.groupLabel}>Format</Text>
-                <View style={styles.chipWrap}>{meta.formats.map((f) => <TouchableOpacity key={f.key} style={[styles.chipSm, album.format === f.key && styles.chipActive]} onPress={() => canEdit && patch({ format: f.key })} testID={`format-${f.key}`}><Text style={[styles.chipText, album.format === f.key && styles.chipTextActive]}>{f.label}</Text></TouchableOpacity>)}</View>
+                <View style={styles.chipWrap}>{meta.formats.map((f) => <TouchableOpacity accessibilityRole="button" key={f.key} style={[styles.chipSm, album.format === f.key && styles.chipActive]} onPress={() => canEdit && patch({ format: f.key })} testID={`format-${f.key}`}><Text style={[styles.chipText, album.format === f.key && styles.chipTextActive]}>{f.label}</Text></TouchableOpacity>)}</View>
                 <Text style={styles.groupLabel}>Backdrop</Text>
-                <View style={styles.chipWrap}>{meta.backdrops.map((b) => <TouchableOpacity key={b} style={[styles.chipSm, album.backdrop === b && styles.chipActive]} onPress={() => canEdit && patch({ backdrop: b })} testID={`backdrop-${b}`}><View style={[styles.swatch, { backgroundColor: pages?.theme?.[b]?.bg || '#000' }]} /><Text style={[styles.chipText, album.backdrop === b && styles.chipTextActive]}>{b[0].toUpperCase() + b.slice(1)}</Text></TouchableOpacity>)}</View>
+                <View style={styles.chipWrap}>{meta.backdrops.map((b) => <TouchableOpacity accessibilityRole="button" key={b} style={[styles.chipSm, album.backdrop === b && styles.chipActive]} onPress={() => canEdit && patch({ backdrop: b })} testID={`backdrop-${b}`}><View style={[styles.swatch, { backgroundColor: pages?.theme?.[b]?.bg || '#000' }]} /><Text style={[styles.chipText, album.backdrop === b && styles.chipTextActive]}>{b[0].toUpperCase() + b.slice(1)}</Text></TouchableOpacity>)}</View>
                 <Text style={styles.groupLabel}>Options</Text>
                 <View style={styles.optionsBox}>
                   {([['captions', 'Labels'], ['dates', 'Dates'], ['footer', 'Department footer']] as const).map(([k, l]) => (
@@ -338,8 +338,8 @@ export default function AlbumBuilderScreen() {
                 <Text style={styles.groupLabel}>Preview · cover and first pages</Text>
                 <View style={{ paddingHorizontal: 16, gap: 14 }}>{pages?.pages.slice(0, 3).map((p) => <AlbumPage key={p.index} page={p} width={pageW} theme={theme} token={token} />)}</View>
                 <View style={styles.exportRow}>
-                  <TouchableOpacity style={styles.secondaryBtn} onPress={() => goStep('match_photos')} testID="back-photos"><Text style={styles.secondaryText}>Back to photos</Text></TouchableOpacity>
-                  {canEdit && <TouchableOpacity style={[styles.primaryBtn, { flex: 1, marginTop: 0 }]} onPress={() => goStep('album')} disabled={!!busy} testID="create-album"><Text style={styles.primaryText}>Create album</Text></TouchableOpacity>}
+                  <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={() => goStep('match_photos')} testID="back-photos"><Text style={styles.secondaryText}>Back to photos</Text></TouchableOpacity>
+                  {canEdit && <TouchableOpacity accessibilityRole="button" style={[styles.primaryBtn, { flex: 1, marginTop: 0 }]} onPress={() => goStep('album')} disabled={!!busy} testID="create-album"><Text style={styles.primaryText}>Create album</Text></TouchableOpacity>}
                 </View>
               </View>
             )}
@@ -349,7 +349,7 @@ export default function AlbumBuilderScreen() {
                 <Text style={styles.groupLabel}>Cover (page 1)</Text>
                 <View style={styles.optionsBox}>
                   <Text style={styles.fieldLabel}>Title</Text>
-                  <TextInput value={coverTitle} onChangeText={(t) => { setCoverTitle(t); setCoverDirty(true); }} style={styles.input} editable={canEdit} maxLength={80} testID="cover-title" />
+                  <TextInput accessibilityLabel="Title" value={coverTitle} onChangeText={(t) => { setCoverTitle(t); setCoverDirty(true); }} style={styles.input} editable={canEdit} maxLength={80} testID="cover-title" />
                   <Text style={styles.fieldLabel}>Procedure (read-only)</Text>
                   <Text style={styles.readonly}>{pages?.pages[0]?.header.sub}</Text>
                   <Text style={styles.fieldLabel}>Case summary ({coverSummary.length}/1200)</Text>
@@ -357,14 +357,14 @@ export default function AlbumBuilderScreen() {
                   <View style={styles.optRow}><Text style={styles.optLabel}>Key details table</Text><Switch value={album.cover?.show_details !== false} onValueChange={(v) => patch({ cover: { show_details: v } })} disabled={!canEdit} testID="cover-details" /></View>
                   {canEdit && (
                     <View style={{ flexDirection: 'row', gap: 8, paddingBottom: 12 }}>
-                      <TouchableOpacity style={styles.secondaryBtn} onPress={() => patch({ cover: { title: null, summary: null } })} testID="cover-restore"><Text style={styles.secondaryText}>Restore the draft</Text></TouchableOpacity>
-                      <TouchableOpacity style={[styles.primaryBtn, { flex: 1, marginTop: 0 }, !coverDirty && { opacity: 0.5 }]} disabled={!coverDirty || !!busy} onPress={() => patch({ cover: { title: coverTitle, summary: coverSummary } })} testID="cover-save"><Text style={styles.primaryText}>Save cover</Text></TouchableOpacity>
+                      <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={() => patch({ cover: { title: null, summary: null } })} testID="cover-restore"><Text style={styles.secondaryText}>Restore the draft</Text></TouchableOpacity>
+                      <TouchableOpacity accessibilityRole="button" style={[styles.primaryBtn, { flex: 1, marginTop: 0 }, !coverDirty && { opacity: 0.5 }]} disabled={!coverDirty || !!busy} onPress={() => patch({ cover: { title: coverTitle, summary: coverSummary } })} testID="cover-save"><Text style={styles.primaryText}>Save cover</Text></TouchableOpacity>
                     </View>
                   )}
                 </View>
                 <View style={styles.exportRow}>
-                  <TouchableOpacity style={styles.secondaryBtn} onPress={() => goStep('match_photos')} testID="change-photos"><Text style={styles.secondaryText}>Change photos</Text></TouchableOpacity>
-                  <TouchableOpacity style={styles.secondaryBtn} onPress={() => goStep('layout')} testID="change-layout"><Text style={styles.secondaryText}>Change layout</Text></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={() => goStep('match_photos')} testID="change-photos"><Text style={styles.secondaryText}>Change photos</Text></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={() => goStep('layout')} testID="change-layout"><Text style={styles.secondaryText}>Change layout</Text></TouchableOpacity>
                 </View>
                 <Text style={styles.groupLabel}>Pages · {pages?.page_count || 0}</Text>
                 <View style={{ paddingHorizontal: 16, gap: 14 }}>
@@ -380,7 +380,7 @@ export default function AlbumBuilderScreen() {
                   {everApproved && <Text style={styles.optHint}>Approved by {album.approval.approved_by_name} · {fmtDate(album.approval.approved_at)} · version {album.approval.approved_version}. You can keep editing and regenerating — changes don't need approval again.</Text>}
                   {album.status === 'returned' && !!album.approval.return_note && <Text style={styles.returnNote} testID="return-note">“{album.approval.return_note}” — {album.approval.returned_by_name}</Text>}
                   {canEdit && !everApproved && (album.status === 'draft' || album.status === 'returned') && (
-                    <TouchableOpacity style={[styles.primaryBtn, { marginHorizontal: 0 }, (!req.complete || !!busy) && { opacity: 0.5 }]} disabled={!req.complete || !!busy} onPress={() => approvalAction('submit')} testID="album-submit">
+                    <TouchableOpacity accessibilityRole="button" style={[styles.primaryBtn, { marginHorizontal: 0 }, (!req.complete || !!busy) && { opacity: 0.5 }]} disabled={!req.complete || !!busy} onPress={() => approvalAction('submit')} testID="album-submit">
                       <Text style={styles.primaryText}>{submitLabel}</Text>
                     </TouchableOpacity>
                   )}
@@ -389,16 +389,16 @@ export default function AlbumBuilderScreen() {
                     <View style={{ gap: 8, marginTop: 8 }}>
                       {returning ? (
                         <View style={{ gap: 8 }}>
-                          <TextInput value={returnNote} onChangeText={setReturnNote} placeholder="What should change? (required)" placeholderTextColor="#90A4AE" style={styles.input} maxLength={600} testID="return-note-input" />
+                          <TextInput accessibilityLabel="What should change? (required)" value={returnNote} onChangeText={setReturnNote} placeholder="What should change? (required)" placeholderTextColor="#90A4AE" style={styles.input} maxLength={600} testID="return-note-input" />
                           <View style={{ flexDirection: 'row', gap: 8 }}>
-                            <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReturning(false)}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-                            <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#C62828' }, returnNote.trim().length < 3 && { opacity: 0.5 }]} disabled={returnNote.trim().length < 3 || !!busy} onPress={() => { approvalAction('return', returnNote.trim()); setReturning(false); setReturnNote(''); }} testID="album-return-confirm"><Text style={styles.exportText}>Return</Text></TouchableOpacity>
+                            <TouchableOpacity accessibilityRole="button" style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReturning(false)}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
+                            <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: '#C62828' }, returnNote.trim().length < 3 && { opacity: 0.5 }]} disabled={returnNote.trim().length < 3 || !!busy} onPress={() => { approvalAction('return', returnNote.trim()); setReturning(false); setReturnNote(''); }} testID="album-return-confirm"><Text style={styles.exportText}>Return</Text></TouchableOpacity>
                           </View>
                         </View>
                       ) : (
                         <View style={{ flexDirection: 'row', gap: 8 }}>
-                          <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReturning(true)} testID="album-return"><Text style={[styles.secondaryText, { color: '#C62828' }]}>Return with note</Text></TouchableOpacity>
-                          <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#2E7D32' }, !!busy && { opacity: 0.6 }]} disabled={!!busy} onPress={() => approvalAction('approve')} testID="album-approve"><Text style={styles.exportText}>{stage === 'supervisor' && !isIncharge ? 'Approve (to In-charge)' : 'Approve'}</Text></TouchableOpacity>
+                          <TouchableOpacity accessibilityRole="button" style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReturning(true)} testID="album-return"><Text style={[styles.secondaryText, { color: '#C62828' }]}>Return with note</Text></TouchableOpacity>
+                          <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: '#2E7D32' }, !!busy && { opacity: 0.6 }]} disabled={!!busy} onPress={() => approvalAction('approve')} testID="album-approve"><Text style={styles.exportText}>{stage === 'supervisor' && !isIncharge ? 'Approve (to In-charge)' : 'Approve'}</Text></TouchableOpacity>
                         </View>
                       )}
                     </View>
@@ -410,18 +410,18 @@ export default function AlbumBuilderScreen() {
                   {Object.entries(USE_LABELS).map(([k, l]) => {
                     const allowed = pages?.allowed_uses?.includes(k);
                     return (
-                      <TouchableOpacity key={k} style={[styles.chipSm, use === k && styles.chipActive, !allowed && { opacity: 0.45 }]} onPress={() => allowed ? setUse(k) : showAlert('Not consented', `The patient has not consented to ${l.toLowerCase()} use.`)} testID={`use-${k}`}>
+                      <TouchableOpacity accessibilityRole="button" key={k} style={[styles.chipSm, use === k && styles.chipActive, !allowed && { opacity: 0.45 }]} onPress={() => allowed ? setUse(k) : showAlert('Not consented', `The patient has not consented to ${l.toLowerCase()} use.`)} testID={`use-${k}`}>
                         <Ionicons name={allowed ? 'checkmark-circle' : 'close-circle'} size={14} color={use === k ? '#FFF' : allowed ? '#2E7D32' : '#C62828'} /><Text style={[styles.chipText, use === k && styles.chipTextActive]}>{l}</Text>
                       </TouchableOpacity>
                     );
                   })}
                 </View>
                 <View style={styles.exportRow}>
-                  <TouchableOpacity style={[styles.exportBtn, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('pdf')} disabled={!!busy} testID="export-pdf">{busy === 'pdf' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="document-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PDF</Text></TouchableOpacity>
-                  <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#1565C0' }, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('png')} disabled={!!busy} testID="export-png">{busy === 'png' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="image-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PNG{pages && pages.page_count > 1 ? ' (ZIP)' : ''}</Text></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('pdf')} disabled={!!busy} testID="export-pdf">{busy === 'pdf' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="document-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PDF</Text></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: '#1565C0' }, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('png')} disabled={!!busy} testID="export-png">{busy === 'png' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="image-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PNG{pages && pages.page_count > 1 ? ' (ZIP)' : ''}</Text></TouchableOpacity>
                 </View>
                 <View style={styles.exportRow}>
-                  <TouchableOpacity style={[styles.exportBtn, { backgroundColor: '#6A1B9A' }, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('pptx')} disabled={!!busy} testID="export-pptx">{busy === 'pptx' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="easel-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PowerPoint (PPTX)</Text></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: '#6A1B9A' }, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('pptx')} disabled={!!busy} testID="export-pptx">{busy === 'pptx' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="easel-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PowerPoint (PPTX)</Text></TouchableOpacity>
                 </View>
                 <Text style={styles.versionText}>Version {album.version}{album.status === 'approved' ? ' · approved' : ''}</Text>
               </View>
@@ -437,7 +437,7 @@ export default function AlbumBuilderScreen() {
       {/* S7a-1 requirement picker */}
       <Modal visible={!!picker} transparent animationType="slide" onRequestClose={() => setPicker(null)}>
         <View style={styles.backdrop}>
-          <TouchableOpacity style={{ flex: 1 }} onPress={() => setPicker(null)} activeOpacity={1} />
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss" style={{ flex: 1 }} onPress={() => setPicker(null)} activeOpacity={1} />
           {picker && req && (
             <View style={styles.sheet} testID="requirement-picker">
               <Text style={styles.sheetTitle}>{picker.label}</Text>
@@ -446,7 +446,7 @@ export default function AlbumBuilderScreen() {
               <Text style={styles.tabHead}>Photos uploaded in Phase {picker.phase} (any tab)</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 8 }}>
                 {(req.requirements.filter((r) => r.phase === picker.phase && r.photo).map((r) => r.photo!) as CasePhoto[]).concat(req.others[String(picker.phase)] || []).filter((p) => !p.mirror).map((p) => (
-                  <TouchableOpacity key={p.id} style={{ width: 110 }} onPress={() => choose(picker, p.id)} testID={`pick-photo-${p.id}`}>
+                  <TouchableOpacity accessibilityRole="button" key={p.id} style={{ width: 110 }} onPress={() => choose(picker, p.id)} testID={`pick-photo-${p.id}`}>
                     <Image source={{ uri: photoFileUrl(p, procedureId, 'thumb', token) }} style={{ width: 110, height: 82, borderRadius: 8, backgroundColor: '#ECEFF1', borderWidth: picker.photo?.id === p.id ? 3 : 0, borderColor: '#AD1457' }} resizeMode="cover" />
                     <Text style={styles.otherLabel} numberOfLines={2}>{p.label_text || 'Unlabelled'}</Text>
                     {!!p.label_text && p.label_text !== picker.label && <Text style={styles.relabel}>will be relabelled</Text>}
@@ -457,19 +457,19 @@ export default function AlbumBuilderScreen() {
                 <View style={styles.reasonBox} testID="reason-list">
                   <Text style={styles.tabHead}>Why is this photograph not available?</Text>
                   {req.reasons.map((x) => (
-                    <TouchableOpacity key={x} style={styles.reasonBtn} onPress={() => notAvailable(picker, x)} disabled={!!busy} testID={`reason-${x.replace(/\W+/g, '-').toLowerCase()}`}>
+                    <TouchableOpacity accessibilityRole="button" key={x} style={styles.reasonBtn} onPress={() => notAvailable(picker, x)} disabled={!!busy} testID={`reason-${x.replace(/\W+/g, '-').toLowerCase()}`}>
                       <Ionicons name="radio-button-off" size={16} color="#6D4C41" /><Text style={styles.reasonText}>{x}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
               )}
               <View style={{ gap: 8 }}>
-                <TouchableOpacity style={styles.primaryBtn} onPress={() => uploadInto(picker)} disabled={!!busy} testID="picker-upload"><Text style={styles.primaryText}>Upload a new photo for this</Text></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" style={styles.primaryBtn} onPress={() => uploadInto(picker)} disabled={!!busy} testID="picker-upload"><Text style={styles.primaryText}>Upload a new photo for this</Text></TouchableOpacity>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                  {picker.required && picker.status !== 'not_available' && <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReasonPick(!reasonPick)} testID="picker-not-available"><Text style={styles.secondaryText}>Not available</Text></TouchableOpacity>}
-                  {!picker.required && picker.status !== 'excluded' && <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => exclude(picker)} testID="picker-exclude"><Text style={styles.secondaryText}>Leave out</Text></TouchableOpacity>}
-                  {(picker.status === 'not_available' || picker.status === 'excluded' || picker.status === 'chosen') && <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => undo(picker)} testID="picker-undo"><Text style={styles.secondaryText}>Undo</Text></TouchableOpacity>}
-                  <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setPicker(null)} testID="picker-close"><Text style={styles.secondaryText}>Close</Text></TouchableOpacity>
+                  {picker.required && picker.status !== 'not_available' && <TouchableOpacity accessibilityRole="button" style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReasonPick(!reasonPick)} testID="picker-not-available"><Text style={styles.secondaryText}>Not available</Text></TouchableOpacity>}
+                  {!picker.required && picker.status !== 'excluded' && <TouchableOpacity accessibilityRole="button" style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => exclude(picker)} testID="picker-exclude"><Text style={styles.secondaryText}>Leave out</Text></TouchableOpacity>}
+                  {(picker.status === 'not_available' || picker.status === 'excluded' || picker.status === 'chosen') && <TouchableOpacity accessibilityRole="button" style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => undo(picker)} testID="picker-undo"><Text style={styles.secondaryText}>Undo</Text></TouchableOpacity>}
+                  <TouchableOpacity accessibilityRole="button" style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setPicker(null)} testID="picker-close"><Text style={styles.secondaryText}>Close</Text></TouchableOpacity>
                 </View>
               </View>
             </View>
@@ -480,13 +480,13 @@ export default function AlbumBuilderScreen() {
       {/* "Use for…" picker for other photos */}
       <Modal visible={!!useFor} transparent animationType="slide" onRequestClose={() => setUseFor(null)}>
         <View style={styles.backdrop}>
-          <TouchableOpacity style={{ flex: 1 }} onPress={() => setUseFor(null)} activeOpacity={1} />
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss" style={{ flex: 1 }} onPress={() => setUseFor(null)} activeOpacity={1} />
           {useFor && req && (
             <View style={styles.sheet} testID="use-for-picker">
               <Text style={styles.sheetTitle}>Use "{useFor.label_text || 'this photo'}" for…</Text>
               <ScrollView style={{ maxHeight: 360 }}>
                 {req.requirements.filter((r) => r.phase === useFor.phase).sort((a, b) => Number(b.status === 'missing') - Number(a.status === 'missing')).map((r) => (
-                  <TouchableOpacity key={r.key} style={styles.reqRow} onPress={() => choose(r, useFor.id)} testID={`usefor-${r.key}`}>
+                  <TouchableOpacity accessibilityRole="button" key={r.key} style={styles.reqRow} onPress={() => choose(r, useFor.id)} testID={`usefor-${r.key}`}>
                     <View style={{ flex: 1 }}><Text style={styles.reqLabel}>{r.label}</Text><Text style={[styles.reqStatus, { color: STATUS_COLOR[r.status] }]}>{STATUS_LABEL[r.status]}</Text></View>
                     <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
                   </TouchableOpacity>
@@ -499,18 +499,18 @@ export default function AlbumBuilderScreen() {
 
       <Modal visible={!!slotCell} transparent animationType="slide" onRequestClose={() => setSlotCell(null)}>
         <View style={styles.backdrop}>
-          <TouchableOpacity style={{ flex: 1 }} onPress={() => setSlotCell(null)} activeOpacity={1} />
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss" style={{ flex: 1 }} onPress={() => setSlotCell(null)} activeOpacity={1} />
           <View style={styles.sheet} testID="slot-picker">
             <Text style={styles.sheetTitle}>Choose a photograph for this slot</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 12 }}>
               {slotPhotos.map((p) => (
-                <TouchableOpacity key={p.id} onPress={() => { patch({ slot_overrides: { [slotCell!.slot_key]: p.id } }); setSlotCell(null); }} style={{ width: 110 }} testID={`slot-photo-${p.id}`}>
+                <TouchableOpacity accessibilityRole="button" key={p.id} onPress={() => { patch({ slot_overrides: { [slotCell!.slot_key]: p.id } }); setSlotCell(null); }} style={{ width: 110 }} testID={`slot-photo-${p.id}`}>
                   <Image source={{ uri: photoFileUrl(p, procedureId, 'thumb', token) }} style={{ width: 110, height: 82, borderRadius: 8, backgroundColor: '#ECEFF1' }} resizeMode="cover" />
                   <Text style={styles.otherLabel} numberOfLines={2}>{p.label_text || 'Unlabelled'}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
-            <TouchableOpacity style={styles.clearBtn} onPress={() => { patch({ slot_overrides: { [slotCell!.slot_key]: null } }); setSlotCell(null); }} testID="slot-clear"><Text style={styles.clearText}>Use automatic fill</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" style={styles.clearBtn} onPress={() => { patch({ slot_overrides: { [slotCell!.slot_key]: null } }); setSlotCell(null); }} testID="slot-clear"><Text style={styles.clearText}>Use automatic fill</Text></TouchableOpacity>
           </View>
         </View>
       </Modal>

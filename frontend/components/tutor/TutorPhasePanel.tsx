@@ -159,13 +159,13 @@ export default function TutorPhasePanel({ caseId, phase, onChanged }: Props) {
           <View style={{ marginTop: 8 }}>
             <View style={u.row}>
               {(['helpful', 'disagree'] as const).map(x => (
-                <TouchableOpacity key={x} style={[s.fb, mine?.v === x && s.fbOn]} onPress={() => run('fb', () => tutorApi.feedback(caseId, phase, runId, f.id, x, notes[key] ?? mine?.note ?? ''))} testID={`fb-${x}-${f.id}`}>
+                <TouchableOpacity accessibilityRole="button" key={x} style={[s.fb, mine?.v === x && s.fbOn]} onPress={() => run('fb', () => tutorApi.feedback(caseId, phase, runId, f.id, x, notes[key] ?? mine?.note ?? ''))} testID={`fb-${x}-${f.id}`}>
                   <Text style={[s.fbTxt, mine?.v === x && { color: '#FFF' }]}>{x === 'helpful' ? 'Helpful' : 'I disagree'}</Text>
                 </TouchableOpacity>
               ))}
             </View>
             {(mine?.v === 'disagree' || notes[key]) && (
-              <TextInput style={[u.input, { marginTop: 6 }]} placeholder="Why? (helps the tutor learn)" value={notes[key] ?? mine?.note ?? ''}
+              <TextInput accessibilityLabel="Why? (helps the tutor learn)" style={[u.input, { marginTop: 6 }]} placeholder="Why? (helps the tutor learn)" value={notes[key] ?? mine?.note ?? ''}
                 onChangeText={t => setNotes(n => ({ ...n, [key]: t }))} onBlur={() => notes[key] !== undefined && tutorApi.feedback(caseId, phase, runId, f.id, mine?.v || 'disagree', notes[key]).then(load)} />
             )}
           </View>
@@ -175,13 +175,13 @@ export default function TutorPhasePanel({ caseId, phase, onChanged }: Props) {
             {mine && <Text style={s.small}>Student: {mine.v === 'helpful' ? 'Helpful' : 'Disagrees'}{mine.note ? ` — “${mine.note}”` : ''}</Text>}
             <View style={u.row}>
               {(['agree', 'disagree'] as const).map(x => (
-                <TouchableOpacity key={x} style={[s.fb, verdict?.v === x && s.fbOn]} onPress={() => run('fb', () => tutorApi.feedback(caseId, phase, runId, f.id, x, notes[key] ?? verdict?.note ?? ''))} testID={`verdict-${x}-${f.id}`}>
+                <TouchableOpacity accessibilityRole="button" key={x} style={[s.fb, verdict?.v === x && s.fbOn]} onPress={() => run('fb', () => tutorApi.feedback(caseId, phase, runId, f.id, x, notes[key] ?? verdict?.note ?? ''))} testID={`verdict-${x}-${f.id}`}>
                   <Text style={[s.fbTxt, verdict?.v === x && { color: '#FFF' }]}>{x === 'agree' ? 'Agree' : 'Disagree'}</Text>
                 </TouchableOpacity>
               ))}
             </View>
             {verdict?.v === 'disagree' && (
-              <TextInput style={[u.input, { marginTop: 6 }]} placeholder="What is the correct teaching point?" value={notes[key] ?? verdict?.note ?? ''}
+              <TextInput accessibilityLabel="What is the correct teaching point?" style={[u.input, { marginTop: 6 }]} placeholder="What is the correct teaching point?" value={notes[key] ?? verdict?.note ?? ''}
                 onChangeText={t => setNotes(n => ({ ...n, [key]: t }))} onBlur={() => notes[key] !== undefined && tutorApi.feedback(caseId, phase, runId, f.id, 'disagree', notes[key]).then(load)} />
             )}
           </View>
@@ -228,13 +228,13 @@ export default function TutorPhasePanel({ caseId, phase, onChanged }: Props) {
       {/* Additional data */}
       <Card>
         <SectionTitle title={`Additional data (${v.additional.length})`} icon="layers-outline"
-          right={v.can.add_data ? <TouchableOpacity onPress={() => setAddOpen(o => !o)} testID="add-data-toggle"><Text style={s.link}>{addOpen ? 'Close' : 'Add'}</Text></TouchableOpacity> : undefined} />
+          right={v.can.add_data ? <TouchableOpacity accessibilityRole="button" onPress={() => setAddOpen(o => !o)} testID="add-data-toggle"><Text style={s.link}>{addOpen ? 'Close' : 'Add'}</Text></TouchableOpacity> : undefined} />
         {v.additional.length === 0 && <Text style={u.hint}>No additional data for this phase.</Text>}
         {v.additional.slice(0, 60).map((a: any) => (
           <View key={a.id} style={s.addRow}>
             <Text style={s.addLabel}>{a.label}{a.site ? ` · ${a.site}` : ''}{a.key ? ' ◆' : ''}</Text>
             <Text style={s.addVal}>{a.value}{a.unit ? ` ${a.unit}` : ''}</Text>
-            {a.manual && <TouchableOpacity onPress={() => run('del', () => tutorApi.removeData(caseId, a.id))}><Ionicons name="trash-outline" size={16} color={RC.muted} /></TouchableOpacity>}
+            {a.manual && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => run('del', () => tutorApi.removeData(caseId, a.id))}><Ionicons name="trash-outline" size={16} color={RC.muted} /></TouchableOpacity>}
           </View>
         ))}
         <Text style={s.small}>◆ read by a rule (known key)</Text>

@@ -167,22 +167,22 @@ export default function CreateGroupScreen() {
   return (
     <SafeAreaView style={s.screen} edges={['top', 'bottom']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => router.back()} hitSlop={{top:12,bottom:12,left:12,right:12}}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} hitSlop={{top:12,bottom:12,left:12,right:12}}>
           <Ionicons name="close" size={26} color="#37474F" />
         </TouchableOpacity>
-        <Text style={s.headerTitle}>Create Group</Text>
+        <Text accessibilityRole="header" style={s.headerTitle}>Create Group</Text>
         <View style={{ width: 26 }} />
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
         <View style={s.photoRow}>
           <View testID="group-photo-wrap" /* @ts-ignore */ data-testid="group-photo-wrap">
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.photoCircle}
               onPress={() => setShowPhotoSheet(true)}
               disabled={photoUploading}
               testID="group-photo-btn"
-              accessibilityLabel="group-photo-btn"
+              accessibilityLabel="Choose group photo"
               // @ts-ignore
               data-testid="group-photo-btn"
             >
@@ -199,7 +199,7 @@ export default function CreateGroupScreen() {
         </View>
 
         <Text style={s.label}>Group Name *</Text>
-        <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Enter group name" maxLength={80} testID="group-name-input" accessibilityLabel="group-name-input" /* @ts-ignore */ data-testid="group-name-input" />
+        <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Enter group name" maxLength={80} testID="group-name-input" accessibilityLabel="Group name" /* @ts-ignore */ data-testid="group-name-input" />
 
         <View style={s.toggleRow}>
           <View style={{ flex: 1 }}>
@@ -210,9 +210,9 @@ export default function CreateGroupScreen() {
         </View>
 
         <Text style={s.label}>Group Description</Text>
-        <TextInput style={[s.input, { minHeight: 80, textAlignVertical: 'top' }]} value={desc} onChangeText={setDesc} placeholder="What's this group about?" maxLength={300} multiline />
+        <TextInput accessibilityLabel="Group Description" style={[s.input, { minHeight: 80, textAlignVertical: 'top' }]} value={desc} onChangeText={setDesc} placeholder="What's this group about?" maxLength={300} multiline />
 
-        <TouchableOpacity style={s.addMembersBtn} onPress={() => setShowPicker(true)} testID="add-members-btn" accessibilityLabel="add-members-btn" /* @ts-ignore */ data-testid="add-members-btn">
+        <TouchableOpacity accessibilityRole="button" style={s.addMembersBtn} onPress={() => setShowPicker(true)} testID="add-members-btn" accessibilityLabel="Add members" /* @ts-ignore */ data-testid="add-members-btn">
           <Ionicons name="person-add" size={18} color="#1565C0" />
           <Text style={s.addMembersTxt}>Add Members {Object.keys(selected).length > 0 ? `(${Object.keys(selected).length})` : ''}</Text>
           <Ionicons name="chevron-forward" size={18} color="#90A4AE" />
@@ -222,7 +222,7 @@ export default function CreateGroupScreen() {
             {Object.values(selected).map(u => (
               <View key={u.id} style={s.selChip}>
                 <Text style={s.selChipTxt}>{u.name}</Text>
-                <TouchableOpacity onPress={() => toggle(u)}><Ionicons name="close" size={14} color="#546E7A" /></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => toggle(u)}><Ionicons name="close" size={14} color="#546E7A" /></TouchableOpacity>
               </View>
             ))}
           </View>
@@ -230,29 +230,29 @@ export default function CreateGroupScreen() {
       </ScrollView>
 
       <View style={s.footerWrap}>
-        <TouchableOpacity style={[s.createBtn, (!name.trim() || busy) && { opacity: 0.5 }]} onPress={create} disabled={!name.trim() || busy} testID="create-group-submit" accessibilityLabel="create-group-submit" /* @ts-ignore */ data-testid="create-group-submit">
+        <TouchableOpacity accessibilityRole="button" style={[s.createBtn, (!name.trim() || busy) && { opacity: 0.5 }]} onPress={create} disabled={!name.trim() || busy} testID="create-group-submit" accessibilityLabel="Create group" /* @ts-ignore */ data-testid="create-group-submit">
           {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={s.createBtnTxt}>Create Group</Text>}
         </TouchableOpacity>
       </View>
 
       {/* Photo source action sheet — same 3-option pattern as Discussion Forum */}
       <Modal visible={showPhotoSheet} transparent animationType="fade" onRequestClose={() => setShowPhotoSheet(false)}>
-        <Pressable style={s.sheetOverlay} onPress={() => setShowPhotoSheet(false)}>
-          <Pressable style={s.sheet} onPress={(e) => e.stopPropagation()}>
+        <Pressable accessible={false} style={s.sheetOverlay} onPress={() => setShowPhotoSheet(false)}>
+          <Pressable accessible={false} style={s.sheet} onPress={(e) => e.stopPropagation()}>
             <Text style={s.sheetTitle}>Add group photo</Text>
-            <TouchableOpacity style={s.sheetOption} onPress={pickPhotoFromCamera} testID="photo-camera-btn" /* @ts-ignore */ data-testid="photo-camera-btn">
+            <TouchableOpacity accessibilityRole="button" style={s.sheetOption} onPress={pickPhotoFromCamera} testID="photo-camera-btn" /* @ts-ignore */ data-testid="photo-camera-btn">
               <Ionicons name="camera" size={22} color="#1565C0" />
               <Text style={s.sheetOptionTxt}>Take Photo</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.sheetOption} onPress={pickPhotoFromLibrary} testID="photo-library-btn" /* @ts-ignore */ data-testid="photo-library-btn">
+            <TouchableOpacity accessibilityRole="button" style={s.sheetOption} onPress={pickPhotoFromLibrary} testID="photo-library-btn" /* @ts-ignore */ data-testid="photo-library-btn">
               <Ionicons name="images" size={22} color="#1565C0" />
               <Text style={s.sheetOptionTxt}>Photo Library</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.sheetOption} onPress={pickPhotoFromFiles} testID="photo-files-btn" /* @ts-ignore */ data-testid="photo-files-btn">
+            <TouchableOpacity accessibilityRole="button" style={s.sheetOption} onPress={pickPhotoFromFiles} testID="photo-files-btn" /* @ts-ignore */ data-testid="photo-files-btn">
               <Ionicons name="document-attach" size={22} color="#1565C0" />
               <Text style={s.sheetOptionTxt}>Browse Files</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.sheetCancel} onPress={() => setShowPhotoSheet(false)}>
+            <TouchableOpacity accessibilityRole="button" style={s.sheetCancel} onPress={() => setShowPhotoSheet(false)}>
               <Text style={s.sheetCancelTxt}>Cancel</Text>
             </TouchableOpacity>
           </Pressable>
@@ -264,17 +264,17 @@ export default function CreateGroupScreen() {
             below iOS notch/dynamic island instead of being clipped at the top */}
         <View style={{ flex: 1, backgroundColor: '#FFF', paddingTop: Math.max(insets.top, Platform.OS === 'ios' ? 44 : 16) }}>
           <View style={s.pickerHeader}>
-            <TouchableOpacity onPress={() => setShowPicker(false)} hitSlop={{top:20,bottom:20,left:20,right:20}} style={s.headerBtn} testID="member-modal-close" accessibilityLabel="member-modal-close" /* @ts-ignore */ data-testid="member-modal-close">
+            <TouchableOpacity accessibilityRole="button" onPress={() => setShowPicker(false)} hitSlop={{top:20,bottom:20,left:20,right:20}} style={s.headerBtn} testID="member-modal-close" accessibilityLabel="Close" /* @ts-ignore */ data-testid="member-modal-close">
               <Ionicons name="close" size={28} color="#37474F" />
             </TouchableOpacity>
-            <Text style={s.headerTitle}>Add Members</Text>
-            <TouchableOpacity onPress={() => setShowPicker(false)} hitSlop={{top:20,bottom:20,left:20,right:20}} style={s.headerBtn} testID="member-modal-done" accessibilityLabel="member-modal-done" /* @ts-ignore */ data-testid="member-modal-done">
+            <Text accessibilityRole="header" style={s.headerTitle}>Add Members</Text>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setShowPicker(false)} hitSlop={{top:20,bottom:20,left:20,right:20}} style={s.headerBtn} testID="member-modal-done" accessibilityLabel="Done" /* @ts-ignore */ data-testid="member-modal-done">
               <Text style={{ color: '#1565C0', fontWeight: '700', fontSize: 17 }}>Done</Text>
             </TouchableOpacity>
           </View>
           <View style={s.searchBar}>
             <Ionicons name="search" size={18} color="#90A4AE" />
-            <TextInput style={{ flex: 1, fontSize: 14, outlineWidth: 0 as any }} placeholder="Search users..." value={pickerQ} onChangeText={setPickerQ} />
+            <TextInput accessibilityLabel="Search users" style={{ flex: 1, fontSize: 14, outlineWidth: 0 as any }} placeholder="Search users..." value={pickerQ} onChangeText={setPickerQ} />
           </View>
           <View style={s.chipRow}>
             {(() => {
@@ -286,12 +286,12 @@ export default function CreateGroupScreen() {
               return (
                 <>
                   {chips.map(ch => (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={ch.key}
                       style={s.chip}
                       onPress={() => addAllByRole(ch.role!)}
                       testID={`quickfilter-${ch.role}`}
-                      accessibilityLabel={`quickfilter-${ch.role}`}
+                      accessibilityLabel={`Filter by ${ch.role}`}
                       // @ts-ignore
                       data-testid={`quickfilter-${ch.role}`}
                     >
@@ -301,11 +301,11 @@ export default function CreateGroupScreen() {
                     </TouchableOpacity>
                   ))}
                   {Object.keys(selected).length > 0 && (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[s.chip, s.chipClear]}
                       onPress={clearAll}
                       testID="quickfilter-clear"
-                      accessibilityLabel="quickfilter-clear"
+                      accessibilityLabel="Clear filter"
                       // @ts-ignore
                       data-testid="quickfilter-clear"
                     >
@@ -324,7 +324,7 @@ export default function CreateGroupScreen() {
             renderItem={({ item }) => {
               const on = !!selected[item.id];
               return (
-                <TouchableOpacity style={s.userRow} onPress={() => toggle(item)}>
+                <TouchableOpacity accessibilityRole="button" style={s.userRow} onPress={() => toggle(item)}>
                   <View style={s.userAvatar}><Text style={s.userAvatarTxt}>{item.name?.[0]?.toUpperCase() || '?'}</Text></View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.userName}>{item.name}</Text>

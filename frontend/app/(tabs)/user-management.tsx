@@ -674,7 +674,7 @@ export default function UserManagementScreen() {
       <SafeAreaView style={styles.container}>
         <View style={styles.headerBar}>
           <BackButton />
-          <Text style={styles.headerTitle}>User Management</Text>
+          <Text accessibilityRole="header" style={styles.headerTitle}>User Management</Text>
         </View>
         <View style={styles.accessDenied}>
           <Ionicons name="lock-closed" size={48} color="#CCC" />
@@ -741,7 +741,7 @@ export default function UserManagementScreen() {
     const timeOfDay = formatTime(lastSeen);
 
     return (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={styles.userCard}
         onPress={() => openEditModal(item)}
       >
@@ -869,7 +869,7 @@ export default function UserManagementScreen() {
 
           {/* Right action column with single three-dots circular button */}
           <View style={styles.actionColumn}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options"
               style={[styles.circleActionBtn, { borderColor: "#E2E8F0" }]}
               onPress={(e) => {
                 e.stopPropagation();
@@ -937,7 +937,7 @@ export default function UserManagementScreen() {
   ) => (
     <View style={styles.roleSelector}>
       {roleOptions.map((option) => (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           key={option.value}
           style={[
             styles.roleOption,
@@ -995,7 +995,7 @@ export default function UserManagementScreen() {
           )}
         </View>
         {isOrgAdmin && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Departments and units"
             style={styles.headerSettingsBtn}
             onPress={() => router.push('/admin/departments' as any)}
             data-testid="org-departments-btn"
@@ -1005,7 +1005,7 @@ export default function UserManagementScreen() {
           </TouchableOpacity>
         )}
         {isIncharge && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings"
             style={styles.headerSettingsBtn}
             onPress={() => router.push('/admin/scheduling-settings')}
             data-testid="org-settings-btn"
@@ -1021,7 +1021,7 @@ export default function UserManagementScreen() {
   const renderTabCards = () => {
     return (
       <View style={styles.tabCardsContainer}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[
             styles.tabCard,
             onboardingFilter === "all" && styles.tabCardActiveBlue,
@@ -1058,7 +1058,7 @@ export default function UserManagementScreen() {
           </View>
         </TouchableOpacity>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[
             styles.tabCard,
             onboardingFilter === "pending" && styles.tabCardActiveOrange,
@@ -1124,7 +1124,7 @@ export default function UserManagementScreen() {
             {filters.map((item) => {
               const isSelected = filterRole === item.key;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={item.key}
                   style={[
                     styles.filterChip,
@@ -1158,7 +1158,7 @@ export default function UserManagementScreen() {
               {[{ key: "all", label: "All Depts" }, { key: "none", label: "Org-wide" }, ...departments.map((d) => ({ key: d.id, label: d.name }))].map((item) => {
                 const isSelected = filterDepartment === item.key;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={item.key}
                     style={[
                       styles.filterChip,
@@ -1191,7 +1191,7 @@ export default function UserManagementScreen() {
               color="#64748B"
               style={{ marginRight: 8 }}
             />
-            <TextInput
+            <TextInput accessibilityLabel="Search by name, email or role"
               style={styles.searchInput}
               placeholder="Search by name, email or role..."
               placeholderTextColor="#94A3B8"
@@ -1199,7 +1199,7 @@ export default function UserManagementScreen() {
               onChangeText={setSearchQuery}
             />
           </View>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.sortBtn}
             onPress={() => setShowSortModal(true)}
           >
@@ -1232,7 +1232,7 @@ export default function UserManagementScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.headerBar}>
         <BackButton />
-        <Text style={styles.headerTitle}>User Management</Text>
+        <Text accessibilityRole="header" style={styles.headerTitle}>User Management</Text>
       </View>
       {loading ? (
         <View style={styles.loadingContainer}>
@@ -1305,7 +1305,7 @@ export default function UserManagementScreen() {
           setOptionsMenuPosition(null);
         }}
       >
-        <TouchableOpacity
+        <TouchableOpacity accessible={false}
           style={styles.popoverOverlayInvisible}
           activeOpacity={1}
           onPress={() => {
@@ -1319,7 +1319,7 @@ export default function UserManagementScreen() {
               { top: (optionsMenuPosition?.y || 0) + 12 },
             ]}
           >
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.popoverRow}
               onPress={() => {
                 const item = selectedUserForOptions;
@@ -1338,7 +1338,7 @@ export default function UserManagementScreen() {
             </TouchableOpacity>
 
             {!selectedUserForOptions?.first_login_at && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.popoverRow}
                 onPress={() => {
                   const item = selectedUserForOptions;
@@ -1358,7 +1358,7 @@ export default function UserManagementScreen() {
             )}
 
             {selectedUserForOptions?.id !== user?.id && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[styles.popoverRow, { borderBottomWidth: 0 }]}
                 onPress={() => {
                   const item = selectedUserForOptions;
@@ -1383,7 +1383,7 @@ export default function UserManagementScreen() {
       </Modal>
 
       {/* Create User FAB */}
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add user"
         style={styles.fab}
         onPress={openCreateModal}
         data-testid="create-user-fab"
@@ -1398,15 +1398,15 @@ export default function UserManagementScreen() {
         transparent
         onRequestClose={() => setShowSortModal(false)}
       >
-        <TouchableOpacity
+        <TouchableOpacity accessible={false}
           style={styles.modalOverlay}
           activeOpacity={1}
           onPress={() => setShowSortModal(false)}
         >
-          <TouchableOpacity style={styles.sortModalContent} activeOpacity={1}>
+          <TouchableOpacity accessible={false} style={styles.sortModalContent} activeOpacity={1}>
             <View style={styles.sortModalHeader}>
               <Text style={styles.sortModalTitle}>Sort Users</Text>
-              <TouchableOpacity onPress={() => setShowSortModal(false)}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setShowSortModal(false)}>
                 <Ionicons name="close-circle" size={24} color="#B0BEC5" />
               </TouchableOpacity>
             </View>
@@ -1423,7 +1423,7 @@ export default function UserManagementScreen() {
               ].map((opt) => {
                 const isSelected = sortBy === opt.key;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={opt.key}
                     style={[
                       styles.sortOptionRow,
@@ -1478,8 +1478,8 @@ export default function UserManagementScreen() {
           <View style={styles.modalContent} data-testid="create-user-modal">
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Create New User</Text>
-                <TouchableOpacity
+                <Text accessibilityRole="header" style={styles.modalTitle}>Create New User</Text>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                   onPress={() => setShowCreateModal(false)}
                   data-testid="close-create-modal-btn"
                 >
@@ -1490,7 +1490,7 @@ export default function UserManagementScreen() {
               {isSuperAdmin && (
                 <>
                   <Text style={styles.inputLabel}>Organization</Text>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={styles.orgPickerBtn}
                     onPress={() => { setShowCreateModal(false); setShowOrgPicker(true); }}
                     data-testid="org-picker-btn"
@@ -1519,7 +1519,7 @@ export default function UserManagementScreen() {
               {isOrgAdmin && departments.length > 0 && (
                 <>
                   <Text style={styles.inputLabel}>Department (optional)</Text>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={styles.orgPickerBtn}
                     onPress={() => { setShowCreateModal(false); setShowDeptPicker(true); }}
                     data-testid="dept-picker-btn"
@@ -1553,7 +1553,7 @@ export default function UserManagementScreen() {
               )}
 
               <View style={styles.modeToggle}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[
                     styles.modeToggleBtn,
                     createMode === "single" && styles.modeToggleBtnActive,
@@ -1570,7 +1570,7 @@ export default function UserManagementScreen() {
                     Single User
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[
                     styles.modeToggleBtn,
                     createMode === "multiple" && styles.modeToggleBtnActive,
@@ -1587,7 +1587,7 @@ export default function UserManagementScreen() {
                     Multiple
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[
                     styles.modeToggleBtn,
                     createMode === "csv" && styles.modeToggleBtnActive,
@@ -1635,7 +1635,7 @@ export default function UserManagementScreen() {
                   />
 
                   <Text style={styles.inputLabel}>Password</Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="New password"
                     style={styles.input}
                     placeholder="Enter password"
                     placeholderTextColor="#999"
@@ -1652,7 +1652,7 @@ export default function UserManagementScreen() {
                     setNewUser({ ...newUser, role }),
                   )}
 
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[
                       styles.createBtn,
                       (creating || (isSuperAdmin && !selectedOrgId)) &&
@@ -1685,7 +1685,7 @@ export default function UserManagementScreen() {
                       <View style={styles.bulkRowHeader}>
                         <Text style={styles.bulkRowNumber}>#{idx + 1}</Text>
                         {bulkRows.length > 1 && (
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete"
                             onPress={() => removeBulkRow(row.id)}
                             data-testid={`bulk-row-remove-${idx}`}
                           >
@@ -1697,7 +1697,7 @@ export default function UserManagementScreen() {
                           </TouchableOpacity>
                         )}
                       </View>
-                      <TextInput
+                      <TextInput accessibilityLabel="Full name"
                         style={styles.input}
                         placeholder="Full name"
                         placeholderTextColor="#999"
@@ -1707,7 +1707,7 @@ export default function UserManagementScreen() {
                         }
                         data-testid={`bulk-row-name-${idx}`}
                       />
-                      <TextInput
+                      <TextInput accessibilityLabel="Email"
                         style={[styles.input, { marginTop: 8 }]}
                         placeholder="Email"
                         placeholderTextColor="#999"
@@ -1719,7 +1719,7 @@ export default function UserManagementScreen() {
                         autoCapitalize="none"
                         data-testid={`bulk-row-email-${idx}`}
                       />
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={styles.bulkRolePicker}
                         onPress={() => setBulkRolePickerRowId(row.id)}
                         data-testid={`bulk-row-role-${idx}`}
@@ -1741,7 +1741,7 @@ export default function UserManagementScreen() {
                     </View>
                   ))}
 
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={styles.addRowBtn}
                     onPress={addBulkRow}
                     data-testid="bulk-add-row"
@@ -1754,7 +1754,7 @@ export default function UserManagementScreen() {
                     <Text style={styles.addRowBtnText}>Add Another User</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[
                       styles.createBtn,
                       (bulkCreating || (isSuperAdmin && !selectedOrgId)) &&
@@ -1812,7 +1812,7 @@ export default function UserManagementScreen() {
                   </View>
 
                   <View style={styles.csvActionsRow}>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={styles.csvActionBtn}
                       onPress={downloadCsvTemplate}
                       disabled={csvBusy || (isSuperAdmin && !selectedOrgId)}
@@ -1827,7 +1827,7 @@ export default function UserManagementScreen() {
                         Download Template
                       </Text>
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={styles.csvActionBtn}
                       onPress={handleUploadCsv}
                       disabled={csvBusy || (isSuperAdmin && !selectedOrgId)}
@@ -1969,7 +1969,7 @@ export default function UserManagementScreen() {
                         </View>
                       ))}
 
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={[
                           styles.createBtn,
                           (bulkCreating ||
@@ -2005,7 +2005,7 @@ export default function UserManagementScreen() {
 
       {/* Organization Picker (super_admin only) */}
       <Modal visible={showOrgPicker} animationType="fade" transparent>
-        <TouchableOpacity
+        <TouchableOpacity accessible={false}
           style={styles.pickerOverlay}
           activeOpacity={1}
           onPress={() => { setShowOrgPicker(false); setShowCreateModal(true); }}
@@ -2019,7 +2019,7 @@ export default function UserManagementScreen() {
                 </Text>
               ) : (
                 orgs.map((org) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={org.id}
                     style={styles.pickerItem}
                     onPress={() => {
@@ -2056,7 +2056,7 @@ export default function UserManagementScreen() {
 
       {/* Department Picker (org admin only) */}
       <Modal visible={showDeptPicker} animationType="fade" transparent>
-        <TouchableOpacity
+        <TouchableOpacity accessible={false}
           style={styles.pickerOverlay}
           activeOpacity={1}
           onPress={() => { setShowDeptPicker(false); setShowCreateModal(true); }}
@@ -2064,7 +2064,7 @@ export default function UserManagementScreen() {
         >
           <View style={styles.pickerSheet}>
             <ScrollView style={{ maxHeight: 400 }}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.pickerItem}
                 onPress={() => {
                   setSelectedDepartmentId(null);
@@ -2077,7 +2077,7 @@ export default function UserManagementScreen() {
                 <Text style={styles.pickerItemText}>Org-wide (no department)</Text>
               </TouchableOpacity>
               {departments.map((d) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={d.id}
                   style={styles.pickerItem}
                   onPress={() => {
@@ -2098,7 +2098,7 @@ export default function UserManagementScreen() {
 
       {/* Department Picker for Edit User modal (org admin only) */}
       <Modal visible={showEditDeptPicker} animationType="fade" transparent>
-        <TouchableOpacity
+        <TouchableOpacity accessible={false}
           style={styles.pickerOverlay}
           activeOpacity={1}
           onPress={() => { setShowEditDeptPicker(false); setShowEditModal(true); }}
@@ -2106,7 +2106,7 @@ export default function UserManagementScreen() {
         >
           <View style={styles.pickerSheet}>
             <ScrollView style={{ maxHeight: 400 }}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.pickerItem}
                 onPress={() => {
                   setEditForm({ ...editForm, departmentId: null });
@@ -2119,7 +2119,7 @@ export default function UserManagementScreen() {
                 <Text style={styles.pickerItemText}>Org-wide (no department)</Text>
               </TouchableOpacity>
               {departments.map((d) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={d.id}
                   style={styles.pickerItem}
                   onPress={() => {
@@ -2140,7 +2140,7 @@ export default function UserManagementScreen() {
 
       {/* Bulk Role Picker */}
       <Modal visible={!!bulkRolePickerRowId} animationType="fade" transparent>
-        <TouchableOpacity
+        <TouchableOpacity accessible={false}
           style={styles.pickerOverlay}
           activeOpacity={1}
           onPress={() => setBulkRolePickerRowId(null)}
@@ -2148,7 +2148,7 @@ export default function UserManagementScreen() {
         >
           <View style={styles.pickerSheet}>
             {roleOptions.map((option) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={option.value}
                 style={styles.pickerItem}
                 onPress={() => {
@@ -2177,11 +2177,11 @@ export default function UserManagementScreen() {
           <View style={styles.modalContent} data-testid="bulk-results-modal">
             <ScrollView showsVerticalScrollIndicator={false}>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>
+                <Text accessibilityRole="header" style={styles.modalTitle}>
                   {(bulkResults || []).filter((r) => r.success).length}/
                   {(bulkResults || []).length} Users Created
                 </Text>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                   onPress={() => setBulkResults(null)}
                   data-testid="close-bulk-results-btn"
                 >
@@ -2210,7 +2210,7 @@ export default function UserManagementScreen() {
                     <>
                       <View style={styles.resultPwRow}>
                         <Text style={styles.resultPw}>{r.password}</Text>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Copy"
                           onPress={() =>
                             copyToClipboard(`${r.email} / ${r.password}`)
                           }
@@ -2242,7 +2242,7 @@ export default function UserManagementScreen() {
                 </View>
               ))}
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.createBtn}
                 onPress={() => setBulkResults(null)}
                 data-testid="done-bulk-results"
@@ -2265,8 +2265,8 @@ export default function UserManagementScreen() {
           <View style={styles.modalContent} data-testid="edit-user-modal">
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Edit User</Text>
-                <TouchableOpacity
+                <Text accessibilityRole="header" style={styles.modalTitle}>Edit User</Text>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                   onPress={() => {
                     setShowEditModal(false);
                     setEditingUser(null);
@@ -2302,7 +2302,7 @@ export default function UserManagementScreen() {
               )}
 
               <Text style={styles.inputLabel}>Full Name</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Full Name"
                 style={styles.input}
                 placeholder="Full Name"
                 placeholderTextColor="#999"
@@ -2314,7 +2314,7 @@ export default function UserManagementScreen() {
               />
 
               <Text style={styles.inputLabel}>Email</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Email"
                 style={styles.input}
                 placeholder="Email"
                 placeholderTextColor="#999"
@@ -2339,7 +2339,7 @@ export default function UserManagementScreen() {
               {isOrgAdmin && departments.length > 0 && (
                 <>
                   <Text style={styles.inputLabel}>Department</Text>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={styles.orgPickerBtn}
                     onPress={() => { setShowEditModal(false); setShowEditDeptPicker(true); }}
                     data-testid="edit-dept-picker-btn"
@@ -2363,7 +2363,7 @@ export default function UserManagementScreen() {
               <Text style={styles.inputLabel}>
                 Reset Password (leave empty to keep current)
               </Text>
-              <TextInput
+              <TextInput accessibilityLabel="Reset Password (leave empty to keep current)"
                 style={styles.input}
                 placeholder="New password (optional)"
                 placeholderTextColor="#999"
@@ -2375,7 +2375,7 @@ export default function UserManagementScreen() {
                 data-testid="edit-input-password"
               />
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[styles.updateBtn, updating && styles.btnDisabled]}
                 onPress={handleUpdateUser}
                 disabled={updating}

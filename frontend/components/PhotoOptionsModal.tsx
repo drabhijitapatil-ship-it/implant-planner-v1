@@ -22,7 +22,7 @@ export default function PhotoOptionsModal({
   if (!visible) return null;
   return (
     <View style={styles.overlay} pointerEvents="box-none">
-      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" style={StyleSheet.absoluteFill} onPress={onClose} />
       <View style={styles.overlayCentering} pointerEvents="box-none">
         <View style={styles.card}>
           {/* Header Icon */}
@@ -35,7 +35,7 @@ export default function PhotoOptionsModal({
           <Text style={styles.subtitle}>Select how you want to upload your photo</Text>
 
           {/* Options */}
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.optionBtn}
             onPress={() => {
               onClose();
@@ -50,7 +50,7 @@ export default function PhotoOptionsModal({
             <Ionicons name="chevron-forward" size={16} color="#94A3B8" style={styles.chevron} />
           </TouchableOpacity>
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.optionBtn}
             onPress={() => {
               onClose();
@@ -66,7 +66,7 @@ export default function PhotoOptionsModal({
           </TouchableOpacity>
 
           {/* Cancel */}
-          <TouchableOpacity style={styles.cancelBtn} onPress={onClose} activeOpacity={0.7}>
+          <TouchableOpacity accessibilityRole="button" style={styles.cancelBtn} onPress={onClose} activeOpacity={0.7}>
             <Text style={styles.cancelText}>Cancel</Text>
           </TouchableOpacity>
         </View>

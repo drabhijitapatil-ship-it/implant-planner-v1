@@ -301,7 +301,7 @@ export default function SchedulingSettingsScreen() {
           <View style={s.card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <Ionicons name="business" size={20} color="#1A73E8" />
-              <Text style={s.cardTitle}>Organization Logo</Text>
+              <Text accessibilityRole="header" style={s.cardTitle}>Organization Logo</Text>
             </View>
             <Text style={s.hint}>Shown on generated documents (case reports, lab slips, consent forms) and in the app.</Text>
             <View style={s.logoRow}>
@@ -312,7 +312,7 @@ export default function SchedulingSettingsScreen() {
                   <Ionicons name="business" size={28} color="#94A3B8" />
                 </View>
               )}
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.logoChangeBtn, logoUploading && { opacity: 0.6 }]}
                 onPress={handlePickLogo}
                 disabled={logoUploading}
@@ -334,7 +334,7 @@ export default function SchedulingSettingsScreen() {
           <View style={s.card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <Ionicons name="time" size={20} color="#1A73E8" />
-              <Text style={s.cardTitle}>24-Hour Advance Scheduling</Text>
+              <Text accessibilityRole="header" style={s.cardTitle}>24-Hour Advance Scheduling</Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
               <Text style={s.hint}>
@@ -360,7 +360,7 @@ export default function SchedulingSettingsScreen() {
             <View style={s.card} testID="org-screenshot-setting">
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                 <Ionicons name="camera-outline" size={20} color="#1A73E8" />
-                <Text style={[s.cardTitle, { flex: 1 }]}>Screenshots</Text>
+                <Text accessibilityRole="header" style={[s.cardTitle, { flex: 1 }]}>Screenshots</Text>
                 {shotsSaving && <ActivityIndicator color="#1A73E8" />}
               </View>
               <Text style={s.hint}>
@@ -374,7 +374,7 @@ export default function SchedulingSettingsScreen() {
                 ] as { v: boolean | null; label: string }[]).map((o) => {
                   const active = orgShots === o.v;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={String(o.v)}
                       onPress={() => !active && !shotsSaving && saveShots(o.v)}
                       style={{
@@ -396,9 +396,9 @@ export default function SchedulingSettingsScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Ionicons name="calendar-outline" size={22} color="#1A73E8" />
-                <Text style={s.cardTitle}>Time Slot Mode</Text>
+                <Text accessibilityRole="header" style={s.cardTitle}>Time Slot Mode</Text>
               </View>
-              <TouchableOpacity onPress={() => setShowHelpModal(true)} style={{ padding: 4 }} data-testid="scheduling-help-btn">
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Help" onPress={() => setShowHelpModal(true)} style={{ padding: 4 }} data-testid="scheduling-help-btn">
                 <Ionicons name="help-circle-outline" size={22} color="#64748B" />
               </TouchableOpacity>
             </View>
@@ -424,7 +424,7 @@ export default function SchedulingSettingsScreen() {
               ] as const).map(opt => {
                 const active = mode === opt.key;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={opt.key}
                     style={[s.modeCard, active && s.modeCardActive]}
                     onPress={() => setMode(opt.key)}
@@ -477,7 +477,7 @@ export default function SchedulingSettingsScreen() {
                         {/* <Ionicons name="pricetag-outline" size={16} color="#64748B" style={{ marginRight: 6 }} /> */}
                         <View style={{ flex: 1 }}>
                           <Text style={s.inputInsideLabel}>Label</Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Label"
                             style={s.slotInputClean}
                             placeholder="e.g. Morning"
                             placeholderTextColor="#94A3B8"
@@ -489,7 +489,7 @@ export default function SchedulingSettingsScreen() {
                       </View>
 
                       {/* Time Dropdown field */}
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={[s.inputGroup, { flex: 1 }]}
                         onPress={() => setActivePickerSlotIdx(idx)}
                         data-testid={`custom-slot-time-${idx}`}
@@ -509,7 +509,7 @@ export default function SchedulingSettingsScreen() {
                       </TouchableOpacity>
 
                       {/* Delete Button (Red trash can inside a pink card) */}
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete"
                         style={s.slotRemoveBtnSolid}
                         onPress={() => removeSlot(idx)}
                         disabled={customSlots.length <= 1}
@@ -525,7 +525,7 @@ export default function SchedulingSettingsScreen() {
                       {WEEKDAYS.map(day => {
                         const active = slot.days.includes(day);
                         return (
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             key={day}
                             style={[s.dayChip, active && s.dayChipActive]}
                             onPress={() => toggleSlotDay(idx, day)}
@@ -546,7 +546,7 @@ export default function SchedulingSettingsScreen() {
                   </View>
                 ))}
 
-                <TouchableOpacity style={s.addSlotBtnDashed} onPress={addSlot} data-testid="add-custom-slot">
+                <TouchableOpacity accessibilityRole="button" style={s.addSlotBtnDashed} onPress={addSlot} data-testid="add-custom-slot">
                   <Ionicons name="add-circle" size={18} color="#1A73E8" style={{ marginRight: 8 }} />
                   <Text style={s.addSlotBtnText}>Add Time Slot</Text>
                 </TouchableOpacity>
@@ -560,7 +560,7 @@ export default function SchedulingSettingsScreen() {
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 }}>
                   <Text style={s.durationLabel}>Slot Duration</Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="Slot Duration"
                     style={s.durationInput}
                     value={openWindowHours}
                     onChangeText={setOpenWindowHours}
@@ -590,7 +590,7 @@ export default function SchedulingSettingsScreen() {
             <View style={s.modeBody}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Text style={s.durationLabel}>Seats per slot</Text>
-                <TextInput
+                <TextInput accessibilityLabel="Seats per slot"
                   style={s.durationInput}
                   value={seatsPerSlot}
                   onChangeText={(v) => setSeatsPerSlot(v.replace(/[^0-9]/g, ''))}
@@ -607,7 +607,7 @@ export default function SchedulingSettingsScreen() {
               </Text>
             </View>
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[s.saveBtnSolid, saving && { opacity: 0.6 }]}
               onPress={saveScheduleMode}
               disabled={saving}
@@ -633,11 +633,11 @@ export default function SchedulingSettingsScreen() {
           animationType="fade"
           onRequestClose={() => setActivePickerSlotIdx(null)}
         >
-          <Pressable style={s.modalOverlay} onPress={() => setActivePickerSlotIdx(null)}>
+          <Pressable accessible={false} style={s.modalOverlay} onPress={() => setActivePickerSlotIdx(null)}>
             <View style={s.modalContent}>
               <View style={s.modalHeader}>
-                <Text style={s.modalTitle}>Select Time</Text>
-                <TouchableOpacity onPress={() => setActivePickerSlotIdx(null)}>
+                <Text accessibilityRole="header" style={s.modalTitle}>Select Time</Text>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setActivePickerSlotIdx(null)}>
                   <Ionicons name="close" size={24} color="#64748B" />
                 </TouchableOpacity>
               </View>
@@ -648,7 +648,7 @@ export default function SchedulingSettingsScreen() {
                   const currentSlotTime = customSlots[activePickerSlotIdx]?.time;
                   const selected = currentSlotTime === item.value;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[s.modalItem, selected && s.modalItemSelected]}
                       onPress={() => {
                         setCustomSlots(prev => prev.map((s, i) => i === activePickerSlotIdx ? { ...s, time: item.value } : s));
@@ -674,11 +674,11 @@ export default function SchedulingSettingsScreen() {
           animationType="fade"
           onRequestClose={() => setShowHelpModal(false)}
         >
-          <Pressable style={s.modalOverlay} onPress={() => setShowHelpModal(false)}>
+          <Pressable accessible={false} style={s.modalOverlay} onPress={() => setShowHelpModal(false)}>
             <View style={s.modalContent}>
               <View style={s.modalHeader}>
-                <Text style={s.modalTitle}>Time Slot Modes Guide</Text>
-                <TouchableOpacity onPress={() => setShowHelpModal(false)}>
+                <Text accessibilityRole="header" style={s.modalTitle}>Time Slot Modes Guide</Text>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowHelpModal(false)}>
                   <Ionicons name="close" size={24} color="#64748B" />
                 </TouchableOpacity>
               </View>
@@ -709,7 +709,7 @@ export default function SchedulingSettingsScreen() {
                   Supervisors and students can pick ANY custom start time they want. A case booking blocks out a slot for the duration you configure (e.g. 2 hours).
                 </Text>
 
-                <TouchableOpacity style={s.helpCloseBtn} onPress={() => setShowHelpModal(false)}>
+                <TouchableOpacity accessibilityRole="button" style={s.helpCloseBtn} onPress={() => setShowHelpModal(false)}>
                   <Text style={s.helpCloseBtnText}>Got it</Text>
                 </TouchableOpacity>
               </ScrollView>

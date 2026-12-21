@@ -457,7 +457,7 @@ export default function DepartmentsScreen() {
             </Text>
           }
           renderItem={({ item }) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.deptCard}
               onPress={() => openEditModal(item)}
               data-testid={`department-card-${item.id}`}
@@ -499,7 +499,7 @@ export default function DepartmentsScreen() {
         />
       )}
 
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add"
         style={styles.fab}
         onPress={openCreateModal}
         data-testid="create-department-fab"
@@ -524,14 +524,14 @@ export default function DepartmentsScreen() {
                 keyboardShouldPersistTaps="handled"
               >
                 <View style={styles.modalHeader}>
-                  <Text style={styles.modalTitle}>
+                  <Text accessibilityRole="header" style={styles.modalTitle}>
                     {editingDept
                       ? editingDept.name
                       : isUnit
                         ? "New Unit"
                         : "New Department"}
                   </Text>
-                  <TouchableOpacity onPress={() => setShowModal(false)}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowModal(false)}>
                     <Ionicons name="close" size={24} color="#666" />
                   </TouchableOpacity>
                 </View>
@@ -540,7 +540,7 @@ export default function DepartmentsScreen() {
                   <View style={styles.createTypeContainer}>
                     <Text style={styles.createPromptLabel}>Create</Text>
                     <View style={styles.tabBar}>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={[
                           styles.tabBtn,
                           entityType === "department" && styles.tabBtnActive,
@@ -565,7 +565,7 @@ export default function DepartmentsScreen() {
                           Department
                         </Text>
                       </TouchableOpacity>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={[
                           styles.tabBtn,
                           entityType === "unit" && styles.tabBtnActive,
@@ -610,7 +610,7 @@ export default function DepartmentsScreen() {
                   data-testid="department-color-picker"
                 >
                   {DEPARTMENT_COLOR_PALETTE.map((c) => (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="radio" accessibilityLabel={`Colour ${c}`} accessibilityState={{ checked: colorInput === c }}
                       key={c}
                       style={[
                         styles.colorSwatch,
@@ -631,7 +631,7 @@ export default function DepartmentsScreen() {
                   ))}
                 </View>
 
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.saveBtn, saving && styles.btnDisabled]}
                   onPress={handleSave}
                   disabled={saving}
@@ -707,7 +707,7 @@ export default function DepartmentsScreen() {
                                 {u.email}
                               </Text>
                             </View>
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear"
                               onPress={() => handleRemoveIncharge(u)}
                               data-testid={`remove-incharge-${u.id}`}
                               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -728,7 +728,7 @@ export default function DepartmentsScreen() {
                           </Text>
                         ) : (
                           <View style={styles.inchargeActionsRow}>
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               style={styles.inchargeActionBtn}
                               onPress={openAssignPicker}
                               data-testid="assign-existing-incharge-btn"
@@ -742,7 +742,7 @@ export default function DepartmentsScreen() {
                                 Assign Existing
                               </Text>
                             </TouchableOpacity>
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               style={styles.inchargeActionBtn}
                               onPress={openNewInchargeForm}
                               data-testid="create-new-incharge-btn"
@@ -764,7 +764,7 @@ export default function DepartmentsScreen() {
                 )}
 
                 {editingDept && (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[styles.deleteBtn, saving && styles.btnDisabled]}
                     onPress={handleDeleteDepartment}
                     disabled={saving}
@@ -784,7 +784,7 @@ export default function DepartmentsScreen() {
 
       {/* Assign an existing org-wide Implant In-Charge to editingDept */}
       <Modal visible={showAssignPicker} animationType="fade" transparent>
-        <TouchableOpacity
+        <TouchableOpacity accessible={false}
           style={styles.pickerOverlay}
           activeOpacity={1}
           onPress={closeAssignPicker}
@@ -808,7 +808,7 @@ export default function DepartmentsScreen() {
                         ? 1
                         : 0;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={u.id}
                       style={styles.pickerItem}
                       onPress={() => handleAssignExisting(u)}
@@ -877,14 +877,14 @@ export default function DepartmentsScreen() {
           <View style={styles.modalOverlay}>
             <View style={styles.modalContent} data-testid="new-incharge-modal">
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>New Implant In-Charge</Text>
-                <TouchableOpacity onPress={closeNewInchargeForm}>
+                <Text accessibilityRole="header" style={styles.modalTitle}>New Implant In-Charge</Text>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={closeNewInchargeForm}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
 
               <Text style={styles.inputLabel}>Full Name</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Full Name"
                 style={styles.input}
                 placeholder="Dr. Jane Doe"
                 placeholderTextColor="#999"
@@ -896,7 +896,7 @@ export default function DepartmentsScreen() {
               />
 
               <Text style={styles.inputLabel}>Email</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Email"
                 style={[
                   styles.input,
                   emailStatus === "exists" && { borderColor: "#EF5350" },
@@ -940,7 +940,7 @@ export default function DepartmentsScreen() {
                 A password is generated automatically and emailed to them.
               </Text>
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[
                   styles.saveBtn,
                   { marginTop: 12 },

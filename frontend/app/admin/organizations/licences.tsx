@@ -158,10 +158,10 @@ export default function CollegeLicencesScreen() {
               <View style={s.row}>
                 <TextInput style={[s.input, { flex: 2 }]} value={l.label} placeholder="e.g. Prosthodontics" placeholderTextColor="#999"
                   onChangeText={(v) => setLine(i, { label: v })} testID={`licence-label-${i}`} />
-                <TextInput style={[s.input, { flex: 1 }]} value={l.pg_students} placeholder="PGs" placeholderTextColor="#999"
+                <TextInput accessibilityLabel="PGs" style={[s.input, { flex: 1 }]} value={l.pg_students} placeholder="PGs" placeholderTextColor="#999"
                   keyboardType="number-pad" onChangeText={(v) => setLine(i, { pg_students: v.replace(/\D/g, '') })} testID={`licence-pg-${i}`} />
                 {lines.length > 1 && (
-                  <TouchableOpacity onPress={() => setLines((ls) => ls.filter((_, j) => j !== i))} style={s.iconBtn}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => setLines((ls) => ls.filter((_, j) => j !== i))} style={s.iconBtn}>
                     <Ionicons name="trash-outline" size={18} color="#D32F2F" />
                   </TouchableOpacity>
                 )}
@@ -171,7 +171,7 @@ export default function CollegeLicencesScreen() {
                   const active = (q?.tier_key || l.tier_key) === t.key;
                   const tooSmall = int(l.pg_students) > t.pg_to && t.key !== 'premier_24';
                   return (
-                    <TouchableOpacity key={t.key} disabled={tooSmall}
+                    <TouchableOpacity accessibilityRole="button" key={t.key} disabled={tooSmall}
                       style={[s.chip, active && s.chipActive, tooSmall && { opacity: 0.35 }]}
                       onPress={() => setLine(i, { tier_key: l.tier_key === t.key ? null : t.key })}>
                       <Text style={[s.chipText, active && { color: '#FFF' }]}>{t.name} · {inr(t.price)}</Text>
@@ -188,7 +188,7 @@ export default function CollegeLicencesScreen() {
             </View>
           );
         })}
-        <TouchableOpacity style={s.addBtn} onPress={() => setLines((ls) => [...ls, { label: '', pg_students: '', tier_key: null }])} testID="licence-add">
+        <TouchableOpacity accessibilityRole="button" style={s.addBtn} onPress={() => setLines((ls) => [...ls, { label: '', pg_students: '', tier_key: null }])} testID="licence-add">
           <Ionicons name="add" size={16} color="#1565C0" />
           <Text style={s.addText}>Add licence</Text>
         </TouchableOpacity>
@@ -215,14 +215,14 @@ export default function CollegeLicencesScreen() {
         <View style={[s.row, { alignItems: 'center', marginTop: 6 }]}>
           <Text style={[s.label, { flex: 1 }]}>Contract term</Text>
           {([1, 3] as const).map((t) => (
-            <TouchableOpacity key={t} style={[s.chip, termYears === t && s.chipActive]} onPress={() => setTermYears(t)}>
+            <TouchableOpacity accessibilityRole="button" key={t} style={[s.chip, termYears === t && s.chipActive]} onPress={() => setTermYears(t)}>
               <Text style={[s.chipText, termYears === t && { color: '#FFF' }]}>{t === 1 ? '1 year' : '3 years prepaid'}</Text>
             </TouchableOpacity>
           ))}
         </View>
         <View style={[s.row, { alignItems: 'center', marginTop: 8 }]}>
           <Text style={[s.label, { flex: 1 }]}>Extra negotiated discount (%)</Text>
-          <TextInput style={[s.input, { width: 80 }]} value={negotiated} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#999"
+          <TextInput accessibilityLabel="Extra negotiated discount (%)" style={[s.input, { width: 80 }]} value={negotiated} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#999"
             onChangeText={setNegotiated} />
         </View>
 
@@ -262,7 +262,7 @@ export default function CollegeLicencesScreen() {
           <Text style={s.hint}>Add a licence to see the quote.</Text>
         )}
 
-        <TouchableOpacity style={[s.saveBtn, (saving || !quote) && { opacity: 0.6 }]} disabled={saving || !quote} onPress={save} testID="licence-save">
+        <TouchableOpacity accessibilityRole="button" style={[s.saveBtn, (saving || !quote) && { opacity: 0.6 }]} disabled={saving || !quote} onPress={save} testID="licence-save">
           {saving ? <ActivityIndicator color="#FFF" /> : <Text style={s.saveText}>Apply Licences to College</Text>}
         </TouchableOpacity>
       </ScrollView>

@@ -23,9 +23,9 @@ export default function TorqueHistoryModal({ visible, procedureId, onClose }: { 
       <View style={{ flex: 1, backgroundColor: '#F5F6FA', paddingTop: 40 }} testID="torque-history">
         <View style={[styles.head, { paddingHorizontal: 16 }]}>
           <Text style={styles.title}>Screw Torque History</Text>
-          <TouchableOpacity onPress={onClose} testID="torque-history-close" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={24} color="#263238" /></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} testID="torque-history-close" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={24} color="#263238" /></TouchableOpacity>
         </View>
-        {err ? <TouchableOpacity onPress={load} testID="torque-history-retry"><Text style={[styles.warn, { padding: 16 }]}>Could not load history — tap to retry</Text></TouchableOpacity> : !data ? <ActivityIndicator style={{ marginTop: 24 }} /> : (
+        {err ? <TouchableOpacity accessibilityRole="button" onPress={load} testID="torque-history-retry"><Text style={[styles.warn, { padding: 16 }]}>Could not load history — tap to retry</Text></TouchableOpacity> : !data ? <ActivityIndicator style={{ marginTop: 24 }} /> : (
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
             {data.implants.map((imp: any) => {
               const items = [...imp.records.map((r: any) => ({ ...r, _t: 'r' })), ...imp.events.map((e: any) => ({ ...e, _t: 'e' })), ...(imp.cements || []).map((c: any) => ({ ...c, _t: 'c' }))]
@@ -33,7 +33,7 @@ export default function TorqueHistoryModal({ visible, procedureId, onClose }: { 
               const ld = data.loading?.[imp.fdi];
               return (
                 <View key={imp.fdi} style={styles.card}>
-                  <Text style={styles.cardTitle}>FDI {imp.fdi} {imp.system ? `· ${imp.system}` : ''}</Text>
+                  <Text accessibilityRole="header" style={styles.cardTitle}>FDI {imp.fdi} {imp.system ? `· ${imp.system}` : ''}</Text>
                   {ld?.label && <Text style={styles.loadText}>{ld.label} · {ld.loading_date}{ld.final_loading_date ? `\nFinal loading · ${ld.final_loading_date}` : ''}</Text>}
                   {items.length === 0 && <Text style={styles.small}>No torque recorded yet.</Text>}
                   {items.map((x: any) => x._t === 'c' ? (

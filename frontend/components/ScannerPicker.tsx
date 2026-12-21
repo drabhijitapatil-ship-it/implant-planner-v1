@@ -50,7 +50,7 @@ export default function ScannerPicker({ value, onChange }: { value: ScannerValue
     <View testID="scanner-picker">
       {/* Company */}
       <Text style={st.label}>Company <Text style={st.req}>*</Text></Text>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={st.dropdown}
         onPress={() => { setCompanyOpen((o) => !o); setModelOpen(false); }}
         testID="scanner-company-dropdown"
@@ -63,7 +63,7 @@ export default function ScannerPicker({ value, onChange }: { value: ScannerValue
         <View style={st.list}>
           <View style={st.searchRow}>
             <Ionicons name="search" size={16} color="#999" />
-            <TextInput
+            <TextInput accessibilityLabel="Search company or model"
               style={st.searchInput}
               placeholder="Search company or model…"
               placeholderTextColor="#999"
@@ -72,13 +72,13 @@ export default function ScannerPicker({ value, onChange }: { value: ScannerValue
               autoCorrect={false}
               testID="scanner-company-search"
             />
-            {q ? <TouchableOpacity onPress={() => setQ('')}><Ionicons name="close-circle" size={16} color="#999" /></TouchableOpacity> : null}
+            {q ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setQ('')}><Ionicons name="close-circle" size={16} color="#999" /></TouchableOpacity> : null}
           </View>
           <ScrollView style={{ maxHeight: 240 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
             {filteredCompanies.map((g) => {
               const active = value.company === g.company;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(active) }}
                   key={g.company}
                   style={[st.item, active && st.itemActive]}
                   onPress={() => { onChange({ company: g.company, companyOther: '', model: '', modelOther: '' }); setCompanyOpen(false); setModelOpen(true); setQ(''); }}
@@ -90,7 +90,7 @@ export default function ScannerPicker({ value, onChange }: { value: ScannerValue
                 </TouchableOpacity>
               );
             })}
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[st.item, value.company === 'Other' && st.itemActive]}
               onPress={() => { onChange({ company: 'Other', companyOther: '', model: 'Other', modelOther: '' }); setCompanyOpen(false); setQ(''); }}
               testID="scanner-company-other"
@@ -102,7 +102,7 @@ export default function ScannerPicker({ value, onChange }: { value: ScannerValue
         </View>
       )}
       {value.company === 'Other' && (
-        <TextInput
+        <TextInput accessibilityLabel="Enter scanner company"
           style={st.input}
           placeholder="Enter scanner company"
           placeholderTextColor="#999"
@@ -117,7 +117,7 @@ export default function ScannerPicker({ value, onChange }: { value: ScannerValue
         <>
           <Text style={[st.label, { marginTop: 12 }]}>Model <Text style={st.req}>*</Text></Text>
           {value.company === 'Other' ? (
-            <TextInput
+            <TextInput accessibilityLabel="Enter scanner model"
               style={st.input}
               placeholder="Enter scanner model"
               placeholderTextColor="#999"
@@ -127,7 +127,7 @@ export default function ScannerPicker({ value, onChange }: { value: ScannerValue
             />
           ) : (
             <>
-              <TouchableOpacity style={st.dropdown} onPress={() => setModelOpen((o) => !o)} testID="scanner-model-dropdown">
+              <TouchableOpacity accessibilityRole="button" style={st.dropdown} onPress={() => setModelOpen((o) => !o)} testID="scanner-model-dropdown">
                 <Ionicons name="hardware-chip-outline" size={18} color="#1A73E8" />
                 <Text style={[st.dropdownText, !value.model && st.placeholder]} numberOfLines={1}>{modelLabel || `Select ${value.company} model`}</Text>
                 <Ionicons name={modelOpen ? 'chevron-up' : 'chevron-down'} size={18} color="#666" />
@@ -138,7 +138,7 @@ export default function ScannerPicker({ value, onChange }: { value: ScannerValue
                     {models.map((m) => {
                       const active = value.model === m;
                       return (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(active) }}
                           key={m}
                           style={[st.item, active && st.itemActive]}
                           onPress={() => { onChange({ ...value, model: m, modelOther: '' }); setModelOpen(false); }}
@@ -149,7 +149,7 @@ export default function ScannerPicker({ value, onChange }: { value: ScannerValue
                         </TouchableOpacity>
                       );
                     })}
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[st.item, value.model === 'Other' && st.itemActive]}
                       onPress={() => { onChange({ ...value, model: 'Other', modelOther: '' }); setModelOpen(false); }}
                       testID="scanner-model-other"
@@ -161,7 +161,7 @@ export default function ScannerPicker({ value, onChange }: { value: ScannerValue
                 </View>
               )}
               {value.model === 'Other' && (
-                <TextInput
+                <TextInput accessibilityLabel={`Enter ${value.company} model name`}
                   style={st.input}
                   placeholder={`Enter ${value.company} model name`}
                   placeholderTextColor="#999"

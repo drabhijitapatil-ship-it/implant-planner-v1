@@ -40,7 +40,7 @@ const Chips = ({ options, value, onPick, testPrefix, color }: {
     {options.map((o) => {
       const on = value === o.value;
       return (
-        <TouchableOpacity key={o.value} onPress={() => onPick(o.value)}
+        <TouchableOpacity accessibilityRole="button" key={o.value} onPress={() => onPick(o.value)}
           style={[s.chip, on && { backgroundColor: color || '#1565C0', borderColor: color || '#1565C0' }]}
           testID={`${testPrefix}-${o.value.replace(/[^A-Za-z0-9]+/g, '-')}`}
           /* @ts-ignore */ data-testid={`${testPrefix}-${o.value.replace(/[^A-Za-z0-9]+/g, '-')}`}>
@@ -78,7 +78,7 @@ export function ImplantSiteOutcomes({ positions, sitePlan, procedureType, value,
           <View key={pos} style={[s.card, { borderLeftColor: color }]} testID={`site-outcome-${pos}`}>
             <View style={s.head}>
               <View style={[s.badge, { backgroundColor: color }]}><Text style={s.badgeText}>{pos}</Text></View>
-              <Text style={s.cardTitle}>Planned: {SITE_TYPE_LABELS[planned]}</Text>
+              <Text accessibilityRole="header" style={s.cardTitle}>Planned: {SITE_TYPE_LABELS[planned]}</Text>
             </View>
             <Chips
               options={[{ value: 'yes', label: 'Done as planned' }, { value: 'no', label: 'Changed at surgery' }]}
@@ -95,7 +95,7 @@ export function ImplantSiteOutcomes({ positions, sitePlan, procedureType, value,
                 <Chips options={SITE_TYPES.map((t) => ({ value: t, label: SITE_TYPE_SHORT[t] }))} value={done}
                   onPick={(v) => set(pos, { site_type_done: v })} testPrefix={`done-type-${pos}`} color={color} />
                 <Text style={s.label}>Reason for the change <Text style={{ color: '#DC3545' }}>*</Text></Text>
-                <TextInput style={s.input} value={o.deviation_reason || ''} placeholder="e.g. tooth extracted 6 weeks earlier"
+                <TextInput accessibilityLabel="Reason for the change" style={s.input} value={o.deviation_reason || ''} placeholder="e.g. tooth extracted 6 weeks earlier"
                   onChangeText={(v) => set(pos, { deviation_reason: v.slice(0, 300) })} testID={`deviation-reason-${pos}`} />
               </View>
             )}
@@ -109,7 +109,7 @@ export function ImplantSiteOutcomes({ positions, sitePlan, procedureType, value,
                 <Chips options={BUCCAL_PLATE_AFTER_OPTIONS.map((v) => ({ value: v, label: v }))} value={o.buccal_plate_after_extraction}
                   onPick={(v) => set(pos, { buccal_plate_after_extraction: v })} testPrefix={`buccal-after-${pos}`} />
                 <Text style={s.label}>Jumping gap (mm) <Text style={{ color: '#DC3545' }}>*</Text></Text>
-                <TextInput style={[s.input, { width: 110 }]} value={o.jumping_gap_mm || ''} keyboardType="decimal-pad" placeholder="e.g. 2"
+                <TextInput accessibilityLabel="Jumping gap (mm)" style={[s.input, { width: 110 }]} value={o.jumping_gap_mm || ''} keyboardType="decimal-pad" placeholder="e.g. 2"
                   onChangeText={(v) => set(pos, { jumping_gap_mm: v.replace(/[^0-9.]/g, '').slice(0, 4) })} testID={`jumping-gap-${pos}`} />
               </View>
             )}
@@ -163,18 +163,18 @@ export function GraftSitesPicker({ implantPositions, value, onChange }: {
         {implants.map((t) => {
           const on = !!value?.[t];
           return (
-            <TouchableOpacity key={t} style={[s.chip, on && s.chipOnGraft]} onPress={() => toggle(t)}
+            <TouchableOpacity accessibilityRole="button" key={t} style={[s.chip, on && s.chipOnGraft]} onPress={() => toggle(t)}
               testID={`graft-site-${t}`} /* @ts-ignore */ data-testid={`graft-site-${t}`}>
               <Text style={[s.chipText, on && s.chipTextOn]}>{t}</Text>
             </TouchableOpacity>
           );
         })}
         {others.map((t) => (
-          <TouchableOpacity key={t} style={[s.chip, s.chipOnGraft]} onPress={() => toggle(t)} testID={`graft-site-${t}`}>
+          <TouchableOpacity accessibilityRole="button" key={t} style={[s.chip, s.chipOnGraft]} onPress={() => toggle(t)} testID={`graft-site-${t}`}>
             <Text style={[s.chipText, s.chipTextOn]}>{t} (no implant) ✕</Text>
           </TouchableOpacity>
         ))}
-        <TouchableOpacity style={[s.chip, { borderStyle: 'dashed' }]} onPress={() => setAddingOther((v) => !v)} testID="graft-add-other">
+        <TouchableOpacity accessibilityRole="button" style={[s.chip, { borderStyle: 'dashed' }]} onPress={() => setAddingOther((v) => !v)} testID="graft-add-other">
           <Text style={s.chipText}>{addingOther ? 'Done' : '+ Site without an implant'}</Text>
         </TouchableOpacity>
       </View>
@@ -203,14 +203,14 @@ export function GraftSitesPicker({ implantPositions, value, onChange }: {
           <View key={t} style={s.graftCard} testID={`graft-form-${t}`}>
             <View style={s.head}>
               <Ionicons name="medkit-outline" size={16} color="#6D4C41" />
-              <Text style={[s.cardTitle, { color: '#4E342E' }]}>
+              <Text accessibilityRole="header" style={[s.cardTitle, { color: '#4E342E' }]}>
                 Site {t}{implants.includes(t) ? '' : ' — no implant'}
               </Text>
             </View>
             {copyFrom.length > 0 && (
               <View style={[s.chipRow, { marginBottom: 6 }]}>
                 {copyFrom.map((x) => (
-                  <TouchableOpacity key={x} style={s.copyChip}
+                  <TouchableOpacity accessibilityRole="button" key={x} style={s.copyChip}
                     onPress={() => onChange({ ...value, [t]: JSON.parse(JSON.stringify(value[x])) })}
                     testID={`graft-copy-${t}-from-${x}`}>
                     <Text style={s.copyText}>Same as {x}</Text>

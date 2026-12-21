@@ -42,7 +42,7 @@ function Tooth({
   const isMolar = TOOTH_TYPE[tooth] === 'molar';
   const h = isMolar ? 34 : TOOTH_TYPE[tooth] === 'premolar' ? 32 : TOOTH_TYPE[tooth] === 'canine' ? 30 : 28;
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       onPress={isDisabled ? undefined : onPress}
       activeOpacity={isDisabled ? 1 : 0.7}
       data-testid={`fdi-tooth-${tooth}`}

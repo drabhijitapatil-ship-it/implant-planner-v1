@@ -26,7 +26,7 @@ function FactorDropdown({ factor, value, onChange, required, tid }: { factor: Er
         <Text style={styles.label}>{factor.label}{required && <Text style={{ color: '#DC3545' }}> *</Text>}</Text>
         <RiskPill level={risk} testID={`${tid}-pill`} />
       </View>
-      <TouchableOpacity style={styles.dropdown} onPress={() => setOpen(!open)} testID={tid} data-testid={tid}>
+      <TouchableOpacity accessibilityRole="button" style={styles.dropdown} onPress={() => setOpen(!open)} testID={tid} data-testid={tid}>
         <Text style={[styles.dropdownText, !value && { color: '#999' }]}>{value || `Select ${factor.label}`}</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#666" />
       </TouchableOpacity>
@@ -35,7 +35,7 @@ function FactorDropdown({ factor, value, onChange, required, tid }: { factor: Er
           {factor.options.map(opt => {
             const c = RISK_COLORS[opt.risk];
             return (
-              <TouchableOpacity key={opt.value} style={[styles.item, value === opt.value && styles.itemActive]}
+              <TouchableOpacity accessibilityRole="button" key={opt.value} style={[styles.item, value === opt.value && styles.itemActive]}
                 onPress={() => { onChange(opt.value); setOpen(false); }}
                 testID={`${tid}-option-${slug(opt.value)}`} data-testid={`${tid}-option-${slug(opt.value)}`}>
                 <Text style={[styles.itemText, value === opt.value && styles.itemTextActive]}>{opt.value}</Text>

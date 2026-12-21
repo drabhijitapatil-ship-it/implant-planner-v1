@@ -138,14 +138,14 @@ export default function ProtocolScreen() {
                       <View key={c.id} style={[u.row, { paddingVertical: 4 }]}>
                         <Ionicons name={kind === 'include' ? 'checkmark-circle-outline' : 'close-circle-outline'} size={16} color={kind === 'include' ? RC.green : RC.red} />
                         <Text style={{ flex: 1, marginLeft: 6, color: RC.text }}>{c.text}{c.origin !== 'user' ? <Text style={{ color: RC.muted }}>  · {c.origin}</Text> : null}</Text>
-                        {editable && <TouchableOpacity onPress={() => removeCrit(el, kind, c.id)} style={{ padding: 6 }}><Ionicons name="trash-outline" size={16} color={RC.muted} /></TouchableOpacity>}
+                        {editable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => removeCrit(el, kind, c.id)} style={{ padding: 6 }}><Ionicons name="trash-outline" size={16} color={RC.muted} /></TouchableOpacity>}
                       </View>
                     ))}
                     {editable && (
                       <View style={[u.row, { marginTop: 4 }]}>
-                        <TextInput style={[u.input, { flex: 1 }]} value={newCrit[`${el}-${kind}`] || ''} onChangeText={t => setNewCrit(n => ({ ...n, [`${el}-${kind}`]: t }))}
+                        <TextInput accessibilityLabel={kind === 'include' ? 'Add inclusion criterion' : 'Add exclusion criterion'} style={[u.input, { flex: 1 }]} value={newCrit[`${el}-${kind}`] || ''} onChangeText={t => setNewCrit(n => ({ ...n, [`${el}-${kind}`]: t }))}
                           placeholder={kind === 'include' ? 'Add inclusion criterion' : 'Add exclusion criterion'} placeholderTextColor={RC.muted} onSubmitEditing={() => addCrit(el, kind)} testID={`sr-add-${el}-${kind}`} />
-                        <TouchableOpacity onPress={() => addCrit(el, kind)} style={{ padding: 10 }}><Ionicons name="add-circle" size={26} color={RC.primary} /></TouchableOpacity>
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={() => addCrit(el, kind)} style={{ padding: 10 }}><Ionicons name="add-circle" size={26} color={RC.primary} /></TouchableOpacity>
                       </View>
                     )}
                   </View>
@@ -188,7 +188,7 @@ export default function ProtocolScreen() {
               {Object.entries(cat.sources).filter(([k]) => k !== 'other').map(([k, s]: any) => {
                 const on = p.planned_sources.includes(k);
                 return (
-                  <TouchableOpacity key={k} onPress={() => editable && togglePlanned(k)} style={[u.pill, on && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`sr-src-${k}`}>
+                  <TouchableOpacity accessibilityRole="button" key={k} onPress={() => editable && togglePlanned(k)} style={[u.pill, on && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`sr-src-${k}`}>
                     <Text style={[u.pillTxt, on && { color: '#FFF' }]}>{s.label}</Text>
                   </TouchableOpacity>
                 );

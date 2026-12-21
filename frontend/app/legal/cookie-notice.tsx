@@ -103,7 +103,7 @@ export default function CookieNoticeScreen() {
           For questions about cookies or this Notice, please contact your workspace administrator or write to admin@implanr.com.
         </Section>
 
-        <TouchableOpacity onPress={() => router.back()} style={styles.closeButton} data-testid="cookie-close-btn">
+        <TouchableOpacity accessibilityRole="button" onPress={() => router.back()} style={styles.closeButton} data-testid="cookie-close-btn">
           <Ionicons name="checkmark" size={18} color="#FFF" />
           <Text style={styles.closeButtonText}>Got it</Text>
         </TouchableOpacity>

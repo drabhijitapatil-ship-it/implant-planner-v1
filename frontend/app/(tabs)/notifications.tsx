@@ -180,7 +180,7 @@ export default function NotificationsScreen() {
       );
     }
     return (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={[styles.notificationCard, !item.read && styles.unreadCard]}
         onPress={() => { setMenuOpenId(null); handleNotificationPress(item); }}
       >
@@ -202,12 +202,12 @@ export default function NotificationsScreen() {
         {!item.read && <View style={styles.unreadDot} />}
         {isIncharge && item.procedure_id && item.procedure_details?.status !== 'completed' && (
           <View style={{ position: 'relative' }}>
-            <TouchableOpacity onPress={(e) => { e.stopPropagation(); setMenuOpenId(isOpen ? null : item.id); }} style={{ padding: 4 }} data-testid={`alert-menu-${item.id}`}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options" onPress={(e) => { e.stopPropagation(); setMenuOpenId(isOpen ? null : item.id); }} style={{ padding: 4 }} data-testid={`alert-menu-${item.id}`}>
               <Ionicons name="ellipsis-vertical" size={18} color="#666" />
             </TouchableOpacity>
             {isOpen && (
               <View style={styles.alertPopup} data-testid={`alert-popup-${item.id}`}>
-                <TouchableOpacity style={styles.alertPopupItem} onPress={(e) => { e.stopPropagation(); setMenuOpenId(null); router.push(`/procedures/${item.procedure_id}?edit=true`); }}>
+                <TouchableOpacity accessibilityRole="button" style={styles.alertPopupItem} onPress={(e) => { e.stopPropagation(); setMenuOpenId(null); router.push(`/procedures/${item.procedure_id}?edit=true`); }}>
                   <Ionicons name="create-outline" size={16} color="#1565C0" />
                   <Text style={{ fontSize: 13, fontWeight: '600', color: '#1565C0' }}>Edit Phase</Text>
                 </TouchableOpacity>
@@ -244,7 +244,7 @@ export default function NotificationsScreen() {
       {user?.role !== 'nurse' && (
       <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', margin: 12, marginBottom: 4, borderRadius: 12, borderWidth: 1, borderColor: '#E0E7EE', paddingHorizontal: 10 }}>
         <Ionicons name="search" size={18} color="#999" />
-        <TextInput
+        <TextInput accessibilityLabel="Search alerts by patient name"
           style={{ flex: 1, paddingVertical: 10, paddingHorizontal: 8, fontSize: 14 }}
           placeholder="Search alerts by patient name..."
           placeholderTextColor="#999"
@@ -254,7 +254,7 @@ export default function NotificationsScreen() {
           data-testid="alerts-search-input"
         />
         {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchQuery('')} style={{ padding: 4 }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setSearchQuery('')} style={{ padding: 4 }}>
             <Ionicons name="close-circle" size={20} color="#999" />
           </TouchableOpacity>
         )}

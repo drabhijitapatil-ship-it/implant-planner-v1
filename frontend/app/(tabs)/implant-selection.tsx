@@ -67,7 +67,7 @@ function Tooth({ tooth, isSelected, onPress, isUpper }: {
   const w = getToothWidth(tooth);
   const isMolar = TOOTH_TYPE[tooth] === 'molar';
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.7} data-testid={`tooth-${tooth}`}
+    <TouchableOpacity accessibilityRole="button" onPress={onPress} activeOpacity={0.7} data-testid={`tooth-${tooth}`}
       style={[toothS.tooth, {
         width: w,
         height: isMolar ? 34 : TOOTH_TYPE[tooth] === 'premolar' ? 32 : TOOTH_TYPE[tooth] === 'canine' ? 30 : 28,
@@ -278,12 +278,12 @@ export default function ImplantSelectionScreen() {
         {/* Header */}
         <View style={s.header}>
           <Ionicons name="medical" size={26} color="#1E88E5" />
-          <Text style={s.headerTitle}>Implant Selection</Text>
+          <Text accessibilityRole="header" style={s.headerTitle}>Implant Selection</Text>
         </View>
 
         {/* ── Tab Bar ── */}
         <View style={s.tabBar} data-testid="implant-tab-bar">
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[s.tab, activeTab === 'choose' && s.tabActive]}
             onPress={() => setActiveTab('choose')}
             data-testid="tab-let-me-choose"
@@ -291,7 +291,7 @@ export default function ImplantSelectionScreen() {
             <Ionicons name="hand-left-outline" size={16} color={activeTab === 'choose' ? '#FFF' : '#546E7A'} />
             <Text style={[s.tabText, activeTab === 'choose' && s.tabTextActive]}>Let Me Choose</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[s.tab, activeTab === 'suggest' && s.tabActive]}
             onPress={() => setActiveTab('suggest')}
             data-testid="tab-suggest-me"
@@ -308,15 +308,15 @@ export default function ImplantSelectionScreen() {
           <View>
             {/* Step 1: Select Tooth */}
             <View style={s.card}>
-              <Text style={s.cardTitle}>Select Tooth</Text>
+              <Text accessibilityRole="header" style={s.cardTitle}>Select Tooth</Text>
               <FDIChart selectedTooth={cTooth} onSelect={(t) => { setCTooth(t); setCSystem(null); setCWidth(''); setCHeight(''); setCResult(null); }} />
               {cTooth && cToothInfo && <ToothRecBox tooth={cTooth} info={cToothInfo} />}
             </View>
 
             {/* Step 2: Select System */}
             <View style={[s.card, !cTooth && s.cardOff]}>
-              <Text style={s.cardTitle}>Select Implant System</Text>
-              <TouchableOpacity style={s.dropdown} onPress={() => { if (cTooth) { setShowDropdown(true); setSearchQuery(''); } }} data-testid="system-dropdown">
+              <Text accessibilityRole="header" style={s.cardTitle}>Select Implant System</Text>
+              <TouchableOpacity accessibilityRole="button" style={s.dropdown} onPress={() => { if (cTooth) { setShowDropdown(true); setSearchQuery(''); } }} data-testid="system-dropdown">
                 <Ionicons name="medical" size={18} color={cTooth ? '#1E88E5' : '#B0BEC5'} />
                 <Text style={cSystem ? s.ddText : s.ddPlaceholder}>
                   {cSystem ? `${cSystem.brand} – ${cSystem.system}` : `Select Implant System (${systems.length})`}
@@ -374,10 +374,10 @@ export default function ImplantSelectionScreen() {
 
             {/* Step 3: Bone Measurements */}
             <View style={[s.card, !cSystem && s.cardOff]}>
-              <Text style={s.cardTitle}>Enter Bone Measurements</Text>
+              <Text accessibilityRole="header" style={s.cardTitle}>Enter Bone Measurements</Text>
               <BoneInputs width={cWidth} height={cHeight} setWidth={(v) => { setCWidth(v); setCResult(null); }} setHeight={(v) => { setCHeight(v); setCResult(null); }} enabled={!!cSystem} tooth={cTooth} />
               <RidgeClassIndicator width={cWidth} />
-              <TouchableOpacity style={[s.primaryBtn, (!cSystem || !cWidth || !cHeight) && s.btnOff]} onPress={handleChooseSuggest}
+              <TouchableOpacity accessibilityRole="button" style={[s.primaryBtn, (!cSystem || !cWidth || !cHeight) && s.btnOff]} onPress={handleChooseSuggest}
                 disabled={!cSystem || !cWidth || !cHeight || cSearching} data-testid="find-best-btn">
                 {cSearching ? <ActivityIndicator color="#FFF" size="small" /> : (
                   <><Ionicons name="search" size={18} color="#FFF" /><Text style={s.primaryBtnText}>Find Best Implant</Text></>
@@ -397,19 +397,19 @@ export default function ImplantSelectionScreen() {
           <View>
             {/* Step 1: Select Tooth */}
             <View style={s.card}>
-              <Text style={s.cardTitle}>Select Tooth</Text>
+              <Text accessibilityRole="header" style={s.cardTitle}>Select Tooth</Text>
               <FDIChart selectedTooth={sTooth} onSelect={(t) => { setSTooth(t); setSResult(null); }} />
               {sTooth && sToothInfo && <ToothRecBox tooth={sTooth} info={sToothInfo} />}
             </View>
 
             {/* Step 2: Procedure Type */}
             <View style={s.card}>
-              <Text style={s.cardTitle}>Implant Procedure Type</Text>
+              <Text accessibilityRole="header" style={s.cardTitle}>Implant Procedure Type</Text>
               <Text style={s.subLabel}>Select one or more procedures:</Text>
               {PROCEDURES.map((proc) => {
                 const selected = sProcedures.includes(proc);
                 return (
-                  <TouchableOpacity key={proc} style={[s.procChip, selected && s.procChipActive]}
+                  <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(selected) }} key={proc} style={[s.procChip, selected && s.procChipActive]}
                     onPress={() => toggleProcedure(proc)} data-testid={`proc-${proc.replace(/\s+/g, '-').toLowerCase()}`}>
                     <Ionicons name={selected ? 'checkbox' : 'square-outline'} size={20} color={selected ? '#1E88E5' : '#90A4AE'} />
                     <Text style={[s.procChipText, selected && s.procChipTextActive]}>{proc}</Text>
@@ -420,10 +420,10 @@ export default function ImplantSelectionScreen() {
 
             {/* Step 3: Bone Type */}
             <View style={[s.card, !sProcedures.length && s.cardOff]}>
-              <Text style={s.cardTitle}>Bone Type</Text>
+              <Text accessibilityRole="header" style={s.cardTitle}>Bone Type</Text>
               <View style={s.boneTypeRow}>
                 {BONE_TYPES.map((bt) => (
-                  <TouchableOpacity key={bt} style={[s.boneTypeBtn, sBoneType === bt && s.boneTypeBtnActive]}
+                  <TouchableOpacity accessibilityRole="button" key={bt} style={[s.boneTypeBtn, sBoneType === bt && s.boneTypeBtnActive]}
                     onPress={() => { if (sProcedures.length) { setSBoneType(bt); setSResult(null); } }}
                     data-testid={`bone-type-${bt}`}>
                     <Text style={[s.boneTypeBtnText, sBoneType === bt && s.boneTypeBtnTextActive]}>{bt}</Text>
@@ -434,10 +434,10 @@ export default function ImplantSelectionScreen() {
 
             {/* Step 4: Bone Measurements */}
             <View style={[s.card, !sBoneType && s.cardOff]}>
-              <Text style={s.cardTitle}>Bone Measurements</Text>
+              <Text accessibilityRole="header" style={s.cardTitle}>Bone Measurements</Text>
               <BoneInputs width={sWidth} height={sHeight} setWidth={(v) => { setSWidth(v); setSResult(null); }} setHeight={(v) => { setSHeight(v); setSResult(null); }} enabled={!!sBoneType} tooth={sTooth} />
               <RidgeClassIndicator width={sWidth} />
-              <TouchableOpacity style={[s.suggestBtn, (!sBoneType || !sWidth || !sHeight || !sProcedures.length) && s.btnOff]}
+              <TouchableOpacity accessibilityRole="button" style={[s.suggestBtn, (!sBoneType || !sWidth || !sHeight || !sProcedures.length) && s.btnOff]}
                 onPress={handleSuggestMe} disabled={!sBoneType || !sWidth || !sHeight || !sProcedures.length || sSearching}
                 data-testid="suggest-me-btn">
                 {sSearching ? <ActivityIndicator color="#FFF" size="small" /> : (
@@ -453,21 +453,21 @@ export default function ImplantSelectionScreen() {
 
         {/* ── System Dropdown Modal (shared for "Let Me Choose") ── */}
         <Modal visible={showDropdown} animationType="slide" transparent statusBarTranslucent={Platform.OS === 'android'} onRequestClose={() => setShowDropdown(false)}>
-          <Pressable style={s.modalOverlay} onPress={() => setShowDropdown(false)}>
-            <Pressable style={s.modalContent} onPress={(e) => e.stopPropagation()}>
+          <Pressable accessible={false} style={s.modalOverlay} onPress={() => setShowDropdown(false)}>
+            <Pressable accessible={false} style={s.modalContent} onPress={(e) => e.stopPropagation()}>
               <View style={s.modalHeader}>
-                <Text style={s.modalTitle}>Select Implant System</Text>
-                <TouchableOpacity onPress={() => setShowDropdown(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} data-testid="close-dropdown">
+                <Text accessibilityRole="header" style={s.modalTitle}>Select Implant System</Text>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setShowDropdown(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} data-testid="close-dropdown">
                   <Ionicons name="close-circle" size={28} color="#666" />
                 </TouchableOpacity>
               </View>
               <View style={s.modalDiv} />
               <View style={s.searchBar}>
                 <Ionicons name="search" size={18} color="#90A4AE" />
-                <TextInput style={s.searchInput} value={searchQuery} onChangeText={setSearchQuery}
+                <TextInput accessibilityLabel="Search brand or system" style={s.searchInput} value={searchQuery} onChangeText={setSearchQuery}
                   placeholder="Search brand or system..." placeholderTextColor="#B0BEC5" autoFocus data-testid="system-search-input" />
                 {searchQuery.length > 0 && (
-                  <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                     <Ionicons name="close-circle" size={20} color="#B0BEC5" />
                   </TouchableOpacity>
                 )}
@@ -513,7 +513,7 @@ function SystemDropdownRow({ item, index, selected, restricted, cTooth, onSelect
 }) {
   const [pressed, setPressed] = React.useState(false);
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       key={`${item.brand}-${item.system}-${index}`}
       style={[s.ddItem, selected && s.ddItemActive, restricted && s.ddItemRestricted]}
       onPress={() => {
@@ -740,7 +740,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
     <View>
       {/* Implant Recommendation Card */}
       <View style={s.card} data-testid="choose-result">
-        <Text style={s.cardTitle}>Implant Recommendation</Text>
+        <Text accessibilityRole="header" style={s.cardTitle}>Implant Recommendation</Text>
         <View style={s.summaryBox}>
           <SummaryRow label="Tooth" value={`${tooth}${toothInfo ? ` (${toothInfo.region})` : ''}`} />
           <SummaryRow label="System" value={`${system.brand} – ${system.system}`} />
@@ -809,7 +809,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
               const hasWarning = lengthWarn || warning;
               const chip = verdict ? shortSafetyChip(verdict) : null;
               return (
-                <TouchableOpacity key={`r-${i}`}
+                <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(isSelected) }} key={`r-${i}`}
                   style={[s.impCard, isSelected && s.impCardSelected]}
                   onPress={() => handleImplantTap(i, imp)}
                   activeOpacity={0.7}
@@ -833,13 +833,13 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
               );
             })}
             {hasMore && !showAll && (
-              <TouchableOpacity style={s.showMoreBtn} onPress={() => setShowAll(true)} data-testid="show-more-btn">
+              <TouchableOpacity accessibilityRole="button" style={s.showMoreBtn} onPress={() => setShowAll(true)} data-testid="show-more-btn">
                 <Text style={s.showMoreText}>Show More ({baseImplants.length - 5} more)</Text>
                 <Ionicons name="chevron-down" size={16} color="#1E88E5" />
               </TouchableOpacity>
             )}
             {showAll && hasMore && (
-              <TouchableOpacity style={s.showMoreBtn} onPress={() => setShowAll(false)} data-testid="show-less-btn">
+              <TouchableOpacity accessibilityRole="button" style={s.showMoreBtn} onPress={() => setShowAll(false)} data-testid="show-less-btn">
                 <Text style={s.showMoreText}>Show Less</Text>
                 <Ionicons name="chevron-up" size={16} color="#1E88E5" />
               </TouchableOpacity>
@@ -852,7 +852,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
 
         {/* Give Drilling Protocol Button */}
         {selectedImplant && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={s.drillProtocolBtn}
             onPress={() => onOpenProtocol(selectedImplant, tooth)}
             data-testid="give-drilling-protocol-btn">
@@ -881,7 +881,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
           <Text style={s.inputLabel}>Bone Type (Lekholm & Zarb)</Text>
           <View style={s.boneTypeRow}>
             {BONE_TYPES_R.map((bt) => (
-              <TouchableOpacity key={bt} style={[s.boneTypeBtn, riskBoneType === bt && s.boneTypeBtnActive]}
+              <TouchableOpacity accessibilityRole="button" key={bt} style={[s.boneTypeBtn, riskBoneType === bt && s.boneTypeBtnActive]}
                 onPress={() => { setRiskBoneType(bt); setRiskResult(null); }} data-testid={`risk-bone-${bt}`}>
                 <Text style={[s.boneTypeBtnText, riskBoneType === bt && s.boneTypeBtnTextActive]}>{bt}</Text>
               </TouchableOpacity>
@@ -893,7 +893,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
           {PROCEDURES_R.map((proc) => {
             const sel = riskProcedure === proc;
             return (
-              <TouchableOpacity key={proc} style={[s.riskProcChip, sel && s.riskProcChipActive]}
+              <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(sel) }} key={proc} style={[s.riskProcChip, sel && s.riskProcChipActive]}
                 onPress={() => { setRiskProcedure(proc); setRiskResult(null); }}
                 data-testid={`risk-proc-${proc.replace(/\s+/g, '-').toLowerCase()}`}>
                 <Ionicons name={sel ? 'radio-button-on' : 'radio-button-off'} size={18} color={sel ? '#5C6BC0' : '#B0BEC5'} />
@@ -903,7 +903,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
           })}
 
           {/* Calculate Button */}
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[s.riskCalcBtn, (!riskBoneType || !riskProcedure) && s.btnOff]}
             onPress={handleCalcRisk}
             disabled={!riskBoneType || !riskProcedure || riskLoading}
@@ -983,7 +983,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
       {/* AI Explain Recommendation */}
       {riskImplant && (
         <View style={s.card} data-testid="ai-explain-card">
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#0D47A1', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, opacity: aiExplaining ? 0.7 : 1 }}
             onPress={async () => {
               if (aiExplaining) return;
@@ -1031,10 +1031,10 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
       {/* Actions */}
       <View style={[s.card, { paddingVertical: 12 }]}>
         <View style={s.actions}>
-          <TouchableOpacity style={s.copyBtn} onPress={copyRec} data-testid="copy-recommendation-btn">
+          <TouchableOpacity accessibilityRole="button" style={s.copyBtn} onPress={copyRec} data-testid="copy-recommendation-btn">
             <Ionicons name="copy-outline" size={18} color="#FFF" /><Text style={s.copyBtnText}>Copy Recommendation</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={s.resetBtn} onPress={onReset} data-testid="reset-btn">
+          <TouchableOpacity accessibilityRole="button" style={s.resetBtn} onPress={onReset} data-testid="reset-btn">
             <Ionicons name="refresh" size={18} color="#1E88E5" /><Text style={s.resetBtnText}>New Selection</Text>
           </TouchableOpacity>
         </View>
@@ -1171,7 +1171,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
     <View>
       {/* Suggestion Card */}
       <View style={s.card} data-testid="suggest-result">
-        <Text style={s.cardTitle}>Suggested Implants</Text>
+        <Text accessibilityRole="header" style={s.cardTitle}>Suggested Implants</Text>
 
         {warnings.length > 0 && (
           <View style={s.warningBox}>
@@ -1240,7 +1240,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
                     const chip = verdict ? shortSafetyChip(verdict) : null;
                     return (
                       <View key={`imp-${j}`} style={{ alignItems: 'flex-start' }}>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(isSelected) }}
                           style={[s.sugSizeBadge, isSelected && s.sugSizeBadgeSelected]}
                           onPress={() => handleSuggestTap(i, j, sys, imp)}
                           activeOpacity={0.7}
@@ -1262,13 +1262,13 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
               </View>
             ))}
             {hasMore && !showAll && (
-              <TouchableOpacity style={s.showMoreBtn} onPress={() => setShowAll(true)} data-testid="suggest-show-more-btn">
+              <TouchableOpacity accessibilityRole="button" style={s.showMoreBtn} onPress={() => setShowAll(true)} data-testid="suggest-show-more-btn">
                 <Text style={s.showMoreText}>Show More ({systems.length - 5} more)</Text>
                 <Ionicons name="chevron-down" size={16} color="#1E88E5" />
               </TouchableOpacity>
             )}
             {showAll && hasMore && (
-              <TouchableOpacity style={s.showMoreBtn} onPress={() => setShowAll(false)} data-testid="suggest-show-less-btn">
+              <TouchableOpacity accessibilityRole="button" style={s.showMoreBtn} onPress={() => setShowAll(false)} data-testid="suggest-show-less-btn">
                 <Text style={s.showMoreText}>Show Less</Text>
                 <Ionicons name="chevron-up" size={16} color="#1E88E5" />
               </TouchableOpacity>
@@ -1280,7 +1280,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
 
         {/* Give Drilling Protocol Button */}
         {selectedImplant && tooth && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={s.drillProtocolBtn}
             onPress={() => onOpenProtocol(selectedImplant, tooth)}
             data-testid="suggest-give-drilling-protocol-btn">
@@ -1311,7 +1311,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
               {cg.procedures.map((proc: string) => {
                 const sel = riskProcedure === proc;
                 return (
-                  <TouchableOpacity key={proc} style={[s.riskProcChip, sel && s.riskProcChipActive]}
+                  <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(sel) }} key={proc} style={[s.riskProcChip, sel && s.riskProcChipActive]}
                     onPress={() => { setRiskProcedure(proc); setRiskResult(null); }}
                     data-testid={`suggest-risk-proc-${proc.replace(/\s+/g, '-').toLowerCase()}`}>
                     <Ionicons name={sel ? 'radio-button-on' : 'radio-button-off'} size={18} color={sel ? '#5C6BC0' : '#B0BEC5'} />
@@ -1322,7 +1322,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
             </>
           ) : null}
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[s.riskCalcBtn, !riskProcedure && s.btnOff]}
             onPress={handleCalcRisk}
             disabled={!riskProcedure || riskLoading}
@@ -1397,7 +1397,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
       {/* AI Explain Recommendation */}
       {bestImplant && tooth && (
         <View style={s.card} data-testid="suggest-ai-explain-card">
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#0D47A1', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, opacity: aiExplaining ? 0.7 : 1 }}
             onPress={async () => {
               if (aiExplaining) return;
@@ -1446,10 +1446,10 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
       {/* Actions */}
       <View style={[s.card, { paddingVertical: 12 }]}>
         <View style={s.actions}>
-          <TouchableOpacity style={s.copyBtn} onPress={copySuggest} data-testid="copy-suggest-btn">
+          <TouchableOpacity accessibilityRole="button" style={s.copyBtn} onPress={copySuggest} data-testid="copy-suggest-btn">
             <Ionicons name="copy-outline" size={18} color="#FFF" /><Text style={s.copyBtnText}>Copy Suggestion</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={s.resetBtn} onPress={onReset} data-testid="reset-suggest-btn">
+          <TouchableOpacity accessibilityRole="button" style={s.resetBtn} onPress={onReset} data-testid="reset-suggest-btn">
             <Ionicons name="refresh" size={18} color="#1E88E5" /><Text style={s.resetBtnText}>New Suggestion</Text>
           </TouchableOpacity>
         </View>
@@ -1563,7 +1563,7 @@ function NarrowRidgeProtocol({ evaluation }: { evaluation: any }) {
       )}
       {evaluation.recommendation?.protocols?.length > 0 && (
         <View style={nrS.section}>
-          <Text style={nrS.sectionTitle}>Treatment Protocols</Text>
+          <Text accessibilityRole="header" style={nrS.sectionTitle}>Treatment Protocols</Text>
           {evaluation.recommendation.protocols.map((p: string, i: number) => (
             <View key={i} style={nrS.protocolItem}>
               <View style={nrS.protocolDot} />

@@ -39,7 +39,7 @@ export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: 
     try { await api.delete(`/procedures/${procedureId}/delayed-temporaries/${id}`); await load(); onTorqueSaved?.(); } catch (e: any) { showAlert('Could not delete', e?.response?.data?.detail || 'Try again'); }
   });
 
-  if (err && !data) return <TouchableOpacity style={styles.wrap} testID="dt-retry" onPress={() => { setErr(false); load().catch(() => setErr(true)); }}><Text style={styles.warn}>Could not load delayed temporaries — tap to retry</Text></TouchableOpacity>;
+  if (err && !data) return <TouchableOpacity accessibilityRole="button" style={styles.wrap} testID="dt-retry" onPress={() => { setErr(false); load().catch(() => setErr(true)); }}><Text style={styles.warn}>Could not load delayed temporaries — tap to retry</Text></TouchableOpacity>;
   if (!data) return <ActivityIndicator style={{ margin: 12 }} />;
   // Not offered when every implant was immediately loaded in Phase 2 (and nothing was recorded before).
   if (!data.implants.length && !data.items.length) return null;
@@ -48,7 +48,7 @@ export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: 
       <View style={styles.head}>
         <Ionicons name="time-outline" size={20} color="#4527A0" />
         <Text style={styles.title}>Delayed Temporary Prosthesis</Text>
-        {data.can_edit && data.open && !form && data.implants.length > 0 && <TouchableOpacity onPress={() => setForm({ type: '', fdis: data.implants.map((i: any) => i.fdi), date: new Date().toISOString().slice(0, 10) })} testID="dt-add"><Text style={styles.linkText}>{data.items.length ? 'Add another' : 'Add'}</Text></TouchableOpacity>}
+        {data.can_edit && data.open && !form && data.implants.length > 0 && <TouchableOpacity accessibilityRole="button" onPress={() => setForm({ type: '', fdis: data.implants.map((i: any) => i.fdi), date: new Date().toISOString().slice(0, 10) })} testID="dt-add"><Text style={styles.linkText}>{data.items.length ? 'Add another' : 'Add'}</Text></TouchableOpacity>}
       </View>
       {!data.open && <Text style={styles.small}>Closed — the final prosthesis has been delivered.</Text>}
       {data.phase3_approved && data.open && <Text style={styles.small}>{data.clinic ? 'Phase 3 is approved — a new entry is saved as an addendum.' : 'Phase 3 is approved — a new entry is saved as an addendum with its own approval.'}</Text>}
@@ -60,18 +60,18 @@ export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: 
             value={form.type} other={form.other || ''} onChange={(v) => setForm({ ...form, type: v })} onOtherChange={(v) => setForm({ ...form, other: v })} testID="dt-type" />
           <Text style={styles.label}>Implants carrying it</Text>
           <View style={styles.chips}>{data.implants.map((i: any) => { const on = form.fdis.includes(i.fdi); return (
-            <TouchableOpacity key={i.fdi} style={[styles.chip, on && styles.chipOn]} onPress={() => setForm({ ...form, fdis: on ? form.fdis.filter((f) => f !== i.fdi) : [...form.fdis, i.fdi] })}><Text style={[styles.chipText, on && styles.chipTextOn]}>FDI {i.fdi}</Text></TouchableOpacity>); })}</View>
+            <TouchableOpacity accessibilityRole="button" key={i.fdi} style={[styles.chip, on && styles.chipOn]} onPress={() => setForm({ ...form, fdis: on ? form.fdis.filter((f) => f !== i.fdi) : [...form.fdis, i.fdi] })}><Text style={[styles.chipText, on && styles.chipTextOn]}>FDI {i.fdi}</Text></TouchableOpacity>); })}</View>
           <Text style={styles.label}>Delivered on</Text>
-          <TextInput style={styles.input} value={form.date} onChangeText={(x) => setForm({ ...form, date: x })} placeholder="YYYY-MM-DD" testID="dt-date" />
-          {form.approved && <TextInput style={styles.input} value={form.reason || ''} onChangeText={(x) => setForm({ ...form, reason: x })} placeholder="Reason for correction (required)" testID="dt-correction-reason" />}
+          <TextInput accessibilityLabel="Delivered on" style={styles.input} value={form.date} onChangeText={(x) => setForm({ ...form, date: x })} placeholder="YYYY-MM-DD" testID="dt-date" />
+          {form.approved && <TextInput accessibilityLabel="Reason for correction (required)" style={styles.input} value={form.reason || ''} onChangeText={(x) => setForm({ ...form, reason: x })} placeholder="Reason for correction (required)" testID="dt-correction-reason" />}
           <View style={styles.rowBetween}>
-            <TouchableOpacity onPress={() => setForm(null)} testID="dt-cancel"><Text style={styles.linkText}>Cancel</Text></TouchableOpacity>
-            <TouchableOpacity style={[styles.saveBtn, busy && { opacity: 0.5 }]} disabled={busy} onPress={add} testID="dt-save"><Text style={styles.saveText}>{form.id ? 'Save changes' : 'Save and record torque'}</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setForm(null)} testID="dt-cancel"><Text style={styles.linkText}>Cancel</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" style={[styles.saveBtn, busy && { opacity: 0.5 }]} disabled={busy} onPress={add} testID="dt-save"><Text style={styles.saveText}>{form.id ? 'Save changes' : 'Save and record torque'}</Text></TouchableOpacity>
           </View>
         </View>)}
       {data.items.map((d: any) => (
         <View key={d.id} style={styles.card} testID={`dt-item-${d.id}`}>
-          <Text style={styles.cardTitle}>{d.temporary_type}</Text>
+          <Text accessibilityRole="header" style={styles.cardTitle}>{d.temporary_type}</Text>
           <Text style={styles.small}>{d.delivered_on} · FDI {d.implant_fdis.join(', ')} · {STATUS[d.status]}{d.added_after_phase3_approval ? ' · addendum' : ''} · by {d.recorded_by_name}</Text>
           {d.implant_fdis.map((f: string) => data.loading?.[f]?.label && <Text key={f} style={styles.loadText}>FDI {f}: {data.loading[f].label} · {data.loading[f].loading_date}</Text>)}
           {d.status === 'returned' && <Text style={styles.warn}>Returned: {d.return_note}</Text>}
@@ -79,14 +79,14 @@ export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: 
             style={{ marginHorizontal: 0, marginBottom: 0, marginTop: 8, padding: 0, paddingBottom: 0, borderLeftWidth: 0 }} />
           {data.can_approve && d.status === 'submitted' && (
             <View>
-              <TextInput style={styles.input} placeholder="Note (required to return)" value={note} onChangeText={setNote} />
+              <TextInput accessibilityLabel="Note (required to return)" style={styles.input} placeholder="Note (required to return)" value={note} onChangeText={setNote} />
               <View style={styles.rowBetween}>
-                <TouchableOpacity onPress={() => review(d.id, 'return')} testID={`dt-return-${d.id}`}><Text style={styles.linkText}>Return</Text></TouchableOpacity>
-                <TouchableOpacity style={styles.saveBtn} onPress={() => review(d.id, 'approve')} testID={`dt-approve-${d.id}`}><Text style={styles.saveText}>Approve</Text></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" onPress={() => review(d.id, 'return')} testID={`dt-return-${d.id}`}><Text style={styles.linkText}>Return</Text></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" style={styles.saveBtn} onPress={() => review(d.id, 'approve')} testID={`dt-approve-${d.id}`}><Text style={styles.saveText}>Approve</Text></TouchableOpacity>
               </View>
             </View>)}
-          {data.can_edit && data.open && !form && <TouchableOpacity onPress={() => setForm({ id: d.id, approved: d.status === 'approved', ...(String(d.temporary_type).startsWith('Other: ') ? { type: 'Other', other: String(d.temporary_type).slice(7) } : { type: d.temporary_type }), fdis: d.implant_fdis, date: d.delivered_on })} testID={`dt-edit-${d.id}`}><Text style={styles.linkText}>{d.status === 'returned' ? 'Correct and resubmit' : 'Edit entry'}</Text></TouchableOpacity>}
-          {data.can_edit && data.open && d.status !== 'approved' && <TouchableOpacity onPress={() => remove(d.id)} testID={`dt-delete-${d.id}`}><Text style={[styles.linkText, { color: '#C62828' }]}>Delete entry</Text></TouchableOpacity>}
+          {data.can_edit && data.open && !form && <TouchableOpacity accessibilityRole="button" onPress={() => setForm({ id: d.id, approved: d.status === 'approved', ...(String(d.temporary_type).startsWith('Other: ') ? { type: 'Other', other: String(d.temporary_type).slice(7) } : { type: d.temporary_type }), fdis: d.implant_fdis, date: d.delivered_on })} testID={`dt-edit-${d.id}`}><Text style={styles.linkText}>{d.status === 'returned' ? 'Correct and resubmit' : 'Edit entry'}</Text></TouchableOpacity>}
+          {data.can_edit && data.open && d.status !== 'approved' && <TouchableOpacity accessibilityRole="button" onPress={() => remove(d.id)} testID={`dt-delete-${d.id}`}><Text style={[styles.linkText, { color: '#C62828' }]}>Delete entry</Text></TouchableOpacity>}
         </View>))}
     </View>
   );

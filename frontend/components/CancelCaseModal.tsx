@@ -64,7 +64,7 @@ export default function CancelCaseModal({
               <Text style={s.title}>Cancel this case?</Text>
               {patientName ? <Text style={s.subtitle} numberOfLines={1}>{patientName}</Text> : null}
             </View>
-            <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} testID="cancel-case-close">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} testID="cancel-case-close">
               <Ionicons name="close" size={22} color="#546E7A" />
             </TouchableOpacity>
           </View>
@@ -75,7 +75,7 @@ export default function CancelCaseModal({
           </View>
 
           <Text style={s.label}>Reason for cancellation <Text style={s.required}>*</Text></Text>
-          <TextInput
+          <TextInput accessibilityLabel="Reason for cancellation"
             value={reason}
             onChangeText={setReason}
             placeholder="e.g. Patient unavailable, medical contraindication…"
@@ -89,10 +89,10 @@ export default function CancelCaseModal({
           <Text style={s.helper}>Visible on the case audit trail and shared with assigned stakeholders.</Text>
 
           <View style={s.footer}>
-            <TouchableOpacity style={s.backBtn} onPress={onClose} disabled={submitting} testID="cancel-case-back">
+            <TouchableOpacity accessibilityRole="button" style={s.backBtn} onPress={onClose} disabled={submitting} testID="cancel-case-back">
               <Text style={s.backTxt}>Go back</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[s.submitBtn, !canSubmit && s.submitBtnDisabled]}
               onPress={onSubmit}
               disabled={!canSubmit}

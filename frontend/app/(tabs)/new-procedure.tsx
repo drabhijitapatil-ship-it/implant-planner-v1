@@ -182,7 +182,7 @@ function MultiSelectDropdown({
         {label}
         {required && <Text style={{ color: "#DC3545" }}> *</Text>}
       </Text>
-      <TouchableOpacity style={styles.dropdown} onPress={() => setOpen(!open)}>
+      <TouchableOpacity accessibilityRole="button" style={styles.dropdown} onPress={() => setOpen(!open)}>
         <Text
           style={[
             styles.dropdownText,
@@ -203,7 +203,7 @@ function MultiSelectDropdown({
       {open && (
         <ScrollView style={styles.dropdownList} nestedScrollEnabled={true}>
           {options.map((opt) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(values.includes(opt)) }}
               key={opt}
               style={[
                 styles.dropdownItem,
@@ -268,7 +268,7 @@ function Dropdown({
         {label}
         {required && <Text style={{ color: "#DC3545" }}> *</Text>}
       </Text>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={styles.dropdown}
         onPress={() => setOpen(!open)}
         testID={triggerTestId}
@@ -289,7 +289,7 @@ function Dropdown({
       {open && (
         <ScrollView style={styles.dropdownList} nestedScrollEnabled={true}>
           {options.map((opt) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={opt}
               style={[
                 styles.dropdownItem,
@@ -412,7 +412,7 @@ function CalendarPicker({
         {label}
         {required && <Text style={{ color: "#DC3545" }}> *</Text>}
       </Text>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={styles.dropdown}
         onPress={() => setOpen(!open)}
         data-testid="calendar-trigger"
@@ -425,13 +425,13 @@ function CalendarPicker({
       {open && (
         <View style={calStyles.container}>
           <View style={calStyles.header}>
-            <TouchableOpacity onPress={prevMonth} style={calStyles.navBtn}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={prevMonth} style={calStyles.navBtn}>
               <Ionicons name="chevron-back" size={20} color="#1A73E8" />
             </TouchableOpacity>
             <Text style={calStyles.monthYear}>
               {monthNames[viewMonth]} {viewYear}
             </Text>
-            <TouchableOpacity onPress={nextMonth} style={calStyles.navBtn}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open" onPress={nextMonth} style={calStyles.navBtn}>
               <Ionicons name="chevron-forward" size={20} color="#1A73E8" />
             </TouchableOpacity>
           </View>
@@ -444,7 +444,7 @@ function CalendarPicker({
           </View>
           <View style={calStyles.grid}>
             {cells.map((day, idx) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={idx}
                 style={calStyles.cell}
                 disabled={!day || isDisabled(day)}
@@ -602,7 +602,7 @@ export function ErrorBoundary({
         >
           {String(error?.message || error)}
         </Text>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => retry()}
           style={{
             marginTop: 20,
@@ -615,7 +615,7 @@ export function ErrorBoundary({
         >
           <Text style={{ color: "#FFF", fontWeight: "700" }}>Try Again</Text>
         </TouchableOpacity>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => globalRouter.replace("/(tabs)/dashboard")}
           style={{ marginTop: 10, paddingHorizontal: 24, paddingVertical: 10 }}
           testID="new-procedure-error-dashboard-btn"
@@ -2110,7 +2110,7 @@ export default function NewProcedureScreen() {
               <Text style={styles.haematologyHint}>{f.hint}</Text>
             ) : null}
           </View>
-          <TextInput
+          <TextInput accessibilityLabel={String(f.placeholder ?? "")}
             style={styles.haematologyInput}
             value={formData.medical_assessment[f.id] || ""}
             onChangeText={(t) => updateMedical(f.id, t)}
@@ -3000,7 +3000,7 @@ export default function NewProcedureScreen() {
             testID="step2-back-btn"
           />
           <Text style={styles.stepTitle}>Step 2: Implant Selection</Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={{
               marginLeft: "auto",
               flexDirection: "row",
@@ -3124,7 +3124,7 @@ export default function NewProcedureScreen() {
                   Approved
                 </Text>
               </View>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={() =>
                   router.replace(`/procedures/${createdProcedureId}`)
                 }
@@ -3145,7 +3145,7 @@ export default function NewProcedureScreen() {
             </View>
           ) : (
             <View style={{ width: "100%" }}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[
                   styles.submitBtn,
                   !isPlanComplete && {
@@ -3518,7 +3518,7 @@ export default function NewProcedureScreen() {
           )}
         </ScrollView>
         <View style={styles.submitContainer}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={
               loading ? { ...styles.submitBtn, opacity: 0.6 } : styles.submitBtn
             }
@@ -3925,7 +3925,7 @@ export default function NewProcedureScreen() {
         <View style={styles.headerBar}>
           <BackButton />
           <View style={{ flex: 1 }}>
-            <Text style={styles.headerTitle}>
+            <Text accessibilityRole="header" style={styles.headerTitle}>
               {formData.implant_procedure_type === "Existing Implant"
                 ? "Phase 1 Examination and Case Details"
                 : "Phase 1 - Diagnosis and Treatment Planning"}
@@ -4102,12 +4102,12 @@ export default function NewProcedureScreen() {
           style={styles.section}
           onLayout={showFlowStrip ? onExistingStepLayout(0) : undefined}
         >
-          <Text style={styles.sectionTitle}>Patient Information</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Patient Information</Text>
           <View style={styles.fieldContainer}>
             <Text style={styles.label}>
               Patient Name <Text style={{ color: "#DC3545" }}>*</Text>
             </Text>
-            <TextInput
+            <TextInput accessibilityLabel="Patient Name"
               style={styles.input}
               value={formData.patient_name}
               onChangeText={(v) => updateForm("patient_name", v)}
@@ -4133,7 +4133,7 @@ export default function NewProcedureScreen() {
               <Text style={styles.label}>
                 Age (years) <Text style={{ color: "#DC3545" }}>*</Text>
               </Text>
-              <TextInput
+              <TextInput accessibilityLabel="Age (years)"
                 style={styles.input}
                 value={formData.age}
                 onChangeText={(v) =>
@@ -4151,7 +4151,7 @@ export default function NewProcedureScreen() {
               </Text>
               <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
                 {["Male", "Female"].map((opt) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={opt}
                     style={[
                       styles.dropdown,
@@ -4184,7 +4184,7 @@ export default function NewProcedureScreen() {
             <Text style={styles.label}>
               Profession <Text style={{ color: "#DC3545" }}>*</Text>
             </Text>
-            <TextInput
+            <TextInput accessibilityLabel="Profession"
               style={styles.input}
               value={formData.profession}
               onChangeText={(v) => updateForm("profession", v)}
@@ -4196,7 +4196,7 @@ export default function NewProcedureScreen() {
             <Text style={styles.label}>
               Mobile Number <Text style={{ color: "#DC3545" }}>*</Text>
             </Text>
-            <TextInput
+            <TextInput accessibilityLabel="Mobile Number"
               style={styles.input}
               value={formData.mobile_number}
               onChangeText={(v) =>
@@ -4210,7 +4210,7 @@ export default function NewProcedureScreen() {
           </View>
           <View style={styles.fieldContainer}>
             <Text style={styles.label}>Email</Text>
-            <TextInput
+            <TextInput accessibilityLabel="Email"
               style={styles.input}
               value={formData.patient_email}
               onChangeText={(v) => updateForm("patient_email", v)}
@@ -4224,7 +4224,7 @@ export default function NewProcedureScreen() {
             <Text style={styles.label}>
               Registration Number <Text style={{ color: "#DC3545" }}>*</Text>
             </Text>
-            <TextInput
+            <TextInput accessibilityLabel="Registration Number"
               style={styles.input}
               value={formData.registration_number}
               onChangeText={(v) => updateForm("registration_number", v)}
@@ -4244,7 +4244,7 @@ export default function NewProcedureScreen() {
           {user?.role === "student" && (
             <View style={styles.fieldContainer}>
               <Text style={styles.label}>Name of Postgraduate Student</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Name of Postgraduate Student"
                 style={[styles.input, { backgroundColor: "#F0F0F0" }]}
                 value={formData.student_name}
                 editable={false}
@@ -4255,12 +4255,12 @@ export default function NewProcedureScreen() {
 
         {/* ─── Chief Complaint ─── */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Chief Complaint</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Chief Complaint</Text>
           <View style={styles.fieldContainer}>
             <Text style={styles.label}>
               Chief Complaint <Text style={{ color: "#DC3545" }}>*</Text>
             </Text>
-            <TextInput
+            <TextInput accessibilityLabel="Chief Complaint"
               style={[
                 styles.input,
                 { height: 90, textAlignVertical: "top", paddingTop: 10 },
@@ -4296,14 +4296,14 @@ export default function NewProcedureScreen() {
         {/* ─── Faculty Selection ─── */}
         {user?.role === "implant_incharge" ? null : (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Faculty Assignment</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>Faculty Assignment</Text>
             {user?.role === "student" && (
               <View style={styles.fieldContainer}>
                 <Text style={styles.label}>
                   Supervising Faculty{" "}
                   <Text style={{ color: "#DC3545" }}>*</Text>
                 </Text>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={styles.dropdown}
                   onPress={() => setShowSupervisorPicker(!showSupervisorPicker)}
                 >
@@ -4332,7 +4332,7 @@ export default function NewProcedureScreen() {
                       </Text>
                     )}
                     {supervisors.map((s) => (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         key={s._id || s.id}
                         style={styles.dropdownItem}
                         onPress={() => {
@@ -4352,7 +4352,7 @@ export default function NewProcedureScreen() {
               <Text style={styles.label}>
                 Implant In-Charge <Text style={{ color: "#DC3545" }}>*</Text>
               </Text>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.dropdown}
                 onPress={() => setShowInchargePicker(!showInchargePicker)}
               >
@@ -4381,7 +4381,7 @@ export default function NewProcedureScreen() {
                     </Text>
                   )}
                   {incharges.map((s) => (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={s._id || s.id}
                       style={styles.dropdownItem}
                       onPress={() => {
@@ -4401,12 +4401,12 @@ export default function NewProcedureScreen() {
 
         {/* ─── Payment Details ─── */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Payment Details</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Payment Details</Text>
           <View style={styles.fieldContainer}>
             <Text style={styles.label}>
               Receipt Number <Text style={{ color: "#DC3545" }}>*</Text>
             </Text>
-            <TextInput
+            <TextInput accessibilityLabel="Receipt Number"
               style={styles.input}
               value={formData.receipt_number}
               onChangeText={(v) => updateForm("receipt_number", v)}
@@ -4417,7 +4417,7 @@ export default function NewProcedureScreen() {
             <Text style={styles.label}>
               Amount Paid <Text style={{ color: "#DC3545" }}>*</Text>
             </Text>
-            <TextInput
+            <TextInput accessibilityLabel="Amount Paid"
               style={styles.input}
               value={formData.amount_paid}
               keyboardType="numeric"
@@ -4568,13 +4568,13 @@ export default function NewProcedureScreen() {
             testID="augmentation-question-section"
             data-testid="augmentation-question-section"
           >
-            <Text style={styles.sectionTitle}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
               Is Bone Augmentation Required Before Implant Placement?{" "}
               <Text style={{ color: "#DC3545" }}>*</Text>
             </Text>
             <View style={styles.chipRow}>
               {["Yes", "No"].map((o) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={o}
                   style={[
                     styles.chip,
@@ -4620,7 +4620,7 @@ export default function NewProcedureScreen() {
               testID="aug-schedule-section"
               data-testid="aug-schedule-section"
             >
-              <Text style={styles.sectionTitle}>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>
                 Schedule Pre-Implant Augmentation Surgery
               </Text>
               <CalendarPicker
@@ -4702,7 +4702,7 @@ export default function NewProcedureScreen() {
                             formData.procedure_time === slot.value;
                           return (
                             <View key={slot.value}>
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button"
                                 style={[
                                   styles.chip,
                                   isSelected && styles.chipActive,
@@ -4767,7 +4767,7 @@ export default function NewProcedureScreen() {
               />
             </View>
             <View style={{ paddingHorizontal: 16, paddingBottom: 28 }}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[styles.submitBtn, submittingAug && { opacity: 0.6 }]}
                 onPress={submitAugmentationCase}
                 disabled={submittingAug}
@@ -4802,7 +4802,7 @@ export default function NewProcedureScreen() {
           <>
             {/* ─── Schedule ─── */}
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Schedule</Text>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>Schedule</Text>
               <CalendarPicker
                 label="Procedure Date"
                 value={formData.procedure_date}
@@ -4863,7 +4863,7 @@ export default function NewProcedureScreen() {
                             formData.procedure_time === slot.value;
                           return (
                             <View key={slot.value}>
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button"
                                 style={[
                                   styles.chip,
                                   isSelected && styles.chipActive,
@@ -4948,7 +4948,7 @@ export default function NewProcedureScreen() {
                           formData.procedure_time === slot.time;
                         return (
                           <View key={slot.time}>
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               style={[
                                 styles.chip,
                                 isSelected && styles.chipActive,
@@ -5070,7 +5070,7 @@ export default function NewProcedureScreen() {
                         Time Slot <Text style={{ color: "#DC3545" }}>*</Text>
                       </Text>
 
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={styles.dropdown}
                         onPress={handleOpenPicker}
                         data-testid="open-mode-time-picker-btn"
@@ -5099,11 +5099,11 @@ export default function NewProcedureScreen() {
                         animationType="fade"
                         onRequestClose={() => setShowOpenTimePicker(false)}
                       >
-                        <Pressable
+                        <Pressable accessible={false}
                           style={styles.timeModalOverlay}
                           onPress={() => setShowOpenTimePicker(false)}
                         >
-                          <Pressable
+                          <Pressable accessible={false}
                             style={styles.timeModalContainer}
                             onPress={() => {}}
                           >
@@ -5114,7 +5114,7 @@ export default function NewProcedureScreen() {
                             <View style={styles.timeModalInputRow}>
                               {/* Hour Box */}
                               <View style={{ alignItems: "center" }}>
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button"
                                   style={[
                                     styles.timeModalBox,
                                     activeInput === "hour" &&
@@ -5150,7 +5150,7 @@ export default function NewProcedureScreen() {
 
                               {/* Minute Box */}
                               <View style={{ alignItems: "center" }}>
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button"
                                   style={[
                                     styles.timeModalBox,
                                     activeInput === "minute" &&
@@ -5180,7 +5180,7 @@ export default function NewProcedureScreen() {
 
                               {/* AM/PM Toggle */}
                               <View style={styles.timeModalMeridiemContainer}>
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button"
                                   style={[
                                     styles.timeModalMeridiemBtn,
                                     tempMeridiem === "AM" &&
@@ -5202,7 +5202,7 @@ export default function NewProcedureScreen() {
                                     AM
                                   </Text>
                                 </TouchableOpacity>
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button"
                                   style={[
                                     styles.timeModalMeridiemBtn,
                                     tempMeridiem === "PM" &&
@@ -5294,7 +5294,7 @@ export default function NewProcedureScreen() {
                                             (h === 12 &&
                                               parseInt(tempHour, 10) === 0);
                                           return (
-                                            <TouchableOpacity
+                                            <TouchableOpacity accessibilityRole="button"
                                               key={h}
                                               style={[
                                                 styles.clockNumberBox,
@@ -5339,7 +5339,7 @@ export default function NewProcedureScreen() {
                                           const isSelected =
                                             parseInt(tempMinute, 10) === m;
                                           return (
-                                            <TouchableOpacity
+                                            <TouchableOpacity accessibilityRole="button"
                                               key={m}
                                               style={[
                                                 styles.clockNumberBox,
@@ -5376,7 +5376,7 @@ export default function NewProcedureScreen() {
                                 { marginTop: showDialMode ? 24 : 12 },
                               ]}
                             >
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button" accessibilityLabel={showDialMode ? "Type the time" : "Pick time on a clock"}
                                 onPress={() => setShowDialMode((prev) => !prev)}
                                 style={{ padding: 4 }}
                               >
@@ -5391,14 +5391,14 @@ export default function NewProcedureScreen() {
                                 />
                               </TouchableOpacity>
                               <View style={{ flexDirection: "row", gap: 20 }}>
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button"
                                   onPress={() => setShowOpenTimePicker(false)}
                                 >
                                   <Text style={styles.timeModalFooterText}>
                                     Cancel
                                   </Text>
                                 </TouchableOpacity>
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button"
                                   onPress={() => {
                                     const h = parseInt(tempHour, 10);
                                     const m = parseInt(tempMinute, 10);
@@ -5500,7 +5500,7 @@ export default function NewProcedureScreen() {
           prostheticOptions, so it was moved to render right after this
           block (below), not left in its old spot above Schedule. */}
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Procedure Information</Text>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>Procedure Information</Text>
               <Dropdown
                 label="Type of Implant Procedure"
                 value={formData.implant_procedure_type}
@@ -5701,7 +5701,7 @@ export default function NewProcedureScreen() {
                     Details of Bone Graft Material{" "}
                     <Text style={{ color: "#DC3545" }}>*</Text>
                   </Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="Details of Bone Graft Material"
                     style={[
                       styles.input,
                       { minHeight: 80, textAlignVertical: "top" },
@@ -5812,7 +5812,7 @@ export default function NewProcedureScreen() {
                         showFlowStrip ? onExistingStepLayout(1) : undefined
                       }
                     >
-                      <Text style={styles.sectionTitle}>
+                      <Text accessibilityRole="header" style={styles.sectionTitle}>
                         Prosthetic Treatment Plan
                       </Text>
                       <GroupedDescDropdown
@@ -5833,7 +5833,7 @@ export default function NewProcedureScreen() {
                             Specify Abutment Type{" "}
                             <Text style={{ color: "#DC3545" }}>*</Text>
                           </Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Specify Abutment Type"
                             style={styles.input}
                             value={formData.sc_abutment_type_other}
                             onChangeText={(v) =>
@@ -5863,7 +5863,7 @@ export default function NewProcedureScreen() {
                             Specify Type of Retention{" "}
                             <Text style={{ color: "#DC3545" }}>*</Text>
                           </Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Specify Type of Retention"
                             style={styles.input}
                             value={formData.sc_retention_type_other}
                             onChangeText={(v) =>
@@ -5893,7 +5893,7 @@ export default function NewProcedureScreen() {
                             Specify Crown Material{" "}
                             <Text style={{ color: "#DC3545" }}>*</Text>
                           </Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Specify Crown Material"
                             style={styles.input}
                             value={formData.sc_crown_material_other}
                             onChangeText={(v) =>
@@ -5917,7 +5917,7 @@ export default function NewProcedureScreen() {
                         showFlowStrip ? onExistingStepLayout(1) : undefined
                       }
                     >
-                      <Text style={styles.sectionTitle}>
+                      <Text accessibilityRole="header" style={styles.sectionTitle}>
                         Prosthetic Treatment Plan
                       </Text>
                       <GroupedDescDropdown
@@ -5938,7 +5938,7 @@ export default function NewProcedureScreen() {
                             Specify Prosthesis Type{" "}
                             <Text style={{ color: "#DC3545" }}>*</Text>
                           </Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Specify Prosthesis Type"
                             style={styles.input}
                             value={formData.ma_prosthesis_type_other}
                             onChangeText={(v) =>
@@ -5968,7 +5968,7 @@ export default function NewProcedureScreen() {
                             Specify Abutment Type{" "}
                             <Text style={{ color: "#DC3545" }}>*</Text>
                           </Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Specify Abutment Type"
                             style={styles.input}
                             value={formData.ma_abutment_type_other}
                             onChangeText={(v) =>
@@ -5998,7 +5998,7 @@ export default function NewProcedureScreen() {
                             Specify Retention Type{" "}
                             <Text style={{ color: "#DC3545" }}>*</Text>
                           </Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Specify Retention Type"
                             style={styles.input}
                             value={formData.ma_retention_type_other}
                             onChangeText={(v) =>
@@ -6028,7 +6028,7 @@ export default function NewProcedureScreen() {
                             Specify Crown/Bridge Material{" "}
                             <Text style={{ color: "#DC3545" }}>*</Text>
                           </Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Specify Crown/Bridge Material"
                             style={styles.input}
                             value={formData.ma_crown_material_other}
                             onChangeText={(v) =>
@@ -6052,7 +6052,7 @@ export default function NewProcedureScreen() {
                         showFlowStrip ? onExistingStepLayout(1) : undefined
                       }
                     >
-                      <Text style={styles.sectionTitle}>
+                      <Text accessibilityRole="header" style={styles.sectionTitle}>
                         Prosthetic Treatment Plan
                       </Text>
                       <GroupedDescDropdown
@@ -6075,7 +6075,7 @@ export default function NewProcedureScreen() {
                             Specify Prosthetic Plan{" "}
                             <Text style={{ color: "#DC3545" }}>*</Text>
                           </Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Specify Prosthetic Plan"
                             style={styles.input}
                             value={formData.fa_prosthetic_plan_other}
                             onChangeText={(v) =>
@@ -6099,7 +6099,7 @@ export default function NewProcedureScreen() {
                         showFlowStrip ? onExistingStepLayout(1) : undefined
                       }
                     >
-                      <Text style={styles.sectionTitle}>
+                      <Text accessibilityRole="header" style={styles.sectionTitle}>
                         Prosthetic Treatment Plan
                       </Text>
                       <GroupedDescDropdown
@@ -6120,7 +6120,7 @@ export default function NewProcedureScreen() {
                             Specify Prosthetic Plan{" "}
                             <Text style={{ color: "#DC3545" }}>*</Text>
                           </Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Specify Prosthetic Plan"
                             style={styles.input}
                             value={formData.zp_prosthetic_plan_other}
                             onChangeText={(v) =>
@@ -6141,7 +6141,7 @@ export default function NewProcedureScreen() {
                           showFlowStrip ? onExistingStepLayout(1) : undefined
                         }
                       >
-                        <Text style={styles.sectionTitle}>
+                        <Text accessibilityRole="header" style={styles.sectionTitle}>
                           Prosthetic Treatment Plan
                         </Text>
                         <Dropdown
@@ -6176,7 +6176,7 @@ export default function NewProcedureScreen() {
                             <Text style={styles.label}>
                               Specify Prosthetic Plan
                             </Text>
-                            <TextInput
+                            <TextInput accessibilityLabel="Specify Prosthetic Plan"
                               style={styles.input}
                               value={formData.prosthetic_plan_other}
                               onChangeText={(v) =>
@@ -6211,7 +6211,7 @@ export default function NewProcedureScreen() {
                                   Specify Attachment Type
                                   <Text style={{ color: "#DC3545" }}> *</Text>
                                 </Text>
-                                <TextInput
+                                <TextInput accessibilityLabel="Specify Attachment Type"
                                   style={styles.input}
                                   value={formData.attachment_type_other}
                                   onChangeText={(v) =>
@@ -6297,7 +6297,7 @@ export default function NewProcedureScreen() {
                       }
                       return (
                         <View style={styles.section}>
-                          <Text style={styles.sectionTitle}>
+                          <Text accessibilityRole="header" style={styles.sectionTitle}>
                             {sectionTitle}
                           </Text>
                           <Text
@@ -6418,7 +6418,7 @@ export default function NewProcedureScreen() {
                         formData.conventional_implant_locations || [];
                       return (
                         <View style={styles.section}>
-                          <Text style={styles.sectionTitle}>
+                          <Text accessibilityRole="header" style={styles.sectionTitle}>
                             Conventional Implant Location
                           </Text>
                           <Text
@@ -6480,7 +6480,7 @@ export default function NewProcedureScreen() {
                 style={styles.section}
                 onLayout={showFlowStrip ? onExistingStepLayout(2) : undefined}
               >
-                <Text style={styles.sectionTitle}>Clinical Examination</Text>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>Clinical Examination</Text>
 
                 {/* Intraoral Examination – Non-Full-Arch (Single, Multiple, GBR, Guided Surgery)
               Skipped when Overdenture-with-Attachment is selected — that case
@@ -6676,7 +6676,7 @@ export default function NewProcedureScreen() {
                                         >
                                           Occlusocervical Height *
                                         </Text>
-                                        <TextInput
+                                        <TextInput accessibilityLabel="Occlusocervical Height"
                                           style={[
                                             styles.input,
                                             { borderColor: "#1565C0" },
@@ -6701,7 +6701,7 @@ export default function NewProcedureScreen() {
                                         >
                                           Mesiodistal Space *
                                         </Text>
-                                        <TextInput
+                                        <TextInput accessibilityLabel="Mesiodistal Space"
                                           style={[
                                             styles.input,
                                             { borderColor: "#1565C0" },
@@ -6848,7 +6848,7 @@ export default function NewProcedureScreen() {
                                       Mesiodistal Space — total cluster span
                                       (mm) *
                                     </Text>
-                                    <TextInput
+                                    <TextInput accessibilityLabel="Mesiodistal Space — total cluster span (mm)"
                                       style={[
                                         styles.input,
                                         { borderColor: "#1565C0" },
@@ -7014,7 +7014,7 @@ export default function NewProcedureScreen() {
                             Occlusocervical Height (mm){" "}
                             <Text style={{ color: "#DC3545" }}>*</Text>
                           </Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Occlusocervical Height (mm)"
                             style={[styles.input, { borderColor: "#1565C0" }]}
                             placeholder="e.g. 12"
                             keyboardType="decimal-pad"
@@ -7037,7 +7037,7 @@ export default function NewProcedureScreen() {
                           >
                             Mesiodistal Space (mm) *
                           </Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Mesiodistal Space (mm)"
                             style={[styles.input, { borderColor: "#1565C0" }]}
                             placeholder="e.g. 15"
                             keyboardType="decimal-pad"
@@ -7177,7 +7177,7 @@ export default function NewProcedureScreen() {
                         Periodontal Status{" "}
                         <Text style={{ color: "#DC3545" }}>*</Text>
                       </Text>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information"
                         onPress={() =>
                           Alert.alert(
                             "Periodontal Status Assessment",
@@ -7264,7 +7264,7 @@ export default function NewProcedureScreen() {
                               ? "Mandibular Restorative Space (mm)"
                               : "Restorative Space (mm)"}
                         </Text>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information"
                           onPress={() =>
                             Alert.alert(
                               "Info",
@@ -7280,7 +7280,7 @@ export default function NewProcedureScreen() {
                           />
                         </TouchableOpacity>
                       </View>
-                      <TextInput
+                      <TextInput accessibilityLabel="Enter in mm"
                         style={styles.input}
                         value={formData.available_interarch_space}
                         keyboardType="decimal-pad"
@@ -7366,7 +7366,7 @@ export default function NewProcedureScreen() {
                                   <Text style={styles.label}>
                                     Anterior Height (mm)
                                   </Text>
-                                  <TextInput
+                                  <TextInput accessibilityLabel="Anterior Height (mm)"
                                     style={styles.input}
                                     keyboardType="decimal-pad"
                                     placeholder="e.g. 14"
@@ -7381,7 +7381,7 @@ export default function NewProcedureScreen() {
                                   <Text style={styles.label}>
                                     Posterior Height (mm)
                                   </Text>
-                                  <TextInput
+                                  <TextInput accessibilityLabel="Posterior Height (mm)"
                                     style={styles.input}
                                     keyboardType="decimal-pad"
                                     placeholder="e.g. 6"
@@ -7404,7 +7404,7 @@ export default function NewProcedureScreen() {
                                   <Text style={styles.label}>
                                     Anterior Width (mm)
                                   </Text>
-                                  <TextInput
+                                  <TextInput accessibilityLabel="Anterior Width (mm)"
                                     style={styles.input}
                                     keyboardType="decimal-pad"
                                     placeholder="e.g. 7"
@@ -7419,7 +7419,7 @@ export default function NewProcedureScreen() {
                                   <Text style={styles.label}>
                                     Posterior Width (mm)
                                   </Text>
-                                  <TextInput
+                                  <TextInput accessibilityLabel="Posterior Width (mm)"
                                     style={styles.input}
                                     keyboardType="decimal-pad"
                                     placeholder="e.g. 7"
@@ -7472,7 +7472,7 @@ export default function NewProcedureScreen() {
                                   <Text style={styles.label}>
                                     Anterior Height (mm)
                                   </Text>
-                                  <TextInput
+                                  <TextInput accessibilityLabel="Anterior Height (mm)"
                                     style={styles.input}
                                     keyboardType="decimal-pad"
                                     placeholder="e.g. 18"
@@ -7487,7 +7487,7 @@ export default function NewProcedureScreen() {
                                   <Text style={styles.label}>
                                     Posterior Height (mm)
                                   </Text>
-                                  <TextInput
+                                  <TextInput accessibilityLabel="Posterior Height (mm)"
                                     style={styles.input}
                                     keyboardType="decimal-pad"
                                     placeholder="e.g. 9"
@@ -7510,7 +7510,7 @@ export default function NewProcedureScreen() {
                                   <Text style={styles.label}>
                                     Anterior Width (mm)
                                   </Text>
-                                  <TextInput
+                                  <TextInput accessibilityLabel="Anterior Width (mm)"
                                     style={styles.input}
                                     keyboardType="decimal-pad"
                                     placeholder="e.g. 7"
@@ -7525,7 +7525,7 @@ export default function NewProcedureScreen() {
                                   <Text style={styles.label}>
                                     Posterior Width (mm)
                                   </Text>
-                                  <TextInput
+                                  <TextInput accessibilityLabel="Posterior Width (mm)"
                                     style={styles.input}
                                     keyboardType="decimal-pad"
                                     placeholder="e.g. 7"
@@ -7601,12 +7601,12 @@ export default function NewProcedureScreen() {
 
             {/* ─── Loading Type ─── */}
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>
                 Type of Loading <Text style={{ color: "#DC3545" }}>*</Text>
               </Text>
               <View style={styles.chipRow}>
                 {LOADING_TYPES.map((lt) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={lt}
                     style={[
                       styles.chip,
@@ -7652,7 +7652,7 @@ export default function NewProcedureScreen() {
                         : GROUP_C_PROVISIONAL_OPTIONS;
                 return (
                   <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>
+                    <Text accessibilityRole="header" style={styles.sectionTitle}>
                       Type of Provisional{" "}
                       <Text style={{ color: "#DC3545" }}>*</Text>
                     </Text>
@@ -7673,7 +7673,7 @@ export default function NewProcedureScreen() {
                           Specify Provisional{" "}
                           <Text style={{ color: "#DC3545" }}>*</Text>
                         </Text>
-                        <TextInput
+                        <TextInput accessibilityLabel="Specify Provisional"
                           style={styles.input}
                           value={formData.type_of_provisional_other}
                           onChangeText={(v) =>
@@ -7697,7 +7697,7 @@ export default function NewProcedureScreen() {
           captured directly on the implant cards instead. */}
             {!isExistingImplantCase && (
               <View style={styles.section}>
-                <Text style={styles.sectionTitle}>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>
                   CBCT Report <Text style={{ color: "#DC3545" }}>*</Text>
                 </Text>
                 {cbctFiles.map((file, idx) => {
@@ -7756,7 +7756,7 @@ export default function NewProcedureScreen() {
                                 color="#4CAF50"
                               />
                             )}
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               style={styles.cbctViewBtn}
                               onPress={() =>
                                 Linking.openURL(
@@ -7774,7 +7774,7 @@ export default function NewProcedureScreen() {
                                 View CBCT Report
                               </Text>
                             </TouchableOpacity>
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear"
                               onPress={() => {
                                 const u = [...cbctFiles];
                                 u[idx] = null;
@@ -7790,7 +7790,7 @@ export default function NewProcedureScreen() {
                             </TouchableOpacity>
                           </View>
                         ) : (
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             style={styles.cbctUploadBtn}
                             onPress={() => pickCbctFileAtIndex(idx)}
                             disabled={cbctUploadingIdx === idx}
@@ -7814,7 +7814,7 @@ export default function NewProcedureScreen() {
                         )}
                       </View>
                       {isExtra && (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove"
                           onPress={() => removeExtraCbct(idx)}
                           data-testid={`remove-extra-cbct-${idx}`}
                         >
@@ -7828,7 +7828,7 @@ export default function NewProcedureScreen() {
                     </View>
                   );
                 })}
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
@@ -7864,7 +7864,7 @@ export default function NewProcedureScreen() {
           label. */}
             {!isExistingImplantCase && (
               <View style={styles.section}>
-                <Text style={styles.sectionTitle}>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>
                   Patient Intra-oral Photograph{" "}
                   <Text style={{ color: "#DC3545" }}>*</Text>
                 </Text>
@@ -7954,7 +7954,7 @@ export default function NewProcedureScreen() {
                                 }}
                                 resizeMode="cover"
                               />
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button"
                                 style={styles.cbctViewBtn}
                                 onPress={() =>
                                   Linking.openURL(
@@ -7972,7 +7972,7 @@ export default function NewProcedureScreen() {
                                   View Photograph
                                 </Text>
                               </TouchableOpacity>
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear"
                                 onPress={() => {
                                   const u = [...intraoralPhotos];
                                   u[idx] = null;
@@ -7988,7 +7988,7 @@ export default function NewProcedureScreen() {
                               </TouchableOpacity>
                             </View>
                           ) : (
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               style={styles.cbctUploadBtn}
                               onPress={() => pickIntraoralAtIndex(idx)}
                               disabled={intraoralUploadingIdx === idx}
@@ -8016,7 +8016,7 @@ export default function NewProcedureScreen() {
                           )}
                         </View>
                         {isExtra && (
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove"
                             onPress={() => removeExtraIntraoral(idx)}
                             data-testid={`remove-extra-intraoral-${idx}`}
                           >
@@ -8031,7 +8031,7 @@ export default function NewProcedureScreen() {
                     </View>
                   );
                 })}
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
@@ -8069,7 +8069,7 @@ export default function NewProcedureScreen() {
                 style={styles.section}
                 onLayout={showFlowStrip ? onExistingStepLayout(3) : undefined}
               >
-                <Text style={styles.sectionTitle}>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>
                   Phase 1 Checklist <Text style={{ color: "#DC3545" }}>*</Text>
                 </Text>
                 {CHECKLIST_DATA.pre_surgical.items
@@ -8114,7 +8114,7 @@ export default function NewProcedureScreen() {
                       </View>
                       <View style={{ flexDirection: "row", gap: 6 }}>
                         {["Yes", "No"].map((opt) => (
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             key={opt}
                             style={[
                               styles.yesNoBtn,
@@ -8164,7 +8164,7 @@ export default function NewProcedureScreen() {
                         <Text style={styles.medicalLabel}>{factor.label}</Text>
                         <View style={styles.yesNoRow}>
                           {factor.options.map((opt) => (
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               key={opt}
                               style={[
                                 styles.yesNoBtn,
@@ -8196,7 +8196,7 @@ export default function NewProcedureScreen() {
                             <Text style={styles.hba1cLabel}>
                               Cigarettes per day <Text style={styles.hba1cOptional}>(research)</Text>
                             </Text>
-                            <TextInput
+                            <TextInput accessibilityLabel="Cigarettes per day"
                               style={styles.hba1cInput}
                               value={formData.medical_assessment.cigarettes_per_day || ""}
                               onChangeText={(t) => updateMedical("cigarettes_per_day", t.replace(/[^0-9]/g, ""))}
@@ -8224,7 +8224,7 @@ export default function NewProcedureScreen() {
                                 (optional, %)
                               </Text>
                             </Text>
-                            <TextInput
+                            <TextInput accessibilityLabel="HbA1c Value"
                               style={styles.hba1cInput}
                               value={formData.medical_assessment.hba1c || ""}
                               onChangeText={(t) => updateMedical("hba1c", t)}
@@ -8252,7 +8252,7 @@ export default function NewProcedureScreen() {
                       {["No", "Yes"].map((opt) => {
                         const active = (opt === "Yes") === !!formData.preop_prescription_required;
                         return (
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             key={opt}
                             style={[styles.yesNoBtn, active && { backgroundColor: "#1565C0", borderColor: "#1565C0" }]}
                             onPress={() => updateForm("preop_prescription_required", opt === "Yes")}
@@ -8342,7 +8342,7 @@ export default function NewProcedureScreen() {
           surrounding pre-surgical checklist items. */}
         {isExistingImplantCase && (
           <View style={styles.section} onLayout={onExistingStepLayout(3)}>
-            <Text style={styles.sectionTitle}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
               Medical Assessment <Text style={{ color: "#DC3545" }}>*</Text>
             </Text>
             <View style={styles.medicalSection}>
@@ -8352,7 +8352,7 @@ export default function NewProcedureScreen() {
                     <Text style={styles.medicalLabel}>{factor.label}</Text>
                     <View style={styles.yesNoRow}>
                       {factor.options.map((opt) => (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           key={opt}
                           style={[
                             styles.yesNoBtn,
@@ -8391,7 +8391,7 @@ export default function NewProcedureScreen() {
                             (optional, %)
                           </Text>
                         </Text>
-                        <TextInput
+                        <TextInput accessibilityLabel="HbA1c Value"
                           style={styles.hba1cInput}
                           value={formData.medical_assessment.hba1c || ""}
                           onChangeText={(t) => updateMedical("hba1c", t)}
@@ -8498,7 +8498,7 @@ export default function NewProcedureScreen() {
                 testID="existing-impl-action-buttons"
                 onLayout={onExistingStepLayout(4)}
               >
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[
                     styles.continueBtn,
                     {
@@ -8523,7 +8523,7 @@ export default function NewProcedureScreen() {
                     {existingSubmitApi.labels.phase3}
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[
                     styles.continueBtn,
                     {
@@ -8571,7 +8571,7 @@ export default function NewProcedureScreen() {
                   </Text>
                 )}
                 {!existingSubmitApi.isDraftResume && (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[
                       styles.continueBtn,
                       {
@@ -8608,10 +8608,10 @@ export default function NewProcedureScreen() {
             {/* ─── Bone Graft (if applicable) ─── */}
             {formData.implant_procedure_type.includes("Bone") && (
               <View style={styles.section}>
-                <Text style={styles.sectionTitle}>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>
                   Bone Graft Specifications
                 </Text>
-                <TextInput
+                <TextInput accessibilityLabel="Bone Graft Specifications"
                   style={[styles.input, { minHeight: 60 }]}
                   value={formData.bone_graft_specifications}
                   onChangeText={(v) =>
@@ -8644,7 +8644,7 @@ export default function NewProcedureScreen() {
                       showFlowStrip ? onExistingStepLayout(4) : undefined
                     }
                   >
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[
                         styles.continueBtn,
                         !canContinue && { backgroundColor: "#B0BEC5" },
@@ -8706,7 +8706,7 @@ export default function NewProcedureScreen() {
         animationType="fade"
         onRequestClose={() => setActiveTooltip(null)}
       >
-        <TouchableOpacity
+        <TouchableOpacity accessible={false}
           activeOpacity={1}
           style={{
             flex: 1,
@@ -8717,7 +8717,7 @@ export default function NewProcedureScreen() {
           }}
           onPress={() => setActiveTooltip(null)}
         >
-          <TouchableOpacity
+          <TouchableOpacity accessible={false}
             activeOpacity={1}
             onPress={() => {
               /* swallow taps on card */
@@ -8765,7 +8765,7 @@ export default function NewProcedureScreen() {
             <Text style={{ fontSize: 14, color: "#37474F", lineHeight: 21 }}>
               {activeTooltip?.tooltip}
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={() => setActiveTooltip(null)}
               style={{
                 marginTop: 16,

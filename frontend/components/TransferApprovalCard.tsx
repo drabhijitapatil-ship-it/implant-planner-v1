@@ -166,7 +166,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
 
       {view !== 'initiator' && view !== 'observer' && (
         <View style={s.btnRow}>
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={[s.btn, s.btnPrimary, submitting && s.btnDisabled]}
             onPress={doApprove}
             disabled={submitting}
@@ -177,7 +177,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
               ? <ActivityIndicator color="#fff" />
               : (<><Ionicons name="checkmark-circle" size={18} color="#fff" /><Text style={s.btnPrimaryTxt}>{primaryTxt}</Text></>)}
           </Pressable>
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={[s.btn, s.btnDanger, submitting && s.btnDisabled]}
             onPress={() => setShowRejectModal(true)}
             disabled={submitting}
@@ -191,7 +191,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
       )}
 
       {view === 'initiator' && (
-        <Pressable
+        <Pressable accessibilityRole="button"
           style={[s.btn, s.btnDanger, s.btnFull, submitting && s.btnDisabled]}
           onPress={() => setShowRejectModal(true)}
           disabled={submitting}
@@ -206,9 +206,9 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
       <Modal transparent animationType="fade" visible={showRejectModal} onRequestClose={() => setShowRejectModal(false)}>
         <View style={s.modalBackdrop}>
           <View style={s.modalCard}>
-            <Text style={s.modalTitle}>{secondaryTxt}</Text>
+            <Text accessibilityRole="header" style={s.modalTitle}>{secondaryTxt}</Text>
             <Text style={s.modalHelp}>Optional — a short reason helps the initiator understand the decision.</Text>
-            <TextInput
+            <TextInput accessibilityLabel="Optional — a short reason helps the initiator understand the decision."
               multiline
               placeholder="e.g. Student rotation still active; case must stay with current owner."
               placeholderTextColor="#90A4AE"
@@ -219,14 +219,14 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
               testID="transfer-reject-reason-input"
             />
             <View style={s.btnRow}>
-              <Pressable
+              <Pressable accessibilityRole="button"
                 style={[s.btn, s.btnGhost]}
                 onPress={() => setShowRejectModal(false)}
                 disabled={submitting}
               >
                 <Text style={s.btnGhostTxt}>Back</Text>
               </Pressable>
-              <Pressable
+              <Pressable accessibilityRole="button"
                 style={[s.btn, s.btnDanger, submitting && s.btnDisabled]}
                 onPress={doDecline}
                 disabled={submitting}

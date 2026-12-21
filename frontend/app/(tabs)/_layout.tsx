@@ -245,8 +245,8 @@ function DrawerMenu({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <Pressable style={t.overlay} onPress={onClose} testID="tile-menu-overlay">
-        <Pressable
+      <Pressable accessible={false} style={t.overlay} onPress={onClose} testID="tile-menu-overlay">
+        <Pressable accessible={false}
           style={t.sheet}
           onPress={(e) => e.stopPropagation()}
           testID="tile-menu-sheet"
@@ -273,7 +273,7 @@ function DrawerMenu({
                 <Text style={t.userRole} numberOfLines={1}>{userRole}</Text>
               </View>
             </View>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
               onPress={onClose}
               style={t.closeBtn}
               hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
@@ -303,12 +303,12 @@ function DrawerMenu({
                 })}
                 style={{ flexBasis: '48%', flexGrow: 0, aspectRatio: 1.3 }}
               >
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[t.tile, { backgroundColor: item.bg }]}
                   onPress={() => { tapLight(); onClose(); onNavigate(item.route); }}
                   activeOpacity={0.75}
                   testID={`tile-${item.key}`}
-                  accessibilityLabel={`tile-${item.key}`}
+                  accessibilityLabel={item.label}
                   // @ts-ignore
                   data-testid={`tile-${item.key}`}
                 >
@@ -332,12 +332,12 @@ function DrawerMenu({
             })}
             style={t.logoutWrap}
           >
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={t.logoutPill}
               onPress={() => { tapMedium(); onClose(); onLogout(); }}
               activeOpacity={0.8}
               testID="tile-menu-logout"
-              accessibilityLabel="tile-menu-logout"
+              accessibilityLabel="Log out"
               // @ts-ignore
               data-testid="tile-menu-logout"
             >
@@ -590,7 +590,7 @@ export default function TabsLayout() {
   // What's-new entries (cleared on ack via GET /whatsnew returning empty).
   const HeaderLeft = () => (
     <View style={{ backgroundColor: '#FFF', paddingLeft: 8, height: '100%', justifyContent: 'center' }}>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         onPress={() => { tapLight(); setDrawerOpen(true); }}
         style={{
           width: 44,
@@ -601,7 +601,7 @@ export default function TabsLayout() {
           borderRadius: 22,
         }}
         testID="hamburger-btn"
-        accessibilityLabel="hamburger-btn"
+        accessibilityLabel={(hasUnseenWhatsNew || hasUnreadForum) ? "Open menu, new updates" : "Open menu"}
         // @ts-ignore - RNW passes through
         data-testid="hamburger-btn"
       >
@@ -617,7 +617,7 @@ export default function TabsLayout() {
 
   const HeaderRight = () => (
     <View style={{ backgroundColor: '#FFF', paddingRight: 8, height: '100%', justifyContent: 'center' }}>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         onPress={() => { tapLight(); router.push('/(tabs)/notifications'); }}
         style={{
           width: 44,
@@ -628,7 +628,7 @@ export default function TabsLayout() {
           borderRadius: 22,
         }}
         testID="header-notification-btn"
-        accessibilityLabel="header-notification-btn"
+        accessibilityLabel={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
       >
         <View>
           <Ionicons name="notifications-outline" size={24} color="#1565C0" />

@@ -43,7 +43,7 @@ export default function AugmentationPhase2Review({ procedure }: { procedure: any
 
   return (
     <View style={s.section} testID="aug-phase2-review-card">
-      <TouchableOpacity style={s.header} onPress={() => setOpen(!open)} testID="aug-phase2-review-toggle">
+      <TouchableOpacity accessibilityRole="button" style={s.header} onPress={() => setOpen(!open)} testID="aug-phase2-review-toggle">
         <Ionicons name="bandage" size={20} color="#5D4037" />
         <Text style={s.title}>Review Pre-Implant Bone Graft Augmentation</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#78909C" />

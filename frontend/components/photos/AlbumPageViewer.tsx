@@ -45,7 +45,7 @@ export default function AlbumPageViewer({ pages, startIndex, visible, theme, tok
       <GestureHandlerRootView style={{ flex: 1 }}>
       <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]} testID="album-page-viewer">
         <View style={styles.top}>
-          <TouchableOpacity onPress={onClose} style={styles.iconBtn} testID="viewer-close" accessibilityLabel="Close preview">
+          <TouchableOpacity accessibilityRole="button" onPress={onClose} style={styles.iconBtn} testID="viewer-close" accessibilityLabel="Close preview">
             <Ionicons name="close" size={26} color="#FFF" />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
@@ -78,13 +78,13 @@ export default function AlbumPageViewer({ pages, startIndex, visible, theme, tok
           />
         )}
         <View style={styles.bottom}>
-          <TouchableOpacity onPress={() => go(idx - 1)} disabled={idx <= 0} style={[styles.navBtn, idx <= 0 && { opacity: 0.3 }]} testID="viewer-prev" accessibilityLabel="Previous page">
+          <TouchableOpacity accessibilityRole="button" onPress={() => go(idx - 1)} disabled={idx <= 0} style={[styles.navBtn, idx <= 0 && { opacity: 0.3 }]} testID="viewer-prev" accessibilityLabel="Previous page">
             <Ionicons name="chevron-back" size={24} color="#FFF" />
           </TouchableOpacity>
           <View style={styles.dots}>
             {(pages || []).slice(0, 20).map((p, i) => <View key={p.index} style={[styles.dot, i === idx && styles.dotOn]} />)}
           </View>
-          <TouchableOpacity onPress={() => go(idx + 1)} disabled={!pages || idx >= pages.length - 1} style={[styles.navBtn, (!pages || idx >= pages.length - 1) && { opacity: 0.3 }]} testID="viewer-next" accessibilityLabel="Next page">
+          <TouchableOpacity accessibilityRole="button" onPress={() => go(idx + 1)} disabled={!pages || idx >= pages.length - 1} style={[styles.navBtn, (!pages || idx >= pages.length - 1) && { opacity: 0.3 }]} testID="viewer-next" accessibilityLabel="Next page">
             <Ionicons name="chevron-forward" size={24} color="#FFF" />
           </TouchableOpacity>
         </View>

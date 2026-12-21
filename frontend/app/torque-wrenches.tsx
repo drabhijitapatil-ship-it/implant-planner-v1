@@ -34,37 +34,37 @@ export default function TorqueWrenches() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#F5F6FA' }} testID="torque-wrenches-screen">
       <View style={[styles.head, { paddingHorizontal: 12 }]}>
-        <TouchableOpacity onPress={() => router.back()} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="wrenches-back"><Ionicons name="arrow-back" size={22} color="#263238" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="wrenches-back"><Ionicons name="arrow-back" size={22} color="#263238" /></TouchableOpacity>
         <Text style={styles.title}>Torque wrench list</Text>
-        {data?.can_edit && !form && <TouchableOpacity onPress={() => setForm({ ...EMPTY })} testID="wrench-add"><Text style={styles.linkText}>Add wrench</Text></TouchableOpacity>}
+        {data?.can_edit && !form && <TouchableOpacity accessibilityRole="button" onPress={() => setForm({ ...EMPTY })} testID="wrench-add"><Text style={styles.linkText}>Add wrench</Text></TouchableOpacity>}
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
         <View style={styles.rowBetween}>
           <Text style={[styles.small, { flex: 1 }]}>Calibration is shown as overdue {data?.calibration_interval_months || 12} months after the last calibration date.</Text>
-          {data?.can_edit && interval === null && <TouchableOpacity onPress={() => setInterval_(String(data?.calibration_interval_months || 12))} testID="wrench-interval-edit"><Text style={styles.linkText}>Change</Text></TouchableOpacity>}
+          {data?.can_edit && interval === null && <TouchableOpacity accessibilityRole="button" onPress={() => setInterval_(String(data?.calibration_interval_months || 12))} testID="wrench-interval-edit"><Text style={styles.linkText}>Change</Text></TouchableOpacity>}
         </View>
         {interval !== null && (
           <View style={[styles.rowBetween, { gap: 8 }]} testID="wrench-interval-form">
-            <TextInput style={[styles.input, { flex: 1 }]} keyboardType="number-pad" value={interval} onChangeText={(x) => setInterval_(x.replace(/[^0-9]/g, '').slice(0, 2))} placeholder="Months (1–60)" testID="wrench-interval-input" />
-            <TouchableOpacity onPress={() => setInterval_(null)}><Text style={styles.linkText}>Cancel</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.saveBtn} onPress={saveInterval} testID="wrench-interval-save"><Text style={styles.saveText}>Save</Text></TouchableOpacity>
+            <TextInput accessibilityLabel="Months (1–60)" style={[styles.input, { flex: 1 }]} keyboardType="number-pad" value={interval} onChangeText={(x) => setInterval_(x.replace(/[^0-9]/g, '').slice(0, 2))} placeholder="Months (1–60)" testID="wrench-interval-input" />
+            <TouchableOpacity accessibilityRole="button" onPress={() => setInterval_(null)}><Text style={styles.linkText}>Cancel</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" style={styles.saveBtn} onPress={saveInterval} testID="wrench-interval-save"><Text style={styles.saveText}>Save</Text></TouchableOpacity>
           </View>)}
         {form && (
           <View style={styles.card} testID="wrench-form">
-            <TextInput style={styles.input} placeholder="Label (e.g. Clinic 2 – W-01)" value={form.label} onChangeText={(x) => setForm({ ...form, label: x })} testID="wrench-label" />
-            <TextInput style={styles.input} placeholder="Manufacturer (optional)" value={form.manufacturer || ''} onChangeText={(x) => setForm({ ...form, manufacturer: x })} />
-            <View style={styles.chips}>{types.map((t) => <TouchableOpacity key={t.key} style={[styles.chip, form.type === t.key && styles.chipOn]} onPress={() => setForm({ ...form, type: t.key })}><Text style={[styles.chipText, form.type === t.key && styles.chipTextOn]}>{t.label}</Text></TouchableOpacity>)}</View>
-            <TextInput style={styles.input} placeholder="Serial number (optional)" value={form.serial_number || ''} onChangeText={(x) => setForm({ ...form, serial_number: x })} />
-            <TextInput style={styles.input} placeholder="Last calibrated on (YYYY-MM-DD)" value={form.last_calibrated_on || ''} onChangeText={(x) => setForm({ ...form, last_calibrated_on: x })} testID="wrench-cal" />
+            <TextInput accessibilityLabel="Label (e.g. Clinic 2 – W-01)" style={styles.input} placeholder="Label (e.g. Clinic 2 – W-01)" value={form.label} onChangeText={(x) => setForm({ ...form, label: x })} testID="wrench-label" />
+            <TextInput accessibilityLabel="Manufacturer (optional)" style={styles.input} placeholder="Manufacturer (optional)" value={form.manufacturer || ''} onChangeText={(x) => setForm({ ...form, manufacturer: x })} />
+            <View style={styles.chips}>{types.map((t) => <TouchableOpacity accessibilityRole="button" key={t.key} style={[styles.chip, form.type === t.key && styles.chipOn]} onPress={() => setForm({ ...form, type: t.key })}><Text style={[styles.chipText, form.type === t.key && styles.chipTextOn]}>{t.label}</Text></TouchableOpacity>)}</View>
+            <TextInput accessibilityLabel="Serial number (optional)" style={styles.input} placeholder="Serial number (optional)" value={form.serial_number || ''} onChangeText={(x) => setForm({ ...form, serial_number: x })} />
+            <TextInput accessibilityLabel="Last calibrated on (YYYY-MM-DD)" style={styles.input} placeholder="Last calibrated on (YYYY-MM-DD)" value={form.last_calibrated_on || ''} onChangeText={(x) => setForm({ ...form, last_calibrated_on: x })} testID="wrench-cal" />
             <View style={styles.rowBetween}><Text style={styles.small}>Active</Text><Switch value={form.active} onValueChange={(v) => setForm({ ...form, active: v })} /></View>
             <View style={styles.rowBetween}>
-              <TouchableOpacity onPress={() => setForm(null)}><Text style={styles.linkText}>Cancel</Text></TouchableOpacity>
-              <TouchableOpacity style={styles.saveBtn} onPress={save} testID="wrench-save"><Text style={styles.saveText}>Save</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" onPress={() => setForm(null)}><Text style={styles.linkText}>Cancel</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" style={styles.saveBtn} onPress={save} testID="wrench-save"><Text style={styles.saveText}>Save</Text></TouchableOpacity>
             </View>
           </View>)}
         {(data?.wrenches || []).map((w: any) => (
-          <TouchableOpacity key={w.id} style={styles.card} disabled={!data.can_edit} onPress={() => setForm({ ...w })} testID={`wrench-row-${w.label}`}>
-            <Text style={styles.cardTitle}>{w.label}{w.active ? '' : ' (inactive)'}</Text>
+          <TouchableOpacity accessibilityRole="button" key={w.id} style={styles.card} disabled={!data.can_edit} onPress={() => setForm({ ...w })} testID={`wrench-row-${w.label}`}>
+            <Text accessibilityRole="header" style={styles.cardTitle}>{w.label}{w.active ? '' : ' (inactive)'}</Text>
             <Text style={styles.small}>{types.find((t) => t.key === w.type)?.label || w.type}{w.manufacturer ? ` · ${w.manufacturer}` : ''}{w.serial_number ? ` · SN ${w.serial_number}` : ''}</Text>
             <Text style={styles.small}>Last calibrated {w.last_calibrated_on || '—'}</Text>
             {w.calibration_hint && <Text style={styles.hint7}>{w.calibration_hint}</Text>}

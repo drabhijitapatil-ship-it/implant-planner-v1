@@ -108,7 +108,7 @@ export default function OrganizationsScreen() {
   };
 
   const renderOrg = ({ item }: { item: OrgDetail }) => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       style={s.card}
       activeOpacity={0.85}
       onPress={() => router.push(`/admin/organizations/${item.id}`)}

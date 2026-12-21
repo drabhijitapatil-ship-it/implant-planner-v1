@@ -618,7 +618,7 @@ function DefaultProceduresScreen() {
     const statusStyle = getStatusBadgeStyle(item.status);
 
     return (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={[
           styles.procedureCard,
           isTablet && {
@@ -647,7 +647,7 @@ function DefaultProceduresScreen() {
               <Text style={styles.registrationNumber}>#{item.registration_number}</Text>
             </View>
             {actions.length > 0 && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options"
                 onPress={(e) => {
                   e.stopPropagation();
                   setSelectedProcedureForActions(item);
@@ -982,7 +982,7 @@ function DefaultProceduresScreen() {
               color="#999"
               style={{ marginLeft: 12 }}
             />
-            <TextInput
+            <TextInput accessibilityLabel="Search by patient, registration, student"
               style={styles.searchInput}
               placeholder="Search by patient, registration, student..."
               placeholderTextColor="#999"
@@ -992,7 +992,7 @@ function DefaultProceduresScreen() {
               data-testid="search-input"
             />
             {searchQuery.length > 0 && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear"
                 onPress={() => setSearchQuery("")}
                 style={{ padding: 8 }}
                 data-testid="search-clear"
@@ -1002,7 +1002,7 @@ function DefaultProceduresScreen() {
             )}
           </View>
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Filter cases"
             style={[
               styles.filterIconButton,
               (filter !== "all" || phaseFilter !== "all" || deptFilter !== "all") && styles.filterIconButtonActive,
@@ -1042,7 +1042,7 @@ function DefaultProceduresScreen() {
             const isActionTab = btn.key === "needs_action";
             const displayLabel = isTablet ? btn.label : (btn.shortLabel || btn.label);
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={btn.key}
                 style={[
                   styles.segmentItem,
@@ -1097,7 +1097,7 @@ function DefaultProceduresScreen() {
           {PHASE_OPTIONS.map((ph) => {
             const isPhaseActive = phaseFilter === ph.key;
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={ph.key}
                 style={[
                   styles.phaseChip,
@@ -1131,7 +1131,7 @@ function DefaultProceduresScreen() {
                 <Text style={styles.appliedChipText}>
                   Action: {filterButtons.find((b) => b.key === filter)?.label || filter}
                 </Text>
-                <TouchableOpacity onPress={() => setFilter("all" as any)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setFilter("all" as any)}>
                   <Ionicons name="close-circle" size={16} color="#1565C0" />
                 </TouchableOpacity>
               </View>
@@ -1142,7 +1142,7 @@ function DefaultProceduresScreen() {
                 <Text style={styles.appliedChipText}>
                   Phase: {PHASE_OPTIONS.find((ph) => ph.key === phaseFilter)?.label || phaseFilter}
                 </Text>
-                <TouchableOpacity onPress={() => setPhaseFilter("all")}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setPhaseFilter("all")}>
                   <Ionicons name="close-circle" size={16} color="#1565C0" />
                 </TouchableOpacity>
               </View>
@@ -1153,13 +1153,13 @@ function DefaultProceduresScreen() {
                 <Text style={styles.appliedChipText}>
                   Dept: {departments.find((d) => d.id === deptFilter)?.name || deptFilter}
                 </Text>
-                <TouchableOpacity onPress={() => setDeptFilter("all")}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setDeptFilter("all")}>
                   <Ionicons name="close-circle" size={16} color="#1565C0" />
                 </TouchableOpacity>
               </View>
             )}
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={() => {
                 setFilter("all" as any);
                 setPhaseFilter("all");
@@ -1300,7 +1300,7 @@ function DefaultProceduresScreen() {
             setSelectedProcedureForActions(null);
           }}
         >
-          <TouchableOpacity
+          <TouchableOpacity accessible={false}
             style={{
               flex: 1,
               backgroundColor: "rgba(0,0,0,0.45)",
@@ -1312,7 +1312,7 @@ function DefaultProceduresScreen() {
             }}
             data-testid={`popup-menu-${selectedProcedureForActions.id}`}
           >
-            <TouchableOpacity
+            <TouchableOpacity accessible={false}
               activeOpacity={1}
               style={{
                 backgroundColor: "#FFF",
@@ -1360,7 +1360,7 @@ function DefaultProceduresScreen() {
                     #{selectedProcedureForActions.registration_number}
                   </Text>
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear"
                   onPress={() => {
                     setSelectedProcedureForActions(null);
                   }}
@@ -1373,7 +1373,7 @@ function DefaultProceduresScreen() {
               {/* Action items list */}
               <ScrollView style={{ maxHeight: 340 }}>
                 {getMenuActions(selectedProcedureForActions).map((action: any) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={action.key}
                     style={{
                       flexDirection: "row",
@@ -1429,12 +1429,12 @@ function DefaultProceduresScreen() {
         transparent={true}
         onRequestClose={() => setShowFilterModal(false)}
       >
-        <TouchableOpacity
+        <TouchableOpacity accessible={false}
           style={styles.modalOverlay}
           activeOpacity={1}
           onPress={() => setShowFilterModal(false)}
         >
-          <TouchableOpacity
+          <TouchableOpacity accessible={false}
             style={styles.bottomSheetContainer}
             activeOpacity={1}
             onPress={(e) => e.stopPropagation()}
@@ -1442,7 +1442,7 @@ function DefaultProceduresScreen() {
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>Filter Procedures</Text>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                 onPress={() => setShowFilterModal(false)}
                 style={styles.sheetCloseBtn}
               >
@@ -1458,7 +1458,7 @@ function DefaultProceduresScreen() {
                   const isActive = tempFilter === btn.key;
                   const count = tabCounts[btn.key] ?? 0;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={btn.key}
                       testID={`filter-tab-${btn.key}`}
                       {...({ 'data-testid': `filter-tab-${btn.key}` } as any)}
@@ -1489,7 +1489,7 @@ function DefaultProceduresScreen() {
                 {PHASE_OPTIONS.map((ph) => {
                   const isActive = tempPhaseFilter === ph.key;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={ph.key}
                       testID={`modal-phase-${ph.key}`}
                       {...({ 'data-testid': `modal-phase-${ph.key}` } as any)}
@@ -1524,7 +1524,7 @@ function DefaultProceduresScreen() {
                         const isActive = tempDeptFilter === dept.id;
                         const color = dept.id !== "all" ? dept.color : undefined;
                         return (
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             key={dept.id}
                             style={[
                               styles.modalChip,
@@ -1564,7 +1564,7 @@ function DefaultProceduresScreen() {
             </ScrollView>
 
             <View style={styles.sheetFooter}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.resetFilterBtn}
                 onPress={() => {
                   setTempFilter("all");
@@ -1575,7 +1575,7 @@ function DefaultProceduresScreen() {
                 <Text style={styles.resetFilterText}>Reset All</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.applyFilterBtn}
                 onPress={() => {
                   setFilter(tempFilter as any);

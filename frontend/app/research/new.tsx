@@ -54,7 +54,7 @@ export default function NewStudy() {
           {!clone_from && (
             <Card>
               <SectionTitle title="Start from" icon="copy-outline" />
-              <TouchableOpacity style={[s.tpl, templateId === 'blank' && s.tplOn]} onPress={() => pickTemplate(null)} testID="tpl-blank">
+              <TouchableOpacity accessibilityRole="button" style={[s.tpl, templateId === 'blank' && s.tplOn]} onPress={() => pickTemplate(null)} testID="tpl-blank">
                 <Ionicons name="document-outline" size={20} color={RC.primary} />
                 <View style={{ flex: 1, marginLeft: 10 }}>
                   <Text style={s.tplName}>Blank study</Text>
@@ -62,7 +62,7 @@ export default function NewStudy() {
                 </View>
               </TouchableOpacity>
               {templates.map(t => (
-                <TouchableOpacity key={t.id} style={[s.tpl, templateId === t.id && s.tplOn]} onPress={() => pickTemplate(t)} testID={`tpl-${t.id}`}>
+                <TouchableOpacity accessibilityRole="button" key={t.id} style={[s.tpl, templateId === t.id && s.tplOn]} onPress={() => pickTemplate(t)} testID={`tpl-${t.id}`}>
                   <Ionicons name="flask-outline" size={20} color={RC.purple} />
                   <View style={{ flex: 1, marginLeft: 10 }}>
                     <Text style={s.tplName}>{t.name}</Text>

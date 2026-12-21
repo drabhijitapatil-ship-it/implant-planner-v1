@@ -156,7 +156,7 @@ export default function TimelineBackfillScreen() {
   return (
     <SafeAreaView style={s.container} edges={['top', 'bottom']}>
       <View style={s.header}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => router.back()}
           style={s.backBtn}
           testID="backfill-back-btn"
@@ -165,7 +165,7 @@ export default function TimelineBackfillScreen() {
           <Ionicons name="chevron-back" size={24} color="#1E1B4B" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={s.headerTitle}>Treatment Timeline — Backfill</Text>
+          <Text accessibilityRole="header" style={s.headerTitle}>Treatment Timeline — Backfill</Text>
           <Text style={s.headerSub}>Fill in the clinical &ldquo;Done On&rdquo; dates on legacy cases.</Text>
         </View>
       </View>
@@ -180,7 +180,7 @@ export default function TimelineBackfillScreen() {
         <>
         <View style={s.searchBar}>
           <Ionicons name="search" size={18} color="#94A3B8" />
-          <TextInput
+          <TextInput accessibilityLabel="Search patient, reg no. or student"
             style={s.searchInput}
             value={search}
             onChangeText={setSearch}
@@ -193,7 +193,7 @@ export default function TimelineBackfillScreen() {
             testID="backfill-search-input"
           />
           {!!search && (
-            <TouchableOpacity onPress={() => setSearch('')} accessibilityLabel="Clear search" testID="backfill-search-clear">
+            <TouchableOpacity accessibilityRole="button" onPress={() => setSearch('')} accessibilityLabel="Clear search" testID="backfill-search-clear">
               <Ionicons name="close-circle" size={18} color="#94A3B8" />
             </TouchableOpacity>
           )}
@@ -227,7 +227,7 @@ export default function TimelineBackfillScreen() {
           {filteredCases.map(c => (
             <View key={c.id} style={s.card} data-testid={`backfill-card-${c.id}`}>
               {/* Card Header */}
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={() => router.push(`/procedures/${c.id}`)}
                 style={s.cardHeader}
                 accessibilityLabel={`View details for ${c.patient_name || 'patient'}`}
@@ -317,7 +317,7 @@ export default function TimelineBackfillScreen() {
               </View>
 
               {/* Card Action */}
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.saveBtn, savingId === c.id && { opacity: 0.6 }]}
                 disabled={savingId === c.id}
                 onPress={() => save(c.id)}

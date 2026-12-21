@@ -349,11 +349,11 @@ export default function CatalogEditor() {
       <View style={s.headerBar}>
         <BackButton />
         <View style={{ flex: 1 }}>
-          <Text style={s.headerTitle}>{isEdit ? 'Edit System' : 'Add Implant System'}</Text>
+          <Text accessibilityRole="header" style={s.headerTitle}>{isEdit ? 'Edit System' : 'Add Implant System'}</Text>
           {isEdit && <Text style={s.headerSub}>{editKey}</Text>}
         </View>
         {isEdit ? (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[s.deleteBtn, deletingSystem && { opacity: 0.5 }]}
             onPress={deleteSystem} disabled={deletingSystem}
             testID="catalog-delete-system"
@@ -364,7 +364,7 @@ export default function CatalogEditor() {
               : <><Ionicons name="trash" size={16} color="#FFF" /><Text style={s.deleteBtnText}>Delete</Text></>}
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[s.saveBtn, saving && { opacity: 0.5 }]}
             onPress={onCreate} disabled={saving}
             testID="catalog-save"
@@ -418,7 +418,7 @@ export default function CatalogEditor() {
             : <View>{featuresArr.map((f, i) => <Text key={i} style={s.bullet}>• {f}</Text>)}</View>}
         >
           <Text style={s.label}>One feature per line</Text>
-          <TextInput
+          <TextInput accessibilityLabel="One feature per line"
             style={[s.input, { minHeight: 100 }]}
             value={features} onChangeText={setFeatures} multiline
             placeholder="Friction-lock Morse taper&#10;Platform switching&#10;..."
@@ -469,7 +469,7 @@ export default function CatalogEditor() {
                     )}
                   </View>
                   {editing ? (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[s.compDoneBtn, saving && { opacity: 0.5 }]}
                       onPress={async () => {
                         const ok = await persist({ silent: true, navigateBack: false });
@@ -484,7 +484,7 @@ export default function CatalogEditor() {
                         : <><Ionicons name="checkmark" size={14} color="#FFF" /><Text style={s.compDoneBtnText}>Done</Text></>}
                     </TouchableOpacity>
                   ) : (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit"
                       onPress={() => toggleCompEdit(i, true)}
                       style={s.compIconBtn}
                       testID={`cat-comp-edit-${i}`}
@@ -493,7 +493,7 @@ export default function CatalogEditor() {
                       <Ionicons name="pencil" size={16} color="#0277BD" />
                     </TouchableOpacity>
                   )}
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete"
                     onPress={() => removeComponent(i)}
                     style={s.compIconBtn}
                     testID={`cat-comp-remove-${i}`} data-testid={`cat-comp-remove-${i}`}
@@ -506,7 +506,7 @@ export default function CatalogEditor() {
                     <Text style={s.label}>Type</Text>
                     <View style={s.typeRow}>
                       {COMPONENT_TYPES.map(t => (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           key={t}
                           style={[s.typeChip, c.type === t && s.typeChipActive]}
                           onPress={() => updateComponent(i, { type: t })}
@@ -532,7 +532,7 @@ export default function CatalogEditor() {
               </View>
             );
           })}
-          <TouchableOpacity style={s.addBtn} onPress={addComponent} testID="cat-add-component" data-testid="cat-add-component">
+          <TouchableOpacity accessibilityRole="button" style={s.addBtn} onPress={addComponent} testID="cat-add-component" data-testid="cat-add-component">
             <Ionicons name="add-circle" size={18} color="#0277BD" />
             <Text style={s.addBtnText}>Add component</Text>
           </TouchableOpacity>
@@ -544,7 +544,7 @@ export default function CatalogEditor() {
           summary={compatibilityNotes ? <Text style={s.bodyText}>{compatibilityNotes}</Text>
             : <Text style={s.placeholder}>No compatibility notes yet. Tap pencil to add.</Text>}
         >
-          <TextInput
+          <TextInput accessibilityLabel="Cross-compatibility, platform-switch rules, etc."
             style={[s.input, { minHeight: 80 }]}
             value={compatibilityNotes} onChangeText={setCompatibilityNotes} multiline
             placeholder="Cross-compatibility, platform-switch rules, etc."
@@ -557,8 +557,8 @@ export default function CatalogEditor() {
             system has a key; for new records, ask the user to save first. */}
         <View style={s.section}>
           <View style={s.sectionHeaderRow}>
-            <Text style={s.sectionTitle}>Attachments ({attachments.length})</Text>
-            <TouchableOpacity
+            <Text accessibilityRole="header" style={s.sectionTitle}>Attachments ({attachments.length})</Text>
+            <TouchableOpacity accessibilityRole="button"
               style={[s.attachBtn, (uploadingAttachment || !isEdit) && { opacity: 0.5 }]}
               onPress={pickAndUploadAttachment}
               disabled={uploadingAttachment || !isEdit}
@@ -587,7 +587,7 @@ export default function CatalogEditor() {
                 <Text style={s.attachName} numberOfLines={1}>{att.original_filename}</Text>
                 <Text style={s.attachMeta}>{formatBytes(att.size)} • {att.uploaded_by || 'unknown'}</Text>
               </View>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete"
                 onPress={() => removeAttachment(att)}
                 testID={`cat-attach-remove-${att.id}`}
                 data-testid={`cat-attach-remove-${att.id}`}
@@ -625,9 +625,9 @@ const EditableSection: React.FC<{
   return (
     <View style={s.section}>
       <View style={s.sectionHeaderRow}>
-        <Text style={s.sectionTitle}>{title}</Text>
+        <Text accessibilityRole="header" style={s.sectionTitle}>{title}</Text>
         {mode ? (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[s.doneBtn, saving && { opacity: 0.5 }]}
             onPress={onDone} disabled={saving}
             testID={`section-done-${title.toLowerCase().replace(/[^a-z]/g, '-')}`}
@@ -637,7 +637,7 @@ const EditableSection: React.FC<{
           </TouchableOpacity>
         ) : (
           !lockOnEdit && (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit"
               style={s.iconBtn} onPress={onPencil}
               testID={`section-edit-${title.toLowerCase().replace(/[^a-z]/g, '-')}`}
             >
@@ -655,7 +655,7 @@ const Field: React.FC<{ label: string; v: string; setV: (s: string) => void; pla
 ({ label, v, setV, placeholder, testID, disabled }) => (
   <View style={{ marginBottom: 10 }}>
     <Text style={s.label}>{label}</Text>
-    <TextInput
+    <TextInput accessibilityLabel={String(placeholder ?? "")}
       style={[s.input, disabled && { opacity: 0.6, backgroundColor: '#F0F4F8' }]}
       value={v} onChangeText={setV} editable={!disabled}
       placeholder={placeholder} placeholderTextColor="#aaa"

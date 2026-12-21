@@ -195,7 +195,7 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
       )}
 
       {older.length > 0 && (
-        <TouchableOpacity onPress={() => setShowOlder(!showOlder)} style={{ marginTop: 8 }}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => setShowOlder(!showOlder)} style={{ marginTop: 8 }}>
           <Text style={[st.link, { color: accent }]}>{showOlder ? 'Hide' : 'Show'} earlier versions ({older.length})</Text>
         </TouchableOpacity>
       )}
@@ -203,7 +203,7 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
         <View key={v.id} style={st.olderRow}>
           <Text style={st.olderText}>v{v.version} · {fmt(v.built_at)} · {v.status === 'ready' ? `${v.slide_count} slides` : v.status}{v.presented ? ' · presented' : ''}</Text>
           {v.status === 'ready' && (
-            <TouchableOpacity onPress={() => download(v, 'pptx')} testID={`case-presentation-older-${v.version}`}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Download" onPress={() => download(v, 'pptx')} testID={`case-presentation-older-${v.version}`}>
               <Ionicons name="download-outline" size={18} color={accent} />
             </TouchableOpacity>
           )}
@@ -239,7 +239,7 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
 
 function Btn({ icon, label, color, onPress, busy, solid, testID }: { icon: any; label: string; color: string; onPress: () => void; busy?: boolean; solid?: boolean; testID?: string }) {
   return (
-    <TouchableOpacity onPress={onPress} disabled={busy} testID={testID}
+    <TouchableOpacity accessibilityRole="button" onPress={onPress} disabled={busy} testID={testID}
       style={[st.btn, solid ? { backgroundColor: color, borderColor: color } : { borderColor: color }]}>
       {busy ? <ActivityIndicator size="small" color={solid ? '#FFF' : color} /> : <Ionicons name={icon} size={16} color={solid ? '#FFF' : color} />}
       <Text style={[st.btnText, { color: solid ? '#FFF' : color }]}>{label}</Text>
@@ -254,7 +254,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
         <View style={st.sheet}>
           <View style={st.sheetHead}>
             <Text style={st.sheetTitle}>{title}</Text>
-            <TouchableOpacity onPress={onClose}><Ionicons name="close" size={22} color="#455A64" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose}><Ionicons name="close" size={22} color="#455A64" /></TouchableOpacity>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
         </View>
@@ -271,16 +271,16 @@ function TextModal({ kind, initial, onClose, onSave }: { kind: Kind; initial: Me
     <Sheet title="Your text for the slides" onClose={onClose}>
       <Text style={st.label}>{TEXT_LABEL[kind].title}</Text>
       <Text style={st.hint}>{TEXT_LABEL[kind].hint}</Text>
-      <TextInput value={rationale} onChangeText={(v) => setRationale(v.slice(0, 800))} multiline style={[st.input, { minHeight: 110 }]}
+      <TextInput accessibilityLabel="Write in your own words" value={rationale} onChangeText={(v) => setRationale(v.slice(0, 800))} multiline style={[st.input, { minHeight: 110 }]}
         placeholder="Write in your own words" testID="case-presentation-rationale" />
       <Text style={st.counter}>{rationale.length}/800</Text>
       <Text style={[st.label, { marginTop: 10 }]}>Your discussion points (up to 4)</Text>
       {points.map((p, i) => (
-        <TextInput key={i} value={p} onChangeText={(v) => setPoints(points.map((x, j) => (j === i ? v.slice(0, 200) : x)))}
+        <TextInput accessibilityLabel={`Point ${i + 1}`} key={i} value={p} onChangeText={(v) => setPoints(points.map((x, j) => (j === i ? v.slice(0, 200) : x)))}
           style={st.input} placeholder={`Point ${i + 1}`} testID={`case-presentation-point-${i}`} />
       ))}
       <Text style={st.hint}>Shown on the slides as written by you. Nothing here is generated.</Text>
-      <TouchableOpacity style={st.primary} disabled={saving} testID="case-presentation-save-text"
+      <TouchableOpacity accessibilityRole="button" style={st.primary} disabled={saving} testID="case-presentation-save-text"
         onPress={async () => { setSaving(true); try { await onSave({ rationale, discussion_points: points.filter((x) => x.trim()) }); } catch { showAlert('Could not save', 'Please try again.'); } finally { setSaving(false); } }}>
         {saving ? <ActivityIndicator color="#FFF" /> : <Text style={st.primaryText}>Save</Text>}
       </TouchableOpacity>
@@ -303,7 +303,7 @@ function OptionsModal({ kind, locked, initial, onClose, onBuild }: { kind: Kind;
         <Row key={sl.key} label={sl.label} value={!o.hidden_slides.includes(sl.key)} onChange={() => toggleSlide(sl.key)} />
       ))}
       <Text style={st.hint}>Title, patient profile, treatment plan, implant and discussion slides are always included.</Text>
-      <TouchableOpacity style={st.primary} onPress={() => onBuild(o)} testID="case-presentation-build-options">
+      <TouchableOpacity accessibilityRole="button" style={st.primary} onPress={() => onBuild(o)} testID="case-presentation-build-options">
         <Text style={st.primaryText}>Rebuild with these options</Text>
       </TouchableOpacity>
     </Sheet>
@@ -326,10 +326,10 @@ function PresentedModal({ onClose, onSave }: { onClose: () => void; onSave: (b: 
   return (
     <Sheet title="Mark as presented" onClose={onClose}>
       <Text style={st.label}>Date presented (YYYY-MM-DD)</Text>
-      <TextInput value={on} onChangeText={setOn} style={st.input} testID="case-presentation-presented-on" />
+      <TextInput accessibilityLabel="Date presented (YYYY-MM-DD)" value={on} onChangeText={setOn} style={st.input} testID="case-presentation-presented-on" />
       <Text style={st.label}>Comment</Text>
-      <TextInput value={comment} onChangeText={(v) => setComment(v.slice(0, 500))} multiline style={[st.input, { minHeight: 80 }]} testID="case-presentation-presented-comment" />
-      <TouchableOpacity style={st.primary} disabled={saving} testID="case-presentation-save-presented"
+      <TextInput accessibilityLabel="Comment" value={comment} onChangeText={(v) => setComment(v.slice(0, 500))} multiline style={[st.input, { minHeight: 80 }]} testID="case-presentation-presented-comment" />
+      <TouchableOpacity accessibilityRole="button" style={st.primary} disabled={saving} testID="case-presentation-save-presented"
         onPress={async () => { setSaving(true); try { await onSave({ presented_on: on, comment }); } finally { setSaving(false); } }}>
         {saving ? <ActivityIndicator color="#FFF" /> : <Text style={st.primaryText}>Save</Text>}
       </TouchableOpacity>
@@ -350,16 +350,16 @@ function SlideViewer({ procedureId, kind, version, onClose }: { procedureId: str
       <View style={st.viewer}>
         <View style={st.viewerBar}>
           <Text style={st.viewerTitle}>{page} / {total}</Text>
-          <TouchableOpacity onPress={onClose} testID="case-presentation-close-viewer"><Ionicons name="close" size={26} color="#FFF" /></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} testID="case-presentation-close-viewer"><Ionicons name="close" size={26} color="#FFF" /></TouchableOpacity>
         </View>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           {!!token && <Image source={{ uri: src(page) }} style={{ width: w, height: w * 9 / 16 }} resizeMode="contain" />}
         </View>
         <View style={st.viewerNav}>
-          <TouchableOpacity disabled={page <= 1} onPress={() => setPage(page - 1)} style={st.navBtn} testID="case-presentation-prev">
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" disabled={page <= 1} onPress={() => setPage(page - 1)} style={st.navBtn} testID="case-presentation-prev">
             <Ionicons name="chevron-back" size={28} color={page <= 1 ? '#555' : '#FFF'} />
           </TouchableOpacity>
-          <TouchableOpacity disabled={page >= total} onPress={() => setPage(page + 1)} style={st.navBtn} testID="case-presentation-next">
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open" disabled={page >= total} onPress={() => setPage(page + 1)} style={st.navBtn} testID="case-presentation-next">
             <Ionicons name="chevron-forward" size={28} color={page >= total ? '#555' : '#FFF'} />
           </TouchableOpacity>
         </View>

@@ -33,7 +33,7 @@ const MultiChips = ({ options, values, onToggle, testPrefix }: any) => (
     {options.map((opt: string) => {
       const on = values.includes(opt);
       return (
-        <TouchableOpacity key={opt} style={[s.chip, on && s.chipActive]} onPress={() => onToggle(opt)}
+        <TouchableOpacity accessibilityRole="button" key={opt} style={[s.chip, on && s.chipActive]} onPress={() => onToggle(opt)}
           testID={`${testPrefix}-${opt.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`}>
           <Text style={[s.chipText, on && s.chipTextActive]}>{opt}</Text>
         </TouchableOpacity>
@@ -46,7 +46,7 @@ void MultiChips;
 const YesNo = ({ value, onChange, testPrefix }: any) => (
   <View style={{ flexDirection: 'row', gap: 8 }}>
     {['Yes', 'No'].map(o => (
-      <TouchableOpacity key={o} style={[s.chip, value === o && s.chipActive]} onPress={() => onChange(o)} testID={`${testPrefix}-${o.toLowerCase()}`}>
+      <TouchableOpacity accessibilityRole="button" key={o} style={[s.chip, value === o && s.chipActive]} onPress={() => onChange(o)} testID={`${testPrefix}-${o.toLowerCase()}`}>
         <Text style={[s.chipText, value === o && s.chipTextActive]}>{o}</Text>
       </TouchableOpacity>
     ))}
@@ -174,7 +174,7 @@ export default function AugmentationStep2() {
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 }}>
           <Ionicons name="checkmark-circle" size={64} color="#1B5E20" />
           <Text style={{ fontSize: 17, fontWeight: '800', color: '#1B5E20', marginTop: 10 }}>Submitted for Approval</Text>
-          <TouchableOpacity onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="aug-step2-view-case">
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="aug-step2-view-case">
             <Text style={{ color: '#1565C0', fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
           </TouchableOpacity>
         </View>
@@ -199,12 +199,12 @@ export default function AugmentationStep2() {
           <View style={s.section} testID="aug-procedure-section">
             <View style={s.sectionHeader}>
               <Ionicons name="construct-outline" size={20} color="#37474F" />
-              <Text style={s.sectionTitle}>Bone Graft Procedure</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Bone Graft Procedure</Text>
             </View>
             <Field label="Procedure performed" required>
               <AugDropdown options={AUGMENTATION_PROCEDURES} selected={proceduresPerformed} onChange={setProceduresPerformed} testPrefix="aug-proc" placeholder="Select procedure(s)…" />
               {proceduresPerformed.includes('Other') && (
-                <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Describe the other procedure..." value={procedureOther} onChangeText={setProcedureOther} testID="aug-proc-other" />
+                <TextInput accessibilityLabel="Describe the other procedure" style={[s.input, { marginTop: 8 }]} placeholder="Describe the other procedure..." value={procedureOther} onChangeText={setProcedureOther} testID="aug-proc-other" />
               )}
             </Field>
           </View>
@@ -212,7 +212,7 @@ export default function AugmentationStep2() {
           <View style={s.section} testID="aug-material-section">
             <View style={s.sectionHeader}>
               <Ionicons name="flask-outline" size={20} color="#6A1B9A" />
-              <Text style={s.sectionTitle}>Graft Material Used</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Graft Material Used</Text>
             </View>
             <Field label="Autogenous" required>
               <YesNo value={autogenous} onChange={(v: string) => { setAutogenous(v); if (v === 'No') { setAutogenousSites([]); setAutogenousOther(''); } }} testPrefix="aug-autogenous" />
@@ -220,7 +220,7 @@ export default function AugmentationStep2() {
                 <View style={{ marginTop: 10 }}>
                   <AugDropdown options={AUTOGENOUS_SITES} selected={autogenousSites} onChange={setAutogenousSites} testPrefix="aug-auto-site" placeholder="Select harvest site(s)…" />
                   {autogenousSites.includes('Other') && (
-                    <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Other donor site..." value={autogenousOther} onChangeText={setAutogenousOther} testID="aug-auto-other" />
+                    <TextInput accessibilityLabel="Other donor site" style={[s.input, { marginTop: 8 }]} placeholder="Other donor site..." value={autogenousOther} onChangeText={setAutogenousOther} testID="aug-auto-other" />
                   )}
                 </View>
               )}
@@ -231,7 +231,7 @@ export default function AugmentationStep2() {
             <Field label="Other graft materials">
               <AugDropdown options={OTHER_GRAFT_MATERIALS} selected={otherMaterials} onChange={setOtherMaterials} testPrefix="aug-material" placeholder="Select graft material(s)…" />
               {otherMaterials.includes('Others') && (
-                <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Other material details..." value={materialOther} onChangeText={setMaterialOther} testID="aug-material-other" />
+                <TextInput accessibilityLabel="Other material details" style={[s.input, { marginTop: 8 }]} placeholder="Other material details..." value={materialOther} onChangeText={setMaterialOther} testID="aug-material-other" />
               )}
             </Field>
           </View>
@@ -239,7 +239,7 @@ export default function AugmentationStep2() {
           <View style={s.section} testID="aug-membrane-section">
             <View style={s.sectionHeader}>
               <Ionicons name="layers-outline" size={20} color="#0277BD" />
-              <Text style={s.sectionTitle}>Membrane & Fixation</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Membrane & Fixation</Text>
             </View>
             <Field label="Membrane Used" required>
               <YesNo value={membrane} onChange={(v: string) => { setMembrane(v); if (v === 'No') { setMembraneTypes([]); setMembraneOther(''); } }} testPrefix="aug-membrane" />
@@ -247,7 +247,7 @@ export default function AugmentationStep2() {
                 <View style={{ marginTop: 10 }}>
                   <AugDropdown options={MEMBRANE_TYPES} selected={membraneTypes} onChange={setMembraneTypes} testPrefix="aug-membrane-type" placeholder="Select membrane type(s)…" />
                   {membraneTypes.includes('Others') && (
-                    <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Other membrane details..." value={membraneOther} onChangeText={setMembraneOther} testID="aug-membrane-other" />
+                    <TextInput accessibilityLabel="Other membrane details" style={[s.input, { marginTop: 8 }]} placeholder="Other membrane details..." value={membraneOther} onChangeText={setMembraneOther} testID="aug-membrane-other" />
                   )}
                 </View>
               )}
@@ -260,7 +260,7 @@ export default function AugmentationStep2() {
           <View style={s.section} testID="aug-soft-tissue-section">
             <View style={s.sectionHeader}>
               <Ionicons name="leaf-outline" size={20} color="#C62828" />
-              <Text style={s.sectionTitle}>Soft Tissue Graft</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Soft Tissue Graft</Text>
             </View>
             <Field label="Was Soft Tissue Graft Performed?" required>
               <YesNo value={softTissue} onChange={(v: string) => { setSoftTissue(v); if (v === 'No') { setSttTypes([]); setSttDonors([]); setSttIndications([]); setSttOther(''); } }} testPrefix="aug-stt" />
@@ -277,7 +277,7 @@ export default function AugmentationStep2() {
                   <AugDropdown options={SOFT_TISSUE_INDICATIONS} selected={sttIndications} onChange={setSttIndications} testPrefix="aug-stt-indication" placeholder="Select indication(s)…" />
                 </Field>
                 {(sttTypes.includes('Other') || sttDonors.includes('Other') || sttIndications.includes('Other')) && (
-                  <TextInput style={s.input} placeholder="Other soft-tissue details..." value={sttOther} onChangeText={setSttOther} testID="aug-stt-other" />
+                  <TextInput accessibilityLabel="Other soft-tissue details" style={s.input} placeholder="Other soft-tissue details..." value={sttOther} onChangeText={setSttOther} testID="aug-stt-other" />
                 )}
               </>
             )}
@@ -286,16 +286,16 @@ export default function AugmentationStep2() {
           <View style={s.section} testID="aug-healing-section">
             <View style={s.sectionHeader}>
               <Ionicons name="hourglass-outline" size={20} color="#E65100" />
-              <Text style={s.sectionTitle}>Healing Protocol <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Healing Protocol <Text style={{ color: '#DC3545' }}>*</Text></Text>
             </View>
             <AugDropdown options={HEALING_PROTOCOLS} selected={healing ? [healing] : []} onChange={(v) => setHealing(v[0] || '')} multi={false} testPrefix="aug-healing" placeholder="Select healing period…" />
             {healing === 'Custom' && (
-              <TextInput style={[s.input, { marginTop: 10 }]} placeholder="Custom healing period (e.g. 5 months)" value={healingCustom} onChangeText={setHealingCustom} testID="aug-healing-custom" />
+              <TextInput accessibilityLabel="Custom healing period (e.g. 5 months)" style={[s.input, { marginTop: 10 }]} placeholder="Custom healing period (e.g. 5 months)" value={healingCustom} onChangeText={setHealingCustom} testID="aug-healing-custom" />
             )}
           </View>
 
           <View style={{ padding: 16, paddingBottom: 32 }}>
-            <TouchableOpacity style={[s.submitBtn, loading && { opacity: 0.6 }]} onPress={handleSubmit} disabled={loading} testID="aug-step2-submit">
+            <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, loading && { opacity: 0.6 }]} onPress={handleSubmit} disabled={loading} testID="aug-step2-submit">
               {loading ? <ActivityIndicator color="#FFF" /> : (
                 <><Ionicons name="checkmark-done" size={22} color="#FFF" /><Text style={s.submitText}>Submit for Approval</Text></>
               )}

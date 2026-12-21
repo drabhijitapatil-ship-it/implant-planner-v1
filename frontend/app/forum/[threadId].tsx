@@ -323,7 +323,7 @@ export default function ForumThreadScreen() {
           title={thread.patient_name_display}
           fallback="/forum"
           rightAction={(
-            <TouchableOpacity onPress={toggleBookmark} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} data-testid="forum-bookmark-btn">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={thread.bookmarked ? "Saved" : "Save"} onPress={toggleBookmark} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} data-testid="forum-bookmark-btn">
               <Ionicons name={thread.bookmarked ? 'bookmark' : 'bookmark-outline'} size={22} color={thread.bookmarked ? '#F9A825' : '#37474F'} />
             </TouchableOpacity>
           )}
@@ -363,7 +363,7 @@ export default function ForumThreadScreen() {
               the sharer, the case supervisor, or an in-charge/admin (who
               always see the unredacted case). */}
           <View style={s.summaryActionsRow}>
-            <TouchableOpacity style={s.summaryBtn} onPress={() => router.push(`/procedures/${thread.procedure_id}` as any)} data-testid="forum-open-case-btn">
+            <TouchableOpacity accessibilityRole="button" style={s.summaryBtn} onPress={() => router.push(`/procedures/${thread.procedure_id}` as any)} data-testid="forum-open-case-btn">
               <Ionicons name="document-text" size={14} color="#1565C0" />
               <Text style={s.summaryBtnTxt}>Open Full Case Report</Text>
             </TouchableOpacity>
@@ -398,19 +398,19 @@ export default function ForumThreadScreen() {
         {(canModerate || canRemove) && (
           <View style={s.modRow}>
             {canModerate && isOpen && (
-              <TouchableOpacity style={[s.modBtn, { backgroundColor: '#FFF3E0' }]} onPress={() => setShowClose(true)} data-testid="forum-close-btn">
+              <TouchableOpacity accessibilityRole="button" style={[s.modBtn, { backgroundColor: '#FFF3E0' }]} onPress={() => setShowClose(true)} data-testid="forum-close-btn">
                 <Ionicons name="lock-closed-outline" size={14} color="#E65100" />
                 <Text style={[s.modBtnTxt, { color: '#E65100' }]}>Close Discussion</Text>
               </TouchableOpacity>
             )}
             {canRemove && !isOpen && thread.status === 'closed' && (
-              <TouchableOpacity style={[s.modBtn, { backgroundColor: '#E8F5E9' }]} onPress={reopenThread} data-testid="forum-reopen-btn">
+              <TouchableOpacity accessibilityRole="button" style={[s.modBtn, { backgroundColor: '#E8F5E9' }]} onPress={reopenThread} data-testid="forum-reopen-btn">
                 <Ionicons name="lock-open-outline" size={14} color="#2E7D32" />
                 <Text style={[s.modBtnTxt, { color: '#2E7D32' }]}>Reopen</Text>
               </TouchableOpacity>
             )}
             {canRemove && thread.status !== 'removed' && (
-              <TouchableOpacity style={[s.modBtn, { backgroundColor: '#FFEBEE' }]} onPress={removeThread} data-testid="forum-remove-btn">
+              <TouchableOpacity accessibilityRole="button" style={[s.modBtn, { backgroundColor: '#FFEBEE' }]} onPress={removeThread} data-testid="forum-remove-btn">
                 <Ionicons name="trash-outline" size={14} color="#C62828" />
                 <Text style={[s.modBtnTxt, { color: '#C62828' }]}>Remove from Forum</Text>
               </TouchableOpacity>
@@ -437,7 +437,7 @@ export default function ForumThreadScreen() {
                   <Text style={s.authorRole}>{p.author_role} • {new Date(p.created_at).toLocaleString()}{p.edited_at ? ' (edited)' : ''}</Text>
                 </View>
                 {(p.author_id === user?.id || canRemove) && !p.deleted_at && (
-                  <TouchableOpacity onPress={() => deletePost(p)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => deletePost(p)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                     <Ionicons name="trash-outline" size={16} color="#78909C" />
                   </TouchableOpacity>
                 )}
@@ -448,7 +448,7 @@ export default function ForumThreadScreen() {
                   {a.type === 'image' ? (
                     <Image source={{ uri: attachPreviewUrls[a.url] || '' }} style={s.attachmentImg} resizeMode="contain" />
                   ) : (
-                    <TouchableOpacity style={s.pdfAttach} onPress={() => {
+                    <TouchableOpacity accessibilityRole="button" style={s.pdfAttach} onPress={() => {
                       const url = attachPreviewUrls[a.url];
                       if (url && Platform.OS === 'web') window.open(url, '_blank');
                     }}>
@@ -464,14 +464,14 @@ export default function ForumThreadScreen() {
                     const count = p.reactions_summary[r.key] || 0;
                     const mine = !!p.reactions_mine[r.key];
                     return (
-                      <TouchableOpacity key={r.key} onPress={() => toggleReaction(p.id, r.key)} style={[s.reactChip, mine && s.reactChipOn]} data-testid={`reaction-${r.key}-${p.id}`}>
+                      <TouchableOpacity accessibilityRole="button" key={r.key} onPress={() => toggleReaction(p.id, r.key)} style={[s.reactChip, mine && s.reactChipOn]} data-testid={`reaction-${r.key}-${p.id}`}>
                         <Text style={s.reactIcon}>{r.icon}</Text>
                         {count > 0 && <Text style={[s.reactCount, mine && { color: '#1565C0' }]}>{count}</Text>}
                       </TouchableOpacity>
                     );
                   })}
                   {canVerify && (
-                    <TouchableOpacity onPress={() => toggleVerify(p)} style={[s.verifyBtn, p.verified_by_id && s.verifyBtnOn]} data-testid={`verify-${p.id}`}>
+                    <TouchableOpacity accessibilityRole="button" onPress={() => toggleVerify(p)} style={[s.verifyBtn, p.verified_by_id && s.verifyBtnOn]} data-testid={`verify-${p.id}`}>
                       <Ionicons name={p.verified_by_id ? 'checkmark-circle' : 'checkmark-circle-outline'} size={14} color={p.verified_by_id ? '#2E7D32' : '#78909C'} />
                       <Text style={[s.verifyBtnTxt, p.verified_by_id && { color: '#2E7D32' }]}>{p.verified_by_id ? 'Verified' : 'Verify'}</Text>
                     </TouchableOpacity>
@@ -485,7 +485,7 @@ export default function ForumThreadScreen() {
 
       {/* Jump-to-bottom pill — shown when user has scrolled up & new replies arrived */}
       {newPostsCount > 0 && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={s.jumpPill}
           onPress={() => {
             scrollRef.current?.scrollToEnd({ animated: true });
@@ -508,7 +508,7 @@ export default function ForumThreadScreen() {
                 <View key={idx} style={s.attachedChip}>
                   <Ionicons name={a.type === 'pdf' ? 'document' : 'image'} size={12} color="#1565C0" />
                   <Text style={s.attachedTxt} numberOfLines={1}>{a.filename}</Text>
-                  <TouchableOpacity onPress={() => setAttachments(prev => prev.filter((_, i) => i !== idx))}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setAttachments(prev => prev.filter((_, i) => i !== idx))}>
                     <Ionicons name="close" size={14} color="#90A4AE" />
                   </TouchableOpacity>
                 </View>
@@ -522,7 +522,7 @@ export default function ForumThreadScreen() {
             </View>
           )}
           <View style={s.composerRow}>
-            <TouchableOpacity onPress={pickAttachment} disabled={attaching} style={[s.attachBtn, attaching && { opacity: 0.4 }]} data-testid="forum-attach-btn">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach" onPress={pickAttachment} disabled={attaching} style={[s.attachBtn, attaching && { opacity: 0.4 }]} data-testid="forum-attach-btn">
               <Ionicons name="attach" size={22} color="#1565C0" />
             </TouchableOpacity>
             <TextInput
@@ -533,7 +533,7 @@ export default function ForumThreadScreen() {
               multiline
               data-testid="forum-reply-input"
             />
-            <TouchableOpacity onPress={submitPost} disabled={sending || (!composer.trim() && attachments.length === 0)} style={[s.sendBtn, (sending || (!composer.trim() && attachments.length === 0)) && { opacity: 0.4 }]} data-testid="forum-reply-send-btn">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send" onPress={submitPost} disabled={sending || (!composer.trim() && attachments.length === 0)} style={[s.sendBtn, (sending || (!composer.trim() && attachments.length === 0)) && { opacity: 0.4 }]} data-testid="forum-reply-send-btn">
               {sending ? <ActivityIndicator size="small" color="#FFF" /> : <Ionicons name="send" size={18} color="#FFF" />}
             </TouchableOpacity>
           </View>
@@ -542,20 +542,20 @@ export default function ForumThreadScreen() {
 
       {/* Close-reason modal */}
       <Modal visible={showClose} transparent animationType="fade" onRequestClose={() => setShowClose(false)}>
-        <Pressable style={s.overlay} onPress={() => setShowClose(false)}>
-          <Pressable style={s.modalCard} onPress={(e) => e.stopPropagation()}>
+        <Pressable accessible={false} style={s.overlay} onPress={() => setShowClose(false)}>
+          <Pressable accessible={false} style={s.modalCard} onPress={(e) => e.stopPropagation()}>
             <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-              <Text style={s.modalTitle}>Close Discussion</Text>
+              <Text accessibilityRole="header" style={s.modalTitle}>Close Discussion</Text>
               <Text style={s.modalSub}>Choose a reason:</Text>
               {CLOSE_REASONS.map(r => (
-                <TouchableOpacity key={r.key} style={[s.reasonRow, closeReason === r.key && s.reasonRowOn]} onPress={() => setCloseReason(r.key)}>
+                <TouchableOpacity accessibilityRole="button" key={r.key} style={[s.reasonRow, closeReason === r.key && s.reasonRowOn]} onPress={() => setCloseReason(r.key)}>
                   <View style={[s.radio, closeReason === r.key && s.radioOn]}>
                     {closeReason === r.key && <View style={s.radioDot} />}
                   </View>
                   <Text style={s.reasonTxt}>{r.label}</Text>
                 </TouchableOpacity>
               ))}
-              <TextInput
+              <TextInput accessibilityLabel="Choose a reason"
                 style={s.closeNoteInput}
                 placeholder="Optional note (visible to participants)"
                 placeholderTextColor="#90A4AE"
@@ -564,10 +564,10 @@ export default function ForumThreadScreen() {
                 multiline
               />
               <View style={s.modalActionsRow}>
-                <TouchableOpacity style={s.cancelBtn} onPress={() => setShowClose(false)}>
+                <TouchableOpacity accessibilityRole="button" style={s.cancelBtn} onPress={() => setShowClose(false)}>
                   <Text style={s.cancelTxt}>Cancel</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={s.confirmCloseBtn} onPress={closeThread} data-testid="forum-close-confirm-btn">
+                <TouchableOpacity accessibilityRole="button" style={s.confirmCloseBtn} onPress={closeThread} data-testid="forum-close-confirm-btn">
                   <Text style={s.confirmCloseTxt}>Close Discussion</Text>
                 </TouchableOpacity>
               </View>

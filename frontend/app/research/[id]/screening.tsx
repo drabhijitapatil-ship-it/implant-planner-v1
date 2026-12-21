@@ -135,7 +135,7 @@ export default function Screening() {
     <SafeAreaView style={u.container} edges={['bottom']}>
       <ScreenHeader title="Screen & enrol" subtitle={`${study.code} · ${data.summary.cases_scanned} cases scanned`} testID="screening-title" />
       <View style={{ paddingHorizontal: 14, paddingTop: 10 }}>
-        <TextInput value={search} onChangeText={setSearch} placeholder={dept ? 'Search patient (your cases) or clinician name…' : 'Search patient name…'} placeholderTextColor={RC.muted} style={u.input} testID="screening-search" />
+        <TextInput accessibilityLabel={dept ? 'Search patient (your cases) or clinician name…' : 'Search patient name…'} value={search} onChangeText={setSearch} placeholder={dept ? 'Search patient (your cases) or clinician name…' : 'Search patient name…'} placeholderTextColor={RC.muted} style={u.input} testID="screening-search" />
         <View style={{ height: 8 }} />
         <Segmented value={filter} onChange={setFilter} testID="screening-filter" options={[
           { key: 'all', label: `All ${data.total}` }, { key: 'eligible', label: `Eligible ${data.summary.eligible}` },
@@ -156,7 +156,7 @@ export default function Screening() {
             <View style={u.row}>
               <Text style={s.sheetTitle}>{mode === 'enrol' ? 'Enrol in study' : mode === 'request' ? 'Request inclusion' : 'Exclude from study'}</Text>
               <View style={{ flex: 1 }} />
-              <TouchableOpacity onPress={() => setSheet(null)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}><Ionicons name="close" size={22} color={RC.sub} /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setSheet(null)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}><Ionicons name="close" size={22} color={RC.sub} /></TouchableOpacity>
             </View>
             {sheet && <Text style={u.kv}>{sheet.patient_name || 'De-identified case'} · tooth {sheet.tooth_number} · {study.code}</Text>}
             <ScrollView style={{ marginTop: 10, maxHeight: 440 }} keyboardShouldPersistTaps="handled">
@@ -180,7 +180,7 @@ export default function Screening() {
                   )}
                   {checklist.length > 0 && <Text style={u.label}>Clinical checklist</Text>}
                   {checklist.map((c: any, i: number) => (
-                    <TouchableOpacity key={i} style={s.tickRow} onPress={() => setTicks(t => t.map((x, j) => (j === i ? !x : x)))} testID={`tick-${i}`}>
+                    <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(ticks[i]) }} key={i} style={s.tickRow} onPress={() => setTicks(t => t.map((x, j) => (j === i ? !x : x)))} testID={`tick-${i}`}>
                       <Ionicons name={ticks[i] ? 'checkbox' : 'square-outline'} size={22} color={ticks[i] ? RC.primary : RC.muted} />
                       <Text style={s.tickTxt}>{c.kind === 'exclude' ? 'Confirmed ABSENT: ' : ''}{c.checklist_text}</Text>
                     </TouchableOpacity>
@@ -189,7 +189,7 @@ export default function Screening() {
                   <PillSelect value={consentMethod} onChange={setConsentMethod} options={[{ key: 'paper', label: 'Paper form signed' }, { key: 'e_consent', label: 'E-consent' }]} />
                   <View style={{ height: 8 }} />
                   <Field label="Consent language" value={consentLang} onChangeText={setConsentLang} placeholder="English / Hindi / Marathi…" />
-                  <TouchableOpacity style={s.tickRow} onPress={() => setConsent(c => !c)} testID="consent-tick">
+                  <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(consent) }} style={s.tickRow} onPress={() => setConsent(c => !c)} testID="consent-tick">
                     <Ionicons name={consent ? 'checkbox' : 'square-outline'} size={22} color={consent ? RC.primary : RC.muted} />
                     <Text style={s.tickTxt}>Patient signed research consent {study.consent_form_version ? `(${study.consent_form_version})` : ''} and understands withdrawal rights.</Text>
                   </TouchableOpacity>

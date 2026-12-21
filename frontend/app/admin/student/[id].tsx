@@ -169,7 +169,7 @@ export default function StudentDrillDown() {
             </View>
           )}
           <View style={{ flex: 1 }}>
-            <Text style={s.headerTitle} numberOfLines={1}>{studentName}</Text>
+            <Text accessibilityRole="header" style={s.headerTitle} numberOfLines={1}>{studentName}</Text>
             <Text style={s.headerSubtitle} numberOfLines={1}>
               {profile?.email || profile?.username || 'Student performance'}
             </Text>
@@ -189,7 +189,7 @@ export default function StudentDrillDown() {
           </View>
         </View>
         {user && ['implant_incharge', 'administrator', 'supervisor'].includes(user.role) && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => setNudgeOpen(true)}
             style={s.nudgeBtn}
             data-testid="open-nudge-btn"
@@ -220,7 +220,7 @@ export default function StudentDrillDown() {
         <View style={s.section}>
           <View style={s.sectionHeader}>
             <Ionicons name="git-branch-outline" size={16} color="#1565C0" />
-            <Text style={s.sectionTitle}>Case Pipeline</Text>
+            <Text accessibilityRole="header" style={s.sectionTitle}>Case Pipeline</Text>
           </View>
           <View style={s.pipelineRow}>
             <PhaseBar label="P1" value={pp.phase1} max={Math.max(1, pp.phase1, pp.phase2, pp.phase3, pp.phase4, pp.complete)} color="#90CAF9" />
@@ -235,7 +235,7 @@ export default function StudentDrillDown() {
         <View style={s.section}>
           <View style={s.sectionHeader}>
             <Ionicons name="bar-chart-outline" size={16} color="#1565C0" />
-            <Text style={s.sectionTitle}>Last 6 Months — Cases Completed</Text>
+            <Text accessibilityRole="header" style={s.sectionTitle}>Last 6 Months — Cases Completed</Text>
           </View>
           <View style={s.sparkRow}>
             {monthly.map((m, i) => (
@@ -254,14 +254,14 @@ export default function StudentDrillDown() {
         <View style={s.section}>
           <View style={s.sectionHeader}>
             <Ionicons name="folder-open-outline" size={16} color="#1565C0" />
-            <Text style={s.sectionTitle}>
+            <Text accessibilityRole="header" style={s.sectionTitle}>
               {user?.role === 'supervisor' ? 'Cases under your supervision' : 'Cases'} ({filtered.length})
             </Text>
           </View>
 
           <View style={s.filterRow}>
             {(['all', 'active', 'pending_approval', 'completed', 'rejected'] as Filter[]).map(f => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={f}
                 style={[s.filterPill, filter === f && s.filterPillActive]}
                 onPress={() => setFilter(f)}
@@ -276,7 +276,7 @@ export default function StudentDrillDown() {
 
           <View style={s.searchWrap}>
             <Ionicons name="search-outline" size={16} color="#90A4AE" />
-            <TextInput
+            <TextInput accessibilityLabel="Search by patient, reg #, procedure type"
               value={search}
               onChangeText={setSearch}
               placeholder="Search by patient, reg #, procedure type"
@@ -295,7 +295,7 @@ export default function StudentDrillDown() {
             filtered.map((p) => {
               const themeColor = STATUS_COLORS[p.status] || '#90A4AE';
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={p.id}
                   style={[s.caseCard, { borderLeftColor: themeColor }]}
                   onPress={() => router.push(`/procedures/${p.id}`)}

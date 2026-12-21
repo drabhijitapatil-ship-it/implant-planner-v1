@@ -233,7 +233,7 @@ export default function ReferralsScreen() {
     const regNo = item.registration_number ? item.registration_number.replace(/^#/, '') : null;
 
     return (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={styles.card}
         onPress={() => router.push(`/procedures/${item.case_id}` as any)}
         activeOpacity={0.88}
@@ -362,7 +362,7 @@ export default function ReferralsScreen() {
         {/* Action Buttons */}
         {tab === 'incoming' && item.status === 'pending' && (
           <View style={styles.actionsRow}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.actionBtn, styles.acceptBtn]}
               onPress={() => act('accept', item.id)}
               disabled={actingId === item.id}
@@ -377,7 +377,7 @@ export default function ReferralsScreen() {
                 </>
               )}
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.actionBtn, styles.declineBtn]}
               onPress={() => act('decline', item.id)}
               disabled={actingId === item.id}
@@ -390,7 +390,7 @@ export default function ReferralsScreen() {
         )}
         {tab === 'incoming' && item.status === 'active' && (
           <View style={styles.actionsRow}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.actionBtn, styles.returnBtn]}
               onPress={() => openComplete(item)}
               disabled={actingId === item.id}
@@ -403,7 +403,7 @@ export default function ReferralsScreen() {
         )}
         {tab === 'outgoing' && (item.status === 'pending' || item.status === 'pending_supervisor_approval' || item.status === 'pending_incharge_approval') && (
           <View style={styles.actionsRow}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.actionBtn, styles.declineBtn]}
               onPress={() => act('cancel', item.id, 'Withdraw this referral request?')}
               disabled={actingId === item.id}
@@ -416,7 +416,7 @@ export default function ReferralsScreen() {
         )}
         {tab === 'approvals' && (
           <View style={styles.actionsRow}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.actionBtn, styles.acceptBtn]}
               onPress={() => act('approve-internal', item.id)}
               disabled={actingId === item.id}
@@ -431,7 +431,7 @@ export default function ReferralsScreen() {
                 </>
               )}
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.actionBtn, styles.declineBtn]}
               onPress={() => act('reject-internal', item.id)}
               disabled={actingId === item.id}
@@ -452,7 +452,7 @@ export default function ReferralsScreen() {
 
       <View style={styles.tabRow}>
         {isManager && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.tabBtn, tab === 'incoming' && styles.tabBtnActive]}
             onPress={() => setTab('incoming')}
             data-testid="referrals-tab-incoming"
@@ -462,7 +462,7 @@ export default function ReferralsScreen() {
             </Text>
           </TouchableOpacity>
         )}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.tabBtn, tab === 'outgoing' && styles.tabBtnActive]}
           onPress={() => setTab('outgoing')}
           data-testid="referrals-tab-outgoing"
@@ -472,7 +472,7 @@ export default function ReferralsScreen() {
           </Text>
         </TouchableOpacity>
         {canApprove && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.tabBtn, tab === 'approvals' && styles.tabBtnActive]}
             onPress={() => setTab('approvals')}
             data-testid="referrals-tab-approvals"
@@ -516,14 +516,14 @@ export default function ReferralsScreen() {
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={styles.sheetHeaderRow}>
                 <Text style={styles.title}>Complete Referral</Text>
-                <TouchableOpacity onPress={() => setCompleteTarget(null)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setCompleteTarget(null)}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
 
               <Text style={styles.label}>Outcome</Text>
               {OUTCOME_OPTIONS.map((opt) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(outcome === opt.key) }}
                   key={opt.key}
                   style={[styles.optRow, outcome === opt.key && styles.optRowActive]}
                   onPress={() => setOutcome(opt.key)}
@@ -544,7 +544,7 @@ export default function ReferralsScreen() {
                   {departments
                     .filter((d) => d.id !== completeTarget?.to_department_id)
                     .map((d) => (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(transferDeptId === d.id) }}
                         key={d.id}
                         style={[styles.optRow, transferDeptId === d.id && styles.optRowActive]}
                         onPress={() => setTransferDeptId(d.id)}
@@ -562,7 +562,7 @@ export default function ReferralsScreen() {
               )}
 
               <Text style={styles.label}>Notes (optional)</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Notes (optional)"
                 style={styles.input}
                 placeholder="Any closing notes"
                 placeholderTextColor="#999"
@@ -573,7 +573,7 @@ export default function ReferralsScreen() {
                 data-testid="completion-notes-input"
               />
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[styles.submitBtn, completing && styles.btnDisabled]}
                 onPress={submitComplete}
                 disabled={completing}

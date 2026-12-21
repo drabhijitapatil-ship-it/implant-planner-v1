@@ -63,7 +63,7 @@ const wordCount = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 const Chips = ({ options, value, onChange, testID }: any) => (
   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
     {options.map((opt: string) => (
-      <TouchableOpacity key={opt}
+      <TouchableOpacity accessibilityRole="button" key={opt}
         style={[s.chip, value === opt && s.chipActive]}
         onPress={() => onChange(opt)}
         testID={testID ? `${testID}-${opt.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : undefined}
@@ -79,7 +79,7 @@ const Field = ({ label, required, children, info }: any) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
       <Text style={s.label}>{label}{required ? <Text style={{ color: '#DC3545' }}> *</Text> : null}</Text>
       {info ? (
-        <TouchableOpacity onPress={() => Alert.alert(label, info)}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => Alert.alert(label, info)}>
           <Ionicons name="information-circle-outline" size={17} color="#1565C0" />
         </TouchableOpacity>
       ) : null}
@@ -334,7 +334,7 @@ export default function FollowUpForm() {
         <View style={s.successWrap}>
           <Ionicons name="checkmark-circle" size={64} color="#1B5E20" />
           <Text style={{ fontSize: 17, fontWeight: '800', color: '#1B5E20', marginTop: 10 }}>Submitted for Approval</Text>
-          <TouchableOpacity onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="followup-view-case-link">
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="followup-view-case-link">
             <Text style={{ color: '#1565C0', fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
           </TouchableOpacity>
         </View>
@@ -378,16 +378,16 @@ export default function FollowUpForm() {
           <View style={s.section} testID="followup-survival-section">
             <View style={s.sectionHeader}>
               <Ionicons name="pulse" size={20} color="#B71C1C" />
-              <Text style={s.sectionTitle}>Implant Survival Review</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Implant Survival Review</Text>
             </View>
             <Text style={s.helperText}>Record the current status of every implant before the maintenance review.</Text>
 
             <Text style={s.gateQ}>{survivalGateLabel}?</Text>
             <View style={{ flexDirection: 'row', gap: 12, marginTop: 10, marginBottom: 4 }}>
-              <TouchableOpacity style={[s.gatePill, allSurvived === 'yes' && s.gatePillOn]} onPress={() => pickAllSurvived('yes')} testID="followup-survival-all-yes">
+              <TouchableOpacity accessibilityRole="button" style={[s.gatePill, allSurvived === 'yes' && s.gatePillOn]} onPress={() => pickAllSurvived('yes')} testID="followup-survival-all-yes">
                 <Text style={[s.gatePillT, allSurvived === 'yes' && s.gatePillTOn]}>Yes</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[s.gatePill, allSurvived === 'no' && s.gatePillOn]} onPress={() => pickAllSurvived('no')} testID="followup-survival-all-no">
+              <TouchableOpacity accessibilityRole="button" style={[s.gatePill, allSurvived === 'no' && s.gatePillOn]} onPress={() => pickAllSurvived('no')} testID="followup-survival-all-no">
                 <Text style={[s.gatePillT, allSurvived === 'no' && s.gatePillTOn]}>No</Text>
               </TouchableOpacity>
             </View>
@@ -400,17 +400,17 @@ export default function FollowUpForm() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <View style={s.toothBadge}><Text style={s.toothBadgeText}>{pos}</Text></View>
                     <Text style={{ fontSize: 13, fontWeight: '700', color: '#37474F', flex: 1 }}>Implant {pos}</Text>
-                    <TouchableOpacity style={[s.pillSm, e?.status === 'Surviving' && s.pillSmOn]} onPress={() => setSurvivalField(pos, { status: 'Surviving', reason: '', reason_other_text: '' })} testID={`survival-${pos}-surviving`}>
+                    <TouchableOpacity accessibilityRole="button" style={[s.pillSm, e?.status === 'Surviving' && s.pillSmOn]} onPress={() => setSurvivalField(pos, { status: 'Surviving', reason: '', reason_other_text: '' })} testID={`survival-${pos}-surviving`}>
                       <Text style={[s.pillSmT, e?.status === 'Surviving' && s.pillSmTOn]}>Survived</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={[s.pillSm, failed && s.pillSmOnR]} onPress={() => setSurvivalField(pos, { status: 'Failed' })} testID={`survival-${pos}-failed`}>
+                    <TouchableOpacity accessibilityRole="button" style={[s.pillSm, failed && s.pillSmOnR]} onPress={() => setSurvivalField(pos, { status: 'Failed' })} testID={`survival-${pos}-failed`}>
                       <Text style={[s.pillSmT, failed && s.pillSmTOn]}>Failed</Text>
                     </TouchableOpacity>
                   </View>
                   {failed && (
                     <View style={{ marginTop: 10, gap: 8 }}>
                       <Text style={s.label}>Reason for failure <Text style={{ color: '#DC3545' }}>*</Text></Text>
-                      <TouchableOpacity style={s.dropdown} onPress={() => setReasonModalFor(pos)} testID={`survival-${pos}-reason`}>
+                      <TouchableOpacity accessibilityRole="button" style={s.dropdown} onPress={() => setReasonModalFor(pos)} testID={`survival-${pos}-reason`}>
                         <Text style={[s.dropdownText, !e?.reason && { color: '#999' }]}>{e?.reason || 'Select a reason'}</Text>
                         <Ionicons name="chevron-down" size={18} color="#666" />
                       </TouchableOpacity>
@@ -424,7 +424,7 @@ export default function FollowUpForm() {
                           </Text>
                         </View>
                       )}
-                      <TextInput style={[s.input, { minHeight: 52 }]} multiline placeholder="Clinical notes (mobility, pain, peri-implantitis…) — optional"
+                      <TextInput accessibilityLabel="Clinical notes (mobility, pain, peri-implantitis…) — optional" style={[s.input, { minHeight: 52 }]} multiline placeholder="Clinical notes (mobility, pain, peri-implantitis…) — optional"
                         value={e?.details || ''} onChangeText={v => setSurvivalField(pos, { details: v })}
                         testID={`survival-details-${pos}`} />
                     </View>
@@ -449,7 +449,7 @@ export default function FollowUpForm() {
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="calendar" size={20} color="#1565C0" />
-              <Text style={s.sectionTitle}>Date</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Date</Text>
             </View>
             <DoneDatePicker label="Follow-up Appointment Date" value={date} onChange={setDate} testID="followup-date" />
           </View>
@@ -458,14 +458,14 @@ export default function FollowUpForm() {
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="medkit" size={20} color="#6A1B9A" />
-              <Text style={s.sectionTitle}>Systemic Condition Review</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Systemic Condition Review</Text>
             </View>
             {anyRisk && (
               <Field label="Review of Pre-existing systemic condition" required>
                 <Chips options={['Controlled', 'Not controlled']} value={preexisting.status}
                   onChange={(v: string) => setPreexisting(p => ({ ...p, status: v }))} testID="preexisting" />
                 {preexisting.status === 'Not controlled' && (
-                  <TextInput style={[s.input, { minHeight: 60, marginTop: 8 }]} multiline placeholder="Details of uncontrolled condition..."
+                  <TextInput accessibilityLabel="Details of uncontrolled condition" style={[s.input, { minHeight: 60, marginTop: 8 }]} multiline placeholder="Details of uncontrolled condition..."
                     value={preexisting.details} onChangeText={v => setPreexisting(p => ({ ...p, details: v }))} testID="preexisting-details" />
                 )}
               </Field>
@@ -476,7 +476,7 @@ export default function FollowUpForm() {
                 <Chips options={['Yes', 'No']} value={newCondition.answer}
                   onChange={(v: string) => setNewCondition(p => ({ ...p, answer: v }))} testID="new-condition" />
                 {newCondition.answer === 'Yes' && (
-                  <TextInput style={[s.input, { minHeight: 60, marginTop: 8 }]} multiline placeholder="Details of the new systemic condition..."
+                  <TextInput accessibilityLabel="Details of the new systemic condition" style={[s.input, { minHeight: 60, marginTop: 8 }]} multiline placeholder="Details of the new systemic condition..."
                     value={newCondition.details} onChangeText={v => setNewCondition(p => ({ ...p, details: v }))} testID="new-condition-details" />
                 )}
               </Field>
@@ -487,15 +487,15 @@ export default function FollowUpForm() {
           <View style={s.section} testID="followup-general-section">
             <View style={s.sectionHeader}>
               <Ionicons name="happy-outline" size={20} color="#00695C" />
-              <Text style={s.sectionTitle}>General</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>General</Text>
             </View>
             <Field label="Comfort" required>
               <Chips options={['Yes', 'No']} value={general.comfort} onChange={(v: string) => setGeneral((p: any) => ({ ...p, comfort: v }))} testID="comfort" />
-              {general.comfort === 'No' && <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Describe discomfort..." value={general.comfort_details} onChangeText={v => setGeneral((p: any) => ({ ...p, comfort_details: v }))} />}
+              {general.comfort === 'No' && <TextInput accessibilityLabel="Describe discomfort" style={[s.input, { marginTop: 8 }]} placeholder="Describe discomfort..." value={general.comfort_details} onChangeText={v => setGeneral((p: any) => ({ ...p, comfort_details: v }))} />}
             </Field>
             <Field label="Pain" required>
               <Chips options={['Yes', 'No']} value={general.pain} onChange={(v: string) => setGeneral((p: any) => ({ ...p, pain: v }))} testID="pain" />
-              {general.pain === 'Yes' && <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Describe pain (site, trigger, severity)..." value={general.pain_details} onChangeText={v => setGeneral((p: any) => ({ ...p, pain_details: v }))} />}
+              {general.pain === 'Yes' && <TextInput accessibilityLabel="Describe pain (site, trigger, severity)" style={[s.input, { marginTop: 8 }]} placeholder="Describe pain (site, trigger, severity)..." value={general.pain_details} onChangeText={v => setGeneral((p: any) => ({ ...p, pain_details: v }))} />}
             </Field>
             <Field label="Chewing ability" required>
               <Chips options={['Efficient', 'Moderately efficient', 'Not Efficient']} value={general.chewing_ability} onChange={(v: string) => setGeneral((p: any) => ({ ...p, chewing_ability: v }))} testID="chewing" />
@@ -512,7 +512,7 @@ export default function FollowUpForm() {
           <View style={s.section} testID="followup-hygiene-section">
             <View style={s.sectionHeader}>
               <Ionicons name="water-outline" size={20} color="#0277BD" />
-              <Text style={s.sectionTitle}>Oral Hygiene and Maintenance</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Oral Hygiene and Maintenance</Text>
             </View>
             <Field label="Lindquist Plaque index" required>
               <Chips options={['0 – No visible plaque', '1 – Local plaque accumulation', '2 – General plaque accumulation']} value={hygiene.plaque_index} onChange={(v: string) => setHygiene((p: any) => ({ ...p, plaque_index: v }))} testID="plaque-index" />
@@ -532,7 +532,7 @@ export default function FollowUpForm() {
           <View style={s.section} testID="followup-probing-section">
             <View style={s.sectionHeader}>
               <Ionicons name="analytics-outline" size={20} color="#0D47A1" />
-              <Text style={s.sectionTitle}>Probing Depth of Peri-implant Soft Tissue</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Probing Depth of Peri-implant Soft Tissue</Text>
             </View>
             <Text style={s.helperText}>
               {prevFU
@@ -566,7 +566,7 @@ export default function FollowUpForm() {
                         </View>
                       )}
                       {priorFollowups.length > 0 && (
-                        <TouchableOpacity onPress={() => setHistoryFor({ pos, key, label: lbl })} style={{ padding: 2 }} testID={`probing-history-${pos}-${key}`}>
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Choose time" onPress={() => setHistoryFor({ pos, key, label: lbl })} style={{ padding: 2 }} testID={`probing-history-${pos}-${key}`}>
                           <Ionicons name="time-outline" size={19} color="#1565C0" />
                         </TouchableOpacity>
                       )}
@@ -586,12 +586,12 @@ export default function FollowUpForm() {
           <View style={s.section} testID="followup-radiograph-section">
             <View style={s.sectionHeader}>
               <Ionicons name="scan-outline" size={20} color="#4527A0" />
-              <Text style={s.sectionTitle}>Radiograph</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Radiograph</Text>
             </View>
             <Text style={s.helperText}>Compare with the Phase 2 and Phase 4 IOPA as the baseline for crestal bone loss.</Text>
             {isFullArch ? (
               <View style={s.uploadRow}>
-                <TouchableOpacity style={s.uploadBtn} onPress={() => pickIopa('__opg__')} disabled={uploadingFor === '__opg__'} testID="followup-opg-upload">
+                <TouchableOpacity accessibilityRole="button" style={s.uploadBtn} onPress={() => pickIopa('__opg__')} disabled={uploadingFor === '__opg__'} testID="followup-opg-upload">
                   {uploadingFor === '__opg__' ? <ActivityIndicator size="small" color="#0D47A1" /> : <Ionicons name={opgUpload ? 'checkmark-circle' : 'cloud-upload-outline'} size={16} color="#0D47A1" />}
                   <Text style={s.uploadBtnText}>{opgUpload ? 'OPG uploaded — replace' : 'Upload OPG'}</Text>
                 </TouchableOpacity>
@@ -599,7 +599,7 @@ export default function FollowUpForm() {
             ) : implantPositions.map(pos => (
               <View key={pos} style={[s.uploadRow, { marginBottom: 8 }]}>
                 <View style={s.toothBadge}><Text style={s.toothBadgeText}>{pos}</Text></View>
-                <TouchableOpacity style={[s.uploadBtn, { flex: 1 }]} onPress={() => pickIopa(pos)} disabled={uploadingFor === pos} testID={`followup-iopa-${pos}`}>
+                <TouchableOpacity accessibilityRole="button" style={[s.uploadBtn, { flex: 1 }]} onPress={() => pickIopa(pos)} disabled={uploadingFor === pos} testID={`followup-iopa-${pos}`}>
                   {uploadingFor === pos ? <ActivityIndicator size="small" color="#0D47A1" /> : <Ionicons name={iopaUploads[pos] ? 'checkmark-circle' : 'cloud-upload-outline'} size={16} color={iopaUploads[pos] ? '#1B5E20' : '#0D47A1'} />}
                   <Text style={s.uploadBtnText}>{iopaUploads[pos] ? 'IOPA uploaded — replace' : `Upload IOPA (tooth ${pos})`}</Text>
                 </TouchableOpacity>
@@ -623,7 +623,7 @@ export default function FollowUpForm() {
           <View style={s.section} testID="followup-soft-tissue-section">
             <View style={s.sectionHeader}>
               <Ionicons name="leaf-outline" size={20} color="#C62828" />
-              <Text style={s.sectionTitle}>Peri-implant Soft Tissue Assessment</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Peri-implant Soft Tissue Assessment</Text>
             </View>
             <Text style={s.helperText}>Assess each parameter around every implant individually.</Text>
             {implantPositions.map(pos => (
@@ -639,7 +639,7 @@ export default function FollowUpForm() {
                       <Chips options={['Present', 'Absent']} value={e?.status}
                         onChange={(v: string) => setSoftTissueField(pos, k, { status: v })} testID={`${k.replace(/_/g, '-')}-${pos}`} />
                       {e?.status === 'Present' && (
-                        <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Details (site, severity)..."
+                        <TextInput accessibilityLabel="Details (site, severity)" style={[s.input, { marginTop: 8 }]} placeholder="Details (site, severity)..."
                           value={e?.details || ''} onChangeText={v => setSoftTissueField(pos, k, { details: v })}
                           testID={`${k.replace(/_/g, '-')}-details-${pos}`} />
                       )}
@@ -654,13 +654,13 @@ export default function FollowUpForm() {
           <View style={s.section} testID="followup-prosthesis-section">
             <View style={s.sectionHeader}>
               <Ionicons name="construct-outline" size={20} color="#37474F" />
-              <Text style={s.sectionTitle}>Prosthesis and Occlusion</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Prosthesis and Occlusion</Text>
             </View>
             <Field label="Implant mobility (per implant)" required>
               {implantPositions.map(pos => (
                 <View key={pos} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <View style={s.toothBadge}><Text style={s.toothBadgeText}>{pos}</Text></View>
-                  <TouchableOpacity style={[s.dropdown, { flex: 1 }]} onPress={() => setMobilityModalFor(pos)} testID={`implant-mobility-dropdown-${pos}`}>
+                  <TouchableOpacity accessibilityRole="button" style={[s.dropdown, { flex: 1 }]} onPress={() => setMobilityModalFor(pos)} testID={`implant-mobility-dropdown-${pos}`}>
                     <Text style={[s.dropdownText, !implantMobility[pos] && { color: '#999' }]} numberOfLines={1}>
                       {implantMobility[pos] || 'Select implant mobility'}
                     </Text>
@@ -672,7 +672,7 @@ export default function FollowUpForm() {
             <Field label="Prosthesis stability" required>
               <Chips options={['Stable', 'Mobile']} value={prosthesis.prosthesis_stability} onChange={(v: string) => setProsthesis((p: any) => ({ ...p, prosthesis_stability: v }))} testID="prosthesis-stability" />
               {prosthesis.prosthesis_stability === 'Mobile' && (
-                <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Describe mobility (screw loosening, cement failure...)"
+                <TextInput accessibilityLabel="Describe mobility (screw loosening, cement failure...)" style={[s.input, { marginTop: 8 }]} placeholder="Describe mobility (screw loosening, cement failure...)"
                   value={prosthesis.prosthesis_stability_details} onChangeText={v => setProsthesis((p: any) => ({ ...p, prosthesis_stability_details: v }))} />
               )}
             </Field>
@@ -692,7 +692,7 @@ export default function FollowUpForm() {
             <View style={s.section} testID="followup-overdenture-section">
               <View style={s.sectionHeader}>
                 <Ionicons name="albums-outline" size={20} color="#AD1457" />
-                <Text style={s.sectionTitle}>Overdenture Assessment</Text>
+                <Text accessibilityRole="header" style={s.sectionTitle}>Overdenture Assessment</Text>
               </View>
               <Field label="Pressure areas under the base and border extensions" required>
                 <Chips options={['Present', 'Absent']} value={overdenture.pressure_areas} onChange={(v: string) => setOverdenture((p: any) => ({ ...p, pressure_areas: v }))} testID="pressure-areas" />
@@ -713,14 +713,14 @@ export default function FollowUpForm() {
           <View style={s.section} testID="followup-feedback-section">
             <View style={s.sectionHeader}>
               <Ionicons name="chatbubble-ellipses-outline" size={20} color="#00695C" />
-              <Text style={s.sectionTitle}>Patient Feedback</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Patient Feedback</Text>
             </View>
-            <TextInput style={[s.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline
+            <TextInput accessibilityLabel="Any patient complaints or remarks" style={[s.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline
               placeholder="Any patient complaints or remarks..." value={feedback} onChangeText={setFeedback} testID="patient-feedback" />
           </View>
 
           <View style={{ padding: 16, paddingBottom: 32 }}>
-            <TouchableOpacity style={[s.submitBtn, loading && { opacity: 0.6 }]} onPress={handleSubmit} disabled={loading} testID="followup-submit">
+            <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, loading && { opacity: 0.6 }]} onPress={handleSubmit} disabled={loading} testID="followup-submit">
               {loading ? <ActivityIndicator color="#FFF" /> : (
                 <><Ionicons name="checkmark-done" size={22} color="#FFF" /><Text style={s.submitText}>Submit for Approval</Text></>
               )}
@@ -733,12 +733,12 @@ export default function FollowUpForm() {
 
       {/* Failure reason dropdown modal */}
       <Modal visible={reasonModalFor !== null} transparent animationType="fade" onRequestClose={() => setReasonModalFor(null)}>
-        <TouchableOpacity style={s.modalOverlay} activeOpacity={1} onPress={() => setReasonModalFor(null)}>
+        <TouchableOpacity accessibilityRole="button" style={s.modalOverlay} activeOpacity={1} onPress={() => setReasonModalFor(null)}>
           <View style={s.modalCard}>
             <Text style={{ fontSize: 15, fontWeight: '800', color: '#1A1A2E', marginBottom: 10 }}>Reason for failure — Implant {reasonModalFor}</Text>
             <ScrollView style={{ maxHeight: 380 }}>
               {FAILURE_REASONS.map(opt => (
-                <TouchableOpacity key={opt} style={s.modalOption}
+                <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(reasonModalFor && survival[reasonModalFor]?.reason === opt) }} key={opt} style={s.modalOption}
                   onPress={() => { if (reasonModalFor) setSurvivalField(reasonModalFor, { reason: opt }); setReasonModalFor(null); }}
                   testID={`failure-reason-option-${opt.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
                   <Ionicons name={reasonModalFor && survival[reasonModalFor]?.reason === opt ? 'radio-button-on' : 'radio-button-off'} size={18} color="#1565C0" />
@@ -752,7 +752,7 @@ export default function FollowUpForm() {
 
       {/* iter-390: probing site history modal — full chain Baseline → FUs → current */}
       <Modal visible={historyFor !== null} transparent animationType="fade" onRequestClose={() => setHistoryFor(null)}>
-        <TouchableOpacity style={s.modalOverlay} activeOpacity={1} onPress={() => setHistoryFor(null)}>
+        <TouchableOpacity accessible={false} style={s.modalOverlay} activeOpacity={1} onPress={() => setHistoryFor(null)}>
           <View style={s.modalCard}>
             {historyFor && (() => {
               const { pos, key, label: siteLbl } = historyFor;
@@ -788,7 +788,7 @@ export default function FollowUpForm() {
                       </View>
                     );
                   })}
-                  <TouchableOpacity style={[s.submitBtn, { marginTop: 14, padding: 12 }]} onPress={() => setHistoryFor(null)} testID="probing-history-close">
+                  <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, { marginTop: 14, padding: 12 }]} onPress={() => setHistoryFor(null)} testID="probing-history-close">
                     <Text style={s.submitText}>Close</Text>
                   </TouchableOpacity>
                 </>
@@ -800,11 +800,11 @@ export default function FollowUpForm() {
 
       {/* Implant mobility dropdown modal (per implant) */}
       <Modal visible={mobilityModalFor !== null} transparent animationType="fade" onRequestClose={() => setMobilityModalFor(null)}>
-        <TouchableOpacity style={s.modalOverlay} activeOpacity={1} onPress={() => setMobilityModalFor(null)}>
+        <TouchableOpacity accessibilityRole="button" style={s.modalOverlay} activeOpacity={1} onPress={() => setMobilityModalFor(null)}>
           <View style={s.modalCard}>
             <Text style={{ fontSize: 15, fontWeight: '800', color: '#1A1A2E', marginBottom: 10 }}>Implant Mobility — Implant {mobilityModalFor}</Text>
             {MOBILITY_OPTIONS.map(opt => (
-              <TouchableOpacity key={opt} style={s.modalOption}
+              <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(mobilityModalFor && implantMobility[mobilityModalFor] === opt) }} key={opt} style={s.modalOption}
                 onPress={() => { if (mobilityModalFor) setImplantMobility(prev => ({ ...prev, [mobilityModalFor]: opt })); setMobilityModalFor(null); }}
                 testID={`mobility-option-${MOBILITY_OPTIONS.indexOf(opt)}`}>
                 <Ionicons name={mobilityModalFor && implantMobility[mobilityModalFor] === opt ? 'radio-button-on' : 'radio-button-off'} size={18} color="#1565C0" />

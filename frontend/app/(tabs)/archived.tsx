@@ -75,12 +75,12 @@ export default function ArchivedScreen() {
         <Text style={s.infoText}>Status: {(item.status || '').replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</Text>
       </View>
       <View style={s.cardActions}>
-        <TouchableOpacity style={s.actionBtn} onPress={() => handleUnarchive(item.id || item._id)} data-testid={`unarchive-btn-${item.id}`}>
+        <TouchableOpacity accessibilityRole="button" style={s.actionBtn} onPress={() => handleUnarchive(item.id || item._id)} data-testid={`unarchive-btn-${item.id}`}>
           <Ionicons name="arrow-undo-outline" size={18} color="#1565C0" />
           <Text style={s.actionText}>Unarchive</Text>
         </TouchableOpacity>
         {user?.role === 'implant_incharge' && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[s.actionBtn, { borderColor: '#F44336' }]}
             onPress={() => handleDelete(item.id || item._id, item.registration_number, item.patient_name)}
             data-testid={`delete-archived-btn-${item.id}`}
@@ -95,7 +95,7 @@ export default function ArchivedScreen() {
 
   return (
     <View style={s.container}>
-      <TextInput
+      <TextInput accessibilityLabel="Search archived cases"
         style={s.searchBar}
         placeholder="Search archived cases..."
         placeholderTextColor="#999"

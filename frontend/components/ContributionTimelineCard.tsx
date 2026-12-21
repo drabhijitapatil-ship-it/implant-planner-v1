@@ -88,7 +88,7 @@ export default function ContributionTimelineCard({ procedureId }: { procedureId:
 
   return (
     <View style={s.card} data-testid="contribution-timeline-card">
-      <Pressable onPress={() => setCollapsed(c => !c)} style={s.headerRow}>
+      <Pressable accessibilityRole="button" onPress={() => setCollapsed(c => !c)} style={s.headerRow}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Ionicons name="people-outline" size={18} color="#0D47A1" />
           <Text style={s.title}>Student Contribution Timeline</Text>

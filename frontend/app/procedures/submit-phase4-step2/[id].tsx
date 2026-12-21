@@ -374,7 +374,7 @@ export default function Phase4Step2Screen() {
             <Ionicons name="checkmark-circle" size={20} color="#1B5E20" />
             <Text style={{ fontSize: 15, fontWeight: '800', color: '#1B5E20', letterSpacing: 0.5 }}>Approved</Text>
           </View>
-          <TouchableOpacity onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="phase4-step2-view-case-link">
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="phase4-step2-view-case-link">
             <Text style={{ color: '#1565C0', fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
           </TouchableOpacity>
         </View>
@@ -425,14 +425,14 @@ export default function Phase4Step2Screen() {
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="flask-outline" size={20} color="#D84315" />
-              <Text style={s.sectionTitle}>Trial and Delivery Checklist <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Trial and Delivery Checklist <Text style={{ color: '#DC3545' }}>*</Text></Text>
             </View>
             {TRIAL_ITEMS.map(item => (
               <View key={item.id} style={s.checkRow}>
                 <Text style={[s.checkLabel, { flex: 1 }]}>{item.label}</Text>
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   {['Yes', 'No'].map(opt => (
-                    <TouchableOpacity key={opt}
+                    <TouchableOpacity accessibilityRole="button" key={opt}
                       style={[{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC', minWidth: 50, alignItems: 'center' as const },
                         trialChecklist[item.id] === true && opt === 'Yes' && { borderColor: '#4CAF50', backgroundColor: '#4CAF50' },
                         trialChecklist[item.id] === false && opt === 'No' && { borderColor: '#F44336', backgroundColor: '#F44336' }]}
@@ -454,7 +454,7 @@ export default function Phase4Step2Screen() {
             <View style={s.section} testID="phase4-step2-opg-section">
               <View style={s.sectionHeader}>
                 <Ionicons name="images-outline" size={20} color="#0D47A1" />
-                <Text style={[s.sectionTitle, { flex: 1, flexShrink: 1, flexWrap: 'wrap' }]}>
+                <Text accessibilityRole="header" style={[s.sectionTitle, { flex: 1, flexShrink: 1, flexWrap: 'wrap' }]}>
                   Post-Delivery OPG{zygPtrImplantPositions.length > 0 ? ' (Zygoma / Pterygoid)' : ''}
                   <Text style={{ color: '#DC3545' }}> *</Text>
                 </Text>
@@ -462,7 +462,7 @@ export default function Phase4Step2Screen() {
               <View style={s.uploadRow}>
                 {opgUpload ? (
                   <>
-                    <TouchableOpacity style={s.viewBtn}
+                    <TouchableOpacity accessibilityRole="button" style={s.viewBtn}
                       onPress={async () => {
                         const url = await getAuthFileUrl(`/uploads/${opgUpload.filename}`);
                         if (Platform.OS === 'web') window.open(url, '_blank');
@@ -471,12 +471,12 @@ export default function Phase4Step2Screen() {
                       <Ionicons name="document-text" size={16} color="#0D47A1" />
                       <Text style={s.viewBtnText} numberOfLines={1}>{opgUpload.original_name}</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => setOpgUpload(null)} testID="opg-remove-btn">
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setOpgUpload(null)} testID="opg-remove-btn">
                       <Ionicons name="close-circle" size={24} color="#D32F2F" />
                     </TouchableOpacity>
                   </>
                 ) : (
-                  <TouchableOpacity style={s.uploadBtn} onPress={pickOpg} disabled={opgUploading} testID="opg-upload-btn">
+                  <TouchableOpacity accessibilityRole="button" style={s.uploadBtn} onPress={pickOpg} disabled={opgUploading} testID="opg-upload-btn">
                     {opgUploading ? <ActivityIndicator color="#0D47A1" /> : (
                       <>
                         <Ionicons name="cloud-upload-outline" size={18} color="#0D47A1" />
@@ -493,7 +493,7 @@ export default function Phase4Step2Screen() {
             <View style={s.section} testID="phase4-step2-iopa-section">
               <View style={s.sectionHeader}>
                 <Ionicons name="images-outline" size={20} color="#0D47A1" />
-                <Text style={[s.sectionTitle, { flex: 1, flexShrink: 1, flexWrap: 'wrap' }]}>
+                <Text accessibilityRole="header" style={[s.sectionTitle, { flex: 1, flexShrink: 1, flexWrap: 'wrap' }]}>
                   Post-Delivery IOPA (per implant){zygPtrImplantPositions.length > 0 ? ' — Conventional Implants' : ''}
                   <Text style={{ color: '#DC3545' }}> *</Text>
                 </Text>
@@ -516,7 +516,7 @@ export default function Phase4Step2Screen() {
                     <View style={s.iopaActionWrap}>
                       {up ? (
                         <>
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             style={s.iopaViewBtn}
                             onPress={async () => {
                               const url = await getAuthFileUrl(`/uploads/${up.filename}`);
@@ -527,12 +527,12 @@ export default function Phase4Step2Screen() {
                             <Ionicons name="document-attach" size={16} color="#FFF" />
                             <Text style={s.iopaViewBtnText} numberOfLines={1}>View IOPA</Text>
                           </TouchableOpacity>
-                          <TouchableOpacity onPress={() => setIopaUploads(prev => { const c = { ...prev }; delete c[pos]; return c; })} testID={`iopa-remove-${pos}`}>
+                          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setIopaUploads(prev => { const c = { ...prev }; delete c[pos]; return c; })} testID={`iopa-remove-${pos}`}>
                             <Ionicons name="close-circle" size={22} color="#E53935" />
                           </TouchableOpacity>
                         </>
                       ) : (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           style={s.iopaUploadBtn}
                           onPress={() => pickIopa(pos)}
                           disabled={iopaUploadingFor === pos}
@@ -559,11 +559,11 @@ export default function Phase4Step2Screen() {
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="document-text-outline" size={20} color="#00695C" />
-              <Text style={s.sectionTitle}>Notes</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Notes</Text>
             </View>
             <View style={s.field}>
               <Text style={s.label}>{notesLabel}</Text>
-              <TextInput style={[s.input, s.textArea]} value={studentNotes} onChangeText={setStudentNotes}
+              <TextInput accessibilityLabel="Final observations, occlusion notes, delivery notes" style={[s.input, s.textArea]} value={studentNotes} onChangeText={setStudentNotes}
                 placeholder="Final observations, occlusion notes, delivery notes..."
                 multiline numberOfLines={4} testID="phase4-step2-notes" />
             </View>
@@ -580,7 +580,7 @@ export default function Phase4Step2Screen() {
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="shield-checkmark-outline" size={20} color="#1B5E20" />
-              <Text style={s.sectionTitle}>Confirmation</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Confirmation</Text>
             </View>
             <Text style={[s.confirmText, { marginBottom: 12 }]}>
               I hereby confirm that the prosthesis has been delivered to the patient, all trial procedures have been completed satisfactorily, and the treatment is ready for final sign-off.
@@ -589,7 +589,7 @@ export default function Phase4Step2Screen() {
               <Text style={{ fontSize: 14, fontWeight: '600', color: '#333', flex: 1 }}>Treatment Confirmed Complete</Text>
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 {['Yes', 'No'].map(opt => (
-                  <TouchableOpacity key={opt}
+                  <TouchableOpacity accessibilityRole="button" key={opt}
                     style={[{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC', minWidth: 50, alignItems: 'center' as const },
                       confirmed === true && opt === 'Yes' && { borderColor: '#4CAF50', backgroundColor: '#4CAF50' },
                       confirmed === false && opt === 'No' && { borderColor: '#F44336', backgroundColor: '#F44336' }]}
@@ -611,10 +611,10 @@ export default function Phase4Step2Screen() {
                 stays inside the card. */}
             <View style={[s.sectionHeader, { alignItems: 'flex-start' }]}>
               <Ionicons name="analytics-outline" size={20} color="#0D47A1" style={{ marginTop: 2 }} />
-              <Text style={[s.sectionTitle, { flex: 1, flexShrink: 1, flexWrap: 'wrap' }]}>
+              <Text accessibilityRole="header" style={[s.sectionTitle, { flex: 1, flexShrink: 1, flexWrap: 'wrap' }]}>
                 Baseline Probing Depth of Peri-implant Soft Tissue
               </Text>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information"
                 onPress={() => Alert.alert(
                   'Baseline Probing Depth',
                   'Baseline probing depth is one of the most important criteria to evaluate the success of the treatment during follow up appointments. The baseline probing depth is measured after successful placement of the prosthesis and compared over follow up recall and maintenance appointments.'
@@ -667,7 +667,7 @@ export default function Phase4Step2Screen() {
             <View style={[s.section, { marginHorizontal: 0 }]} testID="phase4-step2-photos-section">
               <View style={s.sectionHeader}>
                 <Ionicons name="camera-outline" size={20} color="#6A1B9A" />
-                <Text style={s.sectionTitle}>Upload Prosthesis Photos <Text style={{ color: '#DC3545' }}>*</Text></Text>
+                <Text accessibilityRole="header" style={s.sectionTitle}>Upload Prosthesis Photos <Text style={{ color: '#DC3545' }}>*</Text></Text>
               </View>
               <Text style={s.helperText}>Minimum 2 intraoral photos of the completed final prosthesis. Tap "+" to add more views.</Text>
               {prosthesisPhotos.map((p, idx) => (
@@ -681,7 +681,7 @@ export default function Phase4Step2Screen() {
                   />
                   {p ? (
                     <>
-                      <TouchableOpacity style={[s.viewBtn, { maxWidth: 110 }]}
+                      <TouchableOpacity accessibilityRole="button" style={[s.viewBtn, { maxWidth: 110 }]}
                         onPress={async () => {
                           const url = await getAuthFileUrl(`/uploads/${p.filename}`);
                           if (Platform.OS === 'web') window.open(url, '_blank');
@@ -690,12 +690,12 @@ export default function Phase4Step2Screen() {
                         <Ionicons name="image" size={14} color="#0D47A1" />
                         <Text style={s.viewBtnText} numberOfLines={1}>{p.original_name}</Text>
                       </TouchableOpacity>
-                      <TouchableOpacity onPress={() => setProsthesisPhotos(prev => prev.map((x, i) => (i === idx ? null : x)))} testID={`photo-clear-${idx}`}>
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setProsthesisPhotos(prev => prev.map((x, i) => (i === idx ? null : x)))} testID={`photo-clear-${idx}`}>
                         <Ionicons name="close-circle" size={20} color="#D32F2F" />
                       </TouchableOpacity>
                     </>
                   ) : (
-                    <TouchableOpacity style={s.uploadBtn} onPress={() => pickPhoto(idx)} disabled={photoUploadingIdx === idx} testID={`photo-upload-${idx}`}>
+                    <TouchableOpacity accessibilityRole="button" style={s.uploadBtn} onPress={() => pickPhoto(idx)} disabled={photoUploadingIdx === idx} testID={`photo-upload-${idx}`}>
                       {photoUploadingIdx === idx ? <ActivityIndicator color="#0D47A1" size="small" /> : (
                         <>
                           <Ionicons name="cloud-upload-outline" size={14} color="#0D47A1" />
@@ -705,13 +705,13 @@ export default function Phase4Step2Screen() {
                     </TouchableOpacity>
                   )}
                   {idx >= 2 && (
-                    <TouchableOpacity onPress={() => removePhotoSlot(idx)} testID={`photo-remove-slot-${idx}`} style={{ marginLeft: 6 }}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => removePhotoSlot(idx)} testID={`photo-remove-slot-${idx}`} style={{ marginLeft: 6 }}>
                       <Ionicons name="trash-outline" size={18} color="#D32F2F" />
                     </TouchableOpacity>
                   )}
                 </View>
               ))}
-              <TouchableOpacity style={s.addPhotoBtn} onPress={addPhotoSlot} testID="photo-add-slot-btn">
+              <TouchableOpacity accessibilityRole="button" style={s.addPhotoBtn} onPress={addPhotoSlot} testID="photo-add-slot-btn">
                 <Ionicons name="add-circle" size={18} color="#6A1B9A" />
                 <Text style={{ color: '#6A1B9A', fontWeight: '700' }}>Add another photo</Text>
               </TouchableOpacity>
@@ -746,7 +746,7 @@ export default function Phase4Step2Screen() {
               if (photoLabelMissing) missingHints.push('photo labels');
               return (
                 <>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[s.submitBtn, loading && { opacity: 0.6 }, !canSubmit && { backgroundColor: '#B0BEC5' }]}
                     onPress={handleSubmit}
                     disabled={loading}

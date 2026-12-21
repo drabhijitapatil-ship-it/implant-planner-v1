@@ -62,7 +62,7 @@ export default function OnboardingScreen() {
     <SafeAreaView style={styles.safe} testID="onboarding-screen">
       <View style={styles.topBar}>
         <Text style={styles.step}>{idx + 1} / {SLIDES}</Text>
-        <TouchableOpacity onPress={skip} testID="onboarding-skip-btn">
+        <TouchableOpacity accessibilityRole="button" onPress={skip} testID="onboarding-skip-btn">
           <Text style={styles.skip}>Skip</Text>
         </TouchableOpacity>
       </View>
@@ -83,7 +83,7 @@ export default function OnboardingScreen() {
       </View>
 
       <View style={styles.actions}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.secondary, idx === 0 && styles.invisible]}
           disabled={idx === 0}
           onPress={goBack}
@@ -92,7 +92,7 @@ export default function OnboardingScreen() {
           <Ionicons name="chevron-back" size={18} color="#546E7A" />
           <Text style={styles.secondaryText}>Back</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.primary} onPress={goNext} testID="onboarding-next-btn">
+        <TouchableOpacity accessibilityRole="button" style={styles.primary} onPress={goNext} testID="onboarding-next-btn">
           <Text style={styles.primaryText}>{isLast ? 'See the full workflow' : 'Next'}</Text>
           <Ionicons name="chevron-forward" size={18} color="#FFF" />
         </TouchableOpacity>

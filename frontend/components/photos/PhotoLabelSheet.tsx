@@ -97,15 +97,15 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-        <TouchableOpacity style={{ flex: 1 }} onPress={onClose} activeOpacity={1} />
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss" style={{ flex: 1 }} onPress={onClose} activeOpacity={1} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]} testID="photo-label-sheet">
           <View style={styles.handle} />
           <View style={styles.headRow}>
             <Text style={styles.title}>{queueInfo ? `Label photo ${queueInfo.index} of ${queueInfo.total}` : 'Photograph details'}</Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} testID="label-sheet-close"><Ionicons name="close" size={22} color="#546E7A" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn} testID="label-sheet-close"><Ionicons name="close" size={22} color="#546E7A" /></TouchableOpacity>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            <TouchableOpacity style={styles.previewRow} onPress={() => onOpenViewer(photo)} testID="label-sheet-open-viewer">
+            <TouchableOpacity accessibilityRole="button" style={styles.previewRow} onPress={() => onOpenViewer(photo)} testID="label-sheet-open-viewer">
               <Image source={{ uri: photoFileUrl(photo, procedureId, 'thumb', token, editSignature(photo)) }} style={styles.preview} resizeMode="cover" />
               <View style={{ flex: 1 }}>
                 <Text style={styles.previewLabel} numberOfLines={2}>{photo.label_text || 'Add a label'}</Text>
@@ -116,7 +116,7 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
             </TouchableOpacity>
 
             {suggested && canEdit && (
-              <TouchableOpacity style={styles.suggestChip} onPress={() => { setMode('protocol'); setProtocolKey(suggested.key); }} testID="label-sheet-suggestion">
+              <TouchableOpacity accessibilityRole="button" style={styles.suggestChip} onPress={() => { setMode('protocol'); setProtocolKey(suggested.key); }} testID="label-sheet-suggestion">
                 <Ionicons name="sparkles-outline" size={14} color="#6A1B9A" />
                 <Text style={styles.suggestText}>Suggested: {suggested.label} — tap to use</Text>
               </TouchableOpacity>
@@ -125,7 +125,7 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
             <Text style={styles.sectionLabel}>Label</Text>
             <View style={styles.modeRow}>
               {(['protocol', 'own'] as const).map((m) => (
-                <TouchableOpacity key={m} style={[styles.modeBtn, mode === m && styles.modeBtnActive]} onPress={() => canEdit && setMode(m)} testID={`label-mode-${m}`}>
+                <TouchableOpacity accessibilityRole="button" key={m} style={[styles.modeBtn, mode === m && styles.modeBtnActive]} onPress={() => canEdit && setMode(m)} testID={`label-mode-${m}`}>
                   <Text style={[styles.modeText, mode === m && styles.modeTextActive]}>{m === 'protocol' ? 'Pick from protocol' : 'Type my own label'}</Text>
                 </TouchableOpacity>
               ))}
@@ -136,7 +136,7 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
                 {labels.map((l, i) => {
                   const active = protocolKey === l.key;
                   return (
-                    <TouchableOpacity key={l.key} style={[styles.labelRow, active && styles.labelRowActive]} onPress={() => canEdit && setProtocolKey(active ? null : l.key)} testID={`label-option-${l.key}`}>
+                    <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(active) }} key={l.key} style={[styles.labelRow, active && styles.labelRowActive]} onPress={() => canEdit && setProtocolKey(active ? null : l.key)} testID={`label-option-${l.key}`}>
                       <Text style={styles.labelNum}>{i + 1}.</Text>
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.labelText, active && { color: '#0D47A1' }]}>{l.label}{l.required ? ' *' : ''}</Text>
@@ -153,7 +153,7 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
                 <Text style={styles.sectionLabel}>What does it show?</Text>
                 <View style={styles.chipWrap}>
                   {allowedViews.map((v) => (
-                    <TouchableOpacity key={v} style={[styles.chip, view === v && styles.chipActive]} onPress={() => canEdit && setView(v)} testID={`view-chip-${v}`}>
+                    <TouchableOpacity accessibilityRole="button" key={v} style={[styles.chip, view === v && styles.chipActive]} onPress={() => canEdit && setView(v)} testID={`view-chip-${v}`}>
                       <Text style={[styles.chipText, view === v && styles.chipTextActive]}>{views[v] || v}</Text>
                     </TouchableOpacity>
                   ))}
@@ -164,7 +164,7 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
             <Text style={styles.sectionLabel}>Tab</Text>
             <View style={styles.chipWrap}>
               {tabs.map((t) => (
-                <TouchableOpacity key={t.key} style={[styles.chip, tab === t.key && styles.chipActive]} onPress={() => { if (!canEdit) return; setTab(t.key); if (t.key !== photo.tab) { setProtocolKey(null); setView(''); setIsKey(false); } else { setIsKey(!!photo.is_key); } }} testID={`move-tab-${t.key}`}>
+                <TouchableOpacity accessibilityRole="button" key={t.key} style={[styles.chip, tab === t.key && styles.chipActive]} onPress={() => { if (!canEdit) return; setTab(t.key); if (t.key !== photo.tab) { setProtocolKey(null); setView(''); setIsKey(false); } else { setIsKey(!!photo.is_key); } }} testID={`move-tab-${t.key}`}>
                   <Text style={[styles.chipText, tab === t.key && styles.chipTextActive]}>{t.name}</Text>
                 </TouchableOpacity>
               ))}
@@ -176,7 +176,7 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
                 <Text style={styles.sectionLabel}>Recall visit</Text>
                 <View style={styles.chipWrap}>
                   {recallVisits.map((v) => (
-                    <TouchableOpacity key={v.id} style={[styles.chip, visitId === v.id && styles.chipActive]} onPress={() => canEdit && setVisitId(v.id)}>
+                    <TouchableOpacity accessibilityRole="button" key={v.id} style={[styles.chip, visitId === v.id && styles.chipActive]} onPress={() => canEdit && setVisitId(v.id)}>
                       <Text style={[styles.chipText, visitId === v.id && styles.chipTextActive]}>{v.label}</Text>
                     </TouchableOpacity>
                   ))}
@@ -193,20 +193,20 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
             </View>
 
             <Text style={styles.sectionLabel}>Date taken (YYYY-MM-DD)</Text>
-            <TextInput value={date} onChangeText={setDate} placeholder="2026-04-06" placeholderTextColor="#90A4AE" style={styles.input} maxLength={10} editable={canEdit} testID="captured-date-input" />
+            <TextInput accessibilityLabel="Date taken (YYYY-MM-DD)" value={date} onChangeText={setDate} placeholder="2026-04-06" placeholderTextColor="#90A4AE" style={styles.input} maxLength={10} editable={canEdit} testID="captured-date-input" />
 
             {canEdit && (
               showRemove ? (
                 <View style={styles.removeBox}>
                   <Text style={styles.removeTitle}>Why is this photograph being removed?</Text>
-                  <TextInput value={removeReason} onChangeText={setRemoveReason} placeholder="Reason (required)" placeholderTextColor="#90A4AE" style={styles.input} maxLength={300} testID="remove-reason-input" />
+                  <TextInput accessibilityLabel="Why is this photograph being removed?" value={removeReason} onChangeText={setRemoveReason} placeholder="Reason (required)" placeholderTextColor="#90A4AE" style={styles.input} maxLength={300} testID="remove-reason-input" />
                   <View style={{ flexDirection: 'row', gap: 10 }}>
-                    <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setShowRemove(false)}><Text style={styles.secondaryText}>Keep it</Text></TouchableOpacity>
-                    <TouchableOpacity style={[styles.dangerBtn, { flex: 1 }]} onPress={doRemove} disabled={saving} testID="remove-confirm-btn"><Text style={styles.dangerText}>Remove</Text></TouchableOpacity>
+                    <TouchableOpacity accessibilityRole="button" style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setShowRemove(false)}><Text style={styles.secondaryText}>Keep it</Text></TouchableOpacity>
+                    <TouchableOpacity accessibilityRole="button" style={[styles.dangerBtn, { flex: 1 }]} onPress={doRemove} disabled={saving} testID="remove-confirm-btn"><Text style={styles.dangerText}>Remove</Text></TouchableOpacity>
                   </View>
                 </View>
               ) : (
-                <TouchableOpacity style={styles.removeLink} onPress={() => setShowRemove(true)} testID="remove-photo-link">
+                <TouchableOpacity accessibilityRole="button" style={styles.removeLink} onPress={() => setShowRemove(true)} testID="remove-photo-link">
                   <Ionicons name="trash-outline" size={16} color="#C62828" />
                   <Text style={styles.removeLinkText}>Remove photograph</Text>
                 </TouchableOpacity>
@@ -214,7 +214,7 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
             )}
           </ScrollView>
           {canEdit && (
-            <TouchableOpacity style={[styles.primaryBtn, saving && { opacity: 0.6 }]} onPress={save} disabled={saving} testID="label-sheet-save">
+            <TouchableOpacity accessibilityRole="button" style={[styles.primaryBtn, saving && { opacity: 0.6 }]} onPress={save} disabled={saving} testID="label-sheet-save">
               <Text style={styles.primaryText}>{saving ? 'Saving…' : queueInfo && queueInfo.index < queueInfo.total ? 'Save & next' : 'Save'}</Text>
             </TouchableOpacity>
           )}

@@ -295,7 +295,7 @@ export default function ProfileScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: TAB_BAR_CLEARANCE }}>
         {/* Header Block */}
         <View style={styles.profileHeader}>
-          <TouchableOpacity 
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Change profile photo" 
             style={styles.avatarContainer} 
             onPress={showPhotoOptions}
             disabled={uploading}
@@ -337,7 +337,7 @@ export default function ProfileScreen() {
 
         {/* Section: Account Information */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Account Information</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Account Information</Text>
           
           <View style={styles.rowItem}>
             <View style={[styles.iconBadge, { backgroundColor: '#EFF6FF' }]}>
@@ -390,7 +390,7 @@ export default function ProfileScreen() {
 
           {/* Organization Settings (scheduling, logo, etc.) — Implant In-Charge only. */}
           {(isIncharge || isOrgAdmin) && (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={isOrgAdmin ? styles.rowItem : [styles.rowItem, styles.rowItemLast]}
               onPress={() => router.push('/admin/scheduling-settings')}
               data-testid="profile-org-settings-btn"
@@ -410,7 +410,7 @@ export default function ProfileScreen() {
 
           {/* Departments — org admin only (the org founder, not every Implant In-Charge). */}
           {isOrgAdmin && (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.rowItem}
               onPress={() => router.push('/admin/departments' as any)}
               data-testid="profile-departments-btn"
@@ -429,7 +429,7 @@ export default function ProfileScreen() {
           {/* Subscription — org admin only, view-only (managing the plan itself is a
               super_admin action from the platform side). */}
           {isOrgAdmin && !HIDE_COMMERCE && (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.rowItem, styles.rowItemLast]}
               onPress={() => router.push('/subscription' as any)}
               data-testid="profile-subscription-btn"
@@ -448,9 +448,9 @@ export default function ProfileScreen() {
 
         {/* Section: Profile Photo */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Profile Photo</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Profile Photo</Text>
 
-          <TouchableOpacity style={[styles.rowItem, styles.rowItemLast]} onPress={showPhotoOptions}>
+          <TouchableOpacity accessibilityRole="button" style={[styles.rowItem, styles.rowItemLast]} onPress={showPhotoOptions}>
             <View style={[styles.iconBadge, { backgroundColor: '#E8F5E9' }]}>
               <Ionicons name="image" size={20} color="#2E7D32" />
             </View>
@@ -461,9 +461,9 @@ export default function ProfileScreen() {
 
         {/* Section: Security */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Security</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Security</Text>
 
-          <TouchableOpacity style={[styles.rowItem, styles.rowItemLast]} onPress={openPasswordModal} data-testid="change-password-btn">
+          <TouchableOpacity accessibilityRole="button" style={[styles.rowItem, styles.rowItemLast]} onPress={openPasswordModal} data-testid="change-password-btn">
             <View style={[styles.iconBadge, { backgroundColor: '#FFF8E1' }]}>
               <Ionicons name="key" size={20} color="#F57F17" />
             </View>
@@ -474,15 +474,15 @@ export default function ProfileScreen() {
 
         {user?.role === 'student' && (
           <View style={styles.section} testID="training-records-section" data-testid="training-records-section">
-            <Text style={styles.sectionTitle}>Training Records</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>Training Records</Text>
             <AssistantLogbookCard />
           </View>
         )}
         
         {/* Section: Help */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Help</Text>
-          <TouchableOpacity
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Help</Text>
+          <TouchableOpacity accessibilityRole="button"
             style={styles.rowItem}
             onPress={() => router.push('/help-workflow?mode=review')}
             data-testid="link-how-it-works"
@@ -494,7 +494,7 @@ export default function ProfileScreen() {
             <Text style={styles.photoButtonText}>How it works</Text>
             <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.rowItem}
             onPress={() => router.push('/analytics/guide')}
             data-testid="link-analytics-guide"
@@ -506,7 +506,7 @@ export default function ProfileScreen() {
             <Text style={styles.photoButtonText}>Analytics guide</Text>
             <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.rowItem, styles.rowItemLast]}
             onPress={() => router.push('/whatsnew?mode=history')}
             data-testid="link-whats-new"
@@ -523,9 +523,9 @@ export default function ProfileScreen() {
         {/* Section: Compliance (Admins / Incharges) */}
         {(user?.role === 'implant_incharge' || user?.role === 'administrator' || user?.role === 'super_admin') && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Compliance</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>Compliance</Text>
              <InstitutionNameSetting />
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.rowItem}
               onPress={() => router.push('/admin/audit-log')}
               data-testid="link-audit-log"
@@ -537,7 +537,7 @@ export default function ProfileScreen() {
               <Text style={styles.photoButtonText}>Audit log</Text>
               <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.rowItem}
               onPress={() => router.push('/admin/backfill-timeline' as any)}
               data-testid="link-backfill-timeline"
@@ -549,7 +549,7 @@ export default function ProfileScreen() {
               <Text style={styles.photoButtonText}>Backfill treatment timeline</Text>
               <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.rowItem}
               onPress={() => router.push('/admin/scanner-suggestions' as any)}
               data-testid="link-scanner-suggestions"
@@ -561,7 +561,7 @@ export default function ProfileScreen() {
               <Text style={styles.photoButtonText}>Intraoral scanner suggestions</Text>
               <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.rowItem}
               onPress={() => router.push('/admin/labs' as any)}
               data-testid="link-lab-directory"
@@ -573,7 +573,7 @@ export default function ProfileScreen() {
               <Text style={styles.photoButtonText}>Lab directory</Text>
               <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.rowItem}
               onPress={() => router.push('/admin/photo-protocol' as any)}
               data-testid="link-photo-protocol"
@@ -585,7 +585,7 @@ export default function ProfileScreen() {
               <Text style={styles.photoButtonText}>Photo protocol & tabs</Text>
               <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.rowItem, styles.rowItemLast]}
               onPress={() => router.push('/admin/survival-analytics' as any)}
               data-testid="link-survival-analytics"
@@ -603,8 +603,8 @@ export default function ProfileScreen() {
         {/* Section: Learning (All except Nurse) */}
         {(user?.role || '').toLowerCase() !== 'nurse' && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Learning</Text>
-            <TouchableOpacity
+            <Text accessibilityRole="header" style={styles.sectionTitle}>Learning</Text>
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.rowItem, styles.rowItemLast]}
               onPress={() => router.push('/saved-tips' as any)}
               data-testid="link-saved-tips"
@@ -621,7 +621,7 @@ export default function ProfileScreen() {
 
         {/* Section: Privacy — AI features consent (App Store 5.1.1 / 5.1.2) */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Privacy</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Privacy</Text>
           <View style={[styles.rowItem, styles.rowItemLast]} data-testid="ai-consent-row">
             <View style={[styles.iconBadge, { backgroundColor: '#E3F2FD' }]}>
               <Ionicons name="sparkles" size={20} color="#1565C0" />
@@ -648,8 +648,8 @@ export default function ProfileScreen() {
 
         {/* Section: Legal */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Legal</Text>
-          <TouchableOpacity
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Legal</Text>
+          <TouchableOpacity accessibilityRole="button"
             style={styles.rowItem}
             onPress={() => router.push('/legal/privacy-policy')}
             data-testid="link-privacy-policy"
@@ -660,7 +660,7 @@ export default function ProfileScreen() {
             <Text style={styles.photoButtonText}>Privacy Policy</Text>
             <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.rowItem}
             onPress={() => router.push('/report-issue?from=Profile' as any)}
             data-testid="link-report-issue"
@@ -671,7 +671,7 @@ export default function ProfileScreen() {
             <Text style={styles.photoButtonText}>Report an Issue</Text>
             <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.rowItem, styles.rowItemLast]}
             onPress={() => router.push('/legal/terms')}
             data-testid="link-terms"
@@ -684,13 +684,13 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+        <TouchableOpacity accessibilityRole="button" style={styles.logoutButton} onPress={handleLogout}>
           <Ionicons name="log-out" size={20} color="#DC2626" />
           <Text style={styles.logoutButtonText}>Logout</Text>
         </TouchableOpacity>
 
         {/* Self-service account deletion (App Store Guideline 5.1.1(v)). */}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: -16, marginBottom: 32, paddingVertical: 12 }}
           onPress={() => router.push('/delete-account' as any)}
           testID="profile-delete-account"
@@ -717,7 +717,7 @@ export default function ProfileScreen() {
           <View style={pwStyles.card}>
             <View style={pwStyles.header}>
               <Text style={pwStyles.title}>Change Password</Text>
-              <TouchableOpacity onPress={() => setShowPasswordModal(false)} data-testid="close-password-modal">
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowPasswordModal(false)} data-testid="close-password-modal">
                 <Ionicons name="close" size={24} color="#64748B" />
               </TouchableOpacity>
             </View>
@@ -751,7 +751,7 @@ export default function ProfileScreen() {
                 />
                 {pwErrors.otp ? <Text style={pwStyles.err}>{pwErrors.otp}</Text> : null}
 
-                <TouchableOpacity onPress={handleResendPwOtp} disabled={pwCooldown > 0} style={pwStyles.resendRow}>
+                <TouchableOpacity accessibilityRole="button" onPress={handleResendPwOtp} disabled={pwCooldown > 0} style={pwStyles.resendRow}>
                   <Text style={[pwStyles.resendTxt, pwCooldown > 0 && pwStyles.resendTxtDisabled]}>
                     {pwCooldown > 0 ? `Resend code in ${pwCooldown}s` : 'Resend code'}
                   </Text>
@@ -759,7 +759,7 @@ export default function ProfileScreen() {
 
                 <Text style={pwStyles.label}>New Password</Text>
                 <View style={[pwStyles.pwRow, pwErrors.newPassword && pwStyles.inputErr]}>
-                  <TextInput
+                  <TextInput accessibilityLabel="New password"
                     style={pwStyles.pwInput}
                     placeholder="Min. 8 characters"
                     value={pwNew}
@@ -768,7 +768,7 @@ export default function ProfileScreen() {
                     autoCapitalize="none"
                     data-testid="change-password-new"
                   />
-                  <TouchableOpacity onPress={() => setPwShowNew(!pwShowNew)}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={pwShowNew ? "Hide" : "Show"} onPress={() => setPwShowNew(!pwShowNew)}>
                     <Ionicons name={pwShowNew ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
                   </TouchableOpacity>
                 </View>
@@ -777,7 +777,7 @@ export default function ProfileScreen() {
 
                 <Text style={pwStyles.label}>Confirm New Password</Text>
                 <View style={[pwStyles.pwRow, pwErrors.confirmPassword && pwStyles.inputErr]}>
-                  <TextInput
+                  <TextInput accessibilityLabel="Confirm password"
                     style={pwStyles.pwInput}
                     placeholder="Re-enter password"
                     value={pwConfirm}
@@ -786,13 +786,13 @@ export default function ProfileScreen() {
                     autoCapitalize="none"
                     data-testid="change-password-confirm"
                   />
-                  <TouchableOpacity onPress={() => setPwShowConfirm(!pwShowConfirm)}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={pwShowConfirm ? "Hide password" : "Show password"} onPress={() => setPwShowConfirm(!pwShowConfirm)}>
                     <Ionicons name={pwShowConfirm ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
                   </TouchableOpacity>
                 </View>
                 {pwErrors.confirmPassword ? <Text style={pwStyles.err}>{pwErrors.confirmPassword}</Text> : null}
 
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[pwStyles.submitBtn, pwStage === 'resetting' && pwStyles.btnDisabled]}
                   onPress={handleUpdatePassword}
                   disabled={pwStage === 'resetting'}

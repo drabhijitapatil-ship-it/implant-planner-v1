@@ -30,7 +30,7 @@ function Tile({ label, value, sub, icon, color, onPress }: { label: string; valu
     </>
   );
   return onPress ? (
-    <TouchableOpacity style={s.tile} onPress={onPress} activeOpacity={0.75}>{body}</TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" style={s.tile} onPress={onPress} activeOpacity={0.75}>{body}</TouchableOpacity>
   ) : <View style={s.tile}>{body}</View>;
 }
 
@@ -74,7 +74,7 @@ function Trend({ days }: { days: { date: string; count: number }[] }) {
 function Section({ title, icon, children }: { title: string; icon: any; children: React.ReactNode }) {
   return (
     <View style={s.section}>
-      <View style={s.sectionHead}><Ionicons name={icon} size={17} color="#1565C0" /><Text style={s.sectionTitle}>{title}</Text></View>
+      <View style={s.sectionHead}><Ionicons name={icon} size={17} color="#1565C0" /><Text accessibilityRole="header" style={s.sectionTitle}>{title}</Text></View>
       {children}
     </View>
   );
@@ -119,28 +119,28 @@ export default function PlatformAnalyticsScreen() {
               {(inbox?.access_requests_new || inbox?.issue_reports_new || inbox?.upgrade_requests || o?.trials_ending_7_days?.length) ? (
                 <Section title="Needs attention" icon="notifications-outline">
                   {!!inbox?.access_requests_new && (
-                    <TouchableOpacity style={s.alertRow} onPress={() => router.push('/admin/access-requests' as any)}>
+                    <TouchableOpacity accessibilityRole="button" style={s.alertRow} onPress={() => router.push('/admin/access-requests' as any)}>
                       <Ionicons name="mail-unread-outline" size={18} color="#1565C0" />
                       <Text style={s.alertText}>{inbox.access_requests_new} new access request{inbox.access_requests_new === 1 ? '' : 's'}</Text>
                       <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
                     </TouchableOpacity>
                   )}
                   {!!inbox?.issue_reports_new && (
-                    <TouchableOpacity style={s.alertRow} onPress={() => router.push('/admin/issue-reports' as any)}>
+                    <TouchableOpacity accessibilityRole="button" style={s.alertRow} onPress={() => router.push('/admin/issue-reports' as any)}>
                       <Ionicons name="bug-outline" size={18} color="#C62828" />
                       <Text style={s.alertText}>{inbox.issue_reports_new} new issue report{inbox.issue_reports_new === 1 ? '' : 's'}</Text>
                       <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
                     </TouchableOpacity>
                   )}
                   {!!inbox?.upgrade_requests && (
-                    <TouchableOpacity style={s.alertRow} onPress={() => router.push('/admin/organizations' as any)}>
+                    <TouchableOpacity accessibilityRole="button" style={s.alertRow} onPress={() => router.push('/admin/organizations' as any)}>
                       <Ionicons name="trending-up-outline" size={18} color="#2E7D32" />
                       <Text style={s.alertText}>{inbox.upgrade_requests} plan upgrade request{inbox.upgrade_requests === 1 ? '' : 's'}</Text>
                       <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
                     </TouchableOpacity>
                   )}
                   {(o?.trials_ending_7_days || []).map((t: any) => (
-                    <TouchableOpacity key={t.id} style={s.alertRow} onPress={() => router.push(`/admin/organizations/${t.id}` as any)}>
+                    <TouchableOpacity accessibilityRole="button" key={t.id} style={s.alertRow} onPress={() => router.push(`/admin/organizations/${t.id}` as any)}>
                       <Ionicons name="hourglass-outline" size={18} color="#EF6C00" />
                       <Text style={s.alertText} numberOfLines={1}>Trial ends {formatISTDate(t.ends_at)} · {t.name}</Text>
                       <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
@@ -192,7 +192,7 @@ export default function PlatformAnalyticsScreen() {
               <Section title="Most active institutions" icon="trophy-outline">
                 {(data.top_organizations || []).length === 0 && <Text style={s.empty}>No cases yet</Text>}
                 {(data.top_organizations || []).map((t: any, i: number) => (
-                  <TouchableOpacity key={t.id} style={s.orgRow} onPress={() => router.push(`/admin/organizations/${t.id}` as any)}>
+                  <TouchableOpacity accessibilityRole="button" key={t.id} style={s.orgRow} onPress={() => router.push(`/admin/organizations/${t.id}` as any)}>
                     <Text style={s.rank}>{i + 1}</Text>
                     <View style={{ flex: 1 }}>
                       <Text style={s.orgName} numberOfLines={1}>{t.name}</Text>
@@ -209,7 +209,7 @@ export default function PlatformAnalyticsScreen() {
               {o.inactive_30_days.length > 0 && (
                 <Section title="No activity in 30 days" icon="moon-outline">
                   {o.inactive_30_days.map((t: any) => (
-                    <TouchableOpacity key={t.id} style={s.orgRow} onPress={() => router.push(`/admin/organizations/${t.id}` as any)}>
+                    <TouchableOpacity accessibilityRole="button" key={t.id} style={s.orgRow} onPress={() => router.push(`/admin/organizations/${t.id}` as any)}>
                       <Ionicons name={t.org_type === 'clinic' ? 'medkit-outline' : 'school-outline'} size={18} color="#64748B" />
                       <View style={{ flex: 1 }}>
                         <Text style={s.orgName} numberOfLines={1}>{t.name}</Text>

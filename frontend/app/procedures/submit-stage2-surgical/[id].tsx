@@ -649,7 +649,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                 {phase1PlanSummary || '—'}
               </Text>
               {isOwner && !pendingEditRequest && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={s.requestEditBtn}
                   onPress={openEditRequestModal}
                   data-testid="phase3-request-edit-btn"
@@ -751,7 +751,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                 </Text>
               )}
               {isOwner && !pendingEditRequest && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={s.requestEditBtn}
                   onPress={openEditRequestModal}
                   data-testid="phase3-request-edit-btn"
@@ -823,7 +823,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                 </Text>
               )}
               {isOwner && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={s.cancelRequestBtn}
                   onPress={cancelEditRequest}
                   data-testid="phase3-cancel-edit-request-btn"
@@ -850,7 +850,7 @@ export default function Stage2SurgicalSubmissionScreen() {
             <View style={s.section} data-testid="phase3-per-implant-ha-section">
               <View style={s.sectionHeader}>
                 <Ionicons name="options-outline" size={20} color="#00695C" />
-                <Text style={s.sectionTitle}>
+                <Text accessibilityRole="header" style={s.sectionTitle}>
                   Healing Abutment Configuration{" "}
                   <Text style={{ color: "#DC3545" }}>*</Text>
                 </Text>
@@ -960,7 +960,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                       }}
                     >
                       {(["standard", "customised"] as const).map((m) => (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           key={m}
                           onPress={() => setMode(m)}
                           style={{
@@ -997,7 +997,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                         >
                           Cuff height
                         </Text>
-                        <TextInput
+                        <TextInput accessibilityLabel="Cuff height"
                           style={[s.smallInput, { minWidth: 90 }]}
                           value={cfg.cuff_height_mm}
                           onChangeText={setCuff}
@@ -1024,7 +1024,7 @@ export default function Stage2SurgicalSubmissionScreen() {
 
                     {cfg.mode === "customised" && (
                       <View>
-                        <TextInput
+                        <TextInput accessibilityLabel="Describe the customised healing abutment (design, brand, dimensions, occlusal considerations)"
                           style={{
                             borderWidth: 1,
                             borderColor: overWords ? "#F44336" : "#B2DFDB",
@@ -1071,7 +1071,7 @@ export default function Stage2SurgicalSubmissionScreen() {
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="clipboard-outline" size={20} color="#1565C0" />
-              <Text style={s.sectionTitle}>
+              <Text accessibilityRole="header" style={s.sectionTitle}>
                 Second Stage Checklist{" "}
                 <Text style={{ color: "#DC3545" }}>*</Text>
               </Text>
@@ -1083,7 +1083,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                   <Text style={[s.checkLabel, { flex: 1 }]}>{item.label}</Text>
                   <View style={{ flexDirection: "row", gap: 6 }}>
                     {["Yes", "No"].map((opt) => (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         key={opt}
                         style={[
                           {
@@ -1222,7 +1222,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                                     color="#4CAF50"
                                   />
                                 )}
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button"
                                   style={{
                                     backgroundColor: "#4CAF50",
                                     borderRadius: 8,
@@ -1256,7 +1256,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                                     View
                                   </Text>
                                 </TouchableOpacity>
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear"
                                   onPress={() => {
                                     const u = [...iopaFiles];
                                     u[idx] = null;
@@ -1272,7 +1272,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                                 </TouchableOpacity>
                               </>
                             ) : (
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button"
                                 style={{
                                   backgroundColor: "#1A73E8",
                                   borderRadius: 8,
@@ -1498,14 +1498,14 @@ export default function Stage2SurgicalSubmissionScreen() {
                 size={20}
                 color="#00695C"
               />
-              <Text style={s.sectionTitle}>
+              <Text accessibilityRole="header" style={s.sectionTitle}>
                 Clinical / Radiographical Assessment
               </Text>
             </View>
 
             <View style={s.field}>
               <Text style={s.label}>{notesLabel}</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Clinical findings, healing assessment, implant stability observations, soft tissue status"
                 style={[s.input, s.textArea]}
                 value={studentNotes}
                 onChangeText={setStudentNotes}
@@ -1556,7 +1556,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                   Approved
                 </Text>
               </View>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={() => router.replace(`/procedures/${id}`)}
                 style={{ marginTop: 14 }}
                 testID="phase3-view-case-link"
@@ -1601,7 +1601,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                   user?.id === createdById;
                 return (
                   <>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[
                         s.submitBtn,
                         loading && { opacity: 0.6 },
@@ -1668,8 +1668,8 @@ export default function Stage2SurgicalSubmissionScreen() {
         <View style={s.modalBackdrop}>
           <View style={s.modalSheet}>
             <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>Request Phase 2 Edit</Text>
-              <TouchableOpacity
+              <Text accessibilityRole="header" style={s.modalTitle}>Request Phase 2 Edit</Text>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                 onPress={() => setEditModalOpen(false)}
                 data-testid="phase3-edit-modal-close"
               >
@@ -1681,7 +1681,7 @@ export default function Stage2SurgicalSubmissionScreen() {
               will be notified.
             </Text>
             {phase2Component === "Immediate Loading Done" && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(editFieldsSel.prosthesis_type) }}
                 style={[
                   s.modalChoice,
                   editFieldsSel.prosthesis_type && s.modalChoiceActive,
@@ -1707,7 +1707,7 @@ export default function Stage2SurgicalSubmissionScreen() {
               </TouchableOpacity>
             )}
             {phase2Component === "Healing Abutment Placed" && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(editFieldsSel.healing_abutment_cuff_height) }}
                 style={[
                   s.modalChoice,
                   editFieldsSel.healing_abutment_cuff_height &&
@@ -1740,7 +1740,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                 </Text>
               </TouchableOpacity>
             )}
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(editFieldsSel.other) }}
               style={[
                 s.modalChoice,
                 editFieldsSel.other && s.modalChoiceActive,
@@ -1760,7 +1760,7 @@ export default function Stage2SurgicalSubmissionScreen() {
             <Text style={[s.label, { marginTop: 12 }]}>
               Note to reviewer (optional)
             </Text>
-            <TextInput
+            <TextInput accessibilityLabel="Note to reviewer (optional)"
               style={[s.input, s.textArea]}
               value={editNote}
               onChangeText={setEditNote}
@@ -1770,14 +1770,14 @@ export default function Stage2SurgicalSubmissionScreen() {
               data-testid="phase3-edit-note-input"
             />
             <View style={{ flexDirection: "row", gap: 10, marginTop: 14 }}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.modalBtn, s.modalCancel]}
                 onPress={() => setEditModalOpen(false)}
                 disabled={editSubmitting}
               >
                 <Text style={s.modalCancelText}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[
                   s.modalBtn,
                   s.modalSubmit,

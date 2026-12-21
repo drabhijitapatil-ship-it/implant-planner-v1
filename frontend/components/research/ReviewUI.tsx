@@ -148,7 +148,7 @@ export function Row({ label, value }: { label: string; value: React.ReactNode })
 
 export function LinkRow({ icon, label, sub, onPress, testID, right }: { icon: any; label: string; sub?: string; onPress: () => void; testID?: string; right?: React.ReactNode }) {
   return (
-    <TouchableOpacity onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: RC.border, minHeight: 52 }} testID={testID}>
+    <TouchableOpacity accessibilityRole="button" onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: RC.border, minHeight: 52 }} testID={testID}>
       <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: RC.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name={icon} size={18} color={RC.primary} />
       </View>
@@ -164,7 +164,7 @@ export function LinkRow({ icon, label, sub, onPress, testID, right }: { icon: an
 
 export function SmallBtn({ label, onPress, icon, color = RC.primary, testID, disabled }: { label: string; onPress: () => void; icon?: any; color?: string; testID?: string; disabled?: boolean }) {
   return (
-    <TouchableOpacity onPress={onPress} disabled={disabled} testID={testID}
+    <TouchableOpacity accessibilityRole="button" onPress={onPress} disabled={disabled} testID={testID}
       style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: color, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7, marginRight: 8, marginTop: 6, opacity: disabled ? 0.4 : 1, minHeight: 36 }}>
       {icon && <Ionicons name={icon} size={14} color={color} style={{ marginRight: 4 }} />}
       <Text style={{ color, fontWeight: '700', fontSize: 12 }}>{label}</Text>

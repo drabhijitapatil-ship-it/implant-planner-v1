@@ -97,9 +97,9 @@ export default function AugmentationSection({ procedure, onChanged }: { procedur
         const s1 = rnd.step1; const s2 = rnd.step2; const s3 = rnd.step3;
         return (
           <View key={rnd.round} style={s.card} testID={`aug-round-${rnd.round}`}>
-            <TouchableOpacity style={s.cardHead} onPress={() => setOpenRound(open ? null : rnd.round)} testID={`aug-toggle-${rnd.round}`}>
+            <TouchableOpacity accessibilityRole="button" style={s.cardHead} onPress={() => setOpenRound(open ? null : rnd.round)} testID={`aug-toggle-${rnd.round}`}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={s.cardTitle}>Bone Grafting — Round {rnd.round}</Text>
+                <Text accessibilityRole="header" style={s.cardTitle}>Bone Grafting — Round {rnd.round}</Text>
                 <View style={{ flex: 1 }} />
                 <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#78909C" />
               </View>
@@ -121,31 +121,31 @@ export default function AugmentationSection({ procedure, onChanged }: { procedur
 
             {/* Owner actions on the current round */}
             {isOwner && isCurrent && rnd.status === 'step1_pending' && (
-              <TouchableOpacity style={s.actionBtn} onPress={() => router.push(`/procedures/augmentation-step1/${procedure._id || procedure.id}`)} testID="aug-fill-step1-btn">
+              <TouchableOpacity accessibilityRole="button" style={s.actionBtn} onPress={() => router.push(`/procedures/augmentation-step1/${procedure._id || procedure.id}`)} testID="aug-fill-step1-btn">
                 <Ionicons name="create-outline" size={16} color="#FFF" />
                 <Text style={s.actionBtnText}>Fill Step 1 — Pre-procedure Details</Text>
               </TouchableOpacity>
             )}
             {isOwner && isCurrent && rnd.status === 'step2_pending' && (
               <View>
-                <TouchableOpacity style={[s.actionBtn, { backgroundColor: '#546E7A', alignSelf: 'center', paddingHorizontal: 28 }]} onPress={() => router.push(`/procedures/augmentation-step1/${procedure._id || procedure.id}`)} testID="aug-edit-step1-btn">
+                <TouchableOpacity accessibilityRole="button" style={[s.actionBtn, { backgroundColor: '#546E7A', alignSelf: 'center', paddingHorizontal: 28 }]} onPress={() => router.push(`/procedures/augmentation-step1/${procedure._id || procedure.id}`)} testID="aug-edit-step1-btn">
                   <Ionicons name="pencil-outline" size={15} color="#FFF" />
                   <Text style={s.actionBtnText}>Edit Step 1</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={s.bigBtn} onPress={() => router.push(`/procedures/augmentation-step2/${procedure._id || procedure.id}`)} testID="aug-fill-step2-btn">
+                <TouchableOpacity accessibilityRole="button" style={s.bigBtn} onPress={() => router.push(`/procedures/augmentation-step2/${procedure._id || procedure.id}`)} testID="aug-fill-step2-btn">
                   <Ionicons name="create-outline" size={18} color="#FFF" />
                   <Text style={s.bigBtnText}>Fill Step 2 — Post-procedure Details</Text>
                 </TouchableOpacity>
               </View>
             )}
             {isOwner && isCurrent && rnd.status === 'rejected' && !rnd.step3 && (
-              <TouchableOpacity style={[s.actionBtn, { backgroundColor: '#C62828' }]} onPress={() => router.push(`/procedures/augmentation-step2/${procedure._id || procedure.id}`)} testID="aug-revise-step2-btn">
+              <TouchableOpacity accessibilityRole="button" style={[s.actionBtn, { backgroundColor: '#C62828' }]} onPress={() => router.push(`/procedures/augmentation-step2/${procedure._id || procedure.id}`)} testID="aug-revise-step2-btn">
                 <Ionicons name="refresh-outline" size={16} color="#FFF" />
                 <Text style={s.actionBtnText}>Revise & Resubmit Step 2</Text>
               </TouchableOpacity>
             )}
             {isOwner && isCurrent && rnd.status === 'rejected' && !!rnd.step3 && (
-              <TouchableOpacity style={[s.actionBtn, { backgroundColor: '#C62828' }]} onPress={() => router.push(`/procedures/augmentation-step3/${procedure._id || procedure.id}`)} testID="aug-revise-step3-btn">
+              <TouchableOpacity accessibilityRole="button" style={[s.actionBtn, { backgroundColor: '#C62828' }]} onPress={() => router.push(`/procedures/augmentation-step3/${procedure._id || procedure.id}`)} testID="aug-revise-step3-btn">
                 <Ionicons name="refresh-outline" size={16} color="#FFF" />
                 <Text style={s.actionBtnText}>Revise & Resubmit Step 3 Review</Text>
               </TouchableOpacity>
@@ -154,15 +154,15 @@ export default function AugmentationSection({ procedure, onChanged }: { procedur
             {/* Faculty review actions */}
             {isCurrent && canReview(rnd) && (
               <View style={s.reviewBox} testID="aug-review-box">
-                <TextInput style={s.inputSm} placeholder="Optional remark..." value={comment} onChangeText={setComment} testID="aug-review-comment" />
+                <TextInput accessibilityLabel="Optional remark" style={s.inputSm} placeholder="Optional remark..." value={comment} onChangeText={setComment} testID="aug-review-comment" />
                 {showReject && (
-                  <TextInput style={[s.inputSm, { borderColor: '#EF9A9A' }]} placeholder="Reason for rejection (required)..." value={rejectReason} onChangeText={setRejectReason} testID="aug-reject-reason" />
+                  <TextInput accessibilityLabel="Reason for rejection (required)" style={[s.inputSm, { borderColor: '#EF9A9A' }]} placeholder="Reason for rejection (required)..." value={rejectReason} onChangeText={setRejectReason} testID="aug-reject-reason" />
                 )}
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-                  <TouchableOpacity style={[s.reviewBtn, { backgroundColor: '#1B5E20' }]} disabled={acting} onPress={() => act('approve')} testID="aug-approve-btn">
+                  <TouchableOpacity accessibilityRole="button" style={[s.reviewBtn, { backgroundColor: '#1B5E20' }]} disabled={acting} onPress={() => act('approve')} testID="aug-approve-btn">
                     {acting ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={s.reviewBtnText}>Approve</Text>}
                   </TouchableOpacity>
-                  <TouchableOpacity style={[s.reviewBtn, { backgroundColor: '#C62828' }]} disabled={acting}
+                  <TouchableOpacity accessibilityRole="button" style={[s.reviewBtn, { backgroundColor: '#C62828' }]} disabled={acting}
                     onPress={() => showReject ? act('reject') : setShowReject(true)} testID="aug-reject-btn">
                     <Text style={s.reviewBtnText}>{showReject ? 'Confirm Reject' : 'Reject'}</Text>
                   </TouchableOpacity>
@@ -183,7 +183,7 @@ export default function AugmentationSection({ procedure, onChanged }: { procedur
                     <Row label="Bone before graft (W × H)" value={`${s1.bone_width_before || '—'} mm × ${s1.bone_height_before || '—'} mm`} />
                     <Row label="Pre-operative CBCT" value={(s1.cbct_files || []).length ? `${s1.cbct_files.length} file(s) uploaded` : 'Not uploaded'} />
                     {(s1.cbct_files || []).map((f: any, i: number) => (
-                      <TouchableOpacity key={i} style={s.cbctViewRow}
+                      <TouchableOpacity accessibilityRole="button" key={i} style={s.cbctViewRow}
                         onPress={async () => {
                           try {
                             const url = await getAuthFileUrl(f.filename);
@@ -236,7 +236,7 @@ export default function AugmentationSection({ procedure, onChanged }: { procedur
                     <Row label="CBCT after graft" value={(s3.cbct_files || []).length ? `${s3.cbct_files.length} file(s) uploaded` : 'Not uploaded'} />
                     {/* iter-395: faculty & owner can open each uploaded CBCT during review */}
                     {(s3.cbct_files || []).map((f: any, i: number) => (
-                      <TouchableOpacity key={i} style={s.cbctViewRow}
+                      <TouchableOpacity accessibilityRole="button" key={i} style={s.cbctViewRow}
                         onPress={async () => {
                           try {
                             const url = await getAuthFileUrl(f.filename);
@@ -263,7 +263,7 @@ export default function AugmentationSection({ procedure, onChanged }: { procedur
             {/* iter-394: big CTAs live at the bottom of the card, below the
                 step readback details and just above Treatment Progress. */}
             {isOwner && isCurrent && rnd.status === 'approved' && !rnd.step3 && (
-              <TouchableOpacity style={[s.bigBtn, { backgroundColor: '#6A1B9A' }]} onPress={() => router.push(`/procedures/augmentation-step3/${procedure._id || procedure.id}`)} testID="aug-fill-step3-btn">
+              <TouchableOpacity accessibilityRole="button" style={[s.bigBtn, { backgroundColor: '#6A1B9A' }]} onPress={() => router.push(`/procedures/augmentation-step3/${procedure._id || procedure.id}`)} testID="aug-fill-step3-btn">
                 <Ionicons name="clipboard-outline" size={18} color="#FFF" />
                 <Text style={s.bigBtnText}>Proceed to Step 3 — Review of Pre-Implant Augmentation</Text>
               </TouchableOpacity>
@@ -271,7 +271,7 @@ export default function AugmentationSection({ procedure, onChanged }: { procedur
             {isOwner && isCurrent && rnd.status === 'step3_approved'
               && procedure.augmentation_outcome === 'proceed_phase2'
               && procedure.status === 'augmentation_in_progress' && (
-              <TouchableOpacity style={[s.bigBtn, { backgroundColor: '#1B5E20' }]} onPress={() => router.push(`/(tabs)/new-procedure?augResumeId=${procedure._id || procedure.id}`)} testID="aug-proceed-phase2-btn">
+              <TouchableOpacity accessibilityRole="button" style={[s.bigBtn, { backgroundColor: '#1B5E20' }]} onPress={() => router.push(`/(tabs)/new-procedure?augResumeId=${procedure._id || procedure.id}`)} testID="aug-proceed-phase2-btn">
                 <Ionicons name="arrow-forward-circle" size={18} color="#FFF" />
                 <Text style={s.bigBtnText}>Proceed to Phase 2 — Complete Phase 1 Details</Text>
               </TouchableOpacity>

@@ -109,7 +109,7 @@ export default function InclusionRequestScreen() {
                     <Text style={u.kv}>You treat this patient. Accepting confirms that the patient has signed the study consent{req.study.consent_form_version ? ` (${req.study.consent_form_version})` : ''}, and enrols the implant. You will be able to enter the study's visit data for this case at your recalls.</Text>
                     {checklist.length > 0 && <Text style={[u.label, { marginTop: 10 }]}>Clinical checklist</Text>}
                     {checklist.map((c: any, i: number) => (
-                      <TouchableOpacity key={i} style={s.tickRow} onPress={() => setTicks(t => t.map((x, j) => (j === i ? !x : x)))} testID={`tick-${i}`}>
+                      <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(ticks[i]) }} key={i} style={s.tickRow} onPress={() => setTicks(t => t.map((x, j) => (j === i ? !x : x)))} testID={`tick-${i}`}>
                         <Ionicons name={ticks[i] ? 'checkbox' : 'square-outline'} size={22} color={ticks[i] ? RC.primary : RC.muted} />
                         <Text style={s.tickTxt}>{c.kind === 'exclude' ? 'Confirmed ABSENT: ' : ''}{c.text}</Text>
                       </TouchableOpacity>
@@ -118,7 +118,7 @@ export default function InclusionRequestScreen() {
                     <PillSelect value={consentMethod} onChange={setConsentMethod} options={[{ key: 'paper', label: 'Paper form signed' }, { key: 'e_consent', label: 'E-consent' }]} />
                     <View style={{ height: 8 }} />
                     <Field label="Consent language" value={consentLang} onChangeText={setConsentLang} placeholder="English / Hindi / Marathi…" />
-                    <TouchableOpacity style={s.tickRow} onPress={() => setConsent(c => !c)} testID="consent-tick">
+                    <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(consent) }} style={s.tickRow} onPress={() => setConsent(c => !c)} testID="consent-tick">
                       <Ionicons name={consent ? 'checkbox' : 'square-outline'} size={22} color={consent ? RC.primary : RC.muted} />
                       <Text style={s.tickTxt}>Patient signed the research consent and understands withdrawal rights.</Text>
                     </TouchableOpacity>

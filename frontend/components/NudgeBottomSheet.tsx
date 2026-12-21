@@ -123,14 +123,14 @@ export function NudgeBottomSheet({ visible, onClose, studentId, studentName, pen
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={s.backdrop} onPress={onClose} testID="nudge-backdrop" />
+      <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" style={s.backdrop} onPress={onClose} testID="nudge-backdrop" />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheetWrap}>
         <View style={s.sheet} data-testid="nudge-sheet">
           <View style={s.handle} />
           <View style={s.headerRow}>
             <Ionicons name="megaphone-outline" size={20} color="#1565C0" />
-            <Text style={s.headerTitle}>Nudge {studentName || 'Student'}</Text>
-            <TouchableOpacity onPress={onClose} style={s.closeBtn} testID="nudge-close">
+            <Text accessibilityRole="header" style={s.headerTitle}>Nudge {studentName || 'Student'}</Text>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={s.closeBtn} testID="nudge-close">
               <Ionicons name="close" size={20} color="#90A4AE" />
             </TouchableOpacity>
           </View>
@@ -139,7 +139,7 @@ export function NudgeBottomSheet({ visible, onClose, studentId, studentName, pen
             <Text style={s.sectionLbl}>Quick templates</Text>
             <View style={s.chipRow}>
               {TEMPLATES.map((tpl, i) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={`tpl-${i}`}
                   style={s.tplChip}
                   onPress={() => setMessage(tpl.build(firstName, pendingCount))}
@@ -151,7 +151,7 @@ export function NudgeBottomSheet({ visible, onClose, studentId, studentName, pen
             </View>
 
             <Text style={[s.sectionLbl, { marginTop: 14 }]}>Message</Text>
-            <TextInput
+            <TextInput accessibilityLabel="Message"
               style={s.input}
               value={message}
               onChangeText={setMessage}
@@ -171,10 +171,10 @@ export function NudgeBottomSheet({ visible, onClose, studentId, studentName, pen
             )}
 
             <View style={s.actionRow}>
-              <TouchableOpacity onPress={onClose} style={s.cancelBtn} data-testid="nudge-cancel">
+              <TouchableOpacity accessibilityRole="button" onPress={onClose} style={s.cancelBtn} data-testid="nudge-cancel">
                 <Text style={s.cancelTxt}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={send}
                 disabled={sending || cooldownSec > 0 || !message.trim()}
                 style={[s.sendBtn, (sending || cooldownSec > 0 || !message.trim()) && s.sendBtnDisabled]}

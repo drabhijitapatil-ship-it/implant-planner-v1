@@ -154,7 +154,7 @@ export default function ProcedureOverviewScreen() {
     <SafeAreaView style={s.container} edges={['top']}>
       {/* Header */}
       <View style={s.header}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back"
           onPress={() => router.back()}
           style={s.headerIcon}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -164,10 +164,10 @@ export default function ProcedureOverviewScreen() {
           <Ionicons name="chevron-back" size={22} color="#1A2332" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={s.headerTitle} numberOfLines={1} data-testid="analytics-title">Procedure Analytics</Text>
+          <Text accessibilityRole="header" style={s.headerTitle} numberOfLines={1} data-testid="analytics-title">Procedure Analytics</Text>
           <Text style={s.headerSub}>{scopeLabel} · <Text style={{ textTransform: 'capitalize' }}>{roleLabel}</Text></Text>
         </View>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => router.push('/analytics/guide?tab=overview')}
           style={[s.exportBtn, { marginLeft: 6, paddingHorizontal: 8 }]}
           testID="analytics-guide-link"
@@ -179,7 +179,7 @@ export default function ProcedureOverviewScreen() {
       </View>
       {/* Actions on their own row — beside the title they didn't fit on phones. */}
       <View style={s.headerActions}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={handleExport}
           style={s.exportBtn}
           testID="analytics-export"
@@ -188,7 +188,7 @@ export default function ProcedureOverviewScreen() {
           <Ionicons name="download-outline" size={16} color="#1E88E5" />
           <Text style={s.exportBtnTxt}>CSV</Text>
         </TouchableOpacity>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => router.push('/analytics/advanced')}
           style={[s.exportBtn, { borderColor: '#2E7D32' }]}
           testID="analytics-advanced-link"
@@ -224,7 +224,7 @@ export default function ProcedureOverviewScreen() {
               <Text style={s.filterLabel}>Granularity</Text>
               <View style={s.pillRow}>
                 {(['monthly', 'yearly'] as const).map(g => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={g}
                     onPress={() => setGranularity(g)}
                     style={[s.pill, granularity === g && s.pillActive]}
@@ -241,7 +241,7 @@ export default function ProcedureOverviewScreen() {
           </View>
 
           <View style={{ marginTop: 10 }}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.typeFilterHeader}
               onPress={() => setTypeFilterOpen(v => !v)}
               testID="analytics-type-toggle"
@@ -257,7 +257,7 @@ export default function ProcedureOverviewScreen() {
                 {allTypes.map(t => {
                   const active = selectedTypes.includes(t);
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={t}
                       onPress={() => {
                         setSelectedTypes(prev =>
@@ -272,7 +272,7 @@ export default function ProcedureOverviewScreen() {
                   );
                 })}
                 {selectedTypes.length > 0 && (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     onPress={() => setSelectedTypes([])}
                     style={[s.typeChip, s.clearChip]}
                     testID="analytics-type-clear"
@@ -284,7 +284,7 @@ export default function ProcedureOverviewScreen() {
             )}
           </View>
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={s.applyBtn}
             onPress={fetchAnalytics}
             testID="analytics-apply"
@@ -518,7 +518,7 @@ function ProcedureRow({
 
   return (
     <>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         onPress={toggle}
         style={[s.tRow, striped && { backgroundColor: '#FAFCFF' }]}
         testID={`by-type-row-${row.procedure_type.replace(/\s+/g, '-').toLowerCase()}`}
@@ -680,7 +680,7 @@ function SectionHeader({ icon, title }: { icon: keyof typeof Ionicons.glyphMap; 
   return (
     <View style={s.sectionHeader}>
       <Ionicons name={icon} size={16} color="#1565C0" />
-      <Text style={s.sectionTitle}>{title}</Text>
+      <Text accessibilityRole="header" style={s.sectionTitle}>{title}</Text>
     </View>
   );
 }

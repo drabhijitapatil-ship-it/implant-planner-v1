@@ -81,12 +81,12 @@ export default function EligibilityEditor() {
             <View style={u.row}>
               <PillSelect value={r.kind} onChange={k => update(i, { kind: k })} options={[{ key: 'include', label: 'Include' }, { key: 'exclude', label: 'Exclude' }]} testID={`rule-${i}-kind`} />
               <View style={{ flex: 1 }} />
-              <TouchableOpacity onPress={() => setRules(rs => rs!.filter((_, j) => j !== i))} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`rule-${i}-remove`}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => setRules(rs => rs!.filter((_, j) => j !== i))} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`rule-${i}-remove`}>
                 <Ionicons name="trash-outline" size={20} color={RC.red} />
               </TouchableOpacity>
             </View>
             {r.mode === 'checklist' ? (
-              <TextInput value={r.checklist_text} onChangeText={t => update(i, { checklist_text: t })} placeholder="Checklist item confirmed clinically at enrolment…"
+              <TextInput accessibilityLabel="Checklist item confirmed clinically at enrolment" value={r.checklist_text} onChangeText={t => update(i, { checklist_text: t })} placeholder="Checklist item confirmed clinically at enrolment…"
                 placeholderTextColor={RC.muted} style={[u.input, { marginTop: 10 }]} testID={`rule-${i}-text`} />
             ) : (
               <>
@@ -101,7 +101,7 @@ export default function EligibilityEditor() {
                   const needsValue = !['exists', 'not_exists'].includes(c.op);
                   return (
                     <View key={ci} style={s.cond}>
-                      <TouchableOpacity style={s.fieldBtn} onPress={() => { setSearch(''); setPicker({ ruleIdx: i, condIdx: ci }); }} testID={`rule-${i}-cond-${ci}-field`}>
+                      <TouchableOpacity accessibilityRole="button" style={s.fieldBtn} onPress={() => { setSearch(''); setPicker({ ruleIdx: i, condIdx: ci }); }} testID={`rule-${i}-cond-${ci}-field`}>
                         <Text style={s.fieldTxt} numberOfLines={1}>{f?.label || c.field}</Text>
                         <Text style={s.fieldSub}>{f ? `${f.level} · ${f.data_type}${f.unit ? ` (${f.unit})` : ''}` : 'tap to pick a case field'}</Text>
                       </TouchableOpacity>
@@ -115,7 +115,7 @@ export default function EligibilityEditor() {
                             const arr = Array.isArray(c.value) ? c.value.map(String) : (c.value !== undefined && c.value !== '' ? [String(c.value)] : []);
                             const on = arr.includes(String(o.code));
                             return (
-                              <TouchableOpacity key={String(o.code)} style={[u.pill, on && { backgroundColor: RC.primary, borderColor: RC.primary }]}
+                              <TouchableOpacity accessibilityRole="button" key={String(o.code)} style={[u.pill, on && { backgroundColor: RC.primary, borderColor: RC.primary }]}
                                 onPress={() => {
                                   const multi = ['in', 'not_in'].includes(c.op);
                                   const next = multi ? (on ? arr.filter(x => x !== String(o.code)) : [...arr, String(o.code)]) : String(o.code);
@@ -135,14 +135,14 @@ export default function EligibilityEditor() {
                           testID={`rule-${i}-cond-${ci}-value`} />
                       ))}
                       {conds(r).length > 1 && (
-                        <TouchableOpacity onPress={() => setConds(i, conds(r).filter((_, k) => k !== ci))} style={{ alignSelf: 'flex-end', marginTop: 4 }}>
+                        <TouchableOpacity accessibilityRole="button" onPress={() => setConds(i, conds(r).filter((_, k) => k !== ci))} style={{ alignSelf: 'flex-end', marginTop: 4 }}>
                           <Text style={{ fontSize: 11, color: RC.red }}>remove condition</Text>
                         </TouchableOpacity>
                       )}
                     </View>
                   );
                 })}
-                <TouchableOpacity onPress={() => setConds(i, [...conds(r), { field: 'patient.age_years', op: 'gte', value: '' }])} style={s.addCond} testID={`rule-${i}-add-cond`}>
+                <TouchableOpacity accessibilityRole="button" onPress={() => setConds(i, [...conds(r), { field: 'patient.age_years', op: 'gte', value: '' }])} style={s.addCond} testID={`rule-${i}-add-cond`}>
                   <Ionicons name="add-circle-outline" size={16} color={RC.primary} />
                   <Text style={{ color: RC.primary, fontWeight: '700', fontSize: 12, marginLeft: 4 }}>Add condition</Text>
                 </TouchableOpacity>
@@ -162,10 +162,10 @@ export default function EligibilityEditor() {
         <SafeAreaView style={u.container} edges={['bottom']}>
           <ScreenHeader title="Pick a case field" subtitle="Case Field Registry — Phase 1–5" onBack={() => setPicker(null)} />
           <View style={{ padding: 12 }}>
-            <TextInput value={search} onChangeText={setSearch} placeholder="Search fields…" placeholderTextColor={RC.muted} style={u.input} autoFocus testID="registry-search" />
+            <TextInput accessibilityLabel="Search fields" value={search} onChangeText={setSearch} placeholder="Search fields…" placeholderTextColor={RC.muted} style={u.input} autoFocus testID="registry-search" />
           </View>
           <FlatList data={pickerList} keyExtractor={f => f.path} renderItem={({ item: f }) => (
-            <TouchableOpacity style={s.regRow} testID={`reg-${f.path}`} onPress={() => {
+            <TouchableOpacity accessibilityRole="button" style={s.regRow} testID={`reg-${f.path}`} onPress={() => {
               if (!picker) return;
               const { ruleIdx, condIdx } = picker;
               const numeric = ['integer', 'decimal', 'date'].includes(f.data_type);

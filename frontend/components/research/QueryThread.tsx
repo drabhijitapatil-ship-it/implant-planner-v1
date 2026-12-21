@@ -26,7 +26,7 @@ export function QueryThread({ q, canClose, canReopen, onChanged, compact }: { q:
 
   return (
     <View style={s.card} testID={`query-${q.id}`}>
-      <TouchableOpacity style={u.row} onPress={() => setOpen(o => !o)}>
+      <TouchableOpacity accessibilityRole="button" style={u.row} onPress={() => setOpen(o => !o)}>
         <Ionicons name="flag" size={14} color={st.color} />
         <Text style={s.title} numberOfLines={1}>  {q.subject_code} · {q.variable_key || q.timepoint_key || 'form'}</Text>
         <View style={{ flex: 1 }} />
@@ -43,7 +43,7 @@ export function QueryThread({ q, canClose, canReopen, onChanged, compact }: { q:
           ))}
           {q.status !== 'closed' ? (
             <>
-              <TextInput value={text} onChangeText={setText} placeholder="Reply…" placeholderTextColor={RC.muted} style={[u.input, { marginTop: 8 }]} multiline testID={`query-${q.id}-reply`} />
+              <TextInput accessibilityLabel="Reply" value={text} onChangeText={setText} placeholder="Reply…" placeholderTextColor={RC.muted} style={[u.input, { marginTop: 8 }]} multiline testID={`query-${q.id}-reply`} />
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
                 <PrimaryButton label="Reply" variant="outline" onPress={() => act('reply')} loading={busy} style={{ paddingVertical: 8, minHeight: 38 }} />
                 <PrimaryButton label="Answer (resolved)" variant="outline" onPress={() => act('answer')} loading={busy} style={{ paddingVertical: 8, minHeight: 38 }} testID={`query-${q.id}-answer`} />

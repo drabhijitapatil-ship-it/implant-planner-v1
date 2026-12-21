@@ -52,7 +52,7 @@ export default function BlindQueue() {
             </View>
             <View style={[u.row, { marginHorizontal: 14, marginTop: 12, gap: 8 }]}>
               {(['pending', 'all'] as const).map(f => (
-                <TouchableOpacity key={f} onPress={() => setFilter(f)} style={[u.pill, filter === f && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`blind-filter-${f}`}>
+                <TouchableOpacity accessibilityRole="button" key={f} onPress={() => setFilter(f)} style={[u.pill, filter === f && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`blind-filter-${f}`}>
                   <Text style={[u.pillTxt, filter === f && { color: '#FFF' }]}>{f === 'pending' ? `Pending (${data.pending})` : `All (${data.total})`}</Text>
                 </TouchableOpacity>
               ))}
@@ -62,7 +62,7 @@ export default function BlindQueue() {
         renderItem={({ item }) => {
           const measured = item.variables.length - item.pending.length;
           return (
-            <TouchableOpacity style={s.card} onPress={() => setOpen(item)} activeOpacity={0.85} testID={`blind-item-${item.position}`}>
+            <TouchableOpacity accessibilityRole="button" style={s.card} onPress={() => setOpen(item)} activeOpacity={0.85} testID={`blind-item-${item.position}`}>
               <View style={s.thumb}><Ionicons name="scan-outline" size={22} color={RC.primary} /></View>
               <View style={{ flex: 1 }}>
                 <Text style={u.strong}>{item.blind_label}</Text>

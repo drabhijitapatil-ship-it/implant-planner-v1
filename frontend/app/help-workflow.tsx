@@ -133,13 +133,13 @@ export default function HelpWorkflowScreen() {
       {/* Header Row */}
       <View style={styles.header}>
         {!isFirstRun ? (
-          <TouchableOpacity style={styles.backBtn} onPress={close} testID="workflow-close-btn">
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} onPress={close} testID="workflow-close-btn">
             <Ionicons name="arrow-back" size={24} color="#0F172A" />
           </TouchableOpacity>
         ) : (
           <View style={{ width: 24 }} />
         )}
-        <Text style={styles.headerTitle}>How it works</Text>
+        <Text accessibilityRole="header" style={styles.headerTitle}>How it works</Text>
         <View style={{ width: 24 }} />
       </View>
 
@@ -184,7 +184,7 @@ export default function HelpWorkflowScreen() {
           );
         })}
 
-        <Text style={styles.sectionTitle}>Status Legend</Text>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>Status Legend</Text>
         <View style={styles.legend}>
           {LEGEND_STATUSES.map((l) => (
             <View key={l.code} style={styles.legendRow}>
@@ -196,7 +196,7 @@ export default function HelpWorkflowScreen() {
           ))}
         </View>
 
-        <Text style={styles.sectionTitle}>Approval Gates at a Glance</Text>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>Approval Gates at a Glance</Text>
         <View style={styles.gatesCard} testID="help-approval-gates">
           <ApprovalGateDiagram active={activeGateFor(user?.role || '')} />
           <Text style={styles.gatesNote}>
@@ -208,7 +208,7 @@ export default function HelpWorkflowScreen() {
 
         {(user?.role || '').toLowerCase() !== 'nurse' && (
           <>
-            <Text style={styles.sectionTitle}>Smart Tools You'll Use Every Day</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>Smart Tools You'll Use Every Day</Text>
             <View style={styles.toolsGrid} testID="help-smart-tools">
               <View style={styles.toolsRow}>
                 <FeatureCard
@@ -258,7 +258,7 @@ export default function HelpWorkflowScreen() {
           </>
         )}
 
-        <TouchableOpacity onPress={replayOnboarding} style={styles.replayBtn} testID="help-replay-onboarding">
+        <TouchableOpacity accessibilityRole="button" onPress={replayOnboarding} style={styles.replayBtn} testID="help-replay-onboarding">
           <Ionicons name="play-circle-outline" size={18} color="#0B1930" />
           <Text style={styles.replayText}>Replay the welcome tour</Text>
         </TouchableOpacity>
@@ -268,7 +268,7 @@ export default function HelpWorkflowScreen() {
 
       {isFirstRun && (
         <View style={styles.bottomBar}>
-          <TouchableOpacity style={styles.primary} onPress={gotIt} disabled={busy} testID="workflow-gotit-btn">
+          <TouchableOpacity accessibilityRole="button" style={styles.primary} onPress={gotIt} disabled={busy} testID="workflow-gotit-btn">
             {busy ? <ActivityIndicator color="#FFF" /> : <Text style={styles.primaryText}>Got it — take me to my dashboard</Text>}
           </TouchableOpacity>
         </View>

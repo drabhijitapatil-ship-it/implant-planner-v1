@@ -156,7 +156,7 @@ function CatLine({ cats }: { cats: any[] }) {
 }
 function ExportRow({ icon, title, sub, onPress, busy, testID }: any) {
   return (
-    <TouchableOpacity style={s.expRow} onPress={onPress} disabled={busy} testID={testID}>
+    <TouchableOpacity accessibilityRole="button" style={s.expRow} onPress={onPress} disabled={busy} testID={testID}>
       <View style={s.expIcon}><Ionicons name={icon} size={18} color={RC.primary} /></View>
       <View style={{ flex: 1 }}><Text style={u.strong}>{title}</Text><Text style={u.kv}>{sub}</Text></View>
       <Ionicons name={busy ? 'hourglass-outline' : 'download-outline'} size={18} color={RC.primary} />

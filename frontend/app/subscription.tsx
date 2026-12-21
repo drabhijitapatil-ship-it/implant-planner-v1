@@ -391,7 +391,7 @@ function SubscriptionScreen() {
                       <Ionicons name="time" size={16} color="#D97706" />
                     </View>
                     <View style={s.cardHeaderTextGroup}>
-                      <Text style={s.cardTitle}>Free Trial Period</Text>
+                      <Text accessibilityRole="header" style={s.cardTitle}>Free Trial Period</Text>
                       <Text style={s.cardSubtitle}>
                         {trialDaysLeft} of {trialTotalDays} days remaining
                       </Text>
@@ -427,7 +427,7 @@ function SubscriptionScreen() {
                       <Ionicons name="speedometer-outline" size={18} color="#1565C0" />
                     </View>
                     <View>
-                      <Text style={s.sectionTitle}>Seat Capacity &amp; Usage</Text>
+                      <Text accessibilityRole="header" style={s.sectionTitle}>Seat Capacity &amp; Usage</Text>
                       <Text style={s.sectionSub}>Active allocation against plan limits</Text>
                     </View>
                   </View>
@@ -491,7 +491,7 @@ function SubscriptionScreen() {
                   <Text style={s.requestBody}>
                     Waiting on your platform admin to approve <Text style={{ fontWeight: '700' }}>{data.requested_plan_name}</Text> ({data.requested_billing_cycle}).
                   </Text>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[s.requestCancelBtn, cancellingRequest && { opacity: 0.6 }]}
                     onPress={cancelMyRequest}
                     disabled={cancellingRequest}
@@ -502,7 +502,7 @@ function SubscriptionScreen() {
                 </View>
               ) : data?.plan_key === 'college_licence' ? (
                 <View style={s.sectionCard} data-testid="college-licences-card">
-                  <Text style={s.sectionTitle}>Department Licences</Text>
+                  <Text accessibilityRole="header" style={s.sectionTitle}>Department Licences</Text>
                   {(data.licence_quote?.licences || []).map((l, i) => (
                     <Text key={i} style={s.sectionSub}>
                       {l.label} — {l.tier_name} · {l.pg_students} PG students
@@ -514,7 +514,7 @@ function SubscriptionScreen() {
                   </Text>
                 </View>
               ) : (
-                <TouchableOpacity style={s.upgradeBtn} onPress={openUpgradeModal} data-testid="request-upgrade-btn">
+                <TouchableOpacity accessibilityRole="button" style={s.upgradeBtn} onPress={openUpgradeModal} data-testid="request-upgrade-btn">
                   <Ionicons name="arrow-up-circle-outline" size={18} color="#FFF" />
                   <Text style={s.upgradeBtnText}>Request Upgrade</Text>
                 </TouchableOpacity>
@@ -540,8 +540,8 @@ function SubscriptionScreen() {
           <View style={s.modalContent} data-testid="upgrade-request-modal">
             <ScrollView showsVerticalScrollIndicator={false}>
               <View style={s.modalHeader}>
-                <Text style={s.modalTitle}>Request an Upgrade</Text>
-                <TouchableOpacity onPress={() => setShowUpgradeModal(false)}>
+                <Text accessibilityRole="header" style={s.modalTitle}>Request an Upgrade</Text>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowUpgradeModal(false)}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
@@ -550,7 +550,7 @@ function SubscriptionScreen() {
                 <Text style={s.emptySub}>No plans available for your organization type right now.</Text>
               ) : (
                 availablePlans.map((p) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(selectedPlanKey === p.key) }}
                     key={p.key}
                     style={[s.planOptRow, selectedPlanKey === p.key && s.planOptRowActive]}
                     onPress={() => setSelectedPlanKey(p.key)}
@@ -584,7 +584,7 @@ function SubscriptionScreen() {
               {selectedPlanKey && (
                 <View style={s.segmentRow}>
                   {(['monthly', 'yearly'] as const).map((c) => (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={c}
                       style={[s.segmentBtn, billingCycle === c && s.segmentBtnActive]}
                       onPress={() => setBillingCycle(c)}
@@ -596,7 +596,7 @@ function SubscriptionScreen() {
                 </View>
               )}
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.submitRequestBtn, (submittingRequest || !selectedPlanKey) && { opacity: 0.6 }]}
                 onPress={submitUpgradeRequest}
                 disabled={submittingRequest || !selectedPlanKey}

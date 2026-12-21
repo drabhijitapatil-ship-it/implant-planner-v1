@@ -117,7 +117,7 @@ export default function InchargesPerformanceScreen() {
           <Ionicons name="lock-closed-outline" size={36} color="#C62828" />
           <Text style={s.blockedTitle}>Access denied</Text>
           <Text style={s.blockedBody}>Only the organization admin can view Implant In-Charge performance.</Text>
-          <TouchableOpacity style={s.blockedBtn} onPress={() => router.back()}><Text style={s.blockedBtnT}>Go back</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" style={s.blockedBtn} onPress={() => router.back()}><Text style={s.blockedBtnT}>Go back</Text></TouchableOpacity>
         </View>
       </SafeAreaView>
     );
@@ -126,7 +126,7 @@ export default function InchargesPerformanceScreen() {
   return (
     <SafeAreaView style={s.c} edges={['top', 'bottom']}>
       <View style={s.h}>
-        <TouchableOpacity onPress={() => router.back()} style={{ padding: 8 }} data-testid="incharges-perf-back" testID="incharges-perf-back">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={{ padding: 8 }} data-testid="incharges-perf-back" testID="incharges-perf-back">
           <Ionicons name="arrow-back" size={22} color="#00695C" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 8 }}>
@@ -137,7 +137,7 @@ export default function InchargesPerformanceScreen() {
 
       <View style={s.searchBox}>
         <Ionicons name="search" size={16} color="#78909C" />
-        <TextInput
+        <TextInput accessibilityLabel="Search in-charge by name"
           style={s.searchInput}
           placeholder="Search in-charge by name"
           value={query}
@@ -147,7 +147,7 @@ export default function InchargesPerformanceScreen() {
           testID="incharges-perf-search"
         />
         {query.length > 0 && (
-          <TouchableOpacity onPress={() => setQuery('')} data-testid="incharges-perf-search-clear">
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setQuery('')} data-testid="incharges-perf-search-clear">
             <Ionicons name="close-circle" size={16} color="#B0BEC5" />
           </TouchableOpacity>
         )}
@@ -160,7 +160,7 @@ export default function InchargesPerformanceScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={s.deptFilterBar}
           >
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[s.deptChip, selectedDept === 'all' && s.deptChipActive]}
               onPress={() => setSelectedDept('all')}
               data-testid="dept-filter-all"
@@ -174,7 +174,7 @@ export default function InchargesPerformanceScreen() {
               const active = selectedDept === dept;
               const color = deptColorByName[dept] || '#E1BEE7';
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={dept}
                   style={[s.deptChip, active && { backgroundColor: color, borderColor: color }]}
                   onPress={() => setSelectedDept(dept)}
@@ -188,7 +188,7 @@ export default function InchargesPerformanceScreen() {
               );
             })}
             {hasUnassigned && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.deptChip, selectedDept === 'unassigned' && s.deptChipActive]}
                 onPress={() => setSelectedDept('unassigned')}
                 data-testid="dept-filter-unassigned"
@@ -214,7 +214,7 @@ export default function InchargesPerformanceScreen() {
             const completionRate = decided > 0 ? Math.round(((ic.completed || 0) / decided) * 100) : null;
             const rowDepts = deptsOf(ic);
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={ic.incharge_id}
                 style={s.card}
                 activeOpacity={0.7}

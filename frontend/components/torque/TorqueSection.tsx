@@ -45,14 +45,14 @@ function Dropdown({ value, options, placeholder, onChange, disabled, testID }: {
   const sel = options.find((o) => o.key === value);
   return (
     <View>
-      <TouchableOpacity disabled={disabled} style={styles.dd} onPress={() => setOpen(!open)} testID={testID}>
+      <TouchableOpacity accessibilityRole="button" disabled={disabled} style={styles.dd} onPress={() => setOpen(!open)} testID={testID}>
         <Text style={[styles.ddText, !sel && { color: '#90A4AE' }]} numberOfLines={2}>{sel ? sel.label : placeholder}</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#546E7A" />
       </TouchableOpacity>
       {open && (
         <View style={styles.ddList}>
           {options.map((o) => (
-            <TouchableOpacity key={o.key} style={[styles.ddItem, o.key === value && styles.ddItemOn]} onPress={() => { onChange(o.key); setOpen(false); }} testID={`${testID}-${o.key}`}>
+            <TouchableOpacity accessibilityRole="button" key={o.key} style={[styles.ddItem, o.key === value && styles.ddItemOn]} onPress={() => { onChange(o.key); setOpen(false); }} testID={`${testID}-${o.key}`}>
               <Text style={[styles.ddText, o.key === value && { color: '#4527A0', fontWeight: '700' }]}>{o.label}</Text>
             </TouchableOpacity>))}
         </View>)}
@@ -76,15 +76,15 @@ export function WrenchBlock({ value, onChange }: { value: any; onChange: (w: any
         value={value?.id || (value?.other ? '__other' : null)}
         options={[{ key: '__none', label: 'No wrench selected' }, ...list.map((w) => ({ key: w.id, label: w.label })), { key: '__other', label: 'Other wrench' }]}
         onChange={(k2) => onChange(k2 === '__none' ? null : k2 === '__other' ? (value?.other ? value : { other: true, type: 'toggle', last_calibrated_on: '' }) : { id: k2 })} />
-      <TouchableOpacity onPress={() => router.push('/torque-wrenches' as any)} testID="wrench-register-link"><Text style={styles.linkText}>Wrench list</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/torque-wrenches' as any)} testID="wrench-register-link"><Text style={styles.linkText}>Wrench list</Text></TouchableOpacity>
       {sel && <Text style={styles.small}>{types.find((t) => t.key === sel.type)?.label || sel.type} · last calibrated {sel.last_calibrated_on || '—'}</Text>}
       {sel?.calibration_hint && <Text style={styles.hint7} testID="w7-hint">{sel.calibration_hint}</Text>}
       {value?.other && (
         <View style={{ gap: 6, marginTop: 6 }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            {types.map((t) => <TouchableOpacity key={t.key} style={[styles.chip, value.type === t.key && styles.chipOn]} onPress={() => onChange({ ...value, type: t.key })}><Text style={[styles.chipText, value.type === t.key && styles.chipTextOn]}>{t.label}</Text></TouchableOpacity>)}
+            {types.map((t) => <TouchableOpacity accessibilityRole="button" key={t.key} style={[styles.chip, value.type === t.key && styles.chipOn]} onPress={() => onChange({ ...value, type: t.key })}><Text style={[styles.chipText, value.type === t.key && styles.chipTextOn]}>{t.label}</Text></TouchableOpacity>)}
           </View>
-          <TextInput style={styles.input} placeholder="Last calibration date (YYYY-MM-DD)" value={value.last_calibrated_on} onChangeText={(x) => onChange({ ...value, last_calibrated_on: x })} testID="wrench-other-date" />
+          <TextInput accessibilityLabel="Last calibration date (YYYY-MM-DD)" style={styles.input} placeholder="Last calibration date (YYYY-MM-DD)" value={value.last_calibrated_on} onChangeText={(x) => onChange({ ...value, last_calibrated_on: x })} testID="wrench-other-date" />
           {!value.last_calibrated_on && <Text style={styles.hint7}>Calibration date not recorded</Text>}
         </View>
       )}
@@ -233,29 +233,29 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
 
   return (
     <View style={[styles.wrap, style]} testID={`torque-section-${context}`}>
-      <TouchableOpacity style={styles.head} onPress={() => setOpen(!open)} testID={`torque-toggle-${context}`}>
+      <TouchableOpacity accessibilityRole="button" style={styles.head} onPress={() => setOpen(!open)} testID={`torque-toggle-${context}`}>
         <Ionicons name="construct-outline" size={20} color="#4527A0" />
         <Text style={styles.title}>{title}</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#546E7A" />
       </TouchableOpacity>
       {open && !data && !err && <ActivityIndicator color="#4527A0" style={{ margin: 12 }} />}
-      {open && err && <TouchableOpacity onPress={() => setErr(false)} testID="torque-retry"><Text style={styles.warn}>Could not load torque details — tap to retry</Text></TouchableOpacity>}
+      {open && err && <TouchableOpacity accessibilityRole="button" onPress={() => setErr(false)} testID="torque-retry"><Text style={styles.warn}>Could not load torque details — tap to retry</Text></TouchableOpacity>}
       {open && data && (
         <View>
           {!!data.prosthesis_changed_note && <Text style={styles.warn} testID="torque-prosthesis-changed">{data.prosthesis_changed_note}</Text>}
           {isLocked ? (
             <View style={styles.rowBetween}>
               <Text style={[styles.small, { flex: 1 }]}>Recorded values (read-only).</Text>
-              {!!data.can_edit && <TouchableOpacity style={styles.editBtn} onPress={() => setLocked(false)} testID={`torque-edit-${context}`}><Ionicons name="create-outline" size={16} color="#4527A0" /><Text style={styles.linkText}>Edit</Text></TouchableOpacity>}
+              {!!data.can_edit && <TouchableOpacity accessibilityRole="button" style={styles.editBtn} onPress={() => setLocked(false)} testID={`torque-edit-${context}`}><Ionicons name="create-outline" size={16} color="#4527A0" /><Text style={styles.linkText}>Edit</Text></TouchableOpacity>}
             </View>
           ) : <Text style={styles.small}>{"Manufacturer's recommended torque is shown for reference. Enter the value read off your torque wrench."}</Text>}
-          {!!lockable && !locked && hasRecords && <TouchableOpacity style={styles.editBtn} onPress={() => { setLocked(true); load(); }} testID={`torque-cancel-edit-${context}`}><Text style={styles.linkText}>Cancel editing</Text></TouchableOpacity>}
+          {!!lockable && !locked && hasRecords && <TouchableOpacity accessibilityRole="button" style={styles.editBtn} onPress={() => { setLocked(true); load(); }} testID={`torque-cancel-edit-${context}`}><Text style={styles.linkText}>Cancel editing</Text></TouchableOpacity>}
           {canEdit && anyTorque && <WrenchBlock value={wrench} onChange={setWrench} />}
-          {canEdit && anyTorque && <TouchableOpacity onPress={tickAll} style={styles.tickAll} testID="tick-all-retorque"><Ionicons name="checkmark-done" size={16} color="#4527A0" /><Text style={styles.linkText}>Tick for all screws: re-tightened after 10 minutes</Text></TouchableOpacity>}
+          {canEdit && anyTorque && <TouchableOpacity accessibilityRole="button" onPress={tickAll} style={styles.tickAll} testID="tick-all-retorque"><Ionicons name="checkmark-done" size={16} color="#4527A0" /><Text style={styles.linkText}>Tick for all screws: re-tightened after 10 minutes</Text></TouchableOpacity>}
           {shown.length === 0 && <Text style={styles.small}>No implants for this section.</Text>}
           {isLocked && shown.map((c) => (
             <View key={c.fdi} style={styles.sumCard} testID={`torque-summary-${context}-${c.fdi}`}>
-              <Text style={styles.cardTitle}>FDI {c.fdi}{[c.brand, c.system].filter(Boolean).length ? ` · ${[c.brand, c.system].filter(Boolean).join(' ')}` : ''}</Text>
+              <Text accessibilityRole="header" style={styles.cardTitle}>FDI {c.fdi}{[c.brand, c.system].filter(Boolean).length ? ` · ${[c.brand, c.system].filter(Boolean).join(' ')}` : ''}</Text>
               {c.healing_abutment_placed && showHealingToggle ? <Text style={styles.small}>Healing abutment placed — no torque</Text>
                 : c.joints.filter((j) => j.record).length === 0 ? <Text style={styles.small}>Not recorded</Text>
                 : c.joints.filter((j) => j.record).map((j) => (
@@ -271,14 +271,14 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
           ))}
           {!isLocked && shown.map((c) => (
             <View key={c.fdi} style={styles.card} testID={`torque-card-${c.fdi}`}>
-              <Text style={styles.cardTitle}>FDI {c.fdi} · {[c.brand, c.system].filter(Boolean).join(' ')}{c.diameter ? ` · ${c.diameter} × ${c.length} mm` : ''}</Text>
+              <Text accessibilityRole="header" style={styles.cardTitle}>FDI {c.fdi} · {[c.brand, c.system].filter(Boolean).join(' ')}{c.diameter ? ` · ${c.diameter} × ${c.length} mm` : ''}</Text>
               {insertionOf(c) != null && <Text style={styles.small}>Insertion torque {insertionOf(c)} Ncm</Text>}
               {!!data.loading?.[c.fdi]?.label && <Text style={styles.loadText}>{data.loading[c.fdi].label}{data.loading[c.fdi].loading_date ? ` · ${data.loading[c.fdi].loading_date}` : ''}{data.loading[c.fdi].final_loading_date ? `\nFinal loading · ${data.loading[c.fdi].final_loading_date}` : ''}</Text>}
               {showHealingToggle && (<>
                 <Text style={styles.label}>Placed on this implant in Phase 3</Text>
                 <View style={styles.chips}>
                   {([[false, 'Provisional Prosthesis'], [true, 'Healing Abutment']] as const).map(([v, l]) => (
-                    <TouchableOpacity key={l} disabled={!canEdit} style={[styles.chip, !!c.healing_abutment_placed === v && styles.chipOn]}
+                    <TouchableOpacity accessibilityRole="button" key={l} disabled={!canEdit} style={[styles.chip, !!c.healing_abutment_placed === v && styles.chipOn]}
                       onPress={() => setCard(c.fdi, { healing_abutment_placed: v })} testID={`ha-placed-${c.fdi}-${v ? 'ha' : 'prov'}`}>
                       <Text style={[styles.chipText, !!c.healing_abutment_placed === v && styles.chipTextOn]}>{l}</Text>
                     </TouchableOpacity>))}
@@ -291,8 +291,8 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
                 {(c.retention === 'mua_screw' || c.retention === 'bar_on_mua') && (
                   <View style={styles.chips}>
                     {([[false, 'Straight multi-unit'], [true, 'Angled multi-unit']] as const).map(([v, l]) => (
-                      <TouchableOpacity key={l} disabled={!canEdit} style={[styles.chip, c.mua_angled === v && styles.chipOn]} onPress={() => changeAngled(c, v)}><Text style={[styles.chipText, c.mua_angled === v && styles.chipTextOn]}>{l}</Text></TouchableOpacity>))}
-                    {c.joints.some((j) => j.carry_forward) && <TouchableOpacity disabled={!canEdit} style={[styles.chip, c.mua_changed && styles.chipOn]} onPress={() => setCard(c.fdi, { mua_changed: !c.mua_changed })}><Text style={[styles.chipText, c.mua_changed && styles.chipTextOn]}>Abutment changed</Text></TouchableOpacity>}
+                      <TouchableOpacity accessibilityRole="button" key={l} disabled={!canEdit} style={[styles.chip, c.mua_angled === v && styles.chipOn]} onPress={() => changeAngled(c, v)}><Text style={[styles.chipText, c.mua_angled === v && styles.chipTextOn]}>{l}</Text></TouchableOpacity>))}
+                    {c.joints.some((j) => j.carry_forward) && <TouchableOpacity accessibilityRole="button" disabled={!canEdit} style={[styles.chip, c.mua_changed && styles.chipOn]} onPress={() => setCard(c.fdi, { mua_changed: !c.mua_changed })}><Text style={[styles.chipText, c.mua_changed && styles.chipTextOn]}>Abutment changed</Text></TouchableOpacity>}
                   </View>)}
                 {c.joints.length === 0 && <Text style={styles.small}>No screw joint</Text>}
                 {c.joints.map((j) => {
@@ -311,21 +311,21 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
                         </View>)}
                       {editable(c, j) && (<>
                         <View style={styles.rowInput}>
-                          <TextInput style={[styles.input, { flex: 1 }]} keyboardType="number-pad" placeholder="Tightening torque" value={st.applied} editable={canEdit && st.method === 'torque_wrench'}
+                          <TextInput accessibilityLabel="Tightening torque" style={[styles.input, { flex: 1 }]} keyboardType="number-pad" placeholder="Tightening torque" value={st.applied} editable={canEdit && st.method === 'torque_wrench'}
                             onChangeText={(x) => setJ(key, { applied: x.replace(/[^0-9]/g, '').slice(0, 2), reason_code: null })} testID={`torque-input-${c.fdi}-${j.kind}`} />
                           <Text style={styles.unit}>Ncm</Text>
-                          {shown.length > 1 && canEdit && !!st.applied && <TouchableOpacity onPress={() => copySame(c, j)} testID={`copy-${c.fdi}-${j.kind}`}><Text style={styles.linkText}>Copy to same component</Text></TouchableOpacity>}
+                          {shown.length > 1 && canEdit && !!st.applied && <TouchableOpacity accessibilityRole="button" onPress={() => copySame(c, j)} testID={`copy-${c.fdi}-${j.kind}`}><Text style={styles.linkText}>Copy to same component</Text></TouchableOpacity>}
                         </View>
-                        <View style={styles.chips}>{METHODS.map(([m, l]) => <TouchableOpacity key={m} disabled={!canEdit} style={[styles.chipS, st.method === m && styles.chipOn]} onPress={() => setJ(key, { method: m, applied: m === 'torque_wrench' ? st.applied : '', reason_code: null })}><Text style={[styles.chipText, st.method === m && styles.chipTextOn]}>{l}</Text></TouchableOpacity>)}</View>
+                        <View style={styles.chips}>{METHODS.map(([m, l]) => <TouchableOpacity accessibilityRole="button" key={m} disabled={!canEdit} style={[styles.chipS, st.method === m && styles.chipOn]} onPress={() => setJ(key, { method: m, applied: m === 'torque_wrench' ? st.applied : '', reason_code: null })}><Text style={[styles.chipText, st.method === m && styles.chipTextOn]}>{l}</Text></TouchableOpacity>)}</View>
                         {w.map((x) => <Text key={x.code} style={styles.warn} testID={`warn-${x.code}-${c.fdi}`}>{x.msg}</Text>)}
                         {!!st.reason_code && <Text style={styles.small}>Reason: {meta?.reasons.find((r) => r.code === st.reason_code)?.label}{st.pending_final_torque ? ' · bring to full torque later' : ''}</Text>}
-                        {w.length > 0 && canEdit && <TouchableOpacity onPress={() => setSheet({ key, warns: w })}><Text style={styles.linkText}>{st.reason_code ? 'Change reason' : 'Choose reason'}</Text></TouchableOpacity>}
+                        {w.length > 0 && canEdit && <TouchableOpacity accessibilityRole="button" onPress={() => setSheet({ key, warns: w })}><Text style={styles.linkText}>{st.reason_code ? 'Change reason' : 'Choose reason'}</Text></TouchableOpacity>}
                         {st.method === 'torque_wrench' && (
-                          <TouchableOpacity disabled={!canEdit} style={styles.tick} onPress={() => setJ(key, { retorqued_10min: !st.retorqued_10min })} testID={`retorque-${c.fdi}-${j.kind}`}>
+                          <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(st.retorqued_10min) }} disabled={!canEdit} style={styles.tick} onPress={() => setJ(key, { retorqued_10min: !st.retorqued_10min })} testID={`retorque-${c.fdi}-${j.kind}`}>
                             <Ionicons name={st.retorqued_10min ? 'checkbox' : 'square-outline'} size={20} color="#4527A0" /><Text style={styles.small}>Re-tightened after 10 minutes</Text></TouchableOpacity>)}
                         {j.new_screw_offered && (
                           <View style={styles.rowBetween}><Text style={styles.small}>New screw used</Text>
-                            <View style={styles.chips}>{([[true, 'Yes'], [false, 'No']] as const).map(([v, l]) => <TouchableOpacity key={l} disabled={!canEdit} style={[styles.chipS, st.new_screw === v && styles.chipOn]} onPress={() => setJ(key, { new_screw: v })} testID={`newscrew-${c.fdi}-${l}`}><Text style={[styles.chipText, st.new_screw === v && styles.chipTextOn]}>{l}</Text></TouchableOpacity>)}</View></View>)}
+                            <View style={styles.chips}>{([[true, 'Yes'], [false, 'No']] as const).map(([v, l]) => <TouchableOpacity accessibilityRole="button" key={l} disabled={!canEdit} style={[styles.chipS, st.new_screw === v && styles.chipOn]} onPress={() => setJ(key, { new_screw: v })} testID={`newscrew-${c.fdi}-${l}`}><Text style={[styles.chipText, st.new_screw === v && styles.chipTextOn]}>{l}</Text></TouchableOpacity>)}</View></View>)}
                       </>)}
                       {j.kind === 'abutment_screw' && <Text style={styles.tiny}>Crown cemented — no screw torque</Text>}
                     </View>);
@@ -333,16 +333,16 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
                 {c.retention === 'cement' && (
                   <View style={styles.cement} testID={`cement-${c.fdi}`}>
                     <Text style={styles.label}>Cement (optional)</Text>
-                    <View style={styles.chips}>{(meta?.cements || []).map((t) => <TouchableOpacity key={t} disabled={!canEdit} style={[styles.chipS, c.cement?.type === t && styles.chipOn]} onPress={() => setCard(c.fdi, { cement: { ...(c.cement || {}), type: c.cement?.type === t ? null : t } })}><Text style={[styles.chipText, c.cement?.type === t && styles.chipTextOn]}>{t}</Text></TouchableOpacity>)}</View>
-                    {c.cement?.type === 'Other' && <TextInput style={styles.input} placeholder="Cement name" value={c.cement?.other || ''} onChangeText={(x) => setCard(c.fdi, { cement: { ...c.cement, other: x } })} />}
-                    <TextInput style={styles.input} placeholder="Product name (optional)" value={c.cement?.product || ''} editable={canEdit} onChangeText={(x) => setCard(c.fdi, { cement: { ...(c.cement || {}), product: x } })} />
+                    <View style={styles.chips}>{(meta?.cements || []).map((t) => <TouchableOpacity accessibilityRole="button" key={t} disabled={!canEdit} style={[styles.chipS, c.cement?.type === t && styles.chipOn]} onPress={() => setCard(c.fdi, { cement: { ...(c.cement || {}), type: c.cement?.type === t ? null : t } })}><Text style={[styles.chipText, c.cement?.type === t && styles.chipTextOn]}>{t}</Text></TouchableOpacity>)}</View>
+                    {c.cement?.type === 'Other' && <TextInput accessibilityLabel="Cement name" style={styles.input} placeholder="Cement name" value={c.cement?.other || ''} onChangeText={(x) => setCard(c.fdi, { cement: { ...c.cement, other: x } })} />}
+                    <TextInput accessibilityLabel="Product name (optional)" style={styles.input} placeholder="Product name (optional)" value={c.cement?.product || ''} editable={canEdit} onChangeText={(x) => setCard(c.fdi, { cement: { ...(c.cement || {}), product: x } })} />
                   </View>)}
               </>)}
             </View>
           ))}
           <View style={styles.rowBetween}>
-            <TouchableOpacity onPress={() => setHist(true)} testID="torque-history-btn"><Text style={styles.linkText}>Torque history</Text></TouchableOpacity>
-            {canEdit && !deferred && shown.length > 0 && <TouchableOpacity style={[styles.saveBtn, saving && { opacity: 0.5 }]} disabled={saving} onPress={save} testID={`torque-save-${context}`}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setHist(true)} testID="torque-history-btn"><Text style={styles.linkText}>Torque history</Text></TouchableOpacity>
+            {canEdit && !deferred && shown.length > 0 && <TouchableOpacity accessibilityRole="button" style={[styles.saveBtn, saving && { opacity: 0.5 }]} disabled={saving} onPress={save} testID={`torque-save-${context}`}>
               {saving ? <ActivityIndicator color="#FFF" /> : <Text style={styles.saveText}>Save torque</Text>}</TouchableOpacity>}
           </View>
         </View>
@@ -353,18 +353,18 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
             {sheet?.warns.filter((x) => x.msg).map((x) => <Text key={x.code} style={styles.warn}>{x.msg}</Text>)}
             <Text style={styles.label}>Reason</Text>
             {sheet && reasonsFor(sheet.warns.map((x) => x.code)).map((r) => (
-              <TouchableOpacity key={r.code} style={[styles.reason, js[sheet.key]?.reason_code === r.code && styles.chipOn]} onPress={() => setJ(sheet.key, { reason_code: r.code })} testID={`reason-${r.code}`}>
+              <TouchableOpacity accessibilityRole="button" key={r.code} style={[styles.reason, js[sheet.key]?.reason_code === r.code && styles.chipOn]} onPress={() => setJ(sheet.key, { reason_code: r.code })} testID={`reason-${r.code}`}>
                 <Text style={[styles.chipText, js[sheet.key]?.reason_code === r.code && styles.chipTextOn]}>{r.label}</Text></TouchableOpacity>))}
-            {sheet && js[sheet.key]?.reason_code === 'other' && <TextInput style={styles.input} placeholder="Note (required)" value={js[sheet.key]?.reason_note || ''} onChangeText={(x) => setJ(sheet.key, { reason_note: x.slice(0, 300) })} testID="reason-note" />}
+            {sheet && js[sheet.key]?.reason_code === 'other' && <TextInput accessibilityLabel="Note (required)" style={styles.input} placeholder="Note (required)" value={js[sheet.key]?.reason_note || ''} onChangeText={(x) => setJ(sheet.key, { reason_note: x.slice(0, 300) })} testID="reason-note" />}
             {sheet?.warns.some((x) => x.code === 'W1') && (
               <View style={styles.rowBetween}><Text style={styles.small}>Bring to full torque later</Text>
                 <Switch value={!!js[sheet.key]?.pending_final_torque || js[sheet.key]?.reason_code === 'low_primary_stability'} onValueChange={(v) => setJ(sheet.key, { pending_final_torque: v })} testID="pending-switch" /></View>)}
           </ScrollView>
-          <TouchableOpacity style={[styles.saveBtn, !(sheet && js[sheet.key]?.reason_code) && { opacity: 0.5 }]} disabled={!(sheet && js[sheet.key]?.reason_code) || (js[sheet!.key]?.reason_code === 'other' && !js[sheet!.key]?.reason_note)}
+          <TouchableOpacity accessibilityRole="button" style={[styles.saveBtn, !(sheet && js[sheet.key]?.reason_code) && { opacity: 0.5 }]} disabled={!(sheet && js[sheet.key]?.reason_code) || (js[sheet!.key]?.reason_code === 'other' && !js[sheet!.key]?.reason_note)}
             onPress={() => { if (sheet && js[sheet.key]?.reason_code === 'low_primary_stability') setJ(sheet.key, { pending_final_torque: true }); setSheet(null); }} testID="reason-done">
             <Text style={styles.saveText}>Done</Text></TouchableOpacity>
           {sheet?.blank && (
-            <TouchableOpacity style={[styles.editBtn, { alignSelf: 'center', marginTop: 10 }]} onPress={() => { setJ(sheet.key, { later: true, reason_code: null }); setSheet(null); }} testID="reason-later">
+            <TouchableOpacity accessibilityRole="button" style={[styles.editBtn, { alignSelf: 'center', marginTop: 10 }]} onPress={() => { setJ(sheet.key, { later: true, reason_code: null }); setSheet(null); }} testID="reason-later">
               <Text style={styles.linkText}>Record later</Text></TouchableOpacity>)}
           {sheet?.blank && <Text style={[styles.small, { textAlign: 'center' }]}>{deferred ? 'Then tap Submit again.' : 'Then tap Save again.'}</Text>}
         </View></View>

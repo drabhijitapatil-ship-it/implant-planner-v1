@@ -227,7 +227,7 @@ export default function RescheduleModal({
               <Text style={s.title}>Reschedule surgery</Text>
               {patientName ? <Text style={s.subtitle} numberOfLines={1}>{patientName}</Text> : null}
             </View>
-            <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} testID="reschedule-close">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} testID="reschedule-close">
               <Ionicons name="close" size={22} color="#546E7A" />
             </TouchableOpacity>
           </View>
@@ -243,7 +243,7 @@ export default function RescheduleModal({
             ) : null}
 
             <Text style={s.label}>New date</Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[s.dateRow, dateError && s.inputError]}
               onPress={() => setShowCalendar(v => !v)}
               activeOpacity={0.7}
@@ -300,7 +300,7 @@ export default function RescheduleModal({
                 const active = newTime === slot.value;
                 const booked = isSlotBooked(slot.value);
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={slot.value}
                     style={[s.slot, active && s.slotActive, booked && !active && s.slotBooked]}
                     onPress={() => setNewTime(slot.value)}
@@ -334,7 +334,7 @@ export default function RescheduleModal({
             ) : null}
 
             <Text style={s.label}>Reason for reschedule <Text style={s.required}>*</Text></Text>
-            <TextInput
+            <TextInput accessibilityLabel="Reason for reschedule"
               value={reason}
               onChangeText={setReason}
               placeholder="e.g. Patient requested due to travel, equipment delay…"
@@ -349,10 +349,10 @@ export default function RescheduleModal({
           </ScrollView>
 
           <View style={s.footer}>
-            <TouchableOpacity style={s.cancelBtn} onPress={onClose} disabled={submitting} testID="reschedule-cancel">
+            <TouchableOpacity accessibilityRole="button" style={s.cancelBtn} onPress={onClose} disabled={submitting} testID="reschedule-cancel">
               <Text style={s.cancelTxt}>Cancel</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[s.submitBtn, !canSubmit && s.submitBtnDisabled]}
               onPress={onSubmit}
               disabled={!canSubmit}

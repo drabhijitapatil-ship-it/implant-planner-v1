@@ -118,11 +118,11 @@ export default function AskImplanrAIFab() {
                   <Ionicons name="sparkles" size={18} color="#1565C0" />
                 </View>
                 <View>
-                  <Text style={styles.headerTitle}>Ask Implanr AI</Text>
+                  <Text accessibilityRole="header" style={styles.headerTitle}>Ask Implanr AI</Text>
                   <Text style={styles.headerSub}>Your personal assistant</Text>
                 </View>
               </View>
-              <TouchableOpacity onPress={() => setOpen(false)} testID="ask-implanr-close" hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setOpen(false)} testID="ask-implanr-close" hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}>
                 <Ionicons name="close" size={24} color="#37474F" />
               </TouchableOpacity>
             </View>
@@ -163,7 +163,7 @@ export default function AskImplanrAIFab() {
             </ScrollView>
 
             <View style={[styles.inputRow, { paddingBottom: 10 + Math.max(insets.bottom, 8) }]}>
-              <TextInput
+              <TextInput accessibilityLabel="Ask anything about the app, your cases, or implants"
                 style={styles.input}
                 value={input}
                 onChangeText={setInput}
@@ -173,7 +173,7 @@ export default function AskImplanrAIFab() {
                 onSubmitEditing={send}
                 testID="ask-implanr-input"
               />
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Ask implanr send"
                 style={[styles.sendBtn, (!input.trim() || busy) && { opacity: 0.4 }]}
                 onPress={send}
                 disabled={!input.trim() || busy}

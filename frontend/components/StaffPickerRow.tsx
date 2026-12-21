@@ -75,7 +75,7 @@ export default function StaffPickerRow({
           <Text style={styles.value}>{name || 'Not assigned'}</Text>
         </View>
         {canChange && (
-          <TouchableOpacity onPress={toggle} style={styles.changeBtn} testID={`staff-change-${slot}`}>
+          <TouchableOpacity accessibilityRole="button" onPress={toggle} style={styles.changeBtn} testID={`staff-change-${slot}`}>
             {saving ? <ActivityIndicator size="small" color="#1565C0" /> : (
               <>
                 <Text style={styles.changeTxt}>Change</Text>
@@ -97,7 +97,7 @@ export default function StaffPickerRow({
                 const uid = u._id || u.id;
                 const selected = uid === currentId;
                 return (
-                  <TouchableOpacity key={uid} style={[styles.item, selected && styles.itemSel]} onPress={() => pick(u)} disabled={saving}>
+                  <TouchableOpacity accessibilityRole="button" key={uid} style={[styles.item, selected && styles.itemSel]} onPress={() => pick(u)} disabled={saving}>
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.itemName, selected && { color: '#1565C0' }]}>{u.name}</Text>
                       {!!u.email && <Text style={styles.itemSub}>{u.email}</Text>}

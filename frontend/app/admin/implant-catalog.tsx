@@ -417,7 +417,7 @@ export default function ImplantCatalogAdmin() {
         {/* ── Cascading dropdowns ── */}
         <View style={s.dropdownGroup}>
           <Text style={s.dropdownLabel}>Implant Company</Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={s.dropdown}
             onPress={() => setPickerKind('brand')}
             data-testid="catalog-brand-dropdown"
@@ -443,7 +443,7 @@ export default function ImplantCatalogAdmin() {
         {showFamilyDropdown && (
           <View style={s.dropdownGroup}>
             <Text style={s.dropdownLabel}>Implant System</Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.dropdown}
               onPress={() => setPickerKind('family')}
               data-testid="catalog-family-dropdown"
@@ -468,7 +468,7 @@ export default function ImplantCatalogAdmin() {
                   const variant = f.variants[0];
                   const active = selectedFamily === f.family;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={f.family}
                       style={[s.systemChip, active && s.systemChipActive]}
                       onPress={() => {
@@ -497,7 +497,7 @@ export default function ImplantCatalogAdmin() {
         {showVariantDropdown && (
           <View style={s.dropdownGroup}>
             <Text style={s.dropdownLabel}>Variant</Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.dropdown}
               onPress={() => setPickerKind('variant')}
               data-testid="catalog-variant-dropdown"
@@ -518,7 +518,7 @@ export default function ImplantCatalogAdmin() {
         {requiresBltPlatformPick && (
           <View style={s.dropdownGroup} testID="catalog-blt-platform-group">
             <Text style={s.dropdownLabel}>Platform</Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.dropdown}
               onPress={() => setPickerKind('blt_platform')}
               testID="catalog-blt-platform-dropdown"
@@ -545,7 +545,7 @@ export default function ImplantCatalogAdmin() {
               </View>
               {canEdit && (
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={s.editBtn}
                     onPress={() => router.push({ pathname: '/admin/implant-catalog-edit', params: { key: selected.key } })}
                     data-testid="catalog-edit-btn"
@@ -553,7 +553,7 @@ export default function ImplantCatalogAdmin() {
                     <Ionicons name="create-outline" size={16} color="#0277BD" />
                     <Text style={s.editBtnText}>Edit</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={s.deleteSysBtn}
                     onPress={() => deleteSelectedSystem()}
                     data-testid="catalog-delete-system-btn"
@@ -654,7 +654,7 @@ export default function ImplantCatalogAdmin() {
                 placeholderTextColor="#aaa"
                 data-testid="implanr-ai-question"
               />
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.aiButton, (!question.trim() || aiLoading) && { opacity: 0.5 }]}
                 onPress={ask}
                 disabled={!question.trim() || aiLoading}
@@ -687,7 +687,7 @@ export default function ImplantCatalogAdmin() {
   const gridJsx = (
     <>
         {/* ── Collapsible visual grid (browse fallback) ── */}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={s.gridToggle}
           onPress={() => setGridOpen(o => !o)}
           data-testid="catalog-grid-toggle"
@@ -703,7 +703,7 @@ export default function ImplantCatalogAdmin() {
             {systems.map(sys => {
               const active = selectedKey === sys.key;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={sys.key}
                   style={[s.gridCard, active && s.gridCardActive]}
                   onPress={() => {
@@ -731,13 +731,13 @@ export default function ImplantCatalogAdmin() {
         <View style={s.headerTopRow}>
           <BackButton />
           <View style={s.headerTitleBlock}>
-            <Text style={s.headerTitle}>Implant Database</Text>
+            <Text accessibilityRole="header" style={s.headerTitle}>Implant Database</Text>
             <Text style={s.headerSub}>Implanr AI Knowledge Base</Text>
           </View>
           {/* iter-159: Right-slot "+" pill (Implant In-Charge / Administrator only)
               replaces the previous full-width "Add Implant System" button below. */}
           {canEdit ? (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.addCircleBtn}
               onPress={() => router.push('/admin/implant-catalog-edit')}
               testID="catalog-add-new"
@@ -753,7 +753,7 @@ export default function ImplantCatalogAdmin() {
         </View>
 
         <View style={s.tabRow}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={s.tabPill}
             onPress={() => router.push('/ask-implanr')}
             testID="catalog-open-ask-ai"
@@ -762,7 +762,7 @@ export default function ImplantCatalogAdmin() {
             <Ionicons name="sparkles" size={16} color="#0277BD" />
             <Text style={s.tabPillTextAi}>Ask Implanr AI</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={s.tabPillCompare}
             onPress={() => router.push('/admin/implant-compare')}
             testID="catalog-open-compare"
@@ -772,7 +772,7 @@ export default function ImplantCatalogAdmin() {
             <Text style={s.tabPillTextCompare}>Compare</Text>
           </TouchableOpacity>
           {(user?.role === 'administrator' || user?.role === 'super_admin') && (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.tabPillLibrary}
               onPress={() => router.push('/admin/implant-library')}
               testID="catalog-open-library"
@@ -829,7 +829,7 @@ export default function ImplantCatalogAdmin() {
             modal card. The card itself is a sibling View — taps on the card or
             its FlatList rows no longer bubble up to dismiss the modal. */}
         <View style={[s.modalBackdrop, isTablet && s.modalBackdropTablet]}>
-          <Pressable
+          <Pressable accessibilityRole="button" accessibilityLabel="Dismiss"
             style={StyleSheet.absoluteFill}
             onPress={() => setPickerKind(null)}
             data-testid="catalog-picker-backdrop"
@@ -837,8 +837,8 @@ export default function ImplantCatalogAdmin() {
           {/* iPad: centered dialog instead of the phone bottom-sheet. */}
           <View style={[s.modalCard, isTablet && s.modalCardTablet]} onStartShouldSetResponder={() => true}>
             <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>{pickerTitle}</Text>
-              <TouchableOpacity onPress={() => setPickerKind(null)} data-testid="catalog-picker-close">
+              <Text accessibilityRole="header" style={s.modalTitle}>{pickerTitle}</Text>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setPickerKind(null)} data-testid="catalog-picker-close">
                 <Ionicons name="close" size={22} color="#607D8B" />
               </TouchableOpacity>
             </View>
@@ -853,7 +853,7 @@ export default function ImplantCatalogAdmin() {
                   (pickerKind === 'blt_platform' && item.value === selectedBltPlatformOpt);
                 return (
                   <View style={[s.pickerRow, active && s.pickerRowActive]}>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}
                       onPress={() => {
                         if (pickerKind === 'brand') setSelectedBrand(item.value);
@@ -875,7 +875,7 @@ export default function ImplantCatalogAdmin() {
                         Only shown in the brand picker; family/variant deletes happen
                         from the detail card. */}
                     {pickerKind === 'brand' && canEdit && (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete"
                         onPress={() => deleteBrand(item.value)}
                         style={s.pickerTrashBtn}
                         data-testid={`catalog-picker-delete-brand-${item.value}`}
@@ -898,7 +898,7 @@ export default function ImplantCatalogAdmin() {
 // ── Sub-components ────────────────────────────────────────────────────────
 const SectionBlock: React.FC<{ title: string; children: React.ReactNode; style?: object }> = ({ title, children, style }) => (
   <View style={[s.section, style]}>
-    <Text style={s.sectionTitle}>{title}</Text>
+    <Text accessibilityRole="header" style={s.sectionTitle}>{title}</Text>
     {children}
   </View>
 );

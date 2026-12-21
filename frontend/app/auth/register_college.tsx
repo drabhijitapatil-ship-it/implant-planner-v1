@@ -124,7 +124,7 @@ function CollegeRegisterScreen() {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
 
-            <TouchableOpacity style={s.backBtn} onPress={() => router.back()}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={s.backBtn} onPress={() => router.back()}>
               <Ionicons name="arrow-back" size={22} color="#1565C0" />
             </TouchableOpacity>
 
@@ -140,7 +140,7 @@ function CollegeRegisterScreen() {
               <Text style={s.label}>College Name *</Text>
 
               {!useManual ? (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[s.picker, errors.collegeName && s.inputErr]}
                   onPress={() => setShowCollegePicker(true)}
                 >
@@ -156,14 +156,14 @@ function CollegeRegisterScreen() {
                 </TouchableOpacity>
               ) : (
                 <View>
-                  <TextInput
+                  <TextInput accessibilityLabel="Enter college name"
                     style={[s.input, errors.collegeName && s.inputErr]}
                     placeholder="Enter college name"
                     value={manualCollegeName}
                     onChangeText={setManualCollegeName}
                     autoCapitalize="words"
                   />
-                  <TouchableOpacity style={s.switchBtn} onPress={() => { setUseManual(false); setManualCollegeName(''); }}>
+                  <TouchableOpacity accessibilityRole="button" style={s.switchBtn} onPress={() => { setUseManual(false); setManualCollegeName(''); }}>
                     <Ionicons name="search" size={14} color="#1565C0" />
                     <Text style={s.switchTxt}>Search from list instead</Text>
                   </TouchableOpacity>
@@ -181,14 +181,14 @@ function CollegeRegisterScreen() {
                 )}
                 <Text style={[s.lockedTxt, state ? s.lockedTxtFilled : null]}>{state || 'Auto-filled from college selection'}</Text>
                 {state && (
-                  <TouchableOpacity onPress={() => setState('')}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" onPress={() => setState('')}>
                     <Ionicons name="pencil-outline" size={16} color="#90A4AE" />
                   </TouchableOpacity>
                 )}
               </View>
               {/* Manual state input if cleared */}
               {useManual || !state ? (
-                <TextInput
+                <TextInput accessibilityLabel="Enter state"
                   style={[s.input, { marginTop: 6 }, errors.state && s.inputErr]}
                   placeholder="Enter state"
                   value={state}
@@ -201,16 +201,16 @@ function CollegeRegisterScreen() {
               {/* ── Implant In-Charge Name ── */}
               <View style={s.labelRow}>
                 <Text style={s.label}>Implant In-Charge Name *</Text>
-                <TouchableOpacity onPress={() => setInfoModal('incharge')}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => setInfoModal('incharge')}>
                   <Ionicons name="information-circle-outline" size={19} color="#1565C0" />
                 </TouchableOpacity>
               </View>
               <View style={s.prefixRow}>
-                <TouchableOpacity style={s.prefixBtn} onPress={() => setShowPrefixPicker(true)}>
+                <TouchableOpacity accessibilityRole="button" style={s.prefixBtn} onPress={() => setShowPrefixPicker(true)}>
                   <Text style={s.prefixTxt}>{prefix}</Text>
                   <Ionicons name="chevron-down" size={14} color="#666" />
                 </TouchableOpacity>
-                <TextInput
+                <TextInput accessibilityLabel="Full name"
                   style={[s.nameInput, errors.inchargeName && s.inputErr]}
                   placeholder="Full name"
                   value={inchargeName}
@@ -223,7 +223,7 @@ function CollegeRegisterScreen() {
               {/* ── Email ── */}
               <View style={s.labelRow}>
                 <Text style={s.label}>Email *</Text>
-                <TouchableOpacity onPress={() => setInfoModal('email')}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => setInfoModal('email')}>
                   <Ionicons name="information-circle-outline" size={19} color="#1565C0" />
                 </TouchableOpacity>
               </View>
@@ -241,7 +241,7 @@ function CollegeRegisterScreen() {
               {/* ── Number of Users ── */}
               <View style={s.labelRow}>
                 <Text style={s.label}>Number of People Using the App *</Text>
-                <TouchableOpacity onPress={() => setInfoModal('users')}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => setInfoModal('users')}>
                   <Ionicons name="information-circle-outline" size={19} color="#1565C0" />
                 </TouchableOpacity>
               </View>
@@ -257,7 +257,7 @@ function CollegeRegisterScreen() {
               {/* ── Password ── */}
               <Text style={s.label}>Create Password *</Text>
               <View style={[s.pwRow, errors.password && s.inputErr]}>
-                <TextInput
+                <TextInput accessibilityLabel="Password"
                   style={s.pwInput}
                   placeholder="Min. 8 characters"
                   value={password}
@@ -265,7 +265,7 @@ function CollegeRegisterScreen() {
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
                 />
-                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} onPress={() => setShowPassword(!showPassword)}>
                   <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
                 </TouchableOpacity>
               </View>
@@ -273,7 +273,7 @@ function CollegeRegisterScreen() {
 
               <Text style={s.label}>Confirm Password *</Text>
               <View style={[s.pwRow, errors.confirmPassword && s.inputErr]}>
-                <TextInput
+                <TextInput accessibilityLabel="Confirm password"
                   style={s.pwInput}
                   placeholder="Re-enter password"
                   value={confirmPassword}
@@ -281,14 +281,14 @@ function CollegeRegisterScreen() {
                   secureTextEntry={!showConfirm}
                   autoCapitalize="none"
                 />
-                <TouchableOpacity onPress={() => setShowConfirm(!showConfirm)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={showConfirm ? "Hide password" : "Show password"} onPress={() => setShowConfirm(!showConfirm)}>
                   <Ionicons name={showConfirm ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
                 </TouchableOpacity>
               </View>
               {errors.confirmPassword ? <Text style={s.err}>{errors.confirmPassword}</Text> : null}
 
               {/* ── Terms ── */}
-              <TouchableOpacity style={s.termsRow} onPress={() => setTermsAccepted(!termsAccepted)} activeOpacity={0.8}>
+              <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(termsAccepted) }} style={s.termsRow} onPress={() => setTermsAccepted(!termsAccepted)} activeOpacity={0.8}>
                 <Ionicons
                   name={termsAccepted ? 'checkbox' : 'square-outline'}
                   size={22}
@@ -304,7 +304,7 @@ function CollegeRegisterScreen() {
               {errors.terms ? <Text style={s.err}>{errors.terms}</Text> : null}
 
               {/* ── Submit ── */}
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.submitBtn, loading && s.btnDisabled]}
                 onPress={handleSignup}
                 disabled={loading}
@@ -315,7 +315,7 @@ function CollegeRegisterScreen() {
                 }
               </TouchableOpacity>
 
-              <TouchableOpacity style={s.loginLink} onPress={() => router.replace('/auth/login')}>
+              <TouchableOpacity accessibilityRole="button" style={s.loginLink} onPress={() => router.replace('/auth/login')}>
                 <Text style={s.loginLinkTxt}>Already have an account? Sign In</Text>
               </TouchableOpacity>
             </View>
@@ -329,7 +329,7 @@ function CollegeRegisterScreen() {
           <View style={s.sheet}>
             <View style={s.sheetHeader}>
               <Text style={s.sheetTitle}>Select Your College</Text>
-              <TouchableOpacity onPress={() => { setShowCollegePicker(false); setCollegeSearch(''); }}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => { setShowCollegePicker(false); setCollegeSearch(''); }}>
                 <Ionicons name="close" size={24} color="#333" />
               </TouchableOpacity>
             </View>
@@ -337,7 +337,7 @@ function CollegeRegisterScreen() {
             {/* Search bar */}
             <View style={s.searchRow}>
               <Ionicons name="search-outline" size={18} color="#90A4AE" style={{ marginRight: 8 }} />
-              <TextInput
+              <TextInput accessibilityLabel="Type college or state name"
                 style={s.searchInput}
                 placeholder="Type college or state name..."
                 value={collegeSearch}
@@ -353,7 +353,7 @@ function CollegeRegisterScreen() {
               keyExtractor={item => item.name}
               keyboardShouldPersistTaps="handled"
               renderItem={({ item }) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[s.collegeItem, selectedCollege?.name === item.name && s.collegeItemSel]}
                   onPress={() => handleSelectCollege(item)}
                 >
@@ -375,7 +375,7 @@ function CollegeRegisterScreen() {
                 </View>
               }
               ListFooterComponent={
-                <TouchableOpacity style={s.manualBtn} onPress={handleManualEntry}>
+                <TouchableOpacity accessibilityRole="button" style={s.manualBtn} onPress={handleManualEntry}>
                   <Ionicons name="pencil-outline" size={16} color="#1565C0" />
                   <Text style={s.manualTxt}>My college is not in this list</Text>
                 </TouchableOpacity>
@@ -387,10 +387,10 @@ function CollegeRegisterScreen() {
 
       {/* ── Prefix Picker ── */}
       <Modal visible={showPrefixPicker} animationType="fade" transparent>
-        <Pressable style={s.centeredOverlay} onPress={() => setShowPrefixPicker(false)}>
+        <Pressable accessible={false} style={s.centeredOverlay} onPress={() => setShowPrefixPicker(false)}>
           <View style={s.prefixSheet}>
             {PREFIXES.map(p => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={p}
                 style={[s.prefixItem, prefix === p && s.prefixItemSel]}
                 onPress={() => { setPrefix(p); setShowPrefixPicker(false); }}
@@ -404,7 +404,7 @@ function CollegeRegisterScreen() {
 
       {/* ── Info Modal ── */}
       <Modal visible={!!infoModal} animationType="fade" transparent>
-        <Pressable style={s.centeredOverlay} onPress={() => setInfoModal(null)}>
+        <Pressable accessible={false} style={s.centeredOverlay} onPress={() => setInfoModal(null)}>
           <View style={s.infoCard}>
             <Ionicons name="information-circle" size={28} color="#1565C0" style={{ marginBottom: 8 }} />
             {infoModal === 'incharge' ? (
@@ -429,7 +429,7 @@ function CollegeRegisterScreen() {
                 </Text>
               </>
             )}
-            <TouchableOpacity style={s.infoCloseBtn} onPress={() => setInfoModal(null)}>
+            <TouchableOpacity accessibilityRole="button" style={s.infoCloseBtn} onPress={() => setInfoModal(null)}>
               <Text style={s.infoCloseTxt}>Got it</Text>
             </TouchableOpacity>
           </View>
@@ -447,7 +447,7 @@ function CollegeRegisterScreen() {
             <Text style={s.successBody}>
               Your college workspace has been set up successfully. Sign in with your credentials to get started.
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.successBtn}
               onPress={() => {
                 setShowSuccess(false);

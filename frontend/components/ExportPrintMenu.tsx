@@ -120,21 +120,21 @@ export default function ExportPrintMenu({
         animationType="fade"
         onRequestClose={() => setOpen(false)}
       >
-        <Pressable
+        <Pressable accessible={false}
           style={styles.backdrop}
           onPress={() => (busy ? null : setOpen(false))}
           testID="export-print-backdrop"
           // @ts-ignore
           data-testid="export-print-backdrop"
         >
-          <Pressable style={styles.popover} onPress={() => {}}>
+          <Pressable accessible={false} style={styles.popover} onPress={() => {}}>
             <View style={styles.popoverHeader}>
               <Ionicons name="document-text-outline" size={18} color="#1565C0" />
               <Text style={styles.popoverTitle}>{popoverTitle}</Text>
             </View>
             <Text style={styles.popoverHint}>Choose how you want to output this document.</Text>
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.option, busy === 'export' && styles.optionDim]}
               onPress={() => handle('print')}
               disabled={!!busy}
@@ -156,7 +156,7 @@ export default function ExportPrintMenu({
               <Ionicons name="chevron-forward" size={16} color="#90A4AE" />
             </TouchableOpacity>
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.option, busy === 'print' && styles.optionDim]}
               onPress={() => handle('export')}
               disabled={!!busy}
@@ -178,7 +178,7 @@ export default function ExportPrintMenu({
               <Ionicons name="chevron-forward" size={16} color="#90A4AE" />
             </TouchableOpacity>
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.cancel}
               onPress={() => (busy ? null : setOpen(false))}
               disabled={!!busy}

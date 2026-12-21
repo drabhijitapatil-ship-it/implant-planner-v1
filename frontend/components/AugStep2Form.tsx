@@ -28,7 +28,7 @@ export const emptyAugStep2 = () => ({
 const YesNo = ({ value, onChange, testPrefix }: any) => (
   <View style={{ flexDirection: 'row', gap: 8 }}>
     {['Yes', 'No'].map(o => (
-      <TouchableOpacity key={o} style={[s.chip, value === o && s.chipActive]} onPress={() => onChange(o)} testID={`${testPrefix}-${o.toLowerCase()}`}>
+      <TouchableOpacity accessibilityRole="button" key={o} style={[s.chip, value === o && s.chipActive]} onPress={() => onChange(o)} testID={`${testPrefix}-${o.toLowerCase()}`}>
         <Text style={[s.chipText, value === o && s.chipTextActive]}>{o}</Text>
       </TouchableOpacity>
     ))}
@@ -55,7 +55,7 @@ export default function AugStep2Form({ value, onChange, testPrefix = 'p2aug' }: 
         <Text style={s.label}>Procedure performed <Text style={{ color: '#DC3545' }}>*</Text></Text>
         <AugDropdown options={AUGMENTATION_PROCEDURES} selected={v.procedures_performed} onChange={(x) => set({ procedures_performed: x })} testPrefix={`${testPrefix}-proc`} placeholder="Select procedure(s)…" />
         {v.procedures_performed.includes('Other') && (
-          <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Other procedure details..." value={v.procedure_other_text} onChangeText={(t) => set({ procedure_other_text: t })} testID={`${testPrefix}-proc-other`} />
+          <TextInput accessibilityLabel="Other procedure details" style={[s.input, { marginTop: 8 }]} placeholder="Other procedure details..." value={v.procedure_other_text} onChangeText={(t) => set({ procedure_other_text: t })} testID={`${testPrefix}-proc-other`} />
         )}
       </View>
 
@@ -77,7 +77,7 @@ export default function AugStep2Form({ value, onChange, testPrefix = 'p2aug' }: 
         <Text style={[s.label, { marginTop: 10 }]}>Other graft materials</Text>
         <AugDropdown options={OTHER_GRAFT_MATERIALS} selected={v.other_graft_materials} onChange={(x) => set({ other_graft_materials: x })} testPrefix={`${testPrefix}-material`} placeholder="Select graft material(s)…" />
         {v.other_graft_materials.includes('Other') && (
-          <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Other material details..." value={v.graft_material_other_text} onChangeText={(t) => set({ graft_material_other_text: t })} testID={`${testPrefix}-material-other`} />
+          <TextInput accessibilityLabel="Other material details" style={[s.input, { marginTop: 8 }]} placeholder="Other material details..." value={v.graft_material_other_text} onChangeText={(t) => set({ graft_material_other_text: t })} testID={`${testPrefix}-material-other`} />
         )}
       </View>
 
@@ -92,7 +92,7 @@ export default function AugStep2Form({ value, onChange, testPrefix = 'p2aug' }: 
             <Text style={s.label}>Membrane type(s)</Text>
             <AugDropdown options={MEMBRANE_TYPES} selected={v.membrane_types} onChange={(x) => set({ membrane_types: x })} testPrefix={`${testPrefix}-membrane-type`} placeholder="Select membrane type(s)…" />
             {v.membrane_types.includes('Other') && (
-              <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Other membrane details..." value={v.membrane_other_text} onChangeText={(t) => set({ membrane_other_text: t })} testID={`${testPrefix}-membrane-other`} />
+              <TextInput accessibilityLabel="Other membrane details" style={[s.input, { marginTop: 8 }]} placeholder="Other membrane details..." value={v.membrane_other_text} onChangeText={(t) => set({ membrane_other_text: t })} testID={`${testPrefix}-membrane-other`} />
             )}
           </View>
         )}
@@ -120,7 +120,7 @@ export default function AugStep2Form({ value, onChange, testPrefix = 'p2aug' }: 
             <AugDropdown options={SOFT_TISSUE_DONOR_SITES} selected={v.soft_tissue_donor_sites} onChange={(x) => set({ soft_tissue_donor_sites: x })} testPrefix={`${testPrefix}-stt-donor`} placeholder="Select donor site(s)…" />
             <Text style={[s.label, { marginTop: 8 }]}>Indication(s)</Text>
             <AugDropdown options={SOFT_TISSUE_INDICATIONS} selected={v.soft_tissue_indications} onChange={(x) => set({ soft_tissue_indications: x })} testPrefix={`${testPrefix}-stt-indication`} placeholder="Select indication(s)…" />
-            <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Other soft-tissue details..." value={v.soft_tissue_other_text} onChangeText={(t) => set({ soft_tissue_other_text: t })} testID={`${testPrefix}-stt-other`} />
+            <TextInput accessibilityLabel="Indication(s)" style={[s.input, { marginTop: 8 }]} placeholder="Other soft-tissue details..." value={v.soft_tissue_other_text} onChangeText={(t) => set({ soft_tissue_other_text: t })} testID={`${testPrefix}-stt-other`} />
           </View>
         )}
       </View>
@@ -132,7 +132,7 @@ export default function AugStep2Form({ value, onChange, testPrefix = 'p2aug' }: 
         </View>
         <AugDropdown options={HEALING_PROTOCOLS} selected={v.healing_protocol ? [v.healing_protocol] : []} onChange={(x) => set({ healing_protocol: x[0] || '' })} multi={false} testPrefix={`${testPrefix}-healing`} placeholder="Select healing period…" />
         {v.healing_protocol === 'Custom' && (
-          <TextInput style={[s.input, { marginTop: 8 }]} placeholder="Custom healing period (e.g. 5 months)" value={v.healing_custom_text} onChangeText={(t) => set({ healing_custom_text: t })} testID={`${testPrefix}-healing-custom`} />
+          <TextInput accessibilityLabel="Custom healing period (e.g. 5 months)" style={[s.input, { marginTop: 8 }]} placeholder="Custom healing period (e.g. 5 months)" value={v.healing_custom_text} onChangeText={(t) => set({ healing_custom_text: t })} testID={`${testPrefix}-healing-custom`} />
         )}
       </View>
     </View>

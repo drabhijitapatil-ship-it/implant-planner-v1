@@ -124,13 +124,13 @@ const ZygomaPterygoidPhase1Review: React.FC<Props> = ({ procedure, testIdPrefix 
     <View testID={testIdPrefix} data-testid={testIdPrefix}>
       {/* Header card — expandable title strip with configuration pills */}
       <View style={styles.headerCard}>
-        <TouchableOpacity style={styles.header} onPress={() => setExpanded(v => !v)} activeOpacity={0.75}>
+        <TouchableOpacity accessibilityRole="button" style={styles.header} onPress={() => setExpanded(v => !v)} activeOpacity={0.75}>
           <View style={styles.headerLeft}>
             <View style={styles.headerIcon}>
               <Ionicons name="body-outline" size={16} color="#FFF" />
             </View>
             <View>
-              <Text style={styles.sectionTitle}>Zygoma / Pterygoid — Phase 1</Text>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>Zygoma / Pterygoid — Phase 1</Text>
               <Text style={styles.sectionSubtitle}>Diagnosis & Treatment Planning</Text>
             </View>
           </View>

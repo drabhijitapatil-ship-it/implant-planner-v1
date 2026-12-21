@@ -178,7 +178,7 @@ export default function SupervisorDrillDown() {
             </View>
           )}
           <View style={{ flex: 1 }}>
-            <Text style={s.headerTitle} numberOfLines={1}>{supervisorName}</Text>
+            <Text accessibilityRole="header" style={s.headerTitle} numberOfLines={1}>{supervisorName}</Text>
             <Text style={s.headerSubtitle} numberOfLines={1}>{profile?.email || profile?.username || 'Supervisor performance'}</Text>
             {resolveUserDepartments(profile).length > 0 ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
@@ -195,7 +195,7 @@ export default function SupervisorDrillDown() {
             ) : null}
           </View>
         </View>
-        <TouchableOpacity onPress={() => setNudgeOpen(true)} style={s.nudgeBtn} data-testid="open-supervisor-nudge-btn" activeOpacity={0.85}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => setNudgeOpen(true)} style={s.nudgeBtn} data-testid="open-supervisor-nudge-btn" activeOpacity={0.85}>
           <Ionicons name="megaphone-outline" size={14} color="#FFF" />
           <Text style={s.nudgeBtnText}>Nudge</Text>
         </TouchableOpacity>
@@ -229,7 +229,7 @@ export default function SupervisorDrillDown() {
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="people-outline" size={16} color="#6A1B9A" />
-              <Text style={s.sectionTitle}>Performance vs. Peers</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Performance vs. Peers</Text>
             </View>
             <View style={s.peerRow}>
               {pc.review_time_percentile !== null && (
@@ -258,7 +258,7 @@ export default function SupervisorDrillDown() {
         <View style={s.section}>
           <View style={s.sectionHeader}>
             <Ionicons name="bar-chart-outline" size={16} color="#6A1B9A" />
-            <Text style={s.sectionTitle}>Per-Phase Approval Distribution</Text>
+            <Text accessibilityRole="header" style={s.sectionTitle}>Per-Phase Approval Distribution</Text>
           </View>
           <View style={s.pipelineRow}>
             <PhaseBar label="P1" value={pa.phase1} max={Math.max(1, pa.phase1, pa.phase2, pa.phase3, pa.phase4)} color="#90CAF9" />
@@ -272,7 +272,7 @@ export default function SupervisorDrillDown() {
         <View style={s.section}>
           <View style={s.sectionHeader}>
             <Ionicons name="stats-chart-outline" size={16} color="#6A1B9A" />
-            <Text style={s.sectionTitle}>Last 6 Months — Review Decisions</Text>
+            <Text accessibilityRole="header" style={s.sectionTitle}>Last 6 Months — Review Decisions</Text>
           </View>
           <View style={s.sparkRow}>
             {md.map((m, i) => (
@@ -301,10 +301,10 @@ export default function SupervisorDrillDown() {
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="school-outline" size={16} color="#6A1B9A" />
-              <Text style={s.sectionTitle}>Top Students Under Supervision</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Top Students Under Supervision</Text>
             </View>
             {ss.map((st, i) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={`ss-${i}`}
                 style={s.studentMiniCard}
                 onPress={() => router.push(`/admin/student/${st.student_id}`)}
@@ -330,12 +330,12 @@ export default function SupervisorDrillDown() {
         <View style={s.section}>
           <View style={s.sectionHeader}>
             <Ionicons name="folder-open-outline" size={16} color="#6A1B9A" />
-            <Text style={s.sectionTitle}>Cases ({filtered.length})</Text>
+            <Text accessibilityRole="header" style={s.sectionTitle}>Cases ({filtered.length})</Text>
           </View>
 
           <View style={s.filterRow}>
             {(['all', 'pending', 'approved', 'rejected', 'completed'] as Filter[]).map(f => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={f}
                 style={[s.filterPill, filter === f && s.filterPillActive]}
                 onPress={() => setFilter(f)}
@@ -350,7 +350,7 @@ export default function SupervisorDrillDown() {
 
           <View style={s.searchWrap}>
             <Ionicons name="search-outline" size={16} color="#90A4AE" />
-            <TextInput
+            <TextInput accessibilityLabel="Search by patient, reg #, procedure type"
               value={search}
               onChangeText={setSearch}
               placeholder="Search by patient, reg #, procedure type"
@@ -369,7 +369,7 @@ export default function SupervisorDrillDown() {
             filtered.map((p) => {
               const themeColor = STATUS_COLORS[p.status] || '#90A4AE';
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={p.id}
                   style={[s.caseCard, { borderLeftColor: themeColor }]}
                   onPress={() => router.push(`/procedures/${p.id}`)}
@@ -470,13 +470,13 @@ export default function SupervisorDrillDown() {
         <View style={s.section}>
           <View style={s.sectionHeader}>
             <Ionicons name="time-outline" size={16} color="#6A1B9A" />
-            <Text style={s.sectionTitle}>Recent Review Actions</Text>
+            <Text accessibilityRole="header" style={s.sectionTitle}>Recent Review Actions</Text>
           </View>
           {ra.length === 0 ? (
             <View style={s.empty}><Text style={s.emptyText}>No review actions yet.</Text></View>
           ) : (
             ra.map((r, i) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={`ra-${i}`}
                 style={s.actionRow}
                 onPress={() => router.push(`/procedures/${r.procedure_id}`)}

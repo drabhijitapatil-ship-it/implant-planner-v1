@@ -86,8 +86,8 @@ export default function EthicsEditor() {
                     <Text style={u.strong} numberOfLines={1}>{letter.filename || 'Approval letter uploaded'}</Text>
                     {!!letter.uploaded_by && <Text style={u.kv}>by {letter.uploaded_by} · {String(letter.uploaded_at || '').slice(0, 10)}</Text>}
                   </View>
-                  {canViewLetter && <TouchableOpacity onPress={openLetter} style={{ padding: 8 }} testID="iec-letter-open"><Ionicons name="eye-outline" size={20} color={RC.primary} /></TouchableOpacity>}
-                  <TouchableOpacity onPress={removeLetter} style={{ padding: 8 }} testID="iec-letter-remove"><Ionicons name="trash-outline" size={20} color={RC.red} /></TouchableOpacity>
+                  {canViewLetter && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Show" onPress={openLetter} style={{ padding: 8 }} testID="iec-letter-open"><Ionicons name="eye-outline" size={20} color={RC.primary} /></TouchableOpacity>}
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={removeLetter} style={{ padding: 8 }} testID="iec-letter-remove"><Ionicons name="trash-outline" size={20} color={RC.red} /></TouchableOpacity>
                 </View>
               ) : (
                 <PrimaryButton label="Upload approval letter" variant="outline" icon="cloud-upload-outline" onPress={uploadLetter} loading={uploading} testID="iec-letter-upload" />
@@ -113,7 +113,7 @@ export default function EthicsEditor() {
                 : 'Only cases the study team can already open clinically (own cases / supervised cases) can be screened and enrolled.'}
             </Text>
             {form.recruitment_scope === 'department' && (
-              <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 10, minHeight: 44 }} onPress={() => setForm((f: any) => ({ ...f, iec_multi_operator_declared: !f.iec_multi_operator_declared }))} testID="iec-multi-operator">
+              <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(form.iec_multi_operator_declared) }} style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 10, minHeight: 44 }} onPress={() => setForm((f: any) => ({ ...f, iec_multi_operator_declared: !f.iec_multi_operator_declared }))} testID="iec-multi-operator">
                 <Ionicons name={form.iec_multi_operator_declared ? 'checkbox' : 'square-outline'} size={22} color={form.iec_multi_operator_declared ? RC.primary : RC.muted} />
                 <Text style={[u.kv, { flex: 1, marginLeft: 8, marginTop: 2 }]}>The IEC application states that patients treated by other clinicians in the department may be recruited (multi-operator recruitment). Required for activation.</Text>
               </TouchableOpacity>

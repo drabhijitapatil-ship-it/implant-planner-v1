@@ -277,7 +277,7 @@ function Header({ user, router }: any) {
         </View>
 
         {/* Avatar with Ring Border & Overlay Badge */}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => router.push("/profile")}
           data-testid="dashboard-profile-avatar"
           style={s.avatarWrapper}
@@ -557,7 +557,7 @@ function ProcedureCalendar({
         />
       </View>
       <View style={s.section}>
-        <Text style={[s.sectionTitle, { marginBottom: 12 }]}>
+        <Text accessibilityRole="header" style={[s.sectionTitle, { marginBottom: 12 }]}>
           {format(new Date(selectedDate), "MMM dd, yyyy")}
         </Text>
         {slotsForDate.length > 0 &&
@@ -603,7 +603,7 @@ function ProcedureCalendar({
           </View>
         ) : (
           procsForDate.map((proc: any) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={proc.id}
               style={s.procCard}
               onPress={() => router.push(`/procedures/${proc.id}`)}
@@ -795,14 +795,14 @@ function StudentDashboard({
             <View style={s.section}>
               <View style={s.sectionHeader}>
                 <Ionicons name="flash" size={18} color="#E65100" />
-                <Text style={[s.sectionTitle, { color: "#E65100" }]}>
+                <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#E65100" }]}>
                   Action Needed ({actionNeeded.length})
                 </Text>
               </View>
               {actionNeeded.slice(0, 4).map((proc: any) => {
                 const info = ACTION_NEEDED_MAP[proc.status];
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={proc.id}
                     style={s.actionCard}
                     onPress={() => router.push(`/procedures/${proc.id}`)}
@@ -844,7 +844,7 @@ function StudentDashboard({
                   size={18}
                   color="#546E7A"
                 />
-                <Text style={s.sectionTitle}>Drafts ({draftCases.length})</Text>
+                <Text accessibilityRole="header" style={s.sectionTitle}>Drafts ({draftCases.length})</Text>
               </View>
               {draftCases.slice(0, 5).map((proc: any) => (
                 <View
@@ -858,7 +858,7 @@ function StudentDashboard({
                       {proc.implant_procedure_type} - {proc.procedure_date}
                     </Text>
                   </View>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={s.continueBtn}
                     onPress={() =>
                       router.push(`/(tabs)/new-procedure?draftId=${proc.id}`)
@@ -882,12 +882,12 @@ function StudentDashboard({
                   size={18}
                   color="#5C35A3"
                 />
-                <Text style={[s.sectionTitle, { color: "#5C35A3" }]}>
+                <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#5C35A3" }]}>
                   Faculty Remarks
                 </Text>
               </View>
               {recentRemarks.map((r, idx) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={idx}
                   style={s.remarkCard}
                   onPress={() => router.push(`/procedures/${r.id}`)}
@@ -1033,7 +1033,7 @@ function InsightsTiles({
     <View style={s.section} data-testid="home-insights">
       <View style={s.sectionHeader}>
         <Ionicons name="grid-outline" size={18} color="#37474F" />
-        <Text style={s.sectionTitle}>Insights</Text>
+        <Text accessibilityRole="header" style={s.sectionTitle}>Insights</Text>
       </View>
       <View style={s.tileGrid}>
         {tiles.map((t) => (
@@ -1066,7 +1066,7 @@ function InsightsTiles({
 function SeeAllApprovals({ router, total }: { router: any; total: number }) {
   if (total <= APPROVAL_PREVIEW) return null;
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       style={s.showMoreBtn}
       onPress={() => router.push("/(tabs)/procedures?filter=needs_action")}
       testID="home-approvals-see-all"
@@ -1179,7 +1179,7 @@ function SupervisorDashboard({
             <View style={s.section}>
               <View style={s.sectionHeader}>
                 <Ionicons name="clipboard-outline" size={18} color="#E65100" />
-                <Text style={[s.sectionTitle, { color: "#E65100" }]}>
+                <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#E65100" }]}>
                   Pending Your Approval (
                   {pendingApproval.length +
                     pendingFollowups.length +
@@ -1188,7 +1188,7 @@ function SupervisorDashboard({
                 </Text>
               </View>
               {pendingAugmentations.slice(0, APPROVAL_PREVIEW).map((proc: any) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={`aug-${proc.id}`}
                   style={s.approvalCard}
                   onPress={() => router.push(`/procedures/${proc.id}`)}
@@ -1215,7 +1215,7 @@ function SupervisorDashboard({
                 </TouchableOpacity>
               ))}
               {pendingFollowups.slice(0, Math.max(0, APPROVAL_PREVIEW - Math.min(APPROVAL_PREVIEW, pendingAugmentations.length))).map((proc: any) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={`fu-${proc.id}`}
                   style={s.approvalCard}
                   onPress={() => router.push(`/procedures/${proc.id}`)}
@@ -1249,7 +1249,7 @@ function SupervisorDashboard({
               {pendingApproval.slice(0, Math.max(0, APPROVAL_PREVIEW - Math.min(APPROVAL_PREVIEW, pendingAugmentations.length + pendingFollowups.length))).map((proc: any) => {
                 const phase = getPhaseFromStatus(proc.status);
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={proc.id}
                     style={s.approvalCard}
                     onPress={() => router.push(`/procedures/${proc.id}`)}
@@ -1301,7 +1301,7 @@ function SupervisorDashboard({
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="git-branch-outline" size={18} color="#1565C0" />
-              <Text style={[s.sectionTitle, { color: "#1565C0" }]}>
+              <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#1565C0" }]}>
                 Case Pipeline
               </Text>
             </View>
@@ -1338,7 +1338,7 @@ function SupervisorDashboard({
                   phase: "completed",
                 },
               ].map((item, idx) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={idx}
                   style={s.pipelineItem}
                   onPress={() =>
@@ -1376,7 +1376,7 @@ function SupervisorDashboard({
                   size={18}
                   color="#546E7A"
                 />
-                <Text style={s.sectionTitle}>Drafts ({draftCases.length})</Text>
+                <Text accessibilityRole="header" style={s.sectionTitle}>Drafts ({draftCases.length})</Text>
               </View>
               {draftCases.slice(0, 5).map((proc: any) => (
                 <View
@@ -1390,7 +1390,7 @@ function SupervisorDashboard({
                       {proc.implant_procedure_type} - {proc.procedure_date}
                     </Text>
                   </View>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={s.continueBtn}
                     onPress={() =>
                       router.push(`/(tabs)/new-procedure?draftId=${proc.id}`)
@@ -1446,7 +1446,7 @@ function DepartmentsUnitsSection({ router }: { router: any }) {
     <View style={s.section} data-testid="home-dept-units-section">
       <View style={s.sectionHeader}>
         <Ionicons name="business-outline" size={18} color="#B8860B" />
-        <Text style={[s.sectionTitle, { color: "#8D6E00" }]}>Departments & Units</Text>
+        <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#8D6E00" }]}>Departments & Units</Text>
       </View>
       {shown.map((d: any) => {
         const c = d.cases || {};
@@ -1489,7 +1489,7 @@ function DepartmentsUnitsSection({ router }: { router: any }) {
           </TouchableOpacity>
         );
       })}
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={s.showMoreBtn}
         onPress={() => router.push("/admin/department-stats")}
         data-testid="home-dept-view-all"
@@ -1610,7 +1610,7 @@ function InChargeDashboard({
             <View style={s.section}>
               <View style={s.sectionHeader}>
                 <Ionicons name="clipboard-outline" size={18} color="#E65100" />
-                <Text style={[s.sectionTitle, { color: "#E65100" }]}>
+                <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#E65100" }]}>
                   Needs your approval (
                   {pendingApproval.length +
                     pendingFollowups.length +
@@ -1619,7 +1619,7 @@ function InChargeDashboard({
                 </Text>
               </View>
               {pendingAugmentations.slice(0, APPROVAL_PREVIEW).map((proc: any) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={`aug-${proc.id}`}
                   style={s.approvalCard}
                   onPress={() => router.push(`/procedures/${proc.id}`)}
@@ -1646,7 +1646,7 @@ function InChargeDashboard({
                 </TouchableOpacity>
               ))}
               {pendingFollowups.slice(0, Math.max(0, APPROVAL_PREVIEW - Math.min(APPROVAL_PREVIEW, pendingAugmentations.length))).map((proc: any) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={`fu-${proc.id}`}
                   style={s.approvalCard}
                   onPress={() => router.push(`/procedures/${proc.id}`)}
@@ -1680,7 +1680,7 @@ function InChargeDashboard({
               {pendingApproval.slice(0, Math.max(0, APPROVAL_PREVIEW - Math.min(APPROVAL_PREVIEW, pendingAugmentations.length + pendingFollowups.length))).map((proc: any) => {
                 const phase = getPhaseFromStatus(proc.status);
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={proc.id}
                     style={s.approvalCard}
                     onPress={() => router.push(`/procedures/${proc.id}`)}
@@ -1729,10 +1729,10 @@ function InChargeDashboard({
         <View style={s.section}>
           <View style={s.sectionHeader}>
             <Ionicons name="apps-outline" size={18} color="#37474F" />
-            <Text style={s.sectionTitle}>Quick Actions</Text>
+            <Text accessibilityRole="header" style={s.sectionTitle}>Quick Actions</Text>
           </View>
           <View style={s.quickActions}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/new-procedure")}
               testID="quick-new-case-btn"
@@ -1741,21 +1741,21 @@ function InChargeDashboard({
               <Ionicons name="add-circle-outline" size={24} color="#1A73E8" />
               <Text style={s.quickBtnText}>New Case</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/procedures")}
             >
               <Ionicons name="folder-open-outline" size={24} color="#4CAF50" />
               <Text style={s.quickBtnText}>All Cases</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/user-management")}
             >
               <Ionicons name="people-outline" size={24} color="#FF9800" />
               <Text style={s.quickBtnText}>Users</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/implant-selection")}
             >
@@ -1776,7 +1776,7 @@ function InChargeDashboard({
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="git-branch-outline" size={18} color="#283593" />
-              <Text style={[s.sectionTitle, { color: "#283593" }]}>
+              <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#283593" }]}>
                 Case Pipeline
               </Text>
             </View>
@@ -1813,7 +1813,7 @@ function InChargeDashboard({
                   phase: "completed",
                 },
               ].map((item, idx) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={idx}
                   style={s.pipelineItem}
                   onPress={() =>
@@ -1851,7 +1851,7 @@ function InChargeDashboard({
                   size={18}
                   color="#546E7A"
                 />
-                <Text style={s.sectionTitle}>Drafts ({draftCases.length})</Text>
+                <Text accessibilityRole="header" style={s.sectionTitle}>Drafts ({draftCases.length})</Text>
               </View>
               {draftCases.slice(0, 5).map((proc: any) => (
                 <View
@@ -1865,7 +1865,7 @@ function InChargeDashboard({
                       {proc.implant_procedure_type} - {proc.procedure_date}
                     </Text>
                   </View>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={s.continueBtn}
                     onPress={() =>
                       router.push(`/(tabs)/new-procedure?draftId=${proc.id}`)
@@ -1887,10 +1887,10 @@ function InChargeDashboard({
         <View style={s.section}>
           <View style={s.sectionHeader}>
             <Ionicons name="apps-outline" size={18} color="#37474F" />
-            <Text style={s.sectionTitle}>Quick Actions</Text>
+            <Text accessibilityRole="header" style={s.sectionTitle}>Quick Actions</Text>
           </View>
           <View style={s.quickActions}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/new-procedure")}
               testID="quick-new-case-btn"
@@ -1899,21 +1899,21 @@ function InChargeDashboard({
               <Ionicons name="add-circle-outline" size={24} color="#1A73E8" />
               <Text style={s.quickBtnText}>New Case</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/procedures")}
             >
               <Ionicons name="folder-open-outline" size={24} color="#4CAF50" />
               <Text style={s.quickBtnText}>All Cases</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/user-management")}
             >
               <Ionicons name="people-outline" size={24} color="#FF9800" />
               <Text style={s.quickBtnText}>Users</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/implant-selection")}
             >
@@ -2022,7 +2022,7 @@ function LeaderboardToggle({
   testID: string;
 }) {
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       style={[
         s.lbToggleBtn,
         value && { backgroundColor: accent, borderColor: accent },
@@ -2114,7 +2114,7 @@ function StudentPerformanceSection({
     <View style={s.section}>
       <View style={s.sectionHeader}>
         <Ionicons name="school-outline" size={18} color="#1565C0" />
-        <Text style={[s.sectionTitle, { color: "#1565C0" }]}>
+        <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#1565C0" }]}>
           Student Performance
         </Text>
         <View style={{ flex: 1 }} />
@@ -2233,7 +2233,7 @@ function StudentPerformanceSection({
         );
       })}
       {hasMore && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={s.showMoreBtn}
           onPress={() => router.push("/admin/students-performance")}
           data-testid="student-perf-show-more"
@@ -2310,7 +2310,7 @@ function SupervisorPerformanceSection({
     <View style={s.section}>
       <View style={s.sectionHeader}>
         <Ionicons name="ribbon-outline" size={18} color="#6A1B9A" />
-        <Text style={[s.sectionTitle, { color: "#6A1B9A" }]}>
+        <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#6A1B9A" }]}>
           Supervisor Performance
         </Text>
         <View style={{ flex: 1 }} />
@@ -2445,7 +2445,7 @@ function SupervisorPerformanceSection({
         );
       })}
       {hasMore && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[
             s.showMoreBtn,
             { backgroundColor: "#F3E5F5", borderColor: "#CE93D8" },
@@ -2508,7 +2508,7 @@ function InchargePerformanceSection({
     <View style={s.section}>
       <View style={s.sectionHeader}>
         <Ionicons name="shield-checkmark-outline" size={18} color="#00695C" />
-        <Text style={[s.sectionTitle, { color: "#00695C" }]}>
+        <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#00695C" }]}>
           Implant In-Charge Performance
         </Text>
         <View style={{ flex: 1 }} />
@@ -2649,7 +2649,7 @@ function InchargePerformanceSection({
         );
       })}
       {hasMore && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[
             s.showMoreBtn,
             { backgroundColor: "#E0F2F1", borderColor: "#80CBC4" },
@@ -2682,7 +2682,7 @@ function StatCard({
   onPress?: () => void;
 }) {
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       style={[s.statCard, { backgroundColor: color }]}
       onPress={onPress}
       activeOpacity={onPress ? 0.7 : 1}
@@ -2789,7 +2789,7 @@ export default function DashboardScreen() {
   return (
     <View style={s.container}>
       {subBanner && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[
             s.subBanner,
             subBanner.status === "expired"
@@ -2924,7 +2924,7 @@ export default function DashboardScreen() {
               )}
               {!isNurse && (
                 <View style={s.section} data-testid="home-survival-analytics">
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={s.analyticsCard}
                     onPress={() => router.push("/admin/survival-analytics")}
                     data-testid="home-survival-analytics-btn"

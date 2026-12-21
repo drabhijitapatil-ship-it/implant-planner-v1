@@ -219,7 +219,7 @@ export default function CaseSubmissionStatus({ procedure, user, compact = false 
             ? `${ps.pct}% • ${ps.sectionsLeft} left`
             : meta.label;
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={idx}
               activeOpacity={!compact && (ps.state === 'in_progress' || ps.state === 'rejected') ? 0.7 : 0.9}
               onPress={() => onCellPress(idx, ps)}

@@ -52,7 +52,7 @@ function Bars({ data, color, onPick, picked }: { data: Record<string, number>; c
   return (
     <View style={{ gap: 8 }}>
       {entries.map(([k, v]) => (
-        <TouchableOpacity key={k} disabled={!onPick} onPress={() => onPick?.(k)} activeOpacity={0.7}>
+        <TouchableOpacity accessibilityRole="button" key={k} disabled={!onPick} onPress={() => onPick?.(k)} activeOpacity={0.7}>
           <View style={s.barHead}>
             <Text style={[s.barLabel, picked === k && { color: '#1565C0', fontWeight: '700' }]} numberOfLines={1}>{k}</Text>
             <Text style={s.barValue}>{v}</Text>
@@ -161,7 +161,7 @@ export default function AiLogsScreen() {
       <CenteredHeader title="AI Logs" subtitle="Every AI request across Implanr" fallback="/super-admin-dashboard" />
       <View style={s.filters}>
         {RANGES.map((d) => (
-          <TouchableOpacity key={d} style={[s.chip, days === d && s.chipActive]} onPress={() => { setLoading(true); setDays(d); }}>
+          <TouchableOpacity accessibilityRole="button" key={d} style={[s.chip, days === d && s.chipActive]} onPress={() => { setLoading(true); setDays(d); }}>
             <Text style={[s.chipText, days === d && { color: '#FFF' }]}>Last {d} days</Text>
           </TouchableOpacity>
         ))}
@@ -181,7 +181,7 @@ export default function AiLogsScreen() {
               </View>
 
               <View style={s.card}>
-                <Text style={s.cardTitle}>Requests per day</Text>
+                <Text accessibilityRole="header" style={s.cardTitle}>Requests per day</Text>
                 <View style={s.trend}>
                   {daily.map((d) => (
                     <View key={d.date} style={s.trendCol}>
@@ -194,15 +194,15 @@ export default function AiLogsScreen() {
 
               <View style={s.card}>
                 <View style={s.usageHead}>
-                  <Text style={[s.cardTitle, { marginBottom: 0, flex: 1 }]}>Usage over time</Text>
-                  <TouchableOpacity onPress={openPrices} style={s.priceBtn}>
+                  <Text accessibilityRole="header" style={[s.cardTitle, { marginBottom: 0, flex: 1 }]}>Usage over time</Text>
+                  <TouchableOpacity accessibilityRole="button" onPress={openPrices} style={s.priceBtn}>
                     <Ionicons name="pricetag-outline" size={14} color="#1565C0" />
                     <Text style={s.priceBtnText}>AI prices</Text>
                   </TouchableOpacity>
                 </View>
                 <View style={[s.filters, { paddingHorizontal: 0, paddingTop: 10 }]}>
                   {GROUPS.map((g) => (
-                    <TouchableOpacity key={g.key} style={[s.chip, group === g.key && s.chipActive]} onPress={() => { setLoading(true); setGroup(g.key); }}>
+                    <TouchableOpacity accessibilityRole="button" key={g.key} style={[s.chip, group === g.key && s.chipActive]} onPress={() => { setLoading(true); setGroup(g.key); }}>
                       <Text style={[s.chipText, group === g.key && { color: '#FFF' }]}>{g.label}</Text>
                     </TouchableOpacity>
                   ))}
@@ -246,12 +246,12 @@ export default function AiLogsScreen() {
               </View>
 
               <View style={s.card}>
-                <Text style={s.cardTitle}>By feature {feature ? '· tap again to clear' : '· tap to filter the list'}</Text>
+                <Text accessibilityRole="header" style={s.cardTitle}>By feature {feature ? '· tap again to clear' : '· tap to filter the list'}</Text>
                 <Bars data={summary.by_feature} color="#7C3AED" picked={feature} onPick={(k) => { setLoading(true); setFeature(feature === k ? null : k); }} />
               </View>
 
               <View style={s.card}>
-                <Text style={s.cardTitle}>Most AI use · institutions</Text>
+                <Text accessibilityRole="header" style={s.cardTitle}>Most AI use · institutions</Text>
                 {(summary.top_organizations || []).length === 0 && <Text style={s.empty}>No data yet</Text>}
                 {(summary.top_organizations || []).map((o: any) => (
                   <View key={o.id} style={s.listRow}>
@@ -259,7 +259,7 @@ export default function AiLogsScreen() {
                     <Text style={s.listValue}>{o.calls}</Text>
                   </View>
                 ))}
-                <Text style={[s.cardTitle, { marginTop: 14 }]}>Most AI use · users</Text>
+                <Text accessibilityRole="header" style={[s.cardTitle, { marginTop: 14 }]}>Most AI use · users</Text>
                 {(summary.top_users || []).map((u: any) => (
                   <View key={u.id} style={s.listRow}>
                     <Text style={s.listName} numberOfLines={1}>{u.name || 'User'} <Text style={s.listMeta}>· {u.role}</Text></Text>
@@ -269,15 +269,15 @@ export default function AiLogsScreen() {
               </View>
 
               <View style={s.card}>
-                <Text style={s.cardTitle}>Models</Text>
+                <Text accessibilityRole="header" style={s.cardTitle}>Models</Text>
                 <Bars data={summary.by_model} color="#0EA5E9" />
               </View>
             </>
           )}
 
           <View style={s.listHead}>
-            <Text style={s.cardTitle}>Recent requests {feature ? `· ${feature}` : ''} ({total})</Text>
-            <TouchableOpacity style={[s.chip, onlyFailed && s.chipFailed]} onPress={() => { setLoading(true); setOnlyFailed(!onlyFailed); }}>
+            <Text accessibilityRole="header" style={s.cardTitle}>Recent requests {feature ? `· ${feature}` : ''} ({total})</Text>
+            <TouchableOpacity accessibilityRole="button" style={[s.chip, onlyFailed && s.chipFailed]} onPress={() => { setLoading(true); setOnlyFailed(!onlyFailed); }}>
               <Text style={[s.chipText, onlyFailed && { color: '#FFF' }]}>Failed only</Text>
             </TouchableOpacity>
           </View>
@@ -299,7 +299,7 @@ export default function AiLogsScreen() {
             </View>
           ))}
           {logs.length < total && (
-            <TouchableOpacity style={s.more} onPress={loadMore} disabled={loadingMore}>
+            <TouchableOpacity accessibilityRole="button" style={s.more} onPress={loadMore} disabled={loadingMore}>
               {loadingMore ? <ActivityIndicator color="#1565C0" /> : <Text style={s.moreText}>Load more</Text>}
             </TouchableOpacity>
           )}
@@ -314,7 +314,7 @@ export default function AiLogsScreen() {
             <Text style={s.sheetSub}>Price per 1 million tokens from your AI provider plan. Used only to estimate cost here.</Text>
             <View style={[s.filters, { paddingHorizontal: 0, paddingTop: 4, marginBottom: 10 }]}>
               {['USD', 'INR'].map((c) => (
-                <TouchableOpacity key={c} style={[s.chip, currency === c && s.chipActive]} onPress={() => setCurrency(c)}>
+                <TouchableOpacity accessibilityRole="button" key={c} style={[s.chip, currency === c && s.chipActive]} onPress={() => setCurrency(c)}>
                   <Text style={[s.chipText, currency === c && { color: '#FFF' }]}>{c}</Text>
                 </TouchableOpacity>
               ))}
@@ -325,19 +325,19 @@ export default function AiLogsScreen() {
                 <View key={m} style={{ marginBottom: 12 }}>
                   <Text style={s.modelName}>{m}</Text>
                   <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <TextInput style={s.priceInput} value={v.in} keyboardType="decimal-pad" placeholder="Input / 1M" placeholderTextColor="#94A3B8"
+                    <TextInput accessibilityLabel="Input / 1M" style={s.priceInput} value={v.in} keyboardType="decimal-pad" placeholder="Input / 1M" placeholderTextColor="#94A3B8"
                       onChangeText={(t) => setPriceDraft((d) => ({ ...d, [m]: { ...d[m], in: t } }))} />
-                    <TextInput style={s.priceInput} value={v.out} keyboardType="decimal-pad" placeholder="Output / 1M" placeholderTextColor="#94A3B8"
+                    <TextInput accessibilityLabel="Output / 1M" style={s.priceInput} value={v.out} keyboardType="decimal-pad" placeholder="Output / 1M" placeholderTextColor="#94A3B8"
                       onChangeText={(t) => setPriceDraft((d) => ({ ...d, [m]: { ...d[m], out: t } }))} />
                   </View>
                 </View>
               ))}
             </ScrollView>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
-              <TouchableOpacity style={[s.sheetBtn, { backgroundColor: '#ECEFF1' }]} onPress={() => setPriceOpen(false)}>
+              <TouchableOpacity accessibilityRole="button" style={[s.sheetBtn, { backgroundColor: '#ECEFF1' }]} onPress={() => setPriceOpen(false)}>
                 <Text style={[s.sheetBtnText, { color: '#37474F' }]}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={s.sheetBtn} onPress={savePrices} disabled={savingPrices}>
+              <TouchableOpacity accessibilityRole="button" style={s.sheetBtn} onPress={savePrices} disabled={savingPrices}>
                 {savingPrices ? <ActivityIndicator color="#FFF" /> : <Text style={s.sheetBtnText}>Save</Text>}
               </TouchableOpacity>
             </View>

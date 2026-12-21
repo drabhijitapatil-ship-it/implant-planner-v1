@@ -47,11 +47,11 @@ export default function PhotoConsentModal({ visible, procedureId, consent, canEd
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <TouchableOpacity style={{ flex: 1 }} onPress={onClose} activeOpacity={1} />
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss" style={{ flex: 1 }} onPress={onClose} activeOpacity={1} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]} testID="photo-consent-modal">
           <View style={styles.headRow}>
             <Text style={styles.title}>Photography consent</Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}><Ionicons name="close" size={22} color="#546E7A" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}><Ionicons name="close" size={22} color="#546E7A" /></TouchableOpacity>
           </View>
           <ScrollView showsVerticalScrollIndicator={false}>
             <Text style={styles.sub}>The patient's photographs may be exported only for the uses ticked below. Clinical record use is always permitted.</Text>
@@ -72,22 +72,22 @@ export default function PhotoConsentModal({ visible, procedureId, consent, canEd
             <Text style={styles.sectionLabel}>How was consent recorded?</Text>
             <View style={styles.chipWrap}>
               {[['paper_scan', 'Signed paper form'], ['e_signature', 'E-signature in app']].map(([k, l]) => (
-                <TouchableOpacity key={k} style={[styles.chip, form.method === k && styles.chipActive]} onPress={() => canEdit && setForm({ ...form, method: k })}>
+                <TouchableOpacity accessibilityRole="button" key={k} style={[styles.chip, form.method === k && styles.chipActive]} onPress={() => canEdit && setForm({ ...form, method: k })}>
                   <Text style={[styles.chipText, form.method === k && styles.chipTextActive]}>{l}</Text>
                 </TouchableOpacity>
               ))}
             </View>
             <Text style={styles.sectionLabel}>Note (optional)</Text>
-            <TextInput value={form.note} onChangeText={(t) => setForm({ ...form, note: t })} placeholder="e.g. Form in Marathi, countersigned by relative" placeholderTextColor="#90A4AE" style={styles.input} maxLength={300} editable={canEdit} />
+            <TextInput accessibilityLabel="Note (optional)" value={form.note} onChangeText={(t) => setForm({ ...form, note: t })} placeholder="e.g. Form in Marathi, countersigned by relative" placeholderTextColor="#90A4AE" style={styles.input} maxLength={300} editable={canEdit} />
             {consent?.captured_by_name && <Text style={styles.meta}>Last recorded by {consent.captured_by_name}</Text>}
           </ScrollView>
           {canEdit && (
             <View style={{ gap: 8, marginTop: 8 }}>
-              <TouchableOpacity style={[styles.primaryBtn, saving && { opacity: 0.6 }]} onPress={() => save(false)} disabled={saving} testID="consent-save">
+              <TouchableOpacity accessibilityRole="button" style={[styles.primaryBtn, saving && { opacity: 0.6 }]} onPress={() => save(false)} disabled={saving} testID="consent-save">
                 <Text style={styles.primaryText}>Save consent</Text>
               </TouchableOpacity>
               {consent && (
-                <TouchableOpacity style={styles.withdraw} onPress={() => Alert.alert('Withdraw consent?', 'New exports will be limited to clinical record use.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Withdraw', style: 'destructive', onPress: () => save(true) }])} testID="consent-withdraw">
+                <TouchableOpacity accessibilityRole="button" style={styles.withdraw} onPress={() => Alert.alert('Withdraw consent?', 'New exports will be limited to clinical record use.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Withdraw', style: 'destructive', onPress: () => save(true) }])} testID="consent-withdraw">
                   <Text style={styles.withdrawText}>Patient has withdrawn consent</Text>
                 </TouchableOpacity>
               )}

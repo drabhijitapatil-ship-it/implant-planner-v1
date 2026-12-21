@@ -84,10 +84,10 @@ function DeptCard({ d, initialOpen = false, onLayoutY }: { d: Dept; initialOpen?
       testID={`dept-card-${d.id}`}
       onLayout={onLayoutY ? (e) => onLayoutY(e.nativeEvent.layout.y) : undefined}
     >
-      <TouchableOpacity onPress={() => setOpen((v) => !v)} activeOpacity={0.7} testID={`dept-toggle-${d.id}`}>
+      <TouchableOpacity accessibilityRole="button" onPress={() => setOpen((v) => !v)} activeOpacity={0.7} testID={`dept-toggle-${d.id}`}>
         <View style={s.cardHead}>
           <View style={[s.dot, { backgroundColor: d.color }]} />
-          <Text style={s.cardTitle} numberOfLines={2}>{d.name}</Text>
+          <Text accessibilityRole="header" style={s.cardTitle} numberOfLines={2}>{d.name}</Text>
           {d.is_unit && <View style={s.unitBadge}><Text style={s.unitBadgeText}>UNIT</Text></View>}
           <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#78909C" />
         </View>
@@ -109,7 +109,7 @@ function DeptCard({ d, initialOpen = false, onLayoutY }: { d: Dept; initialOpen?
                 {roleTabs.map((r) => {
                   const active = r.key === activeRole;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={r.key}
                       onPress={() => setRole(r.key)}
                       style={[s.roleTab, active && { backgroundColor: r.color, borderColor: r.color }]}
@@ -212,7 +212,7 @@ export default function DepartmentStatsScreen() {
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => router.back()} style={s.backBtn} testID="dept-stats-back">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={s.backBtn} testID="dept-stats-back">
           <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
@@ -232,7 +232,7 @@ export default function DepartmentStatsScreen() {
           {error ? (
             <View style={s.errorBox}>
               <Text style={s.errorText}>{error}</Text>
-              <TouchableOpacity onPress={() => { setLoading(true); load(); }} style={s.retryBtn}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => { setLoading(true); load(); }} style={s.retryBtn}>
                 <Text style={s.retryText}>Retry</Text>
               </TouchableOpacity>
             </View>
@@ -248,7 +248,7 @@ export default function DepartmentStatsScreen() {
 
               <View style={s.filterRow}>
                 {FILTERS.map((f) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={f.key}
                     onPress={() => setFilter(f.key)}
                     style={[s.filterBtn, filter === f.key && s.filterBtnActive]}

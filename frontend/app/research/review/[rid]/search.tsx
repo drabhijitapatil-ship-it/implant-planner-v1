@@ -98,11 +98,11 @@ export default function SearchScreen() {
                 <View style={u.row}>
                   <TextInput style={[u.input, { flex: 1 }]} value={b.name} editable={editable} onChangeText={t => setBlocks(bs => bs.map(x => (x.id === b.id ? { ...x, name: t } : x)))} />
                   {editable && <SmallBtn label={b.not ? 'NOT' : 'AND'} color={b.not ? RC.red : RC.primary} onPress={() => setBlocks(bs => bs.map(x => (x.id === b.id ? { ...x, not: !x.not } : x)))} />}
-                  {editable && <TouchableOpacity onPress={() => setBlocks(bs => bs.filter(x => x.id !== b.id))} style={{ padding: 6 }}><Ionicons name="trash-outline" size={18} color={RC.muted} /></TouchableOpacity>}
+                  {editable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => setBlocks(bs => bs.filter(x => x.id !== b.id))} style={{ padding: 6 }}><Ionicons name="trash-outline" size={18} color={RC.muted} /></TouchableOpacity>}
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                   {b.terms.map((t: any, ti: number) => (
-                    <TouchableOpacity key={ti} onLongPress={() => editable && setBlocks(bs => bs.map(x => (x.id === b.id ? { ...x, terms: x.terms.filter((_: any, j: number) => j !== ti) } : x)))}
+                    <TouchableOpacity accessibilityRole="button" key={ti} onLongPress={() => editable && setBlocks(bs => bs.map(x => (x.id === b.id ? { ...x, terms: x.terms.filter((_: any, j: number) => j !== ti) } : x)))}
                       style={{ backgroundColor: t.type === 'free' ? RC.greySoft : RC.purpleSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 }}>
                       <Text style={{ fontSize: 12, color: t.type === 'free' ? RC.text : RC.purple }}>{t.text}{t.type !== 'free' ? ` [${t.type === 'mesh' ? 'MeSH' : 'Emtree'}]` : ''}</Text>
                     </TouchableOpacity>
@@ -111,9 +111,9 @@ export default function SearchScreen() {
                 {editable && (
                   <>
                     <View style={[u.row, { marginTop: 8 }]}>
-                      <TextInput style={[u.input, { flex: 1 }]} value={termText[b.id] || ''} onChangeText={t => setTermText(x => ({ ...x, [b.id]: t }))} placeholder="Add a term (use * for truncation)" placeholderTextColor={RC.muted}
+                      <TextInput accessibilityLabel="Add a term (use * for truncation)" style={[u.input, { flex: 1 }]} value={termText[b.id] || ''} onChangeText={t => setTermText(x => ({ ...x, [b.id]: t }))} placeholder="Add a term (use * for truncation)" placeholderTextColor={RC.muted}
                         onSubmitEditing={() => addTerm(b.id)} testID={`sr-term-${bi}`} />
-                      <TouchableOpacity onPress={() => addTerm(b.id)} style={{ padding: 8 }}><Ionicons name="add-circle" size={26} color={RC.primary} /></TouchableOpacity>
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={() => addTerm(b.id)} style={{ padding: 8 }}><Ionicons name="add-circle" size={26} color={RC.primary} /></TouchableOpacity>
                     </View>
                     <PillSelect options={TERM_TYPES} value={termType[b.id] || 'free'} onChange={v => setTermType(x => ({ ...x, [b.id]: v }))} />
                     <Text style={u.hint}>Long-press a term to remove it.</Text>
@@ -152,7 +152,7 @@ export default function SearchScreen() {
               const isOpen = open === src;
               return (
                 <View key={src} style={{ borderBottomWidth: 1, borderBottomColor: RC.border, paddingVertical: 10 }} testID={`sr-source-${src}`}>
-                  <TouchableOpacity onPress={() => setOpen(isOpen ? null : src)} style={u.row}>
+                  <TouchableOpacity accessibilityRole="button" onPress={() => setOpen(isOpen ? null : src)} style={u.row}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontWeight: '700', color: RC.text }}>{data.sources?.[src]?.label || src}</Text>
                       <Text style={u.kv}>{r.label}</Text>
@@ -203,7 +203,7 @@ export default function SearchScreen() {
                 <View style={u.row}>
                   <Text style={{ flex: 1, fontWeight: '700', color: RC.text }}>{data.sources?.[r.source]?.label || r.source} · {String(r.run_at).slice(0, 10)}</Text>
                   <Text style={u.kv}>{r.n_found} found · {r.n_imported} imported</Text>
-                  {editable && <TouchableOpacity onPress={() => removeRun(r)} style={{ padding: 6 }}><Ionicons name="trash-outline" size={16} color={RC.muted} /></TouchableOpacity>}
+                  {editable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => removeRun(r)} style={{ padding: 6 }}><Ionicons name="trash-outline" size={16} color={RC.muted} /></TouchableOpacity>}
                 </View>
                 <Text style={u.kv}>{r.route_label} · by {r.by}{r.truncated ? ' · capped' : ''}</Text>
               </View>

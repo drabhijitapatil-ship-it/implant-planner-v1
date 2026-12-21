@@ -113,8 +113,8 @@ export default function RevisionComparisonModal({ visible, onClose, historical, 
 
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
+      <Pressable accessible={false} style={styles.backdrop} onPress={onClose}>
+        <Pressable accessible={false} style={styles.sheet} onPress={(e) => e.stopPropagation()}>
           <View style={styles.header}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
               <View style={styles.siteBadge}><Text style={styles.siteBadgeText}>{site}</Text></View>
@@ -123,7 +123,7 @@ export default function RevisionComparisonModal({ visible, onClose, historical, 
                 <Text style={styles.subtitle}>Site #{site} · {historical.label} vs {active.label}</Text>
               </View>
             </View>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
               onPress={onClose}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               testID="revision-compare-close"

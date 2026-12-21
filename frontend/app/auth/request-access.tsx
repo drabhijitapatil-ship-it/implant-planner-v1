@@ -120,7 +120,7 @@ export default function RequestAccessScreen() {
             Thank you, {name.trim().split(" ")[0]}. Our team will contact you at {email.trim()} to set up{" "}
             {institution.trim()} on Implanr. Once your workspace is ready, you and your team can sign in here.
           </Text>
-          <TouchableOpacity style={styles.submitBtn} onPress={() => router.replace("/auth/login")} testID="request-access-done">
+          <TouchableOpacity accessibilityRole="button" style={styles.submitBtn} onPress={() => router.replace("/auth/login")} testID="request-access-done">
             <Text style={styles.submitText}>Back to Sign In</Text>
           </TouchableOpacity>
         </SafeAreaView>
@@ -132,7 +132,7 @@ export default function RequestAccessScreen() {
     <LinearGradient colors={["#F4F9FD", "#EBF4FC", "#D6E9FA"]} style={styles.container}>
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} onPress={() => router.back()}>
             <Ionicons name="arrow-back" size={22} color="#1565C0" />
           </TouchableOpacity>
 
@@ -148,7 +148,7 @@ export default function RequestAccessScreen() {
             {(["college", "clinic"] as Kind[]).map((k) => {
               const active = kind === k;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={k}
                   style={[styles.kindBtn, active && styles.kindBtnActive]}
                   onPress={() => { setKind(k); setSize(null); }}
@@ -169,7 +169,7 @@ export default function RequestAccessScreen() {
           {suggestions.length > 0 && (
             <View style={styles.suggestBox} testID="college-suggestions">
               {suggestions.map((c, i) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={c.name}
                   style={[styles.suggestRow, i === suggestions.length - 1 && { borderBottomWidth: 0 }]}
                   onPress={() => pickCollege(c)}
@@ -196,7 +196,7 @@ export default function RequestAccessScreen() {
           <Text style={styles.label}>{kind === "college" ? "PG students in the department (optional)" : "Team size (optional)"}</Text>
           <View style={styles.chips}>
             {SIZES[kind].map((opt) => (
-              <TouchableOpacity key={opt} style={[styles.chip, size === opt && styles.chipActive]} onPress={() => setSize(size === opt ? null : opt)}>
+              <TouchableOpacity accessibilityRole="button" key={opt} style={[styles.chip, size === opt && styles.chipActive]} onPress={() => setSize(size === opt ? null : opt)}>
                 <Text style={[styles.chipText, size === opt && { color: "#FFF" }]}>{opt}</Text>
               </TouchableOpacity>
             ))}
@@ -207,7 +207,7 @@ export default function RequestAccessScreen() {
 
           {!!error && <Text style={styles.error}>{error}</Text>}
 
-          <TouchableOpacity style={[styles.submitBtn, submitting && { opacity: 0.7 }]} onPress={submit} disabled={submitting} testID="request-access-submit">
+          <TouchableOpacity accessibilityRole="button" style={[styles.submitBtn, submitting && { opacity: 0.7 }]} onPress={submit} disabled={submitting} testID="request-access-submit">
             {submitting ? <ActivityIndicator color="#FFF" /> : <Text style={styles.submitText}>Send Request</Text>}
           </TouchableOpacity>
 

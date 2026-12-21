@@ -371,11 +371,11 @@ export default function OrganizationDetailScreen() {
                 {' '}({subscription.requested_billing_cycle}) {subscription.requested_at ? `on ${formatDate(subscription.requested_at)}` : ''}
               </Text>
               <View style={s.requestBtnRow}>
-                <TouchableOpacity style={s.requestApproveBtn} onPress={approveRequest} data-testid="org-upgrade-approve-btn">
+                <TouchableOpacity accessibilityRole="button" style={s.requestApproveBtn} onPress={approveRequest} data-testid="org-upgrade-approve-btn">
                   <Ionicons name="checkmark" size={14} color="#FFF" />
                   <Text style={s.requestApproveBtnText}>Review &amp; Approve</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[s.requestDismissBtn, dismissingRequest && { opacity: 0.6 }]}
                   onPress={dismissRequest}
                   disabled={dismissingRequest}
@@ -390,10 +390,10 @@ export default function OrganizationDetailScreen() {
           <View style={s.subCard} data-testid="org-subscription-card">
             {/* Title on its own line, actions on a wrapping row below — the
                 title and two buttons didn't fit side by side on phones. */}
-            <Text style={[s.sectionTitle, { marginTop: 0, marginBottom: 0 }]}>Subscription</Text>
+            <Text accessibilityRole="header" style={[s.sectionTitle, { marginTop: 0, marginBottom: 0 }]}>Subscription</Text>
             <View style={s.subActionsRow}>
               {profile?.org_type === 'college' && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={s.subEditBtn}
                   onPress={() => router.push({ pathname: '/admin/organizations/licences', params: { id: String(id), name: profile?.name || '' } } as any)}
                   data-testid="org-licences-btn"
@@ -402,7 +402,7 @@ export default function OrganizationDetailScreen() {
                   <Text style={s.subEditBtnText}>Department Licences</Text>
                 </TouchableOpacity>
               )}
-              <TouchableOpacity style={s.subEditBtn} onPress={openSubModal} data-testid="org-subscription-edit-btn">
+              <TouchableOpacity accessibilityRole="button" style={s.subEditBtn} onPress={openSubModal} data-testid="org-subscription-edit-btn">
                 <Ionicons name="create-outline" size={14} color="#0D47A1" />
                 <Text style={s.subEditBtnText}>Manage</Text>
               </TouchableOpacity>
@@ -436,7 +436,7 @@ export default function OrganizationDetailScreen() {
 
                 {!!subscription.history?.length && (
                   <>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={s.historyToggle}
                       onPress={() => setShowHistory((v) => !v)}
                       data-testid="org-subscription-history-toggle"
@@ -465,7 +465,7 @@ export default function OrganizationDetailScreen() {
             )}
           </View>
 
-          <Text style={s.sectionTitle}>Case KPIs</Text>
+          <Text accessibilityRole="header" style={s.sectionTitle}>Case KPIs</Text>
           <View style={s.kpiGrid}>
             <KpiBox label="Total" value={kpis.total} color="#0D47A1" />
             <KpiBox label="Pending" value={kpis.pending} color="#EF6C00" />
@@ -474,7 +474,7 @@ export default function OrganizationDetailScreen() {
             <KpiBox label="Rejected" value={kpis.rejected} color="#C62828" />
           </View>
 
-          <Text style={s.sectionTitle}>Phase Pipeline</Text>
+          <Text accessibilityRole="header" style={s.sectionTitle}>Phase Pipeline</Text>
           <View style={s.pipelineCard}>
             <PipelineBar label="Phase 1" value={pp.phase1} max={maxPipeline} color="#1565C0" />
             <PipelineBar label="Phase 2" value={pp.phase2} max={maxPipeline} color="#9C27B0" />
@@ -483,7 +483,7 @@ export default function OrganizationDetailScreen() {
             <PipelineBar label="Completed" value={pp.completed} max={maxPipeline} color="#2E7D32" />
           </View>
 
-          <Text style={s.sectionTitle}>Monthly Throughput (completed cases)</Text>
+          <Text accessibilityRole="header" style={s.sectionTitle}>Monthly Throughput (completed cases)</Text>
           <View style={s.monthlyCard}>
             {monthly.map((m) => (
               <View key={m.label} style={s.monthlyRow}>
@@ -497,7 +497,7 @@ export default function OrganizationDetailScreen() {
           </View>
 
           <View style={s.usersSectionHeader}>
-            <Text style={s.sectionTitle}>Users ({usersTotal})</Text>
+            <Text accessibilityRole="header" style={s.sectionTitle}>Users ({usersTotal})</Text>
           </View>
           {availableRoles.length > 0 && (
             <ScrollView
@@ -505,14 +505,14 @@ export default function OrganizationDetailScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={s.roleFilterRow}
             >
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.roleFilterChip, !roleFilter && s.roleFilterChipActive]}
                 onPress={() => setRoleFilter(null)}
               >
                 <Text style={[s.roleFilterText, !roleFilter && s.roleFilterTextActive]}>All</Text>
               </TouchableOpacity>
               {availableRoles.map((role) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={role}
                   style={[s.roleFilterChip, roleFilter === role && s.roleFilterChipActive]}
                   onPress={() => setRoleFilter(role)}
@@ -578,15 +578,15 @@ export default function OrganizationDetailScreen() {
           <View style={s.modalContent} data-testid="org-subscription-modal">
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={s.modalHeader}>
-                <Text style={s.modalTitle}>Manage Subscription</Text>
-                <TouchableOpacity onPress={() => setShowSubModal(false)}>
+                <Text accessibilityRole="header" style={s.modalTitle}>Manage Subscription</Text>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowSubModal(false)}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
 
               <Text style={s.modalLabel}>Assign / Change Plan</Text>
               {orgPlans.map((p) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(selectedPlanKey === p.key) }}
                   key={p.key}
                   style={[s.planOptRow, selectedPlanKey === p.key && s.planOptRowActive]}
                   onPress={() => setSelectedPlanKey(p.key)}
@@ -604,12 +604,12 @@ export default function OrganizationDetailScreen() {
                 <>
                   <View style={s.segmentRow}>
                     {(['monthly', 'yearly'] as const).map((c) => (
-                      <TouchableOpacity key={c} style={[s.segmentBtn, billingCycle === c && s.segmentBtnActive]} onPress={() => setBillingCycle(c)} data-testid={`billing-cycle-${c}`}>
+                      <TouchableOpacity accessibilityRole="button" key={c} style={[s.segmentBtn, billingCycle === c && s.segmentBtnActive]} onPress={() => setBillingCycle(c)} data-testid={`billing-cycle-${c}`}>
                         <Text style={[s.segmentBtnText, billingCycle === c && s.segmentBtnTextActive]}>{c === 'monthly' ? 'Monthly' : 'Yearly'}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
-                  <TouchableOpacity style={s.launchToggleRow} onPress={() => setUseLaunchOffer((v) => !v)} data-testid="use-launch-offer-toggle">
+                  <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(useLaunchOffer) }} style={s.launchToggleRow} onPress={() => setUseLaunchOffer((v) => !v)} data-testid="use-launch-offer-toggle">
                     <Ionicons name={useLaunchOffer ? 'checkbox' : 'square-outline'} size={20} color="#0D47A1" />
                     <Text style={s.launchToggleText}>Apply launch offer (first year)</Text>
                   </TouchableOpacity>
@@ -620,7 +620,7 @@ export default function OrganizationDetailScreen() {
               <Text style={s.smallLabel}>
                 Extend or grant a trial for this org only (independent of the global default) — counted from today.
               </Text>
-              <TextInput
+              <TextInput accessibilityLabel="Free Trial"
                 style={s.input}
                 keyboardType="number-pad"
                 placeholder={subscription?.status === 'trial' ? 'e.g. 14 — resets countdown from today' : 'e.g. 14 — starts a fresh trial'}
@@ -634,34 +634,34 @@ export default function OrganizationDetailScreen() {
               <View style={s.fieldRow}>
                 <View style={s.fieldHalf}>
                   <Text style={s.smallLabel}>Max Users</Text>
-                  <TextInput style={s.input} keyboardType="number-pad" value={subForm.max_users} placeholder="—" placeholderTextColor="#999"
+                  <TextInput accessibilityLabel="Max Users" style={s.input} keyboardType="number-pad" value={subForm.max_users} placeholder="—" placeholderTextColor="#999"
                     onChangeText={(v) => setSubForm((f) => ({ ...f, max_users: v }))} data-testid="override-max-users" />
                 </View>
                 <View style={s.fieldHalf}>
                   <Text style={s.smallLabel}>Max Implant In-Charges</Text>
-                  <TextInput style={s.input} keyboardType="number-pad" value={subForm.max_implant_incharges} placeholder="—" placeholderTextColor="#999"
+                  <TextInput accessibilityLabel="Max Implant In-Charges" style={s.input} keyboardType="number-pad" value={subForm.max_implant_incharges} placeholder="—" placeholderTextColor="#999"
                     onChangeText={(v) => setSubForm((f) => ({ ...f, max_implant_incharges: v }))} data-testid="override-max-incharges" />
                 </View>
               </View>
               <View style={s.fieldRow}>
                 <View style={s.fieldHalf}>
                   <Text style={s.smallLabel}>Max Department</Text>
-                  <TextInput style={s.input} keyboardType="number-pad" value={subForm.max_department} placeholder="—" placeholderTextColor="#999"
+                  <TextInput accessibilityLabel="Max Department" style={s.input} keyboardType="number-pad" value={subForm.max_department} placeholder="—" placeholderTextColor="#999"
                     onChangeText={(v) => setSubForm((f) => ({ ...f, max_department: v }))} data-testid="override-max-department" />
                 </View>
                 <View style={s.fieldHalf}>
                   <Text style={s.smallLabel}>Max Students</Text>
-                  <TextInput style={s.input} keyboardType="number-pad" value={subForm.max_students} placeholder="—" placeholderTextColor="#999"
+                  <TextInput accessibilityLabel="Max Students" style={s.input} keyboardType="number-pad" value={subForm.max_students} placeholder="—" placeholderTextColor="#999"
                     onChangeText={(v) => setSubForm((f) => ({ ...f, max_students: v }))} data-testid="override-max-students" />
                 </View>
               </View>
 
               {selectedPlanKey ? (
-                <TouchableOpacity style={[s.saveBtn, savingSub && s.btnDisabled]} onPress={assignPlan} disabled={savingSub} data-testid="submit-assign-plan">
+                <TouchableOpacity accessibilityRole="button" style={[s.saveBtn, savingSub && s.btnDisabled]} onPress={assignPlan} disabled={savingSub} data-testid="submit-assign-plan">
                   {savingSub ? <ActivityIndicator color="#FFF" /> : <Text style={s.saveBtnText}>Assign Plan</Text>}
                 </TouchableOpacity>
               ) : (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[s.saveBtn, savingSub && s.btnDisabled]}
                   onPress={saveOverrideOnly}
                   disabled={savingSub}

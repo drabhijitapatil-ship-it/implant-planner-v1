@@ -24,7 +24,7 @@ export default function SaveDraftButton({ onSave }: { onSave: () => Promise<void
 
   return (
     <View style={s.row}>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={s.btn}
         onPress={handlePress}
         disabled={saving}

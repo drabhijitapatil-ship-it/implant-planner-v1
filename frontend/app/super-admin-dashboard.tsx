@@ -139,7 +139,7 @@ export default function SuperAdminDashboard() {
             <Text style={s.hello} numberOfLines={1}>{greeting()}, {(user?.name || 'Admin').split(' ')[0]}</Text>
             <Text style={s.helloSub} numberOfLines={1}>{user?.email}</Text>
           </View>
-          <TouchableOpacity style={s.logoutBtn} onPress={() => setShowLogoutModal(true)} data-testid="super-admin-logout-btn" accessibilityLabel="Sign Out">
+          <TouchableOpacity accessibilityRole="button" style={s.logoutBtn} onPress={() => setShowLogoutModal(true)} data-testid="super-admin-logout-btn" accessibilityLabel="Sign Out">
             <Ionicons name="log-out-outline" size={24} color="#DC2626" />
           </TouchableOpacity>
         </View>
@@ -154,7 +154,7 @@ export default function SuperAdminDashboard() {
           <View style={s.attentionDivider} />
           {!loading && attention.length === 0 && <Text style={s.attentionNone}>No new requests, issues or expiring trials.</Text>}
           {attention.map((a) => (
-            <TouchableOpacity key={a.key} style={s.attentionRow} onPress={() => router.push(a.route as any)} activeOpacity={0.7}>
+            <TouchableOpacity accessibilityRole="button" key={a.key} style={s.attentionRow} onPress={() => router.push(a.route as any)} activeOpacity={0.7}>
               <View style={[s.dot, { backgroundColor: a.color + '1A' }]}><Ionicons name={a.icon} size={18} color={a.color} /></View>
               <Text style={s.attentionText} numberOfLines={1}>{a.text}</Text>
               <Ionicons name="chevron-forward" size={18} color="#64748B" />
@@ -179,7 +179,7 @@ export default function SuperAdminDashboard() {
                 {g.rows.map((r, i) => {
                   const n = r.badge ? r.badge(data) : 0;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={r.key}
                       style={[s.row, i === g.rows.length - 1 && s.rowLast]}
                       onPress={() => router.push(r.route as any)}
@@ -228,7 +228,7 @@ function Stat({ label, value, sub, icon, color, onPress }: {
   label: string; value?: number; sub: string; icon: keyof typeof Ionicons.glyphMap; color: string; onPress: () => void;
 }) {
   return (
-    <TouchableOpacity style={s.stat} onPress={onPress} activeOpacity={0.75} data-testid={`super-admin-stat-${label.toLowerCase()}`}>
+    <TouchableOpacity accessibilityRole="button" style={s.stat} onPress={onPress} activeOpacity={0.75} data-testid={`super-admin-stat-${label.toLowerCase()}`}>
       {/* Soft coloured curve in the corner */}
       <View pointerEvents="none" style={[s.statWave, { backgroundColor: color + '12' }]} />
       <View style={s.statTop}>

@@ -80,7 +80,7 @@ export default function SafeDeleteModal({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.overlay}
       >
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss"
           style={styles.backdrop}
           activeOpacity={1}
           onPress={isDeleting ? undefined : onClose}
@@ -121,7 +121,7 @@ export default function SafeDeleteModal({
             <Text style={styles.promptLabel}>
               Type <Text style={styles.expectedTextBold}>{expectedText}</Text> to confirm deletion:
             </Text>
-            <TextInput
+            <TextInput accessibilityLabel="Type to confirm deletion"
               style={[
                 styles.textInput,
                 confirmInput.length > 0 && (isMatch ? styles.inputValid : styles.inputInvalid),
@@ -140,7 +140,7 @@ export default function SafeDeleteModal({
 
           {/* Action Buttons */}
           <View style={styles.buttonRow}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.button, styles.cancelButton]}
               onPress={onClose}
               disabled={isDeleting}
@@ -150,7 +150,7 @@ export default function SafeDeleteModal({
               <Text style={styles.cancelButtonText}>Cancel</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[
                 styles.button,
                 styles.deleteButton,

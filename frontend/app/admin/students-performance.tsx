@@ -111,7 +111,7 @@ export default function StudentsPerformanceScreen() {
           <Ionicons name="lock-closed-outline" size={36} color="#C62828" />
           <Text style={s.blockedTitle}>Access denied</Text>
           <Text style={s.blockedBody}>Only Supervisor, Implant In-Charge and Administrator accounts can view student performance.</Text>
-          <TouchableOpacity style={s.blockedBtn} onPress={() => router.back()}><Text style={s.blockedBtnT}>Go back</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" style={s.blockedBtn} onPress={() => router.back()}><Text style={s.blockedBtnT}>Go back</Text></TouchableOpacity>
         </View>
       </SafeAreaView>
     );
@@ -120,7 +120,7 @@ export default function StudentsPerformanceScreen() {
   return (
     <SafeAreaView style={s.c} edges={['top', 'bottom']}>
       <View style={s.h}>
-        <TouchableOpacity onPress={() => router.back()} style={{ padding: 8 }} data-testid="students-perf-back" testID="students-perf-back">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={{ padding: 8 }} data-testid="students-perf-back" testID="students-perf-back">
           <Ionicons name="arrow-back" size={22} color="#1565C0" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 8 }}>
@@ -131,7 +131,7 @@ export default function StudentsPerformanceScreen() {
 
       <View style={s.searchBox}>
         <Ionicons name="search" size={16} color="#78909C" />
-        <TextInput
+        <TextInput accessibilityLabel="Search student by name"
           style={s.searchInput}
           placeholder="Search student by name"
           value={query}
@@ -141,7 +141,7 @@ export default function StudentsPerformanceScreen() {
           testID="students-perf-search"
         />
         {query.length > 0 && (
-          <TouchableOpacity onPress={() => setQuery('')} data-testid="students-perf-search-clear">
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setQuery('')} data-testid="students-perf-search-clear">
             <Ionicons name="close-circle" size={16} color="#B0BEC5" />
           </TouchableOpacity>
         )}
@@ -154,7 +154,7 @@ export default function StudentsPerformanceScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={s.deptFilterBar}
           >
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[s.deptChip, selectedDept === 'all' && s.deptChipActive]}
               onPress={() => setSelectedDept('all')}
               data-testid="dept-filter-all"
@@ -168,7 +168,7 @@ export default function StudentsPerformanceScreen() {
               const active = selectedDept === dept;
               const color = deptColorByName[dept] || '#BBDEFB';
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={dept}
                   style={[s.deptChip, active && { backgroundColor: color, borderColor: color }]}
                   onPress={() => setSelectedDept(dept)}
@@ -182,7 +182,7 @@ export default function StudentsPerformanceScreen() {
               );
             })}
             {hasUnassigned && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.deptChip, selectedDept === 'unassigned' && s.deptChipActive]}
                 onPress={() => setSelectedDept('unassigned')}
                 data-testid="dept-filter-unassigned"
@@ -204,7 +204,7 @@ export default function StudentsPerformanceScreen() {
           <Text style={s.empty}>{query || selectedDept !== 'all' ? 'No students match your filter.' : 'No student data yet.'}</Text>
         ) : (
           filtered.map((st, idx) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={st.student_id}
               style={s.card}
               activeOpacity={0.7}

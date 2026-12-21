@@ -118,7 +118,7 @@ export default function PhotoViewerModal({ visible, procedureId, photo, token, c
     <Modal visible={visible} animationType="fade" onRequestClose={onClose}>
       <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]} testID="photo-viewer">
         <View style={styles.topBar}>
-          <TouchableOpacity onPress={onClose} style={styles.iconBtn} testID="viewer-close"><Ionicons name="close" size={26} color="#FFF" /></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.iconBtn} testID="viewer-close"><Ionicons name="close" size={26} color="#FFF" /></TouchableOpacity>
           <Text style={styles.topTitle} numberOfLines={1}>{photo.label_text || 'Add a label'}</Text>
           {saving ? <ActivityIndicator color="#FFF" /> : <View style={{ width: 44 }} />}
         </View>
@@ -134,7 +134,7 @@ export default function PhotoViewerModal({ visible, procedureId, photo, token, c
             )}
             {crop && <CropOverlay w={imgW} h={imgH} rect={crop} onChange={setCrop} />}
             {isFace && rects.map((r, i) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Masked area ${i + 1}`} accessibilityState={{ selected: sel === i }}
                 key={i}
                 activeOpacity={0.9}
                 onPress={() => setSel(i)}
@@ -175,7 +175,7 @@ export default function PhotoViewerModal({ visible, procedureId, photo, token, c
               </View>
             )}
             {isFace && (
-              <TouchableOpacity style={[styles.saveBtn, (!maskDirty || saving) && { opacity: 0.5 }]} onPress={saveMask} disabled={!maskDirty || saving} testID="viewer-save-mask">
+              <TouchableOpacity accessibilityRole="button" style={[styles.saveBtn, (!maskDirty || saving) && { opacity: 0.5 }]} onPress={saveMask} disabled={!maskDirty || saving} testID="viewer-save-mask">
                 <Text style={styles.saveText}>{rects.length ? 'Save mask' : 'Save (no mask)'}</Text>
               </TouchableOpacity>
             )}
@@ -189,7 +189,7 @@ export default function PhotoViewerModal({ visible, procedureId, photo, token, c
 
 function Tool({ icon, label, onPress, disabled, testID }: { icon: any; label: string; onPress: () => void; disabled?: boolean; testID?: string }) {
   return (
-    <TouchableOpacity style={[styles.tool, disabled && { opacity: 0.4 }]} onPress={onPress} disabled={disabled} testID={testID}>
+    <TouchableOpacity accessibilityRole="button" style={[styles.tool, disabled && { opacity: 0.4 }]} onPress={onPress} disabled={disabled} testID={testID}>
       <Ionicons name={icon} size={20} color="#FFF" />
       <Text style={styles.toolText}>{label}</Text>
     </TouchableOpacity>

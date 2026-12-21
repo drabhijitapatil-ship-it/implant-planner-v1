@@ -175,14 +175,14 @@ export default function PrescriptionEditor({
   if (!canEdit && !hasNamedDrugs && !status) return null;
 
   const Chip = ({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) => (
-    <TouchableOpacity onPress={onPress} style={[s.chip, active && s.chipActive]} disabled={!canEdit}>
+    <TouchableOpacity accessibilityRole="button" onPress={onPress} style={[s.chip, active && s.chipActive]} disabled={!canEdit}>
       <Text style={[s.chipTxt, active && s.chipTxtActive]}>{label}</Text>
     </TouchableOpacity>
   );
 
   return (
     <View style={s.card} testID={preop ? 'preop-prescription-section' : 'prescription-section'} data-testid={preop ? 'preop-prescription-section' : 'prescription-section'}>
-      <TouchableOpacity style={s.header} onPress={() => setOpen(o => !o)} activeOpacity={0.7} testID="rx-toggle">
+      <TouchableOpacity accessibilityRole="button" style={s.header} onPress={() => setOpen(o => !o)} activeOpacity={0.7} testID="rx-toggle">
         <Ionicons name="medkit" size={20} color="#00897B" />
         <Text style={s.title}>{preop ? 'Pre-operative Prescription' : 'Prescription (Rx)'}</Text>
         {sm && (
@@ -218,11 +218,11 @@ export default function PrescriptionEditor({
         <View style={s.emptyCta}>
           <Text style={s.emptyHint}>{preop ? 'Add the medication the patient should take before surgery.' : 'Optional — add post-surgical medication for this case.'}</Text>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-            <TouchableOpacity style={s.primaryBtn} onPress={applyTemplate} testID="rx-use-template-btn">
+            <TouchableOpacity accessibilityRole="button" style={s.primaryBtn} onPress={applyTemplate} testID="rx-use-template-btn">
               <Ionicons name="flash" size={14} color="#FFF" />
               <Text style={s.primaryBtnTxt}>Use standard template</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.secondaryBtn} onPress={addDrug} testID="rx-add-drug-btn">
+            <TouchableOpacity accessibilityRole="button" style={s.secondaryBtn} onPress={addDrug} testID="rx-add-drug-btn">
               <Ionicons name="add" size={16} color="#00695C" />
               <Text style={s.secondaryBtnTxt}>Add drug</Text>
             </TouchableOpacity>
@@ -263,11 +263,11 @@ export default function PrescriptionEditor({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Text style={s.drugIdx}>{i + 1}</Text>
             {canEdit ? (
-              <TextInput style={[s.input, { flex: 1 }]} value={d.name} onChangeText={v => updateDrug(i, 'name', v)}
+              <TextInput accessibilityLabel="Drug name" style={[s.input, { flex: 1 }]} value={d.name} onChangeText={v => updateDrug(i, 'name', v)}
                 placeholder="Drug name" placeholderTextColor="#90A4AE" testID={`rx-drug-name-${i}`} />
             ) : <Text style={[s.drugName, { flex: 1 }]}>{d.name}</Text>}
             {canEdit && (
-              <TouchableOpacity onPress={() => removeDrug(i)} style={{ padding: 4 }} testID={`rx-remove-drug-${i}`}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => removeDrug(i)} style={{ padding: 4 }} testID={`rx-remove-drug-${i}`}>
                 <Ionicons name="trash-outline" size={18} color="#C62828" />
               </TouchableOpacity>
             )}
@@ -278,11 +278,11 @@ export default function PrescriptionEditor({
               <View style={s.twoCol}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.miniLabel}>Strength</Text>
-                  <TextInput style={s.input} value={d.strength} onChangeText={v => updateDrug(i, 'strength', v)} placeholder="625 mg" placeholderTextColor="#90A4AE" />
+                  <TextInput accessibilityLabel="Strength" style={s.input} value={d.strength} onChangeText={v => updateDrug(i, 'strength', v)} placeholder="625 mg" placeholderTextColor="#90A4AE" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.miniLabel}>Dose</Text>
-                  <TextInput style={s.input} value={d.dosage} onChangeText={v => updateDrug(i, 'dosage', v)} placeholder="1 tab" placeholderTextColor="#90A4AE" />
+                  <TextInput accessibilityLabel="Dose" style={s.input} value={d.dosage} onChangeText={v => updateDrug(i, 'dosage', v)} placeholder="1 tab" placeholderTextColor="#90A4AE" />
                 </View>
               </View>
               <Text style={s.miniLabel}>Form</Text>
@@ -296,7 +296,7 @@ export default function PrescriptionEditor({
               <View style={s.twoCol}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.miniLabel}>Duration</Text>
-                  <TextInput style={s.input} value={d.duration} onChangeText={v => updateDrug(i, 'duration', v)} placeholder="5 days" placeholderTextColor="#90A4AE" />
+                  <TextInput accessibilityLabel="Duration" style={s.input} value={d.duration} onChangeText={v => updateDrug(i, 'duration', v)} placeholder="5 days" placeholderTextColor="#90A4AE" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.miniLabel}>Timing</Text>
@@ -306,7 +306,7 @@ export default function PrescriptionEditor({
                 </View>
               </View>
               <Text style={s.miniLabel}>Notes</Text>
-              <TextInput style={[s.input, { minHeight: 36 }]} value={d.notes} onChangeText={v => updateDrug(i, 'notes', v)} placeholder="Instructions" placeholderTextColor="#90A4AE" multiline />
+              <TextInput accessibilityLabel="Instructions" style={[s.input, { minHeight: 36 }]} value={d.notes} onChangeText={v => updateDrug(i, 'notes', v)} placeholder="Instructions" placeholderTextColor="#90A4AE" multiline />
             </>
           ) : (
             <Text style={s.roDrugMeta}>
@@ -319,11 +319,11 @@ export default function PrescriptionEditor({
 
       {canEdit && drugs.length > 0 && (
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-          <TouchableOpacity style={s.secondaryBtn} onPress={addDrug} testID="rx-add-drug-btn-2">
+          <TouchableOpacity accessibilityRole="button" style={s.secondaryBtn} onPress={addDrug} testID="rx-add-drug-btn-2">
             <Ionicons name="add" size={16} color="#00695C" />
             <Text style={s.secondaryBtnTxt}>Add drug</Text>
           </TouchableOpacity>
-          {!local && <TouchableOpacity style={s.primaryBtn} onPress={persist} disabled={saving} testID="rx-save-btn">
+          {!local && <TouchableOpacity accessibilityRole="button" style={s.primaryBtn} onPress={persist} disabled={saving} testID="rx-save-btn">
             {saving ? <ActivityIndicator size="small" color="#FFF" /> : <Ionicons name="save" size={14} color="#FFF" />}
             <Text style={s.primaryBtnTxt}>Save prescription</Text>
           </TouchableOpacity>}
@@ -363,7 +363,7 @@ export default function PrescriptionEditor({
       {signSlot && !approved && hasNamedDrugs && (
         <View style={{ marginTop: 10 }}>
           {!showPad ? (
-            <TouchableOpacity style={s.signBtn} onPress={() => setShowPad(true)} testID="rx-open-sign-btn">
+            <TouchableOpacity accessibilityRole="button" style={s.signBtn} onPress={() => setShowPad(true)} testID="rx-open-sign-btn">
               <Ionicons name="create" size={16} color="#FFF" />
               <Text style={s.signBtnTxt}>
                 {(signSlot === 'creator' ? creatorSig : supervisorSig) ? 'Re-sign' : 'Sign'} as {signSlot === 'supervisor' ? 'Supervisor' : 'Treating Clinician'}
@@ -376,13 +376,13 @@ export default function PrescriptionEditor({
                 <SignaturePad strokes={sigStrokes} onChange={setSigStrokes} height={150} testID="rx-signature-pad" />
               </View>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-                <TouchableOpacity style={s.secondaryBtn} onPress={() => setSigStrokes([])} testID="rx-clear-sign">
+                <TouchableOpacity accessibilityRole="button" style={s.secondaryBtn} onPress={() => setSigStrokes([])} testID="rx-clear-sign">
                   <Text style={s.secondaryBtnTxt}>Clear</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[s.secondaryBtn]} onPress={() => { setShowPad(false); setSigStrokes([]); }}>
+                <TouchableOpacity accessibilityRole="button" style={[s.secondaryBtn]} onPress={() => { setShowPad(false); setSigStrokes([]); }}>
                   <Text style={s.secondaryBtnTxt}>Cancel</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[s.primaryBtn, { flex: 1 }]} onPress={doSign} disabled={saving} testID="rx-confirm-sign-btn">
+                <TouchableOpacity accessibilityRole="button" style={[s.primaryBtn, { flex: 1 }]} onPress={doSign} disabled={saving} testID="rx-confirm-sign-btn">
                   <Ionicons name="checkmark" size={16} color="#FFF" />
                   <Text style={s.primaryBtnTxt}>Confirm signature</Text>
                 </TouchableOpacity>
@@ -399,19 +399,19 @@ export default function PrescriptionEditor({
       {/* Faculty approve (post-reopen) / reopen / download */}
       {!local && <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
         {isFaculty && !approved && hasNamedDrugs && supervisorSig && (
-          <TouchableOpacity style={s.approveBtn} onPress={doApprove} testID="rx-approve-btn">
+          <TouchableOpacity accessibilityRole="button" style={s.approveBtn} onPress={doApprove} testID="rx-approve-btn">
             <Ionicons name="shield-checkmark" size={14} color="#FFF" />
             <Text style={s.primaryBtnTxt}>Approve Rx</Text>
           </TouchableOpacity>
         )}
         {canReopenHelper(isFaculty, approved) && (
-          <TouchableOpacity style={s.reopenBtn} onPress={doReopen} testID="rx-reopen-btn">
+          <TouchableOpacity accessibilityRole="button" style={s.reopenBtn} onPress={doReopen} testID="rx-reopen-btn">
             <Ionicons name="lock-open" size={14} color="#E65100" />
             <Text style={s.reopenTxt}>Reopen</Text>
           </TouchableOpacity>
         )}
         {hasNamedDrugs && (
-          <TouchableOpacity style={s.downloadBtn} onPress={() => downloadPrescriptionPdf(procedure.id, kind)} testID="rx-download-btn">
+          <TouchableOpacity accessibilityRole="button" style={s.downloadBtn} onPress={() => downloadPrescriptionPdf(procedure.id, kind)} testID="rx-download-btn">
             <Ionicons name="download" size={14} color="#1565C0" />
             <Text style={s.downloadTxt}>{approved ? 'Download PDF' : 'Preview PDF'}</Text>
           </TouchableOpacity>

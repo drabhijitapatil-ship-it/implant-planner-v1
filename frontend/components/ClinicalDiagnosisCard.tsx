@@ -157,7 +157,7 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
 
           {showFindings && sections.map(sec => (
             <View key={sec} style={styles.section}>
-              <Text style={styles.sectionTitle}>{sec}</Text>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>{sec}</Text>
               <View style={styles.chipWrap}>
                 {dx.findings.filter(f => f.section === sec).map((f, i) => {
                   const b = BAND[f.band];
@@ -177,19 +177,19 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
           ))}
           {showFindings && dx.not_assessed?.length > 0 && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Not assessed in Phase 1</Text>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>Not assessed in Phase 1</Text>
               <Text style={styles.gapText}>{dx.not_assessed.join(' · ')}</Text>
             </View>
           )}
 
           <View style={styles.textHeader}>
-            <Text style={styles.sectionTitle}>Diagnosis narrative {readOnly ? '' : '(editable)'}</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>Diagnosis narrative {readOnly ? '' : '(editable)'}</Text>
             {!!dx.edited_at && <Text style={styles.editedTag}>Edited{dx.edited_by_name ? ` by ${dx.edited_by_name}` : ''}</Text>}
           </View>
           {readOnly || (compact && !editing) ? (
             <Text style={styles.readText} testID="dx-text-readonly" data-testid="dx-text-readonly">{text}</Text>
           ) : (
-            <TextInput
+            <TextInput accessibilityLabel="Diagnosis text"
               style={styles.input}
               value={text}
               onChangeText={t => { setText(t); dirty.current = true; }}
@@ -205,17 +205,17 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
           {!readOnly && (
             <View style={styles.actions}>
               {compact && !editing ? (
-                <TouchableOpacity onPress={() => setEditing(true)} style={styles.secondaryBtn} testID="dx-edit-btn" data-testid="dx-edit-btn">
+                <TouchableOpacity accessibilityRole="button" onPress={() => setEditing(true)} style={styles.secondaryBtn} testID="dx-edit-btn" data-testid="dx-edit-btn">
                   <Ionicons name="pencil" size={14} color="#1565C0" /><Text style={styles.secondaryText}>Edit</Text>
                 </TouchableOpacity>
               ) : (
                 <>
                   {compact && (
-                    <TouchableOpacity onPress={() => { setEditing(false); setText(dx.text); dirty.current = false; }} style={styles.secondaryBtn}>
+                    <TouchableOpacity accessibilityRole="button" onPress={() => { setEditing(false); setText(dx.text); dirty.current = false; }} style={styles.secondaryBtn}>
                       <Text style={styles.secondaryText}>Cancel</Text>
                     </TouchableOpacity>
                   )}
-                  <TouchableOpacity onPress={save} disabled={saving} style={styles.primaryBtn} testID="dx-save-btn" data-testid="dx-save-btn">
+                  <TouchableOpacity accessibilityRole="button" onPress={save} disabled={saving} style={styles.primaryBtn} testID="dx-save-btn" data-testid="dx-save-btn">
                     {saving ? <ActivityIndicator size="small" color="#FFF" /> : <Ionicons name="save" size={14} color="#FFF" />}
                     <Text style={styles.primaryText}>Save diagnosis</Text>
                   </TouchableOpacity>

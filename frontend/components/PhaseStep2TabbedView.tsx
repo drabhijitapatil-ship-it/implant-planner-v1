@@ -128,7 +128,7 @@ const ImplantTypeTabs: React.FC<{
         const done = groups[t].filter(p => isRecordComplete(perImplant[p.position], t)).length;
         const isActive = t === activeTab;
         return (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             key={t}
             style={[
               styles.tab,
@@ -169,7 +169,7 @@ const PerImplantPhaseCard: React.FC<{
 
   return (
     <View style={[styles.card, { borderLeftColor: c.dot }]} testID={`per-implant-card-${plan.position}`}>
-      <TouchableOpacity style={styles.cardHeader} onPress={() => setExpanded(v => !v)} activeOpacity={0.7}>
+      <TouchableOpacity accessibilityRole="button" style={styles.cardHeader} onPress={() => setExpanded(v => !v)} activeOpacity={0.7}>
         <View style={styles.cardHeaderLeft}>
           <View style={[styles.badge, { backgroundColor: c.bg }]}>
             <Text style={[styles.badgeText, { color: c.fg }]}>
@@ -177,7 +177,7 @@ const PerImplantPhaseCard: React.FC<{
             </Text>
           </View>
           <View>
-            <Text style={styles.cardTitle}>{rowTitle(plan, idx)}</Text>
+            <Text accessibilityRole="header" style={styles.cardTitle}>{rowTitle(plan, idx)}</Text>
             <Text style={styles.cardSub}>{plan.brand || '—'} · {plan.system || '—'}  ·  Ø{plan.diameter}×L{plan.length}</Text>
           </View>
         </View>
@@ -195,7 +195,7 @@ const PerImplantPhaseCard: React.FC<{
           <View style={styles.row2}>
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>Insertion Torque (N·cm) *</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Insertion Torque (N·cm)"
                 style={styles.input}
                 keyboardType="numeric"
                 value={record.torque_ncm != null ? String(record.torque_ncm) : ''}
@@ -209,7 +209,7 @@ const PerImplantPhaseCard: React.FC<{
             {showIsq && (
               <View style={{ flex: 1, marginLeft: 8 }}>
                 <Text style={styles.label}>ISQ (optional)</Text>
-                <TextInput
+                <TextInput accessibilityLabel="ISQ (optional)"
                   style={styles.input}
                   keyboardType="numeric"
                   value={record.isq != null ? String(record.isq) : ''}
@@ -227,7 +227,7 @@ const PerImplantPhaseCard: React.FC<{
           <View style={styles.row2}>
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>Insertion Date *</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Insertion Date"
                 style={styles.input}
                 value={record.insertion_date || ''}
                 onChangeText={v => upd({ insertion_date: v })}
@@ -241,7 +241,7 @@ const PerImplantPhaseCard: React.FC<{
               <Text style={styles.label}>Timing Type</Text>
               <View style={styles.chipRow}>
                 {['immediate', 'early', 'delayed'].map(t => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={t}
                     style={[styles.chip, record.timing_type === t && { backgroundColor: c.bg, borderColor: c.border }]}
                     onPress={() => !readOnly && upd({ timing_type: t })}
@@ -260,7 +260,7 @@ const PerImplantPhaseCard: React.FC<{
 
           {/* Complications */}
           <Text style={styles.label}>Complications</Text>
-          <TextInput
+          <TextInput accessibilityLabel="Complications"
             style={[styles.input, { minHeight: 40 }]}
             value={record.complications || ''}
             onChangeText={v => upd({ complications: v })}
@@ -273,7 +273,7 @@ const PerImplantPhaseCard: React.FC<{
 
           {/* Notes */}
           <Text style={styles.label}>Notes</Text>
-          <TextInput
+          <TextInput accessibilityLabel="Notes"
             style={[styles.input, { minHeight: 40 }]}
             value={record.notes || ''}
             onChangeText={v => upd({ notes: v })}
@@ -286,7 +286,7 @@ const PerImplantPhaseCard: React.FC<{
 
           {/* Copy-across button */}
           {!readOnly && onCopyDown ? (
-            <TouchableOpacity style={styles.copyBtn} onPress={onCopyDown} testID={`copy-down-${plan.position}`}>
+            <TouchableOpacity accessibilityRole="button" style={styles.copyBtn} onPress={onCopyDown} testID={`copy-down-${plan.position}`}>
               <Ionicons name="copy-outline" size={14} color="#5E35B1" />
               <Text style={styles.copyBtnText}>Copy this row&apos;s values to all {TYPE_LABELS[type]} implants in this tab</Text>
             </TouchableOpacity>
@@ -331,7 +331,7 @@ const ZygomaAdvancedClinicalSection: React.FC<{
 
   return (
     <View style={styles.advSection} testID="zyg-advanced-clinical">
-      <TouchableOpacity style={styles.advHeader} onPress={() => setExpanded(v => !v)}>
+      <TouchableOpacity accessibilityRole="button" style={styles.advHeader} onPress={() => setExpanded(v => !v)}>
         <View style={styles.advHeaderLeft}>
           <View style={styles.advIcon}><Ionicons name="medkit-outline" size={14} color="#FFF" /></View>
           <View>
@@ -353,7 +353,7 @@ const ZygomaAdvancedClinicalSection: React.FC<{
           <View style={styles.row2}>
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>ZAGA Confirmed Right</Text>
-              <TextInput style={styles.input} value={state.zaga_confirmed_right || ''}
+              <TextInput accessibilityLabel="ZAGA Confirmed Right" style={styles.input} value={state.zaga_confirmed_right || ''}
                 onChangeText={v => set('zaga_confirmed_right', v)} editable={!readOnly}
                 placeholder="0-4" placeholderTextColor="#B0BEC5"
                 testID="adv-zaga-right"
@@ -361,7 +361,7 @@ const ZygomaAdvancedClinicalSection: React.FC<{
             </View>
             <View style={{ flex: 1, marginLeft: 8 }}>
               <Text style={styles.label}>ZAGA Confirmed Left</Text>
-              <TextInput style={styles.input} value={state.zaga_confirmed_left || ''}
+              <TextInput accessibilityLabel="ZAGA Confirmed Left" style={styles.input} value={state.zaga_confirmed_left || ''}
                 onChangeText={v => set('zaga_confirmed_left', v)} editable={!readOnly}
                 placeholder="0-4" placeholderTextColor="#B0BEC5"
                 testID="adv-zaga-left"
@@ -378,7 +378,7 @@ const ZygomaAdvancedClinicalSection: React.FC<{
             ['passive_fit_verified', 'D2 · Passive fit verified'],
             ['no_radiographic_peri_implant_lesion', 'D3 · No peri-implant lesion (radiograph)'],
           ].map(([k, label]) => (
-            <TouchableOpacity key={k} style={styles.toggleRow}
+            <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!((state as any)[k]) }} key={k} style={styles.toggleRow}
               onPress={() => !readOnly && toggle(k as keyof AdvancedClinical)}
               testID={`adv-toggle-${k}`}>
               <Ionicons name={(state as any)[k] ? 'checkbox' : 'square-outline'} size={20}
@@ -406,7 +406,7 @@ const ZygomaAdvancedClinicalSection: React.FC<{
 
           {/* Supervisor co-sign notes */}
           <Text style={[styles.label, { marginTop: 10 }]}>Supervisor Co-sign Notes</Text>
-          <TextInput style={[styles.input, { minHeight: 44 }]}
+          <TextInput accessibilityLabel="Supervisor Co-sign Notes" style={[styles.input, { minHeight: 44 }]}
             value={state.supervisor_cosign_notes || ''}
             onChangeText={v => set('supervisor_cosign_notes', v)}
             editable={!readOnly} multiline
@@ -545,7 +545,7 @@ const PhaseStep2TabbedView: React.FC<Props> = ({
           submitted without Day 0/7/30 loading dates. */}
 
       {!readOnly ? (
-        <TouchableOpacity style={styles.saveBtn} onPress={save} disabled={saving} testID={`phase${phase}-tabbed-save`}>
+        <TouchableOpacity accessibilityRole="button" style={styles.saveBtn} onPress={save} disabled={saving} testID={`phase${phase}-tabbed-save`}>
           {saving ? <ActivityIndicator color="#FFF" /> : (
             <>
               <Ionicons name="save-outline" size={16} color="#FFF" />

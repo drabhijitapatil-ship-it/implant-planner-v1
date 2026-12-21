@@ -33,7 +33,7 @@ export default function TutorHome() {
   if (!data && !err) return <Loading />;
   const fac = data?.role && data.role !== 'student';
   const Link = ({ icon, label, route, testID }: any) => (
-    <TouchableOpacity style={s.link} onPress={() => router.push(route)} testID={testID}>
+    <TouchableOpacity accessibilityRole="button" style={s.link} onPress={() => router.push(route)} testID={testID}>
       <Ionicons name={icon} size={18} color={RC.primary} />
       <Text style={s.linkTxt}>{label}</Text>
     </TouchableOpacity>
@@ -71,7 +71,7 @@ export default function TutorHome() {
         }
         ListEmptyComponent={<Empty icon="school-outline" title="No cases yet" body={fac ? 'Cases with an implant plan from your students appear here.' : 'Your cases with an implant plan appear here. Open one to start Phase 1.'} />}
         renderItem={({ item }) => (
-          <TouchableOpacity style={s.card} onPress={() => router.push(`/tutor/${item.case_id}` as any)} testID={`tutor-case-${item.case_id}`}>
+          <TouchableOpacity accessibilityRole="button" style={s.card} onPress={() => router.push(`/tutor/${item.case_id}` as any)} testID={`tutor-case-${item.case_id}`}>
             <View style={u.row}>
               <Text style={s.sites}>{item.sites.join(', ')}</Text>
               <Text style={s.type} numberOfLines={1}>  {item.procedure_type}</Text>

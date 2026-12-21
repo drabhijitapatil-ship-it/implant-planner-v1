@@ -62,9 +62,9 @@ export default function PhotoProtocolAdmin() {
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} testID="protocol-back"><Ionicons name="arrow-back" size={24} color="#263238" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.backBtn} testID="protocol-back"><Ionicons name="arrow-back" size={24} color="#263238" /></TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Photo protocol & tabs</Text>
+          <Text accessibilityRole="header" style={styles.headerTitle}>Photo protocol & tabs</Text>
           <Text style={styles.headerSub}>Section title "Patient Photograph" is set by Implanr</Text>
         </View>
       </View>
@@ -75,14 +75,14 @@ export default function PhotoProtocolAdmin() {
           <Text style={styles.groupLabel}>Protocol labels</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
             {PHASES.map((p) => (
-              <TouchableOpacity key={p} style={[styles.chip, phase === p && styles.chipActive]} onPress={() => setPhase(p)} testID={`protocol-phase-${p}`}>
+              <TouchableOpacity accessibilityRole="button" key={p} style={[styles.chip, phase === p && styles.chipActive]} onPress={() => setPhase(p)} testID={`protocol-phase-${p}`}>
                 <Text style={[styles.chipText, phase === p && styles.chipTextActive]}>Phase {p}</Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chipRow, { marginTop: 8 }]}>
             {tabs.map((t) => (
-              <TouchableOpacity key={t.key} style={[styles.chip, tab === t.key && styles.chipActive]} onPress={() => setTab(t.key)} testID={`protocol-tab-${t.key}`}>
+              <TouchableOpacity accessibilityRole="button" key={t.key} style={[styles.chip, tab === t.key && styles.chipActive]} onPress={() => setTab(t.key)} testID={`protocol-tab-${t.key}`}>
                 <Text style={[styles.chipText, tab === t.key && styles.chipTextActive]}>{t.name}</Text>
               </TouchableOpacity>
             ))}
@@ -108,27 +108,27 @@ export default function PhotoProtocolAdmin() {
                     </View>
                   )}
                   {it.scope === 'institution' && canEdit && (
-                    <TouchableOpacity style={styles.arrow} onPress={() => removeItem(it)} testID={`remove-${it.key}`}><Ionicons name="trash-outline" size={18} color="#C62828" /></TouchableOpacity>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" style={styles.arrow} onPress={() => removeItem(it)} testID={`remove-${it.key}`}><Ionicons name="trash-outline" size={18} color="#C62828" /></TouchableOpacity>
                   )}
                 </View>
               </View>
             ))}
             {canEdit && !adding && (
-              <TouchableOpacity style={styles.addLink} onPress={() => setAdding(true)} testID="add-institution-label"><Ionicons name="add-circle-outline" size={18} color="#0D47A1" /><Text style={styles.addLinkText}>Add an institution label to this tab</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" style={styles.addLink} onPress={() => setAdding(true)} testID="add-institution-label"><Ionicons name="add-circle-outline" size={18} color="#0D47A1" /><Text style={styles.addLinkText}>Add an institution label to this tab</Text></TouchableOpacity>
             )}
             {adding && (
               <View style={styles.addBox}>
-                <TextInput value={newLabel} onChangeText={setNewLabel} placeholder="Label, e.g. Verification jig – occlusal" placeholderTextColor="#90A4AE" style={styles.input} maxLength={80} testID="new-label-input" />
+                <TextInput accessibilityLabel="Label, e.g. Verification jig – occlusal" value={newLabel} onChangeText={setNewLabel} placeholder="Label, e.g. Verification jig – occlusal" placeholderTextColor="#90A4AE" style={styles.input} maxLength={80} testID="new-label-input" />
                 <Text style={styles.toggleLabel}>What does it show?</Text>
                 <View style={styles.chipWrap}>
                   {(current?.allowed_views || []).map((v) => (
-                    <TouchableOpacity key={v} style={[styles.chipSm, newView === v && styles.chipActive]} onPress={() => setNewView(v)} testID={`new-view-${v}`}><Text style={[styles.chipText, newView === v && styles.chipTextActive]}>{views[v] || v}</Text></TouchableOpacity>
+                    <TouchableOpacity accessibilityRole="button" key={v} style={[styles.chipSm, newView === v && styles.chipActive]} onPress={() => setNewView(v)} testID={`new-view-${v}`}><Text style={[styles.chipText, newView === v && styles.chipTextActive]}>{views[v] || v}</Text></TouchableOpacity>
                   ))}
                 </View>
                 <View style={[styles.toggle, { marginTop: 8 }]}><Text style={styles.toggleLabel}>Required at this institution</Text><Switch value={newRequired} onValueChange={setNewRequired} testID="new-required" /></View>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-                  <TouchableOpacity style={styles.secondaryBtn} onPress={() => setAdding(false)}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-                  <TouchableOpacity style={[styles.primaryBtn, { flex: 1 }]} onPress={addItem} testID="new-label-save"><Text style={styles.primaryText}>Add label</Text></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={() => setAdding(false)}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={[styles.primaryBtn, { flex: 1 }]} onPress={addItem} testID="new-label-save"><Text style={styles.primaryText}>Add label</Text></TouchableOpacity>
                 </View>
               </View>
             )}

@@ -43,8 +43,8 @@ export default function ShareToForumModal({ visible, onClose, procedureId, patie
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={s.overlay} onPress={onClose}>
-        <Pressable style={s.card} onPress={(e) => e.stopPropagation()}>
+      <Pressable accessible={false} style={s.overlay} onPress={onClose}>
+        <Pressable accessible={false} style={s.card} onPress={(e) => e.stopPropagation()}>
           <View style={s.headerRow}>
             <Ionicons name="chatbubbles" size={22} color="#1565C0" />
             <Text style={s.title}>Share to Discussion Forum</Text>
@@ -52,7 +52,7 @@ export default function ShareToForumModal({ visible, onClose, procedureId, patie
           <Text style={s.subtitle}>{patientName || 'Case'}</Text>
 
           <View style={s.consentBlock}>
-            <TouchableOpacity style={s.checkRow} onPress={() => setConsent(!consent)} data-testid="forum-consent-toggle">
+            <TouchableOpacity accessibilityRole="button" style={s.checkRow} onPress={() => setConsent(!consent)} data-testid="forum-consent-toggle">
               <View style={[s.check, consent && s.checkOn]}>
                 {consent && <Ionicons name="checkmark" size={16} color="#FFF" />}
               </View>
@@ -73,10 +73,10 @@ export default function ShareToForumModal({ visible, onClose, procedureId, patie
           {error && <Text style={s.error}>{error}</Text>}
 
           <View style={s.actionsRow}>
-            <TouchableOpacity style={s.cancelBtn} onPress={onClose} disabled={busy}>
+            <TouchableOpacity accessibilityRole="button" style={s.cancelBtn} onPress={onClose} disabled={busy}>
               <Text style={s.cancelTxt}>Cancel</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[s.submitBtn, (!consent || busy) && { opacity: 0.5 }]} onPress={submit} disabled={!consent || busy} data-testid="forum-share-submit-btn">
+            <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, (!consent || busy) && { opacity: 0.5 }]} onPress={submit} disabled={!consent || busy} data-testid="forum-share-submit-btn">
               {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={s.submitTxt}>Share Case</Text>}
             </TouchableOpacity>
           </View>

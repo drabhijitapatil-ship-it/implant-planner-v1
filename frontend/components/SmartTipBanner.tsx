@@ -110,7 +110,7 @@ export default function SmartTipBanner() {
               <Text style={s.streakTxt}>{tip.streak.current}</Text>
             </View>
           ) : null}
-          <TouchableOpacity onPress={onDismiss} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} data-testid="smart-tip-dismiss">
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onDismiss} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} data-testid="smart-tip-dismiss">
             <Ionicons name="close" size={18} color="#90A4AE" />
           </TouchableOpacity>
         </View>
@@ -140,15 +140,15 @@ export default function SmartTipBanner() {
         ) : null}
 
         <View style={s.actionsRow}>
-          <TouchableOpacity style={s.actionBtn} onPress={onToggleSave} data-testid="smart-tip-save">
+          <TouchableOpacity accessibilityRole="button" style={s.actionBtn} onPress={onToggleSave} data-testid="smart-tip-save">
             <Ionicons name={tip.saved ? 'bookmark' : 'bookmark-outline'} size={16} color={tip.saved ? '#1565C0' : '#546E7A'} />
             <Text style={[s.actionTxt, tip.saved && { color: '#1565C0' }]}>{tip.saved ? 'Saved' : 'Save'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={s.actionBtn} onPress={onShare} data-testid="smart-tip-share">
+          <TouchableOpacity accessibilityRole="button" style={s.actionBtn} onPress={onShare} data-testid="smart-tip-share">
             <Ionicons name="share-outline" size={16} color="#546E7A" />
             <Text style={s.actionTxt}>Share</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[s.actionBtn, s.primaryAction]} onPress={() => setShowModal(true)} data-testid="smart-tip-read-more">
+          <TouchableOpacity accessibilityRole="button" style={[s.actionBtn, s.primaryAction]} onPress={() => setShowModal(true)} data-testid="smart-tip-read-more">
             <Ionicons name="arrow-forward" size={16} color="#FFF" />
             <Text style={[s.actionTxt, { color: '#FFF' }]}>Read more</Text>
           </TouchableOpacity>
@@ -159,8 +159,8 @@ export default function SmartTipBanner() {
         <View style={s.modalBackdrop}>
           <View style={s.modalSheet}>
             <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>{tip.title}</Text>
-              <TouchableOpacity onPress={() => setShowModal(false)} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+              <Text accessibilityRole="header" style={s.modalTitle}>{tip.title}</Text>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowModal(false)} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
                 <Ionicons name="close" size={22} color="#546E7A" />
               </TouchableOpacity>
             </View>
@@ -181,11 +181,11 @@ export default function SmartTipBanner() {
               </View>
             </ScrollView>
             <View style={s.modalFooter}>
-              <TouchableOpacity style={s.actionBtn} onPress={onToggleSave}>
+              <TouchableOpacity accessibilityRole="button" style={s.actionBtn} onPress={onToggleSave}>
                 <Ionicons name={tip.saved ? 'bookmark' : 'bookmark-outline'} size={16} color={tip.saved ? '#1565C0' : '#546E7A'} />
                 <Text style={[s.actionTxt, tip.saved && { color: '#1565C0' }]}>{tip.saved ? 'Saved' : 'Save'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[s.actionBtn, s.primaryAction]} onPress={onShare}>
+              <TouchableOpacity accessibilityRole="button" style={[s.actionBtn, s.primaryAction]} onPress={onShare}>
                 <Ionicons name="share-outline" size={16} color="#FFF" />
                 <Text style={[s.actionTxt, { color: '#FFF' }]}>Share</Text>
               </TouchableOpacity>

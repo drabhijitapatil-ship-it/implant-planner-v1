@@ -308,7 +308,7 @@ export default function ImplantCompare() {
         style={s.chipBar} contentContainerStyle={{ paddingHorizontal: 12, gap: 8, paddingVertical: 8 }}
       >
         {types.map(t => (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             key={t.type}
             onPress={() => setPicked(t.type)}
             testID={`compare-chip-${t.type}`}
@@ -338,7 +338,7 @@ export default function ImplantCompare() {
                 : `At-a-glance — most common across ${rows.length} system${rows.length > 1 ? 's' : ''}`}
             </Text>
             {activeFilterCount > 0 ? (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={() => setFilter({})}
                 style={s.clearFilterBtn}
                 testID="compare-clear-filter"
@@ -469,7 +469,7 @@ const SummaryRow = ({
       {entries.map((e) => {
         const active = filter[kind] === e.value;
         return (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             key={e.key}
             onPress={() => onPick(kind, e.value)}
             activeOpacity={0.7}

@@ -47,14 +47,14 @@ export default function AssistingTodayStrip() {
       <View style={styles.header}>
         <Ionicons name="people" size={18} color="#4527A0" />
         <Text style={styles.title}>Assisting soon</Text>
-        <TouchableOpacity onPress={() => router.push('/(tabs)/procedures?filter=assisted')} testID="assisting-see-all">
+        <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/(tabs)/procedures?filter=assisted')} testID="assisting-see-all">
           <Text style={styles.link}>See all</Text>
         </TouchableOpacity>
       </View>
       {items.slice(0, 3).map((p) => {
         const isToday = p.procedure_date === todayStr;
         return (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             key={p.id}
             style={styles.row}
             onPress={() => router.push(`/procedures/${p.id}`)}

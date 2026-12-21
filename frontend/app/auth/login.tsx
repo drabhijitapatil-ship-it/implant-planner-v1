@@ -208,7 +208,7 @@ export default function LoginScreen() {
                 )}
 
                 {/* Email */}
-                <Pressable
+                <Pressable accessible={false}
                   onPress={() => emailInputRef.current?.focus()}
                   style={[
                     styles.inputContainer,
@@ -240,7 +240,7 @@ export default function LoginScreen() {
                     >
                       Login ID
                     </Text>
-                    <TextInput
+                    <TextInput accessibilityLabel="Login ID"
                       ref={emailInputRef}
                       placeholder="e.g. Name.surname@dental.edu"
                       placeholderTextColor="#94A3B8"
@@ -280,7 +280,7 @@ export default function LoginScreen() {
                 )}
 
                 {/* Password */}
-                <Pressable
+                <Pressable accessible={false}
                   onPress={() => passwordInputRef.current?.focus()}
                   style={[
                     styles.inputContainer,
@@ -313,7 +313,7 @@ export default function LoginScreen() {
                     >
                       Password
                     </Text>
-                    <TextInput
+                    <TextInput accessibilityLabel="Password"
                       ref={passwordInputRef}
                       placeholder="Enter password"
                       secureTextEntry={!showPassword}
@@ -348,7 +348,7 @@ export default function LoginScreen() {
                       data-testid="login-password-input"
                     />
                   </View>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"}
                     onPress={() => {
                       setShowPassword(!showPassword);
                       Haptics.impactAsync(
@@ -367,7 +367,7 @@ export default function LoginScreen() {
                 {passwordError && (
                   <Text style={styles.fieldErrorText}>{passwordError}</Text>
                 )}
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={styles.forgotBtn}
                   onPress={() => router.push('/auth/forgot-password')}
                   data-testid="forgot-password-link"
@@ -378,7 +378,7 @@ export default function LoginScreen() {
                 <Animated.View
                   style={{ transform: [{ scale: buttonScale }], marginTop: 12 }}
                 >
-                  <Pressable
+                  <Pressable accessibilityRole="button"
                     onPressIn={handlePressIn}
                     onPressOut={handlePressOut}
                     onPress={handleLogin}
@@ -412,7 +412,7 @@ export default function LoginScreen() {
                   <View style={styles.dividerLine} />
                 </View>
 
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   onPress={() => router.push((HIDE_COMMERCE ? "/auth/request-access" : "/auth/register") as any)}
                   disabled={loading}
                   style={styles.registerButton}

@@ -106,12 +106,12 @@ export function ScreenHeader({ title, subtitle, right, onBack, testID }: {
   const top = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0);
   return (
     <View style={[u.header, { paddingTop: top + 10 }]}>
-      <TouchableOpacity onPress={onBack || (() => (router.canGoBack() ? router.back() : router.replace('/research')))}
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack || (() => (router.canGoBack() ? router.back() : router.replace('/research')))}
         style={u.headerIcon} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} testID="research-back">
         <Ionicons name="chevron-back" size={22} color={RC.text} />
       </TouchableOpacity>
       <View style={{ flex: 1 }}>
-        <Text style={u.headerTitle} numberOfLines={1} testID={testID}>{title}</Text>
+        <Text accessibilityRole="header" style={u.headerTitle} numberOfLines={1} testID={testID}>{title}</Text>
         {!!subtitle && <Text style={u.headerSub} numberOfLines={1}>{subtitle}</Text>}
       </View>
       {right}
@@ -127,7 +127,7 @@ export function SectionTitle({ title, icon, right }: { title: string; icon?: Ion
   return (
     <View style={u.sectionRow}>
       {icon && <Ionicons name={icon} size={16} color={RC.primary} style={{ marginRight: 6 }} />}
-      <Text style={u.sectionTitle}>{title}</Text>
+      <Text accessibilityRole="header" style={u.sectionTitle}>{title}</Text>
       <View style={{ flex: 1 }} />
       {right}
     </View>
@@ -141,7 +141,7 @@ export function Field({ label, value, onChangeText, placeholder, multiline, keyb
   return (
     <View style={{ marginBottom: 12 }}>
       <Text style={u.label}>{label}</Text>
-      <TextInput
+      <TextInput accessibilityLabel={String(placeholder ?? "")}
         value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={RC.muted}
         multiline={multiline} keyboardType={keyboardType} editable={editable}
         style={[u.input, multiline && { minHeight: 80, textAlignVertical: 'top' }, !editable && { backgroundColor: RC.greySoft }]}
@@ -158,7 +158,7 @@ export function Segmented<T extends string>({ options, value, onChange, testID }
   return (
     <View style={u.seg} testID={testID}>
       {options.map(o => (
-        <TouchableOpacity key={o.key} onPress={() => onChange(o.key)}
+        <TouchableOpacity accessibilityRole="button" key={o.key} onPress={() => onChange(o.key)}
           style={[u.segItem, value === o.key && u.segItemActive]} testID={`${testID || 'seg'}-${o.key}`}>
           <Text style={[u.segTxt, value === o.key && u.segTxtActive]} numberOfLines={1}>{o.label}</Text>
         </TouchableOpacity>
@@ -175,7 +175,7 @@ export function PillSelect<T extends string>({ options, value, onChange, testID 
       {options.map(o => {
         const on = value === o.key;
         return (
-          <TouchableOpacity key={o.key} onPress={() => onChange(o.key)} testID={`${testID || 'pill'}-${o.key}`}
+          <TouchableOpacity accessibilityRole="button" key={o.key} onPress={() => onChange(o.key)} testID={`${testID || 'pill'}-${o.key}`}
             style={[u.pill, on && { backgroundColor: RC.primary, borderColor: RC.primary }]}>
             <Text style={[u.pillTxt, on && { color: '#FFF' }]}>{o.label}</Text>
           </TouchableOpacity>
@@ -192,7 +192,7 @@ export function PrimaryButton({ label, onPress, disabled, loading, icon, variant
   const bg = variant === 'primary' ? RC.primary : variant === 'danger' ? RC.red : 'transparent';
   const fg = variant === 'primary' || variant === 'danger' ? '#FFF' : variant === 'ghost' ? RC.sub : RC.primary;
   return (
-    <TouchableOpacity onPress={onPress} disabled={disabled || loading} testID={testID}
+    <TouchableOpacity accessibilityRole="button" onPress={onPress} disabled={disabled || loading} testID={testID}
       style={[u.btn, { backgroundColor: bg, borderColor: variant === 'outline' ? RC.primary : 'transparent' }, (disabled || loading) && { opacity: 0.5 }, style]}>
       {loading ? <ActivityIndicator color={fg} size="small" /> : (
         <>

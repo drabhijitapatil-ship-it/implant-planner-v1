@@ -74,7 +74,7 @@ export default function TorqueLibrary() {
       <CenteredHeader title="Screw Torque Values" subtitle="Manufacturer recommended torque" fallback="/super-admin-dashboard" />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>
         <View style={s.card}>
-          <View style={s.cardHead}><Ionicons name="alert-circle-outline" size={18} color="#E65100" /><Text style={s.cardTitle}>Missing torque values</Text></View>
+          <View style={s.cardHead}><Ionicons name="alert-circle-outline" size={18} color="#E65100" /><Text accessibilityRole="header" style={s.cardTitle}>Missing torque values</Text></View>
           <Text style={s.sub}>Components used in cases where the library has no manufacturer value. Those cases show “No manufacturer value on file”.</Text>
           {report === null ? <ActivityIndicator style={{ marginTop: 12 }} /> : report.length === 0 ? (
             <Text style={s.empty}>None — every component used so far has a value.</Text>
@@ -90,15 +90,15 @@ export default function TorqueLibrary() {
         </View>
 
         <View style={s.card}>
-          <View style={s.cardHead}><Ionicons name="cloud-upload-outline" size={18} color="#1565C0" /><Text style={s.cardTitle}>Import torque values</Text></View>
+          <View style={s.cardHead}><Ionicons name="cloud-upload-outline" size={18} color="#1565C0" /><Text accessibilityRole="header" style={s.cardTitle}>Import torque values</Text></View>
           <Text style={s.sub}>Paste CSV rows (one per line). Brand and system must match the Implant Database names. Subtype is optional and narrows the match. Leave max_ncm blank for a single value. Values apply to new torque records only.</Text>
           <Text style={s.mono}>{HEADER}</Text>
           {!!types.length && <Text style={s.rowSub}>component_type: {types.join(', ')}</Text>}
           <TextInput style={s.input} multiline value={csv} onChangeText={(x) => { setCsv(x); setResult(null); }} placeholder={EXAMPLE}
             autoCapitalize="none" autoCorrect={false} testID="torque-import-csv" />
           <View style={s.actions}>
-            <TouchableOpacity style={[s.btn, s.btnGhost]} disabled={busy} onPress={() => run(true)} testID="torque-import-check"><Text style={s.btnGhostText}>Check</Text></TouchableOpacity>
-            <TouchableOpacity style={s.btn} disabled={busy} onPress={() => run(false)} testID="torque-import-run">
+            <TouchableOpacity accessibilityRole="button" style={[s.btn, s.btnGhost]} disabled={busy} onPress={() => run(true)} testID="torque-import-check"><Text style={s.btnGhostText}>Check</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" style={s.btn} disabled={busy} onPress={() => run(false)} testID="torque-import-run">
               {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnText}>Import</Text>}
             </TouchableOpacity>
           </View>

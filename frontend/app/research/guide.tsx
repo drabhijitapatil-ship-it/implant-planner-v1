@@ -51,14 +51,14 @@ export default function ResearchGuide() {
       <View style={{ paddingHorizontal: 14, paddingTop: 10 }}>
         <View style={[u.input, u.row, { paddingVertical: 0 }]}>
           <Ionicons name="search" size={16} color={RC.muted} />
-          <TextInput value={search} onChangeText={setSearch} placeholder="Search the guide… (e.g. calibrate, window, subject code)" placeholderTextColor={RC.muted} style={{ flex: 1, marginLeft: 8, fontSize: 14, color: RC.text, minHeight: 42 }} testID="guide-search" />
-          {!!search && <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}><Ionicons name="close-circle" size={18} color={RC.muted} /></TouchableOpacity>}
+          <TextInput accessibilityLabel="Search the guide… (e.g. calibrate, window, subject code)" value={search} onChangeText={setSearch} placeholder="Search the guide… (e.g. calibrate, window, subject code)" placeholderTextColor={RC.muted} style={{ flex: 1, marginLeft: 8, fontSize: 14, color: RC.text, minHeight: 42 }} testID="guide-search" />
+          {!!search && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}><Ionicons name="close-circle" size={18} color={RC.muted} /></TouchableOpacity>}
         </View>
       </View>
       {!q && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 14, paddingVertical: 10, gap: 6 }} testID="guide-toc">
           {RESEARCH_GUIDE.map((s, i) => (
-            <TouchableOpacity key={s.id} onPress={() => jump(s.id)} style={st.tocChip} testID={`toc-${s.id}`}>
+            <TouchableOpacity accessibilityRole="button" key={s.id} onPress={() => jump(s.id)} style={st.tocChip} testID={`toc-${s.id}`}>
               <Text style={st.tocNum}>{i + 1}</Text><Text style={st.tocTxt} numberOfLines={1}>{s.title.replace(/^Step \d — /, '')}</Text>
             </TouchableOpacity>
           ))}
@@ -70,9 +70,9 @@ export default function ResearchGuide() {
           const isOpen = !!q || !!open[s.id];
           return (
             <View key={s.id} style={st.section} onLayout={e => { offsets.current[s.id] = e.nativeEvent.layout.y; }} testID={`guide-section-${s.id}`}>
-              <TouchableOpacity style={st.sectionHdr} onPress={() => toggle(s.id)} testID={`guide-toggle-${s.id}`}>
+              <TouchableOpacity accessibilityRole="button" style={st.sectionHdr} onPress={() => toggle(s.id)} testID={`guide-toggle-${s.id}`}>
                 <View style={st.sectionIcon}><Ionicons name={s.icon as any} size={18} color={RC.primary} /></View>
-                <Text style={st.sectionTitle}>{s.title}</Text>
+                <Text accessibilityRole="header" style={st.sectionTitle}>{s.title}</Text>
                 <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={RC.muted} />
               </TouchableOpacity>
               {isOpen && <View style={{ paddingHorizontal: 14, paddingBottom: 14 }}>{s.blocks.map((b, j) => <BlockView key={j} b={b} />)}</View>}

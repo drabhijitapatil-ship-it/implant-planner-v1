@@ -64,7 +64,7 @@ export default function UpdateBanner() {
           <>
             <Ionicons name="cloud-done-outline" size={18} color="#FFF" />
             <Text style={styles.text}>Update ready</Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.btn}
               onPress={restart}
               disabled={isRestarting}

@@ -87,7 +87,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
         <View style={s.card} data-testid="transfer-case-modal">
           <View style={s.headerRow}>
             <Text style={s.title}>Transfer Case</Text>
-            <Pressable onPress={onClose} hitSlop={10} data-testid="transfer-close-btn">
+            <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={10} data-testid="transfer-close-btn">
               <Ionicons name="close" size={22} color="#37474F" />
             </Pressable>
           </View>
@@ -98,7 +98,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
           </Text>
 
           <Text style={s.label}>Select student</Text>
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={s.dropdown}
             onPress={() => setPickerOpen(o => !o)}
             data-testid="transfer-recipient-dropdown"
@@ -111,7 +111,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
 
           {pickerOpen && (
             <View style={s.pickerBox}>
-              <TextInput
+              <TextInput accessibilityLabel="Search student"
                 placeholder="Search student…"
                 placeholderTextColor="#90A4AE"
                 value={q}
@@ -130,7 +130,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
                   ItemSeparatorComponent={() => <View style={s.sep} />}
                   ListEmptyComponent={<Text style={s.empty}>No eligible students in your department.</Text>}
                   renderItem={({ item }) => (
-                    <Pressable
+                    <Pressable accessibilityRole="button"
                       onPress={() => { setSelected(item); setPickerOpen(false); setQ(''); }}
                       style={s.pickerRow}
                       data-testid={`transfer-recipient-option-${item.id}`}
@@ -145,7 +145,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
           )}
 
           <Text style={[s.label, { marginTop: 14 }]}>Reason for transfer</Text>
-          <TextInput
+          <TextInput accessibilityLabel="Reason for transfer"
             style={s.reasonInput}
             placeholder="Explain why this case is being transferred (min 10 characters)…"
             placeholderTextColor="#90A4AE"
@@ -155,7 +155,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
             data-testid="transfer-reason-input"
           />
 
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={[s.submitBtn, !canSubmit && s.submitBtnDisabled]}
             onPress={submit}
             disabled={!canSubmit}

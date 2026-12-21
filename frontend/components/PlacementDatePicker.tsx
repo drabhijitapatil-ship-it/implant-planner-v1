@@ -49,7 +49,7 @@ export default function PlacementDatePicker({
 
   return (
     <View>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         onPress={() => setOpen(true)}
         style={[styles.trigger, invalid && styles.triggerInvalid, !!value && styles.triggerFilled]}
         activeOpacity={0.7}
@@ -63,11 +63,11 @@ export default function PlacementDatePicker({
       </TouchableOpacity>
 
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
+        <Pressable accessible={false} style={styles.backdrop} onPress={() => setOpen(false)}>
+          <Pressable accessible={false} style={styles.sheet} onPress={(e) => e.stopPropagation()}>
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>Select placement date</Text>
-              <TouchableOpacity onPress={() => setOpen(false)} testID={`${testID}-close`}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setOpen(false)} testID={`${testID}-close`}>
                 <Ionicons name="close" size={22} color="#37474F" />
               </TouchableOpacity>
             </View>
@@ -85,7 +85,7 @@ export default function PlacementDatePicker({
                 const selected = iso === value;
                 const disabled = state === 'disabled';
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     disabled={disabled}
                     onPress={() => { onChange(iso); setOpen(false); }}
                     style={[styles.dayCell, selected && styles.dayCellSel]}

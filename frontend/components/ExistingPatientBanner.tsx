@@ -35,7 +35,7 @@ export default function ExistingPatientBanner({ lookup, autofilled, onAutofill, 
             {p.sex ? ` · ${p.sex}` : ''} — {cases.length} previous case{cases.length === 1 ? '' : 's'}
           </Text>
         </View>
-        <TouchableOpacity onPress={onDismiss} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onDismiss} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           testID="existing-patient-dismiss-btn" data-testid="existing-patient-dismiss-btn">
           <Ionicons name="close" size={18} color="#78909C" />
         </TouchableOpacity>
@@ -46,7 +46,7 @@ export default function ExistingPatientBanner({ lookup, autofilled, onAutofill, 
       </Text>
 
       <View style={s.btnRow}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[s.fillBtn, autofilled && s.fillBtnDone]}
           onPress={onAutofill}
           disabled={autofilled}
@@ -56,7 +56,7 @@ export default function ExistingPatientBanner({ lookup, autofilled, onAutofill, 
           <Ionicons name={autofilled ? 'checkmark-circle' : 'flash-outline'} size={15} color="#FFF" />
           <Text style={s.fillBtnTxt}>{autofilled ? 'Details auto-filled' : 'Auto-fill patient details'}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={s.casesBtn} onPress={() => setShowCases(!showCases)}
+        <TouchableOpacity accessibilityRole="button" style={s.casesBtn} onPress={() => setShowCases(!showCases)}
           testID="existing-patient-toggle-cases" data-testid="existing-patient-toggle-cases">
           <Text style={s.casesBtnTxt}>{showCases ? 'Hide cases' : 'View cases'}</Text>
           <Ionicons name={showCases ? 'chevron-up' : 'chevron-down'} size={14} color="#0D47A1" />
@@ -67,7 +67,7 @@ export default function ExistingPatientBanner({ lookup, autofilled, onAutofill, 
         const locked = c.accessible === false;
         return (
         <View key={c.id}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[s.row, locked && { opacity: 0.75 }]}
           onPress={() => {
             if (locked) { setLockedNoteFor(lockedNoteFor === c.id ? null : c.id); return; }

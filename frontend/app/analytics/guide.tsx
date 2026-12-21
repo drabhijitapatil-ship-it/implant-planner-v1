@@ -14,9 +14,9 @@ import {
 function GuideCard({ entry, index, open, onToggle }: { entry: GuideEntry; index: number; open: boolean; onToggle: () => void }) {
   return (
     <View style={s.card} testID={`guide-card-${entry.key}`} data-testid={`guide-card-${entry.key}`}>
-      <TouchableOpacity style={s.cardHead} onPress={onToggle} activeOpacity={0.7} testID={`guide-toggle-${entry.key}`} data-testid={`guide-toggle-${entry.key}`}>
+      <TouchableOpacity accessibilityRole="button" style={s.cardHead} onPress={onToggle} activeOpacity={0.7} testID={`guide-toggle-${entry.key}`} data-testid={`guide-toggle-${entry.key}`}>
         <View style={s.iconWrap}><Ionicons name={entry.icon} size={16} color="#1565C0" /></View>
-        <Text style={s.cardTitle}>{index}. {entry.title}</Text>
+        <Text accessibilityRole="header" style={s.cardTitle}>{index}. {entry.title}</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#78909C" />
       </TouchableOpacity>
       {open && (
@@ -87,14 +87,14 @@ export default function AnalyticsGuideScreen() {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => router.back()} style={s.headerIcon} testID="guide-back" data-testid="guide-back">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={s.headerIcon} testID="guide-back" data-testid="guide-back">
           <Ionicons name="chevron-back" size={22} color="#1A2332" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={s.headerTitle} testID="guide-title" data-testid="guide-title">Analytics Guide</Text>
+          <Text accessibilityRole="header" style={s.headerTitle} testID="guide-title" data-testid="guide-title">Analytics Guide</Text>
           <Text style={s.headerSub}>How to read &amp; use every analytics view</Text>
         </View>
-        <TouchableOpacity onPress={exportPdf} style={s.exportBtn} testID="guide-export-pdf" data-testid="guide-export-pdf">
+        <TouchableOpacity accessibilityRole="button" onPress={exportPdf} style={s.exportBtn} testID="guide-export-pdf" data-testid="guide-export-pdf">
           <Ionicons name="download-outline" size={16} color="#FFF" />
           <Text style={s.exportTxt}>PDF</Text>
         </TouchableOpacity>
@@ -106,7 +106,7 @@ export default function AnalyticsGuideScreen() {
           <Text style={s.introTxt}>{GUIDE_INTRO}</Text>
         </View>
 
-        <Text style={s.sectionTitle}>Research question → where to look</Text>
+        <Text accessibilityRole="header" style={s.sectionTitle}>Research question → where to look</Text>
         <View style={s.table} testID="guide-quick-ref" data-testid="guide-quick-ref">
           {RESEARCH_QUESTIONS.map((q, i) => (
             <View key={i} style={[s.tr, i % 2 === 1 && { backgroundColor: '#F8FAFC' }]}>
@@ -117,8 +117,8 @@ export default function AnalyticsGuideScreen() {
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, marginBottom: 6 }}>
-          <Text style={[s.sectionTitle, { marginTop: 0, marginBottom: 0 }]}>The views</Text>
-          <TouchableOpacity onPress={() => setOpen(Object.fromEntries(entries.map(e => [e.key, !allOpen])))} testID="guide-expand-all" data-testid="guide-expand-all">
+          <Text accessibilityRole="header" style={[s.sectionTitle, { marginTop: 0, marginBottom: 0 }]}>The views</Text>
+          <TouchableOpacity accessibilityRole="button" onPress={() => setOpen(Object.fromEntries(entries.map(e => [e.key, !allOpen])))} testID="guide-expand-all" data-testid="guide-expand-all">
             <Text style={s.link}>{allOpen ? 'Collapse all' : 'Expand all'}</Text>
           </TouchableOpacity>
         </View>
@@ -128,9 +128,9 @@ export default function AnalyticsGuideScreen() {
           </View>
         ))}
 
-        <TouchableOpacity style={[s.card, s.cardHead, { marginTop: 8 }]} onPress={() => setShowDict(v => !v)} testID="guide-dict-toggle" data-testid="guide-dict-toggle">
+        <TouchableOpacity accessibilityRole="button" style={[s.card, s.cardHead, { marginTop: 8 }]} onPress={() => setShowDict(v => !v)} testID="guide-dict-toggle" data-testid="guide-dict-toggle">
           <View style={s.iconWrap}><Ionicons name="book-outline" size={16} color="#1565C0" /></View>
-          <Text style={s.cardTitle}>Appendix — Research Export data dictionary</Text>
+          <Text accessibilityRole="header" style={s.cardTitle}>Appendix — Research Export data dictionary</Text>
           <Ionicons name={showDict ? 'chevron-up' : 'chevron-down'} size={18} color="#78909C" />
         </TouchableOpacity>
         {showDict && (

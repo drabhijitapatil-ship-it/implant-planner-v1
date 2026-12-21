@@ -218,7 +218,7 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
         const open = expanded === fu.number;
         return (
           <View key={fu.number} style={st.fuCard} data-testid={`followup-card-${fu.number}`}>
-            <TouchableOpacity style={st.fuHeader} onPress={() => setExpanded(open ? null : fu.number)} testID={`followup-toggle-${fu.number}`}>
+            <TouchableOpacity accessibilityRole="button" style={st.fuHeader} onPress={() => setExpanded(open ? null : fu.number)} testID={`followup-toggle-${fu.number}`}>
               <Text style={st.fuLabel}>{fu.label}</Text>
               <View style={[st.pill, { backgroundColor: meta.bg }]}>
                 <Text style={[st.pillTxt, { color: meta.fg }]}>{meta.txt}</Text>
@@ -228,10 +228,10 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
             {open && <FollowUpDetails fu={fu} procedure={procedure} />}
             {canApprove(fu) && (
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-                <TouchableOpacity style={[st.btn, { backgroundColor: '#1B5E20' }]} disabled={acting} onPress={() => doApprove(fu)} testID={`followup-approve-${fu.number}`}>
+                <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: '#1B5E20' }]} disabled={acting} onPress={() => doApprove(fu)} testID={`followup-approve-${fu.number}`}>
                   {acting ? <ActivityIndicator color="#FFF" size="small" /> : <Text style={st.btnTxt}>{samePerson ? 'Approve (Supervisor & In-Charge)' : 'Approve'}</Text>}
                 </TouchableOpacity>
-                <TouchableOpacity style={[st.btn, { backgroundColor: '#B71C1C' }]} disabled={acting} onPress={() => setRejectFor(fu.number)} testID={`followup-reject-${fu.number}`}>
+                <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: '#B71C1C' }]} disabled={acting} onPress={() => setRejectFor(fu.number)} testID={`followup-reject-${fu.number}`}>
                   <Text style={st.btnTxt}>Reject</Text>
                 </TouchableOpacity>
               </View>
@@ -241,7 +241,7 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
       })}
 
       {(canStartNext || canResubmit) && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={st.startBtn}
           onPress={() => router.push(`/procedures/followup/${procedure.id || procedure._id}?n=${nextNum}`)}
           data-testid="start-followup-btn" testID="start-followup-btn"
@@ -257,13 +257,13 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
         <View style={st.modalOverlay}>
           <View style={st.modalCard}>
             <Text style={{ fontSize: 15, fontWeight: '800', color: '#1A1A2E', marginBottom: 10 }}>Return Follow-up for Revision</Text>
-            <TextInput style={st.reasonInput} multiline placeholder="Reason for rejection..."
+            <TextInput accessibilityLabel="Return Follow-up for Revision" style={st.reasonInput} multiline placeholder="Reason for rejection..."
               value={rejectReason} onChangeText={setRejectReason} testID="followup-reject-reason" />
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-              <TouchableOpacity style={[st.btn, { backgroundColor: '#78909C' }]} onPress={() => setRejectFor(null)}>
+              <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: '#78909C' }]} onPress={() => setRejectFor(null)}>
                 <Text style={st.btnTxt}>Back</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[st.btn, { backgroundColor: '#B71C1C' }]} disabled={acting} onPress={doReject} testID="followup-reject-confirm">
+              <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: '#B71C1C' }]} disabled={acting} onPress={doReject} testID="followup-reject-confirm">
                 {acting ? <ActivityIndicator color="#FFF" size="small" /> : <Text style={st.btnTxt}>Confirm Reject</Text>}
               </TouchableOpacity>
             </View>

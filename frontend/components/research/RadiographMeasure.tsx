@@ -119,7 +119,7 @@ export default function RadiographMeasure({ visible, onClose, enrolmentId, tpKey
             <View style={s.empty}><Ionicons name="image-outline" size={40} color="#B0BEC5" /><Text style={[u.kv, { textAlign: 'center' }]}>Standardised IOPA (paralleling technique). DICOM (.dcm) files are calibrated automatically from the pixel spacing (grade A); photos/JPG need manual calibration with the implant length (grade B).</Text></View>
           ) : (
             <>
-              <Pressable onPress={onTap} onLayout={e => setLayout({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ width: dispW, height: dispH, backgroundColor: '#000', borderRadius: 10, overflow: 'hidden' }} testID="rx-canvas">
+              <Pressable accessibilityRole="button" onPress={onTap} onLayout={e => setLayout({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ width: dispW, height: dispH, backgroundColor: '#000', borderRadius: 10, overflow: 'hidden' }} testID="rx-canvas">
                 <Image source={{ uri: imageUrl }} style={{ width: dispW, height: dispH }} resizeMode="stretch" />
                 <Svg width={dispW} height={dispH} style={StyleSheet.absoluteFill} pointerEvents="none">
                   {calPts.length === 2 && <Line x1={toDisp(calPts[0])[0]} y1={toDisp(calPts[0])[1]} x2={toDisp(calPts[1])[0]} y2={toDisp(calPts[1])[1]} stroke="#FFD54F" strokeWidth={2} strokeDasharray="6 4" />}
@@ -129,8 +129,8 @@ export default function RadiographMeasure({ visible, onClose, enrolmentId, tpKey
                 </Svg>
               </Pressable>
               <View style={[u.row, { marginTop: 10, gap: 8 }]}>
-                <TouchableOpacity style={[s.modeBtn, mode === 'calibrate' && s.modeOn]} onPress={() => setMode('calibrate')} testID="rx-mode-calibrate"><Text style={[s.modeTxt, mode === 'calibrate' && { color: '#FFF' }]}>1 · Calibrate{isDicomCal ? ' ✓' : ''}</Text></TouchableOpacity>
-                <TouchableOpacity style={[s.modeBtn, mode === 'measure' && s.modeOn, !pxPerMm && { opacity: 0.4 }]} disabled={!pxPerMm} onPress={() => setMode('measure')} testID="rx-mode-measure"><Text style={[s.modeTxt, mode === 'measure' && { color: '#FFF' }]}>2 · Measure</Text></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" style={[s.modeBtn, mode === 'calibrate' && s.modeOn]} onPress={() => setMode('calibrate')} testID="rx-mode-calibrate"><Text style={[s.modeTxt, mode === 'calibrate' && { color: '#FFF' }]}>1 · Calibrate{isDicomCal ? ' ✓' : ''}</Text></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" style={[s.modeBtn, mode === 'measure' && s.modeOn, !pxPerMm && { opacity: 0.4 }]} disabled={!pxPerMm} onPress={() => setMode('measure')} testID="rx-mode-measure"><Text style={[s.modeTxt, mode === 'measure' && { color: '#FFF' }]}>2 · Measure</Text></TouchableOpacity>
               </View>
               {mode === 'calibrate' ? (
                 <View style={s.panel}>
@@ -144,7 +144,7 @@ export default function RadiographMeasure({ visible, onClose, enrolmentId, tpKey
                   <Text style={u.kv}>Draw along the implant body; the known implant length converts pixels to millimetres (BR-22).</Text>
                   <View style={[u.row, { marginTop: 8 }]}>
                     <Text style={u.label}>Implant length (mm)  </Text>
-                    <TextInput value={refLen} onChangeText={setRefLen} keyboardType="numbers-and-punctuation" style={[u.input, { flex: 1 }]} editable={editable} testID="rx-ref-length" />
+                    <TextInput accessibilityLabel="Implant length (mm)" value={refLen} onChangeText={setRefLen} keyboardType="numbers-and-punctuation" style={[u.input, { flex: 1 }]} editable={editable} testID="rx-ref-length" />
                   </View>
                   {!!manualPxPerMm && <Text style={[u.kv, { marginTop: 6, color: RC.green }]}>Scale: {manualPxPerMm.toFixed(2)} px/mm</Text>}
                 </View>
@@ -153,7 +153,7 @@ export default function RadiographMeasure({ visible, onClose, enrolmentId, tpKey
                   <Text style={u.strong}>Pick a variable, then tap its two landmarks</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                     {measurable.map(v => { const mm = mmOf(pts[v.key]); return (
-                      <TouchableOpacity key={v.key} onPress={() => setVarKey(v.key)} style={[u.pill, varKey === v.key && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`rx-var-${v.key}`}>
+                      <TouchableOpacity accessibilityRole="button" key={v.key} onPress={() => setVarKey(v.key)} style={[u.pill, varKey === v.key && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`rx-var-${v.key}`}>
                         <Text style={[u.pillTxt, varKey === v.key && { color: '#FFF' }]}>{v.label}{mm != null ? ` · ${(negative[v.key] ? -mm : mm).toFixed(2)} mm` : ''}</Text>
                       </TouchableOpacity>); })}
                     {measurable.length === 0 && <Text style={u.kv}>No mm variables in this timepoint.</Text>}
@@ -161,7 +161,7 @@ export default function RadiographMeasure({ visible, onClose, enrolmentId, tpKey
                   {!!varKey && (
                     <>
                       <Text style={[u.kv, { marginTop: 8 }]}>{variables.find(v => v.key === varKey)?.method_note || 'Shoulder → first bone-to-implant contact, parallel to the implant axis.'} ({activePts.length}/2 points)</Text>
-                      <TouchableOpacity style={[u.row, { marginTop: 6 }]} onPress={() => setNegative(n => ({ ...n, [varKey]: !n[varKey] }))} testID="rx-negative">
+                      <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(negative[varKey]) }} style={[u.row, { marginTop: 6 }]} onPress={() => setNegative(n => ({ ...n, [varKey]: !n[varKey] }))} testID="rx-negative">
                         <Ionicons name={negative[varKey] ? 'checkbox' : 'square-outline'} size={20} color={RC.primary} />
                         <Text style={[u.kv, { marginLeft: 6 }]}>Bone is coronal to the shoulder (record as negative)</Text>
                       </TouchableOpacity>

@@ -31,7 +31,7 @@ export default function ProvisionalProsthesisPicker({ procedureType, numImplants
         ? <GroupedDescDropdown value={value} onChange={onChange} groups={groups} placeholder="Select a provisional…" testID={testID} />
         : <GroupedDescDropdown value={value} onChange={onChange} options={flatOptions(procedureType, teethCount).map((label) => ({ label, description: '' }))} placeholder="Select a provisional…" testID={testID} />}
       {value === 'Other' && (
-        <TextInput style={styles.input} value={other} onChangeText={onOtherChange} placeholder="Describe the provisional prosthesis..." multiline testID={`${testID}-other`} />
+        <TextInput accessibilityLabel="Describe the provisional prosthesis" style={styles.input} value={other} onChangeText={onOtherChange} placeholder="Describe the provisional prosthesis..." multiline testID={`${testID}-other`} />
       )}
     </>
   );

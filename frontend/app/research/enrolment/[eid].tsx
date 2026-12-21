@@ -100,7 +100,7 @@ export default function FormEntry() {
     const val = values[v.key];
     const nd = notDone[v.key] !== undefined;
     const set = (x: any) => setValues(s => ({ ...s, [v.key]: x }));
-    if (nd) return <TextInput value={notDone[v.key]} onChangeText={t => setNotDone(s => ({ ...s, [v.key]: t }))} placeholder="Reason not done (required)" placeholderTextColor={RC.muted} style={[u.input, { borderColor: RC.amber }]} editable={editable} testID={`nd-${v.key}`} />;
+    if (nd) return <TextInput accessibilityLabel="Reason not done (required)" value={notDone[v.key]} onChangeText={t => setNotDone(s => ({ ...s, [v.key]: t }))} placeholder="Reason not done (required)" placeholderTextColor={RC.muted} style={[u.input, { borderColor: RC.amber }]} editable={editable} testID={`nd-${v.key}`} />;
     switch (v.data_type) {
       case 'boolean':
         return <PillSelect value={val === true ? 'yes' : val === false ? 'no' : ''} onChange={k => editable && set(k === 'yes')} options={[{ key: 'yes', label: 'Yes' }, { key: 'no', label: 'No' }]} testID={`f-${v.key}`} />;
@@ -111,7 +111,7 @@ export default function FormEntry() {
         return (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {v.options.map(o => { const on = arr.includes(String(o.code)); return (
-              <TouchableOpacity key={String(o.code)} style={[u.pill, on && { backgroundColor: RC.primary, borderColor: RC.primary }]} disabled={!editable}
+              <TouchableOpacity accessibilityRole="button" key={String(o.code)} style={[u.pill, on && { backgroundColor: RC.primary, borderColor: RC.primary }]} disabled={!editable}
                 onPress={() => set(on ? arr.filter(x => x !== String(o.code)) : [...arr, String(o.code)])}><Text style={[u.pillTxt, on && { color: '#FFF' }]}>{o.label}</Text></TouchableOpacity>); })}
           </View>
         );
@@ -138,14 +138,14 @@ export default function FormEntry() {
     <SafeAreaView style={u.container} edges={['bottom']}>
       <ScreenHeader title={enr.subject_code} subtitle={`${study.code} · tooth ${enr.tooth_number}${enr.patient_name ? ` · ${enr.patient_name}` : ''}`} testID="form-title"
         right={enr.case_accessible ? (
-          <TouchableOpacity onPress={() => router.push(`/procedures/${enr.procedure_id}`)} style={s.caseBtn} testID="open-case-btn">
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.push(`/procedures/${enr.procedure_id}`)} style={s.caseBtn} testID="open-case-btn">
             <Ionicons name="folder-open-outline" size={16} color={RC.primary} /><Text style={s.caseBtnTxt}>Case</Text>
           </TouchableOpacity>) : null} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 14, paddingVertical: 10, gap: 8 }}>
         {enr.forms.map((f: any) => {
           const st = FORM_STATUS[f.status] || FORM_STATUS.not_due; const on = f.timepoint_key === tpKey;
           return (
-            <TouchableOpacity key={f.timepoint_key} onPress={() => setTpKey(f.timepoint_key)} style={[s.tpChip, on && { borderColor: st.color, backgroundColor: st.bg }]} testID={`tp-chip-${f.timepoint_key}`}>
+            <TouchableOpacity accessibilityRole="button" key={f.timepoint_key} onPress={() => setTpKey(f.timepoint_key)} style={[s.tpChip, on && { borderColor: st.color, backgroundColor: st.bg }]} testID={`tp-chip-${f.timepoint_key}`}>
               <Text style={[s.tpChipTxt, on && { color: st.color }]}>{f.label}</Text>
               <Text style={[s.tpChipSub, on && { color: st.color }]}>{st.label}</Text>
             </TouchableOpacity>
@@ -200,12 +200,12 @@ export default function FormEntry() {
                     {formQueries.some(q => q.variable_key === k && q.status !== 'closed') && <View style={{ marginLeft: 6 }}><Chip label="query open" color={RC.red} bg={RC.redSoft} small /></View>}
                     <View style={{ flex: 1 }} />
                     {canRaise && (
-                      <TouchableOpacity onPress={() => { setFlagVar(k); setFlagText(''); }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={{ marginRight: 8 }} testID={`flag-${k}`}>
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Flag this value" onPress={() => { setFlagVar(k); setFlagText(''); }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={{ marginRight: 8 }} testID={`flag-${k}`}>
                         <Ionicons name="flag-outline" size={16} color={RC.amber} />
                       </TouchableOpacity>
                     )}
                     {editable && (
-                      <TouchableOpacity onPress={() => setNotDone(s => { const n = { ...s }; if (nd) delete n[k]; else { n[k] = ''; setValues(vv => ({ ...vv, [k]: null })); } return n; })} style={u.row} testID={`nd-toggle-${k}`}>
+                      <TouchableOpacity accessibilityRole="button" onPress={() => setNotDone(s => { const n = { ...s }; if (nd) delete n[k]; else { n[k] = ''; setValues(vv => ({ ...vv, [k]: null })); } return n; })} style={u.row} testID={`nd-toggle-${k}`}>
                         <Text style={{ fontSize: 11, color: nd ? RC.amber : RC.muted, marginRight: 4 }}>not done</Text>
                         <Switch value={nd} onValueChange={() => setNotDone(s => { const n = { ...s }; if (nd) delete n[k]; else { n[k] = ''; setValues(vv => ({ ...vv, [k]: null })); } return n; })} style={{ transform: [{ scale: 0.8 }] }} />
                       </TouchableOpacity>

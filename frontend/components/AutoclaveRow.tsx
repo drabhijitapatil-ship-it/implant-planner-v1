@@ -88,7 +88,7 @@ export default function AutoclaveRow({
   };
 
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(marked) }}
       onPress={toggle}
       // react-native-web: parent TouchableOpacity still fires even when child
       // onPress runs. Claim the responder eagerly + stop the DOM bubble via a

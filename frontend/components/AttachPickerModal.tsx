@@ -122,7 +122,7 @@ export default function AttachPickerModalRoot() {
       data-testid="attach-picker-overlay"
       pointerEvents="box-none"
     >
-      <Pressable style={s.backdrop} onPress={cancel} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" style={s.backdrop} onPress={cancel} />
       <View
         style={s.card}
         testID="attach-picker-sheet"
@@ -154,7 +154,7 @@ export default function AttachPickerModalRoot() {
           testID="attach-files-btn"
         />
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={s.cancelBtn}
           onPress={cancel}
           disabled={busy}
@@ -179,7 +179,7 @@ function IconTile({
   testID?: string;
 }) {
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       style={[s.row, disabled && { opacity: 0.5 }]}
       onPress={onPress}
       disabled={disabled}

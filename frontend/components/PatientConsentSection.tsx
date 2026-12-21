@@ -79,7 +79,7 @@ export function PatientConsentSection({ router }: { router: any }) {
           </View>
         )}
         <View style={{ flex: 1 }} />
-        <TouchableOpacity onPress={load} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID="consent-refresh">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh" onPress={load} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID="consent-refresh">
           <Ionicons name="refresh" size={16} color="#78909C" />
         </TouchableOpacity>
       </View>
@@ -101,7 +101,7 @@ export function PatientConsentSection({ router }: { router: any }) {
             <>
               {visible.map((c) => (
           <View key={c.id} style={styles.card} testID={`consent-card-${c.id}`}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.cardHeader}
               onPress={() => router.push(`/procedures/${c.id}`)}
               activeOpacity={0.8}
@@ -130,7 +130,7 @@ export function PatientConsentSection({ router }: { router: any }) {
               </View>
               <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={() => handleUpload(c.id)}
               disabled={uploadingId === c.id}
               style={[styles.uploadBtn, uploadingId === c.id && { backgroundColor: '#90CAF9' }]}
@@ -145,7 +145,7 @@ export function PatientConsentSection({ router }: { router: any }) {
                 </>
               )}
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={() => router.push(`/procedures/consent-sign/${c.id}`)}
               style={styles.esignBtn}
               testID={`consent-esign-${c.id}`}
@@ -173,7 +173,7 @@ export function PatientConsentSection({ router }: { router: any }) {
           </View>
               ))}
               {cases.length > 5 && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   onPress={() => setShowAll(!showAll)}
                   style={styles.showMoreBtn}
                   testID="consent-show-more-btn"

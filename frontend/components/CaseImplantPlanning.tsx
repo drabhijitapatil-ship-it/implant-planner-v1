@@ -1743,7 +1743,7 @@ export default function CaseImplantPlanning({
             size={22}
             color={isZygCase ? "#5E35B1" : "#1E88E5"}
           />
-          <Text style={st.headerTitle}>
+          <Text accessibilityRole="header" style={st.headerTitle}>
             {isZygCase
               ? "Zygoma / Pterygoid Implant Planning"
               : "Implant Planning"}
@@ -2100,7 +2100,7 @@ export default function CaseImplantPlanning({
               </View>
               {tileEditable && (
                 <View style={st.implantActions}>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={st.editBtn}
                     onPress={() => handleEditImplant(idx)}
                     data-testid={`edit-implant-${idx}`}
@@ -2109,7 +2109,7 @@ export default function CaseImplantPlanning({
                     <Text style={st.editBtnText}>Edit</Text>
                   </TouchableOpacity>
                   {canDeleteImplant && (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={st.deleteBtn}
                       onPress={() => handleDeleteImplant(idx)}
                       data-testid={`delete-implant-${idx}`}
@@ -2123,7 +2123,7 @@ export default function CaseImplantPlanning({
                     </TouchableOpacity>
                   )}
                   {showDrillingProtocol && (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={st.protocolBtn}
                       onPress={() =>
                         setExpandedProtocol(
@@ -2141,7 +2141,7 @@ export default function CaseImplantPlanning({
               {!tileEditable && !isInactive && (
                 <View style={st.implantActions}>
                   {showDrillingProtocol && (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={st.protocolBtn}
                       onPress={() =>
                         setExpandedProtocol(
@@ -2169,7 +2169,7 @@ export default function CaseImplantPlanning({
                   </View>
                   {/* iter-351: Compare with current revision — teaching aid. */}
                   {hasActiveReplacement && (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={st.compareChip}
                       onPress={openCompareR0}
                       activeOpacity={0.7}
@@ -2442,7 +2442,7 @@ export default function CaseImplantPlanning({
                       </Text>
                     </View>
                     {/* iter-351: Compare chain revision vs current. */}
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={st.compareChip}
                       onPress={() => openCompareChain(c)}
                       activeOpacity={0.7}
@@ -2583,7 +2583,7 @@ export default function CaseImplantPlanning({
                     </View>
                     {/* iter-351: Compare current active vs previous revision. */}
                     <View style={st.implantActions}>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={st.compareChip}
                         onPress={openCompareActive}
                         activeOpacity={0.7}
@@ -2656,7 +2656,7 @@ export default function CaseImplantPlanning({
               </View>
               <View style={st.pendingRow}>
                 {pending.sort().map((t) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={`pending-${t}`}
                     style={st.pendingChip}
                     onPress={() => {
@@ -2677,7 +2677,7 @@ export default function CaseImplantPlanning({
         })()}
 
       {canAddImplant && showConventionalSection && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[st.addButton, isZygCase && st.zygCenteredCard]}
           onPress={() => {
             setEditingIdx(null);
@@ -2774,7 +2774,7 @@ export default function CaseImplantPlanning({
               prosthesis?
             </Text>
             <View style={{ flexDirection: "row", gap: 10, marginTop: 14 }}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[st.bridgeBtn, st.bridgeBtnGhost]}
                 onPress={() => {
                   // User declined — surface the clinical recommendation as info.
@@ -2791,7 +2791,7 @@ export default function CaseImplantPlanning({
               >
                 <Text style={st.bridgeBtnGhostText}>No, choose my own</Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[st.bridgeBtn, st.bridgeBtnPrimary]}
                 onPress={() => {
                   // Yes → ask material before persisting.
@@ -2822,7 +2822,7 @@ export default function CaseImplantPlanning({
               prosthesis delivery.
             </Text>
             {BRIDGE_MATERIALS.map((mat) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={mat}
                 style={st.bridgeMaterialRow}
                 onPress={() => {
@@ -2847,7 +2847,7 @@ export default function CaseImplantPlanning({
                 <Text style={st.bridgeMaterialText}>{mat}</Text>
               </TouchableOpacity>
             ))}
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[st.bridgeBtn, st.bridgeBtnGhost, { marginTop: 8 }]}
               onPress={() => setBridgeMaterialFor(null)}
             >
@@ -3329,14 +3329,14 @@ function ModalContent(props: any) {
     <View style={[ms.container, { paddingTop: Math.max(insets.top, 20) }]}>
       {/* Header */}
       <View style={ms.header}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
           onPress={onClose}
           style={ms.closeBtn}
           data-testid="modal-close-btn"
         >
           <Ionicons name="close" size={28} color="#333" />
         </TouchableOpacity>
-        <Text style={ms.headerTitle}>
+        <Text accessibilityRole="header" style={ms.headerTitle}>
           {editItem ? "Edit" : "Add"} Implant Position
         </Text>
         <Text style={ms.stepIndicator}>
@@ -3389,7 +3389,7 @@ function ModalContent(props: any) {
                 </Text>
               </View>
             )}
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[ms.nextBtn, !position && ms.btnDisabled]}
               disabled={!position}
               onPress={() => setStep(2)}
@@ -3410,7 +3410,7 @@ function ModalContent(props: any) {
                 <Text style={ms.stepTitle}>Select Implant System</Text>
                 {/* Mode Tabs */}
                 <View style={ms.modeRow}>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[ms.modeBtn, mode === "choose" && ms.modeBtnActive]}
                     onPress={() => setMode("choose")}
                   >
@@ -3428,7 +3428,7 @@ function ModalContent(props: any) {
                       Let Me Choose
                     </Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[ms.modeBtn, mode === "suggest" && ms.modeBtnActive]}
                     onPress={() => setMode("suggest")}
                   >
@@ -3450,7 +3450,7 @@ function ModalContent(props: any) {
 
                 {mode === "choose" ? (
                   <>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={ms.dropdown}
                       onPress={() => setShowSystemDD(true)}
                       data-testid="modal-system-dropdown"
@@ -3785,7 +3785,7 @@ function ModalContent(props: any) {
                     {PROCEDURES.map((proc) => {
                       const sel = sProcedures.includes(proc);
                       return (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(sel) }}
                           key={proc}
                           style={[ms.procChip, sel && ms.procChipActive]}
                           onPress={() =>
@@ -3815,7 +3815,7 @@ function ModalContent(props: any) {
                     <Text style={ms.inputLabel}>Bone Type</Text>
                     <View style={ms.boneTypeRow}>
                       {BONE_TYPES.map((bt) => (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           key={bt}
                           style={[
                             ms.boneTypeBtn,
@@ -3946,7 +3946,7 @@ function ModalContent(props: any) {
 
                 <View style={ms.navRow}>
                   <BackButton onPress={() => setStep(1)} />
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[
                       ms.nextBtn,
                       ms.nextBtnFlex,
@@ -4602,7 +4602,7 @@ function ModalContent(props: any) {
                               apply();
                             };
                             return (
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(isSelected) }}
                                 key={i}
                                 style={[
                                   ms.implantOption,
@@ -4766,7 +4766,7 @@ function ModalContent(props: any) {
                             );
                           })}
                           {remaining.length > 0 && !showAllResults && (
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               style={ms.showMoreBtn}
                               onPress={() => setShowAllResults(true)}
                               data-testid="show-more-implants"
@@ -4783,7 +4783,7 @@ function ModalContent(props: any) {
                             </TouchableOpacity>
                           )}
                           {showAllResults && remaining.length > 0 && (
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               style={ms.showMoreBtn}
                               onPress={() => setShowAllResults(false)}
                             >
@@ -4807,7 +4807,7 @@ function ModalContent(props: any) {
                           style={ms.protocolPreviewCard}
                           data-testid="drilling-protocol-preview"
                         >
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             style={ms.protocolPreviewHeader}
                             onPress={() => setShowProtocol(!showProtocol)}
                             data-testid="toggle-drilling-protocol"
@@ -4907,7 +4907,7 @@ function ModalContent(props: any) {
 
                     <View style={ms.navRow}>
                       <BackButton onPress={() => setStep(2)} />
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={[
                           streamlinedEdit ? ms.confirmBtn : ms.nextBtn,
                           ms.nextBtnFlex,
@@ -4981,7 +4981,7 @@ function ModalContent(props: any) {
                         </Text>
                         <View style={ms.boneTypeRow}>
                           {BONE_TYPES.map((bt) => (
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               key={bt}
                               style={[
                                 ms.boneTypeBtn,
@@ -5002,7 +5002,7 @@ function ModalContent(props: any) {
                         </View>
                       </>
                     )}
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[ms.riskBtn, !boneType && ms.btnDisabled]}
                       disabled={!boneType || riskLoading}
                       onPress={handleCalcRisk}
@@ -5135,7 +5135,7 @@ function ModalContent(props: any) {
                 {/* AI Explain Recommendation */}
                 {selectedImplant && riskResult && (
                   <View style={{ marginTop: 10 }}>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={{
                         flexDirection: "row",
                         alignItems: "center",
@@ -5231,7 +5231,7 @@ function ModalContent(props: any) {
 
                 <View style={ms.navRow}>
                   <BackButton onPress={() => setStep(3)} />
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[ms.confirmBtn, ms.nextBtnFlex]}
                     onPress={handleConfirm}
                     data-testid="confirm-implant-btn"
@@ -5259,13 +5259,13 @@ function ModalContent(props: any) {
           <View style={ms.ddModal}>
             <View style={ms.ddHeader}>
               <Text style={ms.ddHeaderTitle}>Select Implant System</Text>
-              <TouchableOpacity onPress={() => setShowSystemDD(false)}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowSystemDD(false)}>
                 <Ionicons name="close" size={24} color="#333" />
               </TouchableOpacity>
             </View>
             <View style={ms.ddSearchRow}>
               <Ionicons name="search" size={18} color="#999" />
-              <TextInput
+              <TextInput accessibilityLabel="Search brand or system"
                 style={ms.ddSearchInput}
                 value={systemSearch}
                 onChangeText={setSystemSearch}
@@ -5308,7 +5308,7 @@ function ModalContent(props: any) {
                     siteProcedureNames.includes(p),
                   );
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[
                       ms.ddItem,
                       isSel && ms.ddItemSelected,
@@ -5420,7 +5420,7 @@ function MiniDentalChart({
           const isDis = disabled.includes(t);
           const isLocked = !isAllowed(t);
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={t}
               style={[
                 dc.tooth,
@@ -5450,7 +5450,7 @@ function MiniDentalChart({
           const isDis = disabled.includes(t);
           const isLocked = !isAllowed(t);
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={t}
               style={[
                 dc.tooth,

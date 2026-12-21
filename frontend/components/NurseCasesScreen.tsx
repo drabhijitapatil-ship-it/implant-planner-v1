@@ -111,7 +111,7 @@ export default function NurseCasesScreen() {
   const renderCard = ({ item }: { item: ConsentCase }) => {
     const uploaded = item.consent_uploaded;
     return (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={styles.card}
         onPress={() => router.push(`/procedures/${item.id}`)}
         activeOpacity={0.85}
@@ -166,7 +166,7 @@ export default function NurseCasesScreen() {
   return (
     <SafeAreaView style={styles.container} edges={[]}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Cases</Text>
+        <Text accessibilityRole="header" style={styles.headerTitle}>Cases</Text>
       </View>
 
       {/* Filter chips */}
@@ -175,7 +175,7 @@ export default function NurseCasesScreen() {
           const active = filter === key;
           const label = key === 'all' ? 'All' : key[0].toUpperCase() + key.slice(1);
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={key}
               style={[styles.chip, active && styles.chipActive]}
               onPress={() => setFilter(key)}
@@ -194,7 +194,7 @@ export default function NurseCasesScreen() {
       {/* Search bar */}
       <View style={styles.searchContainer}>
         <Ionicons name="search" size={18} color="#90A4AE" />
-        <TextInput
+        <TextInput accessibilityLabel="Search patient / student / procedure"
           style={styles.searchInput}
           placeholder="Search patient / student / procedure"
           placeholderTextColor="#90A4AE"
@@ -203,7 +203,7 @@ export default function NurseCasesScreen() {
           testID="nurse-search-input"
         />
         {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setSearchQuery('')} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
             <Ionicons name="close-circle" size={18} color="#90A4AE" />
           </TouchableOpacity>
         )}

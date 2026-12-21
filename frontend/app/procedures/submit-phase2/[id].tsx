@@ -892,14 +892,14 @@ export default function Phase2SubmissionScreen() {
     open: boolean, setOpen: (v: boolean) => void, onSelect: (v: string) => void) => (
     <View style={s.field}>
       <Text style={s.label}>{label} <Text style={{ color: '#DC3545' }}>*</Text></Text>
-      <TouchableOpacity style={s.dropdown} onPress={() => setOpen(!open)}>
+      <TouchableOpacity accessibilityRole="button" style={s.dropdown} onPress={() => setOpen(!open)}>
         <Text style={[s.dropdownText, !value && { color: '#999' }]}>{value || `Select ${label}`}</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#666" />
       </TouchableOpacity>
       {open && (
         <ScrollView style={s.ddList} nestedScrollEnabled>
           {options.map(opt => (
-            <TouchableOpacity key={opt} style={[s.ddItem, value === opt && s.ddItemActive]}
+            <TouchableOpacity accessibilityRole="button" key={opt} style={[s.ddItem, value === opt && s.ddItemActive]}
               onPress={() => { onSelect(opt); setOpen(false); }}>
               <Text style={[s.ddItemText, value === opt && { color: '#1A73E8', fontWeight: '700' }]}>{opt}</Text>
             </TouchableOpacity>
@@ -1139,14 +1139,14 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
 
           {/* ── Pre-Surgical Checklist (iter-189) ── */}
           <View style={s.section} testID="phase2-preop-checklist" onLayout={onStepLayout(0)}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.sectionHeader}
               onPress={() => isPreopUnlocked && setPreopExpanded(v => !v)}
               activeOpacity={isPreopUnlocked ? 0.6 : 1}
               testID="preop-section-toggle"
             >
               <Ionicons name={isPreopUnlocked ? 'shield-checkmark' : 'clipboard-outline'} size={20} color={isPreopUnlocked ? '#2E7D32' : '#1565C0'} />
-              <Text style={s.sectionTitle}>
+              <Text accessibilityRole="header" style={s.sectionTitle}>
                 Pre-Surgical Checklist {!isPreopUnlocked && <Text style={{ color: '#DC3545' }}>*</Text>}
               </Text>
               {isPreopUnlocked && (
@@ -1184,7 +1184,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                   const checked = !!preSurgeryChecklist[item.id];
                   return (
                     <View key={item.id} style={[s.checkRow, { paddingVertical: 8 }]}>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}
                         activeOpacity={0.7}
                         disabled={isPreopUnlocked}
@@ -1222,7 +1222,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 <Text style={{ fontSize: 11, color: '#78909C', marginTop: 4, marginBottom: 8 }}>
                   Tick all applicable items. Items marked <Text style={{ color: '#DC3545', fontWeight: '700' }}>*</Text> are mandatory before unlocking the Surgical Procedure section.
                 </Text>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[s.submitBtn, { backgroundColor: '#2E7D32', marginTop: 4 }, preopSaving && { opacity: 0.6 }]}
                   onPress={savePreopChecklist}
                   disabled={preopSaving}
@@ -1253,7 +1253,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
             )}
             <View style={s.sectionHeader}>
               <Ionicons name="medkit-outline" size={20} color="#E65100" />
-              <Text style={s.sectionTitle}>Surgical Procedure</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Surgical Procedure</Text>
             </View>
 
             {/* Anesthesia */}
@@ -1261,7 +1261,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               <Text style={s.label}>Adequate Anesthesia Achieved</Text>
               <View style={{ flexDirection: 'row', gap: 12 }}>
                 {['Yes', 'No'].map(opt => (
-                  <TouchableOpacity key={opt}
+                  <TouchableOpacity accessibilityRole="button" key={opt}
                     style={[s.chip, anesthesiaAdequate === opt && s.chipActive]}
                     onPress={() => setAnesthesiaAdequate(opt)}>
                     <Text style={[s.chipText, anesthesiaAdequate === opt && s.chipTextActive]}>{opt}</Text>
@@ -1269,7 +1269,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 ))}
               </View>
               {anesthesiaAdequate === 'No' && (
-                <TextInput style={[s.input, { marginTop: 8 }]} value={anesthesiaDetails}
+                <TextInput accessibilityLabel="Describe anesthesia issue" style={[s.input, { marginTop: 8 }]} value={anesthesiaDetails}
                   onChangeText={setAnesthesiaDetails} placeholder="Describe anesthesia issue..."
                   multiline data-testid="anesthesia-details" />
               )}
@@ -1333,7 +1333,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                   trackColor={{ false: '#DDD', true: '#81C784' }} thumbColor={implantSeated ? '#4CAF50' : '#f4f3f4'} />
               </View>
               {!implantSeated && (
-                <TextInput style={s.input} value={implantSeatedComment}
+                <TextInput accessibilityLabel="Comment on seating issue" style={s.input} value={implantSeatedComment}
                   onChangeText={setImplantSeatedComment} placeholder="Comment on seating issue..." data-testid="seated-comment" />
               )}
             </View>
@@ -1348,7 +1348,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       Implant {idx + 1}{implantPositions[idx] ? ` — ${implantDisplayLabel(implantPositions[idx])}` : ''}
                     </Text>
                   </View>
-                  <TextInput style={s.torqueInput} value={val}
+                  <TextInput accessibilityLabel="Ncm" style={s.torqueInput} value={val}
                     onChangeText={v => { const u = [...torqueValues]; u[idx] = v; setTorqueValues(u); }}
                     keyboardType="decimal-pad" placeholder="Ncm" maxLength={4} data-testid={`torque-${idx}`} />
                   <Text style={s.torqueUnit}>Ncm</Text>
@@ -1389,7 +1389,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                         </Text>
                       ) : <Text style={s.traceMissing}>Not recorded</Text>}
                     </View>
-                    <TouchableOpacity style={[s.traceBtn, t && s.traceBtnDone]} onPress={() => setScanIdx(idx)} testID={`trace-scan-${idx}`}>
+                    <TouchableOpacity accessibilityRole="button" style={[s.traceBtn, t && s.traceBtnDone]} onPress={() => setScanIdx(idx)} testID={`trace-scan-${idx}`}>
                       <Ionicons name={t ? 'checkmark-circle' : 'scan-outline'} size={16} color={t ? '#2E7D32' : '#FFF'} />
                       <Text style={[s.traceBtnText, t && s.traceBtnTextDone]}>{t ? 'Edit' : 'Scan box'}</Text>
                     </TouchableOpacity>
@@ -1415,14 +1415,14 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
             <View style={s.field}>
               <Text style={[s.label, { fontSize: 15, fontWeight: '700', color: '#1A1A2E' }]}>Multiunit Abutments (MUA) Placed</Text>
               <View style={{ flexDirection: 'row', gap: 12, marginTop: 8 }}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[s.toggleBtn, muaPlaced === true && s.toggleBtnActive]}
                   onPress={() => setMuaPlaced(true)}
                   testID="mua-placed-yes"
                 >
                   <Text style={[s.toggleBtnText, muaPlaced === true && s.toggleBtnTextActive]}>Yes</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[s.toggleBtn, muaPlaced === false && s.toggleBtnActive]}
                   onPress={() => { setMuaPlaced(false); setMuaDetails({}); }}
                   testID="mua-placed-no"
@@ -1453,14 +1453,14 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                         </View>
                         <View style={muaStyles.colYesNo}>
                           <View style={muaStyles.yesNoRow}>
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               style={[muaStyles.miniChip, isPlaced && muaStyles.miniChipOn]}
                               onPress={() => setMuaDetails(prev => ({ ...prev, [key]: { ...val, placed: true } }))}
                               testID={`mua-row-yes-${key}`}
                             >
                               <Text style={[muaStyles.miniChipText, isPlaced && muaStyles.miniChipTextOn]}>Yes</Text>
                             </TouchableOpacity>
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               style={[muaStyles.miniChip, val.placed === false && muaStyles.miniChipOn]}
                               onPress={() => setMuaDetails(prev => ({ ...prev, [key]: { placed: false, cuff_height: '', angulation: '' } }))}
                               testID={`mua-row-no-${key}`}
@@ -1516,14 +1516,14 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
             <View style={s.field}>
               <Text style={s.label}>Bone and Soft Tissue Augmentation</Text>
               <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[s.toggleBtn, boneGraftUsed && s.toggleBtnActive]}
                   onPress={() => setBoneGraftUsed(true)}
                   data-testid="bone-graft-yes"
                 >
                   <Text style={[s.toggleBtnText, boneGraftUsed && s.toggleBtnTextActive]}>Yes</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[s.toggleBtn, !boneGraftUsed && s.toggleBtnActive]}
                   onPress={() => { setBoneGraftUsed(false); setBoneGraftDetails(''); setAugData(emptyAugStep2()); setAugBySite({}); }}
                   data-testid="bone-graft-no"
@@ -1541,7 +1541,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
             {/* Other Notes */}
             <View style={s.field}>
               <Text style={s.label}>Other Notes (optional)</Text>
-              <TextInput style={s.input} value={implantOtherNotes} onChangeText={setImplantOtherNotes}
+              <TextInput accessibilityLabel="Other Notes (optional)" style={s.input} value={implantOtherNotes} onChangeText={setImplantOtherNotes}
                 placeholder="Additional surgical observations..." multiline data-testid="implant-other-notes" />
             </View>
 
@@ -1596,7 +1596,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                     )}
                   </View>
                   {!phase1StructuredPlan && ['student', 'supervisor', 'implant_incharge', 'administrator'].includes(String(user?.role || '').toLowerCase()) && (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       onPress={() => setProsthPlanPickerOpen(true)}
                       testID="phase2-edit-prosthetic-plan"
                       style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: '#5E35B1' }}
@@ -1692,7 +1692,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       <Text style={{ fontSize: 13, fontWeight: '700', color: '#37474F', marginBottom: 6 }}>
                         Implant {idx + 1}{pos ? ` (#${pos})` : ''}
                       </Text>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={{
                           borderWidth: 1, borderColor: '#B3D4FC', borderRadius: 8, paddingVertical: 12, paddingHorizontal: 12,
                           backgroundColor: '#FFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -1709,7 +1709,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       {isOpen && (
                         <View style={{ borderWidth: 1, borderColor: '#B3D4FC', borderRadius: 8, marginTop: 6, backgroundColor: '#FFF', overflow: 'hidden' }}>
                           {PROSTHETIC_COMPONENT_OPTIONS.map(opt => (
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               key={opt}
                               style={{
                                 paddingVertical: 12, paddingHorizontal: 14,
@@ -1764,7 +1764,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                     </View>
                     {catalogue ? (
                       <View style={{ flex: 1, minWidth: 160 }}>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           style={[s.torqueInput, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10 }]}
                           onPress={() => setOpenCuffPicker(openCuffPicker === idx ? null : idx)}
                           testID={`healing-abutment-cuff-picker-${idx}`}
@@ -1777,7 +1777,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                           <View style={{ borderWidth: 1, borderColor: '#B3D4FC', borderRadius: 6, marginTop: 4, backgroundColor: '#FFF', maxHeight: 220 }}>
                             <ScrollView nestedScrollEnabled>
                               {catalogue.map(opt => (
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button"
                                   key={opt}
                                   style={{ paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: '#ECEFF1', backgroundColor: val === opt ? '#E3F2FD' : '#FFF' }}
                                   onPress={() => {
@@ -1819,7 +1819,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               <View style={s.muaSection}>
                 <Text style={s.muaTitle}>Multi-unit Abutment Placed</Text>
                 <View style={s.muaPillRow}>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[s.muaPill, multiUnitPlaced === 'yes' && s.muaPillActive]}
                     onPress={() => setMultiUnitPlaced('yes')}
                     testID="mua-placed-yes-legacy"
@@ -1827,7 +1827,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                   >
                     <Text style={[s.muaPillText, multiUnitPlaced === 'yes' && s.muaPillTextActive]}>Yes</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[s.muaPill, multiUnitPlaced === 'no' && s.muaPillActive]}
                     onPress={() => {
                       setMultiUnitPlaced('no');
@@ -1934,7 +1934,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       testID="phase2-sc-provisional-dropdown"
                     />
                     {prosthesisType === 'Other' && (
-                      <TextInput
+                      <TextInput accessibilityLabel="Describe the prosthesis type"
                         style={[s.textArea, { marginTop: 8 }]}
                         value={prosthesisTypeOther}
                         onChangeText={setProsthesisTypeOther}
@@ -1963,7 +1963,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       testID={`phase2-group-${g.toLowerCase()}-provisional-dropdown`}
                     />
                     {prosthesisType === 'Other' && (
-                      <TextInput
+                      <TextInput accessibilityLabel="Describe the prosthesis type"
                         style={[s.textArea, { marginTop: 8 }]}
                         value={prosthesisTypeOther}
                         onChangeText={setProsthesisTypeOther}
@@ -2002,7 +2002,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                   {renderDropdown('Select prosthesis type', prosthesisType, options,
                     prosthesisTypeOpen, setProsthesisTypeOpen, setProsthesisType)}
                   {prosthesisType === 'Other' && (
-                    <TextInput
+                    <TextInput accessibilityLabel="Describe the prosthesis type"
                       style={[s.textArea, { marginTop: 8 }]}
                       value={prosthesisTypeOther}
                       onChangeText={setProsthesisTypeOther}
@@ -2055,7 +2055,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       </Text>
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                         {options.map(opt => (
-                          <TouchableOpacity key={opt}
+                          <TouchableOpacity accessibilityRole="button" key={opt}
                             style={[s.chip, selected === opt && s.chipActive]}
                             onPress={() => {
                               const updated = [...accessChannelOpenings];
@@ -2097,7 +2097,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
           <View style={s.section} onLayout={onStepLayout(2)}>
             <View style={s.sectionHeader}>
               <Ionicons name="images-outline" size={20} color="#1565C0" />
-              <Text style={s.sectionTitle}>
+              <Text accessibilityRole="header" style={s.sectionTitle}>
                 {needsOpg && !needsIopa
                   ? 'Post Surgical Radiographs - OPG'
                   : !needsOpg && needsIopa
@@ -2135,19 +2135,19 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                           ) : (
                             <Ionicons name="document-attach" size={24} color="#4CAF50" />
                           )}
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             style={{ backgroundColor: '#4CAF50', borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1 }}
                             onPress={() => Linking.openURL(`${baseUrl}/uploads/${file.filename}?token=${authToken}`).catch(() => Alert.alert('Error', 'Could not open file'))}
                             data-testid={`view-iopa-${idx}`}
                           >
                             <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>View IOPA</Text>
                           </TouchableOpacity>
-                          <TouchableOpacity onPress={() => { const u = [...iopaFiles]; u[idx] = null; setIopaFiles(u); }} data-testid={`remove-iopa-${idx}`}>
+                          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => { const u = [...iopaFiles]; u[idx] = null; setIopaFiles(u); }} data-testid={`remove-iopa-${idx}`}>
                             <Ionicons name="close-circle" size={22} color="#E53935" />
                           </TouchableOpacity>
                         </>
                       ) : (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           style={{ backgroundColor: '#1A73E8', borderRadius: 8, paddingVertical: 8, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1, justifyContent: 'center' }}
                           onPress={() => pickIopaFile(idx)} disabled={uploadingIdx === idx}
                           data-testid={`upload-iopa-${idx}`}
@@ -2164,7 +2164,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       )}
                       {/* +/- buttons for extra rows (All on X) */}
                       {isExtra && (
-                        <TouchableOpacity onPress={() => removeExtraIopa(idx)} data-testid={`remove-extra-iopa-${idx}`}>
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={() => removeExtraIopa(idx)} data-testid={`remove-extra-iopa-${idx}`}>
                           <Ionicons name="remove-circle" size={26} color="#E53935" />
                         </TouchableOpacity>
                       )}
@@ -2174,7 +2174,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               })}
               {/* Add extra IOPA button for All on X */}
               {(procedureType === 'All on X' || procedureType === 'Implant Overdenture') && (
-                <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 }}
+                <TouchableOpacity accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 }}
                   onPress={addExtraIopa} data-testid="add-extra-iopa-btn">
                   <Ionicons name="add-circle" size={26} color="#4CAF50" />
                   <Text style={{ color: '#4CAF50', fontWeight: '700', fontSize: 14 }}>Add IOPA Radiograph</Text>
@@ -2203,7 +2203,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       ) : (
                         <Ionicons name="document-attach" size={28} color="#4CAF50" />
                       )}
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={{ backgroundColor: '#4CAF50', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center' }}
                         onPress={() => Linking.openURL(`${(api.defaults.baseURL || '')}/uploads/${opgFile.filename}?token=${authToken}`).catch(() => Alert.alert('Error', 'Could not open file'))}
                         data-testid="view-opg-btn"
@@ -2211,12 +2211,12 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                         <Ionicons name="document-attach" size={18} color="#FFF" />
                         <Text style={{ color: '#FFF', fontSize: 14, fontWeight: '700' }}>View OPG</Text>
                       </TouchableOpacity>
-                      <TouchableOpacity onPress={() => setOpgFile(null)} data-testid="remove-opg-btn">
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setOpgFile(null)} data-testid="remove-opg-btn">
                         <Ionicons name="close-circle" size={24} color="#E53935" />
                       </TouchableOpacity>
                     </View>
                   ) : (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={{ backgroundColor: '#1A73E8', borderRadius: 10, paddingVertical: 12, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
                       onPress={pickOpgFile} disabled={opgUploading}
                       data-testid="upload-opg-btn"
@@ -2240,7 +2240,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
           <View style={s.section} onLayout={onStepLayout(3)}>
             <View style={s.sectionHeader}>
               <Ionicons name="bandage-outline" size={20} color="#7B1FA2" />
-              <Text style={s.sectionTitle}>Post-Operative Checklist <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Post-Operative Checklist <Text style={{ color: '#DC3545' }}>*</Text></Text>
             </View>
             {[
               { id: 'post_op_radiograph', label: 'Post-operative Radiograph Made' },
@@ -2251,7 +2251,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 <Text style={[s.checkLabel, { flex: 1 }]}>{item.label}</Text>
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   {['Yes', 'No'].map(opt => (
-                    <TouchableOpacity key={opt}
+                    <TouchableOpacity accessibilityRole="button" key={opt}
                       style={[s.ynBtn, postOpChecklist[item.id] === true && opt === 'Yes' && s.ynYes, postOpChecklist[item.id] === false && opt === 'No' && s.ynNo]}
                       onPress={() => togglePostOp(item.id, opt === 'Yes')}>
                       <Text style={[s.ynText, (postOpChecklist[item.id] === true && opt === 'Yes') || (postOpChecklist[item.id] === false && opt === 'No') ? s.ynTextActive : {}]}>{opt}</Text>
@@ -2273,11 +2273,11 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
           <View style={s.section} onLayout={onStepLayout(4)}>
             <View style={s.sectionHeader}>
               <Ionicons name="document-text-outline" size={20} color="#00695C" />
-              <Text style={s.sectionTitle}>Notes</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Notes</Text>
             </View>
             <View style={s.field}>
               <Text style={s.label}>Post-surgical Notes by {notesLabel}</Text>
-              <TextInput style={[s.input, s.textArea]} value={studentNotes} onChangeText={setStudentNotes}
+              <TextInput accessibilityLabel="Observations, complications, post-surgical notes" style={[s.input, s.textArea]} value={studentNotes} onChangeText={setStudentNotes}
                 placeholder="Observations, complications, post-surgical notes..." multiline numberOfLines={4}
                 data-testid="phase2-student-notes" />
             </View>
@@ -2297,7 +2297,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 <Ionicons name="checkmark-circle" size={20} color="#1B5E20" />
                 <Text style={{ fontSize: 15, fontWeight: '800', color: '#1B5E20', letterSpacing: 0.5 }}>Approved</Text>
               </View>
-              <TouchableOpacity onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="phase2-view-case-link">
+              <TouchableOpacity accessibilityRole="button" onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="phase2-view-case-link">
                 <Text style={{ color: '#1565C0', fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
               </TouchableOpacity>
             </View>
@@ -2326,7 +2326,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                     testID="phase2-actual-done-date"
                     helperText="When did the surgery actually happen? Defaults to today; back-date up to 30 days if it slipped from the planned date."
                   />
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[s.submitBtn, loading && { opacity: 0.6 }, !canSubmit && { backgroundColor: '#B0BEC5' }]}
                     onPress={handleSubmit}
                     disabled={loading}
@@ -2359,12 +2359,12 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
       animationType="fade"
       onRequestClose={() => setActiveTooltip(null)}
     >
-      <TouchableOpacity
+      <TouchableOpacity accessible={false}
         activeOpacity={1}
         style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 24 }}
         onPress={() => setActiveTooltip(null)}
       >
-        <TouchableOpacity activeOpacity={1} onPress={() => { /* swallow taps */ }}
+        <TouchableOpacity accessible={false} activeOpacity={1} onPress={() => { /* swallow taps */ }}
           style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, maxWidth: 480, width: '100%' }}
           testID="phase2-info-modal"
         >
@@ -2377,7 +2377,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
           <Text style={{ fontSize: 14, color: '#37474F', lineHeight: 21 }}>
             {activeTooltip?.tooltip}
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => setActiveTooltip(null)}
             style={{ marginTop: 16, alignSelf: 'flex-end', paddingHorizontal: 18, paddingVertical: 9, backgroundColor: '#1565C0', borderRadius: 8 }}
             testID="phase2-info-close"
@@ -2404,7 +2404,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
             <Ionicons name="build" size={18} color="#4527A0" />
             <Text style={{ fontSize: 15, fontWeight: '800', color: '#4527A0', flex: 1 }}>Change Prosthetic Plan</Text>
-            <TouchableOpacity onPress={() => setProsthPlanPickerOpen(false)} testID="phase2-prosthetic-plan-close">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setProsthPlanPickerOpen(false)} testID="phase2-prosthetic-plan-close">
               <Ionicons name="close" size={22} color="#78909C" />
             </TouchableOpacity>
           </View>
@@ -2424,7 +2424,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               return opts.map((opt) => {
                 const isSelected = opt === phase1ProstheticPlan;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(isSelected) }}
                     key={opt}
                     style={{
                       paddingHorizontal: 12, paddingVertical: 10, borderRadius: 8,

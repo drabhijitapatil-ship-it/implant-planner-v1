@@ -85,7 +85,7 @@ export default function Amendments() {
             [...data.versions].reverse().map(v => {
               const on = expanded === v.version;
               return (
-                <TouchableOpacity key={v.version} style={s.verRow} onPress={() => setExpanded(on ? null : v.version)} activeOpacity={0.8} testID={`version-${v.version}`}>
+                <TouchableOpacity accessibilityRole="button" key={v.version} style={s.verRow} onPress={() => setExpanded(on ? null : v.version)} activeOpacity={0.8} testID={`version-${v.version}`}>
                   <View style={u.row}>
                     <Chip label={`v${v.version}`} color={v.version === data.current_version ? RC.green : RC.sub} bg={v.version === data.current_version ? RC.greenSoft : RC.greySoft} />
                     <View style={{ flex: 1, marginLeft: 10 }}>

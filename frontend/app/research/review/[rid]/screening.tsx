@@ -153,7 +153,7 @@ export default function Screening() {
                       <SmallBtn label="Not retrieved" icon="close-circle-outline" color={RC.amber} onPress={notRetrieved} />
                     </View>
                     {oa?.links?.map((l: any, i: number) => (
-                      <TouchableOpacity key={i} onPress={() => Linking.openURL(l.url)} style={{ paddingVertical: 4 }}><Text style={{ color: RC.primary }}>{l.label} ↗</Text></TouchableOpacity>
+                      <TouchableOpacity accessibilityRole="button" key={i} onPress={() => Linking.openURL(l.url)} style={{ paddingVertical: 4 }}><Text style={{ color: RC.primary }}>{l.label} ↗</Text></TouchableOpacity>
                     ))}
                   </View>
                 )}
@@ -226,7 +226,7 @@ export default function Screening() {
             {(cfg.exclusion_reasons || []).map((x: any) => <Text key={x.id} style={u.kv}>• {x.text}</Text>)}
             <View style={u.row}>
               <View style={{ flex: 1 }}><Field label="" value={newReason} onChangeText={setNewReason} placeholder="e.g. Wrong outcome measure" /></View>
-              <TouchableOpacity onPress={() => { if (newReason.trim()) { setCfg({ ...cfg, exclusion_reasons: [...(cfg.exclusion_reasons || []), { text: newReason.trim() }] }); setNewReason(''); } }} style={{ padding: 8 }}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={() => { if (newReason.trim()) { setCfg({ ...cfg, exclusion_reasons: [...(cfg.exclusion_reasons || []), { text: newReason.trim() }] }); setNewReason(''); } }} style={{ padding: 8 }}>
                 <Ionicons name="add-circle" size={26} color={RC.primary} />
               </TouchableOpacity>
             </View>

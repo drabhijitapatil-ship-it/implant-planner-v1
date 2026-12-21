@@ -376,7 +376,7 @@ export default function SubscriptionPlansAdmin() {
               <View style={s.trialFieldRow}>
                 <View style={s.trialFieldHalf}>
                   <Text style={s.trialFieldLabel}>Trial Length (days)</Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="Trial Length (days)"
                     style={s.trialInput}
                     keyboardType="number-pad"
                     value={trialForm.trial_days}
@@ -387,7 +387,7 @@ export default function SubscriptionPlansAdmin() {
                 </View>
                 <View style={s.trialFieldHalf}>
                   <Text style={s.trialFieldLabel}>Max Users</Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="Max Users"
                     style={s.trialInput}
                     keyboardType="number-pad"
                     placeholder="Unlimited"
@@ -402,7 +402,7 @@ export default function SubscriptionPlansAdmin() {
               <View style={s.trialFieldRow}>
                 <View style={s.trialFieldHalf}>
                   <Text style={s.trialFieldLabel}>Max Department</Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="Max Department"
                     style={s.trialInput}
                     keyboardType="number-pad"
                     placeholder="Unlimited"
@@ -415,7 +415,7 @@ export default function SubscriptionPlansAdmin() {
                 </View>
                 <View style={s.trialFieldHalf}>
                   <Text style={s.trialFieldLabel}>Max Students</Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="Max Students"
                     style={s.trialInput}
                     keyboardType="number-pad"
                     placeholder="Unlimited"
@@ -430,7 +430,7 @@ export default function SubscriptionPlansAdmin() {
               <View style={s.trialFieldRow}>
                 <View style={s.trialFieldHalf}>
                   <Text style={s.trialFieldLabel}>Max Implant In-Charges</Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="Max Implant In-Charges"
                     style={s.trialInput}
                     keyboardType="number-pad"
                     value={trialForm.max_implant_incharges}
@@ -440,7 +440,7 @@ export default function SubscriptionPlansAdmin() {
                   />
                 </View>
                 <View style={s.trialFieldHalf}>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[s.trialSaveBtn, (!trial.enabled || savingTrial) && s.btnDisabled]}
                     onPress={saveTrialForm}
                     disabled={!trial.enabled || savingTrial}
@@ -461,7 +461,7 @@ export default function SubscriptionPlansAdmin() {
         </ScrollView>
       )}
 
-      <TouchableOpacity style={s.fab} onPress={openNew} data-testid="add-plan-fab">
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" style={s.fab} onPress={openNew} data-testid="add-plan-fab">
         <Ionicons name="add" size={24} color="#FFF" />
       </TouchableOpacity>
 
@@ -470,8 +470,8 @@ export default function SubscriptionPlansAdmin() {
           <View style={s.modalContent} data-testid="plan-edit-modal">
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={s.modalHeader}>
-                <Text style={s.modalTitle}>{isNew ? 'New Plan' : editing?.name}</Text>
-                <TouchableOpacity onPress={closeEdit}>
+                <Text accessibilityRole="header" style={s.modalTitle}>{isNew ? 'New Plan' : editing?.name}</Text>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={closeEdit}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
@@ -492,7 +492,7 @@ export default function SubscriptionPlansAdmin() {
                   <Text style={s.inputLabel}>Applies To</Text>
                   <View style={s.segmentRow}>
                     {(['college', 'clinic'] as const).map((t) => (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         key={t}
                         style={[s.segmentBtn, formOrgType === t && s.segmentBtnActive]}
                         onPress={() => setFormOrgType(t)}
@@ -508,7 +508,7 @@ export default function SubscriptionPlansAdmin() {
               )}
 
               <Text style={s.inputLabel}>Plan Name</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Plan Name"
                 style={s.input}
                 placeholder="e.g. Department Essential"
                 placeholderTextColor="#999"
@@ -520,12 +520,12 @@ export default function SubscriptionPlansAdmin() {
               <View style={s.fieldRow}>
                 <View style={s.fieldHalf}>
                   <Text style={s.inputLabel}>Max Users (total cap)</Text>
-                  <TextInput style={s.input} keyboardType="number-pad" value={form.max_users}
+                  <TextInput accessibilityLabel="Max Users (total cap)" style={s.input} keyboardType="number-pad" value={form.max_users}
                     onChangeText={(v) => setForm((f) => ({ ...f, max_users: v }))} data-testid="plan-max-users-input" />
                 </View>
                 <View style={s.fieldHalf}>
                   <Text style={s.inputLabel}>Max Students</Text>
-                  <TextInput style={s.input} keyboardType="number-pad" value={form.max_students}
+                  <TextInput accessibilityLabel="Max Students" style={s.input} keyboardType="number-pad" value={form.max_students}
                     placeholder="—" placeholderTextColor="#999"
                     onChangeText={(v) => setForm((f) => ({ ...f, max_students: v }))} data-testid="plan-max-students-input" />
                 </View>
@@ -534,13 +534,13 @@ export default function SubscriptionPlansAdmin() {
               <View style={s.fieldRow}>
                 <View style={s.fieldHalf}>
                   <Text style={s.inputLabel}>Max Department</Text>
-                  <TextInput style={s.input} keyboardType="number-pad" value={form.max_department}
+                  <TextInput accessibilityLabel="Max Department" style={s.input} keyboardType="number-pad" value={form.max_department}
                     placeholder="—" placeholderTextColor="#999"
                     onChangeText={(v) => setForm((f) => ({ ...f, max_department: v }))} data-testid="plan-max-department-input" />
                 </View>
                 <View style={s.fieldHalf}>
                   <Text style={s.inputLabel}>Max Implant In-Charges</Text>
-                  <TextInput style={s.input} keyboardType="number-pad" value={form.max_implant_incharges}
+                  <TextInput accessibilityLabel="Max Implant In-Charges" style={s.input} keyboardType="number-pad" value={form.max_implant_incharges}
                     placeholder="—" placeholderTextColor="#999"
                     onChangeText={(v) => setForm((f) => ({ ...f, max_implant_incharges: v }))} data-testid="plan-max-incharges-input" />
                 </View>
@@ -549,18 +549,18 @@ export default function SubscriptionPlansAdmin() {
               <View style={s.fieldRow}>
                 <View style={s.fieldHalf}>
                   <Text style={s.inputLabel}>Price / Month (₹)</Text>
-                  <TextInput style={s.input} keyboardType="decimal-pad" value={form.price_monthly}
+                  <TextInput accessibilityLabel="Price / Month (₹)" style={s.input} keyboardType="decimal-pad" value={form.price_monthly}
                     onChangeText={(v) => setForm((f) => ({ ...f, price_monthly: v }))} data-testid="plan-price-monthly-input" />
                 </View>
                 <View style={s.fieldHalf}>
                   <Text style={s.inputLabel}>Price / Year (₹)</Text>
-                  <TextInput style={s.input} keyboardType="decimal-pad" value={form.price_yearly}
+                  <TextInput accessibilityLabel="Price / Year (₹)" style={s.input} keyboardType="decimal-pad" value={form.price_yearly}
                     onChangeText={(v) => setForm((f) => ({ ...f, price_yearly: v }))} data-testid="plan-price-yearly-input" />
                 </View>
               </View>
 
               <Text style={s.inputLabel}>Launch Offer — First Year Price (₹, optional)</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Launch Offer — First Year Price (₹, optional)"
                 style={s.input}
                 keyboardType="decimal-pad"
                 placeholder="Leave blank if no launch offer"
@@ -573,13 +573,13 @@ export default function SubscriptionPlansAdmin() {
               <View style={s.fieldRow}>
                 <View style={s.fieldHalf}>
                   <Text style={s.inputLabel}>Min Users</Text>
-                  <TextInput style={s.input} keyboardType="number-pad" value={form.min_users}
+                  <TextInput accessibilityLabel="Min Users" style={s.input} keyboardType="number-pad" value={form.min_users}
                     placeholder="—" placeholderTextColor="#999"
                     onChangeText={(v) => setForm((f) => ({ ...f, min_users: v }))} data-testid="plan-min-users-input" />
                 </View>
                 <View style={s.fieldHalf}>
                   <Text style={s.inputLabel}>New Cases / Month</Text>
-                  <TextInput style={s.input} keyboardType="number-pad" value={form.max_cases_per_month}
+                  <TextInput accessibilityLabel="New Cases / Month" style={s.input} keyboardType="number-pad" value={form.max_cases_per_month}
                     placeholder="Unlimited" placeholderTextColor="#999"
                     onChangeText={(v) => setForm((f) => ({ ...f, max_cases_per_month: v }))} data-testid="plan-max-cases-input" />
                 </View>
@@ -588,13 +588,13 @@ export default function SubscriptionPlansAdmin() {
               <View style={s.fieldRow}>
                 <View style={s.fieldHalf}>
                   <Text style={s.inputLabel}>Extra User (₹/month)</Text>
-                  <TextInput style={s.input} keyboardType="decimal-pad" value={form.extra_user_price_monthly}
+                  <TextInput accessibilityLabel="Extra User (₹/month)" style={s.input} keyboardType="decimal-pad" value={form.extra_user_price_monthly}
                     placeholder="—" placeholderTextColor="#999"
                     onChangeText={(v) => setForm((f) => ({ ...f, extra_user_price_monthly: v }))} data-testid="plan-extra-user-input" />
                 </View>
                 <View style={s.fieldHalf}>
                   <Text style={s.inputLabel}>Tagline</Text>
-                  <TextInput style={s.input} value={form.tagline}
+                  <TextInput accessibilityLabel="Tagline" style={s.input} value={form.tagline}
                     placeholder="—" placeholderTextColor="#999"
                     onChangeText={(v) => setForm((f) => ({ ...f, tagline: v }))} data-testid="plan-tagline-input" />
                 </View>
@@ -619,12 +619,12 @@ export default function SubscriptionPlansAdmin() {
                 <Switch value={formActive} onValueChange={setFormActive} data-testid="plan-active-switch" />
               </View>
 
-              <TouchableOpacity style={[s.saveBtn, saving && s.btnDisabled]} onPress={save} disabled={saving} data-testid="submit-plan">
+              <TouchableOpacity accessibilityRole="button" style={[s.saveBtn, saving && s.btnDisabled]} onPress={save} disabled={saving} data-testid="submit-plan">
                 {saving ? <ActivityIndicator color="#FFF" /> : <Text style={s.saveBtnText}>{isNew ? 'Create Plan' : 'Save Changes'}</Text>}
               </TouchableOpacity>
 
               {!isNew && (
-                <TouchableOpacity style={s.deleteBtn} onPress={() => deletePlan(editing as Plan)} data-testid="delete-plan-btn">
+                <TouchableOpacity accessibilityRole="button" style={s.deleteBtn} onPress={() => deletePlan(editing as Plan)} data-testid="delete-plan-btn">
                   <Ionicons name="trash-outline" size={16} color="#D32F2F" />
                   <Text style={s.deleteBtnText}>Delete Plan</Text>
                 </TouchableOpacity>
@@ -639,7 +639,7 @@ export default function SubscriptionPlansAdmin() {
 
 function PlanCard({ plan, onPress }: { plan: Plan; onPress: () => void }) {
   return (
-    <TouchableOpacity style={[s.planCard, !plan.active && s.planCardInactive]} onPress={onPress} data-testid={`plan-card-${plan.key}`}>
+    <TouchableOpacity accessibilityRole="button" style={[s.planCard, !plan.active && s.planCardInactive]} onPress={onPress} data-testid={`plan-card-${plan.key}`}>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={s.planName}>{plan.name}</Text>

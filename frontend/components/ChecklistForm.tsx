@@ -138,7 +138,7 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
   const renderChecklistSection = (sectionKey: string, sectionData: any) => {
     return (
       <View key={sectionKey} style={styles.section}>
-        <Text style={styles.sectionTitle}>{sectionData.title}</Text>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>{sectionData.title}</Text>
 
         {sectionData.items.map((item: any, index: number) => {
           const isChecked = getCheckboxValue(sectionKey, item.id);
@@ -147,7 +147,7 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
 
           return (
             <View key={item.id}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.checkboxRow}
                 onPress={() => handleCheckboxToggle(sectionKey, item.id, item.label)}
                 data-testid={`checklist-${item.id}`}
@@ -176,7 +176,7 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
                           ? `${(file.size / 1024 / 1024).toFixed(1)} MB`
                           : `${Math.round(file.size / 1024)} KB`}
                       </Text>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear"
                         onPress={() => handleDeleteFile(item.id, file.filename, file.original_name)}
                         style={styles.deleteFileBtn}
                         data-testid={`delete-file-${file.filename}`}
@@ -187,7 +187,7 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
                   ))}
 
                   {/* Upload button */}
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={styles.uploadBtn}
                     onPress={() => handleFileUpload(item.id)}
                     disabled={isUploading}
@@ -213,7 +213,7 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
         {sectionData.additionalFields?.map((field: any) => (
           <View key={field.id} style={styles.additionalField}>
             <Text style={styles.fieldLabel}>{field.label}</Text>
-            <TextInput
+            <TextInput accessibilityLabel={`Enter ${field.label.toLowerCase()}`}
               style={styles.textInput}
               value={getAdditionalFieldValue(sectionKey, field.id)}
               onChangeText={(value) => handleAdditionalFieldChange(sectionKey, field.id, value)}

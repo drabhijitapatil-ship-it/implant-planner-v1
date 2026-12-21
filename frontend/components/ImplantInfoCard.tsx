@@ -103,7 +103,7 @@ export default function ImplantInfoCard({ procedureId }: { procedureId: string }
       <View style={styles.wrap} testID="iic-error">
         <Text style={styles.title}>Implant Information Card (IIC)</Text>
         <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity onPress={load} style={styles.retry} testID="iic-retry-btn"><Text style={styles.retryText}>Retry</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={load} style={styles.retry} testID="iic-retry-btn"><Text style={styles.retryText}>Retry</Text></TouchableOpacity>
       </View>
     );
   }
@@ -124,7 +124,7 @@ export default function ImplantInfoCard({ procedureId }: { procedureId: string }
 
       <View style={styles.toggle}>
         {(['P', 'I'] as const).map((s) => (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             key={s}
             style={[styles.toggleBtn, side === s && styles.toggleBtnActive]}
             onPress={() => setSide(s)}
@@ -188,7 +188,7 @@ export default function ImplantInfoCard({ procedureId }: { procedureId: string }
       )}
 
       <View style={styles.actions}>
-        <TouchableOpacity style={styles.primaryBtn} onPress={downloadPdf} disabled={!!busy} testID="iic-download-btn">
+        <TouchableOpacity accessibilityRole="button" style={styles.primaryBtn} onPress={downloadPdf} disabled={!!busy} testID="iic-download-btn">
           {busy === 'pdf' ? <ActivityIndicator color="#FFF" /> : (
             <>
               <Ionicons name={Platform.OS === 'web' ? 'download-outline' : 'share-outline'} size={16} color="#FFF" />
@@ -197,7 +197,7 @@ export default function ImplantInfoCard({ procedureId }: { procedureId: string }
           )}
         </TouchableOpacity>
         {card.can_reissue && (
-          <TouchableOpacity style={styles.secondaryBtn} onPress={confirmReissue} disabled={!!busy} testID="iic-reissue-btn">
+          <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={confirmReissue} disabled={!!busy} testID="iic-reissue-btn">
             {busy === 'reissue' ? <ActivityIndicator color="#0D47A1" /> : (
               <>
                 <Ionicons name="refresh-outline" size={16} color="#0D47A1" />

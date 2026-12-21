@@ -117,7 +117,7 @@ export default function Phase2EditModal({ visible, onClose, procedureId, request
                 <Text style={s.sub}>Requested by {request.requested_by_name}</Text>
               ) : null}
             </View>
-            <TouchableOpacity onPress={onClose} data-testid="phase2-edit-modal-close">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} data-testid="phase2-edit-modal-close">
               <Ionicons name="close" size={22} color="#607D8B" />
             </TouchableOpacity>
           </View>
@@ -134,7 +134,7 @@ export default function Phase2EditModal({ visible, onClose, procedureId, request
               <View style={{ marginTop: 8 }}>
                 <Text style={s.label}>Prosthesis Type</Text>
                 {prosthesisOptions.map(opt => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(prosthesisType === opt) }}
                     key={opt}
                     style={[s.choice, prosthesisType === opt && s.choiceActive]}
                     onPress={() => setProsthesisType(opt)}
@@ -145,7 +145,7 @@ export default function Phase2EditModal({ visible, onClose, procedureId, request
                   </TouchableOpacity>
                 ))}
                 {prosthesisType === 'Other' && (
-                  <TextInput
+                  <TextInput accessibilityLabel="Describe the prosthesis type"
                     style={s.input}
                     value={prosthesisOther}
                     onChangeText={setProsthesisOther}
@@ -188,10 +188,10 @@ export default function Phase2EditModal({ visible, onClose, procedureId, request
           </ScrollView>
 
           <View style={s.footer}>
-            <TouchableOpacity style={[s.btn, s.btnCancel]} onPress={onClose} disabled={saving}>
+            <TouchableOpacity accessibilityRole="button" style={[s.btn, s.btnCancel]} onPress={onClose} disabled={saving}>
               <Text style={s.btnCancelText}>Cancel</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[s.btn, s.btnSave, saving && { opacity: 0.6 }]} onPress={save} disabled={saving || (!showProsthesisType && !showCuffs)} data-testid="phase2-edit-save-btn">
+            <TouchableOpacity accessibilityRole="button" style={[s.btn, s.btnSave, saving && { opacity: 0.6 }]} onPress={save} disabled={saving || (!showProsthesisType && !showCuffs)} data-testid="phase2-edit-save-btn">
               {saving ? <ActivityIndicator color="#FFF" /> : <Text style={s.btnSaveText}>Save &amp; Resolve</Text>}
             </TouchableOpacity>
           </View>

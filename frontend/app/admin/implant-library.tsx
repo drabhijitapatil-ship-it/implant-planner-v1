@@ -303,13 +303,13 @@ export default function ImplantLibraryAdmin() {
             const expanded = expandedKey === key;
             return (
               <View style={s.sysCard} data-testid={`library-system-${key}`}>
-                <TouchableOpacity style={s.sysCardHeader} onPress={() => toggleExpand(item)}>
+                <TouchableOpacity accessibilityRole="button" style={s.sysCardHeader} onPress={() => toggleExpand(item)}>
                   <View style={{ flex: 1 }}>
                     <Text style={s.sysBrand}>{item.brand}</Text>
                     <Text style={s.sysName}>{item.system}</Text>
                     <Text style={s.sysCount}>{item.count} size{item.count === 1 ? '' : 's'}</Text>
                   </View>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete"
                     style={s.trashBtn}
                     onPress={() => deleteSystem(item)}
                     data-testid={`library-delete-system-${key}`}
@@ -331,7 +331,7 @@ export default function ImplantLibraryAdmin() {
                               Ø {r.diameter}mm × {r.length}mm
                             </Text>
                             {!!r.added_by && <Text style={s.sizeRowMeta}>added by {r.added_by}</Text>}
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear"
                               onPress={() => deleteRow(r)}
                               data-testid={`library-delete-size-${key}-${idx}`}
                               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -340,7 +340,7 @@ export default function ImplantLibraryAdmin() {
                             </TouchableOpacity>
                           </View>
                         ))}
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           style={s.addSizeBtn}
                           onPress={() => openAddSize(item)}
                           data-testid={`library-add-size-${key}`}
@@ -364,7 +364,7 @@ export default function ImplantLibraryAdmin() {
         />
       )}
 
-      <TouchableOpacity style={s.fab} onPress={openAddSystem} data-testid="library-add-system-fab">
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" style={s.fab} onPress={openAddSystem} data-testid="library-add-system-fab">
         <Ionicons name="add" size={24} color="#FFF" />
       </TouchableOpacity>
 
@@ -374,14 +374,14 @@ export default function ImplantLibraryAdmin() {
           <View style={s.modalContent} data-testid="add-system-modal">
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={s.modalHeader}>
-                <Text style={s.modalTitle}>Add Implant System</Text>
-                <TouchableOpacity onPress={() => setShowAddSystem(false)}>
+                <Text accessibilityRole="header" style={s.modalTitle}>Add Implant System</Text>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowAddSystem(false)}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
 
               <Text style={s.inputLabel}>Company (Brand)</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Company (Brand)"
                 style={s.input}
                 placeholder="e.g. Nobel Biocare"
                 placeholderTextColor="#999"
@@ -391,7 +391,7 @@ export default function ImplantLibraryAdmin() {
               />
 
               <Text style={s.inputLabel}>System Name</Text>
-              <TextInput
+              <TextInput accessibilityLabel="System Name"
                 style={s.input}
                 placeholder="e.g. NobelActive"
                 placeholderTextColor="#999"
@@ -402,7 +402,7 @@ export default function ImplantLibraryAdmin() {
 
               <Text style={s.inputLabel}>Sizes (diameter × length, mm)</Text>
               <View style={s.sizeInputRow}>
-                <TextInput
+                <TextInput accessibilityLabel="Diameter"
                   style={[s.input, s.sizeInput]}
                   placeholder="Diameter"
                   placeholderTextColor="#999"
@@ -411,7 +411,7 @@ export default function ImplantLibraryAdmin() {
                   keyboardType="decimal-pad"
                   data-testid="new-size-diameter-input"
                 />
-                <TextInput
+                <TextInput accessibilityLabel="Length"
                   style={[s.input, s.sizeInput]}
                   placeholder="Length"
                   placeholderTextColor="#999"
@@ -420,7 +420,7 @@ export default function ImplantLibraryAdmin() {
                   keyboardType="decimal-pad"
                   data-testid="new-size-length-input"
                 />
-                <TouchableOpacity style={s.addChipBtn} onPress={addPendingSize} data-testid="new-size-add-btn">
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" style={s.addChipBtn} onPress={addPendingSize} data-testid="new-size-add-btn">
                   <Ionicons name="add" size={20} color="#FFF" />
                 </TouchableOpacity>
               </View>
@@ -430,7 +430,7 @@ export default function ImplantLibraryAdmin() {
                   {pendingSizes.map((p, idx) => (
                     <View key={idx} style={s.sizeChip} data-testid={`pending-size-chip-${idx}`}>
                       <Text style={s.sizeChipText}>{p.diameter} × {p.length}mm</Text>
-                      <TouchableOpacity onPress={() => removePendingSize(idx)} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => removePendingSize(idx)} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
                         <Ionicons name="close" size={14} color="#0277BD" />
                       </TouchableOpacity>
                     </View>
@@ -438,7 +438,7 @@ export default function ImplantLibraryAdmin() {
                 </View>
               )}
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.saveBtn, savingSystem && s.btnDisabled]}
                 onPress={saveNewSystem}
                 disabled={savingSystem}
@@ -457,16 +457,16 @@ export default function ImplantLibraryAdmin() {
           <View style={s.modalContent} data-testid="add-size-modal">
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={s.modalHeader}>
-                <Text style={s.modalTitle}>
+                <Text accessibilityRole="header" style={s.modalTitle}>
                   Add Size — {showAddSize?.brand} {showAddSize?.system}
                 </Text>
-                <TouchableOpacity onPress={() => setShowAddSize(null)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowAddSize(null)}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
 
               <Text style={s.inputLabel}>Diameter (mm)</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Diameter (mm)"
                 style={s.input}
                 placeholder="e.g. 4.3"
                 placeholderTextColor="#999"
@@ -478,7 +478,7 @@ export default function ImplantLibraryAdmin() {
               />
 
               <Text style={s.inputLabel}>Length (mm)</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Length (mm)"
                 style={s.input}
                 placeholder="e.g. 10"
                 placeholderTextColor="#999"
@@ -488,7 +488,7 @@ export default function ImplantLibraryAdmin() {
                 data-testid="add-size-length-input"
               />
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.saveBtn, savingSize && s.btnDisabled]}
                 onPress={saveNewSize}
                 disabled={savingSize}

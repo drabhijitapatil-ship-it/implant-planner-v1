@@ -73,11 +73,11 @@ export default function AuditTrail() {
         contentContainerStyle={{ paddingBottom: 40 }}
         ListHeaderComponent={(
           <View style={s.filters}>
-            <TouchableOpacity onPress={() => setGroup(null)} style={[u.pill, !group && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID="audit-filter-all">
+            <TouchableOpacity accessibilityRole="button" onPress={() => setGroup(null)} style={[u.pill, !group && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID="audit-filter-all">
               <Text style={[u.pillTxt, !group && { color: '#FFF' }]}>All ({total})</Text>
             </TouchableOpacity>
             {GROUPS.map(g => (
-              <TouchableOpacity key={g.key} onPress={() => setGroup(group === g.key ? null : g.key)} style={[u.pill, group === g.key && { backgroundColor: g.color, borderColor: g.color }]} testID={`audit-filter-${g.key}`}>
+              <TouchableOpacity accessibilityRole="button" key={g.key} onPress={() => setGroup(group === g.key ? null : g.key)} style={[u.pill, group === g.key && { backgroundColor: g.color, borderColor: g.color }]} testID={`audit-filter-${g.key}`}>
                 <Text style={[u.pillTxt, group === g.key && { color: '#FFF' }]}>{g.label} ({data.counts[g.key] || 0})</Text>
               </TouchableOpacity>
             ))}
@@ -88,7 +88,7 @@ export default function AuditTrail() {
           const expanded = open === item.id;
           const hasMore = item.changes_text.length > 0 || !!item.reason;
           return (
-            <TouchableOpacity style={s.row} activeOpacity={hasMore ? 0.8 : 1} onPress={() => hasMore && setOpen(expanded ? null : item.id)} testID={`audit-entry-${item.id}`}>
+            <TouchableOpacity accessibilityRole="button" style={s.row} activeOpacity={hasMore ? 0.8 : 1} onPress={() => hasMore && setOpen(expanded ? null : item.id)} testID={`audit-entry-${item.id}`}>
               <View style={[s.iconWrap, { backgroundColor: g.bg }]}><Ionicons name={g.icon} size={16} color={g.color} /></View>
               <View style={{ flex: 1 }}>
                 <View style={u.row}>

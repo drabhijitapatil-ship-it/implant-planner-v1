@@ -298,7 +298,7 @@ export default function DrillingProtocolScreen({
         {/* Header */}
         <View style={p.headerRow}>
           <BackButton onPress={onClose} testID="protocol-back-btn" />
-          <Text style={p.headerTitle}>Drilling Protocol</Text>
+          <Text accessibilityRole="header" style={p.headerTitle}>Drilling Protocol</Text>
           <View style={{ width: 24 }} />
         </View>
 
@@ -314,10 +314,10 @@ export default function DrillingProtocolScreen({
 
         {/* Bone Density Selector */}
         <View style={p.card}>
-          <Text style={p.cardTitle}>Select Bone Density</Text>
+          <Text accessibilityRole="header" style={p.cardTitle}>Select Bone Density</Text>
           <View style={p.boneRow}>
             {['D1', 'D2', 'D3', 'D4'].map((bt) => (
-              <TouchableOpacity key={bt}
+              <TouchableOpacity accessibilityRole="button" key={bt}
                 style={[p.boneBtn, boneType === bt && p.boneBtnActive]}
                 onPress={() => { setBoneType(bt); setProtocol(null); }}
                 data-testid={`protocol-bone-${bt}`}>
@@ -334,7 +334,7 @@ export default function DrillingProtocolScreen({
               <Text style={p.noteText}>D4: Reduced drilling protocol will be generated</Text>
             </View>
           )}
-          <TouchableOpacity style={[p.genBtn, !boneType && p.btnOff]}
+          <TouchableOpacity accessibilityRole="button" style={[p.genBtn, !boneType && p.btnOff]}
             onPress={handleGenerate} disabled={!boneType || loading}
             data-testid="generate-protocol-btn">
             {loading ? <ActivityIndicator color="#FFF" size="small" /> : (
@@ -365,7 +365,7 @@ export default function DrillingProtocolScreen({
                     return (
                       <React.Fragment key={i}>
                         {i > 0 && <View style={[p.tlLine, isDone && { backgroundColor: '#4CAF50' }]} />}
-                        <TouchableOpacity style={[
+                        <TouchableOpacity accessibilityRole="button" style={[
                           p.tlNode,
                           isDone && { backgroundColor: '#4CAF50', borderColor: '#4CAF50' },
                           isActive && { backgroundColor: color, borderColor: color, transform: [{ scale: 1.2 }] },
@@ -431,14 +431,14 @@ export default function DrillingProtocolScreen({
 
             {/* Navigation */}
             <View style={p.navRow}>
-              <TouchableOpacity style={[p.navBtn, currentStep === 0 && p.navBtnOff]}
+              <TouchableOpacity accessibilityRole="button" style={[p.navBtn, currentStep === 0 && p.navBtnOff]}
                 onPress={() => setCurrentStep(Math.max(0, currentStep - 1))}
                 disabled={currentStep === 0} data-testid="protocol-prev-btn">
                 <Ionicons name="chevron-back" size={20} color={currentStep === 0 ? '#B0BEC5' : '#1E88E5'} />
                 <Text style={[p.navBtnText, currentStep === 0 && { color: '#B0BEC5' }]}>Previous</Text>
               </TouchableOpacity>
               <Text style={p.navCount}>{currentStep + 1} / {protocol.total_steps}</Text>
-              <TouchableOpacity style={[p.navBtn, currentStep >= protocol.total_steps - 1 && p.navBtnOff]}
+              <TouchableOpacity accessibilityRole="button" style={[p.navBtn, currentStep >= protocol.total_steps - 1 && p.navBtnOff]}
                 onPress={() => setCurrentStep(Math.min(protocol.total_steps - 1, currentStep + 1))}
                 disabled={currentStep >= protocol.total_steps - 1} data-testid="protocol-next-btn">
                 <Text style={[p.navBtnText, currentStep >= protocol.total_steps - 1 && { color: '#B0BEC5' }]}>Next</Text>
@@ -448,7 +448,7 @@ export default function DrillingProtocolScreen({
 
             {/* Quick Reference */}
             <View style={p.card}>
-              <Text style={p.cardTitle}>Quick Reference</Text>
+              <Text accessibilityRole="header" style={p.cardTitle}>Quick Reference</Text>
               {protocol.steps.map((s, i) => (
                 <View key={i} style={[p.qrRow, i === currentStep && { backgroundColor: DRILL_BG[s.drill_type] || '#F5F5F5' }]}>
                   <View style={[p.qrDot, { backgroundColor: DRILL_COLORS[s.drill_type] || '#546E7A' }]} />

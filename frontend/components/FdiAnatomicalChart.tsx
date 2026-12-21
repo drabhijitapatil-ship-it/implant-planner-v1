@@ -86,7 +86,7 @@ export default function FdiAnatomicalChart({
     const h = toothHeight(t);
     const r = toothRadius(t);
     return (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         key={t}
         onPress={() => handleTap(t)}
         style={{

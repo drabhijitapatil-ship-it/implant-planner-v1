@@ -31,7 +31,7 @@ export default function PatientHistoryStrip({ procedure }: { procedure: any }) {
 
   return (
     <View style={s.card} testID="patient-history-strip">
-      <TouchableOpacity style={s.head} onPress={() => setOpen(!open)} testID="patient-history-toggle">
+      <TouchableOpacity accessibilityRole="button" style={s.head} onPress={() => setOpen(!open)} testID="patient-history-toggle">
         <Ionicons name="albums-outline" size={19} color="#4527A0" />
         <Text style={s.title}>Patient Treatment History ({cases.length} cases)</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={17} color="#78909C" />
@@ -47,7 +47,7 @@ export default function PatientHistoryStrip({ procedure }: { procedure: any }) {
           : 'Only the current treating team assigned to this case can view it.';
         return (
           <View key={c.id}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[s.row, current && s.rowCurrent, locked && s.rowLocked]}
             disabled={current}
             onPress={() => {

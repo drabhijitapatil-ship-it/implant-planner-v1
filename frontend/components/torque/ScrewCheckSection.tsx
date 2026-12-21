@@ -48,18 +48,18 @@ export default function ScrewCheckSection({ procedureId, visits }: { procedureId
   if (!visits.length) return null;
   return (
     <View style={styles.wrap} testID="screw-check-section">
-      <TouchableOpacity style={styles.head} onPress={() => setOpen(!open)} testID="screw-check-toggle">
+      <TouchableOpacity accessibilityRole="button" style={styles.head} onPress={() => setOpen(!open)} testID="screw-check-toggle">
         <Ionicons name="build-outline" size={20} color="#4527A0" />
         <Text style={styles.title}>Screw check (recall)</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#546E7A" />
       </TouchableOpacity>
       {open && (<>
-        <View style={styles.chips}>{visits.map((v) => <TouchableOpacity key={v.number} style={[styles.chip, visit === String(v.number) && styles.chipOn]} onPress={() => setVisit(String(v.number))}><Text style={[styles.chipText, visit === String(v.number) && styles.chipTextOn]}>{v.label || `Follow-up ${v.number}`}</Text></TouchableOpacity>)}</View>
+        <View style={styles.chips}>{visits.map((v) => <TouchableOpacity accessibilityRole="button" key={v.number} style={[styles.chip, visit === String(v.number) && styles.chipOn]} onPress={() => setVisit(String(v.number))}><Text style={[styles.chipText, visit === String(v.number) && styles.chipTextOn]}>{v.label || `Follow-up ${v.number}`}</Text></TouchableOpacity>)}</View>
         {!data ? <ActivityIndicator style={{ margin: 12 }} /> : (<>
           {data.can_edit && <WrenchBlock value={wrench} onChange={setWrench} />}
           {data.implants.map((c: any) => (
             <View key={c.fdi} style={styles.card}>
-              <Text style={styles.cardTitle}>FDI {c.fdi} · {[c.brand, c.system].filter(Boolean).join(' ')}</Text>
+              <Text accessibilityRole="header" style={styles.cardTitle}>FDI {c.fdi} · {[c.brand, c.system].filter(Boolean).join(' ')}</Text>
               {c.joints.length === 0 && <Text style={styles.small}>No screw joint</Text>}
               {c.joints.map((j: any) => {
                 const key = `${c.fdi}|${j.kind}`; const v = ev[key] || {}; const f = data.findings.find((x: any) => x.key === v.finding);
@@ -67,21 +67,21 @@ export default function ScrewCheckSection({ procedureId, visits }: { procedureId
                   <View key={j.kind} style={styles.joint} testID={`screw-${c.fdi}-${j.kind}`}>
                     <View style={styles.rowBetween}><Text style={styles.jointLabel}>{j.label}</Text><Text style={styles.recText}>{j.recommended.text}</Text></View>
                     <View style={styles.chips}>{data.findings.map((x: any) => (
-                      <TouchableOpacity key={x.key} disabled={!data.can_edit} style={[styles.chipS, v.finding === x.key && styles.chipOn]} onPress={() => setEv((s) => ({ ...s, [key]: { ...v, finding: v.finding === x.key ? null : x.key } }))} testID={`finding-${c.fdi}-${x.key}`}>
+                      <TouchableOpacity accessibilityRole="button" key={x.key} disabled={!data.can_edit} style={[styles.chipS, v.finding === x.key && styles.chipOn]} onPress={() => setEv((s) => ({ ...s, [key]: { ...v, finding: v.finding === x.key ? null : x.key } }))} testID={`finding-${c.fdi}-${x.key}`}>
                         <Text style={[styles.chipText, v.finding === x.key && styles.chipTextOn]}>{x.label}</Text></TouchableOpacity>))}</View>
                     {(f?.tightened || v.finding === 'screw_fractured') && (
                       <View style={styles.rowInput}>
-                        <TextInput style={[styles.input, { flex: 1 }]} keyboardType="number-pad" placeholder={f?.tightened ? 'Tightening torque (required)' : 'Replacement screw torque (optional)'} value={v.applied || ''}
+                        <TextInput accessibilityLabel={f?.tightened ? 'Tightening torque (required)' : 'Replacement screw torque (optional)'} style={[styles.input, { flex: 1 }]} keyboardType="number-pad" placeholder={f?.tightened ? 'Tightening torque (required)' : 'Replacement screw torque (optional)'} value={v.applied || ''}
                           onChangeText={(x) => setEv((s) => ({ ...s, [key]: { ...v, applied: x.replace(/[^0-9]/g, '').slice(0, 2), reason_code: null } }))} testID={`screw-torque-${c.fdi}-${j.kind}`} />
                         <Text style={styles.unit}>Ncm</Text>
                       </View>)}
                     {f?.tightened && j.new_screw_offered && v.finding !== 'loose_screw_replaced' && (
-                      <TouchableOpacity style={styles.tick} onPress={() => setEv((s) => ({ ...s, [key]: { ...v, new_screw: !v.new_screw } }))}><Ionicons name={v.new_screw ? 'checkbox' : 'square-outline'} size={20} color="#4527A0" /><Text style={styles.small}>New screw used</Text></TouchableOpacity>)}
-                    {!!v.finding && <TextInput style={styles.input} placeholder="Note (optional)" value={v.note || ''} onChangeText={(x) => setEv((s) => ({ ...s, [key]: { ...v, note: x.slice(0, 300) } }))} />}
+                      <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(v.new_screw) }} style={styles.tick} onPress={() => setEv((s) => ({ ...s, [key]: { ...v, new_screw: !v.new_screw } }))}><Ionicons name={v.new_screw ? 'checkbox' : 'square-outline'} size={20} color="#4527A0" /><Text style={styles.small}>New screw used</Text></TouchableOpacity>)}
+                    {!!v.finding && <TextInput accessibilityLabel="Note (optional)" style={styles.input} placeholder="Note (optional)" value={v.note || ''} onChangeText={(x) => setEv((s) => ({ ...s, [key]: { ...v, note: x.slice(0, 300) } }))} />}
                   </View>);
               })}
             </View>))}
-          {data.can_edit && <TouchableOpacity style={[styles.saveBtn, busy && { opacity: 0.5 }]} disabled={busy} onPress={save} testID="screw-check-save"><Text style={styles.saveText}>Save screw check</Text></TouchableOpacity>}
+          {data.can_edit && <TouchableOpacity accessibilityRole="button" style={[styles.saveBtn, busy && { opacity: 0.5 }]} disabled={busy} onPress={save} testID="screw-check-save"><Text style={styles.saveText}>Save screw check</Text></TouchableOpacity>}
         </>)}
       </>)}
     </View>

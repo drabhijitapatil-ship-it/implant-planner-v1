@@ -102,13 +102,13 @@ export default function AskImplanrAI() {
       <View style={s.headerBar}>
         <BackButton />
         <View style={{ flex: 1 }}>
-          <Text style={s.headerTitle}>Ask Implanr AI</Text>
+          <Text accessibilityRole="header" style={s.headerTitle}>Ask Implanr AI</Text>
           <Text style={s.headerSub}>Catalog-grounded clinical assistant</Text>
         </View>
       </View>
 
       {/* Scope selector */}
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={s.scopeBar}
         onPress={() => setScopeOpen(true)}
         testID="ai-scope-selector"
@@ -139,7 +139,7 @@ export default function AskImplanrAI() {
               </Text>
               <Text style={s.suggestedHeader}>Try one of these:</Text>
               {SUGGESTED.map((q, i) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={i}
                   style={s.suggestedChip}
                   onPress={() => send(q)}
@@ -166,7 +166,7 @@ export default function AskImplanrAI() {
         </ScrollView>
 
         <View style={s.inputBar}>
-          <TextInput
+          <TextInput accessibilityLabel="Ask about components, angulations, SKUs"
             style={s.input}
             value={input}
             onChangeText={setInput}
@@ -176,7 +176,7 @@ export default function AskImplanrAI() {
             testID="ai-input"
             data-testid="ai-input"
           />
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send"
             style={[s.sendBtn, (!input.trim() || loading) && { opacity: 0.5 }]}
             onPress={() => send()}
             disabled={!input.trim() || loading}
@@ -190,11 +190,11 @@ export default function AskImplanrAI() {
 
       {/* Scope picker modal */}
       <Modal visible={scopeOpen} transparent animationType="slide" onRequestClose={() => setScopeOpen(false)}>
-        <TouchableOpacity style={s.modalBackdrop} activeOpacity={1} onPress={() => setScopeOpen(false)}>
+        <TouchableOpacity accessible={false} style={s.modalBackdrop} activeOpacity={1} onPress={() => setScopeOpen(false)}>
           <View style={s.modalCard}>
             <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>Select Scope</Text>
-              <TouchableOpacity onPress={() => setScopeOpen(false)}>
+              <Text accessibilityRole="header" style={s.modalTitle}>Select Scope</Text>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setScopeOpen(false)}>
                 <Ionicons name="close" size={22} color="#607D8B" />
               </TouchableOpacity>
             </View>
@@ -205,7 +205,7 @@ export default function AskImplanrAI() {
                 <View>
                   <Text style={s.scopeBrandHeader}>{item.brand}</Text>
                   {item.items.map(sys => (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={sys.key || 'all'}
                       style={[s.scopeRow, scopeKey === sys.key && s.scopeRowActive]}
                       onPress={() => { setScopeKey(sys.key); setScopeOpen(false); }}

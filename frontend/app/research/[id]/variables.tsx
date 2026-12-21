@@ -87,13 +87,13 @@ export default function VariablesEditor() {
             <Card key={level}>
               <SectionTitle title={`${level} level`} icon={level === 'patient' ? 'person-outline' : level === 'implant' ? 'hardware-chip-outline' : 'locate-outline'} />
               {list.map(({ v, i }) => (
-                <TouchableOpacity key={v.key} style={s.varRow} onPress={() => openEdit(i, v)} testID={`var-${v.key}`}>
+                <TouchableOpacity accessibilityRole="button" key={v.key} style={s.varRow} onPress={() => openEdit(i, v)} testID={`var-${v.key}`}>
                   <Chip label={v.source} color={sourceColor(v.source).c} bg={sourceColor(v.source).b} small />
                   <View style={{ flex: 1, marginLeft: 8 }}>
                     <Text style={u.strong} numberOfLines={1}>{v.label}{v.required ? ' *' : ''}</Text>
                     <Text style={u.kv} numberOfLines={1}>{v.key} · {DT_LABEL[v.data_type] || v.data_type}{v.unit ? ` · ${v.unit}` : ''}{v.source === 'linked' ? ` · ${regMap[v.case_field_path || '']?.label || v.case_field_path}` : ''}{v.source === 'derived' ? ` · ${v.formula}` : ''}</Text>
                   </View>
-                  <TouchableOpacity onPress={() => remove(i)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`var-${v.key}-remove`}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={lockedKeys.has(v.key) ? "Locked, cannot delete" : "Delete variable"} onPress={() => remove(i)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`var-${v.key}-remove`}>
                     <Ionicons name={lockedKeys.has(v.key) ? 'lock-closed-outline' : 'trash-outline'} size={18} color={lockedKeys.has(v.key) ? RC.muted : RC.red} />
                   </TouchableOpacity>
                 </TouchableOpacity>
@@ -112,7 +112,7 @@ export default function VariablesEditor() {
               right={<PrimaryButton label="Done" onPress={commit} loading={saving} testID="var-done" style={{ paddingVertical: 8, minHeight: 36 }} />} />
             <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 80 }} keyboardShouldPersistTaps="handled">
               {editing.v.source === 'linked' && (
-                <TouchableOpacity style={s.linkBox} onPress={() => { setSearch(''); setPickReg(true); }} testID="var-pick-field">
+                <TouchableOpacity accessibilityRole="button" style={s.linkBox} onPress={() => { setSearch(''); setPickReg(true); }} testID="var-pick-field">
                   <Ionicons name="link-outline" size={18} color={RC.primary} />
                   <View style={{ flex: 1, marginLeft: 8 }}>
                     <Text style={u.strong}>{regMap[editing.v.case_field_path || '']?.label || 'Pick a case field'}</Text>
@@ -163,7 +163,7 @@ export default function VariablesEditor() {
                     <View style={{ flex: 1 }}><Field label="Threshold" value={editing.v.soft_warning ? String(editing.v.soft_warning.value) : ''} onChangeText={t => setEditing({ ...editing, v: { ...editing.v, soft_warning: { op: editing.v.soft_warning?.op || 'gt', value: Number(t) || 0, message: editing.v.soft_warning?.message || '' } } })} keyboardType="numbers-and-punctuation" /></View>
                   </View>
                   <Field label="Message" value={editing.v.soft_warning?.message || ''} onChangeText={t => setEditing({ ...editing, v: { ...editing.v, soft_warning: { op: editing.v.soft_warning?.op || 'gt', value: editing.v.soft_warning?.value ?? 0, message: t } } })} placeholder="Exceeds year-1 success threshold — confirm measurement" />
-                  {editing.v.soft_warning && <TouchableOpacity onPress={() => setEditing({ ...editing, v: { ...editing.v, soft_warning: null } })}><Text style={{ color: RC.red, fontSize: 12 }}>Remove warning</Text></TouchableOpacity>}
+                  {editing.v.soft_warning && <TouchableOpacity accessibilityRole="button" onPress={() => setEditing({ ...editing, v: { ...editing.v, soft_warning: null } })}><Text style={{ color: RC.red, fontSize: 12 }}>Remove warning</Text></TouchableOpacity>}
                 </Card>
               )}
               <Field label="Method note (shown on the form)" value={editing.v.method_note || ''} onChangeText={t => setEditing({ ...editing, v: { ...editing.v, method_note: t } })} multiline placeholder="Measurement technique, landmarks, instrument…" />
@@ -176,9 +176,9 @@ export default function VariablesEditor() {
       <Modal visible={pickReg} animationType="slide" onRequestClose={() => setPickReg(false)}>
         <SafeAreaView style={u.container} edges={['bottom']}>
           <ScreenHeader title="Case Field Registry" subtitle="Linked variables read these live" onBack={() => { setPickReg(false); if (editing && editing.idx < 0 && !editing.v.case_field_path) setEditing(null); }} />
-          <View style={{ padding: 12 }}><TextInput value={search} onChangeText={setSearch} placeholder="Search fields…" placeholderTextColor={RC.muted} style={u.input} autoFocus testID="var-registry-search" /></View>
+          <View style={{ padding: 12 }}><TextInput accessibilityLabel="Search fields" value={search} onChangeText={setSearch} placeholder="Search fields…" placeholderTextColor={RC.muted} style={u.input} autoFocus testID="var-registry-search" /></View>
           <FlatList data={regList} keyExtractor={f => f.path} renderItem={({ item: f }) => (
-            <TouchableOpacity style={s.regRow} testID={`var-reg-${f.path}`} onPress={() => {
+            <TouchableOpacity accessibilityRole="button" style={s.regRow} testID={`var-reg-${f.path}`} onPress={() => {
               if (!editing) return;
               const key = editing.v.key || f.path.split('.').pop()!.replace(/_mm$|_ncm$/, '');
               setEditing({ ...editing, v: { ...editing.v, case_field_path: f.path, label: editing.v.label || f.label, key, level: f.level, data_type: f.data_type, unit: f.unit || '', options: f.options || [] } });

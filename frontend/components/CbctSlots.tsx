@@ -55,19 +55,19 @@ export default function CbctSlots({ files, onChange, testPrefix = 'aug' }: {
                   ) : (
                     <Ionicons name="document-attach" size={22} color="#4CAF50" />
                   )}
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={s.viewBtn}
                     onPress={() => Linking.openURL(`${baseUrl}/uploads/${file.filename}?token=${authToken}`).catch(() => Alert.alert('Error', 'Could not open file'))}
                     testID={`${testPrefix}-view-cbct-${idx}`}
                   >
                     <Text style={s.viewBtnText} numberOfLines={1}>View CBCT Report</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => { const u = [...files]; u[idx] = null; onChange(u); }} testID={`${testPrefix}-remove-cbct-${idx}`}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => { const u = [...files]; u[idx] = null; onChange(u); }} testID={`${testPrefix}-remove-cbct-${idx}`}>
                     <Ionicons name="close-circle" size={22} color="#E53935" />
                   </TouchableOpacity>
                 </View>
               ) : (
-                <TouchableOpacity style={s.uploadBtn} onPress={() => pickAtIndex(idx)} disabled={uploadingIdx === idx} testID={`${testPrefix}-upload-cbct-${idx}`}>
+                <TouchableOpacity accessibilityRole="button" style={s.uploadBtn} onPress={() => pickAtIndex(idx)} disabled={uploadingIdx === idx} testID={`${testPrefix}-upload-cbct-${idx}`}>
                   {uploadingIdx === idx ? <ActivityIndicator color="#FFF" size="small" /> : (
                     <><Ionicons name="cloud-upload" size={18} color="#FFF" /><Text style={s.uploadBtnText}>Upload CBCT Report</Text></>
                   )}
@@ -75,14 +75,14 @@ export default function CbctSlots({ files, onChange, testPrefix = 'aug' }: {
               )}
             </View>
             {isExtra && (
-              <TouchableOpacity onPress={() => onChange(files.filter((_, j) => j !== idx))} testID={`${testPrefix}-remove-extra-cbct-${idx}`}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={() => onChange(files.filter((_, j) => j !== idx))} testID={`${testPrefix}-remove-extra-cbct-${idx}`}>
                 <Ionicons name="remove-circle" size={26} color="#E53935" />
               </TouchableOpacity>
             )}
           </View>
         );
       })}
-      <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 }}
+      <TouchableOpacity accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 }}
         onPress={() => onChange([...files, null])} testID={`${testPrefix}-add-extra-cbct-btn`}>
         <Ionicons name="add-circle" size={26} color="#4CAF50" />
         <Text style={{ color: '#4CAF50', fontWeight: '700', fontSize: 14 }}>Add CBCT Report</Text>

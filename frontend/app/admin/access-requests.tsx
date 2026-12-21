@@ -70,7 +70,7 @@ export default function AccessRequestsScreen() {
       <CenteredHeader title="Access Requests" subtitle="Colleges & clinics asking to join" fallback="/super-admin-dashboard" />
       <View style={s.filters}>
         {(['all', ...STATUSES] as string[]).map((f) => (
-          <TouchableOpacity key={f} style={[s.filter, filter === f && s.filterActive]} onPress={() => { setLoading(true); setFilter(f); }}>
+          <TouchableOpacity accessibilityRole="button" key={f} style={[s.filter, filter === f && s.filterActive]} onPress={() => { setLoading(true); setFilter(f); }}>
             <Text style={[s.filterText, filter === f && { color: '#FFF' }]}>{f[0].toUpperCase() + f.slice(1)}</Text>
           </TouchableOpacity>
         ))}
@@ -99,16 +99,16 @@ export default function AccessRequestsScreen() {
                 {!!r.message && <Text style={s.message}>{r.message}</Text>}
                 <Text style={s.when}>{formatISTDate(r.created_at)}, {formatISTTime(r.created_at)} IST{r.platform ? ` · via ${r.platform}` : ''}</Text>
                 <View style={s.actions}>
-                  <TouchableOpacity style={s.action} onPress={() => Linking.openURL(`tel:${r.phone}`)}>
+                  <TouchableOpacity accessibilityRole="button" style={s.action} onPress={() => Linking.openURL(`tel:${r.phone}`)}>
                     <Ionicons name="call-outline" size={16} color="#1565C0" /><Text style={s.actionText}>{r.phone}</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={s.action} onPress={() => Linking.openURL(`mailto:${r.email}`)}>
+                  <TouchableOpacity accessibilityRole="button" style={s.action} onPress={() => Linking.openURL(`mailto:${r.email}`)}>
                     <Ionicons name="mail-outline" size={16} color="#1565C0" /><Text style={s.actionText} numberOfLines={1}>{r.email}</Text>
                   </TouchableOpacity>
                 </View>
                 <View style={s.statusRow}>
                   {STATUSES.filter((st) => st !== r.status).map((st) => (
-                    <TouchableOpacity key={st} style={s.statusBtn} onPress={() => setStatus(r.id, st)}>
+                    <TouchableOpacity accessibilityRole="button" key={st} style={s.statusBtn} onPress={() => setStatus(r.id, st)}>
                       <Text style={s.statusBtnText}>Mark {st}</Text>
                     </TouchableOpacity>
                   ))}

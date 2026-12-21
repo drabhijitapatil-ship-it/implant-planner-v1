@@ -103,7 +103,7 @@ export default function ForumListScreen() {
       <SafeAreaView style={s.empty}>
         <Ionicons name="lock-closed" size={48} color="#B0BEC5" />
         <Text style={s.emptyText}>Discussion Forum is not available for nurses.</Text>
-        <TouchableOpacity style={s.backBtn} onPress={() => router.replace('/dashboard')}>
+        <TouchableOpacity accessibilityRole="button" style={s.backBtn} onPress={() => router.replace('/dashboard')}>
           <Text style={s.backTxt}>Back to Dashboard</Text>
         </TouchableOpacity>
       </SafeAreaView>
@@ -116,7 +116,7 @@ export default function ForumListScreen() {
       : item.status === 'removed' ? { bg: '#FFEBEE', fg: '#B71C1C', icon: 'trash' as const, label: 'Removed' }
       : null;
     return (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={s.card}
         onPress={() => router.push(`/forum/${item.id}` as any)}
         activeOpacity={0.75}
@@ -177,11 +177,11 @@ export default function ForumListScreen() {
         <BackButton testID="forum-back-btn" />
         <View style={s.segmentWrap}>
           <View style={s.segment}>
-            <TouchableOpacity style={[s.segmentBtn, s.segmentBtnActive]} disabled testID="segment-forum" accessibilityLabel="segment-forum" /* @ts-ignore */ data-testid="segment-forum">
+            <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: true, disabled: true }} style={[s.segmentBtn, s.segmentBtnActive]} disabled testID="segment-forum" accessibilityLabel="Forum" /* @ts-ignore */ data-testid="segment-forum">
               <Ionicons name="chatbubbles" size={14} color="#FFF" />
               <Text style={s.segmentTxtActive}>Forum</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.segmentBtn} onPress={() => router.push('/forum/chat' as any)} testID="segment-chat" accessibilityLabel="segment-chat" /* @ts-ignore */ data-testid="segment-chat">
+            <TouchableOpacity accessibilityRole="button" style={s.segmentBtn} onPress={() => router.push('/forum/chat' as any)} testID="segment-chat" accessibilityLabel="Chat" /* @ts-ignore */ data-testid="segment-chat">
               <Ionicons name="chatbox-ellipses-outline" size={14} color="#1565C0" />
               <Text style={s.segmentTxt}>Chat</Text>
             </TouchableOpacity>
@@ -193,7 +193,7 @@ export default function ForumListScreen() {
 
       <View style={s.searchBar}>
         <Ionicons name="search" size={18} color="#90A4AE" />
-        <TextInput
+        <TextInput accessibilityLabel="Search patient, student, procedure"
           style={s.searchInput}
           placeholder="Search patient, student, procedure..."
           value={query}
@@ -203,7 +203,7 @@ export default function ForumListScreen() {
           data-testid="forum-search-input"
         />
         {!!query && (
-          <TouchableOpacity onPress={() => { setQuery(''); }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => { setQuery(''); }}>
             <Ionicons name="close-circle" size={18} color="#90A4AE" />
           </TouchableOpacity>
         )}
@@ -211,7 +211,7 @@ export default function ForumListScreen() {
 
       <View style={s.filters}>
         {([['all', 'All'], ['open', 'Open'], ['closed', 'Closed'], ['mine', 'Mine'], ['bookmarked', 'Bookmarked']] as const).map(([k, l]) => (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             key={k}
             style={[s.filterChip, filter === k && s.filterChipActive]}
             onPress={() => setFilter(k as any)}
@@ -224,11 +224,11 @@ export default function ForumListScreen() {
 
       {uniqueTags.length > 0 && (
         <View style={s.tagsFilter}>
-          <TouchableOpacity onPress={() => setTag(null)} style={[s.tagFilter, !tag && s.tagFilterActive]}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => setTag(null)} style={[s.tagFilter, !tag && s.tagFilterActive]}>
             <Text style={[s.tagFilterTxt, !tag && s.tagFilterTxtActive]}>All tags</Text>
           </TouchableOpacity>
           {uniqueTags.slice(0, 8).map(t => (
-            <TouchableOpacity key={t} onPress={() => setTag(tag === t ? null : t)} style={[s.tagFilter, tag === t && s.tagFilterActive]}>
+            <TouchableOpacity accessibilityRole="button" key={t} onPress={() => setTag(tag === t ? null : t)} style={[s.tagFilter, tag === t && s.tagFilterActive]}>
               <Text style={[s.tagFilterTxt, tag === t && s.tagFilterTxtActive]}>{t}</Text>
             </TouchableOpacity>
           ))}

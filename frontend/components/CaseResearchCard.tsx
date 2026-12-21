@@ -47,7 +47,7 @@ export default function CaseResearchCard({ procedureId, role }: { procedureId: s
         <Text style={s.title}>Research</Text>
       </View>
       {data.enrolled.map(e => (
-        <TouchableOpacity key={e.enrolment_id} style={s.row} disabled={!e.is_member} onPress={() => router.push(`/research/enrolment/${e.enrolment_id}`)} testID={`case-study-${e.study_code}`}>
+        <TouchableOpacity accessibilityRole="button" key={e.enrolment_id} style={s.row} disabled={!e.is_member} onPress={() => router.push(`/research/enrolment/${e.enrolment_id}`)} testID={`case-study-${e.study_code}`}>
           <View style={{ flex: 1 }}>
             <Text style={s.code}>{e.study_code} · {e.subject_code}</Text>
             <Text style={s.sub} numberOfLines={1}>{e.study_title} · tooth {e.tooth_number}</Text>
@@ -61,7 +61,7 @@ export default function CaseResearchCard({ procedureId, role }: { procedureId: s
         </TouchableOpacity>
       ))}
       {data.eligible.map(e => (
-        <TouchableOpacity key={`${e.study_id}-${e.tooth_number}`} style={[s.row, s.eligible]} onPress={() => router.push(`/research/${e.study_id}/screening`)} testID={`case-eligible-${e.study_code}`}>
+        <TouchableOpacity accessibilityRole="button" key={`${e.study_id}-${e.tooth_number}`} style={[s.row, s.eligible]} onPress={() => router.push(`/research/${e.study_id}/screening`)} testID={`case-eligible-${e.study_code}`}>
           <Ionicons name={e.result === 'eligible' ? 'checkmark-circle' : 'help-circle'} size={18} color={e.result === 'eligible' ? RC.green : RC.amber} />
           <View style={{ flex: 1, marginLeft: 8 }}>
             <Text style={s.code}>{e.result === 'eligible' ? 'Eligible for' : 'Possible candidate for'} {e.study_code}</Text>
@@ -71,7 +71,7 @@ export default function CaseResearchCard({ procedureId, role }: { procedureId: s
         </TouchableOpacity>
       ))}
       {(data.offerable || []).map(o => (
-        <TouchableOpacity key={`offer-${o.study_id}-${o.tooth_number}`} style={[s.row, s.eligible]} disabled={!!o.pending_request}
+        <TouchableOpacity accessibilityRole="button" key={`offer-${o.study_id}-${o.tooth_number}`} style={[s.row, s.eligible]} disabled={!!o.pending_request}
           onPress={() => (o.pending_request?.can_respond ? router.push(`/research/inclusion/${o.pending_request.id}`) : openOffer(o))} testID={`case-offer-${o.study_code}`}>
           <Ionicons name="gift-outline" size={18} color={RC.purple} />
           <View style={{ flex: 1, marginLeft: 8 }}>
@@ -88,14 +88,14 @@ export default function CaseResearchCard({ procedureId, role }: { procedureId: s
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text style={s.sheetTitle}>Offer this case to {offer?.study_code}</Text>
               <View style={{ flex: 1 }} />
-              <TouchableOpacity onPress={() => setOffer(null)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}><Ionicons name="close" size={22} color={RC.sub} /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setOffer(null)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}><Ionicons name="close" size={22} color={RC.sub} /></TouchableOpacity>
             </View>
             <Text style={s.sub}>{offer?.study_title} · PI {offer?.pi_name} · tooth {offer?.tooth_number}</Text>
             <ScrollView style={{ marginTop: 10, maxHeight: 420 }} keyboardShouldPersistTaps="handled">
               <Text style={s.sub}>You remain the treating clinician. The study team sees this patient only after they accept; you will then be able to enter the study's visit data at your recall visits.</Text>
               {(offer?.checklist || []).length > 0 && <Text style={[s.code, { marginTop: 10 }]}>Clinical checklist</Text>}
               {(offer?.checklist || []).map((c: any, i: number) => (
-                <TouchableOpacity key={i} style={s.tickRow} onPress={() => setTicks(t => t.map((x, j) => (j === i ? !x : x)))} testID={`offer-tick-${i}`}>
+                <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(ticks[i]) }} key={i} style={s.tickRow} onPress={() => setTicks(t => t.map((x, j) => (j === i ? !x : x)))} testID={`offer-tick-${i}`}>
                   <Ionicons name={ticks[i] ? 'checkbox' : 'square-outline'} size={22} color={ticks[i] ? RC.primary : RC.muted} />
                   <Text style={s.tickTxt}>{c.kind === 'exclude' ? 'Confirmed ABSENT: ' : ''}{c.text}</Text>
                 </TouchableOpacity>
@@ -104,7 +104,7 @@ export default function CaseResearchCard({ procedureId, role }: { procedureId: s
               <PillSelect value={consentMethod} onChange={setConsentMethod} options={[{ key: 'paper', label: 'Paper form signed' }, { key: 'e_consent', label: 'E-consent' }]} />
               <View style={{ height: 8 }} />
               <Field label="Consent language" value={consentLang} onChangeText={setConsentLang} placeholder="English / Hindi / Marathi…" />
-              <TouchableOpacity style={s.tickRow} onPress={() => setConsent(c => !c)} testID="offer-consent-tick">
+              <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(consent) }} style={s.tickRow} onPress={() => setConsent(c => !c)} testID="offer-consent-tick">
                 <Ionicons name={consent ? 'checkbox' : 'square-outline'} size={22} color={consent ? RC.primary : RC.muted} />
                 <Text style={s.tickTxt}>Patient signed the study's research consent{offer?.consent_form_version ? ` (${offer.consent_form_version})` : ''} and understands withdrawal rights.</Text>
               </TouchableOpacity>

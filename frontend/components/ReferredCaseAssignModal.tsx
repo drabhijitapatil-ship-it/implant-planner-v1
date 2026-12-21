@@ -116,7 +116,7 @@ export default function ReferredCaseAssignModal({
               <Ionicons name="person-add" size={22} color="#1565C0" />
               <Text style={styles.title}>Assign to Student</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={22} color="#546E7A" />
             </TouchableOpacity>
           </View>
@@ -146,7 +146,7 @@ export default function ReferredCaseAssignModal({
               ) : (
                 <View style={styles.pickerContainer}>
                   {students.map((stu) => (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(selectedStudentId === stu.id) }}
                       key={stu.id}
                       style={[
                         styles.optionChip,
@@ -179,7 +179,7 @@ export default function ReferredCaseAssignModal({
               ) : (
                 <View style={styles.pickerContainer}>
                   {supervisors.map((sup) => (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(selectedSupervisorId === sup.id) }}
                       key={sup.id}
                       style={[
                         styles.optionChip,
@@ -209,10 +209,10 @@ export default function ReferredCaseAssignModal({
 
           {/* Footer Buttons */}
           <View style={styles.footer}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose} disabled={submitting}>
+            <TouchableOpacity accessibilityRole="button" style={styles.cancelBtn} onPress={onClose} disabled={submitting}>
               <Text style={styles.cancelTxt}>Cancel</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.submitBtn, submitting && { opacity: 0.7 }]}
               onPress={handleAssign}
               disabled={submitting || loading}

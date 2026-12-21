@@ -184,11 +184,11 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
             </View>
             {!readOnly ? (
               <View style={cardSt.actions}>
-                <TouchableOpacity style={cardSt.editBtn} onPress={() => openEdit(idx)} testID={`zyg-edit-implant-${idx}`}>
+                <TouchableOpacity accessibilityRole="button" style={cardSt.editBtn} onPress={() => openEdit(idx)} testID={`zyg-edit-implant-${idx}`}>
                   <Ionicons name="pencil" size={16} color="#1E88E5" />
                   <Text style={cardSt.editBtnText}>Edit</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={cardSt.deleteBtn} onPress={() => removeRow(idx)} testID={`zyg-delete-implant-${idx}`}>
+                <TouchableOpacity accessibilityRole="button" style={cardSt.deleteBtn} onPress={() => removeRow(idx)} testID={`zyg-delete-implant-${idx}`}>
                   <Ionicons name="trash-outline" size={16} color="#F44336" />
                   <Text style={cardSt.deleteBtnText}>Remove</Text>
                 </TouchableOpacity>
@@ -200,7 +200,7 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
 
       {!readOnly ? (
         <View style={st.addBtnRow}>
-          <TouchableOpacity style={st.addBtnCompact} onPress={openAdd} testID="zyg-add-implant-btn" accessibilityLabel="Add Zygoma or Pterygoid implant">
+          <TouchableOpacity accessibilityRole="button" style={st.addBtnCompact} onPress={openAdd} testID="zyg-add-implant-btn" accessibilityLabel="Add Zygoma or Pterygoid implant">
             <Ionicons name="add" size={22} color="#fff" />
           </TouchableOpacity>
         </View>
@@ -212,7 +212,7 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
           <View style={st.mCard}>
             <View style={st.mHeader}>
               <Text style={st.mTitle}>{editIdx !== null ? 'Edit Implant' : 'Add Implant'}</Text>
-              <TouchableOpacity onPress={() => setPickerOpen(false)}><Ionicons name="close" size={24} color="#455A64" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setPickerOpen(false)}><Ionicons name="close" size={24} color="#455A64" /></TouchableOpacity>
             </View>
             <ScrollView contentContainerStyle={{ padding: 12 }}>
               {/* Type selection cards */}
@@ -220,7 +220,7 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
                 <>
                   <Text style={st.sectionLabel}>Select Implant Type</Text>
                   {(['zygoma', 'pterygoid'] as const).filter(t => configAllowsType(configuration, t)).map(t => (
-                    <TouchableOpacity key={t} style={st.typeCard} onPress={() => setPendingType(t)} testID={`zyg-type-${t}`}>
+                    <TouchableOpacity accessibilityRole="button" key={t} style={st.typeCard} onPress={() => setPendingType(t)} testID={`zyg-type-${t}`}>
                       <Ionicons name={t === 'zygoma' ? 'body-outline' : 'triangle-outline'} size={22} color="#5E35B1" />
                       <View style={{ flex: 1, marginLeft: 10 }}>
                         <Text style={st.typeCardTitle}>Select {t.charAt(0).toUpperCase() + t.slice(1)} Implant</Text>
@@ -237,14 +237,14 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
                 <>
                   <View style={st.mTypeBadge}>
                     <Text style={st.mTypeBadgeText}>{pendingType.toUpperCase()}</Text>
-                    <TouchableOpacity onPress={() => setPendingType(null)}><Text style={st.changeLink}>Change</Text></TouchableOpacity>
+                    <TouchableOpacity accessibilityRole="button" onPress={() => setPendingType(null)}><Text style={st.changeLink}>Change</Text></TouchableOpacity>
                   </View>
 
                   {/* Side for Zygoma/Pterygoid — always required now that conventional is handled by parent */}
                   <Text style={st.sectionLabel}>Side</Text>
                   <View style={st.chipRow}>
                     {YES_NO_SIDE.map(s => (
-                      <TouchableOpacity key={s} onPress={() => setDraft({ ...draft, side: s as any })}
+                      <TouchableOpacity accessibilityRole="button" key={s} onPress={() => setDraft({ ...draft, side: s as any })}
                         style={[st.chip, draft.side === s && st.chipOn]} testID={`zyg-side-${s}`}>
                         <Text style={[st.chipText, draft.side === s && st.chipTextOn]}>{s}</Text>
                       </TouchableOpacity>
@@ -255,7 +255,7 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
                   <Text style={st.sectionLabel}>Implant System</Text>
                   <View style={st.chipRow}>
                     {availableSystems.map(s => (
-                      <TouchableOpacity key={`${s.brand}|${s.system}`} onPress={() => setDraft({ ...draft, brand: s.brand, system: s.system, diameter: undefined, length: undefined })}
+                      <TouchableOpacity accessibilityRole="button" key={`${s.brand}|${s.system}`} onPress={() => setDraft({ ...draft, brand: s.brand, system: s.system, diameter: undefined, length: undefined })}
                         style={[st.chip, draft.system === s.system && st.chipOn]}>
                         <Text style={[st.chipText, draft.system === s.system && st.chipTextOn]}>{s.brand} · {s.system}</Text>
                       </TouchableOpacity>
@@ -268,7 +268,7 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
                       <Text style={st.sectionLabel}>Diameter (mm)</Text>
                       <View style={st.chipRow}>
                         {selSystem.diameters.map(d => (
-                          <TouchableOpacity key={d} onPress={() => setDraft({ ...draft, diameter: d })}
+                          <TouchableOpacity accessibilityRole="button" key={d} onPress={() => setDraft({ ...draft, diameter: d })}
                             style={[st.chip, draft.diameter === d && st.chipOn]}>
                             <Text style={[st.chipText, draft.diameter === d && st.chipTextOn]}>Ø {d}</Text>
                           </TouchableOpacity>
@@ -277,7 +277,7 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
                       <Text style={st.sectionLabel}>Length (mm)</Text>
                       <View style={st.chipRow}>
                         {selSystem.lengths.map(l => (
-                          <TouchableOpacity key={l} onPress={() => setDraft({ ...draft, length: l })}
+                          <TouchableOpacity accessibilityRole="button" key={l} onPress={() => setDraft({ ...draft, length: l })}
                             style={[st.chip, draft.length === l && st.chipOn]}>
                             <Text style={[st.chipText, draft.length === l && st.chipTextOn]}>L {l}</Text>
                           </TouchableOpacity>
@@ -286,7 +286,7 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
                     </>
                   ) : null}
 
-                  <TouchableOpacity style={st.saveBtn} onPress={commit} testID="zyg-modal-save">
+                  <TouchableOpacity accessibilityRole="button" style={st.saveBtn} onPress={commit} testID="zyg-modal-save">
                     <Text style={st.saveBtnText}>{editIdx !== null ? 'Update Implant' : 'Add Implant'}</Text>
                   </TouchableOpacity>
                 </>

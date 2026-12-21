@@ -37,7 +37,7 @@ const Chips = ({ options, value, values, onSelect, onToggle, testPrefix }: any) 
     {options.map((opt: string) => {
       const on = values ? values.includes(opt) : value === opt;
       return (
-        <TouchableOpacity key={opt} style={[s.chip, on && s.chipActive]}
+        <TouchableOpacity accessibilityRole="button" key={opt} style={[s.chip, on && s.chipActive]}
           onPress={() => (onToggle ? onToggle(opt) : onSelect(opt))} testID={`${testPrefix}-${slug(opt)}`}>
           <Text style={[s.chipText, on && s.chipTextActive]}>{opt}</Text>
         </TouchableOpacity>
@@ -164,7 +164,7 @@ export default function AugmentationStep3() {
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 }}>
           <Ionicons name="checkmark-circle" size={64} color="#1B5E20" />
           <Text style={{ fontSize: 17, fontWeight: '800', color: '#1B5E20', marginTop: 10 }} testID="aug-step3-submitted">Submitted for Approval</Text>
-          <TouchableOpacity onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="aug-step3-view-case">
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="aug-step3-view-case">
             <Text style={{ color: '#1565C0', fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
           </TouchableOpacity>
         </View>
@@ -189,7 +189,7 @@ export default function AugmentationStep3() {
           <View style={s.section} testID="aug-healing-status-section">
             <View style={s.sectionHeader}>
               <Ionicons name="pulse-outline" size={20} color="#00695C" />
-              <Text style={s.sectionTitle}>Healing status of Bone graft <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Healing status of Bone graft <Text style={{ color: '#DC3545' }}>*</Text></Text>
             </View>
             <Chips options={GRAFT_HEALING_STATUS} value={healing} onSelect={setHealing} testPrefix="aug-heal" />
           </View>
@@ -197,11 +197,11 @@ export default function AugmentationStep3() {
           <View style={s.section} testID="aug-complications-section">
             <View style={s.sectionHeader}>
               <Ionicons name="warning-outline" size={20} color="#E65100" />
-              <Text style={s.sectionTitle}>Complications <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Complications <Text style={{ color: '#DC3545' }}>*</Text></Text>
             </View>
             <AugDropdown options={AUGMENTATION_COMPLICATIONS} selected={complications} onChange={onComplicationsChange} testPrefix="aug-comp" placeholder="Select complication(s), or None…" />
             {complications.includes('Other') && (
-              <TextInput style={[s.input, { marginTop: 10 }]} placeholder="Describe the other complication..."
+              <TextInput accessibilityLabel="Describe the other complication" style={[s.input, { marginTop: 10 }]} placeholder="Describe the other complication..."
                 value={complicationOther} onChangeText={setComplicationOther} testID="aug-comp-other" />
             )}
           </View>
@@ -209,7 +209,7 @@ export default function AugmentationStep3() {
           <View style={s.section} testID="aug-outcome-section">
             <View style={s.sectionHeader}>
               <Ionicons name="analytics-outline" size={20} color="#6A1B9A" />
-              <Text style={s.sectionTitle}>Bone graft outcome <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Bone graft outcome <Text style={{ color: '#DC3545' }}>*</Text></Text>
             </View>
             <AugDropdown options={GRAFT_OUTCOMES} selected={outcome ? [outcome] : []} onChange={(v) => setOutcome(v[0] || '')} multi={false} testPrefix="aug-outcome" placeholder="Select outcome…" />
 
@@ -217,12 +217,12 @@ export default function AugmentationStep3() {
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <View style={{ flex: 1 }}>
                 <Text style={s.label}>Horizontal after bone graft (mm)</Text>
-                <TextInput style={s.input} keyboardType="decimal-pad" placeholder="mm" value={widthAfter}
+                <TextInput accessibilityLabel="Horizontal after bone graft (mm)" style={s.input} keyboardType="decimal-pad" placeholder="mm" value={widthAfter}
                   onChangeText={v => setWidthAfter(v.replace(/[^0-9.]/g, ''))} testID="aug-bone-width-after" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.label}>Vertical after bone graft (mm)</Text>
-                <TextInput style={s.input} keyboardType="decimal-pad" placeholder="mm" value={heightAfter}
+                <TextInput accessibilityLabel="Vertical after bone graft (mm)" style={s.input} keyboardType="decimal-pad" placeholder="mm" value={heightAfter}
                   onChangeText={v => setHeightAfter(v.replace(/[^0-9.]/g, ''))} testID="aug-bone-height-after" />
               </View>
             </View>
@@ -253,7 +253,7 @@ export default function AugmentationStep3() {
           <View style={s.section} testID="aug-cbct-section">
             <View style={s.sectionHeader}>
               <Ionicons name="scan-outline" size={20} color="#0277BD" />
-              <Text style={s.sectionTitle}>CBCT Report</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>CBCT Report</Text>
             </View>
             <Text style={s.helperText}>Upload the post-graft CBCT report (PDF or image) — same as Phase 1.</Text>
             {cbctFiles.map((file, idx) => {
@@ -273,19 +273,19 @@ export default function AugmentationStep3() {
                         ) : (
                           <Ionicons name="document-attach" size={22} color="#4CAF50" />
                         )}
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           style={s.cbctViewBtn}
                           onPress={() => Linking.openURL(`${baseUrl}/uploads/${file.filename}?token=${authToken}`).catch(() => Alert.alert('Error', 'Could not open file'))}
                           testID={`aug-view-cbct-${idx}`}
                         >
                           <Text style={s.cbctViewBtnText} numberOfLines={1}>View CBCT Report</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={() => { const u = [...cbctFiles]; u[idx] = null; setCbctFiles(u); }} testID={`aug-remove-cbct-${idx}`}>
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => { const u = [...cbctFiles]; u[idx] = null; setCbctFiles(u); }} testID={`aug-remove-cbct-${idx}`}>
                           <Ionicons name="close-circle" size={22} color="#E53935" />
                         </TouchableOpacity>
                       </View>
                     ) : (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={s.cbctUploadBtn}
                         onPress={() => pickCbctAtIndex(idx)} disabled={cbctUploadingIdx === idx}
                         testID={`aug-upload-cbct-${idx}`}
@@ -302,14 +302,14 @@ export default function AugmentationStep3() {
                     )}
                   </View>
                   {isExtra && (
-                    <TouchableOpacity onPress={() => setCbctFiles(prev => prev.filter((_, j) => j !== idx))} testID={`aug-remove-extra-cbct-${idx}`}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={() => setCbctFiles(prev => prev.filter((_, j) => j !== idx))} testID={`aug-remove-extra-cbct-${idx}`}>
                       <Ionicons name="remove-circle" size={26} color="#E53935" />
                     </TouchableOpacity>
                   )}
                 </View>
               );
             })}
-            <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 }}
+            <TouchableOpacity accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 }}
               onPress={() => setCbctFiles(prev => [...prev, null])} testID="aug-add-extra-cbct-btn">
               <Ionicons name="add-circle" size={26} color="#4CAF50" />
               <Text style={{ color: '#4CAF50', fontWeight: '700', fontSize: 14 }}>Add CBCT Report</Text>
@@ -319,16 +319,16 @@ export default function AugmentationStep3() {
           <View style={s.section} testID="aug-decision-section">
             <View style={s.sectionHeader}>
               <Ionicons name="git-branch-outline" size={20} color="#37474F" />
-              <Text style={s.sectionTitle}>Augmentation Decision <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Augmentation Decision <Text style={{ color: '#DC3545' }}>*</Text></Text>
             </View>
             <View style={{ gap: 10 }}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.decisionBtn, { borderColor: '#1B5E20' }, decision === 'complete' && { backgroundColor: '#1B5E20' }]}
                 onPress={() => { setDecision('complete'); setFailedAction(''); }} testID="aug-graft-complete-btn">
                 <Ionicons name="checkmark-circle-outline" size={18} color={decision === 'complete' ? '#FFF' : '#1B5E20'} />
                 <Text style={[s.decisionText, { color: decision === 'complete' ? '#FFF' : '#1B5E20' }]}>Bone Graft Augmentation Complete</Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.decisionBtn, { borderColor: '#C62828' }, decision === 'failed' && { backgroundColor: '#C62828' }]}
                 onPress={() => setDecision('failed')} testID="aug-graft-failed-btn">
                 <Ionicons name="close-circle-outline" size={18} color={decision === 'failed' ? '#FFF' : '#C62828'} />
@@ -339,7 +339,7 @@ export default function AugmentationStep3() {
               <View style={{ marginTop: 14 }}>
                 <Text style={s.label}>Next step <Text style={{ color: '#DC3545' }}>*</Text></Text>
                 {FAILED_ACTIONS.map(a => (
-                  <TouchableOpacity key={a.id}
+                  <TouchableOpacity accessibilityRole="button" key={a.id}
                     style={[s.failedOption, failedAction === a.id && { borderColor: a.color, backgroundColor: `${a.color}14` }]}
                     onPress={() => setFailedAction(a.id)} testID={`aug-failed-${a.id.replace(/_/g, '-')}`}>
                     <Ionicons name={a.icon as any} size={18} color={a.color} />
@@ -360,7 +360,7 @@ export default function AugmentationStep3() {
           </View>
 
           <View style={{ padding: 16, paddingBottom: 32 }}>
-            <TouchableOpacity style={[s.submitBtn, loading && { opacity: 0.6 }]} onPress={handleSubmit} disabled={loading} testID="aug-step3-submit">
+            <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, loading && { opacity: 0.6 }]} onPress={handleSubmit} disabled={loading} testID="aug-step3-submit">
               {loading ? <ActivityIndicator color="#FFF" /> : (
                 <><Ionicons name="checkmark-done" size={22} color="#FFF" /><Text style={s.submitText}>Submit for Approval</Text></>
               )}

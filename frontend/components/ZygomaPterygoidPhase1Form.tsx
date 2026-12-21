@@ -223,7 +223,7 @@ const TextField: React.FC<{
   value?: string; placeholder?: string; onChange: (v: string) => void; keyboardType?: any; multiline?: boolean; readOnly?: boolean;
   testID?: string;
 }> = ({ value, placeholder, onChange, keyboardType, multiline, readOnly, testID }) => (
-  <TextInput
+  <TextInput accessibilityLabel={String(placeholder ?? "")}
     testID={testID}
     style={[s.input, multiline && s.multiline, readOnly && s.readOnly]}
     value={value || ''}
@@ -243,7 +243,7 @@ const ChipRow: React.FC<{ options: string[]; value?: string; onChange: (v: strin
       {options.map(opt => {
         const selected = value === opt;
         return (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             key={opt}
             testID={testID ? `${testID}-${opt}` : undefined}
             style={[s.chip, selected && s.chipSelected, readOnly && { opacity: 0.6 }]}
@@ -265,7 +265,7 @@ const MultiChipRow: React.FC<{ options: string[]; value?: string[]; onChange: (v
         {options.map(opt => {
           const selected = set.has(opt);
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={opt}
               style={[s.chip, selected && s.chipSelected, readOnly && { opacity: 0.6 }]}
               disabled={readOnly}
@@ -291,7 +291,7 @@ const BilateralPair: React.FC<{
     <View style={s.bilateralRow}>
       <View style={s.bilateralHalf}>
         <Text style={s.sideLabel}>Right</Text>
-        <TextInput
+        <TextInput accessibilityLabel="Right"
           style={[s.input, readOnly && s.readOnly]}
           value={value?.right || ''}
           placeholder={suffix || ''}
@@ -303,7 +303,7 @@ const BilateralPair: React.FC<{
       </View>
       <View style={s.bilateralHalf}>
         <Text style={s.sideLabel}>Left</Text>
-        <TextInput
+        <TextInput accessibilityLabel="Left"
           style={[s.input, readOnly && s.readOnly]}
           value={value?.left || ''}
           placeholder={suffix || ''}
@@ -339,7 +339,7 @@ const SectionCard: React.FC<{ title: string; icon: keyof typeof Ionicons.glyphMa
     <View style={s.section}>
       <View style={[s.sectionHeader, { borderLeftColor: tint }]}>
         <Ionicons name={icon} size={18} color={tint} />
-        <Text style={[s.sectionTitle, { color: tint }]}>{title}</Text>
+        <Text accessibilityRole="header" style={[s.sectionTitle, { color: tint }]}>{title}</Text>
       </View>
       <View style={s.sectionBody}>{children}</View>
     </View>
@@ -675,7 +675,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
         {/* iter-Feb-2026 (v3): Auto-generate button — computes 4 chip fields
             + narrative summary from Sections 1-12. All fields remain editable. */}
         {!readOnly ? (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={s.generateBtn}
             onPress={generateDiagnosticSummary}
             testID="generate-diagnostic-summary-btn"

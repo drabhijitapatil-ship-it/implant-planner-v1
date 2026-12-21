@@ -66,7 +66,7 @@ function Chips({ options, value, onChange, tid }: { options: string[]; value?: s
       {options.map(o => {
         const on = value === o;
         return (
-          <TouchableOpacity key={o} style={[styles.chip, on && styles.chipOn]} onPress={() => onChange(on ? '' : o)}
+          <TouchableOpacity accessibilityRole="button" key={o} style={[styles.chip, on && styles.chipOn]} onPress={() => onChange(on ? '' : o)}
             testID={`${tid}-${o.replace(/[^A-Za-z0-9]+/g, '-')}`} data-testid={`${tid}-${o.replace(/[^A-Za-z0-9]+/g, '-')}`}>
             <Text style={[styles.chipText, on && styles.chipTextOn]}>{o}</Text>
           </TouchableOpacity>
@@ -132,7 +132,7 @@ export default function AdditionalFindingsCard({ procedureType, missingTeeth, va
 
   return (
     <View style={styles.card} testID="additional-findings-card" data-testid="additional-findings-card">
-      <TouchableOpacity style={styles.header} onPress={() => setOpen(!open)} testID="additional-findings-toggle" data-testid="additional-findings-toggle">
+      <TouchableOpacity accessibilityRole="button" style={styles.header} onPress={() => setOpen(!open)} testID="additional-findings-toggle" data-testid="additional-findings-toggle">
         <Ionicons name="clipboard-outline" size={20} color="#1565C0" />
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>Additional diagnostic findings</Text>

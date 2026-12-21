@@ -140,7 +140,7 @@ function Dropdown({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={[s.select, disabled && { opacity: 0.5 }]}
         onPress={() => !disabled && setOpen(true)}
         disabled={disabled}
@@ -161,14 +161,14 @@ function Dropdown({
         animationType="fade"
         onRequestClose={() => setOpen(false)}
       >
-        <Pressable style={s.mBackdrop} onPress={() => setOpen(false)}>
-          <Pressable style={s.mSheet} onPress={(e) => e.stopPropagation()}>
+        <Pressable accessible={false} style={s.mBackdrop} onPress={() => setOpen(false)}>
+          <Pressable accessible={false} style={s.mSheet} onPress={(e) => e.stopPropagation()}>
             <Text style={s.mTitle}>{placeholder}</Text>
             <ScrollView style={{ maxHeight: 380 }}>
               {options.map((opt) => {
                 const sel = opt === value;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={opt}
                     style={[s.mItem, sel && s.mItemOn]}
                     onPress={() => {
@@ -670,7 +670,7 @@ export default function SurvivalReview() {
   return (
     <SafeAreaView style={s.c} edges={["top", "bottom"]}>
       <View style={s.h}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back"
           onPress={() => router.back()}
           style={{ padding: 8 }}
           data-testid="survival-back"
@@ -749,7 +749,7 @@ export default function SurvivalReview() {
           <View style={s.card}>
             <Text style={s.q}>{label}?</Text>
             <View style={{ flexDirection: "row", gap: 12, marginTop: 12 }}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.pill, allSurvived === "yes" && s.pillOn]}
                 onPress={() => setAllSurvived("yes")}
                 data-testid="survival-all-yes"
@@ -759,7 +759,7 @@ export default function SurvivalReview() {
                   Yes
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.pill, allSurvived === "no" && s.pillOn]}
                 onPress={() => setAllSurvived("no")}
                 data-testid="survival-all-no"
@@ -808,7 +808,7 @@ export default function SurvivalReview() {
                   <View
                     style={{ flexDirection: "row", gap: 12, marginTop: 12 }}
                   >
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[s.pillSm, !failed && s.pillOn]}
                       onPress={() => toggleFailure(i, imp, "yes")}
                       data-testid={`imp-${i}-survived-yes`}
@@ -818,7 +818,7 @@ export default function SurvivalReview() {
                         Survived
                       </Text>
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[s.pillSm, failed && s.pillOnR]}
                       onPress={() => toggleFailure(i, imp, "no")}
                       data-testid={`imp-${i}-survived-no`}
@@ -882,7 +882,7 @@ export default function SurvivalReview() {
                         }}
                       >
                         <Text style={s.lbl}>Was it removed?</Text>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           style={[s.pillTiny, f.removed && s.pillOn]}
                           onPress={() => setField(i, "removed", true)}
                           data-testid={`imp-${i}-removed-yes`}
@@ -892,7 +892,7 @@ export default function SurvivalReview() {
                             Yes
                           </Text>
                         </TouchableOpacity>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           style={[s.pillTiny, !f.removed && s.pillOn]}
                           onPress={() => setField(i, "removed", false)}
                           data-testid={`imp-${i}-removed-no`}
@@ -913,7 +913,7 @@ export default function SurvivalReview() {
                         }}
                       >
                         <Text style={s.lbl}>Was the Implant Site Changed?</Text>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           style={[s.pillTiny, f.site_changed && s.pillOn]}
                           onPress={() => setField(i, "site_changed", true)}
                           data-testid={`imp-${i}-site-yes`}
@@ -923,7 +923,7 @@ export default function SurvivalReview() {
                             Yes
                           </Text>
                         </TouchableOpacity>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           style={[s.pillTiny, !f.site_changed && s.pillOn]}
                           onPress={() => {
                             setField(i, "site_changed", false);
@@ -969,7 +969,7 @@ export default function SurvivalReview() {
                         }}
                       >
                         <Text style={s.lbl}>Was the Implant Replaced?</Text>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           style={[s.pillTiny, f.replaced && s.pillOn]}
                           onPress={() => setField(i, "replaced", true)}
                           data-testid={`imp-${i}-replaced-yes`}
@@ -979,7 +979,7 @@ export default function SurvivalReview() {
                             Yes
                           </Text>
                         </TouchableOpacity>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           style={[s.pillTiny, !f.replaced && s.pillOn]}
                           onPress={() => setField(i, "replaced", false)}
                           data-testid={`imp-${i}-replaced-no`}
@@ -1011,7 +1011,7 @@ export default function SurvivalReview() {
                             testID={`imp-${i}-repl-system-select`}
                           />
                           {f.replacement.system_is_other && (
-                            <TextInput
+                            <TextInput accessibilityLabel="Enter implant system manually"
                               style={s.input}
                               placeholder="Enter implant system manually"
                               value={f.replacement.system_other_text}
@@ -1044,7 +1044,7 @@ export default function SurvivalReview() {
                                 />
                               </View>
                             ) : (
-                              <TextInput
+                              <TextInput accessibilityLabel="Diameter (mm)"
                                 style={[s.input, { flex: 1 }]}
                                 placeholder="Diameter (mm)"
                                 keyboardType="decimal-pad"
@@ -1075,7 +1075,7 @@ export default function SurvivalReview() {
                                 />
                               </View>
                             ) : (
-                              <TextInput
+                              <TextInput accessibilityLabel="Length (mm)"
                                 style={[s.input, { flex: 1 }]}
                                 placeholder="Length (mm)"
                                 keyboardType="decimal-pad"
@@ -1098,7 +1098,7 @@ export default function SurvivalReview() {
                           >
                             IOPA Radiograph *
                           </Text>
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             style={[
                               s.iopaBtn,
                               !f.replacement.iopa_url && s.iopaBtnInvalid,
@@ -1140,7 +1140,7 @@ export default function SurvivalReview() {
                           matching the Phase 2 default input style. */}
                           {/* iter-354: Phase 2-style label above each input. */}
                           <Text style={s.lbl}>Torque Value (Ncm)</Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Torque Value (Ncm)"
                             style={s.input}
                             placeholder="e.g. 35"
                             keyboardType="decimal-pad"
@@ -1155,7 +1155,7 @@ export default function SurvivalReview() {
                           <Text style={[s.lbl, { marginTop: 6 }]}>
                             ISQ Value <Text style={s.lblOpt}>(optional)</Text>
                           </Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="ISQ Value"
                             style={s.input}
                             placeholder="e.g. 72"
                             keyboardType="decimal-pad"
@@ -1222,7 +1222,7 @@ export default function SurvivalReview() {
                               />
                               {f.replacement.prosthetic_component ===
                                 "Healing Abutment" && (
-                                <TextInput
+                                <TextInput accessibilityLabel="Healing Abutment height (mm)"
                                   style={s.input}
                                   placeholder="Healing Abutment height (mm)"
                                   keyboardType="decimal-pad"
@@ -1260,7 +1260,7 @@ export default function SurvivalReview() {
                                 />
                                 {f.replacement.immediate_loading_prosthesis ===
                                   "Other" && (
-                                  <TextInput
+                                  <TextInput accessibilityLabel="Enter prosthesis manually"
                                     style={s.input}
                                     placeholder="Enter prosthesis manually"
                                     value={
@@ -1293,7 +1293,7 @@ export default function SurvivalReview() {
                                 marginTop: 4,
                               }}
                             >
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button"
                                 style={[
                                   s.pillTiny,
                                   f.replacement.aug_used === "Yes" && s.pillOn,
@@ -1314,7 +1314,7 @@ export default function SurvivalReview() {
                                   Yes
                                 </Text>
                               </TouchableOpacity>
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button"
                                 style={[
                                   s.pillTiny,
                                   f.replacement.aug_used !== "Yes" && s.pillOn,
@@ -1359,7 +1359,7 @@ export default function SurvivalReview() {
 
           {allSurvived && (
             <View style={{ flexDirection: "row", gap: 8 }}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.submitAlt, saving && { opacity: 0.5 }]}
                 disabled={saving}
                 onPress={() => handleSubmit("back")}
@@ -1375,7 +1375,7 @@ export default function SurvivalReview() {
                   </>
                 )}
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[
                   s.submit,
                   { flex: 1 },
@@ -1402,7 +1402,7 @@ export default function SurvivalReview() {
             request. Solid red pill, white text, centered on its own row
             BELOW the Update / Continue action buttons. */}
           <View style={s.endTreatmentGlobalWrap}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.endTreatmentGlobalBtn}
               onPress={() => setEndModal((m) => ({ ...m, open: true }))}
               activeOpacity={0.85}
@@ -1429,11 +1429,11 @@ export default function SurvivalReview() {
         animationType="fade"
         onRequestClose={() => setEndModal((m) => ({ ...m, open: false }))}
       >
-        <Pressable
+        <Pressable accessible={false}
           style={s.endModalBackdrop}
           onPress={() => setEndModal((m) => ({ ...m, open: false }))}
         >
-          <Pressable
+          <Pressable accessible={false}
             style={s.endModalSheet}
             onPress={(e) => e.stopPropagation()}
           >
@@ -1449,7 +1449,7 @@ export default function SurvivalReview() {
                 <Ionicons name="warning" size={20} color="#C62828" />
                 <Text style={s.endModalTitle}>End Implant Treatment</Text>
               </View>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                 onPress={() => setEndModal((m) => ({ ...m, open: false }))}
                 testID="end-treatment-close"
               >
@@ -1487,7 +1487,7 @@ export default function SurvivalReview() {
             <Text style={[s.lbl, { marginTop: 12 }]}>
               Reason for ending treatment *
             </Text>
-            <TextInput
+            <TextInput accessibilityLabel="Reason for ending treatment"
               style={[s.input, { minHeight: 80, textAlignVertical: "top" }]}
               multiline
               numberOfLines={4}
@@ -1500,7 +1500,7 @@ export default function SurvivalReview() {
               testID="end-treatment-reason-text"
             />
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[
                 s.endTreatmentGlobalBtn,
                 { marginTop: 16 },

@@ -50,7 +50,7 @@ export default function TeamEditor() {
                 <Text style={u.kv}>{m.user_role ? m.user_role.replace('_', ' ') : ''}</Text>
               </View>
               {m.user_id === piId && m.role === 'pi' ? <Chip label="PI" color={RC.primary} bg={RC.primarySoft} /> : (
-                <TouchableOpacity onPress={() => setMembers(ms => ms!.filter((_, j) => j !== i))} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`member-${i}-remove`}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setMembers(ms => ms!.filter((_, j) => j !== i))} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`member-${i}-remove`}>
                   <Ionicons name="close-circle" size={22} color={RC.red} />
                 </TouchableOpacity>
               )}
@@ -73,9 +73,9 @@ export default function TeamEditor() {
       <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}>
         <SafeAreaView style={u.container} edges={['bottom']}>
           <ScreenHeader title="Add member" onBack={() => setPicking(false)} />
-          <View style={{ padding: 12 }}><TextInput value={search} onChangeText={setSearch} placeholder="Search users…" placeholderTextColor={RC.muted} style={u.input} autoFocus testID="member-search" /></View>
+          <View style={{ padding: 12 }}><TextInput accessibilityLabel="Search users" value={search} onChangeText={setSearch} placeholder="Search users…" placeholderTextColor={RC.muted} style={u.input} autoFocus testID="member-search" /></View>
           <FlatList data={list} keyExtractor={x => x.id} renderItem={({ item }) => (
-            <TouchableOpacity style={s.userRow} testID={`pick-user-${item.id}`} onPress={() => {
+            <TouchableOpacity accessibilityRole="button" style={s.userRow} testID={`pick-user-${item.id}`} onPress={() => {
               setMembers(ms => [...ms!, { user_id: item.id, name: item.name, user_role: item.role, role: item.role === 'supervisor' ? 'guide' : 'data_collector' }]);
               setPicking(false);
             }}>

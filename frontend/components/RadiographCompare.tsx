@@ -206,7 +206,7 @@ export default function RadiographCompare({
 
   return (
     <View style={s.section} testID="phase4-step2-radiograph-compare">
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={s.header}
         onPress={() => setExpanded((e) => !e)}
         activeOpacity={0.7}
@@ -468,7 +468,7 @@ function CompareThumb({
 
   if (onPress && !isMissing) {
     return (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         onPress={onPress}
         activeOpacity={0.85}
         style={{ flex: 1 }}
@@ -524,10 +524,10 @@ function FullScreenCompare({
     >
       <View style={s.modalRoot}>
         <View style={s.modalHeader}>
-          <Text style={s.modalTitle} numberOfLines={1}>
+          <Text accessibilityRole="header" style={s.modalTitle} numberOfLines={1}>
             {toothLabel}
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
             onPress={onClose}
             style={s.modalClose}
             testID="radiograph-compare-close"
@@ -717,7 +717,7 @@ function AINotesPanel({
       </Text>
 
       {!note?.ai_generated && !generating && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[
             s.aiPrimaryBtn,
             (!hasGeneratable || blockedByPdf) && s.aiBtnDisabled,
@@ -759,7 +759,7 @@ function AINotesPanel({
         <>
           <View style={s.aiEditorWrap}>
             {canEdit ? (
-              <TextInput
+              <TextInput accessibilityLabel="AI notes will appear here. Edit freely before sign-off."
                 value={draft}
                 onChangeText={updateDraft}
                 multiline
@@ -778,7 +778,7 @@ function AINotesPanel({
 
           <View style={s.aiActionsRow}>
             {note?.ai_generated && canEdit ? (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={s.aiSecondaryBtn}
                 onPress={onGenerate}
                 disabled={generating || saving}
@@ -792,7 +792,7 @@ function AINotesPanel({
             )}
 
             {canEdit && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.aiSaveBtn, (!dirty || saving) && s.aiBtnDisabled]}
                 onPress={onSave}
                 disabled={!dirty || saving || generating}
@@ -866,7 +866,7 @@ function FullPane({
   };
 
   return (
-    <Pressable style={s.pane} onPress={openExternal} testID={testID}>
+    <Pressable accessibilityRole="button" style={s.pane} onPress={openExternal} testID={testID}>
       <Text style={s.paneCaption} numberOfLines={1}>
         {caption}
       </Text>

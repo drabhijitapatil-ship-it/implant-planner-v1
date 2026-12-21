@@ -19,7 +19,7 @@ function Thumb({ filename }: { filename: string }) {
   useEffect(() => { getAuthFileUrl(filename).then(setUrl).catch(() => setUrl(null)); }, [filename]);
   if (!url) return null;
   return (
-    <TouchableOpacity onPress={() => Linking.openURL(url)} testID="trace-photo-thumb">
+    <TouchableOpacity accessibilityRole="button" onPress={() => Linking.openURL(url)} testID="trace-photo-thumb">
       <Image source={{ uri: url }} style={st.thumb} />
     </TouchableOpacity>
   );
@@ -82,7 +82,7 @@ export default function ImplantTraceabilityCard({ traceability, labelFor, plans,
                 {!!t.recorded_by && <Text style={st.by}>Recorded by {t.recorded_by}</Text>}
               </>) : <Text style={st.missing}>Lot / box code not recorded</Text>}
               {editable && (
-                <TouchableOpacity style={[st.btn, !!t && st.btnDone]} onPress={() => setEditPos(pos)} testID={`trace-edit-${pos}`}>
+                <TouchableOpacity accessibilityRole="button" style={[st.btn, !!t && st.btnDone]} onPress={() => setEditPos(pos)} testID={`trace-edit-${pos}`}>
                   <Ionicons name={t ? 'create-outline' : 'scan-outline'} size={15} color={t ? '#00695C' : '#FFF'} />
                   <Text style={[st.btnText, !!t && st.btnTextDone]}>{t ? 'Edit' : 'Add lot / scan box'}</Text>
                 </TouchableOpacity>

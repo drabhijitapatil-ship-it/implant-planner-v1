@@ -109,7 +109,7 @@ export default function DoneDatePicker({
         />
       ) : (
         <>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.input}
             onPress={() => setOpen((v) => !v)}
             testID={testID}
@@ -121,11 +121,11 @@ export default function DoneDatePicker({
           {open && (
             <View style={calStyles.container}>
               <View style={calStyles.header}>
-                <TouchableOpacity onPress={prevMonth} style={calStyles.navBtn} data-testid={`${testID}-prev-month`}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={prevMonth} style={calStyles.navBtn} data-testid={`${testID}-prev-month`}>
                   <Ionicons name="chevron-back" size={20} color="#1A73E8" />
                 </TouchableOpacity>
                 <Text style={calStyles.monthYear}>{monthNames[viewMonth]} {viewYear}</Text>
-                <TouchableOpacity onPress={nextMonth} style={calStyles.navBtn} data-testid={`${testID}-next-month`}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open" onPress={nextMonth} style={calStyles.navBtn} data-testid={`${testID}-next-month`}>
                   <Ionicons name="chevron-forward" size={20} color="#1A73E8" />
                 </TouchableOpacity>
               </View>
@@ -136,7 +136,7 @@ export default function DoneDatePicker({
               </View>
               <View style={calStyles.grid}>
                 {cells.map((day, idx) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={idx}
                     style={calStyles.cell}
                     disabled={!day || isDisabled(day)}

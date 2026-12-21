@@ -83,7 +83,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
       <View style={styles.wrap} testID={`photo-section-p${phase}-error`}>
         <Text style={styles.title}>Patient Photograph</Text>
         <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity onPress={() => load()} style={styles.retry}><Text style={styles.retryText}>Retry</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={() => load()} style={styles.retry}><Text style={styles.retryText}>Retry</Text></TouchableOpacity>
       </View>
     );
   }
@@ -206,7 +206,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
       {data.missing_count > 0 && (
         <Text style={styles.missingSummary} testID={`photo-section-p${phase}-missing`}>{data.missing_count} required photograph{data.missing_count === 1 ? '' : 's'} missing in this phase</Text>
       )}
-      <TouchableOpacity style={styles.consentRow} onPress={() => setConsentOpen(true)} testID={`photo-consent-row-p${phase}`}>
+      <TouchableOpacity accessibilityRole="button" style={styles.consentRow} onPress={() => setConsentOpen(true)} testID={`photo-consent-row-p${phase}`}>
         <Ionicons name={consent ? 'shield-checkmark-outline' : 'shield-outline'} size={16} color={consent ? '#2E7D32' : '#E65100'} />
         <Text style={styles.consentText} numberOfLines={2}><Text style={{ fontWeight: '700' }}>Photo consent: </Text>{consentLine}</Text>
         <Text style={styles.consentEdit}>{canEdit ? 'Edit' : 'View'}</Text>
@@ -219,15 +219,15 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
             {Object.keys(data.tooth_names).length ? ` · ${Object.entries(data.tooth_names).map(([t, n]) => `${t} (${n})`).join(', ')}` : ''}
           </Text>
           <View style={styles.chipWrap}>
-            <TouchableOpacity style={[styles.optChip, data.case_options.flapless && styles.optChipOn]} onPress={() => canEdit && setOption({ flapless: !data.case_options.flapless })} testID="opt-flapless">
+            <TouchableOpacity accessibilityRole="button" style={[styles.optChip, data.case_options.flapless && styles.optChipOn]} onPress={() => canEdit && setOption({ flapless: !data.case_options.flapless })} testID="opt-flapless">
               <Text style={[styles.optChipText, data.case_options.flapless && { color: '#FFF' }]}>Flapless {data.case_options.flapless ? '✓' : ''}</Text>
             </TouchableOpacity>
             {(data.procedure_type || '').includes('Sinus') && (
-              <TouchableOpacity style={styles.optChip} onPress={() => canEdit && setOption({ approach: data.case_options.approach === 'lateral' ? 'crestal' : 'lateral' })} testID="opt-approach">
+              <TouchableOpacity accessibilityRole="button" style={styles.optChip} onPress={() => canEdit && setOption({ approach: data.case_options.approach === 'lateral' ? 'crestal' : 'lateral' })} testID="opt-approach">
                 <Text style={styles.optChipText}>Sinus approach: {data.case_options.approach}</Text>
               </TouchableOpacity>
             )}
-            <TouchableOpacity style={[styles.optChip, data.case_options.provisional && styles.optChipOn]} onPress={() => canEdit && setOption({ provisional: !data.case_options.provisional })} testID="opt-provisional">
+            <TouchableOpacity accessibilityRole="button" style={[styles.optChip, data.case_options.provisional && styles.optChipOn]} onPress={() => canEdit && setOption({ provisional: !data.case_options.provisional })} testID="opt-provisional">
               <Text style={[styles.optChipText, data.case_options.provisional && { color: '#FFF' }]}>Immediate provisional {data.case_options.provisional ? '✓' : ''}</Text>
             </TouchableOpacity>
           </View>
@@ -237,7 +237,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8 }} contentContainerStyle={{ gap: 8 }}>
           {data.recall_visits.length === 0 && <Text style={styles.hint}>No recall visits yet — submit a follow-up appointment to add recall photographs.</Text>}
           {data.recall_visits.map((v) => (
-            <TouchableOpacity key={v.id} style={[styles.visitChip, visitId === v.id && { backgroundColor: color }]} onPress={() => setVisitId(v.id)} testID={`visit-chip-${v.id}`}>
+            <TouchableOpacity accessibilityRole="button" key={v.id} style={[styles.visitChip, visitId === v.id && { backgroundColor: color }]} onPress={() => setVisitId(v.id)} testID={`visit-chip-${v.id}`}>
               <Text style={[styles.visitChipText, visitId === v.id && { color: '#FFF' }]}>{v.label}{v.date ? ` · ${fmtDate(v.date)}` : ''}</Text>
             </TouchableOpacity>
           ))}
@@ -249,7 +249,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
         {data.tabs.map((t) => {
           const active = t.key === tab.key;
           return (
-            <TouchableOpacity key={t.key} style={[styles.tabBtn, active && { borderBottomColor: color }]} onPress={() => setActiveTab(t.key)} testID={`photo-tab-${t.key}-p${phase}`}>
+            <TouchableOpacity accessibilityRole="button" key={t.key} style={[styles.tabBtn, active && { borderBottomColor: color }]} onPress={() => setActiveTab(t.key)} testID={`photo-tab-${t.key}-p${phase}`}>
               <Text style={[styles.tabText, active && { color }]} numberOfLines={1}>{t.name}</Text>
               <View style={styles.tabMeta}>
                 <Text style={styles.tabCount}>{t.photo_count} photo{t.photo_count === 1 ? '' : 's'}</Text>
@@ -266,13 +266,13 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
       </Text>
       <View style={styles.actionRow}>
         {canEdit && (
-          <TouchableOpacity style={[styles.addBtn, { backgroundColor: color }, !!uploading && { opacity: 0.6 }]} onPress={() => addPhotos()} disabled={!!uploading} testID={`add-photos-btn-${tab.key}-p${phase}`}>
+          <TouchableOpacity accessibilityRole="button" style={[styles.addBtn, { backgroundColor: color }, !!uploading && { opacity: 0.6 }]} onPress={() => addPhotos()} disabled={!!uploading} testID={`add-photos-btn-${tab.key}-p${phase}`}>
             {uploading === 'multi' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="add" size={18} color="#FFF" />}
             <Text style={styles.addBtnText}>Add photographs</Text>
           </TouchableOpacity>
         )}
         {canEdit && (
-          <TouchableOpacity style={styles.renameLink} onPress={() => { setRenameText(tab.name); setRenameOpen(true); }} testID={`rename-tab-${tab.key}-p${phase}`}>
+          <TouchableOpacity accessibilityRole="button" style={styles.renameLink} onPress={() => { setRenameText(tab.name); setRenameOpen(true); }} testID={`rename-tab-${tab.key}-p${phase}`}>
             <Ionicons name="pencil-outline" size={14} color="#1565C0" />
             <Text style={styles.renameText}>Rename / reorder (only you)</Text>
           </TouchableOpacity>
@@ -282,7 +282,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
       <View style={styles.grid}>
         {tab.entries.map((e: SectionEntry) => (
           e.type === 'photo' && e.photo ? (
-            <TouchableOpacity key={e.photo.id} style={[styles.tile, { width: tileW }]} onPress={() => (e.photo!.mirror ? setViewerPhoto(e.photo!) : setSheetPhoto(e.photo!))} testID={`photo-tile-${e.photo.id}`}>
+            <TouchableOpacity accessibilityRole="button" key={e.photo.id} style={[styles.tile, { width: tileW }]} onPress={() => (e.photo!.mirror ? setViewerPhoto(e.photo!) : setSheetPhoto(e.photo!))} testID={`photo-tile-${e.photo.id}`}>
               <Image source={{ uri: photoFileUrl(e.photo, procedureId, 'thumb', token, editSignature(e.photo)) }} style={[styles.tileImg, { width: tileW, height: tileW * 0.75 }, e.photo.tab === 'rad' && { backgroundColor: '#000' }]} resizeMode={e.photo.tab === 'rad' ? 'contain' : 'cover'}
                 onError={() => setBrokenIds((s) => (s.has(e.photo!.id) ? s : new Set(s).add(e.photo!.id)))} />
               {brokenIds.has(e.photo.id) && (
@@ -306,7 +306,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
                 {!!e.module && <Text style={styles.placeholderHint}>Why: {e.module}</Text>}
                 {!!e.capture_hint && <Text style={styles.placeholderHint} numberOfLines={2}>{e.capture_hint}</Text>}
                 {canEdit && (
-                  <TouchableOpacity style={styles.placeholderAdd} onPress={() => addPhotos({ protocol_key: e.protocol_key, label: e.label })} disabled={!!uploading} testID={`add-missing-${e.protocol_key}`}>
+                  <TouchableOpacity accessibilityRole="button" style={styles.placeholderAdd} onPress={() => addPhotos({ protocol_key: e.protocol_key, label: e.label })} disabled={!!uploading} testID={`add-missing-${e.protocol_key}`}>
                     {uploading === e.protocol_key ? <ActivityIndicator size="small" color="#0D47A1" /> : <Ionicons name="camera-outline" size={16} color="#0D47A1" />}
                     <Text style={styles.placeholderAddText}>Add photo</Text>
                   </TouchableOpacity>
@@ -323,7 +323,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
           <Text style={styles.optionalTitle}>Other views you can add</Text>
           <View style={styles.chipWrap}>
             {tab.optional.map((o) => (
-              <TouchableOpacity key={o.protocol_key} style={styles.optChip} onPress={() => addPhotos({ protocol_key: o.protocol_key, label: o.label })} disabled={!!uploading} testID={`optional-chip-${o.protocol_key}`}>
+              <TouchableOpacity accessibilityRole="button" key={o.protocol_key} style={styles.optChip} onPress={() => addPhotos({ protocol_key: o.protocol_key, label: o.label })} disabled={!!uploading} testID={`optional-chip-${o.protocol_key}`}>
                 <Ionicons name="add" size={14} color="#546E7A" />
                 <Text style={styles.optChipText}>{o.label}</Text>
               </TouchableOpacity>
@@ -350,16 +350,16 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
           <View style={styles.renameBox} testID="rename-tab-modal">
             <Text style={styles.renameTitle}>Your tab name and position</Text>
             <Text style={styles.hint}>Visible only to you, on every device and case. Default: {tab.default_name}</Text>
-            <TextInput value={renameText} onChangeText={setRenameText} style={styles.input} maxLength={40} autoFocus testID="rename-tab-input" />
+            <TextInput accessibilityLabel="Your tab name and position" value={renameText} onChangeText={setRenameText} style={styles.input} maxLength={40} autoFocus testID="rename-tab-input" />
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, alignItems: 'center' }}>
-              <TouchableOpacity style={styles.secondaryBtn} onPress={() => moveTab(-1)} testID="move-tab-left"><Ionicons name="arrow-back" size={16} color="#546E7A" /></TouchableOpacity>
-              <TouchableOpacity style={styles.secondaryBtn} onPress={() => moveTab(1)} testID="move-tab-right"><Ionicons name="arrow-forward" size={16} color="#546E7A" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.secondaryBtn} onPress={() => moveTab(-1)} testID="move-tab-left"><Ionicons name="arrow-back" size={16} color="#546E7A" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next" style={styles.secondaryBtn} onPress={() => moveTab(1)} testID="move-tab-right"><Ionicons name="arrow-forward" size={16} color="#546E7A" /></TouchableOpacity>
               <Text style={[styles.hint, { flex: 1 }]}>Move this tab left / right</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-              <TouchableOpacity style={styles.secondaryBtn} onPress={() => setRenameOpen(false)}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-              {data.tabs.some((t) => t.personalised) && <TouchableOpacity style={styles.secondaryBtn} onPress={() => saveRename(true)} testID="rename-tab-reset"><Text style={styles.secondaryText}>Reset all</Text></TouchableOpacity>}
-              <TouchableOpacity style={[styles.primaryBtn, { flex: 1 }]} onPress={() => saveRename(false)} disabled={renameText.trim().length < 1} testID="rename-tab-save"><Text style={styles.primaryText}>Save</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={() => setRenameOpen(false)}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
+              {data.tabs.some((t) => t.personalised) && <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={() => saveRename(true)} testID="rename-tab-reset"><Text style={styles.secondaryText}>Reset all</Text></TouchableOpacity>}
+              <TouchableOpacity accessibilityRole="button" style={[styles.primaryBtn, { flex: 1 }]} onPress={() => saveRename(false)} disabled={renameText.trim().length < 1} testID="rename-tab-save"><Text style={styles.primaryText}>Save</Text></TouchableOpacity>
             </View>
           </View>
         </View>
@@ -367,7 +367,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
     </View>
     {/* S6 — Case album card (Phase 4) — outside the section so it stays visible when the section is collapsed */}
     {showAlbumCard && albumInfo && (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={[styles.albumCard, !albumInfo.unlocked && styles.albumCardLocked]}
         onPress={() => albumInfo.unlocked ? router.push(`/procedures/album/${procedureId}` as any) : Alert.alert('Album locked', 'The case album unlocks once Phase 4 is signed off.')}
         testID="case-album-card"

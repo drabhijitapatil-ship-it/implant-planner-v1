@@ -116,7 +116,7 @@ export default function ForgotPasswordScreen() {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
 
-            <TouchableOpacity style={s.backBtn} onPress={() => router.back()} data-testid="forgot-password-back">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={s.backBtn} onPress={() => router.back()} data-testid="forgot-password-back">
               <Ionicons name="arrow-back" size={22} color="#1565C0" />
             </TouchableOpacity>
 
@@ -129,7 +129,7 @@ export default function ForgotPasswordScreen() {
                 <Text style={[s.subtitle, { textAlign: 'center', paddingHorizontal: 20 }]}>
                   Your password has been changed. Sign in with your new password to continue.
                 </Text>
-                <TouchableOpacity style={s.submitBtn} onPress={() => router.replace('/auth/login')} data-testid="forgot-password-to-login">
+                <TouchableOpacity accessibilityRole="button" style={s.submitBtn} onPress={() => router.replace('/auth/login')} data-testid="forgot-password-to-login">
                   <Text style={s.submitTxt}>Go to Sign In</Text>
                 </TouchableOpacity>
               </View>
@@ -161,7 +161,7 @@ export default function ForgotPasswordScreen() {
                       />
                       {errors.email ? <Text style={s.err}>{errors.email}</Text> : null}
 
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={[s.submitBtn, sending && s.btnDisabled]}
                         onPress={handleSendCode}
                         disabled={sending}
@@ -184,7 +184,7 @@ export default function ForgotPasswordScreen() {
                       />
                       {errors.otp ? <Text style={s.err}>{errors.otp}</Text> : null}
 
-                      <TouchableOpacity onPress={handleResend} disabled={cooldown > 0 || sending} style={s.resendRow}>
+                      <TouchableOpacity accessibilityRole="button" onPress={handleResend} disabled={cooldown > 0 || sending} style={s.resendRow}>
                         <Text style={[s.resendTxt, (cooldown > 0 || sending) && s.resendTxtDisabled]}>
                           {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
                         </Text>
@@ -192,7 +192,7 @@ export default function ForgotPasswordScreen() {
 
                       <Text style={s.label}>New Password</Text>
                       <View style={[s.pwRow, errors.newPassword && s.inputErr]}>
-                        <TextInput
+                        <TextInput accessibilityLabel="New password"
                           style={s.pwInput}
                           placeholder="Min. 8 characters"
                           value={newPassword}
@@ -201,7 +201,7 @@ export default function ForgotPasswordScreen() {
                           autoCapitalize="none"
                           data-testid="forgot-password-new-password"
                         />
-                        <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} onPress={() => setShowPassword(!showPassword)}>
                           <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
                         </TouchableOpacity>
                       </View>
@@ -210,7 +210,7 @@ export default function ForgotPasswordScreen() {
 
                       <Text style={s.label}>Confirm New Password</Text>
                       <View style={[s.pwRow, errors.confirmPassword && s.inputErr]}>
-                        <TextInput
+                        <TextInput accessibilityLabel="Confirm password"
                           style={s.pwInput}
                           placeholder="Re-enter password"
                           value={confirmPassword}
@@ -219,13 +219,13 @@ export default function ForgotPasswordScreen() {
                           autoCapitalize="none"
                           data-testid="forgot-password-confirm-password"
                         />
-                        <TouchableOpacity onPress={() => setShowConfirm(!showConfirm)}>
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel={showConfirm ? "Hide password" : "Show password"} onPress={() => setShowConfirm(!showConfirm)}>
                           <Ionicons name={showConfirm ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
                         </TouchableOpacity>
                       </View>
                       {errors.confirmPassword ? <Text style={s.err}>{errors.confirmPassword}</Text> : null}
 
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={[s.submitBtn, resetting && s.btnDisabled]}
                         onPress={handleResetPassword}
                         disabled={resetting}
@@ -234,13 +234,13 @@ export default function ForgotPasswordScreen() {
                         {resetting ? <ActivityIndicator color="#FFF" /> : <Text style={s.submitTxt}>Reset Password</Text>}
                       </TouchableOpacity>
 
-                      <TouchableOpacity style={s.changeEmailBtn} onPress={() => { setStage('email'); setOtp(''); setErrors({}); }}>
+                      <TouchableOpacity accessibilityRole="button" style={s.changeEmailBtn} onPress={() => { setStage('email'); setOtp(''); setErrors({}); }}>
                         <Text style={s.changeEmailTxt}>Use a different email</Text>
                       </TouchableOpacity>
                     </>
                   )}
 
-                  <TouchableOpacity style={s.loginLink} onPress={() => router.replace('/auth/login')}>
+                  <TouchableOpacity accessibilityRole="button" style={s.loginLink} onPress={() => router.replace('/auth/login')}>
                     <Text style={s.loginLinkTxt}>Back to Sign In</Text>
                   </TouchableOpacity>
                 </View>

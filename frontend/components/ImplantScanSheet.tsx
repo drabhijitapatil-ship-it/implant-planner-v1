@@ -259,7 +259,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
   const renderField = (label: string, k: keyof ImplantTraceability, placeholder: string, keyboard?: any) => (
     <View style={st.field} key={k}>
       <Text style={st.label}>{label}</Text>
-      <TextInput
+      <TextInput accessibilityLabel={String(placeholder ?? "")}
         style={st.input}
         value={(data[k] as string) || ''}
         onChangeText={v => update({ [k]: v } as any)}
@@ -282,7 +282,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
               <Text style={st.title}>Implant box code</Text>
               <Text style={st.subtitle}>{positionLabel}</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={st.closeBtn} testID="trace-close"><Ionicons name="close" size={22} color="#37474F" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={st.closeBtn} testID="trace-close"><Ionicons name="close" size={22} color="#37474F" /></TouchableOpacity>
           </View>
 
           {mode === 'scan' && canUseCamera ? (
@@ -298,12 +298,12 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
                 <View style={st.permBox}>
                   <Ionicons name="camera-outline" size={36} color="#546E7A" />
                   <Text style={st.permText}>Camera access is needed to read the DataMatrix code on the implant box.</Text>
-                  <TouchableOpacity style={st.primaryBtn} onPress={ensurePermission}><Text style={st.primaryBtnText}>Allow camera</Text></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={st.primaryBtn} onPress={ensurePermission}><Text style={st.primaryBtnText}>Allow camera</Text></TouchableOpacity>
                 </View>
               )}
               <View style={st.reticle} pointerEvents="none" />
               <Text style={st.hint}>Point at the square DataMatrix code on the box label</Text>
-              <TouchableOpacity style={st.linkBtn} onPress={() => setMode('form')} testID="trace-manual">
+              <TouchableOpacity accessibilityRole="button" style={st.linkBtn} onPress={() => setMode('form')} testID="trace-manual">
                 <Ionicons name="create-outline" size={16} color="#1565C0" />
                 <Text style={st.linkText}>Enter manually</Text>
               </TouchableOpacity>
@@ -311,7 +311,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
           ) : (
             <ScrollView contentContainerStyle={{ paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
               {canUseCamera && (
-                <TouchableOpacity style={st.scanAgain} onPress={() => { setScanLocked(false); setMode('scan'); }} testID="trace-rescan">
+                <TouchableOpacity accessibilityRole="button" style={st.scanAgain} onPress={() => { setScanLocked(false); setMode('scan'); }} testID="trace-rescan">
                   <Ionicons name="scan-outline" size={18} color="#1565C0" />
                   <Text style={st.linkText}>{data.raw ? 'Scan again' : 'Scan with camera'}</Text>
                 </TouchableOpacity>
@@ -328,7 +328,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <TextInput style={[st.input, { flex: 1 }]} placeholder="(01)0812345678901(10)LOT(21)SERIAL(17)271231" placeholderTextColor="#9AA5B1"
                       value={rawText} onChangeText={setRawText} onSubmitEditing={() => rawText && applyRaw(rawText, 'manual')} testID="trace-raw" />
-                    <TouchableOpacity style={st.pickBtn} onPress={() => rawText && applyRaw(rawText, 'manual')} testID="trace-raw-apply">
+                    <TouchableOpacity accessibilityRole="button" style={st.pickBtn} onPress={() => rawText && applyRaw(rawText, 'manual')} testID="trace-raw-apply">
                       <Text style={st.pickBtnText}>Parse</Text>
                     </TouchableOpacity>
                   </View>
@@ -349,7 +349,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
                   )}
                   {gtinKnown === true && <Text style={st.learned}>Auto-filled from previous scan</Text>}
                 </View>
-                <TouchableOpacity style={st.pickBtn} onPress={() => setPickerOpen(true)} testID="trace-pick-model">
+                <TouchableOpacity accessibilityRole="button" style={st.pickBtn} onPress={() => setPickerOpen(true)} testID="trace-pick-model">
                   <Text style={st.pickBtnText}>{data.model_label ? 'Change' : 'Pick'}</Text>
                 </TouchableOpacity>
               </View>
@@ -364,11 +364,11 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
               <Text style={st.label}>Label photo (evidence)</Text>
               <View style={st.photoRow}>
                 {photoUrl ? <Image source={{ uri: photoUrl }} style={st.thumb} /> : <View style={[st.thumb, st.thumbEmpty]}><Ionicons name="image-outline" size={22} color="#90A4AE" /></View>}
-                <TouchableOpacity style={st.pickBtn} onPress={pickLabelPhoto} disabled={uploading} testID="trace-photo">
+                <TouchableOpacity accessibilityRole="button" style={st.pickBtn} onPress={pickLabelPhoto} disabled={uploading} testID="trace-photo">
                   {uploading ? <ActivityIndicator size="small" color="#1565C0" /> : <Text style={st.pickBtnText}>{data.label_photo ? 'Replace photo' : 'Add photo'}</Text>}
                 </TouchableOpacity>
                 {!!data.label_photo && (
-                  <TouchableOpacity onPress={() => update({ label_photo: undefined, label_photo_name: undefined })} style={st.closeBtn}><Ionicons name="trash-outline" size={18} color="#D32F2F" /></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => update({ label_photo: undefined, label_photo_name: undefined })} style={st.closeBtn}><Ionicons name="trash-outline" size={18} color="#D32F2F" /></TouchableOpacity>
                 )}
               </View>
 
@@ -379,7 +379,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
                 <View style={st.warnRow} testID="trace-gtin-warn"><Ionicons name="alert-circle" size={16} color="#E65100" />
                   <Text style={st.warnText}>GTIN check digit does not match — verify the number, or tap Save again to keep it.</Text></View>
               )}
-              <TouchableOpacity style={st.primaryBtn} onPress={save} testID="trace-save">
+              <TouchableOpacity accessibilityRole="button" style={st.primaryBtn} onPress={save} testID="trace-save">
                 <Text style={st.primaryBtnText}>{gtinWarn ? 'Save anyway' : 'Save to implant'}</Text>
               </TouchableOpacity>
             </ScrollView>
@@ -391,12 +391,12 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
               <View style={[st.sheet, { maxHeight: '75%' }]} testID="trace-catalog-picker">
                 <View style={st.header}>
                   <Text style={st.title}>Select implant system</Text>
-                  <TouchableOpacity onPress={() => setPickerOpen(false)} style={st.closeBtn}><Ionicons name="close" size={22} color="#37474F" /></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setPickerOpen(false)} style={st.closeBtn}><Ionicons name="close" size={22} color="#37474F" /></TouchableOpacity>
                 </View>
-                <TextInput style={st.input} placeholder="Search brand or system" placeholderTextColor="#9AA5B1" value={catalogFilter} onChangeText={setCatalogFilter} testID="trace-catalog-search" />
+                <TextInput accessibilityLabel="Search brand or system" style={st.input} placeholder="Search brand or system" placeholderTextColor="#9AA5B1" value={catalogFilter} onChangeText={setCatalogFilter} testID="trace-catalog-search" />
                 <ScrollView style={{ marginTop: 8 }}>
                   {filteredCatalog.map(c => (
-                    <TouchableOpacity key={c.key} style={st.catRow} onPress={() => chooseModel(c)} testID={`trace-catalog-${c.key}`}>
+                    <TouchableOpacity accessibilityRole="button" key={c.key} style={st.catRow} onPress={() => chooseModel(c)} testID={`trace-catalog-${c.key}`}>
                       <Text style={st.catBrand}>{c.brand}</Text>
                       <Text style={st.catName}>{c.name}</Text>
                     </TouchableOpacity>

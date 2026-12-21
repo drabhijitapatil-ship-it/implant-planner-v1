@@ -1442,7 +1442,7 @@ export default function ProcedureDetailScreen() {
             <Text style={styles.dialogTitle}>
               Select Rejection Type
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.rejectPermanentBtn}
               onPress={() => setRejectionType("permanent")}
               data-testid="reject-permanently-btn"
@@ -1457,7 +1457,7 @@ export default function ProcedureDetailScreen() {
                 </Text>
               </View>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.rejectReconsiderBtn}
               onPress={() => setRejectionType("reconsider")}
               data-testid="reject-reconsider-btn"
@@ -1472,7 +1472,7 @@ export default function ProcedureDetailScreen() {
                 </Text>
               </View>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.dialogCancelButton}
               onPress={() => {
                 setShowRejectDialog(false);
@@ -1528,7 +1528,9 @@ export default function ProcedureDetailScreen() {
                   : "The student will be notified and can edit this phase based on your feedback, then resubmit for approval."}
               </Text>
             </View>
-            <TextInput
+            <TextInput accessibilityLabel={rejectionType === "permanent"
+                  ? "Enter reason for permanent rejection"
+                  : "Enter reason for reconsideration"}
               style={styles.dialogInput}
               value={rejectionReason}
               onChangeText={setRejectionReason}
@@ -1542,7 +1544,7 @@ export default function ProcedureDetailScreen() {
               data-testid="rejection-reason-input"
             />
             <View style={styles.dialogButtons}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.dialogCancelButton}
                 onPress={() => {
                   setRejectionType(null);
@@ -1551,7 +1553,7 @@ export default function ProcedureDetailScreen() {
               >
                 <Text style={styles.dialogCancelText}>Back</Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[
                   rejectionType === "permanent"
                     ? styles.dialogConfirmButton
@@ -1696,7 +1698,7 @@ export default function ProcedureDetailScreen() {
           >
             {heading}
           </Text>
-          <TextInput
+          <TextInput accessibilityLabel="Write your remarks for the postgraduate student"
             style={{
               borderWidth: 1,
               borderColor: "#C5CAE9",
@@ -1735,7 +1737,7 @@ export default function ProcedureDetailScreen() {
             gap: 12,
           }}
         >
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[
               styles.approveButton,
               styles.approvalActionPrimaryButton,
@@ -1755,7 +1757,7 @@ export default function ProcedureDetailScreen() {
             )}
           </TouchableOpacity>
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[
               styles.rejectButton,
               styles.approvalActionSecondaryButton,
@@ -1824,7 +1826,7 @@ export default function ProcedureDetailScreen() {
 
     return (
       <View key={sectionKey} style={styles.section}>
-        <Text style={styles.sectionTitle}>{sectionTitle}</Text>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>{sectionTitle}</Text>
         {sectionData.items.map((item: any) => {
           const itemDef = (checklistDef as any)?.items?.find(
             (i: any) => i.id === item.id,
@@ -2132,7 +2134,7 @@ export default function ProcedureDetailScreen() {
                 >
                   Edit Mode — Tap pencil icon to edit
                 </Text>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={{
                     backgroundColor: "#F9A825",
                     borderRadius: 8,
@@ -2457,7 +2459,7 @@ export default function ProcedureDetailScreen() {
                   </View>
                 )}
                 <View style={styles.terminationActions}>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[
                       styles.terminationBtn,
                       styles.terminationBtnPrimary,
@@ -2490,7 +2492,7 @@ export default function ProcedureDetailScreen() {
                       </>
                     )}
                   </TouchableOpacity>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[styles.terminationBtn, styles.terminationBtnGhost]}
                     onPress={async () => {
                       setPdfLoading(true);
@@ -2546,7 +2548,7 @@ export default function ProcedureDetailScreen() {
                       !editingExitSummary &&
                       !!procedure.ai_exit_summary?.text && (
                         <View style={{ flexDirection: "row", gap: 6 }}>
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             onPress={() => {
                               setExitSummaryDraft(
                                 procedure.ai_exit_summary?.text || "",
@@ -2566,7 +2568,7 @@ export default function ProcedureDetailScreen() {
                               Edit
                             </Text>
                           </TouchableOpacity>
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             onPress={regenerateExitSummary}
                             disabled={exitSummaryLoading}
                             style={[
@@ -2601,7 +2603,7 @@ export default function ProcedureDetailScreen() {
                     </View>
                   ) : editingExitSummary ? (
                     <View testID="exit-summary-editor">
-                      <TextInput
+                      <TextInput accessibilityLabel="Clinical exit summary"
                         value={exitSummaryDraft}
                         onChangeText={setExitSummaryDraft}
                         style={styles.exitSummaryInput}
@@ -2613,7 +2615,7 @@ export default function ProcedureDetailScreen() {
                         data-testid="exit-summary-input"
                       />
                       <View style={styles.exitSummaryEditActions}>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           onPress={() => {
                             setEditingExitSummary(false);
                             setExitSummaryDraft("");
@@ -2633,7 +2635,7 @@ export default function ProcedureDetailScreen() {
                             Cancel
                           </Text>
                         </TouchableOpacity>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           onPress={saveExitSummaryEdit}
                           style={[
                             styles.exitSummaryActionBtn,
@@ -2679,7 +2681,7 @@ export default function ProcedureDetailScreen() {
                         Exit summary not yet generated.
                       </Text>
                       {canEditExitSummary() && (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           onPress={regenerateExitSummary}
                           style={[
                             styles.exitSummaryActionBtn,
@@ -3938,7 +3940,7 @@ export default function ProcedureDetailScreen() {
                       “{pending.note}”
                     </Text>
                   )}
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={styles.phase2EditResolveBtn}
                     onPress={() => setShowPhase2EditModal(true)}
                     testID="phase2-edit-open-modal-btn"
@@ -4013,7 +4015,7 @@ export default function ProcedureDetailScreen() {
                     style={styles.consentActionRow}
                     testID="consent-action-row"
                   >
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[
                         styles.consentActionBtn,
                         styles.consentActionBtnSecondary,
@@ -4097,7 +4099,7 @@ export default function ProcedureDetailScreen() {
                   testID="consent-action-row"
                 >
                   {canUpload && (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[
                         styles.consentActionBtn,
                         styles.consentActionBtnPrimary,
@@ -4131,7 +4133,7 @@ export default function ProcedureDetailScreen() {
                     </TouchableOpacity>
                   )}
                   {canUpload && (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[
                         styles.consentActionBtn,
                         styles.consentActionBtnEsign,
@@ -4175,7 +4177,7 @@ export default function ProcedureDetailScreen() {
                     </Text>
                   )}
                   {canViewOnly && consentUploaded && (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[
                         styles.consentActionBtn,
                         styles.consentActionBtnSecondary,
@@ -4198,7 +4200,7 @@ export default function ProcedureDetailScreen() {
                   they're not the owner of. Opens a bottom-sheet with the
                   same two actions (Reprint + Upload) as the scheduler. */}
                   {user?.role === "implant_incharge" && !canUpload && (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[
                         styles.consentActionBtn,
                         styles.consentActionBtnPrimary,
@@ -4229,7 +4231,7 @@ export default function ProcedureDetailScreen() {
                     Consent for added implant{procedure.additional_consent_forms.length > 1 ? "s" : ""}
                   </Text>
                   {procedure.additional_consent_forms.map((c: any, i: number) => (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={`${c.filename}-${i}`}
                       style={[styles.consentActionBtn, styles.consentActionBtnSecondary]}
                       onPress={async () => {
@@ -4552,7 +4554,7 @@ export default function ProcedureDetailScreen() {
               <View style={styles.phase2ButtonContainer}>
                 {procedure.patient_consent_form ? (
                   <>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={styles.phase2Button}
                       onPress={() =>
                         router.push(`/procedures/submit-phase2/${id}`)
@@ -4608,7 +4610,7 @@ export default function ProcedureDetailScreen() {
                       )}
                   </>
                 ) : (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[
                       styles.phase2Button,
                       {
@@ -4665,7 +4667,7 @@ export default function ProcedureDetailScreen() {
                 );
                 return (
                   <View style={styles.phase2ButtonContainer}>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[
                         styles.phase2Button,
                         { backgroundColor: "#1565C0" },
@@ -4692,7 +4694,7 @@ export default function ProcedureDetailScreen() {
                       <Ionicons name="chevron-forward" size={24} color="#FFF" />
                     </TouchableOpacity>
                     {!hasImplants && (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={[
                           styles.phase2Button,
                           { backgroundColor: "#2196F3", marginTop: 8 },
@@ -4730,7 +4732,7 @@ export default function ProcedureDetailScreen() {
             {/* Start Stage 2 Prosthetic Button */}
             {canSubmitStage2Prosthetic() && (
               <View style={styles.phase2ButtonContainer}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.phase2Button, { backgroundColor: "#6A1B9A" }]}
                   onPress={() =>
                     router.push(`/procedures/submit-stage2-prosthetic/${id}`)
@@ -4776,7 +4778,7 @@ export default function ProcedureDetailScreen() {
             {/* Phase 4 Step 2 Button */}
             {canSubmitPhase4Step2() && (
               <View style={styles.phase2ButtonContainer}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.phase2Button, { backgroundColor: "#1B5E20" }]}
                   onPress={() =>
                     router.push(`/procedures/submit-phase4-step2/${id}`)
@@ -4867,7 +4869,7 @@ export default function ProcedureDetailScreen() {
                       </Text>
                     </View>
                   </View>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     onPress={anyExpanded ? collapseAllPhases : expandAllPhases}
                     activeOpacity={0.7}
                     style={{
@@ -4911,7 +4913,7 @@ export default function ProcedureDetailScreen() {
               return (
                 <>
                   {/* Phase 1 Accordion Header */}
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     onPress={() => togglePhase("p1")}
                     activeOpacity={0.7}
                     style={{
@@ -5015,7 +5017,7 @@ export default function ProcedureDetailScreen() {
                           phaseAnchors.current["p1"] = e.nativeEvent.layout.y;
                         }}
                       >
-                        <Text style={styles.sectionTitle}>
+                        <Text accessibilityRole="header" style={styles.sectionTitle}>
                           Patient Information
                         </Text>
                         <InfoRow
@@ -5100,7 +5102,7 @@ export default function ProcedureDetailScreen() {
                       <ClinicalEvaluationBanner procedureId={String(id)} />
 
                       <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>Staff</Text>
+                        <Text accessibilityRole="header" style={styles.sectionTitle}>Staff</Text>
                         {/* Once a referral-assign has happened (original_student_id
                   backed up), show the originating and receiving department's
                   teams as two separate cards instead of one merged list —
@@ -5316,7 +5318,7 @@ export default function ProcedureDetailScreen() {
                       />
 
                       <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>Payment</Text>
+                        <Text accessibilityRole="header" style={styles.sectionTitle}>Payment</Text>
                         <InfoRow
                           icon="receipt"
                           label="Receipt Number"
@@ -5331,7 +5333,7 @@ export default function ProcedureDetailScreen() {
 
                       <View style={styles.section}>
                         <View style={resStyles.sectionHeaderRow}>
-                          <Text style={styles.sectionTitle}>Schedule</Text>
+                          <Text accessibilityRole="header" style={styles.sectionTitle}>Schedule</Text>
                           {(() => {
                             // iter-269: surface a Reschedule pill in the Schedule
                             // section header when the case is still pre-Phase-2 AND
@@ -5354,7 +5356,7 @@ export default function ProcedureDetailScreen() {
                               return null;
                             if (!(isCreator || isFaculty)) return null;
                             return (
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button"
                                 style={resStyles.rescheduleBtn}
                                 onPress={() => setShowReschedule(true)}
                                 testID="open-reschedule-btn"
@@ -5472,13 +5474,13 @@ export default function ProcedureDetailScreen() {
                               gap: 8,
                             }}
                           >
-                            <Text style={styles.sectionTitle}>
+                            <Text accessibilityRole="header" style={styles.sectionTitle}>
                               Procedure Details
                             </Text>
                             {procedure.implant_procedure_type ===
                               "Sinus Lift" &&
                               user?.role !== "nurse" && (
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button"
                                   style={{
                                     flexDirection: "row",
                                     alignItems: "center",
@@ -5847,7 +5849,7 @@ export default function ProcedureDetailScreen() {
                                 size={20}
                                 color="#0D47A1"
                               />
-                              <Text
+                              <Text accessibilityRole="header"
                                 style={[
                                   styles.sectionTitle,
                                   {
@@ -6233,7 +6235,7 @@ export default function ProcedureDetailScreen() {
                             }}
                           >
                             <Ionicons name="search" size={20} color="#1E88E5" />
-                            <Text
+                            <Text accessibilityRole="header"
                               style={[
                                 styles.sectionTitle,
                                 { marginBottom: 0, color: "#1565C0" },
@@ -6366,7 +6368,7 @@ export default function ProcedureDetailScreen() {
                               size={20}
                               color="#7B1FA2"
                             />
-                            <Text
+                            <Text accessibilityRole="header"
                               style={[
                                 styles.sectionTitle,
                                 { marginBottom: 0, color: "#6A1B9A" },
@@ -6574,7 +6576,7 @@ export default function ProcedureDetailScreen() {
                                 size={20}
                                 color="#E91E63"
                               />
-                              <Text
+                              <Text accessibilityRole="header"
                                 style={[
                                   styles.sectionTitle,
                                   {
@@ -6705,10 +6707,10 @@ export default function ProcedureDetailScreen() {
                           style={styles.section}
                           data-testid="ios-file-section"
                         >
-                          <Text style={styles.sectionTitle}>
+                          <Text accessibilityRole="header" style={styles.sectionTitle}>
                             IOS or Intra-oral Photos
                           </Text>
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             style={styles.cbctFileRow}
                             onPress={async () => {
                               try {
@@ -6743,7 +6745,7 @@ export default function ProcedureDetailScreen() {
                           style={styles.section}
                           data-testid="cbct-file-section"
                         >
-                          <Text style={styles.sectionTitle}>CBCT Reports</Text>
+                          <Text accessibilityRole="header" style={styles.sectionTitle}>CBCT Reports</Text>
                           {procedure.cbct_files?.length > 0 ? (
                             procedure.cbct_files.map((f: any, idx: number) => {
                               const fileUrl = cbctToken
@@ -6812,7 +6814,7 @@ export default function ProcedureDetailScreen() {
                                       {f.original_name}
                                     </Text>
                                   </View>
-                                  <TouchableOpacity
+                                  <TouchableOpacity accessibilityRole="button"
                                     style={{
                                       backgroundColor: "#4CAF50",
                                       borderRadius: 8,
@@ -6859,7 +6861,7 @@ export default function ProcedureDetailScreen() {
                               );
                             })
                           ) : (
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               style={{
                                 flexDirection: "row",
                                 alignItems: "center",
@@ -6956,7 +6958,7 @@ export default function ProcedureDetailScreen() {
                                 size={20}
                                 color="#D32F2F"
                               />
-                              <Text
+                              <Text accessibilityRole="header"
                                 style={[
                                   styles.sectionTitle,
                                   { marginBottom: 0, color: "#B71C1C" },
@@ -7151,7 +7153,7 @@ export default function ProcedureDetailScreen() {
                                       {canEditField() &&
                                         !rowEditing &&
                                         factor && (
-                                          <TouchableOpacity
+                                          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit"
                                             onPress={handleStartRowEdit}
                                             style={{ padding: 4 }}
                                             data-testid={`edit-medical-${key}`}
@@ -7179,7 +7181,7 @@ export default function ProcedureDetailScreen() {
                                             const selected =
                                               rowEditValue === opt;
                                             return (
-                                              <TouchableOpacity
+                                              <TouchableOpacity accessibilityRole="button"
                                                 key={opt}
                                                 onPress={() =>
                                                   setEditValues((prev) => ({
@@ -7222,7 +7224,7 @@ export default function ProcedureDetailScreen() {
                                             marginTop: 8,
                                           }}
                                         >
-                                          <TouchableOpacity
+                                          <TouchableOpacity accessibilityRole="button"
                                             onPress={handleSaveRow}
                                             disabled={saving}
                                             style={{
@@ -7257,7 +7259,7 @@ export default function ProcedureDetailScreen() {
                                               Save
                                             </Text>
                                           </TouchableOpacity>
-                                          <TouchableOpacity
+                                          <TouchableOpacity accessibilityRole="button"
                                             onPress={cancelEdit}
                                             style={{
                                               backgroundColor: "#F44336",
@@ -7419,7 +7421,7 @@ export default function ProcedureDetailScreen() {
                                       </View>
                                     )}
                                     {canEditField() && !asaEditing && (
-                                      <TouchableOpacity
+                                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit"
                                         onPress={() =>
                                           startEdit(asaKey, asaVal)
                                         }
@@ -7449,7 +7451,7 @@ export default function ProcedureDetailScreen() {
                                         {ASA_CLASSES.map((c) => {
                                           const sel = asaEditVal === c.cls;
                                           return (
-                                            <TouchableOpacity
+                                            <TouchableOpacity accessibilityRole="button"
                                               key={c.cls}
                                               onPress={() =>
                                                 setEditValues((prev) => ({
@@ -7494,7 +7496,7 @@ export default function ProcedureDetailScreen() {
                                           marginTop: 8,
                                         }}
                                       >
-                                        <TouchableOpacity
+                                        <TouchableOpacity accessibilityRole="button"
                                           onPress={saveAsa}
                                           disabled={saving}
                                           style={{
@@ -7531,7 +7533,7 @@ export default function ProcedureDetailScreen() {
                                             Save
                                           </Text>
                                         </TouchableOpacity>
-                                        <TouchableOpacity
+                                        <TouchableOpacity accessibilityRole="button"
                                           onPress={cancelEdit}
                                           style={{
                                             backgroundColor: "#F44336",
@@ -7692,7 +7694,7 @@ export default function ProcedureDetailScreen() {
 
                       {procedure.bone_graft_specifications && (
                         <View style={styles.section}>
-                          <Text style={styles.sectionTitle}>
+                          <Text accessibilityRole="header" style={styles.sectionTitle}>
                             Bone Graft/Membrane
                           </Text>
                           <Text style={styles.specText}>
@@ -7704,7 +7706,7 @@ export default function ProcedureDetailScreen() {
                       {(procedure.implant_region ||
                         procedure.implant_company) && (
                         <View style={styles.section}>
-                          <Text style={styles.sectionTitle}>
+                          <Text accessibilityRole="header" style={styles.sectionTitle}>
                             Implant Details
                           </Text>
                           {procedure.implant_region && (
@@ -7748,7 +7750,7 @@ export default function ProcedureDetailScreen() {
                               size={20}
                               color="#FF9800"
                             />
-                            <Text
+                            <Text accessibilityRole="header"
                               style={[
                                 styles.sectionTitle,
                                 { marginBottom: 0, color: "#E65100" },
@@ -8034,7 +8036,7 @@ export default function ProcedureDetailScreen() {
                       )}
                       {procedure.remark && (
                         <View style={styles.section}>
-                          <Text style={styles.sectionTitle}>
+                          <Text accessibilityRole="header" style={styles.sectionTitle}>
                             Phase 1 Remarks
                           </Text>
                           <Text style={styles.specText}>
@@ -8053,7 +8055,7 @@ export default function ProcedureDetailScreen() {
                           style={styles.section}
                           data-testid="phase1-approval-comments"
                         >
-                          <Text style={styles.sectionTitle}>
+                          <Text accessibilityRole="header" style={styles.sectionTitle}>
                             Phase 1 Approval Comments
                           </Text>
                           {procedure.phase1_supervisor_notes && (
@@ -8144,7 +8146,7 @@ export default function ProcedureDetailScreen() {
                 return (
                   <>
                     {/* Phase 2 Accordion Header */}
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       onPress={() => togglePhase("p2")}
                       activeOpacity={0.7}
                       style={{
@@ -8605,7 +8607,7 @@ export default function ProcedureDetailScreen() {
                                   size={20}
                                   color="#FF6D00"
                                 />
-                                <Text
+                                <Text accessibilityRole="header"
                                   style={[
                                     styles.sectionTitle,
                                     { marginBottom: 0, color: "#E65100" },
@@ -9432,7 +9434,7 @@ export default function ProcedureDetailScreen() {
                                             {f.original_name}
                                           </Text>
                                         </View>
-                                        <TouchableOpacity
+                                        <TouchableOpacity accessibilityRole="button"
                                           style={{
                                             backgroundColor: "#4CAF50",
                                             borderRadius: 8,
@@ -9574,7 +9576,7 @@ export default function ProcedureDetailScreen() {
                                           }
                                         </Text>
                                       </View>
-                                      <TouchableOpacity
+                                      <TouchableOpacity accessibilityRole="button"
                                         style={{
                                           backgroundColor: "#4CAF50",
                                           borderRadius: 8,
@@ -9812,7 +9814,7 @@ export default function ProcedureDetailScreen() {
               if (!hasNotes) {
                 if (!phase2Approved) return null;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={{
                       flexDirection: "row",
                       alignItems: "center",
@@ -9854,7 +9856,7 @@ export default function ProcedureDetailScreen() {
                   ]}
                   testID="ai-surgical-summary-section"
                 >
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
                     onPress={() => setAiSurgicalOpen(!aiSurgicalOpen)}
                     disabled={editingAiSurgical}
@@ -9868,7 +9870,7 @@ export default function ProcedureDetailScreen() {
                   </TouchableOpacity>
                   {open && !editingAiSurgical && (
                     <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end", marginTop: 8, marginBottom: 8 }}>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit"
                         onPress={() => {
                           setAiSurgicalDraft(procedure.ai_surgical_notes || "");
                           setEditingAiSurgical(true);
@@ -9878,7 +9880,7 @@ export default function ProcedureDetailScreen() {
                       >
                         <Ionicons name="pencil" size={16} color="#3F51B5" />
                       </TouchableOpacity>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh"
                         onPress={() =>
                           Alert.alert(
                             "Regenerate Summary",
@@ -9950,7 +9952,7 @@ export default function ProcedureDetailScreen() {
                           marginTop: 10,
                         }}
                       >
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           onPress={() => {
                             setEditingAiSurgical(false);
                             setAiSurgicalDraft("");
@@ -9974,7 +9976,7 @@ export default function ProcedureDetailScreen() {
                             Cancel
                           </Text>
                         </TouchableOpacity>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           onPress={() =>
                             saveAiSummary("surgical_notes", aiSurgicalDraft)
                           }
@@ -10012,7 +10014,7 @@ export default function ProcedureDetailScreen() {
             {/* Legacy Phase 2 remark (for older procedures without phase2_data) */}
             {!procedure.phase2_data && procedure.phase2_remark && (
               <View style={styles.section} data-testid="phase2-remark-section">
-                <Text style={styles.sectionTitle}>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>
                   Phase 2 - Post-Surgical Notes
                 </Text>
                 <Text style={styles.specText}>{procedure.phase2_remark}</Text>
@@ -10030,7 +10032,7 @@ export default function ProcedureDetailScreen() {
                 return (
                   <>
                     {/* Phase 3 Accordion Header */}
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       onPress={() => togglePhase("p3")}
                       activeOpacity={0.7}
                       style={{
@@ -10159,7 +10161,7 @@ export default function ProcedureDetailScreen() {
                             size={22}
                             color="#2E7D32"
                           />
-                          <Text
+                          <Text accessibilityRole="header"
                             style={[
                               styles.sectionTitle,
                               {
@@ -10178,7 +10180,7 @@ export default function ProcedureDetailScreen() {
                         ISQs + IOPAs and generates a printable A4 summary. */}
                           {procedure.phase3_data && (
                             <View style={{ flexDirection: "row", gap: 8, marginBottom: 12, justifyContent: "flex-end" }} testID="phase3-handoff-actions">
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button"
                                 onPress={async () => {
                                   try {
                                     await generatePhase3HandoffPDF(procedure);
@@ -10214,7 +10216,7 @@ export default function ProcedureDetailScreen() {
                                   Hand-off PDF
                                 </Text>
                               </TouchableOpacity>
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button"
                                 onPress={async () => {
                                   try {
                                     await printPhase3HandoffPDF(procedure);
@@ -10797,7 +10799,7 @@ export default function ProcedureDetailScreen() {
                                           {f.original_name}
                                         </Text>
                                       </View>
-                                      <TouchableOpacity
+                                      <TouchableOpacity accessibilityRole="button"
                                         style={{
                                           backgroundColor: "#4CAF50",
                                           borderRadius: 8,
@@ -10968,7 +10970,7 @@ export default function ProcedureDetailScreen() {
                         ]}
                         data-testid="smart-planner-section"
                       >
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           onPress={() => {
                             if (smartPlannerReport) {
                               setShowSmartPlanner(!showSmartPlanner);
@@ -11743,7 +11745,7 @@ export default function ProcedureDetailScreen() {
                             )}
 
                             {/* Regenerate button */}
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               onPress={generateSmartPlanner}
                               disabled={smartPlannerLoading}
                               style={{
@@ -11808,7 +11810,7 @@ export default function ProcedureDetailScreen() {
                 return (
                   <>
                     {/* Phase 4 Accordion Header */}
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       onPress={() => togglePhase("p4")}
                       activeOpacity={0.7}
                       style={{
@@ -11942,7 +11944,7 @@ export default function ProcedureDetailScreen() {
                                 size={22}
                                 color="#FF6F00"
                               />
-                              <Text
+                              <Text accessibilityRole="header"
                                 style={[
                                   styles.sectionTitle,
                                   {
@@ -12222,7 +12224,7 @@ export default function ProcedureDetailScreen() {
                                   size={20}
                                   color="#6A1B9A"
                                 />
-                                <Text
+                                <Text accessibilityRole="header"
                                   style={[
                                     styles.sectionTitle,
                                     {
@@ -12237,7 +12239,7 @@ export default function ProcedureDetailScreen() {
                                 {/* iter-209: replaced the always-on helper text with a tappable
                   i-circle that explains the slip in an Alert on demand —
                   keeps the card visually compact for repeat visits. */}
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button"
                                   onPress={() =>
                                     Alert.alert(
                                       "Lab Prescription",
@@ -12291,7 +12293,7 @@ export default function ProcedureDetailScreen() {
                                         (optional, up to 150 words)
                                       </Text>
                                     </Text>
-                                    <TextInput
+                                    <TextInput accessibilityLabel="Note to the Lab"
                                       multiline
                                       numberOfLines={4}
                                       value={labSlipNote}
@@ -12363,7 +12365,7 @@ export default function ProcedureDetailScreen() {
                                 />
                               )}
 
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button"
                                 style={{
                                   backgroundColor: "#6A1B9A",
                                   paddingVertical: 12,
@@ -12447,7 +12449,7 @@ export default function ProcedureDetailScreen() {
                                 size={22}
                                 color="#AD1457"
                               />
-                              <Text
+                              <Text accessibilityRole="header"
                                 style={[
                                   styles.sectionTitle,
                                   {
@@ -12671,7 +12673,7 @@ export default function ProcedureDetailScreen() {
 
             {procedure.stage2_surgical_remark && !procedure.phase3_data && (
               <View style={styles.section}>
-                <Text style={styles.sectionTitle}>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>
                   Phase 3 Surgical Remarks
                 </Text>
                 <Text style={styles.specText}>
@@ -12683,7 +12685,7 @@ export default function ProcedureDetailScreen() {
             {procedure.stage2_prosthetic_remark &&
               !procedure.phase4_step1_data && (
                 <View style={styles.section}>
-                  <Text style={styles.sectionTitle}>
+                  <Text accessibilityRole="header" style={styles.sectionTitle}>
                     Phase 4 Prosthetic Remarks
                   </Text>
                   <Text style={styles.specText}>
@@ -12694,7 +12696,7 @@ export default function ProcedureDetailScreen() {
 
             {procedure.rejection_reason && (
               <View style={[styles.section, styles.rejectionSection]}>
-                <Text style={styles.sectionTitle}>Rejection Reason</Text>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>Rejection Reason</Text>
                 <Text style={styles.rejectionText}>
                   {procedure.rejection_reason}
                 </Text>
@@ -12703,7 +12705,7 @@ export default function ProcedureDetailScreen() {
 
             {procedure.stage2_surgical_rejection_reason && (
               <View style={[styles.section, styles.rejectionSection]}>
-                <Text style={styles.sectionTitle}>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>
                   Phase 3 - Rejection Reason
                 </Text>
                 <Text style={styles.rejectionText}>
@@ -12724,7 +12726,7 @@ export default function ProcedureDetailScreen() {
 
             {procedure.stage2_prosthetic_rejection_reason && (
               <View style={[styles.section, styles.rejectionSection]}>
-                <Text style={styles.sectionTitle}>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>
                   Phase 4 - Rejection Reason
                 </Text>
                 <Text style={styles.rejectionText}>
@@ -12808,7 +12810,7 @@ export default function ProcedureDetailScreen() {
               >
                 {procedure.patient_consent_form ? (
                   <>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={styles.phase2Button}
                       onPress={() =>
                         router.push(`/procedures/submit-phase2/${id}`)
@@ -12865,7 +12867,7 @@ export default function ProcedureDetailScreen() {
                       )}
                   </>
                 ) : (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[
                       styles.phase2Button,
                       {
@@ -13091,7 +13093,7 @@ export default function ProcedureDetailScreen() {
                   </View>
                   {user?.role !== "nurse" && procedure.ai_case_summary && (
                     <View style={{ flexDirection: "row", gap: 8 }}>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit"
                         onPress={() => {
                           setAiClinicalDraft(procedure.ai_case_summary || "");
                           setEditingAiClinical(true);
@@ -13171,7 +13173,7 @@ export default function ProcedureDetailScreen() {
                     marginTop: 10,
                   }}
                 >
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     onPress={() => {
                       setEditingAiClinical(false);
                       setAiClinicalDraft("");
@@ -13195,7 +13197,7 @@ export default function ProcedureDetailScreen() {
                       Cancel
                     </Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     onPress={() =>
                       saveAiSummary("case_summary", aiClinicalDraft)
                     }
@@ -13229,7 +13231,7 @@ export default function ProcedureDetailScreen() {
 
             {/* Edit History Footer — tappable, opens full timeline modal. Visible to all viewers including students. */}
             {procedure.last_edited_by && procedure.last_edited_at && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.editHistoryFooter}
                 onPress={() => setShowEditHistory(true)}
                 activeOpacity={0.7}
@@ -13333,7 +13335,7 @@ export default function ProcedureDetailScreen() {
                     Edit Patient Consent Form
                   </Text>
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear"
                   onPress={() => setShowInchargeConsentEdit(false)}
                   style={{ padding: 4 }}
                   testID="close-incharge-consent-edit"
@@ -13342,7 +13344,7 @@ export default function ProcedureDetailScreen() {
                 </TouchableOpacity>
               </View>
               <View style={{ padding: 16, gap: 10 }}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[
                     styles.consentActionBtn,
                     styles.consentActionBtnSecondary,
@@ -13359,7 +13361,7 @@ export default function ProcedureDetailScreen() {
                     Reprint Consent Form
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[
                     styles.consentActionBtn,
                     styles.consentActionBtnPrimary,
@@ -13454,7 +13456,7 @@ export default function ProcedureDetailScreen() {
                     Edit History
                   </Text>
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear"
                   onPress={() => setShowEditHistory(false)}
                   style={{ padding: 4 }}
                   data-testid="close-edit-history"
@@ -13633,7 +13635,7 @@ export default function ProcedureDetailScreen() {
                 )}
               </ScrollView>
               {/* Close button */}
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={() => setShowEditHistory(false)}
                 style={{
                   marginHorizontal: 20,
@@ -13693,7 +13695,7 @@ export default function ProcedureDetailScreen() {
                 />
               )}
               {canViewAiSummary() && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[
                     styles.barButtonCompact,
                     { backgroundColor: "#0D47A1" },
@@ -13839,7 +13841,7 @@ export default function ProcedureDetailScreen() {
                     Ask Implanr AI
                   </Text>
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                   onPress={() => setAiChatVisible(false)}
                   data-testid="ai-chat-close"
                 >
@@ -13939,7 +13941,7 @@ export default function ProcedureDetailScreen() {
                   backgroundColor: "#FAFAFA",
                 }}
               >
-                <TextInput
+                <TextInput accessibilityLabel="Ask about this case"
                   style={{
                     flex: 1,
                     backgroundColor: "#FFF",
@@ -13958,7 +13960,7 @@ export default function ProcedureDetailScreen() {
                   multiline
                   data-testid="ai-chat-input"
                 />
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send"
                   style={{
                     marginLeft: 8,
                     width: 42,
@@ -14196,7 +14198,7 @@ function InfoRow({
                         editValue.includes(opt.value)
                       : editValue === opt.value;
                     return (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         key={opt.value}
                         onPress={() => {
                           if (pickerCfg.multi) {
@@ -14234,7 +14236,7 @@ function InfoRow({
                   })}
                 </View>
                 {pickerCfg.otherKey && editValue === "Other" && (
-                  <TextInput
+                  <TextInput accessibilityLabel="Describe the option"
                     style={{
                       marginTop: 8,
                       borderWidth: 1,
@@ -14266,7 +14268,7 @@ function InfoRow({
                     marginTop: 8,
                   }}
                 >
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     onPress={handleSave}
                     style={{
                       backgroundColor: "#4CAF50",
@@ -14290,7 +14292,7 @@ function InfoRow({
                       Save
                     </Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     onPress={handleCancel}
                     style={{
                       backgroundColor: "#F44336",
@@ -14337,7 +14339,7 @@ function InfoRow({
                   keyboardType={isNumericField ? "decimal-pad" : "default"}
                   autoFocus
                 />
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Save"
                   onPress={handleSave}
                   style={{
                     backgroundColor: "#4CAF50",
@@ -14352,7 +14354,7 @@ function InfoRow({
                     <Ionicons name="checkmark" size={16} color="#FFF" />
                   )}
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                   onPress={handleCancel}
                   style={{
                     backgroundColor: "#F44336",
@@ -14372,7 +14374,7 @@ function InfoRow({
           </View>
         )}
         {showPencil && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit"
             onPress={handleStartEdit}
             style={{ padding: 4 }}
             data-testid={`edit-field-${key}`}

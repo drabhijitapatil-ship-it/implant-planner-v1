@@ -140,12 +140,12 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
       {files.map((f) => (
         <View key={f.file_id} style={s.fileRow} testID={`scan-file-${f.file_id}`}>
           <Ionicons name={(EXT_ICON[f.ext] || 'document-outline') as any} size={20} color="#455A64" />
-          <TouchableOpacity style={{ flex: 1 }} onPress={() => openFile(f)}>
+          <TouchableOpacity accessibilityRole="button" style={{ flex: 1 }} onPress={() => openFile(f)}>
             <Text style={s.fileName} numberOfLines={1}>{f.name}</Text>
             <Text style={s.fileMeta}>{fmtBytes(f.size)} · {f.uploaded_by_name || ''} · {String(f.uploaded_at || '').slice(0, 10)}</Text>
           </TouchableOpacity>
           {canEdit ? (
-            <TouchableOpacity onPress={() => remove(f)} style={s.iconBtn} testID={`scan-file-remove-${f.file_id}`}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => remove(f)} style={s.iconBtn} testID={`scan-file-remove-${f.file_id}`}>
               <Ionicons name="trash-outline" size={18} color="#C62828" />
             </TouchableOpacity>
           ) : null}
@@ -160,11 +160,11 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
               <View style={s.track}><View style={[s.fill, { width: `${Math.round(u.progress * 100)}%` }]} /></View>
             )}
           </View>
-          {u.error ? <TouchableOpacity onPress={() => setUploads((x) => x.filter((y) => y.name !== u.name))} style={s.iconBtn}><Ionicons name="close" size={18} color="#999" /></TouchableOpacity> : <Text style={s.fileMeta}>{Math.round(u.progress * 100)}%</Text>}
+          {u.error ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setUploads((x) => x.filter((y) => y.name !== u.name))} style={s.iconBtn}><Ionicons name="close" size={18} color="#999" /></TouchableOpacity> : <Text style={s.fileMeta}>{Math.round(u.progress * 100)}%</Text>}
         </View>
       ))}
       {canEdit ? (
-        <TouchableOpacity style={s.attachBtn} onPress={attach} testID="scan-attach-btn">
+        <TouchableOpacity accessibilityRole="button" style={s.attachBtn} onPress={attach} testID="scan-attach-btn">
           <Ionicons name="attach" size={18} color="#1565C0" />
           <Text style={s.attachTxt}>Attach scan files</Text>
         </TouchableOpacity>
@@ -175,15 +175,15 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
         <Ionicons name="link-outline" size={18} color="#455A64" />
         {editingLink ? (
           <>
-            <TextInput style={s.linkInput} value={link} onChangeText={setLink} placeholder="Medit Link / 3Shape Communicate / iTero / Drive URL" placeholderTextColor="#999" autoCapitalize="none" autoCorrect={false} testID="scan-link-input" />
-            <TouchableOpacity onPress={saveLink} style={s.iconBtn} disabled={savingLink} testID="scan-link-save">{savingLink ? <ActivityIndicator size="small" /> : <Ionicons name="checkmark" size={20} color="#2E7D32" />}</TouchableOpacity>
+            <TextInput accessibilityLabel="Medit Link / 3Shape Communicate / iTero / Drive URL" style={s.linkInput} value={link} onChangeText={setLink} placeholder="Medit Link / 3Shape Communicate / iTero / Drive URL" placeholderTextColor="#999" autoCapitalize="none" autoCorrect={false} testID="scan-link-input" />
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Save" onPress={saveLink} style={s.iconBtn} disabled={savingLink} testID="scan-link-save">{savingLink ? <ActivityIndicator size="small" /> : <Ionicons name="checkmark" size={20} color="#2E7D32" />}</TouchableOpacity>
           </>
         ) : (
           <>
-            <TouchableOpacity style={{ flex: 1 }} onPress={() => data.scan_portal_link && Linking.openURL(data.scan_portal_link)} disabled={!data.scan_portal_link}>
+            <TouchableOpacity accessibilityRole="button" style={{ flex: 1 }} onPress={() => data.scan_portal_link && Linking.openURL(data.scan_portal_link)} disabled={!data.scan_portal_link}>
               <Text style={[s.fileName, !data.scan_portal_link && { color: '#999', fontWeight: '400' }]} numberOfLines={1}>{data.scan_portal_link || 'No scanner portal link'}</Text>
             </TouchableOpacity>
-            {canEdit ? <TouchableOpacity onPress={() => setEditingLink(true)} style={s.iconBtn} testID="scan-link-edit"><Ionicons name="create-outline" size={18} color="#1565C0" /></TouchableOpacity> : null}
+            {canEdit ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" onPress={() => setEditingLink(true)} style={s.iconBtn} testID="scan-link-edit"><Ionicons name="create-outline" size={18} color="#1565C0" /></TouchableOpacity> : null}
           </>
         )}
       </View>
@@ -201,10 +201,10 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
               <Text style={s.hint}>Valid until {String(share.expires_at).slice(0, 10)} · {share.downloads || 0} download(s) · slip {share.has_slip ? 'attached' : 'not attached yet — tap Generate Lab Slip'}</Text>
               {(share.emails_sent || []).length ? <Text style={s.hint}>Emailed to {share.emails_sent.map((e: any) => e.lab_name).join(', ')}</Text> : null}
               <View style={s.btnRow}>
-                <TouchableOpacity style={s.smallBtn} onPress={copy} testID="lab-share-copy"><Ionicons name="copy-outline" size={15} color="#4527A0" /><Text style={s.smallTxt}>Copy</Text></TouchableOpacity>
-                <TouchableOpacity style={s.smallBtn} onPress={() => Linking.openURL(share.url)} testID="lab-share-open"><Ionicons name="open-outline" size={15} color="#4527A0" /><Text style={s.smallTxt}>Preview</Text></TouchableOpacity>
-                {canShare ? <TouchableOpacity style={[s.smallBtn, { backgroundColor: '#4527A0' }]} onPress={openLabs} testID="lab-email-btn"><Ionicons name="mail-outline" size={15} color="#FFF" /><Text style={[s.smallTxt, { color: '#FFF' }]}>Email lab</Text></TouchableOpacity> : null}
-                {canEdit ? <TouchableOpacity style={[s.smallBtn, { backgroundColor: '#FFEBEE' }]} onPress={revoke} disabled={busy} testID="lab-share-revoke"><Ionicons name="ban-outline" size={15} color="#C62828" /><Text style={[s.smallTxt, { color: '#C62828' }]}>Revoke</Text></TouchableOpacity> : null}
+                <TouchableOpacity accessibilityRole="button" style={s.smallBtn} onPress={copy} testID="lab-share-copy"><Ionicons name="copy-outline" size={15} color="#4527A0" /><Text style={s.smallTxt}>Copy</Text></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" style={s.smallBtn} onPress={() => Linking.openURL(share.url)} testID="lab-share-open"><Ionicons name="open-outline" size={15} color="#4527A0" /><Text style={s.smallTxt}>Preview</Text></TouchableOpacity>
+                {canShare ? <TouchableOpacity accessibilityRole="button" style={[s.smallBtn, { backgroundColor: '#4527A0' }]} onPress={openLabs} testID="lab-email-btn"><Ionicons name="mail-outline" size={15} color="#FFF" /><Text style={[s.smallTxt, { color: '#FFF' }]}>Email lab</Text></TouchableOpacity> : null}
+                {canEdit ? <TouchableOpacity accessibilityRole="button" style={[s.smallBtn, { backgroundColor: '#FFEBEE' }]} onPress={revoke} disabled={busy} testID="lab-share-revoke"><Ionicons name="ban-outline" size={15} color="#C62828" /><Text style={[s.smallTxt, { color: '#C62828' }]}>Revoke</Text></TouchableOpacity> : null}
               </View>
             </>
           ) : (
@@ -212,7 +212,7 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
               <Text style={s.hint}>Generating the Lab Slip creates a 30-day secure link + QR code so the lab can download the slip and scan files without logging in.</Text>
               {canShare ? (
                 <View style={s.btnRow}>
-                  <TouchableOpacity style={[s.smallBtn, { backgroundColor: '#4527A0' }]} onPress={createLink} disabled={busy} testID="lab-share-create">
+                  <TouchableOpacity accessibilityRole="button" style={[s.smallBtn, { backgroundColor: '#4527A0' }]} onPress={createLink} disabled={busy} testID="lab-share-create">
                     {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Ionicons name="link" size={15} color="#FFF" />}
                     <Text style={[s.smallTxt, { color: '#FFF' }]}>Create lab link</Text>
                   </TouchableOpacity>
@@ -229,12 +229,12 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
             <View style={s.head}>
               <Text style={s.title}>Email lab</Text>
               <View style={{ flex: 1 }} />
-              <TouchableOpacity onPress={() => setLabsOpen(false)} style={s.iconBtn}><Ionicons name="close" size={22} color="#666" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setLabsOpen(false)} style={s.iconBtn}><Ionicons name="close" size={22} color="#666" /></TouchableOpacity>
             </View>
             <Text style={s.hint}>The lab receives the secure link (slip + files). Labs are managed by the Implant In-Charge.</Text>
             <ScrollView style={{ maxHeight: 320 }}>
               {labs.length === 0 ? <Text style={[s.hint, { marginTop: 12 }]}>No labs in the directory yet. Ask the Implant In-Charge to add one (Profile → Compliance → Lab directory).</Text> : labs.map((lab) => (
-                <TouchableOpacity key={lab.id} style={s.labRow} onPress={() => sendEmail(lab)} disabled={!!sending} testID={`lab-pick-${lab.id}`}>
+                <TouchableOpacity accessibilityRole="button" key={lab.id} style={s.labRow} onPress={() => sendEmail(lab)} disabled={!!sending} testID={`lab-pick-${lab.id}`}>
                   <Ionicons name="business-outline" size={20} color="#4527A0" />
                   <View style={{ flex: 1 }}>
                     <Text style={s.fileName}>{lab.name}</Text>

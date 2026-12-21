@@ -176,7 +176,7 @@ export default function CalendarPicker({
     <View style={compact ? cs.calCompact : cs.calendar}>
       {/* Header — chevrons + tappable title that drills up a level */}
       <View style={cs.calHeader}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back"
           onPress={() => {
             if (view === "day") prevMonth();
             else if (view === "month")
@@ -189,7 +189,7 @@ export default function CalendarPicker({
           <Ionicons name="chevron-back" size={18} color="#1A73E8" />
         </TouchableOpacity>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => {
             if (view === "day") setView("month");
             else if (view === "month") {
@@ -211,7 +211,7 @@ export default function CalendarPicker({
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open"
           onPress={() => {
             if (view === "day") nextMonth();
             else if (view === "month")
@@ -242,7 +242,7 @@ export default function CalendarPicker({
               const selected = isSelected(day);
               const todayFlag = isToday(day);
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={idx}
                   disabled={disabled}
                   onPress={() => selectDate(day)}
@@ -284,7 +284,7 @@ export default function CalendarPicker({
             const isThisMonth =
               viewYear === today.getFullYear() && mi === today.getMonth();
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={mn}
                 disabled={disabled}
                 onPress={() => {
@@ -323,7 +323,7 @@ export default function CalendarPicker({
             const selected = selYear === y;
             const isThisYear = y === today.getFullYear();
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={y}
                 disabled={disabled}
                 onPress={() => {
@@ -356,7 +356,7 @@ export default function CalendarPicker({
 
       {compact && (
         <View style={cs.modalFooter}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={clear}
             style={cs.footerBtn}
             testID={`${testID || "calendar"}-modal-clear`}
@@ -364,7 +364,7 @@ export default function CalendarPicker({
             <Ionicons name="trash-outline" size={14} color="#78909C" />
             <Text style={cs.footerBtnTxt}>Clear</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={jumpToToday}
             style={[cs.footerBtn, { backgroundColor: "#E3F2FD" }]}
             testID={`${testID || "calendar"}-modal-today`}
@@ -376,7 +376,7 @@ export default function CalendarPicker({
               Today
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => {
               setOpen(false);
               setView("day");
@@ -403,7 +403,7 @@ export default function CalendarPicker({
           {required && <Text style={{ color: "#DC3545" }}> *</Text>}
         </Text>
       ) : null}
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={compact ? (variant === "standard" ? cs.triggerCompactStandard : cs.triggerCompact) : cs.trigger}
         onPress={() => setOpen(!open)}
         testID={testID || "calendar-trigger"}
@@ -420,7 +420,7 @@ export default function CalendarPicker({
         </Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
           {value ? (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear"
               onPress={(e) => {
                 e.stopPropagation();
                 clear();
@@ -451,14 +451,14 @@ export default function CalendarPicker({
             setView("day");
           }}
         >
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={cs.backdrop}
             onPress={() => {
               setOpen(false);
               setView("day");
             }}
           >
-            <Pressable
+            <Pressable accessible={false}
               onPress={(e) => e.stopPropagation()}
               style={cs.modalCenter}
             >

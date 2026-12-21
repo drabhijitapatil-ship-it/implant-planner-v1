@@ -112,7 +112,7 @@ export default function AugmentationChecklist({
           </Text>
         </View>
              {!readOnly && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[s.regenBtn, regenerating && { opacity: 0.5 }]}
           onPress={regenerate}
           disabled={regenerating}

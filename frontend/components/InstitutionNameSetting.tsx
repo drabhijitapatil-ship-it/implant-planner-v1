@@ -47,7 +47,7 @@ export default function InstitutionNameSetting() {
           maxLength={120}
           testID="institution-name-input"
         />
-        <TouchableOpacity style={[styles.btn, !dirty && styles.btnDisabled]} onPress={save} disabled={!dirty || saving} testID="institution-save-btn">
+        <TouchableOpacity accessibilityRole="button" style={[styles.btn, !dirty && styles.btnDisabled]} onPress={save} disabled={!dirty || saving} testID="institution-save-btn">
           {saving ? <ActivityIndicator color="#FFF" size="small" /> : <Text style={styles.btnText}>Save</Text>}
         </TouchableOpacity>
       </View>

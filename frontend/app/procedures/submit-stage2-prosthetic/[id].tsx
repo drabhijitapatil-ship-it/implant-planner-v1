@@ -938,7 +938,7 @@ export default function Phase4Step1Screen() {
       <Text style={s.label}>
         {label} {required && <Text style={{ color: "#DC3545" }}>*</Text>}
       </Text>
-      <TouchableOpacity style={s.dropdown} onPress={() => setOpen(!open)}>
+      <TouchableOpacity accessibilityRole="button" style={s.dropdown} onPress={() => setOpen(!open)}>
         <Text style={[s.dropdownText, !value && { color: "#999" }]}>
           {value || `Select...`}
         </Text>
@@ -951,7 +951,7 @@ export default function Phase4Step1Screen() {
       {open && (
         <ScrollView style={s.ddList} nestedScrollEnabled>
           {options.map((opt) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={opt}
               style={[s.ddItem, value === opt && s.ddItemActive]}
               onPress={() => {
@@ -992,7 +992,7 @@ export default function Phase4Step1Screen() {
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="construct-outline" size={20} color="#6A1B9A" />
-              <Text style={s.sectionTitle}>Final Prosthesis Selection</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Final Prosthesis Selection</Text>
             </View>
             {procedure && (
               <View
@@ -1085,7 +1085,7 @@ export default function Phase4Step1Screen() {
                           Prosthesis Type{" "}
                           <Text style={{ color: "#DC3545" }}>*</Text>
                         </Text>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           style={s.dropdown}
                           onPress={() => {
                             setPerImplantPlans((prev) =>
@@ -1126,7 +1126,7 @@ export default function Phase4Step1Screen() {
                         {plan.openProsthesis && (
                           <ScrollView style={s.ddList} nestedScrollEnabled>
                             {perImplantOptions.map((opt) => (
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button"
                                 key={opt}
                                 style={[
                                   s.ddItem,
@@ -1171,7 +1171,7 @@ export default function Phase4Step1Screen() {
                             Prosthetic Material{" "}
                             <Text style={{ color: "#DC3545" }}>*</Text>
                           </Text>
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button"
                             style={s.dropdown}
                             onPress={() => {
                               setPerImplantPlans((prev) =>
@@ -1212,7 +1212,7 @@ export default function Phase4Step1Screen() {
                           {plan.openMaterial && (
                             <ScrollView style={s.ddList} nestedScrollEnabled>
                               {FP_MATERIAL_OPTIONS.map((opt) => (
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button"
                                   key={opt}
                                   style={[
                                     s.ddItem,
@@ -1406,7 +1406,7 @@ export default function Phase4Step1Screen() {
                       testID="fa-final-prosthetic-plan"
                     />
                     {faFinalProstheticPlan === "Other" && (
-                      <TextInput
+                      <TextInput accessibilityLabel="Describe the prosthetic plan"
                         style={s.textArea}
                         value={faFinalProstheticPlanOther}
                         onChangeText={setFaFinalProstheticPlanOther}
@@ -1442,7 +1442,7 @@ export default function Phase4Step1Screen() {
                       testID="zp-final-prosthetic-plan"
                     />
                     {zpFinalProstheticPlan === "Other" && (
-                      <TextInput
+                      <TextInput accessibilityLabel="Describe the prosthetic plan"
                         style={s.textArea}
                         value={zpFinalProstheticPlanOther}
                         onChangeText={setZpFinalProstheticPlanOther}
@@ -1508,7 +1508,7 @@ export default function Phase4Step1Screen() {
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="card-outline" size={20} color="#1565C0" />
-              <Text style={s.sectionTitle}>
+              <Text accessibilityRole="header" style={s.sectionTitle}>
                 Payment & Components <Text style={{ color: "#DC3545" }}>*</Text>
               </Text>
             </View>
@@ -1518,7 +1518,7 @@ export default function Phase4Step1Screen() {
               </Text>
               <View style={{ flexDirection: "row", gap: 6 }}>
                 {["Yes", "No"].map((opt) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={opt}
                     style={[
                       {
@@ -1569,7 +1569,7 @@ export default function Phase4Step1Screen() {
               </Text>
               <View style={{ flexDirection: "row", gap: 6 }}>
                 {["Yes", "No"].map((opt) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={opt}
                     style={[
                       {
@@ -1620,7 +1620,7 @@ export default function Phase4Step1Screen() {
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="scan-outline" size={20} color="#E65100" />
-              <Text style={s.sectionTitle}>Impressions</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Impressions</Text>
             </View>
             <Text style={s.label}>
               Select Impression Type <Text style={{ color: "#DC3545" }}>*</Text>
@@ -1638,7 +1638,7 @@ export default function Phase4Step1Screen() {
                   icon: "hand-left-outline",
                 },
               ].map((opt) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={opt.id}
                   style={[
                     s.impressionCard,
@@ -1720,7 +1720,7 @@ export default function Phase4Step1Screen() {
                   ].map((opt) => {
                     const active = conventionalTrayType === opt.id;
                     return (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         key={opt.id}
                         style={[
                           s.impressionCard,
@@ -1797,7 +1797,7 @@ export default function Phase4Step1Screen() {
                           {group.options.map((opt) => {
                             const active = impressionMaterial === opt;
                             return (
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button"
                                 key={opt}
                                 style={[
                                   s.impressionCard,
@@ -1839,7 +1839,7 @@ export default function Phase4Step1Screen() {
                           })}
                         </View>
                       ))}
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         style={[
                           s.impressionCard,
                           impressionMaterial === "Other" &&
@@ -1877,7 +1877,7 @@ export default function Phase4Step1Screen() {
                         )}
                       </TouchableOpacity>
                       {impressionMaterial === "Other" && (
-                        <TextInput
+                        <TextInput accessibilityLabel="Describe the impression material"
                           style={[
                             s.input,
                             {
@@ -1977,7 +1977,7 @@ export default function Phase4Step1Screen() {
                         {group.options.map((opt) => {
                           const active = group.selected.includes(opt);
                           return (
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button"
                               key={opt}
                               onPress={() => group.onPick(opt)}
                               style={{
@@ -2043,7 +2043,7 @@ export default function Phase4Step1Screen() {
                 size={20}
                 color="#E65100"
               />
-              <Text style={[s.sectionTitle, { color: "#E65100" }]}>
+              <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#E65100" }]}>
                 Shade Selection <Text style={{ color: "#DC3545" }}>*</Text>
               </Text>
             </View>
@@ -2087,7 +2087,7 @@ export default function Phase4Step1Screen() {
                   (optional — for the lab)
                 </Text>
               </Text>
-              <TextInput
+              <TextInput accessibilityLabel="Shade Selection Note"
                 style={[
                   s.input,
                   s.textArea,
@@ -2161,7 +2161,7 @@ export default function Phase4Step1Screen() {
                     size={20}
                     color="#0277BD"
                   />
-                  <Text style={s.sectionTitle}>Multi-Unit Abutments</Text>
+                  <Text accessibilityRole="header" style={s.sectionTitle}>Multi-Unit Abutments</Text>
                 </View>
                 <Text style={s.helperText}>
                   Override the angulation / cuff height per tooth if the
@@ -2170,7 +2170,7 @@ export default function Phase4Step1Screen() {
                 </Text>
 
                 {phase2HasMua && (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={s.copyMuaBtn}
                     onPress={copyFromPhase2}
                     testID="copy-mua-from-phase2-btn"
@@ -2222,7 +2222,7 @@ export default function Phase4Step1Screen() {
                             ? `Implant ${row.tooth}`
                             : `Implant ${idx + 1}`}
                         </Text>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete"
                           onPress={() => removeRow(idx)}
                           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                           testID={`mua-remove-${idx}`}
@@ -2237,7 +2237,7 @@ export default function Phase4Step1Screen() {
                       <View style={s.muaInputsRow}>
                         <View style={s.muaInputCell}>
                           <Text style={s.muaInputLabel}>Implant Site</Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Implant Site"
                             style={s.muaInput}
                             value={row.tooth}
                             onChangeText={(t) => update(idx, "tooth", t)}
@@ -2248,7 +2248,7 @@ export default function Phase4Step1Screen() {
                         </View>
                         <View style={s.muaInputCell}>
                           <Text style={s.muaInputLabel}>Angulation</Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Angulation"
                             style={s.muaInput}
                             value={row.angulation}
                             onChangeText={(t) => update(idx, "angulation", t)}
@@ -2260,7 +2260,7 @@ export default function Phase4Step1Screen() {
                         </View>
                         <View style={s.muaInputCell}>
                           <Text style={s.muaInputLabel}>Cuff Height (mm)</Text>
-                          <TextInput
+                          <TextInput accessibilityLabel="Cuff Height (mm)"
                             style={s.muaInput}
                             value={row.cuff_height}
                             onChangeText={(t) => update(idx, "cuff_height", t)}
@@ -2276,7 +2276,7 @@ export default function Phase4Step1Screen() {
                           MUA row is ticked, ensuring the Cuff Height /
                           Angulation values have been reviewed by the
                           prosthodontist. */}
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(row.confirmed) }}
                         style={s.muaConfirmRow}
                         onPress={() => {
                           setMuaTouched(true);
@@ -2311,7 +2311,7 @@ export default function Phase4Step1Screen() {
                   ))
                 )}
 
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={s.muaAddBtn}
                   onPress={addRow}
                   testID="mua-add-row-btn"
@@ -2335,11 +2335,11 @@ export default function Phase4Step1Screen() {
                 size={20}
                 color="#00695C"
               />
-              <Text style={s.sectionTitle}>Notes</Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Notes</Text>
             </View>
             <View style={s.field}>
               <Text style={s.label}>{notesLabel}</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Treatment planning notes, special considerations"
                 style={[s.input, s.textArea]}
                 value={studentNotes}
                 onChangeText={setStudentNotes}
@@ -2389,7 +2389,7 @@ export default function Phase4Step1Screen() {
                   Approved
                 </Text>
               </View>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={() => router.replace(`/procedures/${id}`)}
                 style={{ marginTop: 14 }}
                 testID="phase4-step1-view-case-link"
@@ -2438,7 +2438,7 @@ export default function Phase4Step1Screen() {
                         (optional, up to 150 words — included in the lab slip)
                       </Text>
                     </Text>
-                    <TextInput
+                    <TextInput accessibilityLabel="Note to the Lab"
                       multiline
                       numberOfLines={4}
                       value={labSlipNote}
@@ -2487,7 +2487,7 @@ export default function Phase4Step1Screen() {
 
               {/* iter-194: Generate Lab Slip — soft-saves (?save_only=true) and
                 opens the slip with the freshly-saved values + form Note. */}
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[
                   s.labSlipBtn,
                   (labSlipLoading ||
@@ -2531,7 +2531,7 @@ export default function Phase4Step1Screen() {
                   user?.id === procedure?.created_by_id;
                 return (
                   <>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[
                         s.submitBtn,
                         loading && { opacity: 0.6 },
@@ -2895,7 +2895,7 @@ function SCPickerRow({
         testID={testID}
       />
       {value === "Other" && (
-        <TextInput
+        <TextInput accessibilityLabel={`Describe the ${label.replace(/^\d+\.\s*/, "").toLowerCase()}…`}
           style={{
             borderWidth: 1,
             borderColor: "#CFD8DC",

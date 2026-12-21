@@ -99,7 +99,7 @@ export default function InchargeDrillDown() {
           )}
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              <Text style={s.headerTitle} numberOfLines={1}>{inchargeName}</Text>
+              <Text accessibilityRole="header" style={s.headerTitle} numberOfLines={1}>{inchargeName}</Text>
               {profile?.is_admin && (
                 <View style={s.adminBadge}>
                   <Ionicons name="star" size={9} color="#B8860B" />
@@ -144,7 +144,7 @@ export default function InchargeDrillDown() {
         <View style={s.section}>
           <View style={s.sectionHeader}>
             <Ionicons name="git-branch-outline" size={16} color="#00695C" />
-            <Text style={s.sectionTitle}>Department Case Pipeline</Text>
+            <Text accessibilityRole="header" style={s.sectionTitle}>Department Case Pipeline</Text>
           </View>
           <View style={s.pipelineRow}>
             <PhaseBar label="P1" value={pp.phase1} max={Math.max(1, pp.phase1, pp.phase2, pp.phase3, pp.phase4, pp.complete)} color="#90CAF9" />
@@ -159,7 +159,7 @@ export default function InchargeDrillDown() {
         <View style={s.section}>
           <View style={s.sectionHeader}>
             <Ionicons name="bar-chart-outline" size={16} color="#00695C" />
-            <Text style={s.sectionTitle}>Last 6 Months — Cases Completed</Text>
+            <Text accessibilityRole="header" style={s.sectionTitle}>Last 6 Months — Cases Completed</Text>
           </View>
           <View style={s.sparkRow}>
             {monthly.map((m, i) => (

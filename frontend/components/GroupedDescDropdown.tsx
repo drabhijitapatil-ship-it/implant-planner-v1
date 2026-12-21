@@ -75,7 +75,7 @@ export default function GroupedDescDropdown({
         </Text>
       )}
 
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         activeOpacity={0.85}
         style={[styles.trigger, disabled && { opacity: 0.5 }]}
         onPress={() => !disabled && setOpen(o => !o)}
@@ -137,7 +137,7 @@ function OptionRow({
   opt, selected, onPress,
 }: { opt: OptionDesc; selected: boolean; onPress: () => void }) {
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       activeOpacity={0.75}
       onPress={onPress}
       style={[styles.optionRow, selected && styles.optionRowActive]}

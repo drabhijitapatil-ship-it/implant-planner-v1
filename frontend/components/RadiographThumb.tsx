@@ -38,7 +38,7 @@ export default function RadiographThumb({ filename, testID, label }: Props) {
     }
   };
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       onPress={open}
       activeOpacity={0.8}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, padding: 10, backgroundColor: '#F1F8E9', borderRadius: 10, borderWidth: 1, borderColor: '#C5E1A5' }}

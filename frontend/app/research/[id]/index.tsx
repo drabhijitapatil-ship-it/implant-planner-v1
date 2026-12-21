@@ -90,7 +90,7 @@ export default function StudyDetail() {
   };
 
   const NavRow = ({ icon, label, sub, route, count }: { icon: IoniconsIconName; label: string; sub: string; route: string; count?: number }) => (
-    <TouchableOpacity style={s.navRow} onPress={() => router.push(route as any)} testID={`nav-${label.toLowerCase().replace(/\s+/g, '-')}`}>
+    <TouchableOpacity accessibilityRole="button" style={s.navRow} onPress={() => router.push(route as any)} testID={`nav-${label.toLowerCase().replace(/\s+/g, '-')}`}>
       <View style={s.navIcon}><Ionicons name={icon} size={18} color={RC.primary} /></View>
       <View style={{ flex: 1 }}>
         <Text style={u.strong}>{label}{count !== undefined ? <Text style={{ color: RC.sub, fontWeight: '600' }}>  ·  {count}</Text> : null}</Text>
@@ -171,7 +171,7 @@ export default function StudyDetail() {
                     {isPI && !otherChecklistOk && gr.status !== 'approved' && <Text style={u.hint}>Complete the other checklist items first.</Text>}
                     {isGuide && gr.status === 'pending' && (
                       <View style={{ marginTop: 8 }}>
-                        <TextInput value={guideComments} onChangeText={setGuideComments} placeholder="Comments for the student (required when requesting changes)" placeholderTextColor={RC.muted} style={[u.input, { minHeight: 70 }]} multiline testID="guide-comments" />
+                        <TextInput accessibilityLabel="Comments for the student (required when requesting changes)" value={guideComments} onChangeText={setGuideComments} placeholder="Comments for the student (required when requesting changes)" placeholderTextColor={RC.muted} style={[u.input, { minHeight: 70 }]} multiline testID="guide-comments" />
                         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
                           <PrimaryButton label="Request changes" variant="danger" onPress={() => guideReview('request_changes')} loading={busy} style={{ flex: 1 }} testID="guide-request-changes" />
                           <PrimaryButton label="Approve protocol" icon="checkmark" onPress={() => guideReview('approve')} loading={busy} style={{ flex: 1 }} testID="guide-approve-btn" />
@@ -217,7 +217,7 @@ export default function StudyDetail() {
                     <Text style={[u.label, { marginTop: 10 }]}>Alert collectors before the window opens</Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                       {[0, 1, 3, 7, 14].map(d => (
-                        <TouchableOpacity key={d} onPress={() => saveReminders({ days_before: d })} style={[u.pill, reminders.days_before === d && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`reminder-days-${d}`}>
+                        <TouchableOpacity accessibilityRole="button" key={d} onPress={() => saveReminders({ days_before: d })} style={[u.pill, reminders.days_before === d && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`reminder-days-${d}`}>
                           <Text style={[u.pillTxt, reminders.days_before === d && { color: '#FFF' }]}>{d === 0 ? 'On the day' : `${d} day${d === 1 ? '' : 's'}`}</Text>
                         </TouchableOpacity>
                       ))}
@@ -225,13 +225,13 @@ export default function StudyDetail() {
                     <Text style={[u.label, { marginTop: 10 }]}>Repeat overdue alerts every</Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                       {[3, 7, 14, 30].map(d => (
-                        <TouchableOpacity key={d} onPress={() => saveReminders({ overdue_repeat_days: d })} style={[u.pill, reminders.overdue_repeat_days === d && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`reminder-repeat-${d}`}>
+                        <TouchableOpacity accessibilityRole="button" key={d} onPress={() => saveReminders({ overdue_repeat_days: d })} style={[u.pill, reminders.overdue_repeat_days === d && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`reminder-repeat-${d}`}>
                           <Text style={[u.pillTxt, reminders.overdue_repeat_days === d && { color: '#FFF' }]}>{d} days</Text>
                         </TouchableOpacity>
                       ))}
                     </View>
                     {!!(study as any).guide_user_id && (
-                      <TouchableOpacity style={[u.row, { marginTop: 10 }]} onPress={() => saveReminders({ notify_guide_overdue: !reminders.notify_guide_overdue })} testID="reminder-guide-toggle">
+                      <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(reminders.notify_guide_overdue) }} style={[u.row, { marginTop: 10 }]} onPress={() => saveReminders({ notify_guide_overdue: !reminders.notify_guide_overdue })} testID="reminder-guide-toggle">
                         <Ionicons name={reminders.notify_guide_overdue ? 'checkbox' : 'square-outline'} size={20} color={RC.primary} />
                         <Text style={[u.kv, { marginLeft: 6, marginTop: 0 }]}>Also notify the guide ({(study as any).guide_name}) about overdue forms</Text>
                       </TouchableOpacity>
@@ -264,7 +264,7 @@ export default function StudyDetail() {
             {guideCanEdit && !isPI && <Text style={s.notice}>As guide you can edit the protocol and ethics while it is in draft; your edits are audited and do not reset the approval status.</Text>}
             {study.status === 'active' && protocolEditable && <Text style={s.notice}>Active protocol: you can add variables/timepoints but not remove or rename them (BR-06).</Text>}
             {study.status !== 'draft' && (
-              <TouchableOpacity style={[s.versionBar, pendingChanges.length > 0 && { backgroundColor: RC.amberSoft, borderColor: '#FFE0B2' }]} onPress={() => router.push(`/research/${id}/amendments`)} testID="protocol-version-bar">
+              <TouchableOpacity accessibilityRole="button" style={[s.versionBar, pendingChanges.length > 0 && { backgroundColor: RC.amberSoft, borderColor: '#FFE0B2' }]} onPress={() => router.push(`/research/${id}/amendments`)} testID="protocol-version-bar">
                 <Ionicons name="git-compare-outline" size={16} color={pendingChanges.length ? RC.amber : RC.primary} />
                 <Text style={[s.versionTxt, pendingChanges.length > 0 && { color: RC.amber }]}>
                   Protocol v{protocolVersion}{pendingChanges.length ? ` · ${pendingChanges.length} unpublished change${pendingChanges.length === 1 ? '' : 's'} — publish amendment` : ' · published'}
@@ -329,7 +329,7 @@ export default function StudyDetail() {
             )}
             {enrolments.length === 0 ? <Empty icon="people-outline" title="No cases enrolled" body={study.status === 'draft' ? 'Activate the study to start enrolling.' : 'Use Screen & enrol to pull matching cases.'} /> :
               enrolments.map(e => (
-                <TouchableOpacity key={e.id} style={s.enrolCard} onPress={() => router.push(`/research/enrolment/${e.id}`)} testID={`enrolment-${e.subject_code}`}>
+                <TouchableOpacity accessibilityRole="button" key={e.id} style={s.enrolCard} onPress={() => router.push(`/research/enrolment/${e.id}`)} testID={`enrolment-${e.subject_code}`}>
                   <View style={u.row}>
                     <Text style={s.subjectCode}>{e.subject_code}</Text>
                     <View style={{ flex: 1 }} />
@@ -378,7 +378,7 @@ function KPI({ label, value, color }: { label: string; value: string; color?: st
 }
 function EditBtn({ onPress, testID }: { onPress: () => void; testID?: string }) {
   return (
-    <TouchableOpacity onPress={onPress} style={s.editBtn} testID={testID} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+    <TouchableOpacity accessibilityRole="button" onPress={onPress} style={s.editBtn} testID={testID} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
       <Ionicons name="create-outline" size={14} color={RC.primary} />
       <Text style={s.editTxt}>Edit</Text>
     </TouchableOpacity>

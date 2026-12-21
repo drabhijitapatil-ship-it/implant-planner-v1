@@ -85,7 +85,7 @@ export default function OtpEmailField({ value, onChangeText, verified, onVerifie
       <View style={[st.row, st.rowVerified]}>
         <Text style={st.verifiedText} numberOfLines={1}>{value}</Text>
         <Ionicons name="checkmark-circle" size={22} color="#2E7D32" style={{ marginRight: 10 }} />
-        <TouchableOpacity onPress={() => onVerifiedChange(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" onPress={() => onVerifiedChange(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="pencil-outline" size={18} color="#78909C" />
         </TouchableOpacity>
       </View>
@@ -95,7 +95,7 @@ export default function OtpEmailField({ value, onChangeText, verified, onVerifie
   return (
     <View>
       <View style={[st.row, error && st.rowErr]}>
-        <TextInput
+        <TextInput accessibilityLabel={String(placeholder ?? "")}
           style={st.input}
           placeholder={placeholder}
           value={value}
@@ -104,7 +104,7 @@ export default function OtpEmailField({ value, onChangeText, verified, onVerifie
           autoCapitalize="none"
           autoCorrect={false}
         />
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[st.verifyBtn, (!EMAIL_RE.test(value.trim()) || stage === 'sending') && st.verifyBtnDisabled]}
           onPress={handleSendOtp}
           disabled={!EMAIL_RE.test(value.trim()) || stage === 'sending'}
@@ -130,7 +130,7 @@ export default function OtpEmailField({ value, onChangeText, verified, onVerifie
               maxLength={6}
               autoFocus
             />
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[st.confirmBtn, (otp.length !== 6 || stage === 'verifying') && st.verifyBtnDisabled]}
               onPress={handleVerifyOtp}
               disabled={otp.length !== 6 || stage === 'verifying'}
@@ -142,7 +142,7 @@ export default function OtpEmailField({ value, onChangeText, verified, onVerifie
             </TouchableOpacity>
           </View>
           {otpError ? <Text style={st.err}>{otpError}</Text> : null}
-          <TouchableOpacity onPress={handleSendOtp} disabled={cooldown > 0}>
+          <TouchableOpacity accessibilityRole="button" onPress={handleSendOtp} disabled={cooldown > 0}>
             <Text style={[st.resendTxt, cooldown > 0 && st.resendTxtDisabled]}>
               {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
             </Text>

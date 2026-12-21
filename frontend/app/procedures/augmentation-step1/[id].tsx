@@ -150,11 +150,11 @@ export default function AugmentationStep1() {
           <View style={s.section} testID="aug-reason-section">
             <View style={s.sectionHeader}>
               <Ionicons name="help-circle-outline" size={20} color="#6A1B9A" />
-              <Text style={s.sectionTitle}>Reason for Bone Grafting <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Reason for Bone Grafting <Text style={{ color: '#DC3545' }}>*</Text></Text>
             </View>
             <AugDropdown options={AUGMENTATION_REASONS} selected={reasons} onChange={setReasons} testPrefix="aug-reason" placeholder="Select reason(s) for grafting…" />
             {reasons.includes('Others') && (
-              <TextInput style={[s.input, { marginTop: 10 }]} placeholder="Describe the other reason..."
+              <TextInput accessibilityLabel="Describe the other reason" style={[s.input, { marginTop: 10 }]} placeholder="Describe the other reason..."
                 value={reasonOther} onChangeText={setReasonOther} testID="aug-reason-other" />
             )}
           </View>
@@ -162,7 +162,7 @@ export default function AugmentationStep1() {
           <View style={s.section} testID="aug-defect-section">
             <View style={s.sectionHeader}>
               <Ionicons name="locate-outline" size={20} color="#C62828" />
-              <Text style={s.sectionTitle}>Defect Location <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Defect Location <Text style={{ color: '#DC3545' }}>*</Text></Text>
             </View>
             <Text style={s.helperText}>Tap the teeth at the defect site (multiple selection allowed).</Text>
             <FDIChart selectedTooth={null} selectedTeeth={defectTeeth}
@@ -181,17 +181,17 @@ export default function AugmentationStep1() {
             <Text style={[s.label, { marginTop: 12 }]}>Vertical defect <Text style={{ color: '#DC3545' }}>*</Text></Text>
             <AugDropdown options={DEFECT_SEVERITY} selected={verticalDefect ? [verticalDefect] : []} onChange={(v) => setVerticalDefect(v[0] || '')} multi={false} testPrefix="aug-vdefect" placeholder="Select severity…" />
             <Text style={[s.label, { marginTop: 12 }]}>Other</Text>
-            <TextInput style={s.input} placeholder="Other defect details (optional)..." value={defectOther} onChangeText={setDefectOther} testID="aug-defect-other" />
+            <TextInput accessibilityLabel="Other" style={s.input} placeholder="Other defect details (optional)..." value={defectOther} onChangeText={setDefectOther} testID="aug-defect-other" />
 
             <View style={{ flexDirection: 'row', gap: 12, marginTop: 14 }}>
               <View style={{ flex: 1 }}>
                 <Text style={s.label}>Bone width before graft (mm) <Text style={{ color: '#DC3545' }}>*</Text></Text>
-                <TextInput style={s.input} keyboardType="decimal-pad" placeholder="mm" value={boneWidth}
+                <TextInput accessibilityLabel="Bone width before graft (mm)" style={s.input} keyboardType="decimal-pad" placeholder="mm" value={boneWidth}
                   onChangeText={v => setBoneWidth(v.replace(/[^0-9.]/g, ''))} testID="aug-bone-width" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.label}>Bone height before graft (mm) <Text style={{ color: '#DC3545' }}>*</Text></Text>
-                <TextInput style={s.input} keyboardType="decimal-pad" placeholder="mm" value={boneHeight}
+                <TextInput accessibilityLabel="Bone height before graft (mm)" style={s.input} keyboardType="decimal-pad" placeholder="mm" value={boneHeight}
                   onChangeText={v => setBoneHeight(v.replace(/[^0-9.]/g, ''))} testID="aug-bone-height" />
               </View>
             </View>
@@ -201,7 +201,7 @@ export default function AugmentationStep1() {
           <View style={s.section} testID="aug-preop-cbct-section">
             <View style={s.sectionHeader}>
               <Ionicons name="scan-outline" size={20} color="#0277BD" />
-              <Text style={s.sectionTitle}>Pre-operative CBCT <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Pre-operative CBCT <Text style={{ color: '#DC3545' }}>*</Text></Text>
             </View>
             <Text style={s.helperText}>Upload the pre-operative CBCT report (PDF or image). It will be compared with the post-operative CBCT in Step 3 — Review of Augmentation.</Text>
             <CbctSlots files={cbctFiles} onChange={setCbctFiles} testPrefix="aug-s1" />
@@ -214,7 +214,7 @@ export default function AugmentationStep1() {
           <View style={s.section} testID="aug-medical-section">
             <View style={s.sectionHeader}>
               <Ionicons name="medkit" size={20} color="#00695C" />
-              <Text style={s.sectionTitle}>Medical Assessment <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Text accessibilityRole="header" style={s.sectionTitle}>Medical Assessment <Text style={{ color: '#DC3545' }}>*</Text></Text>
             </View>
             {MEDICAL_RISK_FACTORS.map(factor => (
               <View key={factor.id}>
@@ -222,7 +222,7 @@ export default function AugmentationStep1() {
                   <Text style={s.medicalLabel}>{factor.label}</Text>
                   <View style={s.yesNoRow}>
                     {factor.options.map(opt => (
-                      <TouchableOpacity key={opt}
+                      <TouchableOpacity accessibilityRole="button" key={opt}
                         style={[s.yesNoBtn, medical[factor.id] === opt && (opt === 'No' ? s.noActive : s.yesActive)]}
                         onPress={() => updateMedical(factor.id, opt)}
                         testID={`aug-medical-${factor.id}-${opt.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`}>
@@ -234,7 +234,7 @@ export default function AugmentationStep1() {
                 {factor.id === 'diabetes' && (medical.diabetes === 'Controlled' || medical.diabetes === 'Uncontrolled') && (
                   <View style={s.hba1cRow} testID="aug-hba1c-row">
                     <Text style={s.hba1cLabel}>HbA1c Value <Text style={s.hba1cOptional}>(optional, %)</Text></Text>
-                    <TextInput
+                    <TextInput accessibilityLabel="HbA1c Value"
                       style={s.hba1cInput}
                       value={medical.hba1c || ''}
                       onChangeText={(t) => updateMedical('hba1c', t)}
@@ -263,7 +263,7 @@ export default function AugmentationStep1() {
                     <Text style={{ fontSize: 12.5, fontWeight: '600', color: '#455A64' }}>{f.label}</Text>
                     {f.hint ? <Text style={{ fontSize: 10.5, color: '#90A4AE' }}>{f.hint}</Text> : null}
                   </View>
-                  <TextInput style={[s.input, { width: 110, minHeight: 38 }]} value={medical[f.id] || ''}
+                  <TextInput accessibilityLabel={String(f.placeholder ?? "")} style={[s.input, { width: 110, minHeight: 38 }]} value={medical[f.id] || ''}
                     onChangeText={t => updateMedical(f.id, t)}
                     placeholder={f.placeholder} keyboardType="decimal-pad" testID={`aug-haem-${f.id}`} />
                 </View>
@@ -272,7 +272,7 @@ export default function AugmentationStep1() {
           </View>
 
           <View style={{ padding: 16, paddingBottom: 32 }}>
-            <TouchableOpacity style={[s.submitBtn, loading && { opacity: 0.6 }]} onPress={handleSubmit} disabled={loading} testID="aug-step1-submit">
+            <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, loading && { opacity: 0.6 }]} onPress={handleSubmit} disabled={loading} testID="aug-step1-submit">
               {loading ? <ActivityIndicator color="#FFF" /> : (
                 <><Ionicons name="checkmark-done" size={22} color="#FFF" /><Text style={s.submitText}>Step 1 Complete</Text></>
               )}

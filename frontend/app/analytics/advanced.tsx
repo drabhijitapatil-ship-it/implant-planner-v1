@@ -135,7 +135,7 @@ export default function AdvancedAnalyticsHub() {
   return (
     <SafeAreaView style={s.container} edges={["top"]}>
       <View style={s.header}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back"
           onPress={() => router.back()}
           style={s.headerIcon}
           testID="adv-analytics-back"
@@ -143,12 +143,12 @@ export default function AdvancedAnalyticsHub() {
           <Ionicons name="chevron-back" size={22} color="#1A2332" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={s.headerTitle} data-testid="adv-analytics-title">
+          <Text accessibilityRole="header" style={s.headerTitle} data-testid="adv-analytics-title">
             Advanced Analytics
           </Text>
           <Text style={s.headerSub}>Phase Analytics-2 · Phase Analytics-3</Text>
         </View>
-          <TouchableOpacity onPress={() => router.push('/analytics/guide')} style={s.headerIcon} testID="adv-analytics-guide" /* @ts-ignore */ data-testid="adv-analytics-guide" accessibilityLabel="Open analytics guide">
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/analytics/guide')} style={s.headerIcon} testID="adv-analytics-guide" /* @ts-ignore */ data-testid="adv-analytics-guide" accessibilityLabel="Open analytics guide">
           <Ionicons name="help-circle-outline" size={22} color="#1565C0" />
         </TouchableOpacity>
       </View>
@@ -167,7 +167,7 @@ export default function AdvancedAnalyticsHub() {
         {SECTIONS.filter((sec) => !sec.facultyOnly || isFaculty).map((sec) => {
           const active = section === sec.key;
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={sec.key}
               onPress={() => setSection(sec.key)}
               style={[s.tab, active && s.tabActive]}
@@ -217,7 +217,7 @@ export default function AdvancedAnalyticsHub() {
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 60 }}>
-        <TouchableOpacity onPress={() => router.push(`/analytics/guide?tab=${section}`)} style={s.howToRow} testID="adv-how-to-read" /* @ts-ignore */ data-testid="adv-how-to-read">
+        <TouchableOpacity accessibilityRole="button" onPress={() => router.push(`/analytics/guide?tab=${section}`)} style={s.howToRow} testID="adv-how-to-read" /* @ts-ignore */ data-testid="adv-how-to-read">
           <Ionicons name="information-circle-outline" size={16} color="#1565C0" />
           <Text style={s.howToTxt}>How to read this view</Text>
           <Ionicons name="chevron-forward" size={14} color="#1565C0" />
@@ -340,7 +340,7 @@ function KaplanMeierPane({
       >
         <View style={s.pillRow}>
           {(["procedure_type", "system"] as const).map((g) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={g}
               onPress={() => setGroupBy(g)}
               style={[s.pill, groupBy === g && s.pillActive]}
@@ -821,7 +821,7 @@ function CrossTabPane({
         <Text style={s.miniLbl}>Row</Text>
         <View style={s.chipsRow}>
           {DIMS.map((d) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={d}
               onPress={() => setRowDim(d)}
               style={[s.chipTiny, rowDim === d && s.chipTinyActive]}
@@ -837,7 +837,7 @@ function CrossTabPane({
         </View>
         <Text style={s.miniLbl}>Column (optional)</Text>
         <View style={s.chipsRow}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => setColDim(null)}
             style={[s.chipTiny, colDim === null && s.chipTinyActive]}
             testID="ct-col-none"
@@ -849,7 +849,7 @@ function CrossTabPane({
             </Text>
           </TouchableOpacity>
           {DIMS.filter((d) => d !== rowDim).map((d) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={d}
               onPress={() => setColDim(d)}
               style={[s.chipTiny, colDim === d && s.chipTinyActive]}
@@ -866,7 +866,7 @@ function CrossTabPane({
         <Text style={s.miniLbl}>Metric</Text>
         <View style={s.chipsRow}>
           {METRICS.map((m) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={m}
               onPress={() => setMetric(m)}
               style={[s.chipTiny, metric === m && s.chipTinyActive]}
@@ -880,7 +880,7 @@ function CrossTabPane({
             </TouchableOpacity>
           ))}
         </View>
-        <TouchableOpacity onPress={run} style={s.applyBtn} testID="ct-run">
+        <TouchableOpacity accessibilityRole="button" onPress={run} style={s.applyBtn} testID="ct-run">
           <Text style={s.applyBtnTxt}>Run</Text>
         </TouchableOpacity>
         {loading ? (
@@ -980,7 +980,7 @@ function LearningCurvePane({ isFaculty }: { isFaculty: boolean }) {
       >
         {isFaculty && (
           <View style={{ marginBottom: 8 }}>
-            <TextInput
+            <TextInput accessibilityLabel="Student ID (leave blank for self)"
               placeholder="Student ID (leave blank for self)"
               placeholderTextColor="#B0BEC5"
               value={studentId}
@@ -996,7 +996,7 @@ function LearningCurvePane({ isFaculty }: { isFaculty: boolean }) {
               }}
               testID="lc-student-id"
             />
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={load}
               style={[s.applyBtn, { marginTop: 6 }]}
               testID="lc-load"
@@ -1127,7 +1127,7 @@ function CaseMixPane({
       >
         <View style={s.pillRow}>
           {(["students", "supervisors"] as const).map((g) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={g}
               onPress={() => setScope(g)}
               style={[s.pill, scope === g && s.pillActive]}
@@ -1706,14 +1706,14 @@ function ResearchExportPane({
         hint="JSON bundle with per-implant rows + a data dictionary sheet. All identifiers are hashed. Safe for statistical analysis or publication."
       >
         <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={load}
             style={[s.applyBtn, { flex: 1, minWidth: 90 }]}
             testID="research-preview"
           >
             <Text style={s.applyBtnTxt}>{busy ? "Loading…" : "Preview"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={downloadJson}
             style={[
               s.applyBtn,
@@ -1723,7 +1723,7 @@ function ResearchExportPane({
           >
             <Text style={s.applyBtnTxt}>Download JSON</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={downloadCsv}
             style={[
               s.applyBtn,
@@ -2513,7 +2513,7 @@ function SectionCard({
 }) {
   return (
     <View style={s.card}>
-      <Text style={s.cardTitle}>{title}</Text>
+      <Text accessibilityRole="header" style={s.cardTitle}>{title}</Text>
       {hint ? <Text style={s.cardHint}>{hint}</Text> : null}
       {children}
     </View>

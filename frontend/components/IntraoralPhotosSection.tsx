@@ -105,7 +105,7 @@ export default function IntraoralPhotosSection({
 
   return (
     <View style={[st.section, embedded && { marginHorizontal: 0 }]} testID={`${testIDPrefix}-section`}>
-      <Text style={st.sectionTitle}>
+      <Text accessibilityRole="header" style={st.sectionTitle}>
         {title} {required && <Text style={{ color: '#DC3545' }}>*</Text>}
       </Text>
       {slots.map((file, idx) => {
@@ -138,19 +138,19 @@ export default function IntraoralPhotosSection({
                       style={{ width: 36, height: 36, borderRadius: 6 }}
                       resizeMode="cover"
                     />
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={st.viewBtn}
                       onPress={() => Linking.openURL(fileUrl(file)).catch(() => Alert.alert('Error', 'Could not open file'))}
                       testID={`${testIDPrefix}-view-${idx}`}
                     >
                       <Text style={st.viewBtnText} numberOfLines={1}>View Photograph</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => setSlot(idx, null)} testID={`${testIDPrefix}-remove-${idx}`}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setSlot(idx, null)} testID={`${testIDPrefix}-remove-${idx}`}>
                       <Ionicons name="close-circle" size={22} color="#E53935" />
                     </TouchableOpacity>
                   </View>
                 ) : (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={st.uploadBtn}
                     onPress={() => pickAt(idx)}
                     disabled={uploadingIdx === idx}
@@ -170,7 +170,7 @@ export default function IntraoralPhotosSection({
                 )}
               </View>
               {isExtra && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove"
                   onPress={() => { const u = [...slots]; u.splice(idx, 1); onChange(u); }}
                   testID={`${testIDPrefix}-remove-extra-${idx}`}
                 >
@@ -181,7 +181,7 @@ export default function IntraoralPhotosSection({
           </View>
         );
       })}
-      <TouchableOpacity style={st.addBtn} onPress={() => onChange([...slots, null])} testID={`${testIDPrefix}-add-extra`}>
+      <TouchableOpacity accessibilityRole="button" style={st.addBtn} onPress={() => onChange([...slots, null])} testID={`${testIDPrefix}-add-extra`}>
         <Ionicons name="add-circle" size={26} color="#4CAF50" />
         <Text style={{ color: '#4CAF50', fontWeight: '700', fontSize: 14 }}>Add Photograph</Text>
       </TouchableOpacity>

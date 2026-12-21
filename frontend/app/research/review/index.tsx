@@ -42,7 +42,7 @@ export default function ReviewList() {
         renderItem={({ item }) => {
           const st = REVIEW_STATUS[item.status] || REVIEW_STATUS.protocol;
           return (
-            <TouchableOpacity style={s.card} onPress={() => router.push(`/research/review/${item.id}`)} testID={`sr-card-${item.code}`}>
+            <TouchableOpacity accessibilityRole="button" style={s.card} onPress={() => router.push(`/research/review/${item.id}`)} testID={`sr-card-${item.code}`}>
               <View style={u.row}>
                 <Text style={s.code}>{item.code}</Text>
                 <View style={{ flex: 1 }} />

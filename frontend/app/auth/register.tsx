@@ -48,7 +48,7 @@ function RegisterScreen() {
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
-          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} onPress={() => router.back()}>
             <Ionicons name="arrow-back" size={22} color="#1565C0" />
           </TouchableOpacity>
 
@@ -59,7 +59,7 @@ function RegisterScreen() {
 
           <View style={styles.cards}>
             {OPTIONS.map((opt) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={opt.route}
                 style={[styles.card, { borderColor: opt.borderColor }]}
                 onPress={() => router.push(opt.route as any)}
@@ -74,7 +74,7 @@ function RegisterScreen() {
                   </View>
                 </View>
 
-                <Text style={styles.cardTitle}>{opt.title}</Text>
+                <Text accessibilityRole="header" style={styles.cardTitle}>{opt.title}</Text>
                 <Text style={styles.cardDesc}>{opt.description}</Text>
 
                 <View style={styles.cardFooter}>
@@ -85,7 +85,7 @@ function RegisterScreen() {
             ))}
           </View>
 
-          <TouchableOpacity style={styles.loginRow} onPress={() => router.replace("/auth/login")}>
+          <TouchableOpacity accessibilityRole="button" style={styles.loginRow} onPress={() => router.replace("/auth/login")}>
             <Text style={styles.loginText}>
               Already have an account?{" "}
               <Text style={styles.loginLink}>Sign In</Text>

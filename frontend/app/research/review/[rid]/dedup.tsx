@@ -63,7 +63,7 @@ export default function Dedup() {
             {cl.records.map((r: any) => {
               const on = primary[cl.cluster_id] === r.id;
               return (
-                <TouchableOpacity key={r.id} onPress={() => setPrimary(p => ({ ...p, [cl.cluster_id]: r.id }))} style={[u.row, { paddingVertical: 8, alignItems: 'flex-start' }]}>
+                <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(on) }} key={r.id} onPress={() => setPrimary(p => ({ ...p, [cl.cluster_id]: r.id }))} style={[u.row, { paddingVertical: 8, alignItems: 'flex-start' }]}>
                   <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={on ? RC.primary : RC.muted} style={{ marginTop: 2 }} />
                   <View style={{ flex: 1, marginLeft: 8 }}>
                     <Text style={{ color: RC.text, fontWeight: '600', fontSize: 13 }}>{r.title}</Text>

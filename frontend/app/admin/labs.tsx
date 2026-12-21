@@ -49,7 +49,7 @@ export default function LabDirectoryScreen() {
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => router.back()} style={s.backBtn} testID="lab-directory-back"><Ionicons name="arrow-back" size={22} color="#1A1A1A" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={s.backBtn} testID="lab-directory-back"><Ionicons name="arrow-back" size={22} color="#1A1A1A" /></TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={s.title}>Lab directory</Text>
           <Text style={s.subtitle}>Labs available in “Email lab” on the Lab Slip</Text>
@@ -57,11 +57,11 @@ export default function LabDirectoryScreen() {
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <View style={s.card} testID="lab-form">
-          <Text style={s.cardTitle}>{editingId ? 'Edit lab' : 'Add a lab'}</Text>
+          <Text accessibilityRole="header" style={s.cardTitle}>{editingId ? 'Edit lab' : 'Add a lab'}</Text>
           {FIELDS.map((f) => (
             <View key={f.k} style={{ marginTop: 8 }}>
               <Text style={s.lbl}>{f.label}</Text>
-              <TextInput
+              <TextInput accessibilityLabel={String(f.placeholder ?? "")}
                 style={s.input}
                 value={form[f.k]}
                 onChangeText={(t) => setForm((prev: any) => ({ ...prev, [f.k]: t }))}
@@ -74,8 +74,8 @@ export default function LabDirectoryScreen() {
             </View>
           ))}
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-            {editingId ? <TouchableOpacity style={[s.btn, { backgroundColor: '#EEE' }]} onPress={() => { setEditingId(null); setForm(EMPTY); }}><Text style={[s.btnTxt, { color: '#555' }]}>Cancel</Text></TouchableOpacity> : null}
-            <TouchableOpacity style={[s.btn, { flex: 1 }]} onPress={save} disabled={saving} testID="lab-form-save">
+            {editingId ? <TouchableOpacity accessibilityRole="button" style={[s.btn, { backgroundColor: '#EEE' }]} onPress={() => { setEditingId(null); setForm(EMPTY); }}><Text style={[s.btnTxt, { color: '#555' }]}>Cancel</Text></TouchableOpacity> : null}
+            <TouchableOpacity accessibilityRole="button" style={[s.btn, { flex: 1 }]} onPress={save} disabled={saving} testID="lab-form-save">
               {saving ? <ActivityIndicator color="#FFF" /> : <Text style={s.btnTxt}>{editingId ? 'Save changes' : 'Add lab'}</Text>}
             </TouchableOpacity>
           </View>
@@ -92,8 +92,8 @@ export default function LabDirectoryScreen() {
               <Text style={s.labMeta}>{lab.email}{lab.contact_person ? ` · ${lab.contact_person}` : ''}{lab.phone ? ` · ${lab.phone}` : ''}</Text>
               {lab.notes ? <Text style={s.labMeta}>{lab.notes}</Text> : null}
             </View>
-            <TouchableOpacity style={s.iconBtn} onPress={() => { setEditingId(lab.id); setForm({ name: lab.name, email: lab.email, contact_person: lab.contact_person || '', phone: lab.phone || '', notes: lab.notes || '' }); }} testID={`lab-edit-${lab.id}`}><Ionicons name="create-outline" size={20} color="#1565C0" /></TouchableOpacity>
-            <TouchableOpacity style={s.iconBtn} onPress={() => remove(lab)} testID={`lab-remove-${lab.id}`}><Ionicons name="trash-outline" size={20} color="#C62828" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" style={s.iconBtn} onPress={() => { setEditingId(lab.id); setForm({ name: lab.name, email: lab.email, contact_person: lab.contact_person || '', phone: lab.phone || '', notes: lab.notes || '' }); }} testID={`lab-edit-${lab.id}`}><Ionicons name="create-outline" size={20} color="#1565C0" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" style={s.iconBtn} onPress={() => remove(lab)} testID={`lab-remove-${lab.id}`}><Ionicons name="trash-outline" size={20} color="#C62828" /></TouchableOpacity>
           </View>
         ))}
       </ScrollView>

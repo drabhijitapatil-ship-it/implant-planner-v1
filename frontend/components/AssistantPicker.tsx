@@ -80,7 +80,7 @@ export default function AssistantPicker({
       </TouchableOpacity>
       {open && (
         <ScrollView style={styles.dropdownList} nestedScrollEnabled>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.dropdownItem}
             onPress={() => { onChange('', ''); setOpen(false); }}
             testID="assistant-option-none"
@@ -97,7 +97,7 @@ export default function AssistantPicker({
           {visible.map((c) => {
             const selected = c.id === valueId;
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(selected) }}
                 key={c.id}
                 style={[styles.dropdownItem, selected && styles.dropdownItemActive]}
                 onPress={() => { onChange(c.id, c.name); setOpen(false); }}

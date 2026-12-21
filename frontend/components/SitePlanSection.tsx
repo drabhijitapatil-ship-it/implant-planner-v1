@@ -59,7 +59,7 @@ const Chips = ({
     {options.map((o) => {
       const on = value === o.value;
       return (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           key={o.value}
           disabled={disabled}
           style={[s.chip, on && { backgroundColor: color || '#1565C0', borderColor: color || '#1565C0' }]}
@@ -109,7 +109,7 @@ export default function SitePlanSection({ procedureType, missingTeeth, value, on
               <View style={[s.badge, { backgroundColor: color }]}>
                 <Text style={s.badgeText}>{t}</Text>
               </View>
-              <Text style={s.cardTitle}>{st ? SITE_TYPE_LABELS[st as SiteType] : 'Choose the site type'}</Text>
+              <Text accessibilityRole="header" style={s.cardTitle}>{st ? SITE_TYPE_LABELS[st as SiteType] : 'Choose the site type'}</Text>
             </View>
 
             {allowed.length > 1 ? (
@@ -129,7 +129,7 @@ export default function SitePlanSection({ procedureType, missingTeeth, value, on
             {st === 'early' && (
               <View style={{ marginTop: 8 }}>
                 <Text style={s.label}>Weeks since extraction (optional)</Text>
-                <TextInput
+                <TextInput accessibilityLabel="Weeks since extraction (optional)"
                   style={s.input}
                   value={e.weeks_since_extraction || ''}
                   onChangeText={(v) => setTooth(t, { weeks_since_extraction: v.replace(/[^0-9.]/g, '').slice(0, 5) })}
@@ -148,7 +148,7 @@ export default function SitePlanSection({ procedureType, missingTeeth, value, on
                 <Chips options={opts(TOOTH_CONDITIONS)} value={e.tooth_condition} disabled={readOnly}
                   onPick={(v) => setTooth(t, { tooth_condition: v })} testPrefix={`tooth-cond-${t}`} />
                 {e.tooth_condition === 'Other' && (
-                  <TextInput style={[s.input, { marginTop: 6 }]} value={e.tooth_condition_other || ''}
+                  <TextInput accessibilityLabel="Describe the tooth condition" style={[s.input, { marginTop: 6 }]} value={e.tooth_condition_other || ''}
                     onChangeText={(v) => setTooth(t, { tooth_condition_other: v.slice(0, 150) })}
                     placeholder="Describe the tooth condition" editable={!readOnly} testID={`tooth-cond-other-${t}`} />
                 )}

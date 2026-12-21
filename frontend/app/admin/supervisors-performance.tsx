@@ -110,7 +110,7 @@ export default function SupervisorsPerformanceScreen() {
           <Ionicons name="lock-closed-outline" size={36} color="#C62828" />
           <Text style={s.blockedTitle}>Access denied</Text>
           <Text style={s.blockedBody}>Only Supervisor, Implant In-Charge and Administrator accounts can view supervisor performance.</Text>
-          <TouchableOpacity style={s.blockedBtn} onPress={() => router.back()}><Text style={s.blockedBtnT}>Go back</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" style={s.blockedBtn} onPress={() => router.back()}><Text style={s.blockedBtnT}>Go back</Text></TouchableOpacity>
         </View>
       </SafeAreaView>
     );
@@ -119,7 +119,7 @@ export default function SupervisorsPerformanceScreen() {
   return (
     <SafeAreaView style={s.c} edges={['top', 'bottom']}>
       <View style={s.h}>
-        <TouchableOpacity onPress={() => router.back()} style={{ padding: 8 }} data-testid="supervisors-perf-back" testID="supervisors-perf-back">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={{ padding: 8 }} data-testid="supervisors-perf-back" testID="supervisors-perf-back">
           <Ionicons name="arrow-back" size={22} color="#6A1B9A" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 8 }}>
@@ -130,7 +130,7 @@ export default function SupervisorsPerformanceScreen() {
 
       <View style={s.searchBox}>
         <Ionicons name="search" size={16} color="#78909C" />
-        <TextInput
+        <TextInput accessibilityLabel="Search supervisor by name"
           style={s.searchInput}
           placeholder="Search supervisor by name"
           value={query}
@@ -140,7 +140,7 @@ export default function SupervisorsPerformanceScreen() {
           testID="supervisors-perf-search"
         />
         {query.length > 0 && (
-          <TouchableOpacity onPress={() => setQuery('')} data-testid="supervisors-perf-search-clear">
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setQuery('')} data-testid="supervisors-perf-search-clear">
             <Ionicons name="close-circle" size={16} color="#B0BEC5" />
           </TouchableOpacity>
         )}
@@ -153,7 +153,7 @@ export default function SupervisorsPerformanceScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={s.deptFilterBar}
           >
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[s.deptChip, selectedDept === 'all' && s.deptChipActive]}
               onPress={() => setSelectedDept('all')}
               data-testid="dept-filter-all"
@@ -167,7 +167,7 @@ export default function SupervisorsPerformanceScreen() {
               const active = selectedDept === dept;
               const color = deptColorByName[dept] || '#E1BEE7';
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={dept}
                   style={[s.deptChip, active && { backgroundColor: color, borderColor: color }]}
                   onPress={() => setSelectedDept(dept)}
@@ -181,7 +181,7 @@ export default function SupervisorsPerformanceScreen() {
               );
             })}
             {hasUnassigned && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.deptChip, selectedDept === 'unassigned' && s.deptChipActive]}
                 onPress={() => setSelectedDept('unassigned')}
                 data-testid="dept-filter-unassigned"
@@ -206,7 +206,7 @@ export default function SupervisorsPerformanceScreen() {
             const decided = (sp.approved || 0) + (sp.rejected || 0);
             const approvalRate = decided > 0 ? Math.round(((sp.approved || 0) / decided) * 100) : null;
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={sp.supervisor_id}
                 style={s.card}
                 activeOpacity={0.7}

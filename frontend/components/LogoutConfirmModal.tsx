@@ -31,11 +31,11 @@ export default function LogoutConfirmModal({ visible, onClose, onConfirm }: Logo
 
           {/* Action Buttons */}
           <View style={styles.btnRow}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose} activeOpacity={0.8}>
+            <TouchableOpacity accessibilityRole="button" style={styles.cancelBtn} onPress={onClose} activeOpacity={0.8}>
               <Text style={styles.cancelBtnText}>Cancel</Text>
             </TouchableOpacity>
             
-            <TouchableOpacity style={styles.confirmBtn} onPress={onConfirm} activeOpacity={0.8}>
+            <TouchableOpacity accessibilityRole="button" style={styles.confirmBtn} onPress={onConfirm} activeOpacity={0.8}>
               <Text style={styles.confirmBtnText}>Logout</Text>
             </TouchableOpacity>
           </View>

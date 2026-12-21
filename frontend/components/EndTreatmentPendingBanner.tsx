@@ -110,7 +110,7 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
 
         {canAct && (
           <View style={s.actions}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[s.actionBtn, s.rejectBtn]}
               onPress={() => setRejectModal({ open: true, comment: '' })}
               disabled={submitting}
@@ -121,7 +121,7 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
               <Ionicons name="close-outline" size={16} color="#C62828" />
               <Text style={[s.actionText, { color: '#C62828' }]}>Reject</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[s.actionBtn, s.approveBtn]}
               onPress={handleApprove}
               disabled={submitting}
@@ -148,11 +148,11 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
 
       {/* Reject modal */}
       <Modal transparent visible={rejectModal.open} animationType="fade" onRequestClose={() => setRejectModal({ open: false, comment: '' })}>
-        <Pressable style={s.backdrop} onPress={() => setRejectModal({ open: false, comment: '' })}>
-          <Pressable style={s.sheet} onPress={(e) => e.stopPropagation()}>
+        <Pressable accessible={false} style={s.backdrop} onPress={() => setRejectModal({ open: false, comment: '' })}>
+          <Pressable accessible={false} style={s.sheet} onPress={(e) => e.stopPropagation()}>
             <View style={s.sheetHeader}>
               <Text style={s.sheetTitle}>Reject End Treatment Request</Text>
-              <TouchableOpacity onPress={() => setRejectModal({ open: false, comment: '' })}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setRejectModal({ open: false, comment: '' })}>
                 <Ionicons name="close" size={22} color="#37474F" />
               </TouchableOpacity>
             </View>
@@ -170,7 +170,7 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
               data-testid="end-treatment-reject-comment"
               testID="end-treatment-reject-comment"
             />
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[s.confirmRejectBtn, submitting && { opacity: 0.6 }]}
               onPress={handleReject}
               disabled={submitting}

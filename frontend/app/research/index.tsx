@@ -58,7 +58,7 @@ export default function ResearchHome() {
     const st = studyStatusStyle(item.status);
     const pct = item.target_n ? Math.min(100, Math.round((item.enrolled / item.target_n) * 100)) : 0;
     return (
-      <TouchableOpacity style={s.card} onPress={() => router.push(`/research/${item.id}`)} activeOpacity={0.8} testID={`study-card-${item.code}`}>
+      <TouchableOpacity accessibilityRole="button" style={s.card} onPress={() => router.push(`/research/${item.id}`)} activeOpacity={0.8} testID={`study-card-${item.code}`}>
         <View style={u.row}>
           <Text style={s.code}>{item.code}</Text>
           <View style={{ flex: 1 }} />
@@ -89,7 +89,7 @@ export default function ResearchHome() {
         title="Research" subtitle="Studies, enrolment & data capture" testID="research-title"
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/dashboard'))}
         right={(
-          <TouchableOpacity style={s.newBtn} onPress={() => router.push('/research/new')} testID="new-study-btn">
+          <TouchableOpacity accessibilityRole="button" style={s.newBtn} onPress={() => router.push('/research/new')} testID="new-study-btn">
             <Ionicons name="add" size={18} color="#FFF" />
             <Text style={s.newBtnTxt}>New study</Text>
           </TouchableOpacity>
@@ -102,7 +102,7 @@ export default function ResearchHome() {
         contentContainerStyle={{ paddingBottom: 40 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
         ListHeaderComponent={<>
-          <TouchableOpacity style={s.guideCard} onPress={() => router.push('/research/review' as any)} activeOpacity={0.85} testID="research-sr-card">
+          <TouchableOpacity accessibilityRole="button" style={s.guideCard} onPress={() => router.push('/research/review' as any)} activeOpacity={0.85} testID="research-sr-card">
             <View style={s.guideIcon}><Ionicons name="library-outline" size={20} color={RC.primary} /></View>
             <View style={{ flex: 1 }}>
               <Text style={s.guideTitle}>Systematic reviews & meta-analysis</Text>
@@ -110,7 +110,7 @@ export default function ResearchHome() {
             </View>
             <Ionicons name="chevron-forward" size={18} color={RC.muted} />
           </TouchableOpacity>
-          <TouchableOpacity style={s.guideCard} onPress={() => router.push('/research/guide')} activeOpacity={0.85} testID="research-guide-card">
+          <TouchableOpacity accessibilityRole="button" style={s.guideCard} onPress={() => router.push('/research/guide')} activeOpacity={0.85} testID="research-guide-card">
             <View style={s.guideIcon}><Ionicons name="book-outline" size={20} color={RC.primary} /></View>
             <View style={{ flex: 1 }}>
               <Text style={s.guideTitle}>User guide — how to run a study</Text>
@@ -125,7 +125,7 @@ export default function ResearchHome() {
               <Text style={[s.taskTitle, { color: RC.purple }]}>  {requests.incoming.length} case inclusion request{requests.incoming.length === 1 ? '' : 's'} for you to answer</Text>
             </View>
             {requests.incoming.slice(0, 4).map(r => (
-              <TouchableOpacity key={r.id} style={s.taskRow} onPress={() => router.push(`/research/inclusion/${r.id}`)} testID={`inclusion-row-${r.id}`}>
+              <TouchableOpacity accessibilityRole="button" key={r.id} style={s.taskRow} onPress={() => router.push(`/research/inclusion/${r.id}`)} testID={`inclusion-row-${r.id}`}>
                 <Text style={s.taskTxt} numberOfLines={1}>{r.direction === 'request' ? `${r.requested_by} asks to include ${r.patient_name || 'your patient'} (tooth ${r.tooth_number}) in ${r.study_code}` : `${r.requested_by} offers a case (tooth ${r.tooth_number}) to ${r.study_code}`}</Text>
                 <Text style={[s.taskDue, { color: RC.purple }]}>Respond →</Text>
               </TouchableOpacity>
@@ -139,7 +139,7 @@ export default function ResearchHome() {
               <Text style={[s.taskTitle, { color: RC.purple }]}>  {approvals.length} protocol{approvals.length === 1 ? '' : 's'} awaiting your approval as guide</Text>
             </View>
             {approvals.map(st => (
-              <TouchableOpacity key={st.id} style={s.taskRow} onPress={() => router.push(`/research/${st.id}?tab=protocol`)} testID={`approve-row-${st.code}`}>
+              <TouchableOpacity accessibilityRole="button" key={st.id} style={s.taskRow} onPress={() => router.push(`/research/${st.id}?tab=protocol`)} testID={`approve-row-${st.code}`}>
                 <Text style={s.taskTxt} numberOfLines={1}>{st.code} · {st.title} · PI {st.pi_name}</Text>
                 <Text style={[s.taskDue, { color: RC.purple }]}>Review →</Text>
               </TouchableOpacity>
@@ -153,7 +153,7 @@ export default function ResearchHome() {
               <Text style={s.taskTitle}>  {tasks.length} research form{tasks.length === 1 ? '' : 's'} due{overdue ? ` · ${overdue} overdue` : ''}</Text>
             </View>
             {tasks.slice(0, 3).map(t => (
-              <TouchableOpacity key={`${t.enrolment_id}-${t.timepoint_key}`} style={s.taskRow}
+              <TouchableOpacity accessibilityRole="button" key={`${t.enrolment_id}-${t.timepoint_key}`} style={s.taskRow}
                 onPress={() => router.push(`/research/enrolment/${t.enrolment_id}?tp=${t.timepoint_key}`)}>
                 <Text style={s.taskTxt} numberOfLines={1}>{t.study_code} · {t.subject_code} · {t.label}</Text>
                 <Text style={[s.taskDue, t.status !== 'in_window' && { color: RC.amber }]}>{t.due_date}</Text>

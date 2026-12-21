@@ -200,7 +200,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
 
   return (
     <View style={s.card} testID="zyg-advanced-clinical-card">
-      <TouchableOpacity style={s.header} onPress={() => setExpanded(v => !v)} activeOpacity={0.75}>
+      <TouchableOpacity accessibilityRole="button" style={s.header} onPress={() => setExpanded(v => !v)} activeOpacity={0.75}>
         <View style={s.headerLeft}>
           <View style={s.icon}><Ionicons name="medkit-outline" size={14} color="#FFF" /></View>
           <View style={{ flex: 1 }}>
@@ -229,12 +229,12 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
           <View style={s.row2}>
             <View style={{ flex: 1 }}>
               <Text style={s.label}>ZAGA Right</Text>
-              <TextInput style={s.input} value={state.zaga_confirmed_right || ''} editable={!readOnly}
+              <TextInput accessibilityLabel="ZAGA Right" style={s.input} value={state.zaga_confirmed_right || ''} editable={!readOnly}
                 onChangeText={v => set('zaga_confirmed_right', v)} placeholder="0-4" placeholderTextColor="#B0BEC5" testID="adv-zaga-right" />
             </View>
             <View style={{ flex: 1, marginLeft: 8 }}>
               <Text style={s.label}>ZAGA Left</Text>
-              <TextInput style={s.input} value={state.zaga_confirmed_left || ''} editable={!readOnly}
+              <TextInput accessibilityLabel="ZAGA Left" style={s.input} value={state.zaga_confirmed_left || ''} editable={!readOnly}
                 onChangeText={v => set('zaga_confirmed_left', v)} placeholder="0-4" placeholderTextColor="#B0BEC5" testID="adv-zaga-left" />
             </View>
           </View>
@@ -248,7 +248,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
             ['passive_fit_verified', 'D2 · Passive fit verified'],
             ['no_radiographic_peri_implant_lesion', 'D3 · No peri-implant lesion (radiograph)'],
           ].map(([k, label]) => (
-            <TouchableOpacity key={k} style={s.toggleRow} disabled={readOnly}
+            <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!((state as any)[k]) }} key={k} style={s.toggleRow} disabled={readOnly}
               onPress={() => toggle(k as keyof AdvancedClinical)}
               testID={`adv-toggle-${k}`}>
               <Ionicons name={(state as any)[k] ? 'checkbox' : 'square-outline'} size={20}
@@ -265,7 +265,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
               const dateStr = String(state[key] || '');
               const done = !!dateStr;
               return (
-                <TouchableOpacity key={day} style={s.dayTile}
+                <TouchableOpacity accessibilityRole="button" key={day} style={s.dayTile}
                   onPress={() => !readOnly && setPickerFor(day)}
                   testID={`adv-day-${day}`}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -301,7 +301,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
           {/* Approval workflow buttons */}
           <View style={s.actionsRow}>
             {approvalStatus === 'draft' && (day0Filled || closeOutReady.ready) && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={s.actionBtn}
                 disabled={saving}
                 onPress={sendForApproval}
@@ -315,7 +315,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
               </TouchableOpacity>
             )}
             {canApprove && (
-              <TouchableOpacity style={s.approveBtn} onPress={approve} disabled={saving} testID="adv-approve">
+              <TouchableOpacity accessibilityRole="button" style={s.approveBtn} onPress={approve} disabled={saving} testID="adv-approve">
                 {saving ? <ActivityIndicator color="#FFF" size="small" /> : (
                   <>
                     <Ionicons name="checkmark-done-outline" size={14} color="#FFF" />
@@ -326,7 +326,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
             )}
             {/* iter-Jun-2026 (v13, Chunk F, Ask 1): Reopen for approvers. */}
             {canReopen && (
-              <TouchableOpacity style={s.reopenBtn} onPress={reopen} disabled={saving} testID="adv-reopen">
+              <TouchableOpacity accessibilityRole="button" style={s.reopenBtn} onPress={reopen} disabled={saving} testID="adv-reopen">
                 {saving ? <ActivityIndicator color="#FFF" size="small" /> : (
                   <>
                     <Ionicons name="lock-open-outline" size={14} color="#FFF" />
@@ -352,7 +352,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
       <Modal visible={pickerFor !== null} transparent animationType="fade" onRequestClose={() => setPickerFor(null)}>
         <View style={s.modalBackdrop}>
           <View style={s.modalCard} testID="adv-calendar-modal">
-            <Text style={s.modalTitle}>Pick date — {pickerFor === 'day0' ? 'Day 0' : pickerFor === 'day7' ? 'Day 7' : 'Day 30'}</Text>
+            <Text accessibilityRole="header" style={s.modalTitle}>Pick date — {pickerFor === 'day0' ? 'Day 0' : pickerFor === 'day7' ? 'Day 7' : 'Day 30'}</Text>
             <Calendar
               onDayPress={(day: any) => {
                 if (!pickerFor) return;
@@ -362,7 +362,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
               }}
               theme={{ selectedDayBackgroundColor: '#5E35B1', arrowColor: '#5E35B1', todayTextColor: '#5E35B1' }}
             />
-            <TouchableOpacity style={s.modalCancel} onPress={() => setPickerFor(null)}>
+            <TouchableOpacity accessibilityRole="button" style={s.modalCancel} onPress={() => setPickerFor(null)}>
               <Text style={s.modalCancelText}>Cancel</Text>
             </TouchableOpacity>
           </View>

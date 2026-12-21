@@ -116,10 +116,10 @@ export default function AiConsentGate() {
             </Text>
           </ScrollView>
 
-          <TouchableOpacity style={st.allow} onPress={() => finish(true)} disabled={saving} testID="ai-consent-allow">
+          <TouchableOpacity accessibilityRole="button" style={st.allow} onPress={() => finish(true)} disabled={saving} testID="ai-consent-allow">
             {saving ? <ActivityIndicator color="#FFF" /> : <Text style={st.allowText}>Allow</Text>}
           </TouchableOpacity>
-          <TouchableOpacity style={st.deny} onPress={() => finish(false)} disabled={saving} testID="ai-consent-deny">
+          <TouchableOpacity accessibilityRole="button" style={st.deny} onPress={() => finish(false)} disabled={saving} testID="ai-consent-deny">
             <Text style={st.denyText}>Don't Allow</Text>
           </TouchableOpacity>
         </View>

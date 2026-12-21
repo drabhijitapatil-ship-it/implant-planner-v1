@@ -158,15 +158,15 @@ export default function PrivacyPolicyScreen() {
         </Section>
 
         <View style={styles.linkRow}>
-          <TouchableOpacity onPress={() => router.push('/legal/cookie-notice')} data-testid="privacy-link-cookies">
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/legal/cookie-notice')} data-testid="privacy-link-cookies">
             <Text style={styles.crossLink}>View Cookie Notice ›</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => router.push('/legal/terms')} data-testid="privacy-link-terms">
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/legal/terms')} data-testid="privacy-link-terms">
             <Text style={styles.crossLink}>View Terms of Service ›</Text>
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity onPress={() => router.back()} style={styles.closeButton} data-testid="privacy-close-btn">
+        <TouchableOpacity accessibilityRole="button" onPress={() => router.back()} style={styles.closeButton} data-testid="privacy-close-btn">
           <Ionicons name="checkmark" size={18} color="#FFF" />
           <Text style={styles.closeButtonText}>I Understand</Text>
         </TouchableOpacity>

@@ -53,7 +53,7 @@ export default function DeleteAccountScreen() {
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => router.back()} style={s.backBtn} testID="delete-account-back">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={s.backBtn} testID="delete-account-back">
           <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
         </TouchableOpacity>
         <Text style={s.title}>Delete Account</Text>
@@ -69,7 +69,7 @@ export default function DeleteAccountScreen() {
         </View>
 
         <View style={s.card}>
-          <Text style={s.cardTitle}>What will be deleted</Text>
+          <Text accessibilityRole="header" style={s.cardTitle}>What will be deleted</Text>
           {[
             'Your profile — name, email, username, password and photo',
             'Your sign-in sessions on all devices',
@@ -84,7 +84,7 @@ export default function DeleteAccountScreen() {
         </View>
 
         <View style={s.card}>
-          <Text style={s.cardTitle}>What your institution keeps</Text>
+          <Text accessibilityRole="header" style={s.cardTitle}>What your institution keeps</Text>
           <View style={s.row}>
             <Ionicons name="document-text-outline" size={16} color="#455A64" />
             <Text style={s.rowText}>
@@ -96,7 +96,7 @@ export default function DeleteAccountScreen() {
 
         <View style={s.card}>
           <Text style={s.label}>Enter your password</Text>
-          <TextInput
+          <TextInput accessibilityLabel="Enter your password"
             style={s.input}
             value={password}
             onChangeText={setPassword}
@@ -110,7 +110,7 @@ export default function DeleteAccountScreen() {
             testID="delete-account-password"
           />
           <Text style={[s.label, { marginTop: 14 }]}>Type DELETE to confirm</Text>
-          <TextInput
+          <TextInput accessibilityLabel="Type DELETE to confirm"
             style={s.input}
             value={confirm}
             onChangeText={setConfirm}
@@ -138,7 +138,7 @@ export default function DeleteAccountScreen() {
             </>
           )}
         </TouchableOpacity>
-        <TouchableOpacity style={s.cancelBtn} onPress={() => router.back()} testID="delete-account-cancel">
+        <TouchableOpacity accessibilityRole="button" style={s.cancelBtn} onPress={() => router.back()} testID="delete-account-cancel">
           <Text style={s.cancelText}>Cancel</Text>
         </TouchableOpacity>
       </ScrollView>

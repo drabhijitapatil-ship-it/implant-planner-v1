@@ -64,12 +64,12 @@ export default function ScheduleEditor() {
       <ScrollView contentContainerStyle={{ paddingBottom: 80 }}>
         {tps.map((t, i) => (
           <Card key={t.key}>
-            <TouchableOpacity onPress={() => setEditing({ idx: i, t: { ...t, variables: [...t.variables] } })} testID={`tp-${t.key}`}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setEditing({ idx: i, t: { ...t, variables: [...t.variables] } })} testID={`tp-${t.key}`}>
               <View style={u.row}>
                 <Text style={u.strong}>{t.label}</Text>
                 {t.is_baseline && <View style={{ marginLeft: 6 }}><Chip label="Baseline" color={RC.primary} bg={RC.primarySoft} small /></View>}
                 <View style={{ flex: 1 }} />
-                <TouchableOpacity onPress={() => remove(i)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={locked.has(t.key) ? "Locked, cannot delete" : "Delete time point"} onPress={() => remove(i)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                   <Ionicons name={locked.has(t.key) ? 'lock-closed-outline' : 'trash-outline'} size={18} color={locked.has(t.key) ? RC.muted : RC.red} />
                 </TouchableOpacity>
               </View>
@@ -112,11 +112,11 @@ export default function ScheduleEditor() {
               </View>
               <Card style={{ marginHorizontal: 0 }}>
                 <SectionTitle title={`Variables collected (${editing.t.variables.length})`} icon="checkbox-outline"
-                  right={<TouchableOpacity onPress={() => setEditing({ ...editing, t: { ...editing.t, variables: editing.t.variables.length === vars.length ? [] : vars.map(v => v.key) } })}><Text style={{ color: RC.primary, fontSize: 12, fontWeight: '700' }}>{editing.t.variables.length === vars.length ? 'Clear' : 'Select all'}</Text></TouchableOpacity>} />
+                  right={<TouchableOpacity accessibilityRole="button" onPress={() => setEditing({ ...editing, t: { ...editing.t, variables: editing.t.variables.length === vars.length ? [] : vars.map(v => v.key) } })}><Text style={{ color: RC.primary, fontSize: 12, fontWeight: '700' }}>{editing.t.variables.length === vars.length ? 'Clear' : 'Select all'}</Text></TouchableOpacity>} />
                 {vars.map(v => {
                   const on = editing.t.variables.includes(v.key);
                   return (
-                    <TouchableOpacity key={v.key} style={s.varRow} testID={`tp-var-${v.key}`}
+                    <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(on) }} key={v.key} style={s.varRow} testID={`tp-var-${v.key}`}
                       onPress={() => setEditing({ ...editing, t: { ...editing.t, variables: on ? editing.t.variables.filter(k => k !== v.key) : [...editing.t.variables, v.key] } })}>
                       <Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? RC.primary : RC.muted} />
                       <View style={{ flex: 1, marginLeft: 10 }}>

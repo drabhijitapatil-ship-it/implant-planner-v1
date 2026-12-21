@@ -242,7 +242,7 @@ export default function AuditLogScreen() {
         subtitle={loading ? 'Loading…' : `${total.toLocaleString()} records · retained 180 days`}
         rightAction={
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.iconBtn}
               onPress={() => setFilterOpen(true)}
               testID="audit-filter-btn"
@@ -252,7 +252,7 @@ export default function AuditLogScreen() {
                 <View style={styles.badge}><Text style={styles.badgeText}>{activeFilterCount}</Text></View>
               )}
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Download"
               style={styles.iconBtn}
               onPress={exportCsv}
               disabled={exportBusy}
@@ -270,7 +270,7 @@ export default function AuditLogScreen() {
           <Text style={styles.activeFiltersText}>
             {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active
           </Text>
-          <TouchableOpacity onPress={() => { resetFilters(); setSkip(0); load(true); }}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => { resetFilters(); setSkip(0); load(true); }}>
             <Text style={styles.clearText}>Clear</Text>
           </TouchableOpacity>
         </View>
@@ -304,8 +304,8 @@ export default function AuditLogScreen() {
         <View style={styles.modalBackdrop}>
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Filter audit log</Text>
-              <TouchableOpacity onPress={() => setFilterOpen(false)} testID="audit-filter-close">
+              <Text accessibilityRole="header" style={styles.modalTitle}>Filter audit log</Text>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setFilterOpen(false)} testID="audit-filter-close">
                 <Ionicons name="close" size={22} color="#607D8B" />
               </TouchableOpacity>
             </View>
@@ -313,7 +313,7 @@ export default function AuditLogScreen() {
               <Text style={styles.fLabel}>Action</Text>
               <View style={styles.pillRow}>
                 {ACTIONS.map(a => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={a}
                     style={[styles.pill, fAction === a && styles.pillActive]}
                     onPress={() => setFAction(fAction === a ? '' : a)}
@@ -327,7 +327,7 @@ export default function AuditLogScreen() {
               <Text style={styles.fLabel}>Outcome</Text>
               <View style={styles.pillRow}>
                 {OUTCOMES.map(o => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={o}
                     style={[styles.pill, fOutcome === o && styles.pillActive]}
                     onPress={() => setFOutcome(fOutcome === o ? '' : o)}
@@ -340,14 +340,14 @@ export default function AuditLogScreen() {
 
               <Text style={styles.fLabel}>User</Text>
               <View style={styles.userList}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.userRow, !fUserId && styles.userRowActive]}
                   onPress={() => setFUserId('')}
                 >
                   <Text style={[styles.userRowText, !fUserId && styles.userRowTextActive]}>All users</Text>
                 </TouchableOpacity>
                 {users.map(u => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={u.id}
                     style={[styles.userRow, fUserId === u.id && styles.userRowActive]}
                     onPress={() => setFUserId(u.id)}
@@ -363,7 +363,7 @@ export default function AuditLogScreen() {
 
               <Text style={styles.fLabel}>Date range (YYYY-MM-DD)</Text>
               <View style={{ flexDirection: 'row', gap: 10 }}>
-                <TextInput
+                <TextInput accessibilityLabel="From"
                   style={[styles.input, { flex: 1 }]}
                   value={fStart}
                   onChangeText={setFStart}
@@ -387,10 +387,10 @@ export default function AuditLogScreen() {
             </ScrollView>
 
             <View style={styles.modalFooter}>
-              <TouchableOpacity style={[styles.modalBtn, styles.btnNeutral]} onPress={() => { resetFilters(); }}>
+              <TouchableOpacity accessibilityRole="button" style={[styles.modalBtn, styles.btnNeutral]} onPress={() => { resetFilters(); }}>
                 <Text style={styles.btnNeutralText}>Reset</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.modalBtn, styles.btnPrimary]} onPress={applyFilters} testID="audit-filter-apply">
+              <TouchableOpacity accessibilityRole="button" style={[styles.modalBtn, styles.btnPrimary]} onPress={applyFilters} testID="audit-filter-apply">
                 <Text style={styles.btnPrimaryText}>Apply</Text>
               </TouchableOpacity>
             </View>

@@ -165,7 +165,7 @@ export default function ReferCaseButton({
           old {width:44} spacer, so the title must stay centered either way. */}
       <View style={styles.iconBtn}>
         {canShow && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share"
             onPress={openModal}
             data-testid="refer-case-btn"
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -184,14 +184,14 @@ export default function ReferCaseButton({
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={styles.header}>
                 <Text style={styles.title}>Refer Case</Text>
-                <TouchableOpacity onPress={() => setShowModal(false)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowModal(false)}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
 
               <Text style={styles.label}>Refer To Department</Text>
               {targetDepartments.map((d) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(selectedDeptId === d.id) }}
                   key={d.id}
                   style={[styles.optRow, selectedDeptId === d.id && styles.optRowActive]}
                   onPress={() => setSelectedDeptId(d.id)}
@@ -207,7 +207,7 @@ export default function ReferCaseButton({
               ))}
 
               <Text style={styles.label}>Reason</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Reason"
                 style={styles.input}
                 placeholder="e.g. Implant Prosthesis"
                 placeholderTextColor="#999"
@@ -219,7 +219,7 @@ export default function ReferCaseButton({
               <Text style={styles.label}>Expected Work</Text>
               <View style={styles.chipRow}>
                 {PHASES.map((p) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={p}
                     style={[styles.chip, assignedPhase === p && styles.chipActive]}
                     onPress={() => setAssignedPhase(p)}
@@ -233,7 +233,7 @@ export default function ReferCaseButton({
               <Text style={styles.label}>Priority</Text>
               <View style={styles.permRow}>
                 {(['routine', 'urgent'] as const).map((p) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={p}
                     style={[styles.permBtn, priority === p && styles.permBtnActive]}
                     onPress={() => setPriority(p)}
@@ -258,7 +258,7 @@ export default function ReferCaseButton({
               />
 
               <Text style={styles.label}>Referral Notes</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Referral Notes"
                 style={styles.input}
                 placeholder="What work needs to be done"
                 placeholderTextColor="#999"
@@ -269,7 +269,7 @@ export default function ReferCaseButton({
                 data-testid="refer-notes-input"
               />
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[styles.submitBtn, submitting && styles.btnDisabled]}
                 onPress={handleSubmit}
                 disabled={submitting}

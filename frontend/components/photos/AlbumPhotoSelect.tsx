@@ -73,8 +73,8 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
       </View>
       {canEdit && (
         <View style={styles.bulkRow}>
-          <TouchableOpacity style={styles.bulkBtn} onPress={() => setAll(null, true)} testID="select-all"><Text style={styles.bulkText}>Tick all</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.bulkBtn} onPress={() => setAll(null, false)} testID="select-none"><Text style={styles.bulkText}>Untick all</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" style={styles.bulkBtn} onPress={() => setAll(null, true)} testID="select-all"><Text style={styles.bulkText}>Tick all</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" style={styles.bulkBtn} onPress={() => setAll(null, false)} testID="select-none"><Text style={styles.bulkText}>Untick all</Text></TouchableOpacity>
         </View>
       )}
       {data.unlabelled_selected > 0 && (
@@ -87,7 +87,7 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
         <View key={g.key} style={styles.card} testID={`select-group-${g.key}`}>
           <View style={styles.groupHead}>
             <Text style={styles.groupTitle} numberOfLines={2}>Phase {g.phase} · {PHASE_NAMES[g.phase]}{g.visit ? ` · ${g.visit.label}` : ''}</Text>
-            {canEdit && <TouchableOpacity onPress={() => setAll(g.key, !g.tabs.every((t) => t.photos.every((p) => p.selected)))} style={styles.groupToggle} testID={`select-phase-${g.key}`}>
+            {canEdit && <TouchableOpacity accessibilityRole="button" onPress={() => setAll(g.key, !g.tabs.every((t) => t.photos.every((p) => p.selected)))} style={styles.groupToggle} testID={`select-phase-${g.key}`}>
               <Text style={styles.bulkText}>{g.tabs.every((t) => t.photos.every((p) => p.selected)) ? 'Untick phase' : 'Tick phase'}</Text>
             </TouchableOpacity>}
           </View>

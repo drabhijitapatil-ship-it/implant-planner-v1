@@ -30,7 +30,7 @@ function Shot({ filename, onOpen }: { filename: string; onOpen: (url: string) =>
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => { getAuthFileUrl(filename).then(setUrl).catch(() => setUrl(null)); }, [filename]);
   return (
-    <TouchableOpacity style={s.shot} onPress={() => url && onOpen(url)} disabled={!url}>
+    <TouchableOpacity accessibilityRole="button" style={s.shot} onPress={() => url && onOpen(url)} disabled={!url}>
       {url ? <Image source={{ uri: url }} style={s.shotImg} /> : <ActivityIndicator color="#1565C0" />}
     </TouchableOpacity>
   );
@@ -75,7 +75,7 @@ export default function IssueReportsScreen() {
       <CenteredHeader title="Issue Reports" subtitle="Problems reported by users" fallback="/super-admin-dashboard" />
       <View style={s.filters}>
         {(['all', ...STATUSES] as string[]).map((f) => (
-          <TouchableOpacity key={f} style={[s.filter, filter === f && s.filterActive]} onPress={() => { setLoading(true); setFilter(f); }}>
+          <TouchableOpacity accessibilityRole="button" key={f} style={[s.filter, filter === f && s.filterActive]} onPress={() => { setLoading(true); setFilter(f); }}>
             <Text style={[s.filterText, filter === f && { color: '#FFF' }]}>{f === 'all' ? 'All' : STATUS_META[f].label}</Text>
           </TouchableOpacity>
         ))}
@@ -112,17 +112,17 @@ export default function IssueReportsScreen() {
                 {!!r.admin_note && <Text style={s.note}>Note to user: {r.admin_note}</Text>}
                 <View style={s.actions}>
                   {!!r.user_email && (
-                    <TouchableOpacity style={s.action} onPress={() => Linking.openURL(`mailto:${r.user_email}?subject=${encodeURIComponent('Your Implanr issue report')}`)}>
+                    <TouchableOpacity accessibilityRole="button" style={s.action} onPress={() => Linking.openURL(`mailto:${r.user_email}?subject=${encodeURIComponent('Your Implanr issue report')}`)}>
                       <Ionicons name="mail-outline" size={16} color="#1565C0" /><Text style={s.actionText} numberOfLines={1}>{r.user_email}</Text>
                     </TouchableOpacity>
                   )}
-                  <TouchableOpacity style={s.action} onPress={() => { setNoteFor(r); setNote(r.admin_note || ''); }}>
+                  <TouchableOpacity accessibilityRole="button" style={s.action} onPress={() => { setNoteFor(r); setNote(r.admin_note || ''); }}>
                     <Ionicons name="create-outline" size={16} color="#1565C0" /><Text style={s.actionText}>{r.admin_note ? 'Edit note' : 'Add note'}</Text>
                   </TouchableOpacity>
                 </View>
                 <View style={s.statusRow}>
                   {STATUSES.filter((x) => x !== r.status).map((x) => (
-                    <TouchableOpacity key={x} style={s.statusBtn} onPress={() => update(r.id, { status: x })}>
+                    <TouchableOpacity accessibilityRole="button" key={x} style={s.statusBtn} onPress={() => update(r.id, { status: x })}>
                       <Text style={s.statusBtnText}>Mark {STATUS_META[x].label.toLowerCase()}</Text>
                     </TouchableOpacity>
                   ))}
@@ -134,7 +134,7 @@ export default function IssueReportsScreen() {
       )}
 
       <Modal visible={!!viewer} transparent animationType="fade" onRequestClose={() => setViewer(null)}>
-        <TouchableOpacity style={s.viewer} activeOpacity={1} onPress={() => setViewer(null)}>
+        <TouchableOpacity accessibilityRole="button" style={s.viewer} activeOpacity={1} onPress={() => setViewer(null)}>
           {!!viewer && <Image source={{ uri: viewer }} style={s.viewerImg} resizeMode="contain" />}
           <Text style={s.viewerHint}>Tap to close</Text>
         </TouchableOpacity>
@@ -145,13 +145,13 @@ export default function IssueReportsScreen() {
           <View style={s.noteSheet}>
             <Text style={s.noteTitle}>Note to the user</Text>
             <Text style={s.noteSub}>Shown to the reporter under "Your reports".</Text>
-            <TextInput style={s.noteInput} value={note} onChangeText={setNote} multiline maxLength={2000}
+            <TextInput accessibilityLabel="Shown to the reporter under 'Your reports'." style={s.noteInput} value={note} onChangeText={setNote} multiline maxLength={2000}
               placeholder="e.g. Fixed in the latest update — please restart the app." placeholderTextColor="#90A4AE" />
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <TouchableOpacity style={[s.noteBtn, { backgroundColor: '#ECEFF1' }]} onPress={() => setNoteFor(null)}>
+              <TouchableOpacity accessibilityRole="button" style={[s.noteBtn, { backgroundColor: '#ECEFF1' }]} onPress={() => setNoteFor(null)}>
                 <Text style={[s.noteBtnText, { color: '#37474F' }]}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={s.noteBtn} onPress={() => { update(noteFor.id, { admin_note: note }); setNoteFor(null); }}>
+              <TouchableOpacity accessibilityRole="button" style={s.noteBtn} onPress={() => { update(noteFor.id, { admin_note: note }); setNoteFor(null); }}>
                 <Text style={s.noteBtnText}>Save</Text>
               </TouchableOpacity>
             </View>

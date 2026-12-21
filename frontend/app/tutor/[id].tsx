@@ -52,7 +52,7 @@ export default function TutorCase() {
               <View style={s.row}><Text style={s.txt}>Lock for students</Text><Switch value={!!st.locked} onValueChange={x => change({ locked: x })} testID="tutor-lock" /></View>
               <View style={s.row}><Text style={s.txt}>Hide rule results while off (assessment)</Text><Switch value={!!st.hide_rules} onValueChange={x => change({ hide_rules: x })} testID="tutor-hide" /></View>
               {c.history?.length > 0 && (
-                <TouchableOpacity onPress={() => setShowHist(x => !x)}><Text style={s.link}>{showHist ? 'Hide' : 'Show'} switch history ({c.history.length})</Text></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" onPress={() => setShowHist(x => !x)}><Text style={s.link}>{showHist ? 'Hide' : 'Show'} switch history ({c.history.length})</Text></TouchableOpacity>
               )}
               {showHist && c.history.map((h: any, i: number) => (
                 <Text key={i} style={s.small}>{fmtDate(h.at)} · {h.by_name || h.role}: {FIELD_LABEL[h.field] || h.field} {String(h.old)} → {String(h.new)}</Text>
@@ -63,7 +63,7 @@ export default function TutorCase() {
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.tabs}>
           {c.phases.map((p: any) => (
-            <TouchableOpacity key={p.n} disabled={!p.available} onPress={() => setPh(p.n)}
+            <TouchableOpacity accessibilityRole="button" key={p.n} disabled={!p.available} onPress={() => setPh(p.n)}
               style={[s.tab, ph === p.n && s.tabOn, !p.available && { opacity: 0.45 }]} testID={`tutor-phase-${p.n}`}>
               <Text style={[s.tabTxt, ph === p.n && { color: '#FFF' }]}>{p.n} {p.short}</Text>
               <Text style={[s.tabSub, ph === p.n && { color: '#E3F2FD' }]}>{p.available ? (p.state ? STATE_LABEL[p.state] : 'Open') : 'Not yet'}</Text>

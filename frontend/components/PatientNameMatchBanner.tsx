@@ -49,7 +49,7 @@ export default function PatientNameMatchBanner({ lookup, name, onConfirmAutofill
         <>
           <Text style={s.note}>Select the matching patient, or cancel if this is a different person.</Text>
           {patients.map((p, i) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={p.registration_number || i}
               style={s.row}
               onPress={() => { setSelectedIdx(i); setShowCases(false); }}
@@ -84,18 +84,18 @@ export default function PatientNameMatchBanner({ lookup, name, onConfirmAutofill
             If this is the same patient, auto-fill copies their details (including registration number) and links this new implant to their treatment history.
           </Text>
           <View style={s.btnRow}>
-            <TouchableOpacity style={s.fillBtn} onPress={() => onConfirmAutofill(sel)}
+            <TouchableOpacity accessibilityRole="button" style={s.fillBtn} onPress={() => onConfirmAutofill(sel)}
               testID="name-match-autofill-btn" data-testid="name-match-autofill-btn">
               <Ionicons name="flash-outline" size={15} color="#FFF" />
               <Text style={s.fillBtnTxt}>Auto-fill patient details</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.ghostBtn} onPress={() => setShowCases(!showCases)}
+            <TouchableOpacity accessibilityRole="button" style={s.ghostBtn} onPress={() => setShowCases(!showCases)}
               testID="name-match-toggle-cases" data-testid="name-match-toggle-cases">
               <Text style={s.ghostBtnTxt}>{showCases ? 'Hide cases' : 'View cases'}</Text>
               <Ionicons name={showCases ? 'chevron-up' : 'chevron-down'} size={14} color="#B26A00" />
             </TouchableOpacity>
             {patients.length > 1 && (
-              <TouchableOpacity style={s.ghostBtn} onPress={() => { setSelectedIdx(-1); setShowCases(false); }}
+              <TouchableOpacity accessibilityRole="button" style={s.ghostBtn} onPress={() => { setSelectedIdx(-1); setShowCases(false); }}
                 testID="name-match-back-btn" data-testid="name-match-back-btn">
                 <Text style={s.ghostBtnTxt}>Change</Text>
               </TouchableOpacity>
@@ -105,7 +105,7 @@ export default function PatientNameMatchBanner({ lookup, name, onConfirmAutofill
             const locked = (c as any).accessible === false;
             return (
             <View key={c.id}>
-            <TouchableOpacity style={[s.row, locked && { opacity: 0.75 }]}
+            <TouchableOpacity accessibilityRole="button" style={[s.row, locked && { opacity: 0.75 }]}
               onPress={() => {
                 if (locked) { setLockedNoteFor(lockedNoteFor === c.id ? null : c.id); return; }
                 router.push(`/procedures/${c.id}`);
@@ -131,7 +131,7 @@ export default function PatientNameMatchBanner({ lookup, name, onConfirmAutofill
         </>
       )}
 
-      <TouchableOpacity style={s.cancelBtn} onPress={onCancel}
+      <TouchableOpacity accessibilityRole="button" style={s.cancelBtn} onPress={onCancel}
         testID="name-match-cancel-btn" data-testid="name-match-cancel-btn">
         <Ionicons name="close-circle-outline" size={15} color="#C62828" />
         <Text style={s.cancelBtnTxt}>Cancel — different patient</Text>

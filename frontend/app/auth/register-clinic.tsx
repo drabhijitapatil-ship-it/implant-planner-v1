@@ -174,7 +174,7 @@ function ClinicRegisterScreen() {
             keyboardShouldPersistTaps="handled"
           >
 
-            <TouchableOpacity style={s.backBtn} onPress={() => router.back()}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={s.backBtn} onPress={() => router.back()}>
               <Ionicons name="arrow-back" size={22} color="#2E7D32" />
             </TouchableOpacity>
 
@@ -188,7 +188,7 @@ function ClinicRegisterScreen() {
 
               {/* Logo (optional) */}
               <View style={s.logoRow}>
-                <TouchableOpacity style={s.logoCircle} onPress={handlePickLogo}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Choose image" style={s.logoCircle} onPress={handlePickLogo}>
                   {logo ? (
                     <Image source={{ uri: logo }} style={s.logoImage} />
                   ) : (
@@ -197,12 +197,12 @@ function ClinicRegisterScreen() {
                 </TouchableOpacity>
                 <View style={{ flex: 1 }}>
                   <Text style={s.logoTitle}>Clinic Logo <Text style={s.optional}>(optional)</Text></Text>
-                  <TouchableOpacity onPress={handlePickLogo}>
+                  <TouchableOpacity accessibilityRole="button" onPress={handlePickLogo}>
                     <Text style={s.logoAction}>{logo ? 'Change logo' : 'Upload logo'}</Text>
                   </TouchableOpacity>
                 </View>
                 {logo && (
-                  <TouchableOpacity onPress={() => setLogo(null)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setLogo(null)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                     <Ionicons name="close-circle" size={22} color="#B0BEC5" />
                   </TouchableOpacity>
                 )}
@@ -210,7 +210,7 @@ function ClinicRegisterScreen() {
 
               {/* Clinic Name */}
               <Text style={s.label}>Clinic Name *</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Clinic Name"
                 style={[s.input, errors.clinicName && s.inputErr]}
                 placeholder="e.g. Smile Dental Clinic"
                 value={clinicName}
@@ -222,11 +222,11 @@ function ClinicRegisterScreen() {
               {/* Chief Dentist Name */}
               <Text style={s.label}>Chief Dentist / Owner *</Text>
               <View style={s.prefixRow}>
-                <TouchableOpacity style={s.prefixBtn} onPress={() => setShowPrefixPicker(true)}>
+                <TouchableOpacity accessibilityRole="button" style={s.prefixBtn} onPress={() => setShowPrefixPicker(true)}>
                   <Text style={s.prefixTxt}>{prefix}</Text>
                   <Ionicons name="chevron-down" size={14} color="#666" />
                 </TouchableOpacity>
-                <TextInput
+                <TextInput accessibilityLabel="Full name"
                   style={[s.nameInput, errors.chiefDentistName && s.inputErr]}
                   placeholder="Full name"
                   value={chiefDentistName}
@@ -239,7 +239,7 @@ function ClinicRegisterScreen() {
               {/* Registration Number */}
               <View style={s.labelRow}>
                 <Text style={s.label}>Registration Number *</Text>
-                <TouchableOpacity onPress={() => setInfoModal('registration')}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => setInfoModal('registration')}>
                   <Ionicons name="information-circle-outline" size={19} color="#2E7D32" />
                 </TouchableOpacity>
               </View>
@@ -259,7 +259,7 @@ function ClinicRegisterScreen() {
 
               {/* State of Registration */}
               <Text style={s.label}>State of Registration *</Text>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.input, s.pickerRow, errors.stateOfRegistration && s.inputErr]}
                 onPress={() => setStatePicker('registration')}
               >
@@ -272,7 +272,7 @@ function ClinicRegisterScreen() {
 
               {/* State of Practice */}
               <Text style={s.label}>State of Practice *</Text>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.input, s.pickerRow, errors.stateOfPractice && s.inputErr]}
                 onPress={() => setStatePicker('practice')}
               >
@@ -282,7 +282,7 @@ function ClinicRegisterScreen() {
                 <Ionicons name="chevron-down" size={18} color="#666" />
               </TouchableOpacity>
               {!stateOfPractice && stateOfRegistration ? (
-                <TouchableOpacity style={s.sameAsBtn} onPress={() => setStateOfPractice(stateOfRegistration)}>
+                <TouchableOpacity accessibilityRole="button" style={s.sameAsBtn} onPress={() => setStateOfPractice(stateOfRegistration)}>
                   <Ionicons name="copy-outline" size={13} color="#2E7D32" />
                   <Text style={s.sameAsTxt}>Same as registration state</Text>
                 </TouchableOpacity>
@@ -292,7 +292,7 @@ function ClinicRegisterScreen() {
               {/* Number of Users */}
               <View style={s.labelRow}>
                 <Text style={s.label}>Number of People Using the App *</Text>
-                <TouchableOpacity onPress={() => setInfoModal('users')}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => setInfoModal('users')}>
                   <Ionicons name="information-circle-outline" size={19} color="#2E7D32" />
                 </TouchableOpacity>
               </View>
@@ -319,7 +319,7 @@ function ClinicRegisterScreen() {
               {/* Password */}
               <Text style={s.label}>Create Password *</Text>
               <View style={[s.pwRow, errors.password && s.inputErr]}>
-                <TextInput
+                <TextInput accessibilityLabel="Password"
                   style={s.pwInput}
                   placeholder="Min. 8 characters"
                   value={password}
@@ -327,7 +327,7 @@ function ClinicRegisterScreen() {
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
                 />
-                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} onPress={() => setShowPassword(!showPassword)}>
                   <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
                 </TouchableOpacity>
               </View>
@@ -336,7 +336,7 @@ function ClinicRegisterScreen() {
 
               <Text style={s.label}>Confirm Password *</Text>
               <View style={[s.pwRow, errors.confirmPassword && s.inputErr]}>
-                <TextInput
+                <TextInput accessibilityLabel="Confirm password"
                   style={s.pwInput}
                   placeholder="Re-enter password"
                   value={confirmPassword}
@@ -344,14 +344,14 @@ function ClinicRegisterScreen() {
                   secureTextEntry={!showConfirm}
                   autoCapitalize="none"
                 />
-                <TouchableOpacity onPress={() => setShowConfirm(!showConfirm)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={showConfirm ? "Hide password" : "Show password"} onPress={() => setShowConfirm(!showConfirm)}>
                   <Ionicons name={showConfirm ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
                 </TouchableOpacity>
               </View>
               {errors.confirmPassword ? <Text style={s.err}>{errors.confirmPassword}</Text> : null}
 
               {/* Terms */}
-              <TouchableOpacity style={s.termsRow} onPress={() => setTermsAccepted(!termsAccepted)} activeOpacity={0.8}>
+              <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(termsAccepted) }} style={s.termsRow} onPress={() => setTermsAccepted(!termsAccepted)} activeOpacity={0.8}>
                 <Ionicons
                   name={termsAccepted ? 'checkbox' : 'square-outline'}
                   size={22}
@@ -367,7 +367,7 @@ function ClinicRegisterScreen() {
               {errors.terms ? <Text style={s.err}>{errors.terms}</Text> : null}
 
               {/* Submit */}
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[s.submitBtn, loading && s.btnDisabled]}
                 onPress={handleSignup}
                 disabled={loading}
@@ -378,7 +378,7 @@ function ClinicRegisterScreen() {
                 }
               </TouchableOpacity>
 
-              <TouchableOpacity style={s.loginLink} onPress={() => router.replace('/auth/login')}>
+              <TouchableOpacity accessibilityRole="button" style={s.loginLink} onPress={() => router.replace('/auth/login')}>
                 <Text style={s.loginLinkTxt}>Already have an account? Sign In</Text>
               </TouchableOpacity>
             </View>
@@ -388,10 +388,10 @@ function ClinicRegisterScreen() {
 
       {/* Prefix Picker */}
       <Modal visible={showPrefixPicker} animationType="fade" transparent>
-        <Pressable style={s.centeredOverlay} onPress={() => setShowPrefixPicker(false)}>
+        <Pressable accessible={false} style={s.centeredOverlay} onPress={() => setShowPrefixPicker(false)}>
           <View style={s.prefixSheet}>
             {PREFIXES.map(p => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={p}
                 style={[s.prefixItem, prefix === p && s.prefixItemSel]}
                 onPress={() => { setPrefix(p); setShowPrefixPicker(false); }}
@@ -411,7 +411,7 @@ function ClinicRegisterScreen() {
               <Text style={s.sheetTitle}>
                 {statePicker === 'registration' ? 'State of Registration' : 'State of Practice'}
               </Text>
-              <TouchableOpacity onPress={() => setStatePicker(null)}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setStatePicker(null)}>
                 <Ionicons name="close" size={24} color="#333" />
               </TouchableOpacity>
             </View>
@@ -421,7 +421,7 @@ function ClinicRegisterScreen() {
               renderItem={({ item }) => {
                 const selected = statePicker === 'registration' ? stateOfRegistration === item : stateOfPractice === item;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     style={[s.stateItem, selected && s.stateItemSel]}
                     onPress={() => {
                       if (statePicker === 'registration') setStateOfRegistration(item);
@@ -441,7 +441,7 @@ function ClinicRegisterScreen() {
 
       {/* Info Modal */}
       <Modal visible={!!infoModal} animationType="fade" transparent>
-        <Pressable style={s.centeredOverlay} onPress={() => setInfoModal(null)}>
+        <Pressable accessible={false} style={s.centeredOverlay} onPress={() => setInfoModal(null)}>
           <View style={s.infoCard}>
             <Ionicons name="information-circle" size={28} color="#2E7D32" style={{ marginBottom: 8 }} />
             {infoModal === 'registration' ? (
@@ -459,7 +459,7 @@ function ClinicRegisterScreen() {
                 </Text>
               </>
             )}
-            <TouchableOpacity style={s.infoCloseBtn} onPress={() => setInfoModal(null)}>
+            <TouchableOpacity accessibilityRole="button" style={s.infoCloseBtn} onPress={() => setInfoModal(null)}>
               <Text style={s.infoCloseTxt}>Got it</Text>
             </TouchableOpacity>
           </View>
@@ -477,7 +477,7 @@ function ClinicRegisterScreen() {
             <Text style={s.successBody}>
               Your clinic workspace has been set up successfully. Sign in with your credentials to get started.
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.successBtn}
               onPress={() => { setShowSuccess(false); router.replace('/auth/login'); }}
             >

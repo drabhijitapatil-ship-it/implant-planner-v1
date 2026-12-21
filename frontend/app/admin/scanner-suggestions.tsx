@@ -63,14 +63,14 @@ export default function ScannerSuggestionsScreen() {
           </View>
         </View>
         <Text style={s.lbl}>Company</Text>
-        <TextInput
+        <TextInput accessibilityLabel="Company"
           style={s.input}
           value={e.company}
           onChangeText={(t) => setEdits((p) => ({ ...p, [it.id]: { ...e, company: t } }))}
           testID={`scanner-suggestion-company-${it.id}`}
         />
         <Text style={s.lbl}>Model</Text>
-        <TextInput
+        <TextInput accessibilityLabel="Model"
           style={s.input}
           value={e.model}
           onChangeText={(t) => setEdits((p) => ({ ...p, [it.id]: { ...e, model: t } }))}
@@ -78,12 +78,12 @@ export default function ScannerSuggestionsScreen() {
         />
         <View style={s.actions}>
           {isPending ? (
-            <TouchableOpacity style={[s.btn, s.btnReject]} disabled={busy === it.id} onPress={() => act(it.id, 'reject')} testID={`scanner-reject-${it.id}`}>
+            <TouchableOpacity accessibilityRole="button" style={[s.btn, s.btnReject]} disabled={busy === it.id} onPress={() => act(it.id, 'reject')} testID={`scanner-reject-${it.id}`}>
               <Ionicons name="close" size={16} color="#C62828" />
               <Text style={[s.btnTxt, { color: '#C62828' }]}>Reject</Text>
             </TouchableOpacity>
           ) : null}
-          <TouchableOpacity style={[s.btn, s.btnApprove]} disabled={busy === it.id} onPress={() => act(it.id, 'approve')} testID={`scanner-approve-${it.id}`}>
+          <TouchableOpacity accessibilityRole="button" style={[s.btn, s.btnApprove]} disabled={busy === it.id} onPress={() => act(it.id, 'approve')} testID={`scanner-approve-${it.id}`}>
             {busy === it.id ? <ActivityIndicator size="small" color="#FFF" /> : <Ionicons name="checkmark" size={16} color="#FFF" />}
             <Text style={[s.btnTxt, { color: '#FFF' }]}>{isPending ? 'Approve & add to list' : 'Approve anyway'}</Text>
           </TouchableOpacity>
@@ -95,7 +95,7 @@ export default function ScannerSuggestionsScreen() {
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => router.back()} style={s.backBtn} testID="scanner-suggestions-back">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={s.backBtn} testID="scanner-suggestions-back">
           <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>

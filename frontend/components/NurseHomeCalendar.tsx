@@ -105,7 +105,7 @@ export function NurseHomeCalendar({ router }: { router: any }) {
     <View style={styles.container}>
       {/* Tiles: Completed + Pending */}
       <View style={styles.tilesRow}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.tile, styles.tileCompleted]}
           onPress={() => goToCases('completed')}
           activeOpacity={0.85}
@@ -120,7 +120,7 @@ export function NurseHomeCalendar({ router }: { router: any }) {
           </View>
           <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.85)" />
         </TouchableOpacity>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.tile, styles.tilePending]}
           onPress={() => goToCases('pending')}
           activeOpacity={0.85}
@@ -179,7 +179,7 @@ export function NurseHomeCalendar({ router }: { router: any }) {
               Cases on {format(new Date(selectedDate + 'T00:00:00'), 'EEE, MMM dd')}
             </Text>
             <View style={{ flex: 1 }} />
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
               onPress={() => setSelectedDate(null)}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               testID="nurse-home-close-date"
@@ -195,7 +195,7 @@ export function NurseHomeCalendar({ router }: { router: any }) {
             </View>
           ) : (
             dateCases.map((c) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={c.id}
                 style={styles.caseCard}
                 onPress={() => router.push(`/procedures/${c.id}`)}

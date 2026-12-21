@@ -75,7 +75,7 @@ export function RecentActivityWidget({ router, limit = 5, studentId }: { router:
         <Ionicons name="pulse" size={16} color="#1565C0" />
         <Text style={styles.title}>Recent Activity</Text>
         <View style={{ flex: 1 }} />
-        <TouchableOpacity onPress={load} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} data-testid="recent-activity-refresh">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh" onPress={load} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} data-testid="recent-activity-refresh">
           <Ionicons name="refresh" size={16} color="#78909C" />
         </TouchableOpacity>
       </View>
@@ -102,7 +102,7 @@ export function RecentActivityWidget({ router, limit = 5, studentId }: { router:
             catch { when = format(new Date(a.edited_at), 'MMM dd, hh:mm a'); }
             const patient = a.patient_name || a.patient_id || 'Case';
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={`${a.procedure_id}-${idx}`}
                 style={[styles.row, idx === shown.length - 1 && { borderBottomWidth: 0 }]}
                 onPress={() => router.push(`/procedures/${a.procedure_id}`)}
@@ -130,7 +130,7 @@ export function RecentActivityWidget({ router, limit = 5, studentId }: { router:
           })
         )}
         {!loading && canToggle && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.showMoreBtn}
             onPress={() => setExpanded(e => !e)}
             data-testid={expanded ? 'recent-activity-collapse' : 'recent-activity-expand'}

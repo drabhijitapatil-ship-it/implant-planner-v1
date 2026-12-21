@@ -33,7 +33,7 @@ export default function AugDropdown({ options, selected, onChange, multi = true,
 
   return (
     <View style={[s.wrap, open && s.wrapOpen]}>
-      <TouchableOpacity style={s.trigger} onPress={() => setOpen(!open)} testID={`${testPrefix}-trigger`}>
+      <TouchableOpacity accessibilityRole="button" style={s.trigger} onPress={() => setOpen(!open)} testID={`${testPrefix}-trigger`}>
         <Text style={[s.triggerText, !summary && s.placeholderText]} numberOfLines={2}>
           {summary || placeholder}
         </Text>
@@ -44,7 +44,7 @@ export default function AugDropdown({ options, selected, onChange, multi = true,
           {options.map(opt => {
             const on = selected.includes(opt);
             return (
-              <TouchableOpacity key={opt} style={s.optionRow} onPress={() => toggle(opt)} testID={`${testPrefix}-${slug(opt)}`}>
+              <TouchableOpacity accessibilityRole="button" key={opt} style={s.optionRow} onPress={() => toggle(opt)} testID={`${testPrefix}-${slug(opt)}`}>
                 {multi ? (
                   <View style={[s.checkbox, on && s.checkboxOn]}>
                     {on && <Ionicons name="checkmark" size={13} color="#FFF" />}
@@ -59,7 +59,7 @@ export default function AugDropdown({ options, selected, onChange, multi = true,
             );
           })}
           {multi && (
-            <TouchableOpacity style={s.doneBtn} onPress={() => setOpen(false)} testID={`${testPrefix}-done`}>
+            <TouchableOpacity accessibilityRole="button" style={s.doneBtn} onPress={() => setOpen(false)} testID={`${testPrefix}-done`}>
               <Ionicons name="checkmark-circle" size={15} color="#FFF" />
               <Text style={s.doneText}>Done</Text>
             </TouchableOpacity>

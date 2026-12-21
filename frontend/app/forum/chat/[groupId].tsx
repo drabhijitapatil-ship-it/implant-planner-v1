@@ -158,7 +158,7 @@ export default function ChatRoomScreen() {
           subtitle={`${(group.members || []).length} members${group.locked ? ' • locked' : ''}`}
           fallback="/forum/chat"
           rightAction={!group.locked ? (
-            <TouchableOpacity onPress={leaveGroup} hitSlop={{top:12,bottom:12,left:12,right:12}} testID="leave-group-btn" accessibilityLabel="leave-group-btn" /* @ts-ignore */ data-testid="leave-group-btn">
+            <TouchableOpacity accessibilityRole="button" onPress={leaveGroup} hitSlop={{top:12,bottom:12,left:12,right:12}} testID="leave-group-btn" accessibilityLabel="Leave group" /* @ts-ignore */ data-testid="leave-group-btn">
               <Ionicons name="exit-outline" size={22} color="#C62828" />
             </TouchableOpacity>
           ) : undefined}
@@ -184,7 +184,7 @@ export default function ChatRoomScreen() {
                         {a.type === 'image' ? (
                           <Image source={{ uri: previewUrls[a.url] || '' }} style={s.attachImg} resizeMode="cover" />
                         ) : (
-                          <TouchableOpacity style={s.pdfChip} onPress={() => Platform.OS === 'web' && previewUrls[a.url] && window.open(previewUrls[a.url], '_blank')}>
+                          <TouchableOpacity accessibilityRole="button" style={s.pdfChip} onPress={() => Platform.OS === 'web' && previewUrls[a.url] && window.open(previewUrls[a.url], '_blank')}>
                             <Ionicons name="document" size={18} color="#C62828" />
                             <Text style={s.pdfChipTxt} numberOfLines={1}>{a.filename}</Text>
                           </TouchableOpacity>
@@ -198,7 +198,7 @@ export default function ChatRoomScreen() {
                       const c = m.reactions_summary[r.k] || 0;
                       const mineR = !!m.reactions_mine[r.k];
                       return (
-                        <TouchableOpacity key={r.k} onPress={() => toggleReaction(m.id, r.k)} style={[s.rxChip, mineR && s.rxChipOn]}>
+                        <TouchableOpacity accessibilityRole="button" key={r.k} onPress={() => toggleReaction(m.id, r.k)} style={[s.rxChip, mineR && s.rxChipOn]}>
                           <Text style={{ fontSize: 13 }}>{r.i}</Text>
                           {c > 0 && <Text style={[s.rxCount, mineR && { color: '#1565C0' }]}>{c}</Text>}
                         </TouchableOpacity>
@@ -232,16 +232,16 @@ export default function ChatRoomScreen() {
                 <View key={i} style={s.attChip}>
                   <Ionicons name={a.type === 'pdf' ? 'document' : 'image'} size={12} color="#1565C0" />
                   <Text style={s.attChipTxt} numberOfLines={1}>{a.filename}</Text>
-                  <TouchableOpacity onPress={() => setAttachments(p => p.filter((_, ii) => ii !== i))}><Ionicons name="close" size={14} color="#90A4AE" /></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setAttachments(p => p.filter((_, ii) => ii !== i))}><Ionicons name="close" size={14} color="#90A4AE" /></TouchableOpacity>
                 </View>
               ))}
               {attaching && <View style={[s.attChip, { backgroundColor: '#FFF8E1' }]}><ActivityIndicator size="small" color="#FF8F00" /><Text style={[s.attChipTxt, { color: '#E65100' }]}>Attaching…</Text></View>}
             </View>
           )}
           <View style={s.composerRow}>
-            <TouchableOpacity onPress={pickAttachment} disabled={attaching} style={[s.iconBtn, attaching && { opacity: 0.4 }]} testID="chat-attach-btn" accessibilityLabel="chat-attach-btn" /* @ts-ignore */ data-testid="chat-attach-btn"><Ionicons name="attach" size={24} color="#1565C0" /></TouchableOpacity>
-            <TextInput style={s.input} placeholder="Type a message..." value={composer} onChangeText={onComposerChange} multiline testID="chat-input" accessibilityLabel="chat-input" /* @ts-ignore */ data-testid="chat-input" />
-            <TouchableOpacity onPress={send} disabled={sending || (!composer.trim() && attachments.length === 0)} style={[s.sendBtn, (sending || (!composer.trim() && attachments.length === 0)) && { opacity: 0.4 }]} testID="chat-send-btn" accessibilityLabel="chat-send-btn" /* @ts-ignore */ data-testid="chat-send-btn">
+            <TouchableOpacity accessibilityRole="button" onPress={pickAttachment} disabled={attaching} style={[s.iconBtn, attaching && { opacity: 0.4 }]} testID="chat-attach-btn" accessibilityLabel="Attach file" /* @ts-ignore */ data-testid="chat-attach-btn"><Ionicons name="attach" size={24} color="#1565C0" /></TouchableOpacity>
+            <TextInput style={s.input} placeholder="Type a message..." value={composer} onChangeText={onComposerChange} multiline testID="chat-input" accessibilityLabel="Message" /* @ts-ignore */ data-testid="chat-input" />
+            <TouchableOpacity accessibilityRole="button" onPress={send} disabled={sending || (!composer.trim() && attachments.length === 0)} style={[s.sendBtn, (sending || (!composer.trim() && attachments.length === 0)) && { opacity: 0.4 }]} testID="chat-send-btn" accessibilityLabel="Send message" /* @ts-ignore */ data-testid="chat-send-btn">
               {sending ? <ActivityIndicator size="small" color="#FFF" /> : <Ionicons name="send" size={18} color="#FFF" />}
             </TouchableOpacity>
           </View>

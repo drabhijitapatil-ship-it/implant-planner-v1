@@ -145,17 +145,17 @@ function Dropdown({ value, options, placeholder, onChange, testID }: {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <TouchableOpacity style={s.select} onPress={() => setOpen(true)} data-testid={testID} testID={testID}>
+      <TouchableOpacity accessibilityRole="button" style={s.select} onPress={() => setOpen(true)} data-testid={testID} testID={testID}>
         <Text style={[s.selectT, !value && { color: '#90A4AE' }]} numberOfLines={1}>{value || placeholder}</Text>
         <Ionicons name="chevron-down" size={16} color="#546E7A" />
       </TouchableOpacity>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={s.mBackdrop} onPress={() => setOpen(false)}>
+        <Pressable accessible={false} style={s.mBackdrop} onPress={() => setOpen(false)}>
           <View style={s.mSheet}>
             <Text style={s.mTitle}>{placeholder}</Text>
             <ScrollView style={{ maxHeight: 380 }}>
               {options.map((opt, i) => (
-                <TouchableOpacity key={`${opt}-${i}`} style={[s.mItem, value === opt && s.mItemOn]}
+                <TouchableOpacity accessibilityRole="button" key={`${opt}-${i}`} style={[s.mItem, value === opt && s.mItemOn]}
                   onPress={() => { onChange(opt); setOpen(false); }}
                   data-testid={testID ? `${testID}-opt-${opt.replace(/\s+/g, '-')}` : undefined}
                   testID={testID ? `${testID}-opt-${opt.replace(/\s+/g, '-')}` : undefined}>
@@ -516,7 +516,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                 </View>
               )}
               {!!r.consent_form?.filename && (
-                <TouchableOpacity onPress={() => openStoredFile(r.consent_form.filename)} style={s.linkRow}
+                <TouchableOpacity accessibilityRole="button" onPress={() => openStoredFile(r.consent_form.filename)} style={s.linkRow}
                   testID={`implant-addition-consent-${r.id}`}>
                   <Ionicons name="document-text-outline" size={13} color="#1565C0" />
                   <Text style={s.linkT}>View consent{r.consent_form.esigned ? ' (e-signed)' : ''}</Text>
@@ -533,12 +533,12 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
             </View>
             {canActOn(r) && (
               <View style={{ gap: 6 }}>
-                <TouchableOpacity style={s.approveBtn} disabled={resolving === r.id}
+                <TouchableOpacity accessibilityRole="button" style={s.approveBtn} disabled={resolving === r.id}
                   onPress={() => resolve(r.id, 'approve')}
                   testID={`implant-addition-approve-${r.id}`} data-testid={`implant-addition-approve-${r.id}`}>
                   <Text style={s.approveT}>{resolving === r.id ? '...' : 'Approve'}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={s.declineBtn} disabled={resolving === r.id}
+                <TouchableOpacity accessibilityRole="button" style={s.declineBtn} disabled={resolving === r.id}
                   onPress={() => resolve(r.id, 'decline')}
                   testID={`implant-addition-decline-${r.id}`} data-testid={`implant-addition-decline-${r.id}`}>
                   <Text style={s.declineT}>Decline</Text>
@@ -550,7 +550,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
       })}
 
       {canAdd && (
-        <TouchableOpacity style={s.addBtn} onPress={openModal} testID="add-implant-btn" data-testid="add-implant-btn" activeOpacity={0.7}>
+        <TouchableOpacity accessibilityRole="button" style={s.addBtn} onPress={openModal} testID="add-implant-btn" data-testid="add-implant-btn" activeOpacity={0.7}>
           <Ionicons name="add" size={16} color="#2563EB" />
           <Text style={s.addBtnT}>Add implant to this treatment</Text>
         </TouchableOpacity>
@@ -561,7 +561,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
           <View style={s.formSheet}>
             <View style={s.formHead}>
               <Text style={s.formTitle}>Add Implant — {phaseText}</Text>
-              <TouchableOpacity onPress={() => setModalOpen(false)} testID="add-implant-close" data-testid="add-implant-close">
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setModalOpen(false)} testID="add-implant-close" data-testid="add-implant-close">
                 <Ionicons name="close" size={22} color="#546E7A" />
               </TouchableOpacity>
             </View>
@@ -585,7 +585,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               <Dropdown value={form.system} options={systemOptions} placeholder="Select Implant System"
                 onChange={v => patch({ system: v, system_is_other: v === 'Other', diameter: '', length: '' })} testID="add-implant-system" />
               {form.system_is_other && (
-                <TextInput style={s.input} placeholder="Enter implant brand and system" value={form.system_other_text}
+                <TextInput accessibilityLabel="Enter implant brand and system" style={s.input} placeholder="Enter implant brand and system" value={form.system_other_text}
                   onChangeText={v => patch({ system_other_text: v })} testID="add-implant-system-other" data-testid="add-implant-system-other" />
               )}
               {systemMismatch && (
@@ -597,7 +597,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                       component, driver and MUA compatibility before continuing.
                     </Text>
                   </View>
-                  <TouchableOpacity style={s.checkRow} onPress={() => patch({ system_mismatch_ack: !form.system_mismatch_ack })}
+                  <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(form.system_mismatch_ack) }} style={s.checkRow} onPress={() => patch({ system_mismatch_ack: !form.system_mismatch_ack })}
                     testID="add-implant-system-ack" data-testid="add-implant-system-ack">
                     <Ionicons name={form.system_mismatch_ack ? 'checkbox' : 'square-outline'} size={19}
                       color={form.system_mismatch_ack ? '#B45309' : '#A1887F'} />
@@ -630,7 +630,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               </View>
 
               <Text style={s.lbl}>Lot / Batch number</Text>
-              <TextInput style={s.input} placeholder="From the implant label" value={form.lot_number}
+              <TextInput accessibilityLabel="Lot / Batch number" style={s.input} placeholder="From the implant label" value={form.lot_number}
                 onChangeText={v => patch({ lot_number: v })} testID="add-implant-lot" data-testid="add-implant-lot" />
 
               <Text style={s.sectionH}>Surgery</Text>
@@ -642,7 +642,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.lbl}>Insertion torque (Ncm) *</Text>
-                  <TextInput style={s.input} placeholder="e.g. 35" keyboardType="decimal-pad" value={form.insertion_torque_ncm}
+                  <TextInput accessibilityLabel="Insertion torque (Ncm)" style={s.input} placeholder="e.g. 35" keyboardType="decimal-pad" value={form.insertion_torque_ncm}
                     onChangeText={v => patch({ insertion_torque_ncm: v })} testID="add-implant-torque" data-testid="add-implant-torque" />
                 </View>
                 <View style={{ flex: 1 }}>
@@ -653,7 +653,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               </View>
 
               <Text style={s.lbl}>Post-operative radiograph (IOPA / OPG) *</Text>
-              <TouchableOpacity style={[s.iopaBtn, !!form.iopa_url && s.iopaBtnDone]} onPress={handleIopa}
+              <TouchableOpacity accessibilityRole="button" style={[s.iopaBtn, !!form.iopa_url && s.iopaBtnDone]} onPress={handleIopa}
                 disabled={form.iopa_uploading} testID="add-implant-iopa-btn" data-testid="add-implant-iopa-btn">
                 {form.iopa_uploading ? <ActivityIndicator size="small" color="#1565C0" /> : (
                   <>
@@ -668,11 +668,11 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
 
               <Text style={s.lbl}>Bone and Soft Tissue Augmentation</Text>
               <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
-                <TouchableOpacity style={[s.pill, form.aug_used === 'Yes' && s.pillOn]}
+                <TouchableOpacity accessibilityRole="button" style={[s.pill, form.aug_used === 'Yes' && s.pillOn]}
                   onPress={() => patch({ aug_used: 'Yes' })} testID="add-implant-aug-yes" data-testid="add-implant-aug-yes">
                   <Text style={[s.pillT, form.aug_used === 'Yes' && s.pillTOn]}>Yes</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[s.pill, form.aug_used !== 'Yes' && s.pillOn]}
+                <TouchableOpacity accessibilityRole="button" style={[s.pill, form.aug_used !== 'Yes' && s.pillOn]}
                   onPress={() => patch({ aug_used: 'No', augmentation: emptyAugStep2() })} testID="add-implant-aug-no" data-testid="add-implant-aug-no">
                   <Text style={[s.pillT, form.aug_used !== 'Yes' && s.pillTOn]}>No</Text>
                 </TouchableOpacity>
@@ -685,7 +685,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               <Text style={s.lbl}>Prosthetic component placed *</Text>
               <View style={s.chipWrap}>
                 {PROSTHETIC_COMPONENTS.map(opt => (
-                  <TouchableOpacity key={opt} style={[s.pill, form.prosthetic_component === opt && s.pillOn]}
+                  <TouchableOpacity accessibilityRole="button" key={opt} style={[s.pill, form.prosthetic_component === opt && s.pillOn]}
                     onPress={() => patch({ prosthetic_component: opt })}
                     testID={`add-implant-pc-${opt.replace(/\s+/g, '-')}`} data-testid={`add-implant-pc-${opt.replace(/\s+/g, '-')}`}>
                     <Text style={[s.pillT, form.prosthetic_component === opt && s.pillTOn]}>{opt}</Text>
@@ -706,7 +706,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                   {site ? (
                     <View style={s.chipWrap}>
                       {accessChannelOptions(site).map(opt => (
-                        <TouchableOpacity key={opt} style={[s.pill, form.access_channel_opening === opt && s.pillOn]}
+                        <TouchableOpacity accessibilityRole="button" key={opt} style={[s.pill, form.access_channel_opening === opt && s.pillOn]}
                           onPress={() => patch({ access_channel_opening: opt })}
                           testID={`add-implant-access-${opt}`} data-testid={`add-implant-access-${opt}`}>
                           <Text style={[s.pillT, form.access_channel_opening === opt && s.pillTOn]}>{opt}</Text>
@@ -720,7 +720,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               <Text style={s.lbl}>Multi-Unit Abutment (MUA) placed? *</Text>
               <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
                 {(['Yes', 'No'] as const).map(v => (
-                  <TouchableOpacity key={v} style={[s.pill, form.mua_placed === v && s.pillOn]}
+                  <TouchableOpacity accessibilityRole="button" key={v} style={[s.pill, form.mua_placed === v && s.pillOn]}
                     onPress={() => patch({ mua_placed: v })} testID={`add-implant-mua-${v.toLowerCase()}`} data-testid={`add-implant-mua-${v.toLowerCase()}`}>
                     <Text style={[s.pillT, form.mua_placed === v && s.pillTOn]}>{v}</Text>
                   </TouchableOpacity>
@@ -735,7 +735,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.lbl}>MUA cuff height (mm) *</Text>
-                    <TextInput style={s.input} placeholder="0–10" keyboardType="decimal-pad" value={form.mua_cuff_height}
+                    <TextInput accessibilityLabel="MUA cuff height (mm)" style={s.input} placeholder="0–10" keyboardType="decimal-pad" value={form.mua_cuff_height}
                       onChangeText={v => patch({ mua_cuff_height: v })} maxLength={4}
                       testID="add-implant-mua-cuff" data-testid="add-implant-mua-cuff" />
                   </View>
@@ -743,7 +743,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               )}
 
               <Text style={s.lbl}>Reason for Addition *</Text>
-              <TextInput style={[s.input, { minHeight: 64, textAlignVertical: 'top' }]} multiline
+              <TextInput accessibilityLabel="Reason for Addition" style={[s.input, { minHeight: 64, textAlignVertical: 'top' }]} multiline
                 placeholder="e.g. Extra posterior implant added for AP spread / prosthesis support"
                 value={form.reason} onChangeText={v => patch({ reason: v })}
                 testID="add-implant-reason" data-testid="add-implant-reason" />
@@ -756,13 +756,13 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               {form.consent ? (
                 <View style={s.consentDone} testID="add-implant-consent-attached" data-testid="add-implant-consent-attached">
                   <Ionicons name="checkmark-circle" size={17} color="#2E7D32" />
-                  <TouchableOpacity style={{ flex: 1 }} onPress={() => openStoredFile(form.consent!.filename)}>
+                  <TouchableOpacity accessibilityRole="button" style={{ flex: 1 }} onPress={() => openStoredFile(form.consent!.filename)}>
                     <Text style={s.consentDoneT} numberOfLines={1}>
                       {form.consent.esigned ? 'E-signed consent addendum' : (form.consent.original_name || 'Signed consent uploaded')}
                     </Text>
                     <Text style={s.linkT}>View</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => patch({ consent: null })} testID="add-implant-consent-remove">
+                  <TouchableOpacity accessibilityRole="button" onPress={() => patch({ consent: null })} testID="add-implant-consent-remove">
                     <Text style={[s.linkT, { color: '#C62828' }]}>Replace</Text>
                   </TouchableOpacity>
                 </View>
@@ -771,17 +771,17 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               ) : (
                 <>
                   <View style={s.chipWrap}>
-                    <TouchableOpacity style={s.consentBtn} onPress={() => openAdditionConsentTemplate(String(procedureId), consentParams, 'open')}
+                    <TouchableOpacity accessibilityRole="button" style={s.consentBtn} onPress={() => openAdditionConsentTemplate(String(procedureId), consentParams, 'open')}
                       testID="add-implant-consent-view" data-testid="add-implant-consent-view">
                       <Ionicons name="document-text-outline" size={15} color="#1565C0" />
                       <Text style={s.consentBtnT}>View / Share addendum</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={s.consentBtn} onPress={() => openAdditionConsentTemplate(String(procedureId), consentParams, 'print')}
+                    <TouchableOpacity accessibilityRole="button" style={s.consentBtn} onPress={() => openAdditionConsentTemplate(String(procedureId), consentParams, 'print')}
                       testID="add-implant-consent-print" data-testid="add-implant-consent-print">
                       <Ionicons name="print-outline" size={15} color="#1565C0" />
                       <Text style={s.consentBtnT}>Print</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={s.consentBtn} onPress={handleConsentUpload} disabled={form.consent_uploading}
+                    <TouchableOpacity accessibilityRole="button" style={s.consentBtn} onPress={handleConsentUpload} disabled={form.consent_uploading}
                       testID="add-implant-consent-upload" data-testid="add-implant-consent-upload">
                       {form.consent_uploading ? <ActivityIndicator size="small" color="#1565C0" /> : (
                         <>
@@ -790,7 +790,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                         </>
                       )}
                     </TouchableOpacity>
-                    <TouchableOpacity style={[s.consentBtn, { borderColor: '#00897B' }]} onPress={() => setEsignOpen(o => !o)}
+                    <TouchableOpacity accessibilityRole="button" style={[s.consentBtn, { borderColor: '#00897B' }]} onPress={() => setEsignOpen(o => !o)}
                       testID="add-implant-consent-esign" data-testid="add-implant-consent-esign">
                       <Ionicons name="finger-print" size={15} color="#00897B" />
                       <Text style={[s.consentBtnT, { color: '#00897B' }]}>{esignOpen ? 'Close e-sign' : 'E-sign now'}</Text>
@@ -801,7 +801,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                       <Text style={s.esignH}>Consent addendum — Site {site} · {systemLabel} · Ø{form.diameter} × {form.length} mm</Text>
                       <View style={[s.chipWrap, { marginTop: 6 }]}>
                         {LANGS.map(l => (
-                          <TouchableOpacity key={l.code} style={[s.pill, lang === l.code && s.pillOn]} onPress={() => setLang(l.code as any)}
+                          <TouchableOpacity accessibilityRole="button" key={l.code} style={[s.pill, lang === l.code && s.pillOn]} onPress={() => setLang(l.code as any)}
                             testID={`add-implant-consent-lang-${l.code}`}>
                             <Text style={[s.pillT, lang === l.code && s.pillTOn]}>{l.label}</Text>
                           </TouchableOpacity>
@@ -811,13 +811,13 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                       {ctx && typeAfter !== ptype && (
                         <Text style={[s.esignText, { fontWeight: '700' }]}>With this implant the treatment changes from {ptype} to {typeAfter}.</Text>
                       )}
-                      <TouchableOpacity style={s.checkRow} onPress={() => setConfirmed(c => !c)} testID="add-implant-consent-confirm">
+                      <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(confirmed) }} style={s.checkRow} onPress={() => setConfirmed(c => !c)} testID="add-implant-consent-confirm">
                         <Ionicons name={confirmed ? 'checkbox' : 'square-outline'} size={19} color={confirmed ? '#1565C0' : '#90A4AE'} />
                         <Text style={s.checkT}>The additional implant, its risks and alternatives were explained to the patient in the selected language, and the patient agreed to sign.</Text>
                       </TouchableOpacity>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
                         <Text style={s.lbl}>Patient signature</Text>
-                        <TouchableOpacity onPress={() => setStrokes([])} disabled={!strokes.length}>
+                        <TouchableOpacity accessibilityRole="button" onPress={() => setStrokes([])} disabled={!strokes.length}>
                           <Text style={[s.linkT, { color: '#C62828', opacity: strokes.length ? 1 : 0.4 }]}>Clear</Text>
                         </TouchableOpacity>
                       </View>
@@ -825,7 +825,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                         <SignaturePad strokes={strokes} onChange={setStrokes} height={160}
                           testID="add-implant-signature-pad" onSigningChange={setSigning} />
                       </View>
-                      <TouchableOpacity style={[s.submitBtn, { backgroundColor: '#00897B' }, esignSaving && { opacity: 0.6 }]}
+                      <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, { backgroundColor: '#00897B' }, esignSaving && { opacity: 0.6 }]}
                         onPress={saveEsign} disabled={esignSaving} testID="add-implant-esign-save" data-testid="add-implant-esign-save">
                         <Text style={s.submitT}>{esignSaving ? 'Saving...' : 'Save e-signed consent'}</Text>
                       </TouchableOpacity>
@@ -843,7 +843,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                 </View>
               )}
 
-              <TouchableOpacity style={[s.submitBtn, saving && { opacity: 0.6 }]} onPress={submit} disabled={saving}
+              <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, saving && { opacity: 0.6 }]} onPress={submit} disabled={saving}
                 testID="add-implant-submit" data-testid="add-implant-submit">
                 <Text style={s.submitT}>{saving ? 'Submitting...' : (role === 'implant_incharge' || role === 'administrator' ? 'Add Implant to Case' : 'Submit for Approval')}</Text>
               </TouchableOpacity>

@@ -165,15 +165,15 @@ export default function TermsScreen() {
         </Section>
 
         <View style={styles.linkRow}>
-          <TouchableOpacity onPress={() => router.push('/legal/privacy-policy')} data-testid="terms-link-privacy">
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/legal/privacy-policy')} data-testid="terms-link-privacy">
             <Text style={styles.crossLink}>View Privacy Policy ›</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => router.push('/legal/cookie-notice')} data-testid="terms-link-cookies">
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/legal/cookie-notice')} data-testid="terms-link-cookies">
             <Text style={styles.crossLink}>View Cookie Notice ›</Text>
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity onPress={() => router.back()} style={styles.closeButton} data-testid="terms-close-btn">
+        <TouchableOpacity accessibilityRole="button" onPress={() => router.back()} style={styles.closeButton} data-testid="terms-close-btn">
           <Ionicons name="checkmark" size={18} color="#FFF" />
           <Text style={styles.closeButtonText}>I Agree</Text>
         </TouchableOpacity>

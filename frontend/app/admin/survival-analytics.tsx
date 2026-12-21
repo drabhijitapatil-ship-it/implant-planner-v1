@@ -153,7 +153,7 @@ export default function SurvivalAnalyticsScreen() {
           <Ionicons name="lock-closed-outline" size={36} color="#C62828" />
           <Text style={s.blockedTitle}>Access denied</Text>
           <Text style={s.blockedBody}>Nurses cannot access implant survival analytics.</Text>
-          <TouchableOpacity style={s.blockedBtn} onPress={() => router.back()}><Text style={s.blockedBtnT}>Go back</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" style={s.blockedBtn} onPress={() => router.back()}><Text style={s.blockedBtnT}>Go back</Text></TouchableOpacity>
         </View>
       </SafeAreaView>
     );
@@ -171,7 +171,7 @@ export default function SurvivalAnalyticsScreen() {
   return (
     <SafeAreaView style={s.c} edges={['top', 'bottom']}>
       <View style={s.h}>
-        <TouchableOpacity onPress={() => router.back()} style={{ padding: 8 }} data-testid="analytics-back" testID="analytics-back">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={{ padding: 8 }} data-testid="analytics-back" testID="analytics-back">
           <Ionicons name="arrow-back" size={22} color="#1565C0" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 8 }}>
@@ -183,7 +183,7 @@ export default function SurvivalAnalyticsScreen() {
           </Text>
         </View>
         {canExport && (
-          <TouchableOpacity style={s.exportBtn} onPress={handleExportCsv} disabled={exporting} data-testid="analytics-export-csv" testID="analytics-export-csv">
+          <TouchableOpacity accessibilityRole="button" style={s.exportBtn} onPress={handleExportCsv} disabled={exporting} data-testid="analytics-export-csv" testID="analytics-export-csv">
             {exporting ? <ActivityIndicator color="#FFF" size="small" /> : <><Ionicons name="download-outline" size={16} color="#FFF" /><Text style={s.exportBtnT}>CSV</Text></>}
           </TouchableOpacity>
         )}
@@ -192,20 +192,20 @@ export default function SurvivalAnalyticsScreen() {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
         {/* Filters */}
         <View style={s.card}>
-          <Text style={s.sectionTitle}>Filters</Text>
+          <Text accessibilityRole="header" style={s.sectionTitle}>Filters</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-            <TextInput style={[s.input, { flex: 1 }]} placeholder="From (YYYY-MM-DD)" value={fromDate} onChangeText={setFromDate} data-testid="filter-from-date" testID="filter-from-date" />
-            <TextInput style={[s.input, { flex: 1 }]} placeholder="To (YYYY-MM-DD)" value={toDate} onChangeText={setToDate} data-testid="filter-to-date" testID="filter-to-date" />
+            <TextInput accessibilityLabel="From (YYYY-MM-DD)" style={[s.input, { flex: 1 }]} placeholder="From (YYYY-MM-DD)" value={fromDate} onChangeText={setFromDate} data-testid="filter-from-date" testID="filter-from-date" />
+            <TextInput accessibilityLabel="To (YYYY-MM-DD)" style={[s.input, { flex: 1 }]} placeholder="To (YYYY-MM-DD)" value={toDate} onChangeText={setToDate} data-testid="filter-to-date" testID="filter-to-date" />
           </View>
-          <TextInput style={s.input} placeholder="System (e.g. Straumann BLT)" value={systemFilter} onChangeText={setSystemFilter} data-testid="filter-system" testID="filter-system" />
+          <TextInput accessibilityLabel="Filters" style={s.input} placeholder="System (e.g. Straumann BLT)" value={systemFilter} onChangeText={setSystemFilter} data-testid="filter-system" testID="filter-system" />
           <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
             {['', 'anterior_max', 'posterior_max', 'anterior_mand', 'posterior_mand'].map(b => (
-              <TouchableOpacity key={b || 'all'} style={[s.chip, toothBucket === b && s.chipOn]} onPress={() => setToothBucket(b)} data-testid={`filter-tooth-${b || 'all'}`} testID={`filter-tooth-${b || 'all'}`}>
+              <TouchableOpacity accessibilityRole="button" key={b || 'all'} style={[s.chip, toothBucket === b && s.chipOn]} onPress={() => setToothBucket(b)} data-testid={`filter-tooth-${b || 'all'}`} testID={`filter-tooth-${b || 'all'}`}>
                 <Text style={[s.chipT, toothBucket === b && s.chipTOn]}>{b ? TOOTH_BUCKET_LABEL[b] : 'All positions'}</Text>
               </TouchableOpacity>
             ))}
           </View>
-          <TouchableOpacity style={s.applyBtn} onPress={load} disabled={refreshing} data-testid="filter-apply" testID="filter-apply">
+          <TouchableOpacity accessibilityRole="button" style={s.applyBtn} onPress={load} disabled={refreshing} data-testid="filter-apply" testID="filter-apply">
             {refreshing ? <ActivityIndicator color="#FFF" /> : <><Ionicons name="funnel-outline" size={16} color="#FFF" /><Text style={s.applyBtnT}>Apply filters</Text></>}
           </TouchableOpacity>
         </View>
@@ -228,7 +228,7 @@ export default function SurvivalAnalyticsScreen() {
 
         {/* iter-348: Procedure-wise Implant Failure — table form */}
         <View style={s.card}>
-          <Text style={s.sectionTitle}>Procedure-wise Implant Failure</Text>
+          <Text accessibilityRole="header" style={s.sectionTitle}>Procedure-wise Implant Failure</Text>
           <Text style={s.sectionSub}>Failure rate segmented by implant procedure type</Text>
           {byProcType.length === 0 ? <EmptyRow /> : (
             <View style={{ marginTop: 12 }} data-testid="procedure-failure-table" testID="procedure-failure-table">
@@ -262,7 +262,7 @@ export default function SurvivalAnalyticsScreen() {
 
         {/* By System */}
         <View style={s.card}>
-          <Text style={s.sectionTitle}>Survival by System</Text>
+          <Text accessibilityRole="header" style={s.sectionTitle}>Survival by System</Text>
           {bySystem.length === 0 ? <EmptyRow /> : bySystem.map(row => (
             <BarRow key={row.system} label={row.system} value={row.placed} max={maxSystemPlaced}
               tag={`${row.survival_rate}%`} tagColor={row.survival_rate >= 95 ? '#2E7D32' : row.survival_rate >= 85 ? '#EF6C00' : '#C62828'}
@@ -273,7 +273,7 @@ export default function SurvivalAnalyticsScreen() {
 
         {/* By Tooth Bucket */}
         <View style={s.card}>
-          <Text style={s.sectionTitle}>Survival by Tooth Position</Text>
+          <Text accessibilityRole="header" style={s.sectionTitle}>Survival by Tooth Position</Text>
           {byTooth.length === 0 ? <EmptyRow /> : byTooth.map(row => (
             <BarRow key={row.bucket} label={TOOTH_BUCKET_LABEL[row.bucket] || row.bucket} value={row.placed} max={maxToothPlaced}
               tag={`${row.survival_rate}%`} tagColor={row.survival_rate >= 95 ? '#2E7D32' : row.survival_rate >= 85 ? '#EF6C00' : '#C62828'}
@@ -284,7 +284,7 @@ export default function SurvivalAnalyticsScreen() {
 
         {/* Failure Reasons */}
         <View style={s.card}>
-          <Text style={s.sectionTitle}>Failure Reasons</Text>
+          <Text accessibilityRole="header" style={s.sectionTitle}>Failure Reasons</Text>
           {reasons.filter(r => r.count > 0).length === 0 ? <EmptyRow message="No failures recorded in this range." /> : reasons.filter(r => r.count > 0).map(r => (
             <BarRow key={r.reason} label={r.reason} value={r.count} max={maxReason} tagColor="#C62828"
               testid={`row-reason-${r.reason.replace(/\s+/g,'-')}`} />
@@ -293,7 +293,7 @@ export default function SurvivalAnalyticsScreen() {
 
         {/* Monthly Time Series */}
         <View style={s.card}>
-          <Text style={s.sectionTitle}>Monthly Trend</Text>
+          <Text accessibilityRole="header" style={s.sectionTitle}>Monthly Trend</Text>
           <Text style={s.sectionSub}>Placed vs Failed per month · Survival rate overlay</Text>
           {timeSeries.length === 0 ? <EmptyRow /> : (
             <View style={{ marginTop: 12 }}>

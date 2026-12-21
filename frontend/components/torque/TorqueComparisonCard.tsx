@@ -42,14 +42,14 @@ export default function TorqueComparisonCard({ procedureId, refreshKey = 0 }: { 
   const p = data?.prosthesis;
   return (
     <View style={styles.wrap} testID="torque-comparison">
-      <TouchableOpacity style={styles.head} onPress={() => setOpen(!open)} testID="torque-comparison-toggle">
+      <TouchableOpacity accessibilityRole="button" style={styles.head} onPress={() => setOpen(!open)} testID="torque-comparison-toggle">
         <Ionicons name="git-compare-outline" size={20} color="#4527A0" />
         <Text style={styles.title}>Prosthetic Screw Torque Comparison</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#546E7A" />
       </TouchableOpacity>
-      {open && !!data && <TouchableOpacity onPress={load} style={styles.refresh} testID="torque-comparison-refresh"><Ionicons name="refresh" size={14} color="#4527A0" /><Text style={styles.refreshText}>Refresh</Text></TouchableOpacity>}
+      {open && !!data && <TouchableOpacity accessibilityRole="button" onPress={load} style={styles.refresh} testID="torque-comparison-refresh"><Ionicons name="refresh" size={14} color="#4527A0" /><Text style={styles.refreshText}>Refresh</Text></TouchableOpacity>}
       {open && !data && !err && <ActivityIndicator color="#4527A0" style={{ margin: 12 }} />}
-      {open && err && <TouchableOpacity onPress={load} testID="torque-comparison-retry"><Text style={styles.err}>Could not load — tap to retry</Text></TouchableOpacity>}
+      {open && err && <TouchableOpacity accessibilityRole="button" onPress={load} testID="torque-comparison-retry"><Text style={styles.err}>Could not load — tap to retry</Text></TouchableOpacity>}
       {open && data && (
         <View>
           <View style={styles.pros}>
@@ -63,7 +63,7 @@ export default function TorqueComparisonCard({ procedureId, refreshKey = 0 }: { 
             const rows = data.rows.filter((r) => r.fdi === fdi);
             return (
               <View key={fdi} style={styles.card} testID={`cmp-card-${fdi}`}>
-                <Text style={styles.cardTitle}>FDI {fdi}{rows[0]?.system ? ` · ${rows[0].system}` : ''}</Text>
+                <Text accessibilityRole="header" style={styles.cardTitle}>FDI {fdi}{rows[0]?.system ? ` · ${rows[0].system}` : ''}</Text>
                 <View>
                     <View style={styles.row}>
                       <View style={styles.jointCol}><Text style={styles.colHead}>Screw joint</Text></View>

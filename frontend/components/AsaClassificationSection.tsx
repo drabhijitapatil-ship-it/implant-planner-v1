@@ -106,8 +106,8 @@ export default function AsaClassificationSection({ value, onChange, testidSuffix
 
       {/* ─── Info sheets ─── */}
       <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={() => setSheet(null)}>
-        <TouchableOpacity activeOpacity={1} style={styles.backdrop} onPress={() => setSheet(null)}>
-          <TouchableOpacity activeOpacity={1} style={styles.sheet} onPress={() => { /* swallow */ }}
+        <TouchableOpacity accessible={false} activeOpacity={1} style={styles.backdrop} onPress={() => setSheet(null)}>
+          <TouchableOpacity accessible={false} activeOpacity={1} style={styles.sheet} onPress={() => { /* swallow */ }}
             testID={`asa-sheet-${testidSuffix}`} data-testid={`asa-sheet-${testidSuffix}`}>
             <View style={styles.sheetHandle} />
             <ScrollView showsVerticalScrollIndicator style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ paddingBottom: 16 }}>
@@ -162,7 +162,7 @@ export default function AsaClassificationSection({ value, onChange, testidSuffix
                 </>
               )}
             </ScrollView>
-            <TouchableOpacity onPress={() => setSheet(null)} style={styles.closeBtn}
+            <TouchableOpacity accessibilityRole="button" onPress={() => setSheet(null)} style={styles.closeBtn}
               testID={`asa-sheet-close-${testidSuffix}`} data-testid={`asa-sheet-close-${testidSuffix}`}>
               <Text style={styles.closeText}>Got it</Text>
             </TouchableOpacity>

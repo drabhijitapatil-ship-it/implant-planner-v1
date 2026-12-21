@@ -859,7 +859,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
 
   // ─── Render helpers (match new-procedure styling) ───
   const Chip = ({ label, active, onPress, testID }: any) => (
-    <TouchableOpacity style={[styles.chip, active && styles.chipActive]} onPress={onPress} testID={testID} /* @ts-ignore */ data-testid={testID}>
+    <TouchableOpacity accessibilityRole="button" style={[styles.chip, active && styles.chipActive]} onPress={onPress} testID={testID} /* @ts-ignore */ data-testid={testID}>
       <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
     </TouchableOpacity>
   );
@@ -903,7 +903,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
           match the outer "Type of Implant Procedure" picker — saves vertical
           space and feels consistent with the rest of the form. */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Type of Implant Procedure Done *</Text>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>Type of Implant Procedure Done *</Text>
         <DropDown
           value={originalProcedure}
           options={ORIGINAL_PROCEDURE_TYPES}
@@ -924,7 +924,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
           `arch === 'Both'`. */}
       {isFullArchDone && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Arch *</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Arch *</Text>
           <View style={styles.chipRow}>
             {['Maxillary', 'Mandibular', 'Both'].map(a => (
               <Chip key={a} label={a} active={arch === a}
@@ -941,7 +941,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
               tooth below. */}
       {originalProcedure && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Mark Existing Implant Position(s) *</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Mark Existing Implant Position(s) *</Text>
           <Text style={styles.helperText}>Tap each tooth that already has an implant. One Implant Selection card will be added per tooth below.</Text>
           <FdiAnatomicalChart
             mode="multi"
@@ -961,7 +961,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
       {/* ─── Implant Selection — one card per implant ─── */}
       {originalProcedure && missingTeeth.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Implant Selection ({implants.length})</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Implant Selection ({implants.length})</Text>
           {implants.map((row, idx) => {
             const sysOpts = row.brand ? systemsForBrand(row.brand) : [];
             const diaOpts = diametersForSystem(row.brand, row.system);
@@ -994,10 +994,10 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                     </View>
                   </View>
                   <View style={{ flexDirection: 'row', gap: 6 }}>
-                    <TouchableOpacity onPress={() => editImplantRow(idx)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.iconBtn} testID={`ei-edit-${idx}`}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" onPress={() => editImplantRow(idx)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.iconBtn} testID={`ei-edit-${idx}`}>
                       <Ionicons name="create-outline" size={20} color="#1565C0" />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => removeImplant(idx)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.iconBtn} testID={`ei-delete-${idx}`}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => removeImplant(idx)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.iconBtn} testID={`ei-delete-${idx}`}>
                       <Ionicons name="trash-outline" size={20} color="#C62828" />
                     </TouchableOpacity>
                   </View>
@@ -1027,7 +1027,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                     {row.tooth ? <View style={styles.toothBadge}><Text style={styles.toothBadgeText}>FDI #{row.tooth}</Text></View> : null}
                   </View>
                   {isFullArchDone && (
-                    <TouchableOpacity onPress={() => removeImplant(idx)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`ei-remove-${idx}`}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => removeImplant(idx)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`ei-remove-${idx}`}>
                       <Ionicons name="trash-outline" size={20} color="#C62828" />
                     </TouchableOpacity>
                   )}
@@ -1042,14 +1042,14 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                   <Text style={styles.label}>Brand</Text>
                   {row.manual_brand ? (
                     <View style={{ gap: 6 }}>
-                      <TextInput
+                      <TextInput accessibilityLabel="Type implant brand"
                         style={styles.input}
                         value={row.brand}
                         onChangeText={(t) => updateImplant(idx, 'brand', t)}
                         placeholder="Type implant brand"
                         testID={`ei-brand-manual-${idx}`}
                       />
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         onPress={() => updateImplant(idx, 'manual_brand', false as any)}
                         style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4 }}
                         testID={`ei-brand-back-${idx}`}
@@ -1073,7 +1073,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                 <View style={styles.fieldContainer}>
                   <Text style={styles.label}>System</Text>
                   {row.manual_brand ? (
-                    <TextInput
+                    <TextInput accessibilityLabel="Type implant system"
                       style={styles.input}
                       value={row.system}
                       onChangeText={(t) => updateImplant(idx, 'system', t)}
@@ -1151,7 +1151,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                 {/* Gingival Height */}
                 <View style={styles.fieldContainer}>
                   <Text style={styles.label}>Gingival Height (mm)</Text>
-                  <TextInput style={styles.input} keyboardType="decimal-pad" value={row.gingival_height_mm}
+                  <TextInput accessibilityLabel="Gingival Height (mm)" style={styles.input} keyboardType="decimal-pad" value={row.gingival_height_mm}
                     onChangeText={(t) => updateImplant(idx, 'gingival_height_mm', t)}
                     placeholder="e.g. 2"
                     testID={`ei-gh-${idx}`} />
@@ -1160,7 +1160,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                 {/* ISQ — optional */}
                 <View style={styles.fieldContainer}>
                   <Text style={styles.label}>ISQ Value <Text style={styles.optional}>(optional)</Text></Text>
-                  <TextInput style={styles.input} keyboardType="decimal-pad" value={row.isq_value}
+                  <TextInput accessibilityLabel="ISQ Value" style={styles.input} keyboardType="decimal-pad" value={row.isq_value}
                     onChangeText={(t) => updateImplant(idx, 'isq_value', t)}
                     placeholder="e.g. 72"
                     maxLength={5}
@@ -1179,7 +1179,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                 {showGH && (
                   <View style={[styles.fieldContainer, styles.conditionalGap]}>
                     <Text style={styles.label}>Cuff / Gingival Height (mm) *</Text>
-                    <TextInput style={styles.input} keyboardType="decimal-pad" value={row.pc_gingival_height}
+                    <TextInput accessibilityLabel="Cuff / Gingival Height (mm)" style={styles.input} keyboardType="decimal-pad" value={row.pc_gingival_height}
                       onChangeText={(t) => updateImplant(idx, 'pc_gingival_height', t)}
                       placeholder="e.g. 2"
                       testID={`ei-pcgh-${idx}`} />
@@ -1188,7 +1188,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                 {showAngle && (
                   <View style={styles.fieldContainer}>
                     <Text style={styles.label}>Angle (°) *</Text>
-                    <TextInput style={styles.input} keyboardType="decimal-pad" value={row.pc_angle}
+                    <TextInput accessibilityLabel="Angle (°)" style={styles.input} keyboardType="decimal-pad" value={row.pc_angle}
                       onChangeText={(t) => updateImplant(idx, 'pc_angle', t)}
                       placeholder="0 / 17 / 30"
                       testID={`ei-pcang-${idx}`} />
@@ -1206,14 +1206,14 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                 </View>
                 <View style={styles.fieldContainer}>
                   <Text style={styles.label}>Original Surgeon</Text>
-                  <TextInput style={styles.input} value={row.original_surgeon}
+                  <TextInput accessibilityLabel="Original Surgeon" style={styles.input} value={row.original_surgeon}
                     onChangeText={(t) => updateImplant(idx, 'original_surgeon', t)}
                     placeholder="e.g. Dr. Patel"
                     testID={`ei-surg-name-${idx}`} />
                 </View>
                 <View style={styles.fieldContainer}>
                   <Text style={styles.label}>Notes</Text>
-                  <TextInput style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
+                  <TextInput accessibilityLabel="Notes" style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
                     multiline value={row.notes}
                     onChangeText={(t) => updateImplant(idx, 'notes', t)}
                     placeholder="Any clinical observations…"
@@ -1224,7 +1224,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                 {!isFullArchDone && (
                   <View style={styles.fieldContainer}>
                     <Text style={styles.label}>IOPA Radiograph / CBCT</Text>
-                    <TouchableOpacity style={styles.uploadBtn} onPress={() => setPicker({ kind: 'iopa', idx })}
+                    <TouchableOpacity accessibilityRole="button" style={styles.uploadBtn} onPress={() => setPicker({ kind: 'iopa', idx })}
                       disabled={uploadingIdx === idx}
                       testID={`ei-iopa-${idx}`}>
                       {uploadingIdx === idx
@@ -1236,7 +1236,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                 )}
 
                 {/* Save Implant button — collapses card on success */}
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={styles.saveImplantBtn}
                   onPress={() => saveImplantRow(idx)}
                   testID={`ei-save-implant-${idx}`}
@@ -1257,17 +1257,17 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
       {/* ─── Prosthetic History ─── */}
       {originalProcedure && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Prosthetic History</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Prosthetic History</Text>
           <Text style={styles.label}>Was Prosthesis Placed?</Text>
           <View style={styles.yesNoRow}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.yesNoBtn, hadProsthesis === true && styles.yesActive]}
               onPress={() => setHadProsthesis(true)}
               testID="ei-prosthesis-yes"
             >
               <Text style={[styles.yesNoText, hadProsthesis === true && styles.yesNoTextActive]}>Yes</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.yesNoBtn, hadProsthesis === false && styles.noActive]}
               onPress={() => { setHadProsthesis(false); setProsthesisStage(''); setProsthesisType(''); setProsthesisMaterial(''); setManualProsthesisType(false); }}
               testID="ei-prosthesis-no"
@@ -1303,11 +1303,11 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                     <Text style={styles.label}>Type</Text>
                     {manualProsthesisType ? (
                       <View style={{ gap: 6 }}>
-                        <TextInput style={styles.input} value={prosthesisType}
+                        <TextInput accessibilityLabel="Type prosthesis name" style={styles.input} value={prosthesisType}
                           onChangeText={setProsthesisType}
                           placeholder="Type prosthesis name"
                           testID="ei-pros-type-manual" />
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           onPress={() => {
                             setManualProsthesisType(false);
                             const count = isFullArchDone ? implants.length : missingTeeth.length;
@@ -1348,8 +1348,8 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
       {/* ─── OPG / CBCT (full-arch only) ─── */}
       {originalProcedure && isFullArchDone && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Radiograph (OPG / CBCT)</Text>
-          <TouchableOpacity style={styles.uploadBtn} onPress={() => setPicker({ kind: 'opg' })}
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Radiograph (OPG / CBCT)</Text>
+          <TouchableOpacity accessibilityRole="button" style={styles.uploadBtn} onPress={() => setPicker({ kind: 'opg' })}
             disabled={uploadingIdx === 'opg'}
             testID="ei-opg-upload">
             {uploadingIdx === 'opg'
@@ -1367,7 +1367,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
           as a natural last step. */}
       {originalProcedure && !hideActionButtons && (
         <View style={styles.actionsContainer}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.actionBtnPrimary, submitting && { opacity: 0.6 }]}
             onPress={() => submit('phase4_step1')}
             disabled={submitting}
@@ -1377,7 +1377,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
               ? <ActivityIndicator color="#FFF" />
               : <><Ionicons name="arrow-forward-circle" size={20} color="#FFF" /><Text style={styles.actionBtnText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{labelPhase4}</Text></>}
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.actionBtnSecondary, submitting && { opacity: 0.6 }]}
             onPress={() => submit('phase3')}
             disabled={submitting}
@@ -1387,7 +1387,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
             <Text style={styles.actionBtnText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{labelPhase3}</Text>
           </TouchableOpacity>
           {!isDraftResume && (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.actionBtnDraft, submitting && { opacity: 0.6 }]}
               onPress={() => submit('draft')}
               disabled={submitting}
@@ -1413,10 +1413,10 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
           runPendingPick();
         }}
       >
-        <Pressable style={styles.modalBackdrop} onPress={() => setPicker(null)}>
-          <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
-            <Text style={styles.modalTitle}>Upload Radiograph</Text>
-            <TouchableOpacity
+        <Pressable accessible={false} style={styles.modalBackdrop} onPress={() => setPicker(null)}>
+          <Pressable accessible={false} style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
+            <Text accessibilityRole="header" style={styles.modalTitle}>Upload Radiograph</Text>
+            <TouchableOpacity accessibilityRole="button"
               style={styles.chooserRow}
               onPress={() => picker && pickFromLibrary(picker)}
               testID="ei-upload-image"
@@ -1428,7 +1428,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
               </View>
               <Ionicons name="chevron-forward" size={18} color="#90A4AE" />
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.chooserRow}
               onPress={() => picker && takePhoto(picker)}
               testID="ei-upload-camera"
@@ -1440,7 +1440,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
               </View>
               <Ionicons name="chevron-forward" size={18} color="#90A4AE" />
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.chooserRow, { borderBottomWidth: 0 }]}
               onPress={() => picker && pickPdf(picker)}
               testID="ei-upload-pdf"
@@ -1452,7 +1452,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
               </View>
               <Ionicons name="chevron-forward" size={18} color="#90A4AE" />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => setPicker(null)} style={{ alignItems: 'center', paddingVertical: 12, marginTop: 8 }}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setPicker(null)} style={{ alignItems: 'center', paddingVertical: 12, marginTop: 8 }}>
               <Text style={{ color: '#90A4AE', fontWeight: '600' }}>Cancel</Text>
             </TouchableOpacity>
           </Pressable>
@@ -1470,7 +1470,7 @@ function DropDown({ value, options, onPick, placeholder, disabled, testID }: {
   const [open, setOpen] = useState(false);
   return (
     <View>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={[styles.dropdown, disabled && styles.dropdownDisabled]}
         disabled={disabled}
         onPress={() => setOpen(true)}
@@ -1481,14 +1481,14 @@ function DropDown({ value, options, onPick, placeholder, disabled, testID }: {
         <Ionicons name="chevron-down" size={20} color="#1565C0" />
       </TouchableOpacity>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.modalBackdrop} onPress={() => setOpen(false)}>
-          <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
-            <Text style={styles.modalTitle}>{placeholder || 'Select'}</Text>
+        <Pressable accessible={false} style={styles.modalBackdrop} onPress={() => setOpen(false)}>
+          <Pressable accessible={false} style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
+            <Text accessibilityRole="header" style={styles.modalTitle}>{placeholder || 'Select'}</Text>
             <ScrollView style={{ maxHeight: 360 }}>
               {options.length === 0 ? (
                 <Text style={styles.modalEmpty}>No options available</Text>
               ) : options.map((o, i) => (
-                <TouchableOpacity key={i}
+                <TouchableOpacity accessibilityRole="button" key={i}
                   style={[styles.modalRow, value === o && styles.modalRowActive]}
                   onPress={() => { onPick(o); setOpen(false); }}
                   testID={`${testID}-opt-${o}`}
@@ -1528,7 +1528,7 @@ function RadiographThumb({ filename, testID }: { filename: string; testID?: stri
     }
   };
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       onPress={open}
       activeOpacity={0.8}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, padding: 10, backgroundColor: '#F1F8E9', borderRadius: 10, borderWidth: 1, borderColor: '#C5E1A5' }}
@@ -1598,19 +1598,19 @@ function NativeCalendarTrigger({ value, onChange, testID }: { value: string; onC
   };
   return (
     <View>
-      <TouchableOpacity style={styles.dropdown} onPress={() => setOpen(true)} testID={testID} /* @ts-ignore */ data-testid={testID}>
+      <TouchableOpacity accessibilityRole="button" style={styles.dropdown} onPress={() => setOpen(true)} testID={testID} /* @ts-ignore */ data-testid={testID}>
         <Text style={[styles.dropdownText, !value && styles.dropdownPlaceholder]}>{value || 'Select Date'}</Text>
         <Ionicons name="calendar-outline" size={20} color="#1565C0" />
       </TouchableOpacity>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.modalBackdrop} onPress={() => setOpen(false)}>
-          <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
+        <Pressable accessible={false} style={styles.modalBackdrop} onPress={() => setOpen(false)}>
+          <Pressable accessible={false} style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <TouchableOpacity onPress={() => { if (viewMonth === 0) { setViewMonth(11); setViewYear(viewYear - 1); } else setViewMonth(viewMonth - 1); }}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => { if (viewMonth === 0) { setViewMonth(11); setViewYear(viewYear - 1); } else setViewMonth(viewMonth - 1); }}>
                 <Ionicons name="chevron-back" size={22} color="#1565C0" />
               </TouchableOpacity>
               <Text style={{ fontSize: 16, fontWeight: '700', color: '#0D47A1' }}>{monthNames[viewMonth]} {viewYear}</Text>
-              <TouchableOpacity onPress={() => { if (viewMonth === 11) { setViewMonth(0); setViewYear(viewYear + 1); } else setViewMonth(viewMonth + 1); }}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open" onPress={() => { if (viewMonth === 11) { setViewMonth(0); setViewYear(viewYear + 1); } else setViewMonth(viewMonth + 1); }}>
                 <Ionicons name="chevron-forward" size={22} color="#1565C0" />
               </TouchableOpacity>
             </View>
@@ -1619,7 +1619,7 @@ function NativeCalendarTrigger({ value, onChange, testID }: { value: string; onC
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
               {cells.map((d, i) => (
-                <TouchableOpacity key={i}
+                <TouchableOpacity accessibilityRole="button" key={i}
                   disabled={!d}
                   style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
                   onPress={() => d && select(d)}
@@ -1640,16 +1640,16 @@ function FdiSinglePicker({ value, onPick, testID }: { value: string; onPick: (t:
   const [open, setOpen] = useState(false);
   return (
     <View>
-      <TouchableOpacity style={styles.dropdown} onPress={() => setOpen(true)} testID={testID} /* @ts-ignore */ data-testid={testID}>
+      <TouchableOpacity accessibilityRole="button" style={styles.dropdown} onPress={() => setOpen(true)} testID={testID} /* @ts-ignore */ data-testid={testID}>
         <Text style={[styles.dropdownText, !value && styles.dropdownPlaceholder]}>
           {value ? `Tooth #${value}` : 'Pick tooth from FDI chart'}
         </Text>
         <Ionicons name="grid-outline" size={20} color="#1565C0" />
       </TouchableOpacity>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.modalBackdrop} onPress={() => setOpen(false)}>
-          <Pressable style={[styles.modalCard, { padding: 14, maxWidth: '95%' }]} onPress={(e) => e.stopPropagation()}>
-            <Text style={styles.modalTitle}>Pick a tooth</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" style={styles.modalBackdrop} onPress={() => setOpen(false)}>
+          <Pressable accessible={false} style={[styles.modalCard, { padding: 14, maxWidth: '95%' }]} onPress={(e) => e.stopPropagation()}>
+            <Text accessibilityRole="header" style={styles.modalTitle}>Pick a tooth</Text>
             {/* iter-238 fix: on narrow phones the 16-tooth-wide jaw rows
                 used to overflow the modal's white background. Horizontal
                 ScrollView lets the chart breathe at its natural width while

@@ -71,7 +71,7 @@ export default function ClinicalEvaluationBanner({ procedureId }: { procedureId:
 
   return (
     <>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         onPress={() => setOpen(true)}
         activeOpacity={0.85}
         style={[styles.card, { backgroundColor: topStyle.bg, borderLeftColor: topStyle.border }]}
@@ -117,8 +117,8 @@ export default function ClinicalEvaluationBanner({ procedureId }: { procedureId:
         <View style={styles.modalBg}>
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Clinical Decision Support</Text>
-              <TouchableOpacity onPress={() => setOpen(false)} testID="clinical-eval-close" hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+              <Text accessibilityRole="header" style={styles.modalTitle}>Clinical Decision Support</Text>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setOpen(false)} testID="clinical-eval-close" hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
                 <Ionicons name="close" size={26} color="#37474F" />
               </TouchableOpacity>
             </View>

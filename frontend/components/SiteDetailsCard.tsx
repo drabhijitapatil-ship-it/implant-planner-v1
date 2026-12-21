@@ -92,7 +92,7 @@ export default function SiteDetailsCard({ procedure, canCorrect, onUpdated }: {
       <View style={s.head}>
         <Text style={s.boxTitle}>Site Plan</Text>
         {canCorrect && (
-          <TouchableOpacity style={s.fixBtn} onPress={() => setEditing(true)} testID="correct-site-details-btn">
+          <TouchableOpacity accessibilityRole="button" style={s.fixBtn} onPress={() => setEditing(true)} testID="correct-site-details-btn">
             <Ionicons name="create-outline" size={14} color="#FFF" />
             <Text style={s.fixText}>Correct site details</Text>
           </TouchableOpacity>
@@ -186,8 +186,8 @@ function SiteCorrectionModal({ procedure, onClose, onSaved }: { procedure: any; 
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
       <View style={s.modalHead}>
-        <TouchableOpacity onPress={onClose} testID="site-correction-close"><Ionicons name="close" size={24} color="#37474F" /></TouchableOpacity>
-        <Text style={s.modalTitle}>Correct site details</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} testID="site-correction-close"><Ionicons name="close" size={24} color="#37474F" /></TouchableOpacity>
+        <Text accessibilityRole="header" style={s.modalTitle}>Correct site details</Text>
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 60 }}>
@@ -202,7 +202,7 @@ function SiteCorrectionModal({ procedure, onClose, onSaved }: { procedure: any; 
               <Text style={s.boxTitle}>Bone and Soft Tissue Augmentation (Phase 2)</Text>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
                 {[true, false].map((v) => (
-                  <TouchableOpacity key={String(v)} style={[s.yn, graftUsed === v && s.ynOn]} onPress={() => setGraftUsed(v)} testID={`correct-graft-${v ? 'yes' : 'no'}`}>
+                  <TouchableOpacity accessibilityRole="button" key={String(v)} style={[s.yn, graftUsed === v && s.ynOn]} onPress={() => setGraftUsed(v)} testID={`correct-graft-${v ? 'yes' : 'no'}`}>
                     <Text style={[s.ynText, graftUsed === v && { color: '#FFF' }]}>{v ? 'Yes' : 'No'}</Text>
                   </TouchableOpacity>
                 ))}
@@ -217,9 +217,9 @@ function SiteCorrectionModal({ procedure, onClose, onSaved }: { procedure: any; 
           </>
         )}
         <Text style={s.label}>Reason for the correction <Text style={{ color: '#DC3545' }}>*</Text></Text>
-        <TextInput style={s.input} value={reason} onChangeText={(v) => setReason(v.slice(0, 500))} multiline
+        <TextInput accessibilityLabel="Reason for the correction" style={s.input} value={reason} onChangeText={(v) => setReason(v.slice(0, 500))} multiline
           placeholder="e.g. 46 was a root stump extracted at surgery; graft was placed only at 46" testID="site-correction-reason" />
-        <TouchableOpacity style={[s.saveBtn, saving && { opacity: 0.6 }]} onPress={save} disabled={saving} testID="site-correction-save">
+        <TouchableOpacity accessibilityRole="button" style={[s.saveBtn, saving && { opacity: 0.6 }]} onPress={save} disabled={saving} testID="site-correction-save">
           {saving ? <ActivityIndicator color="#FFF" /> : <Text style={s.saveText}>Save correction</Text>}
         </TouchableOpacity>
       </ScrollView>

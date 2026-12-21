@@ -118,7 +118,7 @@ export default function ReportIssueScreen() {
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => router.back()} style={s.backBtn} testID="report-issue-back">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={s.backBtn} testID="report-issue-back">
           <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
         </TouchableOpacity>
         <Text style={s.title}>Report an Issue</Text>
@@ -132,7 +132,7 @@ export default function ReportIssueScreen() {
           {CATEGORIES.map((c) => {
             const active = category === c.key;
             return (
-              <TouchableOpacity key={c.key} style={[s.chip, active && s.chipActive]} onPress={() => setCategory(c.key)} testID={`issue-cat-${c.key}`}>
+              <TouchableOpacity accessibilityRole="button" key={c.key} style={[s.chip, active && s.chipActive]} onPress={() => setCategory(c.key)} testID={`issue-cat-${c.key}`}>
                 <Ionicons name={c.icon as any} size={15} color={active ? '#FFF' : '#1565C0'} />
                 <Text style={[s.chipText, active && { color: '#FFF' }]}>{c.label}</Text>
               </TouchableOpacity>
@@ -141,7 +141,7 @@ export default function ReportIssueScreen() {
         </View>
 
         <Text style={s.label}>What happened?</Text>
-        <TextInput
+        <TextInput accessibilityLabel="What happened?"
           style={s.input}
           value={description}
           onChangeText={setDescription}
@@ -162,14 +162,14 @@ export default function ReportIssueScreen() {
               {sh.uploading ? (
                 <View style={s.shotOverlay}><ActivityIndicator color="#FFF" /></View>
               ) : (
-                <TouchableOpacity style={s.shotRemove} onPress={() => setShots((prev) => prev.filter((_, j) => j !== i))}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" style={s.shotRemove} onPress={() => setShots((prev) => prev.filter((_, j) => j !== i))}>
                   <Ionicons name="close" size={14} color="#FFF" />
                 </TouchableOpacity>
               )}
             </View>
           ))}
           {shots.length < MAX_SHOTS && (
-            <TouchableOpacity style={[s.shot, s.shotAdd]} onPress={addShots} testID="issue-add-screenshots">
+            <TouchableOpacity accessibilityRole="button" style={[s.shot, s.shotAdd]} onPress={addShots} testID="issue-add-screenshots">
               <Ionicons name="add" size={26} color="#1565C0" />
               <Text style={s.shotAddText}>Add screenshots</Text>
             </TouchableOpacity>
@@ -178,7 +178,7 @@ export default function ReportIssueScreen() {
 
         <Text style={s.meta}>Sent with your report: app version {appVersionLabel()}, {Platform.OS === 'ios' ? 'iPhone/iPad' : 'Android'}{from ? `, screen ${from}` : ''}.</Text>
 
-        <TouchableOpacity style={[s.submit, submitting && { opacity: 0.7 }]} onPress={submit} disabled={submitting} testID="issue-submit">
+        <TouchableOpacity accessibilityRole="button" style={[s.submit, submitting && { opacity: 0.7 }]} onPress={submit} disabled={submitting} testID="issue-submit">
           {submitting ? <ActivityIndicator color="#FFF" /> : (
             <>
               <Ionicons name="send" size={16} color="#FFF" />
