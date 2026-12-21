@@ -1,5 +1,7 @@
 # Implanr AI Agent (Implanr Tutor) — Developer Handoff
 
+> **Built (21 Dec 2026).** This plan is now implemented on `conflict_3`; see `docs/tutor/HANDOVER.md` for the code, API, data model and QA checklist.
+
 | | |
 |---|---|
 | Branch | `conflict_3` |
