@@ -4,6 +4,7 @@ import React, {
   createContext,
   useContext as useReactContext,
   useRef,
+  useMemo,
 } from "react";
 import {
   View,
@@ -63,6 +64,9 @@ import {
 } from "../../utils/consentPdf";
 import { impressionRows } from "../../utils/impressionOptions";
 import BackButton from "../../components/BackButton";
+import NextActionCard from "../../components/case/NextActionCard";
+import PhaseTabs from "../../components/case/PhaseTabs";
+import { getNextAction } from "../../utils/caseNextAction";
 import ImplantTraceabilityCard from "../../components/ImplantTraceabilityCard";
 import RadiographThumb from "../../components/RadiographThumb";
 import ReferCaseButton from "../../components/ReferCaseButton";
@@ -655,6 +659,71 @@ export default function ProcedureDetailScreen() {
           () => {},
         );
       } catch {}
+    }, 350);
+  };
+
+  // ── "What's next" card and phase tabs (UI/UX plan item 3) ──────────────
+  // Zero-size markers placed just above the controls the card points to.
+  // The card scrolls to them; the controls keep their own gates.
+  const nextAnchorRefs = useRef<Record<string, View | null>>({});
+  const scrollToAnchor = (key: string, offset = 12) => {
+    if (Platform.OS === "web" && typeof document !== "undefined") {
+      const el = document.querySelector(`[data-testid="${key}"]`) as HTMLElement | null;
+      if (!el) return;
+      let p: HTMLElement | null = el.parentElement;
+      while (p && p !== document.body) {
+        const st = window.getComputedStyle(p);
+        if ((st.overflowY === "auto" || st.overflowY === "scroll") && p.scrollHeight > p.clientHeight + 8) break;
+        p = p.parentElement;
+      }
+      if (!p || p === document.body) { el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      // react-native-web replaces the scroller's scrollTo with the RN
+      // signature, so animate scrollTop directly.
+      const scroller = p;
+      const to = Math.max(0, el.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - offset);
+      const from = scroller.scrollTop;
+      const t0 = Date.now();
+      const dur = Math.min(550, 250 + Math.abs(to - from) * 0.25);
+      const step = () => {
+        const k = Math.min(1, (Date.now() - t0) / dur);
+        scroller.scrollTop = from + (to - from) * (1 - Math.pow(1 - k, 3));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      return;
+    }
+    const scroll: any = mainScrollRef.current;
+    const inner = scroll?.getInnerViewRef?.() ?? scroll?.getInnerViewNode?.();
+    const node: any = nextAnchorRefs.current[key];
+    if (!scroll || !inner || !node?.measureLayout) return;
+    try {
+      node.measureLayout(inner, (_x: number, y: number) => scroll.scrollTo({ y: Math.max(0, y - offset), animated: true }), () => {});
+    } catch {}
+  };
+  const anchorRef = (key: string) => (r: View | null) => { nextAnchorRefs.current[key] = r; };
+  const nextAction = useMemo(
+    () => getNextAction(procedure, user ? { id: String(user.id || (user as any)._id || ""), role: user.role } : null),
+    [procedure, user],
+  );
+  const goToNextAction = () => {
+    const t = nextAction?.target;
+    if (!t) return;
+    if (t === "draft") { router.push(`/(tabs)/new-procedure?draftId=${id}` as any); return; }
+    const key = t === "approve" ? "anchor-approve" : t === "cta" ? "anchor-cta" : t === "revision" ? "anchor-revision" : "anchor-followup";
+    scrollToAnchor(key);
+  };
+  const scrollToPhaseTab = (n: number) => {
+    if (n === 5) { scrollToAnchor("anchor-followup"); return; }
+    const key = `p${n}` as "p1" | "p2" | "p3" | "p4";
+    setCollapsedPhases((prev) => {
+      if (!prev[key]) return prev;
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      return { ...prev, [key]: false };
+    });
+    setTimeout(() => {
+      if (Platform.OS === "web") { scrollToAnchor(`phase${n}-accordion-header`, 8); return; }
+      const y = phaseAnchors.current[key];
+      if (typeof y === "number") mainScrollRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: true });
     }, 350);
   };
 
@@ -2056,6 +2125,13 @@ export default function ProcedureDetailScreen() {
         {/* iOS: the ScrollView insets itself for the keyboard
           (automaticallyAdjustKeyboardInsets) instead of KeyboardAvoidingView
           padding, which resized the page under the scroll and made it bounce. */}
+        {!procedure.viewer_is_assistant && (
+          <PhaseTabs
+            current={nextAction?.phase ?? null}
+            completed={procedure.status === "completed"}
+            onSelect={scrollToPhaseTab}
+          />
+        )}
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={undefined}>
           <ScrollView
             ref={mainScrollRef}
@@ -2064,6 +2140,9 @@ export default function ProcedureDetailScreen() {
             automaticallyAdjustKeyboardInsets
             keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "none"}
           >
+            {!!nextAction && !procedure.viewer_is_assistant && (
+              <NextActionCard action={nextAction} onGo={goToNextAction} />
+            )}
             {/* Pre-Op Augmentation Checklist (iter-136) — auto-derived rule-based
             augmentation/grafting plan items. Hidden on completed cases (already
             signed off; reviewable inside the phase data sections). */}
@@ -4359,8 +4438,14 @@ export default function ProcedureDetailScreen() {
                 </View>
               </View>
             )}
-            {procedure.status === "pending_phase1" && renderApprovalActions()}
+            {procedure.status === "pending_phase1" && (
+              <>
+                <View ref={anchorRef("anchor-approve")} collapsable={false} testID="anchor-approve" data-testid="anchor-approve" />
+                {renderApprovalActions()}
+              </>
+            )}
 
+            <View ref={anchorRef("anchor-revision")} collapsable={false} testID="anchor-revision" data-testid="anchor-revision" />
             {/* Permanently Rejected Banner */}
             {procedure.status === "permanently_rejected" && (
               <View
@@ -4543,6 +4628,7 @@ export default function ProcedureDetailScreen() {
                 );
               })()}
 
+            <View ref={anchorRef("anchor-cta")} collapsable={false} testID="anchor-cta" data-testid="anchor-cta" />
             {/* Submit Phase 2 Button — gated by Patient Consent Form.
                 iter-393 Fix #3: when an approved Pre-Implant Augmentation
                 round exists (hasApprovedAugmentationGate), this standalone
@@ -12768,7 +12854,12 @@ export default function ProcedureDetailScreen() {
             at the top of the page so the case summary lives in one place. */}
 
             {/* ── APPROVAL SECTION (Phase 2-4) ── */}
-            {procedure.status !== "pending_phase1" && renderApprovalActions()}
+            {procedure.status !== "pending_phase1" && (
+              <>
+                <View ref={anchorRef("anchor-approve")} collapsable={false} testID="anchor-approve" data-testid="anchor-approve" />
+                {renderApprovalActions()}
+              </>
+            )}
 
             {/* iter-385: Transfer Case approval card + Student Contribution
             Timeline — shown for every stakeholder (initiator, recipient,
@@ -12908,6 +12999,7 @@ export default function ProcedureDetailScreen() {
                 )}
               </View>
             )}
+            <View ref={anchorRef("anchor-followup")} collapsable={false} testID="anchor-followup" data-testid="anchor-followup" />
             {!procedure.viewer_is_assistant && (
               <FollowUpSection
                 procedure={procedure}
