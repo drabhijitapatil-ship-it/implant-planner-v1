@@ -118,6 +118,7 @@ import {
   getEffectiveWorkflow,
   getProvisionalOptionsForProcType,
 } from "../../constants/prosthesisWorkflows";
+import { canUseTutor } from "../../utils/tutorApi";
 import { format } from "date-fns";
 import {
   generateProcedurePDF,
@@ -13738,6 +13739,25 @@ export default function ProcedureDetailScreen() {
           Screen "Ask Implanr AI" bubble (sparkles icon, #1565C0). Pulse
           removed in iter-276 — bubble stays stable for a calmer UX.
           Hidden for nurses (they don't use AI clinical tooling). */}
+        {/* Implanr Tutor — opens this case's tutor (students, faculty in college accounts). */}
+        {canUseTutor(user) && (procedure.implant_plans || []).length > 0 && (
+          <View style={{ position: "absolute", bottom: 160, right: 18, zIndex: 9999 }} pointerEvents="box-none">
+            <TouchableOpacity
+              style={{
+                width: 56, height: 56, borderRadius: 28, backgroundColor: "#00796B",
+                justifyContent: "center", alignItems: "center",
+                shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 6,
+              }}
+              onPress={() => router.push(`/tutor/${id}` as any)}
+              testID="tutor-fab"
+              accessibilityRole="button"
+              accessibilityLabel="Open Implanr Tutor for this case"
+            >
+              <Ionicons name="school" size={24} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
+        )}
+
         {procedure.status !== "draft" && user?.role !== "nurse" && (
           <View
             style={{

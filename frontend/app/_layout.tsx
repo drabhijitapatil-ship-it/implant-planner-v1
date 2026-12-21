@@ -74,6 +74,11 @@ export default function RootLayout() {
               <Stack.Screen name="admin/torque-library" options={{ headerShown: false }} />
               <Stack.Screen name="report-issue" options={{ headerShown: false }} />
               <Stack.Screen name="admin/organizations/licences" options={{ headerShown: false }} />
+              <Stack.Screen name="tutor/index" options={{ headerShown: false }} />
+              <Stack.Screen name="tutor/[id]" options={{ headerShown: false }} />
+              <Stack.Screen name="tutor/knowledge" options={{ headerShown: false }} />
+              <Stack.Screen name="tutor/literature" options={{ headerShown: false }} />
+              <Stack.Screen name="tutor/rulebook" options={{ headerShown: false }} />
               <Stack.Screen name="research/index" options={{ headerShown: false }} />
               <Stack.Screen name="research/new" options={{ headerShown: false }} />
               <Stack.Screen name="research/guide" options={{ headerShown: false }} />

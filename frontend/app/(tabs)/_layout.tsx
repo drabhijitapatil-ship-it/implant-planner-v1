@@ -23,6 +23,7 @@ import ImplantIcon from '../../components/ImplantIcon';
 import api from '../../utils/api';
 import LogoutConfirmModal from '../../components/LogoutConfirmModal';
 import GlassTabBar from '../../components/GlassTabBar';
+import { canUseTutor } from '../../utils/tutorApi';
 
 // Fixed-size icon box so every tab's icon lines up in the glass bar.
 function GlassTabIcon({ focused, children }: { focused: boolean; children: React.ReactNode }) {
@@ -71,6 +72,7 @@ function DrawerMenu({
   onLogout,
   hasUnseenWhatsNew,
   hasUnreadForum,
+  tutorAllowed,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -86,6 +88,7 @@ function DrawerMenu({
   onLogout: () => void;
   hasUnseenWhatsNew: boolean;
   hasUnreadForum: boolean;
+  tutorAllowed: boolean;
 }) {
   const { width } = useWindowDimensions();
   const isTablet = width >= 768;
@@ -205,6 +208,13 @@ function DrawerMenu({
       ? [{
           key: 'procedure-analytics', icon: 'stats-chart' as const, label: 'Analytics', route: '/analytics/procedure-overview',
           bg: '#E8F5E9', chip: '#C8E6C9', iconColor: '#2E7D32',
+        }]
+      : []),
+    // Implanr Tutor — students, supervisors, In-Charge and administrators in college accounts.
+    ...(tutorAllowed
+      ? [{
+          key: 'tutor', icon: 'school' as const, label: 'Implanr Tutor', route: '/tutor',
+          bg: '#E0F2F1', chip: '#B2DFDB', iconColor: '#00796B',
         }]
       : []),
     // Research Module tile — all clinical roles except nurse; sits before Archived.
@@ -651,6 +661,7 @@ export default function TabsLayout() {
         onLogout={handleLogout}
         hasUnseenWhatsNew={hasUnseenWhatsNew}
         hasUnreadForum={hasUnreadForum}
+        tutorAllowed={canUseTutor(user)}
       />
       <Tabs
         tabBar={(props) => <GlassTabBar {...props} />}
