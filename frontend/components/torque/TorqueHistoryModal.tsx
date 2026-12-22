@@ -3,6 +3,7 @@ import { Modal, View, Text, TouchableOpacity, ScrollView, ActivityIndicator } fr
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
 import { styles } from './TorqueSection';
+import ToastHost from '../ToastHost';
 
 const CTX: Record<string, string> = { phase2_temporary: 'Phase 2 · Temporary', phase3_second_stage: 'Phase 3 · Second stage', phase3_delayed_temporary: 'Phase 3 · Delayed temporary',
   phase4_final: 'Phase 4 · Final delivery', phase5_recall: 'Phase 5 · Recall' };
@@ -20,6 +21,7 @@ export default function TorqueHistoryModal({ visible, procedureId, onClose }: { 
   useEffect(() => { if (visible) load(); }, [visible, procedureId]);
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+<ToastHost />
       <View style={{ flex: 1, backgroundColor: '#F5F6FA', paddingTop: 40 }} testID="torque-history">
         <View style={[styles.head, { paddingHorizontal: 16 }]}>
           <Text style={styles.title}>Screw Torque History</Text>

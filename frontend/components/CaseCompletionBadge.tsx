@@ -1,14 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import { notify } from '../utils/toast';
 
 interface Badge {
   type: string;
@@ -63,12 +57,12 @@ export default function CaseCompletionBadge({ procedureId, status }: Props) {
         link.click();
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
-        Alert.alert('Success', 'Photo Album PDF downloaded.');
+        notify('Success', 'Photo Album PDF downloaded.');
       } else {
-        Alert.alert('Album Generated', 'Download on web for best experience.');
+        notify('Album Generated', 'Download on web for best experience.');
       }
     } catch {
-      Alert.alert('Error', 'Failed to generate photo album.');
+      notify('Error', 'Failed to generate photo album.');
     } finally {
       setAlbumLoading(false);
     }

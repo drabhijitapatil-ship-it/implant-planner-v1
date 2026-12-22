@@ -8,12 +8,14 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import api, { getToken } from '../../../utils/api';
 import { useAuth } from '../../../contexts/AuthContext';
-import { showAlert } from '../../../utils/showAlert';
+
 import { BACKEND_URL } from '../../../utils/config';
 import { photoToken, photoFileUrl, photoApi, pickPhotos, uploadCasePhoto, Requirement, CasePhoto, fmtDate } from '../../../utils/casePhotos';
 import AlbumPage, { AlbumCell, AlbumPageModel, Theme } from '../../../components/photos/AlbumPage';
 import AlbumPhotoSelect, { SelectionData } from '../../../components/photos/AlbumPhotoSelect';
 import AlbumPageViewer from '../../../components/photos/AlbumPageViewer';
+import { notify } from '../../../utils/toast';
+import ToastHost from '../../../components/ToastHost';
 
 interface Album { id: string; name: string; layout: string; format: string; backdrop: string; options: Record<string, any>; slot_overrides: Record<string, string>; version: number; step: 'match_photos' | 'layout' | 'album'; cover: { title?: string; summary?: string; show_details?: boolean }; status: 'draft' | 'submitted' | 'approved' | 'returned'; approval: { submitted_by?: string; submitted_by_name?: string; submitted_at?: string; approved_by_name?: string; approved_at?: string; approved_hash?: string; approved_version?: number; approved_file?: string; returned_by_name?: string; return_note?: string | null; approval_stage?: 'supervisor' | 'incharge' | null; supervisor_approved_by_name?: string | null }; }
 const STATUS_TEXT: Record<string, string> = { draft: 'Draft — not yet submitted', submitted: 'Awaiting faculty approval', approved: 'Approved', returned: 'Returned for changes' };
@@ -87,13 +89,13 @@ export default function AlbumBuilderScreen() {
     setCoverDirty(false);
   }, [procedureId]);
 
-  useEffect(() => { loadAll().catch((e) => showAlert('Album', e?.response?.data?.detail || 'Could not open the case album')).finally(() => setLoading(false)); }, [loadAll]);
+  useEffect(() => { loadAll().catch((e) => notify('Album', e?.response?.data?.detail || 'Could not open the case album')).finally(() => setLoading(false)); }, [loadAll]);
 
   const patch = async (body: Record<string, any>, tag = 'patch') => {
     if (!album) return;
     setBusy(tag);
     try { const a = (await api.patch(`/procedures/${procedureId}/albums/${album.id}`, body)).data.album as Album; await loadAll(a); }
-    catch (e: any) { showAlert('Could not update', e?.response?.data?.detail || 'Try again'); }
+    catch (e: any) { notify('Could not update', e?.response?.data?.detail || 'Try again'); }
     finally { setBusy(null); }
   };
   const goStep = (step: Album['step']) => patch({ step }, 'step');
@@ -105,8 +107,8 @@ export default function AlbumBuilderScreen() {
       const res = await photoApi.choose(procedureId, album.id, r.key, photoId);
       setPicker(null); setUseFor(null);
       await loadAll(album);
-      if (res.now_missing?.length) showAlert('Photo moved', `${res.now_missing.join(', ')} ${res.now_missing.length === 1 ? 'is' : 'are'} now missing because that photograph was relabelled.`);
-    } catch (e: any) { showAlert('Could not use this photo', e?.response?.data?.detail || 'Try again'); }
+      if (res.now_missing?.length) notify('Photo moved', `${res.now_missing.join(', ')} ${res.now_missing.length === 1 ? 'is' : 'are'} now missing because that photograph was relabelled.`);
+    } catch (e: any) { notify('Could not use this photo', e?.response?.data?.detail || 'Try again'); }
     finally { setBusy(null); }
   };
   const uploadInto = async (r: Requirement) => {
@@ -119,7 +121,7 @@ export default function AlbumBuilderScreen() {
       await photoApi.choose(procedureId, album.id, r.key, up.photo.id);
       setPicker(null);
       await loadAll(album);
-    } catch (e: any) { showAlert('Upload failed', e?.response?.data?.detail || e?.message || 'Try again'); }
+    } catch (e: any) { notify('Upload failed', e?.response?.data?.detail || e?.message || 'Try again'); }
     finally { setBusy(null); }
   };
   const [reasonPick, setReasonPick] = useState(false);
@@ -127,7 +129,7 @@ export default function AlbumBuilderScreen() {
     if (!album) return;
     setBusy(r.key);
     try { await photoApi.notAvailable(procedureId, album.id, r.key, reason); setReasonPick(false); setPicker(null); await loadAll(album); }
-    catch (e: any) { showAlert('Could not save', e?.response?.data?.detail || 'Try again'); }
+    catch (e: any) { notify('Could not save', e?.response?.data?.detail || 'Try again'); }
     finally { setBusy(null); }
   };
   const undo = async (r: Requirement) => { if (!album) return; setBusy(r.key); try { await photoApi.undoReq(procedureId, album.id, r.key); setPicker(null); await loadAll(album); } finally { setBusy(null); } };
@@ -139,7 +141,7 @@ export default function AlbumBuilderScreen() {
     try {
       await api.post(`/procedures/${procedureId}/albums/${album.id}/${action}`, action === 'return' ? { note } : {});
       await loadAll(album);
-    } catch (e: any) { showAlert('Not possible', e?.response?.data?.detail || 'Try again'); }
+    } catch (e: any) { notify('Not possible', e?.response?.data?.detail || 'Try again'); }
     finally { setBusy(null); }
   };
   const [returnNote, setReturnNote] = useState('');
@@ -164,7 +166,7 @@ export default function AlbumBuilderScreen() {
         if (r.status !== 200) throw new Error('Export refused — check consent for this intended use');
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(r.uri, { dialogTitle: 'Share case album' }); else await Share.share({ url: r.uri });
       }
-    } catch (e: any) { showAlert('Export failed', e?.message || 'Could not export the album'); }
+    } catch (e: any) { notify('Export failed', e?.message || 'Could not export the album'); }
     finally { setBusy(null); }
   };
 
@@ -410,7 +412,7 @@ export default function AlbumBuilderScreen() {
                   {Object.entries(USE_LABELS).map(([k, l]) => {
                     const allowed = pages?.allowed_uses?.includes(k);
                     return (
-                      <TouchableOpacity accessibilityRole="button" key={k} style={[styles.chipSm, use === k && styles.chipActive, !allowed && { opacity: 0.45 }]} onPress={() => allowed ? setUse(k) : showAlert('Not consented', `The patient has not consented to ${l.toLowerCase()} use.`)} testID={`use-${k}`}>
+                      <TouchableOpacity accessibilityRole="button" key={k} style={[styles.chipSm, use === k && styles.chipActive, !allowed && { opacity: 0.45 }]} onPress={() => allowed ? setUse(k) : notify('Not consented', `The patient has not consented to ${l.toLowerCase()} use.`)} testID={`use-${k}`}>
                         <Ionicons name={allowed ? 'checkmark-circle' : 'close-circle'} size={14} color={use === k ? '#FFF' : allowed ? '#2E7D32' : '#C62828'} /><Text style={[styles.chipText, use === k && styles.chipTextActive]}>{l}</Text>
                       </TouchableOpacity>
                     );
@@ -436,6 +438,7 @@ export default function AlbumBuilderScreen() {
 
       {/* S7a-1 requirement picker */}
       <Modal visible={!!picker} transparent animationType="slide" onRequestClose={() => setPicker(null)}>
+<ToastHost />
         <View style={styles.backdrop}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss" style={{ flex: 1 }} onPress={() => setPicker(null)} activeOpacity={1} />
           {picker && req && (
@@ -479,6 +482,7 @@ export default function AlbumBuilderScreen() {
 
       {/* "Use for…" picker for other photos */}
       <Modal visible={!!useFor} transparent animationType="slide" onRequestClose={() => setUseFor(null)}>
+<ToastHost />
         <View style={styles.backdrop}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss" style={{ flex: 1 }} onPress={() => setUseFor(null)} activeOpacity={1} />
           {useFor && req && (
@@ -498,6 +502,7 @@ export default function AlbumBuilderScreen() {
       </Modal>
 
       <Modal visible={!!slotCell} transparent animationType="slide" onRequestClose={() => setSlotCell(null)}>
+<ToastHost />
         <View style={styles.backdrop}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss" style={{ flex: 1 }} onPress={() => setSlotCell(null)} activeOpacity={1} />
           <View style={styles.sheet} testID="slot-picker">

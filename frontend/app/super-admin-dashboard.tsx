@@ -1,15 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  RefreshControl,
-  ActivityIndicator,
-  useWindowDimensions,
-  Switch,
-  Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, RefreshControl, ActivityIndicator, useWindowDimensions, Switch } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,6 +10,7 @@ import LogoutConfirmModal from '../components/LogoutConfirmModal';
 import { setScreenshotsAllowedLocally } from '../hooks/useScreenshotPolicy';
 import { appVersionLabel } from '../utils/appVersion';
 import { formatISTDate } from '../utils/istTime';
+import { notify } from '../utils/toast';
 
 // Super Admin home: what needs attention, the key platform numbers, and the
 // management areas grouped by purpose. Counts come from /platform/analytics
@@ -262,7 +253,7 @@ function ScreenshotSettingRow() {
       setScreenshotsAllowedLocally(!!r.data?.screenshots_allowed);
     } catch (e: any) {
       setAllowed(prev);
-      Alert.alert('Could not save', e?.response?.data?.detail || 'Please try again');
+      notify('Could not save', e?.response?.data?.detail || 'Please try again');
     } finally {
       setSaving(false);
     }

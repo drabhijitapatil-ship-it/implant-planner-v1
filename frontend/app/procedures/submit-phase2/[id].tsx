@@ -30,7 +30,7 @@ import { PhaseHeader } from '../../../components/PhaseHeader';
 import SaveDraftButton from '../../../components/SaveDraftButton';
 import { draftStorageKey, loadDraft, clearDraft, useDraftAutosave, useUnsavedChangesGuard } from '../../../utils/draftAutosave';
 import { isOnlineNow, isNetworkError, OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE } from '../../../utils/connectivity';
-import { showAlert } from '../../../utils/showAlert';
+
 import DoneDatePicker, { todayIso } from '../../../components/DoneDatePicker';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -58,6 +58,8 @@ import {
   GROUP_C_PROVISIONAL_OPTIONS,
   getEffectiveWorkflow,
 } from '../../../constants/prosthesisWorkflows';
+import { notify } from '../../../utils/toast';
+import ToastHost from '../../../components/ToastHost';
 
 export default function Phase2SubmissionScreen() {
   const { id } = useLocalSearchParams();
@@ -464,7 +466,7 @@ export default function Phase2SubmissionScreen() {
       const firstMissing = (CHECKLIST_DATA.surgical.sections || [])
         .flatMap((sec: any) => sec.items || [])
         .find((i: any) => i.id === missing[0]);
-      Alert.alert(
+      notify(
         'Pre-Surgical Checklist',
         `Please confirm: ${firstMissing?.label || missing[0]}\n\n${missing.length} mandatory item(s) still need a tick.`
       );
@@ -479,9 +481,9 @@ export default function Phase2SubmissionScreen() {
       setPreopCompletedAt(res.data?.phase2_preop_completed_at || new Date().toISOString());
       setPreopCompletedByName(res.data?.phase2_preop_completed_by_name || (user?.name || ''));
       setPreopExpanded(false);
-      Alert.alert('Pre-Op Setup Complete', 'Surgical Procedure section is now unlocked.');
+      notify('Pre-Op Setup Complete', 'Surgical Procedure section is now unlocked.');
     } catch (err: any) {
-      Alert.alert('Could not save', err.response?.data?.detail || 'Please try again.');
+      notify('Could not save', err.response?.data?.detail || 'Please try again.');
     } finally {
       setPreopSaving(false);
     }
@@ -563,7 +565,7 @@ export default function Phase2SubmissionScreen() {
         return allFiles;
       });
     } catch (err: any) {
-      Alert.alert('Upload Failed', err.response?.data?.detail || 'Could not upload IOPA');
+      notify('Upload Failed', err.response?.data?.detail || 'Could not upload IOPA');
     } finally {
       setUploadingIdx(null);
     }
@@ -583,7 +585,7 @@ export default function Phase2SubmissionScreen() {
       });
       setOpgFile({ filename: res.data.cbct_file, original_name: res.data.cbct_original_name });
     } catch (err: any) {
-      Alert.alert('Upload Failed', err.response?.data?.detail || 'Could not upload OPG');
+      notify('Upload Failed', err.response?.data?.detail || 'Could not upload OPG');
     } finally {
       setOpgUploading(false);
     }
@@ -618,7 +620,7 @@ export default function Phase2SubmissionScreen() {
     // UI/UX plan item 4: never lose a submission to a dropped connection.
     if (!(await isOnlineNow())) {
       await saveNow();
-      showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+      notify(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
       return;
     }
     // iter-258: holistic pre-flight guard using the per-step completion
@@ -643,23 +645,23 @@ export default function Phase2SubmissionScreen() {
     // iter-189: pre-op completion is now enforced server-side via
     // `phase2_preop_completed_at`. No inline checklist re-validation.
     if (!isPreopUnlocked) {
-      Alert.alert('Pre-Op Required', 'Please complete the Pre-Surgical Checklist before submitting surgical findings.');
+      notify('Pre-Op Required', 'Please complete the Pre-Surgical Checklist before submitting surgical findings.');
       return;
     }
-    if (!flapDesign) { Alert.alert('Missing', 'Please select Flap Design'); return; }
-    if (!drillingType) { Alert.alert('Missing', 'Please select Drilling Type'); return; }
+    if (!flapDesign) { notify('Missing', 'Please select Flap Design'); return; }
+    if (!drillingType) { notify('Missing', 'Please select Drilling Type'); return; }
     if (isGuidedApproach(drillingType)) {
-      if (!guidedSurgeryType) { Alert.alert('Missing', 'Please select Type of Guided Surgery'); return; }
+      if (!guidedSurgeryType) { notify('Missing', 'Please select Type of Guided Surgery'); return; }
       if (guidedSurgeryType === 'Static Guide') {
-        if (!staticGuideType) { Alert.alert('Missing', 'Please select Type of Static Guide'); return; }
-        if (!sleeveType) { Alert.alert('Missing', 'Please select Type of Sleeve'); return; }
+        if (!staticGuideType) { notify('Missing', 'Please select Type of Static Guide'); return; }
+        if (!sleeveType) { notify('Missing', 'Please select Type of Sleeve'); return; }
       }
-      if (guidedSurgeryType === 'Dynamic Navigation' && !dynamicNavSystem) { Alert.alert('Missing', 'Please select Dynamic Navigation Surgery System'); return; }
+      if (guidedSurgeryType === 'Dynamic Navigation' && !dynamicNavSystem) { notify('Missing', 'Please select Dynamic Navigation Surgery System'); return; }
     }
     for (let i = 0; i < torqueValues.length; i++) {
       const val = parseFloat(torqueValues[i]);
       if (isNaN(val) || val < 10 || val > 90) {
-        Alert.alert('Validation', `Torque for implant ${i + 1} must be 10-90 Ncm`);
+        notify('Validation', `Torque for implant ${i + 1} must be 10-90 Ncm`);
         return;
       }
     }
@@ -667,19 +669,19 @@ export default function Phase2SubmissionScreen() {
     if (usesSiteRecords) {
       const miss = siteOutcomesMissing(siteOutcomes, implantPositions, sitePlan, procedureType);
       if (miss.length > 0) {
-        Alert.alert('Implant Sites incomplete', `• ${miss.join('\n• ')}`);
+        notify('Implant Sites incomplete', `• ${miss.join('\n• ')}`);
         return;
       }
     }
     if (boneGraftUsed && fdiImplantPositions.length > 0) {
       const sites = Object.keys(augBySite);
       if (sites.length === 0) {
-        Alert.alert('Bone and Soft Tissue Augmentation', 'Select the site(s) where the augmentation was done.');
+        notify('Bone and Soft Tissue Augmentation', 'Select the site(s) where the augmentation was done.');
         return;
       }
       const noProc = sites.filter((t) => !(augBySite[t]?.procedures_performed || []).length);
       if (noProc.length > 0) {
-        Alert.alert('Bone and Soft Tissue Augmentation', `Choose the procedure performed at: ${noProc.join(', ')}.`);
+        notify('Bone and Soft Tissue Augmentation', `Choose the procedure performed at: ${noProc.join(', ')}.`);
         return;
       }
     }
@@ -690,7 +692,7 @@ export default function Phase2SubmissionScreen() {
         if (!prostheticComponents[i]) missingIdxs.push(i);
       }
       if (missingIdxs.length > 0) {
-        Alert.alert(
+        notify(
           'Missing Prosthetic Component',
           `Please select a Prosthetic Component for: ${missingIdxs.map(i => implantDisplayLabel(implantPositions[i])).join(', ')}.`,
         );
@@ -701,15 +703,15 @@ export default function Phase2SubmissionScreen() {
       if (anyImplantHas('Immediate Loading Done')
           && isFullArch
           && !prosthesisType) {
-        Alert.alert('Missing', 'Please select a Prosthesis Type');
+        notify('Missing', 'Please select a Prosthesis Type');
         return;
       }
     } else {
-      if (!prostheticComponent) { Alert.alert('Missing', 'Please select Prosthetic Component'); return; }
+      if (!prostheticComponent) { notify('Missing', 'Please select Prosthetic Component'); return; }
       if (prostheticComponent === 'Immediate Loading Done') {
-        if (!prosthesisType) { Alert.alert('Missing', 'Please select a Prosthesis Type'); return; }
+        if (!prosthesisType) { notify('Missing', 'Please select a Prosthesis Type'); return; }
         if (prosthesisType === 'Other' && !prosthesisTypeOther.trim()) {
-          Alert.alert('Missing', 'Please describe the prosthesis type in the text box'); return;
+          notify('Missing', 'Please describe the prosthesis type in the text box'); return;
         }
       }
     }
@@ -722,7 +724,7 @@ export default function Phase2SubmissionScreen() {
       const baseIopaCount = iopaFiles.length;
       const missingIopa = allIopaSlots.slice(0, baseIopaCount).filter(f => f === null);
       if (missingIopa.length > 0) {
-        Alert.alert('Missing IOPA', `Please upload all ${baseIopaCount} IOPA Radiographs before submitting.`);
+        notify('Missing IOPA', `Please upload all ${baseIopaCount} IOPA Radiographs before submitting.`);
         return;
       }
     }
@@ -730,7 +732,7 @@ export default function Phase2SubmissionScreen() {
     // Zygoma/Pterygoid implants (whole-arch imaging) as well as full-arch
     // Conventional cases (existing behaviour).
     if (needsOpg && !opgFile) {
-      Alert.alert(
+      notify(
         'Missing OPG',
         zygPtrImplantPositions.length > 0
           ? 'Please upload the OPG for Zygoma / Pterygoid implants before submitting.'
@@ -741,7 +743,7 @@ export default function Phase2SubmissionScreen() {
 
     // Prescription (optional) — if the creator added drugs it must be signed.
     if (rxState.hasDrugs && !rxState.creatorSigned) {
-      Alert.alert(
+      notify(
         'Sign the prescription',
         'You added medications to the prescription. Please sign it (Sign as Treating Clinician) before submitting Phase 2, or remove the medications.',
       );
@@ -868,7 +870,7 @@ export default function Phase2SubmissionScreen() {
         && (!procedure?.supervisor_id || procedure?.supervisor_id === user?.id);
       if (isInchargeSelfCreated) {
         try { await api.post(`/procedures/${id}/approve`, { action: 'approve', comment: '' }); } catch {}
-        if (torqueNote) Alert.alert('Phase 2 submitted', torqueNote.trim());
+        if (torqueNote) notify('Phase 2 submitted', torqueNote.trim());
         setDoneCompleted(true);
       } else {
         Alert.alert('Success', `Phase 2 submitted successfully! Awaiting approval.${torqueNote}`,
@@ -877,9 +879,9 @@ export default function Phase2SubmissionScreen() {
     } catch (error: any) {
       if (isNetworkError(error)) {
         await saveNow();
-        showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+        notify(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
       } else {
-        Alert.alert('Error', error.response?.data?.detail || 'Failed to submit Phase 2');
+        notify('Error', error.response?.data?.detail || 'Failed to submit Phase 2');
       }
     } finally {
       setLoading(false);
@@ -2161,7 +2163,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                           )}
                           <TouchableOpacity accessibilityRole="button"
                             style={{ backgroundColor: '#4CAF50', borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1 }}
-                            onPress={() => Linking.openURL(`${baseUrl}/uploads/${file.filename}?token=${authToken}`).catch(() => Alert.alert('Error', 'Could not open file'))}
+                            onPress={() => Linking.openURL(`${baseUrl}/uploads/${file.filename}?token=${authToken}`).catch(() => notify('Error', 'Could not open file'))}
                             data-testid={`view-iopa-${idx}`}
                           >
                             <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>View IOPA</Text>
@@ -2229,7 +2231,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       )}
                       <TouchableOpacity accessibilityRole="button"
                         style={{ backgroundColor: '#4CAF50', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center' }}
-                        onPress={() => Linking.openURL(`${(api.defaults.baseURL || '')}/uploads/${opgFile.filename}?token=${authToken}`).catch(() => Alert.alert('Error', 'Could not open file'))}
+                        onPress={() => Linking.openURL(`${(api.defaults.baseURL || '')}/uploads/${opgFile.filename}?token=${authToken}`).catch(() => notify('Error', 'Could not open file'))}
                         data-testid="view-opg-btn"
                       >
                         <Ionicons name="document-attach" size={18} color="#FFF" />
@@ -2383,6 +2385,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
       animationType="fade"
       onRequestClose={() => setActiveTooltip(null)}
     >
+<ToastHost />
       <TouchableOpacity accessible={false}
         activeOpacity={1}
         style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 24 }}
@@ -2423,6 +2426,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
       animationType="fade"
       onRequestClose={() => setProsthPlanPickerOpen(false)}
     >
+<ToastHost />
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 20 }}>
         <View style={{ backgroundColor: '#FFFFFF', borderRadius: 14, padding: 16, maxHeight: '85%' }} testID="phase2-prosthetic-plan-modal">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -2470,9 +2474,9 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                           setPhase1ProstheticPlan(res.data?.prosthetic_plan || opt);
                           if (opt !== 'Other') setPhase1ProstheticPlanOther('');
                           setProsthPlanPickerOpen(false);
-                          Alert.alert('Updated', 'Prosthetic Plan updated. Change has been logged.');
+                          notify('Updated', 'Prosthetic Plan updated. Change has been logged.');
                         } catch (e: any) {
-                          Alert.alert('Failed', e?.response?.data?.detail || e?.message || 'Unable to update Prosthetic Plan');
+                          notify('Failed', e?.response?.data?.detail || e?.message || 'Unable to update Prosthetic Plan');
                         } finally {
                           setProsthPlanSaving(false);
                         }

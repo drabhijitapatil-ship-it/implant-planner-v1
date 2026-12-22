@@ -25,7 +25,7 @@ import {
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { isNetworkError, OFFLINE_SUBMIT_TITLE } from "../../utils/connectivity";
-import { showAlert } from '../../utils/showAlert';
+
 import {
   useRouter,
   useFocusEffect,
@@ -145,6 +145,8 @@ import {
 } from "../../constants/prosthesisWorkflows";
 
 import { BACKEND_URL } from "../../utils/config";
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 // "HH:MM" (24h) -> "10:00 AM" — used by the open-scheduling-mode picker to
 // show existing bookings in a readable form.
@@ -1160,7 +1162,7 @@ export default function NewProcedureScreen() {
     if (!formData.procedure_date) missing.push("Augmentation Surgery Date");
     if (!formData.procedure_time) missing.push("Time Slot");
     if (missing.length) {
-      Alert.alert("Incomplete", `Please complete:\n• ${missing.join("\n• ")}`);
+      notify("Incomplete", `Please complete:\n• ${missing.join("\n• ")}`);
       return;
     }
     setSubmittingAug(true);
@@ -1188,13 +1190,13 @@ export default function NewProcedureScreen() {
         remark: (formData as any).remark || "",
       });
       const newId = res.data?.id;
-      Alert.alert(
+      notify(
         "Case Created",
         "Pre-Implant Augmentation case created. Fill Step 1 — Pre-procedure Details from the case screen.",
       );
       router.replace(`/procedures/${newId}`);
     } catch (e: any) {
-      Alert.alert(
+      notify(
         "Error",
         e?.response?.data?.detail || "Failed to create case",
       );
@@ -1882,7 +1884,7 @@ export default function NewProcedureScreen() {
         content_type: res.data.content_type,
       });
     } catch (err: any) {
-      Alert.alert(
+      notify(
         "Upload Failed",
         err.response?.data?.detail || "Could not upload consent form",
       );
@@ -2166,7 +2168,7 @@ export default function NewProcedureScreen() {
         return updated;
       });
     } catch (err: any) {
-      Alert.alert(
+      notify(
         "Upload Failed",
         err.response?.data?.detail || "Could not upload CBCT file",
       );
@@ -2224,7 +2226,7 @@ export default function NewProcedureScreen() {
         return updated;
       });
     } catch (err: any) {
-      Alert.alert(
+      notify(
         "Upload Failed",
         err.response?.data?.detail || "Could not upload intra-oral photograph",
       );
@@ -2315,17 +2317,17 @@ export default function NewProcedureScreen() {
     ];
     for (const f of required) {
       if (!(sanitized as any)[f]) {
-        Alert.alert("Missing Field", `Please fill in: ${f.replace(/_/g, " ")}`);
+        notify("Missing Field", `Please fill in: ${f.replace(/_/g, " ")}`);
         return;
       }
     }
     if (sanitized.loading_type.length === 0) {
-      Alert.alert("Missing Field", "Please select at least one loading type.");
+      notify("Missing Field", "Please select at least one loading type.");
       return;
     }
     // iter-453: ASA Classification is mandatory for every Phase 1 record.
     if (!formData.medical_assessment?.asa_class) {
-      Alert.alert(
+      notify(
         "Missing Field",
         "Please select the ASA Class (Medical Assessment → ASA Classification).",
       );
@@ -2334,7 +2336,7 @@ export default function NewProcedureScreen() {
     // iter-387: surgical-approach cascade validation (not for Existing Implant)
     if (!isExistingImplantCase) {
       if (!sanitized.procedure_surgery_type) {
-        Alert.alert(
+        notify(
           "Missing Field",
           "Please select the Procedure Type (Free Hand / Combination / Guided Surgery).",
         );
@@ -2342,7 +2344,7 @@ export default function NewProcedureScreen() {
       }
       if (isGuidedApproach(sanitized.procedure_surgery_type)) {
         if (!sanitized.guided_surgery_type) {
-          Alert.alert(
+          notify(
             "Missing Field",
             "Please select the Type of Guided Surgery.",
           );
@@ -2350,14 +2352,14 @@ export default function NewProcedureScreen() {
         }
         if (sanitized.guided_surgery_type === "Static Guide") {
           if (!sanitized.static_guide_type) {
-            Alert.alert(
+            notify(
               "Missing Field",
               "Please select the Type of Static Guide.",
             );
             return;
           }
           if (!sanitized.sleeve_type) {
-            Alert.alert("Missing Field", "Please select the Type of Sleeve.");
+            notify("Missing Field", "Please select the Type of Sleeve.");
             return;
           }
         }
@@ -2365,7 +2367,7 @@ export default function NewProcedureScreen() {
           sanitized.guided_surgery_type === "Dynamic Navigation" &&
           !sanitized.dynamic_nav_system
         ) {
-          Alert.alert(
+          notify(
             "Missing Field",
             "Please select the Dynamic Navigation Surgery System.",
           );
@@ -2384,7 +2386,7 @@ export default function NewProcedureScreen() {
         sanitized.implant_procedure_type === "Guided Surgery" ||
         sanitized.implant_procedure_type === "Sinus Lift")
     ) {
-      Alert.alert("Missing Field", "Please select Periodontal Status.");
+      notify("Missing Field", "Please select Periodontal Status.");
       return;
     }
     // iter-307: when the procedure type requires the Number-of-Implants
@@ -2397,14 +2399,14 @@ export default function NewProcedureScreen() {
         sanitized.implant_procedure_type === "Single Conventional Implant" &&
         n !== 1
       ) {
-        Alert.alert(
+        notify(
           "Tooth Count Mismatch",
           `Single Conventional Implant needs exactly 1 tooth on the FDI chart, but ${n} ${n === 1 ? "is" : "are"} marked.`,
         );
         return;
       }
       if (isMultipleImplants(sanitized.implant_procedure_type) && n < 2) {
-        Alert.alert(
+        notify(
           "Multiple implants selected",
           `Multiple Implants needs at least 2 teeth on the FDI chart, but ${n} ${n === 1 ? "is" : "are"} marked. ` +
             "Mark the remaining teeth or change the procedure to Single Conventional Implant.",
@@ -2418,7 +2420,7 @@ export default function NewProcedureScreen() {
       )
     ) {
       if (!sanitized.num_implants) {
-        Alert.alert(
+        notify(
           "Missing Field",
           'Please pick "Single Implant" or "Multiple Implants" under Number of Implants.',
         );
@@ -2426,7 +2428,7 @@ export default function NewProcedureScreen() {
       }
       const missingCount = (sanitized.missing_teeth || []).length;
       if (sanitized.num_implants === "Single Implant" && missingCount > 1) {
-        Alert.alert(
+        notify(
           "Tooth Count Mismatch",
           `You selected "Single Implant" but ${missingCount} teeth are marked on the FDI chart. ` +
             'Please reduce the marked teeth to 1 or switch the sub-question to "Multiple Implants".',
@@ -2434,7 +2436,7 @@ export default function NewProcedureScreen() {
         return;
       }
       if (sanitized.num_implants === "Multiple Implants" && missingCount < 2) {
-        Alert.alert(
+        notify(
           "Multiple implants selected",
           `"Multiple Implants" requires at least 2 teeth on the FDI chart, but ${missingCount} ${missingCount === 1 ? "is" : "are"} marked. ` +
             'Please mark the remaining teeth or switch the sub-question to "Single Implant".',
@@ -2450,7 +2452,7 @@ export default function NewProcedureScreen() {
       isImplantOverdenture(sanitized.implant_procedure_type) &&
       !OVERDENTURE_TYPES.includes(sanitized.overdenture_type)
     ) {
-      Alert.alert(
+      notify(
         "Missing Field",
         "Please select Type of Overdenture (Implant Retained or Implant Supported).",
       );
@@ -2461,7 +2463,7 @@ export default function NewProcedureScreen() {
       // Dec 2026: Type of Sinus Lift is chosen per site in the Site Plan
       // (checked below); the case-level value is derived on save.
       if (!sanitized.bone_graft_material_details?.trim()) {
-        Alert.alert(
+        notify(
           "Missing Field",
           "Please enter Details of Bone Graft Material.",
         );
@@ -2469,7 +2471,7 @@ export default function NewProcedureScreen() {
       }
       const invalid = getInvalidSinusLiftTeeth(sanitized.missing_teeth || []);
       if (invalid.length > 0) {
-        Alert.alert(
+        notify(
           "Sinus Lift procedure selected, choose appropriate tooth/teeth",
           `Sinus Lift is only applicable to the maxillary posterior teeth (14, 15, 16, 17, 24, 25, 26, 27). ` +
             `These selected teeth are not eligible: ${invalid.join(", ")}.`,
@@ -2486,7 +2488,7 @@ export default function NewProcedureScreen() {
         sanitized.missing_teeth || [],
       );
       if (spMissing.length > 0) {
-        Alert.alert(
+        notify(
           "Site Plan incomplete",
           `Please complete the Site Plan below the FDI chart:\n\n• ${spMissing.join("\n• ")}`,
         );
@@ -2494,7 +2496,7 @@ export default function NewProcedureScreen() {
       }
     }
     if (!cbctFiles[0] || !cbctFiles[1]) {
-      Alert.alert(
+      notify(
         "Missing Field",
         "Please upload both mandatory CBCT Reports before continuing.",
       );
@@ -2514,14 +2516,14 @@ export default function NewProcedureScreen() {
         sanitized.loading_type.includes("Immediate Loading") &&
         !sanitized.type_of_provisional
       ) {
-        Alert.alert(
+        notify(
           "Missing Field",
           "Please select the Type of Provisional for Immediate Loading.",
         );
         return;
       }
       if (!sanitized.sc_abutment_type) {
-        Alert.alert("Missing Field", "Please select the Abutment Type.");
+        notify("Missing Field", "Please select the Abutment Type.");
         return;
       }
       if (
@@ -2530,14 +2532,14 @@ export default function NewProcedureScreen() {
           sanitized.sc_abutment_type_other,
         )
       ) {
-        Alert.alert(
+        notify(
           "Missing Field",
           "Please describe the custom Abutment Type.",
         );
         return;
       }
       if (!sanitized.sc_retention_type) {
-        Alert.alert("Missing Field", "Please select the Type of Retention.");
+        notify("Missing Field", "Please select the Type of Retention.");
         return;
       }
       if (
@@ -2546,14 +2548,14 @@ export default function NewProcedureScreen() {
           sanitized.sc_retention_type_other,
         )
       ) {
-        Alert.alert(
+        notify(
           "Missing Field",
           "Please describe the custom Type of Retention.",
         );
         return;
       }
       if (!sanitized.sc_crown_material) {
-        Alert.alert("Missing Field", "Please select the Crown Material.");
+        notify("Missing Field", "Please select the Crown Material.");
         return;
       }
       if (
@@ -2562,7 +2564,7 @@ export default function NewProcedureScreen() {
           sanitized.sc_crown_material_other,
         )
       ) {
-        Alert.alert(
+        notify(
           "Missing Field",
           "Please describe the custom Crown Material.",
         );
@@ -2582,7 +2584,7 @@ export default function NewProcedureScreen() {
         sanitized.loading_type.includes("Immediate Loading")
       ) {
         if (!sanitized.type_of_provisional) {
-          Alert.alert(
+          notify(
             "Missing Field",
             "Please select the Type of Provisional.",
           );
@@ -2594,7 +2596,7 @@ export default function NewProcedureScreen() {
             sanitized.type_of_provisional_other,
           )
         ) {
-          Alert.alert(
+          notify(
             "Missing Field",
             "Please describe the custom Type of Provisional.",
           );
@@ -2630,11 +2632,11 @@ export default function NewProcedureScreen() {
         ];
         for (const [label, val, other] of rows) {
           if (!val) {
-            Alert.alert("Missing Field", `Please select ${label}.`);
+            notify("Missing Field", `Please select ${label}.`);
             return;
           }
           if (!otherFilled(val, other)) {
-            Alert.alert(
+            notify(
               "Missing Field",
               `Please describe the custom ${label}.`,
             );
@@ -2643,7 +2645,7 @@ export default function NewProcedureScreen() {
         }
       } else if (g === "B") {
         if (!sanitized.fa_prosthetic_plan) {
-          Alert.alert("Missing Field", "Please select the Prosthetic Plan.");
+          notify("Missing Field", "Please select the Prosthetic Plan.");
           return;
         }
         if (
@@ -2652,7 +2654,7 @@ export default function NewProcedureScreen() {
             sanitized.fa_prosthetic_plan_other,
           )
         ) {
-          Alert.alert(
+          notify(
             "Missing Field",
             "Please describe the custom Prosthetic Plan.",
           );
@@ -2660,7 +2662,7 @@ export default function NewProcedureScreen() {
         }
       } else if (g === "C") {
         if (!sanitized.zp_prosthetic_plan) {
-          Alert.alert("Missing Field", "Please select the Prosthetic Plan.");
+          notify("Missing Field", "Please select the Prosthetic Plan.");
           return;
         }
         if (
@@ -2669,7 +2671,7 @@ export default function NewProcedureScreen() {
             sanitized.zp_prosthetic_plan_other,
           )
         ) {
-          Alert.alert(
+          notify(
             "Missing Field",
             "Please describe the custom Prosthetic Plan.",
           );
@@ -2680,7 +2682,7 @@ export default function NewProcedureScreen() {
     // iter-137: Type of Attachment is required when Prosthetic Plan is Overdenture-with-Attachment.
     if (sanitized.prosthetic_plan === "Overdenture with Attachment") {
       if (!sanitized.attachment_type) {
-        Alert.alert(
+        notify(
           "Missing Field",
           "Please select the Type of Attachment for the Overdenture.",
         );
@@ -2690,7 +2692,7 @@ export default function NewProcedureScreen() {
         sanitized.attachment_type === "Other" &&
         !sanitized.attachment_type_other?.trim()
       ) {
-        Alert.alert(
+        notify(
           "Missing Field",
           "Please specify the custom Attachment Type.",
         );
@@ -2983,9 +2985,9 @@ export default function NewProcedureScreen() {
       if (isNetworkError(err)) {
         // UI/UX plan item 4: keep the entries and say why nothing was sent.
         AsyncStorage.setItem(FORM_STORAGE_KEY, JSON.stringify({ formData, checklistItems })).catch(() => {});
-        showAlert(OFFLINE_SUBMIT_TITLE, "Nothing was sent. Your entries are still in the form and saved on this device. Submit again when you are back online.");
+        notify(OFFLINE_SUBMIT_TITLE, "Nothing was sent. Your entries are still in the form and saved on this device. Submit again when you are back online.");
       } else {
-        Alert.alert("Error", apiErrorText(err, "Failed to create case"));
+        notify("Error", apiErrorText(err, "Failed to create case"));
       }
     } finally {
       setLoading(false);
@@ -3036,7 +3038,7 @@ export default function NewProcedureScreen() {
                         setStep("details");
                         router.replace("/(tabs)/dashboard");
                       } catch (e: any) {
-                        Alert.alert(
+                        notify(
                           "Error",
                           e.response?.data?.detail || "Failed to delete",
                         );
@@ -3168,7 +3170,7 @@ export default function NewProcedureScreen() {
                   let fetchedPlan: any[] = [];
                    // iter-455: diagnosis must exist and be non-empty before submission.
               if (!phase1Diagnosis?.text?.trim()) {
-                Alert.alert('Diagnosis required', 'Please generate and review the Clinical Diagnosis before submitting the case.');
+                notify('Diagnosis required', 'Please generate and review the Clinical Diagnosis before submitting the case.');
                 return;
               }
                   try {
@@ -3185,7 +3187,7 @@ export default function NewProcedureScreen() {
                       positions,
                     );
                     if (finalCheck.block) {
-                      Alert.alert("Cannot submit", finalCheck.block);
+                      notify("Cannot submit", finalCheck.block);
                       return;
                     }
                     if (finalCheck.bridgeCandidates.length > 0) {
@@ -3196,7 +3198,7 @@ export default function NewProcedureScreen() {
                         )
                         .join("\n");
                       // Non-blocking — already prompted live, just remind on submit.
-                      Alert.alert(
+                      notify(
                         "Bridge prosthesis indicated",
                         `Implant-supported bridge configurations detected:\n\n${lines}\n\nThe student / supervisor will confirm the final prosthesis in Phase 2.`,
                       );
@@ -3208,7 +3210,7 @@ export default function NewProcedureScreen() {
                             `• Tooth ${c.pontic} (anchored on implant ${c.implant})`,
                         )
                         .join("\n");
-                      Alert.alert(
+                      notify(
                         "Cantilever pontic warning",
                         `Cantilever pontics detected — review crown-to-implant ratio and occlusal load before proceeding:\n\n${lines}`,
                       );
@@ -3243,13 +3245,13 @@ export default function NewProcedureScreen() {
                             await api.put(`/procedures/${createdProcedureId}`, {
                               status: "pending_phase1",
                             });
-                            Alert.alert(
+                            notify(
                               "Success",
                               "Case submitted for approval.",
                             );
                             router.replace("/(tabs)/dashboard");
                           } catch (e: any) {
-                            Alert.alert(
+                            notify(
                               "Error",
                               e.response?.data?.detail || "Failed to submit",
                             );
@@ -3371,17 +3373,17 @@ export default function NewProcedureScreen() {
           setPhase1Done(true);
           setStep("implants");
         } else if (isInchargeUser) {
-          Alert.alert(
+          notify(
             "Submitted",
             "Your In-Charge approval is recorded. The case now needs the supervisor's approval.",
           );
           router.replace("/(tabs)/dashboard");
         } else {
-          Alert.alert("Success", "Case submitted for approval.");
+          notify("Success", "Case submitted for approval.");
           router.replace("/(tabs)/dashboard");
         }
       } catch (e: any) {
-        Alert.alert("Error", e.response?.data?.detail || "Failed to submit");
+        notify("Error", e.response?.data?.detail || "Failed to submit");
       } finally {
         setLoading(false);
       }
@@ -5107,6 +5109,7 @@ export default function NewProcedureScreen() {
                         animationType="fade"
                         onRequestClose={() => setShowOpenTimePicker(false)}
                       >
+<ToastHost />
                         <Pressable accessible={false}
                           style={styles.timeModalOverlay}
                           onPress={() => setShowOpenTimePicker(false)}
@@ -5411,14 +5414,14 @@ export default function NewProcedureScreen() {
                                     const h = parseInt(tempHour, 10);
                                     const m = parseInt(tempMinute, 10);
                                     if (isNaN(h) || h < 1 || h > 12) {
-                                      Alert.alert(
+                                      notify(
                                         "Invalid Hour",
                                         "Please enter a valid hour (1-12).",
                                       );
                                       return;
                                     }
                                     if (isNaN(m) || m < 0 || m > 59) {
-                                      Alert.alert(
+                                      notify(
                                         "Invalid Minute",
                                         "Please enter a valid minute (0-59).",
                                       );
@@ -7187,7 +7190,7 @@ export default function NewProcedureScreen() {
                       </Text>
                       <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information"
                         onPress={() =>
-                          Alert.alert(
+                          notify(
                             "Periodontal Status Assessment",
                             "Check for the following factors:\n\n" +
                               "\u2022 History of untreated periodontal conditions\n" +
@@ -7274,7 +7277,7 @@ export default function NewProcedureScreen() {
                         </Text>
                         <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information"
                           onPress={() =>
-                            Alert.alert(
+                            notify(
                               "Info",
                               "Residual alveolar ridge to opposing occlusal table",
                             )
@@ -7770,7 +7773,7 @@ export default function NewProcedureScreen() {
                                 Linking.openURL(
                                   `${baseUrl}/uploads/${file.filename}?token=${authToken}`,
                                 ).catch(() =>
-                                  Alert.alert("Error", "Could not open file"),
+                                  notify("Error", "Could not open file"),
                                 )
                               }
                               data-testid={`view-cbct-${idx}`}
@@ -7968,7 +7971,7 @@ export default function NewProcedureScreen() {
                                   Linking.openURL(
                                     `${baseUrl}/uploads/${file.filename}?token=${authToken}`,
                                   ).catch(() =>
-                                    Alert.alert("Error", "Could not open file"),
+                                    notify("Error", "Could not open file"),
                                   )
                                 }
                                 data-testid={`view-intraoral-${idx}`}
@@ -8714,6 +8717,7 @@ export default function NewProcedureScreen() {
         animationType="fade"
         onRequestClose={() => setActiveTooltip(null)}
       >
+<ToastHost />
         <TouchableOpacity accessible={false}
           activeOpacity={1}
           style={{

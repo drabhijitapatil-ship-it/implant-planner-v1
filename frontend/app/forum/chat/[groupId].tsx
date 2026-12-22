@@ -13,6 +13,7 @@ import { BACKEND_URL } from '../../../utils/config';
 import { safeDocumentPick, safeLaunchCamera, safeLaunchLibrary } from '../../../utils/safePicker';
 import { showUploadPicker } from '../../../utils/uploadPicker';
 import CenteredHeader from '../../../components/CenteredHeader';
+import { notify } from '../../../utils/toast';
 
 interface Message {
   id: string; author_id: string; author_name: string; author_role: string;
@@ -92,7 +93,7 @@ export default function ChatRoomScreen() {
   };
 
   const upload = async (uri: string, name: string, mime: string, size?: number) => {
-    if ((size || 0) > 10 * 1024 * 1024) { Alert.alert('Too large', 'Max 10 MB.'); return; }
+    if ((size || 0) > 10 * 1024 * 1024) { notify('Too large', 'Max 10 MB.'); return; }
     const form = new FormData();
     if (Platform.OS === 'web') { const blob = await fetch(uri).then(r => r.blob()); form.append('file', blob, name); }
     else form.append('file', { uri, name, type: mime } as any);
@@ -112,7 +113,7 @@ export default function ChatRoomScreen() {
       await upload(uri, picked.name, isImg ? 'image/jpeg' : (picked.type || 'application/octet-stream'));
     } catch (e: any) {
       console.error('[chat] attach upload failed:', e);
-      Alert.alert('Attach failed', e?.response?.data?.detail || e?.message || 'Unknown error');
+      notify('Attach failed', e?.response?.data?.detail || e?.message || 'Unknown error');
     } finally {
       setAttaching(false);
       pickingInProgressRef.current = false;
@@ -126,7 +127,7 @@ export default function ChatRoomScreen() {
     try {
       await api.post(`/chat/groups/${groupId}/messages`, { body: body || ' ', attachments });
       setComposer(''); setAttachments([]); await load();
-    } catch (e: any) { Alert.alert('Send failed', e?.response?.data?.detail || e?.message); } finally { setSending(false); }
+    } catch (e: any) { notify('Send failed', e?.response?.data?.detail || e?.message); } finally { setSending(false); }
   };
 
   const toggleReaction = async (mid: string, reaction: string) => {
@@ -137,12 +138,12 @@ export default function ChatRoomScreen() {
   };
 
   const leaveGroup = () => {
-    if (group?.locked) { Alert.alert('Cannot leave', 'You cannot leave this group.'); return; }
+    if (group?.locked) { notify('Cannot leave', 'You cannot leave this group.'); return; }
     Alert.alert('Leave group?', 'You will need to be re-added to return.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Leave', style: 'destructive', onPress: async () => {
         try { await api.delete(`/chat/groups/${groupId}/members/${user?.id}`); router.back(); }
-        catch (e: any) { Alert.alert('Failed', e?.response?.data?.detail); }
+        catch (e: any) { notify('Failed', e?.response?.data?.detail); }
       }},
     ]);
   };

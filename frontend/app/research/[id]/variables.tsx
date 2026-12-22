@@ -11,6 +11,8 @@ import api from '../../../utils/api';
 import { RC, Card, Chip, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, Variable, errText, u } from '../../../components/research/ResearchUI';
 import { sourceColor } from './index';
 import { CARD_ROLE } from '../../../utils/a11y';
+import { notify } from '../../../utils/toast';
+import ToastHost from '../../../components/ToastHost';
 
 const DT_LABEL: Record<string, string> = { integer: 'Whole number', decimal: 'Decimal', text: 'Text', single_select: 'Single choice', multi_select: 'Multiple choice', boolean: 'Yes / No', date: 'Date', scale: 'Score / scale' };
 
@@ -33,7 +35,7 @@ export default function VariablesEditor() {
   useEffect(() => {
     Promise.all([api.get(`/research/studies/${id}`), api.get('/research/registry')])
       .then(([s, r]) => { setVars(s.data.variables || []); setRegistry(r.data.fields); if (s.data.status !== 'draft') setLockedKeys(new Set(s.data.variables.map((v: Variable) => v.key))); })
-      .catch(e => Alert.alert('Error', errText(e)));
+      .catch(e => notify('Error', errText(e)));
   }, [id]);
 
   const regMap = useMemo(() => Object.fromEntries(registry.map(f => [f.path, f])), [registry]);
@@ -43,8 +45,8 @@ export default function VariablesEditor() {
     try {
       const s = await api.put(`/research/studies/${id}`, { variables: list });
       setVars(s.data.variables);
-      if (s.data.protocol_errors?.length) Alert.alert('Saved — check these', s.data.protocol_errors.join('\n'));
-    } catch (e) { Alert.alert('Could not save', errText(e)); } finally { setSaving(false); }
+      if (s.data.protocol_errors?.length) notify('Saved — check these', s.data.protocol_errors.join('\n'));
+    } catch (e) { notify('Could not save', errText(e)); } finally { setSaving(false); }
   };
 
   const openEdit = (idx: number, v: Variable) => { setEditing({ idx, v: { ...v } }); setOptText(v.options.map(o => (o.code === o.label ? o.label : `${o.code}=${o.label}`)).join('\n')); };
@@ -52,11 +54,11 @@ export default function VariablesEditor() {
     if (!editing || !vars) return;
     const v = { ...editing.v };
     v.key = (v.key || v.label).toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').replace(/^(\d)/, 'v$1');
-    if (!v.key) { Alert.alert('Missing', 'Variable needs a label.'); return; }
-    if (vars.some((x, i) => x.key === v.key && i !== editing.idx)) { Alert.alert('Duplicate key', `'${v.key}' already exists.`); return; }
+    if (!v.key) { notify('Missing', 'Variable needs a label.'); return; }
+    if (vars.some((x, i) => x.key === v.key && i !== editing.idx)) { notify('Duplicate key', `'${v.key}' already exists.`); return; }
     if (['single_select', 'multi_select'].includes(v.data_type) && v.source === 'study') {
       v.options = optText.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [c, ...rest] = l.split('='); return rest.length ? { code: c.trim(), label: rest.join('=').trim() } : { code: c.trim(), label: c.trim() }; });
-      if (!v.options.length) { Alert.alert('Options needed', 'Add at least one option (one per line, optionally code=label).'); return; }
+      if (!v.options.length) { notify('Options needed', 'Add at least one option (one per line, optionally code=label).'); return; }
     }
     const list = editing.idx < 0 ? [...vars, v] : vars.map((x, i) => (i === editing.idx ? v : x));
     setEditing(null);
@@ -64,7 +66,7 @@ export default function VariablesEditor() {
   };
   const remove = (idx: number) => {
     if (!vars) return;
-    if (lockedKeys.has(vars[idx].key)) { Alert.alert('Protocol active', 'Existing variables cannot be removed after activation (BR-06). Data already collected stays attached to this key.'); return; }
+    if (lockedKeys.has(vars[idx].key)) { notify('Protocol active', 'Existing variables cannot be removed after activation (BR-06). Data already collected stays attached to this key.'); return; }
     Alert.alert('Remove variable?', vars[idx].label, [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => save(vars.filter((_, i) => i !== idx)) }]);
   };
 
@@ -107,6 +109,7 @@ export default function VariablesEditor() {
 
       {/* Variable editor sheet */}
       <Modal visible={!!editing && !pickReg} animationType="slide" onRequestClose={() => setEditing(null)}>
+<ToastHost />
         {editing && (
           <SafeAreaView style={u.container} edges={['bottom']}>
             <ScreenHeader title={editing.idx < 0 ? 'New variable' : 'Edit variable'} subtitle={`${editing.v.source} variable`} onBack={() => setEditing(null)}
@@ -175,6 +178,7 @@ export default function VariablesEditor() {
 
       {/* Registry picker */}
       <Modal visible={pickReg} animationType="slide" onRequestClose={() => setPickReg(false)}>
+<ToastHost />
         <SafeAreaView style={u.container} edges={['bottom']}>
           <ScreenHeader title="Case Field Registry" subtitle="Linked variables read these live" onBack={() => { setPickReg(false); if (editing && editing.idx < 0 && !editing.v.case_field_path) setEditing(null); }} />
           <View style={{ padding: 12 }}><TextInput accessibilityLabel="Search fields" value={search} onChangeText={setSearch} placeholder="Search fields…" placeholderTextColor={RC.muted} style={u.input} autoFocus testID="var-registry-search" /></View>

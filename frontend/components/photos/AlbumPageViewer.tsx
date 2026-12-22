@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import ZoomablePage from './ZoomablePage';
 import AlbumPage, { AlbumPageModel, Theme } from './AlbumPage';
+import ToastHost from '../ToastHost';
 
 interface Props {
   pages: AlbumPageModel[] | null;
@@ -42,6 +43,7 @@ export default function AlbumPageViewer({ pages, startIndex, visible, theme, tok
 
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
+<ToastHost />
       <GestureHandlerRootView style={{ flex: 1 }}>
       <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]} testID="album-page-viewer">
         <View style={styles.top}>

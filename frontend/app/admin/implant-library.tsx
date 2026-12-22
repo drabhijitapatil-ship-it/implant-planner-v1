@@ -20,6 +20,8 @@ import api from '../../utils/api';
 import { useAuth } from '../../contexts/AuthContext';
 import CenteredHeader from '../../components/CenteredHeader';
 import { CARD_ROLE } from '../../utils/a11y';
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 /**
  * Implant Size Library management — Administrator only.
@@ -68,7 +70,7 @@ export default function ImplantLibraryAdmin() {
       const res = await api.get('/implant-library/systems');
       setSystems(res.data || []);
     } catch (e: any) {
-      Alert.alert('Failed to load library', e?.response?.data?.detail || String(e?.message || e));
+      notify('Failed to load library', e?.response?.data?.detail || String(e?.message || e));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -86,7 +88,7 @@ export default function ImplantLibraryAdmin() {
       const res = await api.get('/implant-library/rows', { params: { brand, system } });
       setRows(res.data?.rows || []);
     } catch (e: any) {
-      Alert.alert('Failed to load sizes', e?.response?.data?.detail || String(e?.message || e));
+      notify('Failed to load sizes', e?.response?.data?.detail || String(e?.message || e));
     } finally {
       setRowsLoading(false);
     }
@@ -126,11 +128,11 @@ export default function ImplantLibraryAdmin() {
     const d = parseFloat(sizeDiameter);
     const l = parseFloat(sizeLength);
     if (!d || !l) {
-      Alert.alert('Error', 'Enter both diameter and length (mm)');
+      notify('Error', 'Enter both diameter and length (mm)');
       return;
     }
     if (pendingSizes.some((p) => parseFloat(p.diameter) === d && parseFloat(p.length) === l)) {
-      Alert.alert('Error', 'That size is already in the list');
+      notify('Error', 'That size is already in the list');
       return;
     }
     setPendingSizes((prev) => [...prev, { diameter: sizeDiameter, length: sizeLength }]);
@@ -146,11 +148,11 @@ export default function ImplantLibraryAdmin() {
     const brand = newBrand.trim();
     const system = newSystem.trim();
     if (!brand || !system) {
-      Alert.alert('Error', 'Enter both company (brand) and system name');
+      notify('Error', 'Enter both company (brand) and system name');
       return;
     }
     if (pendingSizes.length === 0) {
-      Alert.alert('Error', 'Add at least one diameter/length size');
+      notify('Error', 'Add at least one diameter/length size');
       return;
     }
     setSavingSystem(true);
@@ -162,9 +164,9 @@ export default function ImplantLibraryAdmin() {
       });
       setShowAddSystem(false);
       await load();
-      Alert.alert('Added', `${brand} ${system} is now live in the implant picker — no app update needed.`);
+      notify('Added', `${brand} ${system} is now live in the implant picker — no app update needed.`);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to add system');
+      notify('Error', e?.response?.data?.detail || 'Failed to add system');
     } finally {
       setSavingSystem(false);
     }
@@ -187,7 +189,7 @@ export default function ImplantLibraryAdmin() {
     const d = parseFloat(addSizeDiameter);
     const l = parseFloat(addSizeLength);
     if (!d || !l) {
-      Alert.alert('Error', 'Enter both diameter and length (mm)');
+      notify('Error', 'Enter both diameter and length (mm)');
       return;
     }
     setSavingSize(true);
@@ -203,7 +205,7 @@ export default function ImplantLibraryAdmin() {
       await load();
       await loadRows(sys.brand, sys.system);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to add size');
+      notify('Error', e?.response?.data?.detail || 'Failed to add size');
     } finally {
       setSavingSize(false);
     }
@@ -227,7 +229,7 @@ export default function ImplantLibraryAdmin() {
               await load();
               await loadRows(row.brand, row.system);
             } catch (e: any) {
-              Alert.alert('Error', e?.response?.data?.detail || 'Failed to remove size');
+              notify('Error', e?.response?.data?.detail || 'Failed to remove size');
             }
           },
         },
@@ -254,7 +256,7 @@ export default function ImplantLibraryAdmin() {
               }
               await load();
             } catch (e: any) {
-              Alert.alert('Error', e?.response?.data?.detail || 'Failed to delete system');
+              notify('Error', e?.response?.data?.detail || 'Failed to delete system');
             }
           },
         },
@@ -371,6 +373,7 @@ export default function ImplantLibraryAdmin() {
 
       {/* Add System modal */}
       <Modal visible={showAddSystem} animationType="slide" transparent onRequestClose={() => setShowAddSystem(false)}>
+<ToastHost />
         <KeyboardAvoidingView style={s.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <View style={s.modalContent} data-testid="add-system-modal">
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -454,6 +457,7 @@ export default function ImplantLibraryAdmin() {
 
       {/* Add Size (existing system) modal */}
       <Modal visible={!!showAddSize} animationType="slide" transparent onRequestClose={() => setShowAddSize(null)}>
+<ToastHost />
         <KeyboardAvoidingView style={s.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <View style={s.modalContent} data-testid="add-size-modal">
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">

@@ -4,13 +4,15 @@
  * → pick a mm variable → tap two landmarks → value written to the form.
  */
 import React, { useMemo, useState } from 'react';
-import { View, Text, Modal, Image, Pressable, TouchableOpacity, StyleSheet, Alert, ScrollView, TextInput, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, Modal, Image, Pressable, TouchableOpacity, StyleSheet, ScrollView, TextInput, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Line } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import api, { getToken } from '../../utils/api';
 import { showUploadPicker } from '../../utils/uploadPicker';
 import { RC, Chip, PrimaryButton, ScreenHeader, Variable, errText, u } from './ResearchUI';
+import { notify } from '../../utils/toast';
+import ToastHost from '../ToastHost';
 
 type Pt = [number, number];
 type Props = {
@@ -73,8 +75,8 @@ export default function RadiographMeasure({ visible, onClose, enrolmentId, tpKey
       onUpdated(r.data); setCalPts([]); setPts({});
       const na = r.data?.forms?.find((f: any) => f.timepoint_key === tpKey)?.images?.[slot];
       setMode(na?.calibration ? 'measure' : 'calibrate');
-      if (na?.source === 'dicom') Alert.alert(na.calibration ? 'DICOM imported — grade A' : 'DICOM imported', na.calibration ? `Pixel spacing read from the header (${na.calibration.px_per_mm} px/mm). You can measure straight away.` : 'The file has no pixel-spacing tag — calibrate manually with the implant length (grade B).');
-    } catch (e) { Alert.alert('Upload failed', errText(e)); } finally { setBusy(false); }
+      if (na?.source === 'dicom') notify(na.calibration ? 'DICOM imported — grade A' : 'DICOM imported', na.calibration ? `Pixel spacing read from the header (${na.calibration.px_per_mm} px/mm). You can measure straight away.` : 'The file has no pixel-spacing tag — calibrate manually with the implant length (grade B).');
+    } catch (e) { notify('Upload failed', errText(e)); } finally { setBusy(false); }
   };
 
   const onTap = (e: any) => {
@@ -88,7 +90,7 @@ export default function RadiographMeasure({ visible, onClose, enrolmentId, tpKey
 
   const save = async () => {
     const manual = calPts.length === 2 && Number(refLen) > 0;
-    if (!manual && !isDicomCal) { Alert.alert('Calibrate first', 'Tap the implant shoulder and apex, then enter the implant length in mm.'); return; }
+    if (!manual && !isDicomCal) { notify('Calibrate first', 'Tap the implant shoulder and apex, then enter the implant length in mm.'); return; }
     setBusy(true);
     try {
       const measurements: any = {};
@@ -96,8 +98,8 @@ export default function RadiographMeasure({ visible, onClose, enrolmentId, tpKey
       const body: any = { measurements, blinded: !!blind };
       if (manual) body.calibration = { p1: calPts[0], p2: calPts[1], reference_length_mm: Number(refLen) };
       const r = await api.put(`/research/enrolments/${enrolmentId}/forms/${tpKey}/image/${slot}/measure`, body);
-      onUpdated(r.data); Alert.alert('Saved', blind ? 'Blinded measurements recorded.' : 'Measurements written to the form.'); onClose();
-    } catch (e) { Alert.alert('Not saved', errText(e)); } finally { setBusy(false); }
+      onUpdated(r.data); notify('Saved', blind ? 'Blinded measurements recorded.' : 'Measurements written to the form.'); onClose();
+    } catch (e) { notify('Not saved', errText(e)); } finally { setBusy(false); }
   };
 
   const activePts = mode === 'calibrate' ? calPts : (pts[varKey] || []);
@@ -105,6 +107,7 @@ export default function RadiographMeasure({ visible, onClose, enrolmentId, tpKey
   const gradeTxt = asset ? `Grade ${asset.quality_grade}${asset.source === 'dicom' ? ' · DICOM' : ''}${pxPerMm ? ` · ${pxPerMm.toFixed(2)} px/mm` : ' · uncalibrated'}` : (blind ? 'Blinded examiner view' : 'Upload a DICOM or a photo of the IOPA');
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+<ToastHost />
       <SafeAreaView style={u.container} edges={['bottom']}>
         <ScreenHeader title={headerTitle} subtitle={gradeTxt} onBack={onClose}
           right={editable && !blind ? <PrimaryButton label={asset ? 'Replace' : 'Upload'} variant="outline" icon="cloud-upload-outline" onPress={upload} loading={busy} testID="rx-upload" style={{ paddingVertical: 8, minHeight: 36 }} /> : null} />

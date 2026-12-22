@@ -14,6 +14,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Modal, Pressable } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import { Ionicons } from '@expo/vector-icons';
+import ToastHost from './ToastHost';
 
 type Props = {
   value: string;                         // ISO YYYY-MM-DD or empty
@@ -63,6 +64,7 @@ export default function PlacementDatePicker({
       </TouchableOpacity>
 
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
+<ToastHost />
         <Pressable accessible={false} style={styles.backdrop} onPress={() => setOpen(false)}>
           <Pressable accessible={false} style={styles.sheet} onPress={(e) => e.stopPropagation()}>
             <View style={styles.sheetHeader}>

@@ -10,6 +10,7 @@ import { useLocalSearchParams } from 'expo-router';
 import api from '../../../../utils/api';
 import { Card, Chip, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, errText, u, RC } from '../../../../components/research/ResearchUI';
 import { ROUTE_STYLE, SmallBtn, can, copy, pickAndUpload } from '../../../../components/research/ReviewUI';
+import { notify } from '../../../../utils/toast';
 
 const TERM_TYPES = [{ key: 'free', label: 'Text word' }, { key: 'mesh', label: 'MeSH' }, { key: 'emtree', label: 'Emtree' }];
 const FILTERS = [{ key: 'none', label: 'No design filter' }, { key: 'cochrane_hsss', label: 'Cochrane RCT filter (sensitive)' }, { key: 'pubmed_pt', label: 'PubMed RCT tag' }];
@@ -34,7 +35,7 @@ export default function SearchScreen() {
     try {
       const [a, b] = await Promise.all([api.get(`/research/reviews/${rid}`), api.get(`/research/reviews/${rid}/search/strings`)]);
       setRv(a.data); setData(b.data); setBlocks(b.data.blocks || []); setFilter(b.data.design_filter || 'none');
-    } catch (e) { Alert.alert('Error', errText(e)); }
+    } catch (e) { notify('Error', errText(e)); }
   };
   useEffect(() => { load(); }, [rid]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -47,7 +48,7 @@ export default function SearchScreen() {
   const saveBlocks = async () => {
     setBusy('save');
     try { const r = await api.put(`/research/reviews/${rid}/search`, { blocks, design_filter: filter }); setData(r.data); setBlocks(r.data.blocks); }
-    catch (e) { Alert.alert('Could not save', errText(e)); } finally { setBusy(null); }
+    catch (e) { notify('Could not save', errText(e)); } finally { setBusy(null); }
   };
   const addTerm = (bid: string) => {
     const t = (termText[bid] || '').trim();
@@ -57,32 +58,32 @@ export default function SearchScreen() {
   };
   const run = async (src: string) => {
     setBusy(src);
-    try { const r = await api.post(`/research/reviews/${rid}/search/run`, { source: src }); Alert.alert('Search run', `${r.data.n_found} found, ${r.data.n_imported} imported${r.data.truncated ? ' (capped — narrow the search)' : ''}.${r.data.note ? `\n${r.data.note}` : ''}`); load(); }
-    catch (e) { Alert.alert('Search', errText(e)); } finally { setBusy(null); }
+    try { const r = await api.post(`/research/reviews/${rid}/search/run`, { source: src }); notify('Search run', `${r.data.n_found} found, ${r.data.n_imported} imported${r.data.truncated ? ' (capped — narrow the search)' : ''}.${r.data.note ? `\n${r.data.note}` : ''}`); load(); }
+    catch (e) { notify('Search', errText(e)); } finally { setBusy(null); }
   };
   const openGuided = async (src: string) => {
     setBusy(src);
     try { const r = await api.post(`/research/reviews/${rid}/search/guided`, { source: src }); setGuided(r.data); setHits(''); }
-    catch (e) { Alert.alert('Guided search', errText(e)); } finally { setBusy(null); }
+    catch (e) { notify('Guided search', errText(e)); } finally { setBusy(null); }
   };
   const importFile = async () => {
     if (!guided) return;
     setBusy('import');
     try {
       const r = await pickAndUpload(`/research/reviews/${rid}/search/import`, { source: guided.source, query: guided.query, ...(hits ? { hits_reported: hits } : {}) }, IMPORT_TYPES, 'export.ris');
-      if (r) { Alert.alert('Imported', `${r.n_imported} records (${r.format}).`); setGuided(null); load(); }
-    } catch (e) { Alert.alert('Import failed', errText(e)); } finally { setBusy(null); }
+      if (r) { notify('Imported', `${r.n_imported} records (${r.format}).`); setGuided(null); load(); }
+    } catch (e) { notify('Import failed', errText(e)); } finally { setBusy(null); }
   };
   const chase = async () => {
     setBusy('citation');
-    try { const r = await api.post(`/research/reviews/${rid}/search/citations`, { direction: 'both' }); Alert.alert('Citation chasing', `${r.data.n_imported} records added under “other methods”.`); load(); }
-    catch (e) { Alert.alert('Citation chasing', errText(e)); } finally { setBusy(null); }
+    try { const r = await api.post(`/research/reviews/${rid}/search/citations`, { direction: 'both' }); notify('Citation chasing', `${r.data.n_imported} records added under “other methods”.`); load(); }
+    catch (e) { notify('Citation chasing', errText(e)); } finally { setBusy(null); }
   };
   const removeRun = (run: any) => Alert.alert('Remove this search?', 'Its records are removed too (only possible before screening).', [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: async () => {
-    try { await api.delete(`/research/reviews/${rid}/search/runs/${run.id}`); load(); } catch (e) { Alert.alert('Error', errText(e)); }
+    try { await api.delete(`/research/reviews/${rid}/search/runs/${run.id}`); load(); } catch (e) { notify('Error', errText(e)); }
   } }]);
   const press = async (key: string, ok: boolean) => {
-    try { await api.post(`/research/reviews/${rid}/search/press`, { key, ok }); load(); } catch (e) { Alert.alert('Error', errText(e)); }
+    try { await api.post(`/research/reviews/${rid}/search/press`, { key, ok }); load(); } catch (e) { notify('Error', errText(e)); }
   };
 
   return (

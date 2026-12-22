@@ -11,6 +11,7 @@ import { useScreenshotPolicy } from '../hooks/useScreenshotPolicy';
 import AttachPickerModalRoot from '../components/AttachPickerModal';
 import UpdateBanner from '../components/UpdateBanner';
 import OfflineBanner from '../components/OfflineBanner';
+import ToastHost from '../components/ToastHost';
 // Native splash hides as soon as the app mounts
 SplashScreen.hideAsync().catch(() => {});
 
@@ -158,6 +159,7 @@ export default function RootLayout() {
           </ActivityTracker>
           <UpdateBanner />
           <OfflineBanner />
+          <ToastHost />
         </TabletFrame>
       </AuthProvider>
     </GestureHandlerRootView>

@@ -1,6 +1,6 @@
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
-import { Alert, Platform } from "react-native";
+import { Platform } from "react-native";
 import { format } from "date-fns";
 import { getImplantSite, getImplantSpec } from "./implantPlan";
 import api from "./api";
@@ -22,6 +22,7 @@ import {
   SiteType,
 } from "../constants/sitePlan";
 import { composePhase1Plan, provisionalStages, immediateLoadingDone } from "./prostheticPlan";
+import { notify } from './toast';
 
 // ── Organization letterhead (name + logo) for generated documents ──
 export type OrgBranding = { name?: string | null; logo?: string | null };
@@ -910,7 +911,7 @@ export const generateProcedurePDF = async (procedure: any) => {
         UTI: "com.adobe.pdf",
       });
     } else {
-      Alert.alert(
+      notify(
         "Success",
         "PDF generated but sharing is not available on this device",
       );
@@ -919,7 +920,7 @@ export const generateProcedurePDF = async (procedure: any) => {
     return uri;
   } catch (error) {
     console.error("Error generating PDF:", error);
-    Alert.alert("Error", "Failed to generate PDF. Please try again.");
+    notify("Error", "Failed to generate PDF. Please try again.");
     throw error;
   }
 };
@@ -962,7 +963,7 @@ export const printProcedurePDF = async (procedure: any) => {
     await Print.printAsync({ html });
   } catch (error) {
     console.error("Error printing PDF:", error);
-    Alert.alert("Error", "Failed to open the print dialog.");
+    notify("Error", "Failed to open the print dialog.");
   }
 };
 
@@ -1435,7 +1436,7 @@ export const generateLabSlipPDF = async (procedure: any) => {
         UTI: "com.adobe.pdf",
       });
     } else {
-      Alert.alert(
+      notify(
         "Lab Slip",
         "PDF generated but sharing is unavailable on this device.",
       );
@@ -1443,7 +1444,7 @@ export const generateLabSlipPDF = async (procedure: any) => {
     return uri;
   } catch (e) {
     console.error("Lab slip generation failed:", e);
-    Alert.alert("Error", "Failed to generate the lab slip. Please try again.");
+    notify("Error", "Failed to generate the lab slip. Please try again.");
     throw e;
   }
 };
@@ -1800,7 +1801,7 @@ export const generateTerminationSummaryPDF = async (procedure: any) => {
         UTI: "com.adobe.pdf",
       });
     } else {
-      Alert.alert(
+      notify(
         "Saved",
         "PDF generated. Sharing is unavailable on this device.",
       );
@@ -1808,7 +1809,7 @@ export const generateTerminationSummaryPDF = async (procedure: any) => {
     return uri;
   } catch (e) {
     console.error("Termination PDF error:", e);
-    Alert.alert(
+    notify(
       "Error",
       "Failed to generate the Termination Summary. Please try again.",
     );
@@ -1847,7 +1848,7 @@ export const printTerminationSummaryPDF = async (procedure: any) => {
     await Print.printAsync({ html });
   } catch (e) {
     console.error("Termination print error:", e);
-    Alert.alert("Error", "Failed to open the print dialog.");
+    notify("Error", "Failed to open the print dialog.");
   }
 };
 
@@ -2180,7 +2181,7 @@ export const generatePhase3HandoffPDF = async (procedure: any) => {
         UTI: "com.adobe.pdf",
       });
     } else {
-      Alert.alert(
+      notify(
         "Saved",
         "PDF generated. Sharing is unavailable on this device.",
       );
@@ -2188,7 +2189,7 @@ export const generatePhase3HandoffPDF = async (procedure: any) => {
     return uri;
   } catch (e) {
     console.error("Phase 3 hand-off PDF error:", e);
-    Alert.alert(
+    notify(
       "Error",
       "Failed to generate the Prosthetic Component Summary. Please try again.",
     );
@@ -2229,6 +2230,6 @@ export const printPhase3HandoffPDF = async (procedure: any) => {
     await Print.printAsync({ html });
   } catch (e) {
     console.error("Phase 3 hand-off print error:", e);
-    Alert.alert("Error", "Failed to open the print dialog.");
+    notify("Error", "Failed to open the print dialog.");
   }
 };

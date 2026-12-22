@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Alert, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import { notify } from '../utils/toast';
 
 export interface DxFinding {
   code: string; section: string; label: string; value: string;
@@ -58,7 +59,7 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
       const res = await api.post(`/procedures/${procedureId}/diagnosis/generate${force ? '?force=true' : ''}`);
       apply(res.data);
     } catch (e: any) {
-      Alert.alert('Error', e.response?.data?.detail || 'Could not generate diagnosis');
+      notify('Error', e.response?.data?.detail || 'Could not generate diagnosis');
     } finally { setLoading(false); }
   }, [procedureId, apply]);
 
@@ -75,13 +76,13 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
   }, [procedureId]);
 
   const save = async () => {
-    if (!text.trim()) { Alert.alert('Diagnosis required', 'The diagnosis text cannot be empty.'); return; }
+    if (!text.trim()) { notify('Diagnosis required', 'The diagnosis text cannot be empty.'); return; }
     setSaving(true);
     try {
       const res = await api.put(`/procedures/${procedureId}/diagnosis`, { text: text.trim() });
       apply(res.data); setEditing(false);
     } catch (e: any) {
-      Alert.alert('Error', e.response?.data?.detail || 'Could not save diagnosis');
+      notify('Error', e.response?.data?.detail || 'Could not save diagnosis');
     } finally { setSaving(false); }
   };
 
@@ -163,7 +164,7 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
                   const b = BAND[f.band];
                   return (
                     <TouchableOpacity key={`${f.code}-${f.site || ''}-${i}`} style={[styles.chip, { backgroundColor: b.bg, borderColor: b.color }]}
-                      onPress={() => Alert.alert(`${f.site ? `Tooth ${f.site} · ` : ''}${f.label}`, `${f.value}\n\n${b.label}: ${f.implication}`)}
+                      onPress={() => notify(`${f.site ? `Tooth ${f.site} · ` : ''}${f.label}`, `${f.value}\n\n${b.label}: ${f.implication}`)}
                       accessibilityRole="button" testID={`dx-chip-${f.code}`} data-testid={`dx-chip-${f.code}`}>
                       <View style={[styles.dot, { backgroundColor: b.color }]} />
                       <Text style={[styles.chipText, { color: b.color }]} numberOfLines={1}>

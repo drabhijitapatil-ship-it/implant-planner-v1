@@ -7,16 +7,15 @@
  * present the slides, download PPTX/PDF, and lets faculty mark it as presented.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, TextInput, Switch, ScrollView,
-  Image, Platform, Share, useWindowDimensions,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, TextInput, Switch, ScrollView, Image, Platform, Share, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import api, { getToken } from '../utils/api';
 import { BACKEND_URL } from '../utils/config';
-import { showAlert } from '../utils/showAlert';
+
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 type Kind = 'pre_surgical' | 'case';
 interface Version {
@@ -100,7 +99,7 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
       polls.current = 0;
       await load();
     } catch (e: any) {
-      showAlert('Could not build', e?.response?.data?.detail || 'Please try again.');
+      notify('Could not build', e?.response?.data?.detail || 'Please try again.');
     } finally { setBusy(null); }
   };
 
@@ -121,7 +120,7 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
         if (r.status !== 200) throw new Error('Download failed');
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(r.uri, { dialogTitle: meta.title }); else await Share.share({ url: r.uri });
       }
-    } catch (e: any) { showAlert('Download failed', e?.message || 'Could not download the presentation'); }
+    } catch (e: any) { notify('Download failed', e?.message || 'Could not download the presentation'); }
     finally { setBusy(null); }
   };
 
@@ -216,7 +215,7 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
             await api.put(`/procedures/${procedureId}/case-presentations/${kind}/text`, text);
             setShowText(false);
             await load();
-            showAlert('Saved', 'Rebuild the presentation to include your text.');
+            notify('Saved', 'Rebuild the presentation to include your text.');
           }} />
       )}
       {showOptions && (
@@ -229,7 +228,7 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
             await api.post(`/procedures/${procedureId}/case-presentations/${kind}/${latest.version}/presented`, body);
             setShowPresented(false);
             await load();
-          } catch (e: any) { showAlert('Could not save', e?.response?.data?.detail || 'Please try again.'); }
+          } catch (e: any) { notify('Could not save', e?.response?.data?.detail || 'Please try again.'); }
         }} />
       )}
       {viewer && <SlideViewer procedureId={procedureId} kind={kind} version={viewer} onClose={() => setViewer(null)} />}
@@ -250,6 +249,7 @@ function Btn({ icon, label, color, onPress, busy, solid, testID }: { icon: any; 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+<ToastHost />
       <View style={st.backdrop}>
         <View style={st.sheet}>
           <View style={st.sheetHead}>
@@ -281,7 +281,7 @@ function TextModal({ kind, initial, onClose, onSave }: { kind: Kind; initial: Me
       ))}
       <Text style={st.hint}>Shown on the slides as written by you. Nothing here is generated.</Text>
       <TouchableOpacity accessibilityRole="button" style={st.primary} disabled={saving} testID="case-presentation-save-text"
-        onPress={async () => { setSaving(true); try { await onSave({ rationale, discussion_points: points.filter((x) => x.trim()) }); } catch { showAlert('Could not save', 'Please try again.'); } finally { setSaving(false); } }}>
+        onPress={async () => { setSaving(true); try { await onSave({ rationale, discussion_points: points.filter((x) => x.trim()) }); } catch { notify('Could not save', 'Please try again.'); } finally { setSaving(false); } }}>
         {saving ? <ActivityIndicator color="#FFF" /> : <Text style={st.primaryText}>Save</Text>}
       </TouchableOpacity>
     </Sheet>
@@ -347,6 +347,7 @@ function SlideViewer({ procedureId, kind, version, onClose }: { procedureId: str
   const src = (n: number) => `${BACKEND_URL}/api/procedures/${procedureId}/case-presentations/${kind}/${version.version}/slides/${n}?w=${w > 900 ? 1600 : 800}&token=${token}`;
   return (
     <Modal visible animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
+<ToastHost />
       <View style={st.viewer}>
         <View style={st.viewerBar}>
           <Text style={st.viewerTitle}>{page} / {total}</Text>

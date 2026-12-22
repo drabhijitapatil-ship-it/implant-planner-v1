@@ -1,15 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { Modal, View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import ToastHost from './ToastHost';
 
 interface StudentItem {
   id: string;
@@ -108,6 +102,7 @@ export default function ReferredCaseAssignModal({
       animationType="fade"
       onRequestClose={onClose}
     >
+<ToastHost />
       <View style={styles.overlay}>
         <View style={styles.card}>
           {/* Header */}

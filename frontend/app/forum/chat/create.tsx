@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Switch, ActivityIndicator, Alert, Modal, Pressable, FlatList, Image, Platform } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, Switch, ActivityIndicator, Modal, Pressable, FlatList, Image, Platform } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +10,8 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import api, { getToken } from '../../../utils/api';
 import { BACKEND_URL } from '../../../utils/config';
 import { safeDocumentPick, safeLaunchCamera, safeLaunchLibrary } from '../../../utils/safePicker';
+import { notify } from '../../../utils/toast';
+import ToastHost from '../../../components/ToastHost';
 
 interface UserItem { id: string; name: string; role: string; profile_photo?: string; }
 
@@ -84,7 +86,7 @@ export default function CreateGroupScreen() {
         setPhotoPreview(`${BACKEND_URL}${url}${t ? `?token=${t}` : ''}`);
       }
     } catch (e: any) {
-      Alert.alert('Upload failed', e?.response?.data?.detail || e?.message || 'Unknown error');
+      notify('Upload failed', e?.response?.data?.detail || e?.message || 'Unknown error');
     } finally {
       setPhotoUploading(false);
     }
@@ -98,14 +100,14 @@ export default function CreateGroupScreen() {
     try {
       if (Platform.OS !== 'web') {
         const perm = await ImagePicker.requestCameraPermissionsAsync();
-        if (!perm.granted) { Alert.alert('Camera permission needed'); return; }
+        if (!perm.granted) { notify('Camera permission needed'); return; }
       }
       const res = await safeLaunchCamera({ mediaTypes: ['images'], quality: 0.85, allowsEditing: true, aspect: [1, 1] });
       if (res.canceled) return;
       const a = res.assets?.[0]; if (!a) return;
       await uploadPhoto(a.uri, a.fileName || `photo_${Date.now()}.jpg`, 'image/jpeg');
     } catch (e: any) {
-      console.error(e); Alert.alert('Camera failed', e?.message);
+      console.error(e); notify('Camera failed', e?.message);
     } finally { pickingInProgressRef.current = false; }
   };
 
@@ -123,7 +125,7 @@ export default function CreateGroupScreen() {
       const a = res.assets?.[0]; if (!a) return;
       await uploadPhoto(a.uri, a.fileName || `photo_${Date.now()}.jpg`, 'image/jpeg');
     } catch (e: any) {
-      console.error(e); Alert.alert('Library failed', e?.message);
+      console.error(e); notify('Library failed', e?.message);
     } finally { pickingInProgressRef.current = false; }
   };
 
@@ -143,12 +145,12 @@ export default function CreateGroupScreen() {
       const friendly = /Different document picking|already in progress/i.test(raw)
         ? 'The iOS file picker is unresponsive. Please close & reopen the app to reset it, then try again.'
         : (raw || 'Unknown error');
-      Alert.alert('File pick failed', friendly);
+      notify('File pick failed', friendly);
     } finally { pickingInProgressRef.current = false; }
   };
 
   const create = async () => {
-    if (!name.trim()) { Alert.alert('Group name required'); return; }
+    if (!name.trim()) { notify('Group name required'); return; }
     setBusy(true);
     try {
       const res = await api.post('/chat/groups', {
@@ -160,7 +162,7 @@ export default function CreateGroupScreen() {
       const gid = res.data?.id;
       if (gid) router.replace(`/forum/chat/${gid}` as any);
     } catch (e: any) {
-      Alert.alert('Failed to create group', e?.response?.data?.detail || e?.message || 'Unknown error');
+      notify('Failed to create group', e?.response?.data?.detail || e?.message || 'Unknown error');
     } finally { setBusy(false); }
   };
 
@@ -237,6 +239,7 @@ export default function CreateGroupScreen() {
 
       {/* Photo source action sheet — same 3-option pattern as Discussion Forum */}
       <Modal visible={showPhotoSheet} transparent animationType="fade" onRequestClose={() => setShowPhotoSheet(false)}>
+<ToastHost />
         <Pressable accessible={false} style={s.sheetOverlay} onPress={() => setShowPhotoSheet(false)}>
           <Pressable accessible={false} style={s.sheet} onPress={(e) => e.stopPropagation()}>
             <Text style={s.sheetTitle}>Add group photo</Text>
@@ -260,6 +263,7 @@ export default function CreateGroupScreen() {
       </Modal>
 
       <Modal visible={showPicker} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent={false} onRequestClose={() => setShowPicker(false)}>
+<ToastHost />
         {/* Explicit safe-area padding ensures the close/Done row sits visibly
             below iOS notch/dynamic island instead of being clipped at the top */}
         <View style={{ flex: 1, backgroundColor: '#FFF', paddingTop: Math.max(insets.top, Platform.OS === 'ios' ? 44 : 16) }}>

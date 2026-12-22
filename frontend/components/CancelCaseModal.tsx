@@ -1,18 +1,9 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  Modal,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  Platform,
-  Alert,
-  KeyboardAvoidingView,
-} from 'react-native';
+import { View, Text, Modal, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, KeyboardAvoidingView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 export default function CancelCaseModal({
   visible,
@@ -44,12 +35,12 @@ export default function CancelCaseModal({
     setSubmitting(true);
     try {
       await api.post(`/procedures/${procedureId}/cancel`, { reason: reason.trim() });
-      Alert.alert('Case cancelled', `${patientName || 'This case'} has been cancelled. The slot is now free.`);
+      notify('Case cancelled', `${patientName || 'This case'} has been cancelled. The slot is now free.`);
       onCancelled?.();
       onClose();
     } catch (e: any) {
       const detail = e?.response?.data?.detail || 'Failed to cancel. Please try again.';
-      Alert.alert('Could not cancel', String(detail));
+      notify('Could not cancel', String(detail));
     } finally {
       setSubmitting(false);
     }
@@ -57,6 +48,7 @@ export default function CancelCaseModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+<ToastHost />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={s.backdrop}>
         <View style={s.sheet} testID="cancel-case-modal">
           <View style={s.header}>

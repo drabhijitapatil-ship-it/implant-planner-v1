@@ -10,6 +10,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import api, { getToken } from '../utils/api';
 import { BACKEND_URL } from '../utils/config';
+import { notify } from '../utils/toast';
 
 type Implant = { site: string; company: string; dimensions: string; model: string; lot: string; serial: string };
 type Card = {
@@ -71,7 +72,7 @@ export default function ImplantInfoCard({ procedureId }: { procedureId: string }
         }
       }
     } catch (e: any) {
-      Alert.alert('Download failed', e?.message || 'Could not download the card');
+      notify('Download failed', e?.message || 'Could not download the card');
     } finally {
       setBusy(null);
     }
@@ -83,7 +84,7 @@ export default function ImplantInfoCard({ procedureId }: { procedureId: string }
       const { data } = await api.post(`/procedures/${procedureId}/implant-card/reissue`);
       setCard(data);
     } catch (e: any) {
-      Alert.alert('Re-issue failed', e?.response?.data?.detail || 'Please try again');
+      notify('Re-issue failed', e?.response?.data?.detail || 'Please try again');
     } finally {
       setBusy(null);
     }

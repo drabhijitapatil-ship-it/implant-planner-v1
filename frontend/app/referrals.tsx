@@ -21,6 +21,8 @@ import api from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
 import CenteredHeader from '../components/CenteredHeader';
 import { CARD_ROLE } from '../utils/a11y';
+import { notify } from '../utils/toast';
+import ToastHost from '../components/ToastHost';
 
 /**
  * Cross-department case referral inbox/outbox/approvals.
@@ -162,7 +164,7 @@ export default function ReferralsScreen() {
         await api.post(`/referrals/${id}/${endpoint}`, body || {});
         load();
       } catch (error: any) {
-        Alert.alert('Error', error.response?.data?.detail || `Failed to ${endpoint} referral`);
+        notify('Error', error.response?.data?.detail || `Failed to ${endpoint} referral`);
       } finally {
         setActingId(null);
       }
@@ -188,7 +190,7 @@ export default function ReferralsScreen() {
     if (!completeTarget) return;
     const opt = OUTCOME_OPTIONS.find((o) => o.key === outcome);
     if (opt?.needsTarget && !transferDeptId) {
-      Alert.alert('Error', 'Pick the department to transfer this case to');
+      notify('Error', 'Pick the department to transfer this case to');
       return;
     }
     setCompleting(true);
@@ -201,7 +203,7 @@ export default function ReferralsScreen() {
       setCompleteTarget(null);
       load();
     } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.detail || 'Failed to complete referral');
+      notify('Error', error.response?.data?.detail || 'Failed to complete referral');
     } finally {
       setCompleting(false);
     }
@@ -509,6 +511,7 @@ export default function ReferralsScreen() {
 
       {/* Complete Referral — structured outcome picker */}
       <Modal visible={!!completeTarget} animationType="slide" transparent onRequestClose={() => setCompleteTarget(null)}>
+<ToastHost />
         <KeyboardAvoidingView
           style={styles.overlay}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

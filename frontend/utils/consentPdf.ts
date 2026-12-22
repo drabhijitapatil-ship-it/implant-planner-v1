@@ -1,9 +1,10 @@
-import { Platform, Alert } from 'react-native';
+import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as WebBrowser from 'expo-web-browser';
 import * as Print from 'expo-print';
 import api, { getToken } from './api';
+import { notify } from './toast';
 
 /**
  * Fetch the consent form PDF to a local cache file and return its URI (native only).
@@ -12,7 +13,7 @@ import api, { getToken } from './api';
 async function fetchConsentToCache(procedureId: string): Promise<string | null> {
   const token = await getToken('access_token');
   if (!token) {
-    Alert.alert('Session expired', 'Please log in again.');
+    notify('Session expired', 'Please log in again.');
     return null;
   }
   const baseUrl = api.defaults.baseURL || '';
@@ -22,7 +23,7 @@ async function fetchConsentToCache(procedureId: string): Promise<string | null> 
     headers: { Authorization: `Bearer ${token}` },
   });
   if (result.status !== 200) {
-    Alert.alert('Download failed', `Server returned ${result.status}.`);
+    notify('Download failed', `Server returned ${result.status}.`);
     return null;
   }
   return result.uri;
@@ -58,7 +59,7 @@ export async function downloadConsentTemplate(procedureId: string) {
     }
   } catch (err: any) {
     const msg = err?.response?.data?.detail || err?.message || 'Could not generate consent form';
-    Alert.alert('Download failed', msg);
+    notify('Download failed', msg);
   }
 }
 
@@ -106,7 +107,7 @@ export async function printConsentTemplate(procedureId: string) {
     await Print.printAsync({ uri });
   } catch (err: any) {
     const msg = err?.response?.data?.detail || err?.message || 'Could not open print dialog';
-    Alert.alert('Print failed', msg);
+    notify('Print failed', msg);
   }
 }
 
@@ -162,7 +163,7 @@ export async function openAdditionConsentTemplate(
     }
     const token = await getToken('access_token');
     if (!token) {
-      Alert.alert('Session expired', 'Please log in again.');
+      notify('Session expired', 'Please log in again.');
       return;
     }
     const localUri = `${FileSystem.cacheDirectory}consent_addendum_${procedureId}_${Date.now()}.pdf`;
@@ -170,7 +171,7 @@ export async function openAdditionConsentTemplate(
       headers: { Authorization: `Bearer ${token}` },
     });
     if (result.status !== 200) {
-      Alert.alert('Download failed', `Server returned ${result.status}.`);
+      notify('Download failed', `Server returned ${result.status}.`);
       return;
     }
     if (mode === 'print') {
@@ -181,6 +182,6 @@ export async function openAdditionConsentTemplate(
       await WebBrowser.openBrowserAsync(result.uri);
     }
   } catch (err: any) {
-    Alert.alert('Consent addendum', err?.response?.data?.detail || err?.message || 'Could not generate the consent addendum');
+    notify('Consent addendum', err?.response?.data?.detail || err?.message || 'Could not generate the consent addendum');
   }
 }

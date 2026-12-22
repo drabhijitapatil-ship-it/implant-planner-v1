@@ -1,21 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  Modal,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  Platform,
-  Alert,
-  KeyboardAvoidingView,
-} from 'react-native';
+import { View, Text, Modal, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, KeyboardAvoidingView } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import { Calendar } from 'react-native-calendars';
 import api from '../utils/api';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 // iter-269 / iter-273: shared modal used from both the My Cases three-dot
 // menu and the case-detail screen to reschedule a case. Validation rules
@@ -203,12 +194,12 @@ export default function RescheduleModal({
         procedure_time: newTime,
         reason: reason.trim(),
       });
-      Alert.alert('Rescheduled', `${patientName || 'Case'} moved to ${prettyDate} at ${newTime}.`);
+      notify('Rescheduled', `${patientName || 'Case'} moved to ${prettyDate} at ${newTime}.`);
       onRescheduled?.();
       onClose();
     } catch (e: any) {
       const detail = e?.response?.data?.detail || 'Failed to reschedule. Please try again.';
-      Alert.alert('Could not reschedule', String(detail));
+      notify('Could not reschedule', String(detail));
     } finally {
       setSubmitting(false);
     }
@@ -216,6 +207,7 @@ export default function RescheduleModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+<ToastHost />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={s.backdrop}

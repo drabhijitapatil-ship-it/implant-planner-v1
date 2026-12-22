@@ -13,6 +13,8 @@ import { BACKEND_URL } from '../../utils/config';
 import { safeDocumentPick, safeLaunchCamera, safeLaunchLibrary } from '../../utils/safePicker';
 import { showUploadPicker } from '../../utils/uploadPicker';
 import CenteredHeader from '../../components/CenteredHeader';
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 interface Thread {
   id: string;
@@ -146,7 +148,7 @@ export default function ForumThreadScreen() {
 
   const uploadAsset = async (asset: { uri: string; name: string; mimeType?: string; size?: number }) => {
     if ((asset.size || 0) > 10 * 1024 * 1024) {
-      Alert.alert('Too large', 'Attachment must be 10 MB or smaller.');
+      notify('Too large', 'Attachment must be 10 MB or smaller.');
       return;
     }
     const form = new FormData();
@@ -215,7 +217,7 @@ export default function ForumThreadScreen() {
       await uploadAsset({ uri, name, mimeType: mime });
     } catch (e: any) {
       console.error('[forum] attach upload failed:', e);
-      Alert.alert('Attach failed', e?.response?.data?.detail || e?.message || 'Unknown error');
+      notify('Attach failed', e?.response?.data?.detail || e?.message || 'Unknown error');
     } finally {
       setAttaching(false);
       pickingInProgressRef.current = false;
@@ -232,7 +234,7 @@ export default function ForumThreadScreen() {
       setAttachments([]);
       await load();
     } catch (e: any) {
-      Alert.alert('Could not post reply', e?.response?.data?.detail || 'Unknown error');
+      notify('Could not post reply', e?.response?.data?.detail || 'Unknown error');
     } finally {
       setSending(false);
     }
@@ -243,7 +245,7 @@ export default function ForumThreadScreen() {
       const res = await api.post(`/forum/posts/${postId}/reactions`, { reaction });
       setPosts(prev => prev.map(p => (p.id === postId ? { ...p, reactions_summary: res.data.reactions_summary, reactions_mine: res.data.reactions_mine } : p)));
     } catch (e: any) {
-      Alert.alert('Reaction failed', e?.response?.data?.detail || 'Unknown error');
+      notify('Reaction failed', e?.response?.data?.detail || 'Unknown error');
     }
   };
 
@@ -256,7 +258,7 @@ export default function ForumThreadScreen() {
       }
       await load();
     } catch (e: any) {
-      Alert.alert('Verification failed', e?.response?.data?.detail || 'Unknown error');
+      notify('Verification failed', e?.response?.data?.detail || 'Unknown error');
     }
   };
 
@@ -265,7 +267,7 @@ export default function ForumThreadScreen() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: async () => {
         try { await api.delete(`/forum/posts/${post.id}`); await load(); }
-        catch (e: any) { Alert.alert('Delete failed', e?.response?.data?.detail || 'Unknown error'); }
+        catch (e: any) { notify('Delete failed', e?.response?.data?.detail || 'Unknown error'); }
       } },
     ]);
   };
@@ -276,13 +278,13 @@ export default function ForumThreadScreen() {
       setShowClose(false);
       await load();
     } catch (e: any) {
-      Alert.alert('Close failed', e?.response?.data?.detail || 'Unknown error');
+      notify('Close failed', e?.response?.data?.detail || 'Unknown error');
     }
   };
 
   const reopenThread = async () => {
     try { await api.post(`/forum/threads/${threadId}/reopen`); await load(); }
-    catch (e: any) { Alert.alert('Reopen failed', e?.response?.data?.detail || 'Unknown error'); }
+    catch (e: any) { notify('Reopen failed', e?.response?.data?.detail || 'Unknown error'); }
   };
 
   const removeThread = async () => {
@@ -290,7 +292,7 @@ export default function ForumThreadScreen() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Remove', style: 'destructive', onPress: async () => {
         try { await api.delete(`/forum/threads/${threadId}`); router.back(); }
-        catch (e: any) { Alert.alert('Remove failed', e?.response?.data?.detail || 'Unknown error'); }
+        catch (e: any) { notify('Remove failed', e?.response?.data?.detail || 'Unknown error'); }
       } },
     ]);
   };
@@ -542,6 +544,7 @@ export default function ForumThreadScreen() {
 
       {/* Close-reason modal */}
       <Modal visible={showClose} transparent animationType="fade" onRequestClose={() => setShowClose(false)}>
+<ToastHost />
         <Pressable accessible={false} style={s.overlay} onPress={() => setShowClose(false)}>
           <Pressable accessible={false} style={s.modalCard} onPress={(e) => e.stopPropagation()}>
             <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">

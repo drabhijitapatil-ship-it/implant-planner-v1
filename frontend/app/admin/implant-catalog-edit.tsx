@@ -17,6 +17,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import api from '../../utils/api';
 import BackButton from '../../components/BackButton';
 import { showUploadPicker } from '../../utils/uploadPicker';
+import { notify } from '../../utils/toast';
 
 /**
  * iter-148 / iter-165: Catalog editor.
@@ -139,7 +140,7 @@ export default function CatalogEditor() {
         setCompatibilityNotes(d.compatibility_notes || '');
         setAttachments(d.attachments || []);
       } catch (e: any) {
-        Alert.alert('Failed to load', e?.response?.data?.detail || String(e?.message || e));
+        notify('Failed to load', e?.response?.data?.detail || String(e?.message || e));
       } finally { setLoading(false); }
     })();
   }, [editKey, isEdit]);
@@ -231,7 +232,7 @@ export default function CatalogEditor() {
   // Persist & navigate. Used on initial create, and on per-section "Done" in edit mode.
   const persist = useCallback(async (opts: { silent?: boolean; navigateBack?: boolean }) => {
     if (!brand.trim() || !name.trim()) {
-      Alert.alert('Missing info', 'Brand and System Name are required.');
+      notify('Missing info', 'Brand and System Name are required.');
       return false;
     }
     const key = `${brand.trim()}|${name.trim()}`;
@@ -239,7 +240,7 @@ export default function CatalogEditor() {
     try {
       await api.put('/implant-catalog/by-key', buildBody(), { params: { key } });
       if (!opts.silent) {
-        Alert.alert('Saved', `${brand} ${name} has been ${isEdit ? 'updated' : 'created'}.`);
+        notify('Saved', `${brand} ${name} has been ${isEdit ? 'updated' : 'created'}.`);
       }
       if (opts.navigateBack) {
         router.replace({
@@ -249,7 +250,7 @@ export default function CatalogEditor() {
       }
       return true;
     } catch (e: any) {
-      Alert.alert('Save failed', e?.response?.data?.detail || String(e?.message || e));
+      notify('Save failed', e?.response?.data?.detail || String(e?.message || e));
       return false;
     } finally { setSaving(false); }
   }, [brand, name, buildBody, isEdit]);
@@ -275,10 +276,10 @@ export default function CatalogEditor() {
             setDeletingSystem(true);
             try {
               await api.delete('/implant-catalog/by-key', { params: { key: editKey } });
-              Alert.alert('Deleted', `${brand} ${name} has been removed.`);
+              notify('Deleted', `${brand} ${name} has been removed.`);
               router.replace({ pathname: '/admin/implant-catalog', params: { refresh: String(Date.now()) } });
             } catch (e: any) {
-              Alert.alert('Delete failed', e?.response?.data?.detail || String(e?.message || e));
+              notify('Delete failed', e?.response?.data?.detail || String(e?.message || e));
             } finally { setDeletingSystem(false); }
           },
         },
@@ -288,7 +289,7 @@ export default function CatalogEditor() {
 
   const pickAndUploadAttachment = useCallback(async () => {
     if (!editKey) {
-      Alert.alert('Save first', 'Save the new system before adding attachments.');
+      notify('Save first', 'Save the new system before adding attachments.');
       return;
     }
     setUploadingAttachment(true);
@@ -313,7 +314,7 @@ export default function CatalogEditor() {
       );
       setAttachments(prev => [...prev, res.data]);
     } catch (e: any) {
-      Alert.alert('Upload failed', e?.response?.data?.detail || String(e?.message || e));
+      notify('Upload failed', e?.response?.data?.detail || String(e?.message || e));
     } finally { setUploadingAttachment(false); }
   }, [editKey]);
 
@@ -330,7 +331,7 @@ export default function CatalogEditor() {
               await api.delete(`/implant-catalog/by-key/attachments/${att.id}`, { params: { key: editKey } });
               setAttachments(prev => prev.filter(a => a.id !== att.id));
             } catch (e: any) {
-              Alert.alert('Remove failed', e?.response?.data?.detail || String(e?.message || e));
+              notify('Remove failed', e?.response?.data?.detail || String(e?.message || e));
             }
           },
         },

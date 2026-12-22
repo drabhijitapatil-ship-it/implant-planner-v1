@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
+import { notify } from '../../utils/toast';
 
 interface Item { key: string; scope: string; phase: number; tab: string; sequence?: number; label: string; view: string; implanr_required: boolean; required: boolean; hidden: boolean; capture_hint: string; module?: string; module_title?: string; }
 interface Tab { key: string; name: string; default_name: string; order: number; allowed_views: string[]; }
@@ -30,18 +31,18 @@ export default function PhotoProtocolAdmin() {
       const [p, c] = await Promise.all([api.get('/photo-protocol'), api.get('/photo-config')]);
       setItems(p.data.all); setCanEdit(p.data.can_edit); setTabs(c.data.tabs); setViews(c.data.views);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Could not load the photo protocol');
+      notify('Error', e?.response?.data?.detail || 'Could not load the photo protocol');
     } finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
 
   const setting = async (key: string, body: Record<string, boolean>) => {
     try { await api.put(`/photo-protocol/settings/${key}`, body); await load(); }
-    catch (e: any) { Alert.alert('Not allowed', e?.response?.data?.detail || 'Try again'); }
+    catch (e: any) { notify('Not allowed', e?.response?.data?.detail || 'Try again'); }
   };
   const doRemove = async (it: Item) => {
     try { await api.delete(`/photo-protocol/items/${it.key}`); await load(); }
-    catch (e: any) { Alert.alert('Error', e?.response?.data?.detail || 'Try again'); }
+    catch (e: any) { notify('Error', e?.response?.data?.detail || 'Try again'); }
   };
   const removeItem = (it: Item) => {
     const msg = `"${it.label}" will no longer be suggested. Existing photographs keep their label text.`;
@@ -49,12 +50,12 @@ export default function PhotoProtocolAdmin() {
     Alert.alert('Remove label?', msg, [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => doRemove(it) }]);
   };
   const addItem = async () => {
-    if (newLabel.trim().length < 2 || !newView) return Alert.alert('Incomplete', 'Give the label a name and choose what it shows.');
+    if (newLabel.trim().length < 2 || !newView) return notify('Incomplete', 'Give the label a name and choose what it shows.');
     try {
       await api.post('/photo-protocol/items', { phase, tab, label: newLabel.trim(), view: newView, required: newRequired });
       setNewLabel(''); setNewView(''); setNewRequired(false); setAdding(false);
       await load();
-    } catch (e: any) { Alert.alert('Error', e?.response?.data?.detail || 'Try again'); }
+    } catch (e: any) { notify('Error', e?.response?.data?.detail || 'Try again'); }
   };
   const current = tabs.find((t) => t.key === tab);
   const list = items.filter((i) => i.phase === phase && i.tab === tab);

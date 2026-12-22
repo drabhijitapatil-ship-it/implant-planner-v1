@@ -1,17 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  Modal,
-  Share,
-  Platform,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Modal, Share, Platform } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import ToastHost from './ToastHost';
 
 // iter-280: Smart Clinical Tip banner — Phase 1. Floating card placed
 // mid-dashboard. Same tip shown to a user all day; new tip rotates
@@ -156,6 +148,7 @@ export default function SmartTipBanner() {
       </View>
 
       <Modal visible={showModal} animationType="slide" transparent onRequestClose={() => setShowModal(false)}>
+<ToastHost />
         <View style={s.modalBackdrop}>
           <View style={s.modalSheet}>
             <View style={s.modalHeader}>

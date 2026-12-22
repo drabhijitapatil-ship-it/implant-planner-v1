@@ -2,12 +2,13 @@
  * Research Module — study data-query inbox (S17).
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, ScrollView, Alert, RefreshControl } from 'react-native';
+import { View, ScrollView, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import api from '../../../utils/api';
 import { Empty, Loading, ScreenHeader, Segmented, errText, u } from '../../../components/research/ResearchUI';
 import { QueryThread } from '../../../components/research/QueryThread';
+import { notify } from '../../../utils/toast';
 
 export default function StudyQueries() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -20,7 +21,7 @@ export default function StudyQueries() {
     try {
       const [s, q] = await Promise.all([api.get(`/research/studies/${id}`), api.get(`/research/studies/${id}/queries`)]);
       setStudy(s.data); setQueries(q.data);
-    } catch (e) { Alert.alert('Error', errText(e)); } finally { setRefreshing(false); }
+    } catch (e) { notify('Error', errText(e)); } finally { setRefreshing(false); }
   }, [id]);
   useEffect(() => { load(); }, [load]);
 

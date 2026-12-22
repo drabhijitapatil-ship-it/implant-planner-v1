@@ -5,19 +5,7 @@
  * Submit for approval (Supervisor + In-Charge).
  */
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  ActivityIndicator,
-  Image,
-  Linking,
-} from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator, Image, Linking } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -29,6 +17,7 @@ import AugDropdown from '../../../components/AugDropdown';
 import {
   GRAFT_HEALING_STATUS, AUGMENTATION_COMPLICATIONS, GRAFT_OUTCOMES,
 } from '../../../constants/checklist';
+import { notify } from '../../../utils/toast';
 
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
@@ -94,7 +83,7 @@ export default function AugmentationStep3() {
           setFailedAction(s3.failed_action || '');
         }
       } catch (e: any) {
-        Alert.alert('Error', e?.response?.data?.detail || 'Failed to load case');
+        notify('Error', e?.response?.data?.detail || 'Failed to load case');
       } finally { setLoadingProc(false); }
     })();
   }, [id]);
@@ -125,7 +114,7 @@ export default function AugmentationStep3() {
         return u;
       });
     } catch (e: any) {
-      Alert.alert('Upload Failed', e?.response?.data?.detail || 'Could not upload CBCT file');
+      notify('Upload Failed', e?.response?.data?.detail || 'Could not upload CBCT file');
     } finally { setCbctUploadingIdx(null); }
   };
 
@@ -138,7 +127,7 @@ export default function AugmentationStep3() {
     if (!decision) missing.push('Bone Graft Augmentation Complete or Failed');
     if (decision === 'failed' && !failedAction) missing.push('Next step for the failed augmentation');
     if (missing.length) {
-      Alert.alert('Incomplete', `Please complete:\n• ${missing.join('\n• ')}`);
+      notify('Incomplete', `Please complete:\n• ${missing.join('\n• ')}`);
       return;
     }
     setLoading(true);
@@ -153,7 +142,7 @@ export default function AugmentationStep3() {
       });
       setCompleted(true);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to submit Step 3 Review');
+      notify('Error', e?.response?.data?.detail || 'Failed to submit Step 3 Review');
     } finally { setLoading(false); }
   };
 
@@ -275,7 +264,7 @@ export default function AugmentationStep3() {
                         )}
                         <TouchableOpacity accessibilityRole="button"
                           style={s.cbctViewBtn}
-                          onPress={() => Linking.openURL(`${baseUrl}/uploads/${file.filename}?token=${authToken}`).catch(() => Alert.alert('Error', 'Could not open file'))}
+                          onPress={() => Linking.openURL(`${baseUrl}/uploads/${file.filename}?token=${authToken}`).catch(() => notify('Error', 'Could not open file'))}
                           testID={`aug-view-cbct-${idx}`}
                         >
                           <Text style={s.cbctViewBtnText} numberOfLines={1}>View CBCT Report</Text>

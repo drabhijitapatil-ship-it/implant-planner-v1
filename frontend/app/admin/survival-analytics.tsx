@@ -12,22 +12,14 @@
  * Role gate: administrator + implant_incharge only (403 otherwise).
  */
 import React, { useEffect, useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  TextInput,
-  ActivityIndicator,
-  Alert,
-  Platform,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator, Platform } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api, { getToken } from '../../utils/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { notify } from '../../utils/toast';
 
 type Counters = {
   placed: number; active: number; failed: number;
@@ -98,7 +90,7 @@ export default function SurvivalAnalyticsScreen() {
       setTimeSeries(res.data?.time_series || []);
       setByProcType(res.data?.by_procedure_type || []);
     } catch (e: any) {
-      Alert.alert('Failed to load analytics', e?.response?.data?.detail || 'Please try again');
+      notify('Failed to load analytics', e?.response?.data?.detail || 'Please try again');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -119,7 +111,7 @@ export default function SurvivalAnalyticsScreen() {
       const token = await getToken('access_token');
       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       if (!res.ok) {
-        Alert.alert('Export failed', `Server returned ${res.status}`);
+        notify('Export failed', `Server returned ${res.status}`);
         return;
       }
       const blob = await res.blob();
@@ -133,10 +125,10 @@ export default function SurvivalAnalyticsScreen() {
         a.remove();
         URL.revokeObjectURL(objUrl);
       } else {
-        Alert.alert('Downloaded', 'CSV export completed.');
+        notify('Downloaded', 'CSV export completed.');
       }
     } catch (e: any) {
-      Alert.alert('Export failed', String(e?.message || e));
+      notify('Export failed', String(e?.message || e));
     } finally {
       setExporting(false);
     }

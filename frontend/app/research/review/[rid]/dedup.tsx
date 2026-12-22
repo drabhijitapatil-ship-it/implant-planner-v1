@@ -3,13 +3,14 @@
  * the user confirms each one. Nothing is deleted: duplicates are marked and can be restored.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Alert, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import api from '../../../../utils/api';
 import { Card, Chip, Empty, Loading, PrimaryButton, ScreenHeader, SectionTitle, errText, u, RC } from '../../../../components/research/ResearchUI';
 import { SmallBtn, can } from '../../../../components/research/ReviewUI';
+import { notify } from '../../../../utils/toast';
 
 export default function Dedup() {
   const { rid } = useLocalSearchParams<{ rid: string }>();
@@ -26,7 +27,7 @@ export default function Dedup() {
       const p: Record<string, string> = {};
       b.data.clusters.forEach((cl: any) => { p[cl.cluster_id] = cl.primary_id; });
       setPrimary(p);
-    } catch (e) { Alert.alert('Error', errText(e)); }
+    } catch (e) { notify('Error', errText(e)); }
   };
   useEffect(() => { load(); }, [rid]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -36,12 +37,12 @@ export default function Dedup() {
     setBusy(true);
     try {
       const r = await api.post(`/research/reviews/${rid}/dedup/resolve`, { clusters: clusters.map(cl => ({ ids: cl.ids, primary_id: primary[cl.cluster_id], action })) });
-      if (action === 'merge') Alert.alert('Duplicates removed', `${r.data.removed} record(s) marked as duplicates.`);
+      if (action === 'merge') notify('Duplicates removed', `${r.data.removed} record(s) marked as duplicates.`);
       load();
-    } catch (e) { Alert.alert('Error', errText(e)); } finally { setBusy(false); }
+    } catch (e) { notify('Error', errText(e)); } finally { setBusy(false); }
   };
   const exact = data.clusters.filter((c: any) => c.exact);
-  const restore = async (id: string) => { try { await api.post(`/research/reviews/${rid}/records/${id}/restore`); load(); } catch (e) { Alert.alert('Error', errText(e)); } };
+  const restore = async (id: string) => { try { await api.post(`/research/reviews/${rid}/records/${id}/restore`); load(); } catch (e) { notify('Error', errText(e)); } };
 
   return (
     <SafeAreaView style={u.container} edges={['bottom']}>

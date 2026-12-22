@@ -41,7 +41,7 @@ import {
   useUnsavedChangesGuard,
 } from "../../../utils/draftAutosave";
 import { isOnlineNow, isNetworkError, OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE } from '../../../utils/connectivity';
-import { showAlert } from '../../../utils/showAlert';
+
 // iter-Jun-2026 (v13, Chunk D, Ask 1): PhaseTabbedAutoFetch removed from Phase 4 Step 1.
 import DoneDatePicker, { todayIso } from "../../../components/DoneDatePicker";
 import { Ionicons } from "@expo/vector-icons";
@@ -71,6 +71,7 @@ import {
   GROUP_C_PROSTHETIC_PLAN_OPTIONS,
   getEffectiveWorkflow,
 } from "../../../constants/prosthesisWorkflows";
+import { notify } from '../../../utils/toast';
 
 export default function Phase4Step1Screen() {
   const { id } = useLocalSearchParams();
@@ -845,12 +846,12 @@ export default function Phase4Step1Screen() {
     // UI/UX plan item 4: never lose a submission to a dropped connection.
     if (!(await isOnlineNow())) {
       await saveNow();
-      showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+      notify(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
       return;
     }
     const err = validateForm();
     if (err) {
-      Alert.alert("Missing", err);
+      notify("Missing", err);
       return;
     }
     setLoading(true);
@@ -881,9 +882,9 @@ export default function Phase4Step1Screen() {
     } catch (error: any) {
       if (isNetworkError(error)) {
         await saveNow();
-        showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+        notify(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
       } else {
-        Alert.alert("Error", error.response?.data?.detail || "Failed to submit");
+        notify("Error", error.response?.data?.detail || "Failed to submit");
       }
     } finally {
       setLoading(false);
@@ -896,7 +897,7 @@ export default function Phase4Step1Screen() {
   const handleGenerateLabSlip = async () => {
     const err = validateForm();
     if (err) {
-      Alert.alert("Missing", err);
+      notify("Missing", err);
       return;
     }
     // iter-Jun-2026 (v13, Chunk G, Ask 1): block Lab Slip export until every
@@ -904,7 +905,7 @@ export default function Phase4Step1Screen() {
     if (muaRows.length > 0) {
       const unconfirmed = muaRows.filter((r) => !r.confirmed).length;
       if (unconfirmed > 0) {
-        Alert.alert(
+        notify(
           "Confirm MUA details",
           `Please confirm all Multi-Unit Abutment rows before generating the Lab Slip. ${unconfirmed} row${unconfirmed > 1 ? "s are" : " is"} still awaiting confirmation.`,
         );
@@ -929,7 +930,7 @@ export default function Phase4Step1Screen() {
         lab_slip_note: labSlipNote.trim() || null,
       });
     } catch (error: any) {
-      Alert.alert(
+      notify(
         "Error",
         error.response?.data?.detail || "Failed to generate the lab slip.",
       );
@@ -2160,7 +2161,7 @@ export default function Phase4Step1Screen() {
               }));
               setMuaRows(seeded);
               setMuaTouched(true);
-              Alert.alert(
+              notify(
                 "Copied",
                 `Multi-unit Abutment details (${seeded.length} ${seeded.length === 1 ? "tooth" : "teeth"}) copied from Phase 2. Edit any field below — the Lab Slip will use these values.`,
               );

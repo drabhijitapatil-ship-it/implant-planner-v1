@@ -1,14 +1,5 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-  Platform,
-  Linking,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Platform, Linking } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,6 +8,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import api from '../utils/api';
 import ExportPrintMenu from './ExportPrintMenu';
+import { notify } from '../utils/toast';
 
 type DrillStep = {
   step: number; drill_type: string; code: string;
@@ -92,7 +84,7 @@ export default function DrillingProtocolScreen({
       setCurrentStep(0);
     } catch (err: any) {
       const msg = err?.response?.data?.detail || 'No drilling protocol available for this system.';
-      Alert.alert('Not Available', msg);
+      notify('Not Available', msg);
     } finally { setLoading(false); }
   };
 
@@ -183,7 +175,7 @@ export default function DrillingProtocolScreen({
       } else {
         await Print.printAsync({ html: buildDrillingHtml() });
       }
-    } catch { Alert.alert('Error', 'Failed to open print dialog.'); }
+    } catch { notify('Error', 'Failed to open print dialog.'); }
     finally { setExporting(false); }
   };
 
@@ -282,10 +274,10 @@ export default function DrillingProtocolScreen({
             UTI: 'com.adobe.pdf',
           });
         } else {
-          Alert.alert('Success', 'PDF generated but sharing is not available on this device.');
+          notify('Success', 'PDF generated but sharing is not available on this device.');
         }
       }
-    } catch { Alert.alert('Error', 'Failed to export PDF.'); }
+    } catch { notify('Error', 'Failed to export PDF.'); }
     finally { setExporting(false); }
   };
 

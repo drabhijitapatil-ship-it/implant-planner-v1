@@ -2,12 +2,14 @@
  * Research Module — team editor (S8): members + per-study roles.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, StyleSheet, TextInput, Modal, FlatList } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput, Modal, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../../utils/api';
 import { RC, Card, Chip, Loading, PillSelect, PrimaryButton, ScreenHeader, MEMBER_ROLE_LABEL, errText, u } from '../../../components/research/ResearchUI';
+import { notify } from '../../../utils/toast';
+import ToastHost from '../../../components/ToastHost';
 
 type Member = { user_id: string; name: string; role: string; user_role?: string };
 
@@ -24,13 +26,13 @@ export default function TeamEditor() {
   useEffect(() => {
     Promise.all([api.get(`/research/studies/${id}`), api.get('/research/users')])
       .then(([s, us]) => { setMembers(s.data.members || []); setPiId(s.data.pi_user_id); setUsers(us.data); })
-      .catch(e => Alert.alert('Error', errText(e)));
+      .catch(e => notify('Error', errText(e)));
   }, [id]);
 
   const save = async () => {
     setSaving(true);
     try { await api.post(`/research/studies/${id}/members`, { members }); router.back(); }
-    catch (e) { Alert.alert('Could not save', errText(e)); } finally { setSaving(false); }
+    catch (e) { notify('Could not save', errText(e)); } finally { setSaving(false); }
   };
 
   if (!members) return <Loading />;
@@ -71,6 +73,7 @@ export default function TeamEditor() {
       </ScrollView>
 
       <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}>
+<ToastHost />
         <SafeAreaView style={u.container} edges={['bottom']}>
           <ScreenHeader title="Add member" onBack={() => setPicking(false)} />
           <View style={{ padding: 12 }}><TextInput accessibilityLabel="Search users" value={search} onChangeText={setSearch} placeholder="Search users…" placeholderTextColor={RC.muted} style={u.input} autoFocus testID="member-search" /></View>

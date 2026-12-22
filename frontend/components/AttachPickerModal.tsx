@@ -16,15 +16,14 @@
  * constraint, so native pickers launch cleanly every time.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity, Pressable, Alert, Platform,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Pressable, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import {
   registerAttachPickerControls, resolveAttachPicker, getPendingAllowedDocTypes,
 } from '../utils/attachPickerManager';
 import { safeDocumentPick, safeLaunchCamera, safeLaunchLibrary } from '../utils/safePicker';
+import { notify } from '../utils/toast';
 
 const DEFAULT_DOC_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/heic', 'image/heif'];
 const BLUE = '#1565C0';
@@ -74,7 +73,7 @@ export default function AttachPickerModalRoot() {
       if (Platform.OS !== 'web') {
         const perm = await ImagePicker.requestCameraPermissionsAsync();
         if (!perm.granted) {
-          Alert.alert('Permission Required', 'Please allow camera access in Settings.');
+          notify('Permission Required', 'Please allow camera access in Settings.');
           return closeAndResolve(null);
         }
       }

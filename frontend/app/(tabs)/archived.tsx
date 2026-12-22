@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import api from '../../utils/api';
 import SafeDeleteModal from '../../components/SafeDeleteModal';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { notify } from '../../utils/toast';
 
 export default function ArchivedScreen() {
   const { user } = useAuth();
@@ -38,8 +39,8 @@ export default function ArchivedScreen() {
         try {
           await api.post(`/procedures/${id}/unarchive`);
           setProcedures(prev => prev.filter(p => (p.id || p._id) !== id));
-          Alert.alert('Done', 'Case has been unarchived');
-        } catch (e: any) { Alert.alert('Error', e.response?.data?.detail || 'Failed'); }
+          notify('Done', 'Case has been unarchived');
+        } catch (e: any) { notify('Error', e.response?.data?.detail || 'Failed'); }
       }}
     ]);
   };

@@ -13,6 +13,7 @@ import CalendarPicker from '../../../components/CalendarPicker';
 import { RC, Card, Chip, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, FORM_STATUS, Variable, errText, u } from '../../../components/research/ResearchUI';
 import RadiographMeasure from '../../../components/research/RadiographMeasure';
 import { QueryThread } from '../../../components/research/QueryThread';
+import { notify } from '../../../utils/toast';
 
 export default function FormEntry() {
   const { eid, tp } = useLocalSearchParams<{ eid: string; tp?: string }>();
@@ -39,7 +40,7 @@ export default function FormEntry() {
         const first = r.data.forms.find((f: any) => ['in_window', 'overdue', 'missed'].includes(f.status)) || r.data.forms.find((f: any) => !f.completed_at) || r.data.forms[0];
         setTpKey(first?.timepoint_key || '');
       }
-    } catch (e) { Alert.alert('Error', errText(e)); }
+    } catch (e) { notify('Error', errText(e)); }
   }, [eid, tpKey]);
   useEffect(() => { load(); }, [load]);
 
@@ -62,11 +63,11 @@ export default function FormEntry() {
   const formQueries = queries.filter(q => q.timepoint_key === tpKey);
   const hasMmVars = keys.some(k => vars[k]?.source === 'study' && (vars[k].unit || '').toLowerCase() === 'mm');
   const raiseQuery = async () => {
-    if (!flagVar || !flagText.trim()) { Alert.alert('Message required', 'Describe what looks wrong.'); return; }
+    if (!flagVar || !flagText.trim()) { notify('Message required', 'Describe what looks wrong.'); return; }
     try {
       const r = await api.post(`/research/enrolments/${eid}/queries`, { text: flagText, timepoint_key: tpKey, variable_key: flagVar, value_at_raise: values[flagVar] ?? null });
       setQueries(qs => [r.data, ...qs]); setFlagVar(null); setFlagText('');
-    } catch (e) { Alert.alert('Error', errText(e)); }
+    } catch (e) { notify('Error', errText(e)); }
   };
   const editable = canEdit && !locked;
   const fs = FORM_STATUS[form.status] || FORM_STATUS.not_due;
@@ -78,12 +79,12 @@ export default function FormEntry() {
       const body: any = { action, values, not_done: notDone, visit_date: visitDate || null, deviation_reason: devReason, reason: editReason, confirm_warnings: confirmWarnings };
       const r = await api.put(`/research/enrolments/${eid}/forms/${tpKey}`, body);
       setEnr(r.data);
-      if (action !== 'save') Alert.alert(action === 'lock' ? 'Locked' : action === 'unlock' ? 'Unlocked' : 'Completed', r.data.warnings?.length ? r.data.warnings.join('\n') : `Form ${action === 'unlock' ? 'reopened' : action + 'd'}.`);
+      if (action !== 'save') notify(action === 'lock' ? 'Locked' : action === 'unlock' ? 'Unlocked' : 'Completed', r.data.warnings?.length ? r.data.warnings.join('\n') : `Form ${action === 'unlock' ? 'reopened' : action + 'd'}.`);
     } catch (e: any) {
       const d = e?.response?.data?.detail;
       if (e?.response?.status === 409 && d?.warnings) {
         Alert.alert('Please confirm', d.warnings.join('\n'), [{ text: 'Cancel', style: 'cancel' }, { text: 'Confirm & continue', onPress: () => submit(action, true) }]);
-      } else Alert.alert('Not saved', errText(e));
+      } else notify('Not saved', errText(e));
     } finally { setBusy(null); }
   };
 
@@ -91,9 +92,9 @@ export default function FormEntry() {
     Alert.prompt?.(title, 'Reason (required)', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Confirm', onPress: async (reason?: string) => {
-        try { await api.post(`/research/enrolments/${eid}/status`, { status, reason }); load(); } catch (e) { Alert.alert('Error', errText(e)); }
+        try { await api.post(`/research/enrolments/${eid}/status`, { status, reason }); load(); } catch (e) { notify('Error', errText(e)); }
       } },
-    ]) ?? Alert.alert(title, 'Use the web/iOS app to provide a reason, or ask the PI.');
+    ]) ?? notify(title, 'Use the web/iOS app to provide a reason, or ask the PI.');
   };
 
   const renderInput = (v: Variable) => {

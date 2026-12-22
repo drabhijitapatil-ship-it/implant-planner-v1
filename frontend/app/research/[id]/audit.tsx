@@ -4,7 +4,7 @@
  * newest first, with before→after values where recorded. CSV download for IEC records.
  */
 import React, { useCallback, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, Alert, RefreshControl } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +13,7 @@ type IoniconsIconName = IonProps<typeof Ionicons>['name'];
 import api from '../../../utils/api';
 import { downloadAuthenticated } from '../../../utils/csvDownload';
 import { RC, Chip, Empty, Loading, PrimaryButton, ScreenHeader, errText, u } from '../../../components/research/ResearchUI';
+import { notify } from '../../../utils/toast';
 
 type Entry = { id: string | number; action: string; detail: string; reason: string; by_name: string; by_role: string; at: string; group: string; changes_text: string[] };
 type Data = { study_code: string; total: number; counts: Record<string, number>; entries: Entry[] };
@@ -47,7 +48,7 @@ export default function AuditTrail() {
 
   const load = useCallback(async () => {
     try { const r = await api.get(`/research/studies/${id}/audit${group ? `?group=${group}` : ''}`); setData(r.data); }
-    catch (e) { Alert.alert('Error', errText(e)); } finally { setRefreshing(false); }
+    catch (e) { notify('Error', errText(e)); } finally { setRefreshing(false); }
   }, [id, group]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 

@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Modal, TouchableOpacity, TextInput, StyleSheet, ActivityIndicator, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, Modal, TouchableOpacity, TextInput, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 /**
  * Phase2EditModal — Supervisor / In-Charge surface to fix wrong prosthesis_type,
@@ -93,9 +95,9 @@ export default function Phase2EditModal({ visible, onClose, procedureId, request
       const fresh = await api.get(`/procedures/${procedureId}`);
       onSaved(fresh.data);
       onClose();
-      Alert.alert('Saved', 'Phase 2 data updated. The student has been notified.');
+      notify('Saved', 'Phase 2 data updated. The student has been notified.');
     } catch (err: any) {
-      Alert.alert('Save failed', err?.response?.data?.detail || 'Could not save Phase 2 edit');
+      notify('Save failed', err?.response?.data?.detail || 'Could not save Phase 2 edit');
     } finally {
       setSaving(false);
     }
@@ -103,6 +105,7 @@ export default function Phase2EditModal({ visible, onClose, procedureId, request
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+<ToastHost />
       {/* Keyboard handling: the sheet is bottom-anchored, so without this the
           cuff-height / prosthesis inputs disappear behind the keyboard. */}
       <KeyboardAvoidingView

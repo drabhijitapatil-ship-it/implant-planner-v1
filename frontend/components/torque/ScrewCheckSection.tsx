@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
-import { showAlert } from '../../utils/showAlert';
+
 import { styles, WrenchBlock } from './TorqueSection';
+import { notify } from '../../utils/toast';
 
 interface Visit { number: string; label?: string; date?: string }
 
@@ -30,18 +31,18 @@ export default function ScrewCheckSection({ procedureId, visits }: { procedureId
       return { fdi, joint_kind: kind, finding: v.finding, applied_ncm: v.applied ? parseInt(v.applied, 10) : null, new_screw: v.new_screw ?? null, note: v.note || null,
         reason_code: v.reason_code || null };
     });
-    if (!events.length) return showAlert('Screw check', 'Nothing to save — the block is optional.');
+    if (!events.length) return notify('Screw check', 'Nothing to save — the block is optional.');
     setBusy(true);
     try {
       const r = await api.post(`/procedures/${procedureId}/screw-events`, { visit_id: visit, wrench, events });
       apply(r.data);
-      showAlert('Screw check saved', r.data.flags?.length ? r.data.flags.map((f: any) => f.message).join('\n') : 'Saved.');
+      notify('Screw check saved', r.data.flags?.length ? r.data.flags.map((f: any) => f.message).join('\n') : 'Saved.');
     } catch (e: any) {
       const d = e?.response?.data?.detail || 'Try again';
       if (/choose a reason/i.test(d)) {
         setEv((s) => { const n = { ...s }; Object.keys(n).forEach((k) => { if (n[k]?.applied && !n[k].reason_code) n[k] = { ...n[k], reason_code: 'other', note: n[k].note || 'Retightened at recall' }; }); return n; });
-        showAlert('Deviation from recommendation', `${d}. A reason "Other" with your note was added — tap Save again to confirm.`);
-      } else showAlert('Could not save', d);
+        notify('Deviation from recommendation', `${d}. A reason "Other" with your note was added — tap Save again to confirm.`);
+      } else notify('Could not save', d);
     } finally { setBusy(false); }
   };
 

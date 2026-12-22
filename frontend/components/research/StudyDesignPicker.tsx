@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { STUDY_DESIGNS, STUDY_DESIGN_MAP } from '../../constants/studyDesigns';
 import { RC, Chip, ScreenHeader, u } from './ResearchUI';
+import ToastHost from '../ToastHost';
 
 export function StudyDesignPicker({ value, onChange, disabled }: { value: string; onChange: (k: string) => void; disabled?: boolean }) {
   const [info, setInfo] = useState<string | null>(null);
@@ -29,6 +30,7 @@ export function StudyDesignPicker({ value, onChange, disabled }: { value: string
         );
       })}
       <Modal visible={!!d} animationType="slide" onRequestClose={() => setInfo(null)}>
+<ToastHost />
         {d && (
           <SafeAreaView style={u.container} edges={['bottom']}>
             <ScreenHeader title={d.label} subtitle={d.evidenceLevel} onBack={() => setInfo(null)} testID="design-info-title" />

@@ -11,6 +11,8 @@ import { useRouter } from 'expo-router';
 import api from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
 import RadiographCompare from './RadiographCompare';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 const nextLabel = (n: number) => `${ORDINALS[n - 1] || `${n}th`} Follow up Appointment`;
@@ -186,19 +188,19 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
       const res = await api.post(`/procedures/${procedure.id || procedure._id}/followups/${fu.number}/approve`, { action: 'approve', comment: '' });
       Alert.alert('Approved', res.data?.message || 'Follow-up approved.', [{ text: 'OK', onPress: onChanged }]);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Approval failed');
+      notify('Error', e?.response?.data?.detail || 'Approval failed');
     } finally { setActing(false); }
   };
 
   const doReject = async () => {
-    if (!rejectReason.trim()) { Alert.alert('Reason required', 'Please provide a reason for returning this follow-up.'); return; }
+    if (!rejectReason.trim()) { notify('Reason required', 'Please provide a reason for returning this follow-up.'); return; }
     setActing(true);
     try {
       await api.post(`/procedures/${procedure.id || procedure._id}/followups/${rejectFor}/approve`, { action: 'reject', rejection_reason: rejectReason.trim() });
       setRejectFor(null); setRejectReason('');
       Alert.alert('Returned', 'Follow-up returned to the student for revision.', [{ text: 'OK', onPress: onChanged }]);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Rejection failed');
+      notify('Error', e?.response?.data?.detail || 'Rejection failed');
     } finally { setActing(false); }
   };
 
@@ -254,6 +256,7 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
       )}
 
       <Modal visible={rejectFor !== null} transparent animationType="fade" onRequestClose={() => setRejectFor(null)}>
+<ToastHost />
         <View style={st.modalOverlay}>
           <View style={st.modalCard}>
             <Text style={{ fontSize: 15, fontWeight: '800', color: '#1A1A2E', marginBottom: 10 }}>Return Follow-up for Revision</Text>

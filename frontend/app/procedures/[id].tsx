@@ -68,7 +68,7 @@ import NextActionCard from "../../components/case/NextActionCard";
 import PhaseTabs from "../../components/case/PhaseTabs";
 import { getNextAction } from "../../utils/caseNextAction";
 import { isNetworkError, OFFLINE_SUBMIT_TITLE } from "../../utils/connectivity";
-import { showAlert } from '../../utils/showAlert';
+
 import ImplantTraceabilityCard from "../../components/ImplantTraceabilityCard";
 import RadiographThumb from "../../components/RadiographThumb";
 import ReferCaseButton from "../../components/ReferCaseButton";
@@ -180,6 +180,8 @@ import Animated, {
   runOnJS,
 } from "react-native-reanimated";
 import * as Linking from "expo-linking";
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 // Edit mode context for passing edit state to InfoRow
 const EditContext = createContext<{
@@ -830,12 +832,12 @@ export default function ProcedureDetailScreen() {
       // Reload through GET so the case keeps its computed fields (id, active
       // implants, referral) — the upload response is the raw record.
       await loadProcedure();
-      Alert.alert(
+      notify(
         "Uploaded",
         "Patient consent form uploaded. Phase 2 is now unlocked.",
       );
     } catch (err: any) {
-      Alert.alert("Upload Failed", consentUploadError(err));
+      notify("Upload Failed", consentUploadError(err));
     } finally {
       setUploadingConsent(false);
     }
@@ -903,7 +905,7 @@ export default function ProcedureDetailScreen() {
       if (cfg?.otherKey) {
         const otherText = String(editValues[`${fieldKey}::other`] ?? "").trim();
         if (rawValue === "Other" && !otherText) {
-          Alert.alert("Missing", "Please describe the option under 'Other'.");
+          notify("Missing", "Please describe the option under 'Other'.");
           return;
         }
         // Clear the old "Other" text when a listed option is chosen, so the
@@ -935,13 +937,13 @@ export default function ProcedureDetailScreen() {
       );
       setProcedure(res.data);
       setEditingField(null);
-      Alert.alert("Saved", "Field updated successfully");
+      notify("Saved", "Field updated successfully");
     } catch (e: any) {
       console.log(
         "[saveField] error:",
         JSON.stringify(e.response?.data || e.message),
       );
-      Alert.alert("Error", e.response?.data?.detail || "Failed to save");
+      notify("Error", e.response?.data?.detail || "Failed to save");
     } finally {
       setSaving(false);
     }
@@ -1114,7 +1116,7 @@ export default function ProcedureDetailScreen() {
     } catch (error: any) {
       if (error?.response?.status !== 401 && error?.response?.status !== 403) {
         console.error("Failed to load procedure:", error);
-        Alert.alert("Error", "Failed to load procedure details");
+        notify("Error", "Failed to load procedure details");
       }
     } finally {
       setLoading(false);
@@ -1134,7 +1136,7 @@ export default function ProcedureDetailScreen() {
         );
       }
     } catch (e: any) {
-      Alert.alert(
+      notify(
         "Error",
         e?.response?.data?.detail || "Failed to regenerate the AI Exit Summary",
       );
@@ -1146,7 +1148,7 @@ export default function ProcedureDetailScreen() {
   const saveExitSummaryEdit = async () => {
     const t = (exitSummaryDraft || "").trim();
     if (!t) {
-      Alert.alert("Empty", "Please enter the summary text.");
+      notify("Empty", "Please enter the summary text.");
       return;
     }
     try {
@@ -1159,7 +1161,7 @@ export default function ProcedureDetailScreen() {
       }
       setEditingExitSummary(false);
     } catch (e: any) {
-      Alert.alert(
+      notify(
         "Error",
         e?.response?.data?.detail || "Failed to save exit summary edit",
       );
@@ -1193,7 +1195,7 @@ export default function ProcedureDetailScreen() {
       setSmartPlannerReport(res.data);
       setShowSmartPlanner(true);
     } catch (error: any) {
-      Alert.alert(
+      notify(
         "Error",
         error?.response?.data?.detail ||
           "Failed to generate Smart Planner report",
@@ -1210,7 +1212,7 @@ export default function ProcedureDetailScreen() {
       await api.post("/ai/surgical-notes", { procedure_id: id });
       await loadProcedure();
     } catch (e: any) {
-      Alert.alert(
+      notify(
         "Error",
         e?.response?.data?.detail || "Failed to generate surgical summary",
       );
@@ -1241,7 +1243,7 @@ export default function ProcedureDetailScreen() {
         setEditingAiSurgical(false);
       }
     } catch (e: any) {
-      Alert.alert(
+      notify(
         "Error",
         e?.response?.data?.detail || "Failed to save summary",
       );
@@ -1300,21 +1302,21 @@ export default function ProcedureDetailScreen() {
             approvalComment.trim() ||
             "Phase approved and returned to originating department.",
         });
-        Alert.alert(
+        notify(
           "Success",
           "Procedure approved and returned to original student in originating department!",
         );
       } else {
-        Alert.alert("Success", "Procedure approved successfully");
+        notify("Success", "Procedure approved successfully");
       }
 
       setApprovalComment("");
       loadProcedure();
     } catch (error: any) {
       if (isNetworkError(error)) {
-        showAlert(OFFLINE_SUBMIT_TITLE, "Nothing was sent. Your comment is still in the box. Try again when you are back online.");
+        notify(OFFLINE_SUBMIT_TITLE, "Nothing was sent. Your comment is still in the box. Try again when you are back online.");
       } else {
-        Alert.alert(
+        notify(
           "Error",
           error.response?.data?.detail || "Failed to approve procedure",
         );
@@ -1326,11 +1328,11 @@ export default function ProcedureDetailScreen() {
 
   const handleReject = async () => {
     if (!rejectionReason.trim()) {
-      Alert.alert("Error", "Please provide a reason for rejection");
+      notify("Error", "Please provide a reason for rejection");
       return;
     }
     if (!rejectionType) {
-      Alert.alert("Error", "Please select a rejection type");
+      notify("Error", "Please select a rejection type");
       return;
     }
 
@@ -1345,16 +1347,16 @@ export default function ProcedureDetailScreen() {
         rejectionType === "permanent"
           ? "permanently rejected"
           : "rejected with consideration";
-      Alert.alert("Success", `Procedure ${typeLabel}`);
+      notify("Success", `Procedure ${typeLabel}`);
       setShowRejectDialog(false);
       setRejectionReason("");
       setRejectionType(null);
       loadProcedure();
     } catch (error: any) {
       if (isNetworkError(error)) {
-        showAlert(OFFLINE_SUBMIT_TITLE, "Nothing was sent. Your comment is still in the box. Try again when you are back online.");
+        notify(OFFLINE_SUBMIT_TITLE, "Nothing was sent. Your comment is still in the box. Try again when you are back online.");
       } else {
-        Alert.alert(
+        notify(
           "Error",
           error.response?.data?.detail || "Failed to reject procedure",
         );
@@ -1883,7 +1885,7 @@ export default function ProcedureDetailScreen() {
                 { text: "OK", onPress: () => router.back() },
               ]);
             } catch (error: any) {
-              Alert.alert(
+              notify(
                 "Error",
                 error.response?.data?.detail || "Failed to delete record",
               );
@@ -4090,13 +4092,13 @@ export default function ProcedureDetailScreen() {
                       return;
                     }
                     if (!filename) {
-                      Alert.alert("Error", "Consent form filename missing");
+                      notify("Error", "Consent form filename missing");
                       return;
                     }
                     const fileUrl = await mintFileToken(filename);
                     await openDocument(fileUrl, filename);
                   } catch {
-                    Alert.alert("Error", "Could not open consent form");
+                    notify("Error", "Could not open consent form");
                   }
                 };
                 return (
@@ -4147,13 +4149,13 @@ export default function ProcedureDetailScreen() {
                     return;
                   }
                   if (!filename) {
-                    Alert.alert("Error", "Consent form filename missing");
+                    notify("Error", "Consent form filename missing");
                     return;
                   }
                   const fileUrl = await mintFileToken(filename);
                   await openDocument(fileUrl, filename);
                 } catch {
-                  Alert.alert("Error", "Could not open consent form");
+                  notify("Error", "Could not open consent form");
                 }
               };
               // Reviewers (supervisor / in-charge / admin) see ONLY a passive "Awaiting..."
@@ -4328,7 +4330,7 @@ export default function ProcedureDetailScreen() {
                           const fileUrl = await mintFileToken(c.filename);
                           await openDocument(fileUrl, c.filename);
                         } catch {
-                          Alert.alert("Error", "Could not open consent form");
+                          notify("Error", "Could not open consent form");
                         }
                       }}
                       testID={`additional-consent-${i}`}
@@ -6815,7 +6817,7 @@ export default function ProcedureDetailScreen() {
                                 );
                                 await openDocument(fileUrl, procedure.ios_file);
                               } catch (e) {
-                                Alert.alert("Error", "Could not open file");
+                                notify("Error", "Could not open file");
                               }
                             }}
                             data-testid="ios-file-download"
@@ -6930,7 +6932,7 @@ export default function ProcedureDetailScreen() {
                                           cbctViewUrl(t, f.filename),
                                         );
                                       } catch {
-                                        Alert.alert(
+                                        notify(
                                           "Error",
                                           "Could not open file",
                                         );
@@ -6978,7 +6980,7 @@ export default function ProcedureDetailScreen() {
                                     cbctViewUrl(t, procedure.cbct_file),
                                   );
                                 } catch (e) {
-                                  Alert.alert("Error", "Could not open file");
+                                  notify("Error", "Could not open file");
                                 }
                               }}
                               data-testid="cbct-file-download"
@@ -7166,12 +7168,12 @@ export default function ProcedureDetailScreen() {
                                     );
                                     setProcedure(res.data);
                                     setEditingField(null);
-                                    Alert.alert(
+                                    notify(
                                       "Saved",
                                       "Medical assessment updated",
                                     );
                                   } catch (e: any) {
-                                    Alert.alert(
+                                    notify(
                                       "Error",
                                       e.response?.data?.detail ||
                                         "Failed to save",
@@ -7399,7 +7401,7 @@ export default function ProcedureDetailScreen() {
                               const asaEditVal = editValues[asaKey] ?? asaVal;
                               const saveAsa = async () => {
                                 if (!asaEditVal) {
-                                  Alert.alert(
+                                  notify(
                                     "Missing",
                                     "Please select an ASA class",
                                   );
@@ -7421,12 +7423,12 @@ export default function ProcedureDetailScreen() {
                                   );
                                   setProcedure(res.data);
                                   setEditingField(null);
-                                  Alert.alert(
+                                  notify(
                                     "Saved",
                                     "ASA classification updated",
                                   );
                                 } catch (e: any) {
-                                  Alert.alert(
+                                  notify(
                                     "Error",
                                     e.response?.data?.detail ||
                                       "Failed to save",
@@ -9553,7 +9555,7 @@ export default function ProcedureDetailScreen() {
                                                 f.filename,
                                               );
                                             } catch {
-                                              Alert.alert(
+                                              notify(
                                                 "Error",
                                                 "Could not open file",
                                               );
@@ -9695,7 +9697,7 @@ export default function ProcedureDetailScreen() {
                                                 .filename,
                                             );
                                           } catch {
-                                            Alert.alert(
+                                            notify(
                                               "Error",
                                               "Could not open file",
                                             );
@@ -10914,7 +10916,7 @@ export default function ProcedureDetailScreen() {
                                               f.filename,
                                             );
                                           } catch {
-                                            Alert.alert(
+                                            notify(
                                               "Error",
                                               "Could not open file",
                                             );
@@ -12337,7 +12339,7 @@ export default function ProcedureDetailScreen() {
                   keeps the card visually compact for repeat visits. */}
                                 <TouchableOpacity accessibilityRole="button"
                                   onPress={() =>
-                                    Alert.alert(
+                                    notify(
                                       "Lab Prescription",
                                       "Generate the lab slip anytime to share with the laboratory. Lab slip is auto built from the saved information.",
                                     )
@@ -13397,6 +13399,7 @@ export default function ProcedureDetailScreen() {
           transparent
           onRequestClose={() => setShowInchargeConsentEdit(false)}
         >
+<ToastHost />
           <View
             style={{
               flex: 1,
@@ -13516,6 +13519,7 @@ export default function ProcedureDetailScreen() {
           transparent
           onRequestClose={() => setShowEditHistory(false)}
         >
+<ToastHost />
           <View
             style={{
               flex: 1,
@@ -13811,7 +13815,7 @@ export default function ProcedureDetailScreen() {
                       });
                       await loadProcedure();
                     } catch (e: any) {
-                      Alert.alert(
+                      notify(
                         "Error",
                         e.response?.data?.detail ||
                           "Failed to generate summary",
@@ -13899,6 +13903,7 @@ export default function ProcedureDetailScreen() {
 
         {/* AI Chat Modal */}
         <Modal visible={aiChatVisible} animationType="slide" transparent>
+<ToastHost />
           <View
             style={{
               flex: 1,

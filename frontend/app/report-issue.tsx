@@ -6,7 +6,7 @@
  * (screenshot blocking is off app-wide, see app/_layout.tsx).
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +16,7 @@ import api from '../utils/api';
 import { appVersionLabel } from '../utils/appVersion';
 import { safeLaunchLibrary } from '../utils/safePicker';
 import { uploadErrorMessage } from '../utils/consentUpload';
+import { notify } from '../utils/toast';
 
 const CATEGORIES = [
   { key: 'not_working', label: 'Something isn’t working', icon: 'bug-outline' },
@@ -76,21 +77,21 @@ export default function ReportIssueScreen() {
           setShots((prev) => prev.map((s, j) => (j === start + i ? { ...s, filename: res.data.filename, uploading: false } : s)));
         } catch (err) {
           setShots((prev) => prev.filter((_, j) => j !== start + i));
-          Alert.alert('Screenshot not added', uploadErrorMessage(err, 'Could not upload the screenshot'));
+          notify('Screenshot not added', uploadErrorMessage(err, 'Could not upload the screenshot'));
         }
       }));
     } catch (err: any) {
-      Alert.alert('Photos unavailable', err?.message || 'Could not open your photos.');
+      notify('Photos unavailable', err?.message || 'Could not open your photos.');
     }
   };
 
   const submit = async () => {
     if (description.trim().length < 10) {
-      Alert.alert('Tell us a bit more', 'Please describe the problem in at least a sentence.');
+      notify('Tell us a bit more', 'Please describe the problem in at least a sentence.');
       return;
     }
     if (shots.some((s) => s.uploading)) {
-      Alert.alert('Please wait', 'Screenshots are still uploading.');
+      notify('Please wait', 'Screenshots are still uploading.');
       return;
     }
     setSubmitting(true);
@@ -107,9 +108,9 @@ export default function ReportIssueScreen() {
       setDescription('');
       setShots([]);
       loadMine();
-      Alert.alert('Thank you', 'Your report has been sent to the Implanr team. You can follow its status below.');
+      notify('Thank you', 'Your report has been sent to the Implanr team. You can follow its status below.');
     } catch (err: any) {
-      Alert.alert('Not sent', err?.response?.data?.detail || 'Could not send your report. Please try again.');
+      notify('Not sent', err?.response?.data?.detail || 'Could not send your report. Please try again.');
     } finally {
       setSubmitting(false);
     }

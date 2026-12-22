@@ -2,12 +2,13 @@
  * Research Module — synopsis / dissertation editor + export (S19/S20, D3).
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import api from '../../../utils/api';
 import { downloadAuthenticated } from '../../../utils/csvDownload';
 import { Card, Field, Loading, PrimaryButton, ScreenHeader, SectionTitle, errText, u } from '../../../components/research/ResearchUI';
+import { notify } from '../../../utils/toast';
 
 const FREE: { key: string; label: string; hint: string }[] = [
   { key: 'introduction', label: 'Introduction', hint: 'Background and rationale (≈300–500 words).' },
@@ -27,15 +28,15 @@ export default function SynopsisEditor() {
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState<string | null>(null);
 
-  useEffect(() => { api.get(`/research/studies/${id}`).then(r => { setStudy(r.data); setSyn(r.data.synopsis || {}); }).catch(e => Alert.alert('Error', errText(e))); }, [id]);
+  useEffect(() => { api.get(`/research/studies/${id}`).then(r => { setStudy(r.data); setSyn(r.data.synopsis || {}); }).catch(e => notify('Error', errText(e))); }, [id]);
   if (!study) return <Loading />;
   const canEdit = ['pi', 'guide', 'co_investigator'].some(r => study.my_roles.includes(r));
   const set = (k: string) => (v: string) => setSyn(s => ({ ...s, [k]: v }));
 
   const save = async () => {
     setSaving(true);
-    try { const r = await api.put(`/research/studies/${id}/synopsis`, syn); setSyn(r.data); Alert.alert('Saved', 'Synopsis text saved.'); }
-    catch (e) { Alert.alert('Could not save', errText(e)); } finally { setSaving(false); }
+    try { const r = await api.put(`/research/studies/${id}/synopsis`, syn); setSyn(r.data); notify('Saved', 'Synopsis text saved.'); }
+    catch (e) { notify('Could not save', errText(e)); } finally { setSaving(false); }
   };
   const doExport = async (fmt: 'docx' | 'pdf') => {
     setExporting(fmt);

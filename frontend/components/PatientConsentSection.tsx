@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import api from '../utils/api';
@@ -7,6 +7,7 @@ import { showUploadPicker } from '../utils/uploadPicker';
 import { uploadConsentFile, consentUploadError } from '../utils/consentUpload';
 import { downloadConsentTemplate, printConsentTemplate } from '../utils/consentPdf';
 import ExportPrintMenu from './ExportPrintMenu';
+import { notify } from '../utils/toast';
 
 type PendingCase = {
   id: string;
@@ -60,9 +61,9 @@ export function PatientConsentSection({ router }: { router: any }) {
       await uploadConsentFile(id, picked);
       // Remove from list on success
       setCases(prev => prev.filter(c => c.id !== id));
-      Alert.alert('Uploaded', 'Patient consent form uploaded. Phase 2 is now unlocked for this case.');
+      notify('Uploaded', 'Patient consent form uploaded. Phase 2 is now unlocked for this case.');
     } catch (err: any) {
-      Alert.alert('Upload Failed', consentUploadError(err));
+      notify('Upload Failed', consentUploadError(err));
     } finally {
       setUploadingId(null);
     }

@@ -10,6 +10,8 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../../../utils/api';
 import { RC, Card, Chip, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, Timepoint, Variable, ANCHOR_LABEL, errText, u } from '../../../components/research/ResearchUI';
 import { CARD_ROLE } from '../../../utils/a11y';
+import { notify } from '../../../utils/toast';
+import ToastHost from '../../../components/ToastHost';
 
 const blankTp = (): Timepoint => ({ key: '', label: '', anchor_event: 'placement_date', anchor_variable_key: null, offset_days: 0, window_before_days: 0, window_after_days: 7, is_baseline: false, variables: [] });
 
@@ -25,7 +27,7 @@ export default function ScheduleEditor() {
     api.get(`/research/studies/${id}`).then(s => {
       setTps(s.data.timepoints || []); setVars(s.data.variables || []);
       if (s.data.status !== 'draft') setLocked(new Set(s.data.timepoints.map((t: Timepoint) => t.key)));
-    }).catch(e => Alert.alert('Error', errText(e)));
+    }).catch(e => notify('Error', errText(e)));
   }, [id]);
 
   const save = async (list: Timepoint[]) => {
@@ -33,16 +35,16 @@ export default function ScheduleEditor() {
     try {
       const s = await api.put(`/research/studies/${id}`, { timepoints: list });
       setTps(s.data.timepoints);
-      if (s.data.protocol_errors?.length) Alert.alert('Saved — check these', s.data.protocol_errors.join('\n'));
-    } catch (e) { Alert.alert('Could not save', errText(e)); } finally { setSaving(false); }
+      if (s.data.protocol_errors?.length) notify('Saved — check these', s.data.protocol_errors.join('\n'));
+    } catch (e) { notify('Could not save', errText(e)); } finally { setSaving(false); }
   };
 
   const commit = () => {
     if (!editing || !tps) return;
     const t = { ...editing.t };
     t.key = (t.key || t.label).toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').replace(/^(\d)/, 'm$1');
-    if (!t.key) { Alert.alert('Missing', 'Timepoint needs a label.'); return; }
-    if (tps.some((x, i) => x.key === t.key && i !== editing.idx)) { Alert.alert('Duplicate key', `'${t.key}' already exists.`); return; }
+    if (!t.key) { notify('Missing', 'Timepoint needs a label.'); return; }
+    if (tps.some((x, i) => x.key === t.key && i !== editing.idx)) { notify('Duplicate key', `'${t.key}' already exists.`); return; }
     let list = editing.idx < 0 ? [...tps, t] : tps.map((x, i) => (i === editing.idx ? t : x));
     if (t.is_baseline) list = list.map(x => (x.key === t.key ? x : { ...x, is_baseline: false }));
     setEditing(null);
@@ -51,7 +53,7 @@ export default function ScheduleEditor() {
 
   const remove = (idx: number) => {
     if (!tps) return;
-    if (locked.has(tps[idx].key)) { Alert.alert('Protocol active', 'Existing timepoints cannot be removed after activation.'); return; }
+    if (locked.has(tps[idx].key)) { notify('Protocol active', 'Existing timepoints cannot be removed after activation.'); return; }
     Alert.alert('Remove timepoint?', tps[idx].label, [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => save(tps.filter((_, i) => i !== idx)) }]);
   };
 
@@ -86,6 +88,7 @@ export default function ScheduleEditor() {
       </ScrollView>
 
       <Modal visible={!!editing} animationType="slide" onRequestClose={() => setEditing(null)}>
+<ToastHost />
         {editing && (
           <SafeAreaView style={u.container} edges={['bottom']}>
             <ScreenHeader title={editing.idx < 0 ? 'New timepoint' : 'Edit timepoint'} onBack={() => setEditing(null)}

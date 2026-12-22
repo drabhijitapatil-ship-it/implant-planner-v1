@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, View, Text, StyleSheet, TouchableOpacity, Image, Alert, ActivityIndicator, PanResponder, useWindowDimensions } from 'react-native';
+import { Modal, View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator, PanResponder, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CasePhoto, photoApi, photoFileUrl, editSignature } from '../../utils/casePhotos';
 import CropOverlay, { CropRect, toOriginalCrop } from './CropOverlay';
+import { notify } from '../../utils/toast';
+import ToastHost from '../ToastHost';
 
 interface Props {
   visible: boolean;
@@ -88,7 +90,7 @@ export default function PhotoViewerModal({ visible, procedureId, photo, token, c
       onSaved(updated);
       setSig(editSignature(updated));
     } catch (e: any) {
-      Alert.alert('Could not save', e?.response?.data?.detail || 'Try again');
+      notify('Could not save', e?.response?.data?.detail || 'Try again');
     } finally { setSaving(false); }
   };
 
@@ -116,6 +118,7 @@ export default function PhotoViewerModal({ visible, procedureId, photo, token, c
 
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={onClose}>
+<ToastHost />
       <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]} testID="photo-viewer">
         <View style={styles.topBar}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.iconBtn} testID="viewer-close"><Ionicons name="close" size={26} color="#FFF" /></TouchableOpacity>

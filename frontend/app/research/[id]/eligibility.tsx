@@ -3,12 +3,14 @@
  * Each rule = include/exclude × (query group of flat conditions | checklist item).
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, StyleSheet, TextInput, Modal, FlatList } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput, Modal, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../../utils/api';
 import { RC, Card, Chip, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, Rule, OP_LABEL, errText, u } from '../../../components/research/ResearchUI';
+import { notify } from '../../../utils/toast';
+import ToastHost from '../../../components/ToastHost';
 
 type Cond = { field: string; op: string; value: any };
 type RegField = { path: string; label: string; level: string; data_type: string; unit?: string; options?: { code: string; label: string }[] | null; phase: number };
@@ -28,7 +30,7 @@ export default function EligibilityEditor() {
   useEffect(() => {
     Promise.all([api.get(`/research/studies/${id}`), api.get('/research/registry'), api.get(`/research/studies/${id}/feasibility`)])
       .then(([s, r, f]) => { setRules(s.data.eligibility || []); setRegistry(r.data.fields); setFeas(f.data); })
-      .catch(e => Alert.alert('Error', errText(e)));
+      .catch(e => notify('Error', errText(e)));
   }, [id]);
 
   const regMap = useMemo(() => Object.fromEntries(registry.map(f => [f.path, f])), [registry]);
@@ -48,10 +50,10 @@ export default function EligibilityEditor() {
         ? { ...r, query: { [grp(r)]: conds(r).map(c => ({ ...c, value: normaliseValue(c, regMap[c.field]) })) } }
         : r);
       const s = await api.put(`/research/studies/${id}`, { eligibility: clean });
-      if (s.data.protocol_errors?.length) Alert.alert('Saved with warnings', s.data.protocol_errors.join('\n'));
+      if (s.data.protocol_errors?.length) notify('Saved with warnings', s.data.protocol_errors.join('\n'));
       const f = await api.get(`/research/studies/${id}/feasibility`);
       setFeas(f.data);
-    } catch (e) { Alert.alert('Could not save', errText(e)); } finally { setSaving(false); }
+    } catch (e) { notify('Could not save', errText(e)); } finally { setSaving(false); }
   }, [rules, id, regMap]);
 
   if (!rules) return <Loading />;
@@ -159,6 +161,7 @@ export default function EligibilityEditor() {
       </ScrollView>
 
       <Modal visible={!!picker} animationType="slide" onRequestClose={() => setPicker(null)}>
+<ToastHost />
         <SafeAreaView style={u.container} edges={['bottom']}>
           <ScreenHeader title="Pick a case field" subtitle="Case Field Registry — Phase 1–5" onBack={() => setPicker(null)} />
           <View style={{ padding: 12 }}>

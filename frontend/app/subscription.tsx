@@ -1,25 +1,15 @@
 import { Redirect } from 'expo-router';
 import { HIDE_COMMERCE } from '../utils/storePolicy';
 import React, { useCallback, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ActivityIndicator,
-  RefreshControl,
-  useWindowDimensions,
-  Platform,
-  TouchableOpacity,
-  Modal,
-  Alert,
-  KeyboardAvoidingView,
-} from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, RefreshControl, useWindowDimensions, Platform, TouchableOpacity, Modal, KeyboardAvoidingView } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import api from '../utils/api';
 import CenteredHeader from '../components/CenteredHeader';
+import { notify } from '../utils/toast';
+import ToastHost from '../components/ToastHost';
 
 /**
  * Org member's own view of their subscription — reachable from Profile
@@ -180,13 +170,13 @@ function SubscriptionScreen() {
       const res = await api.get('/subscription-plans/available');
       setAvailablePlans(res.data?.plans || []);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to load available plans');
+      notify('Error', e?.response?.data?.detail || 'Failed to load available plans');
     }
   };
 
   const submitUpgradeRequest = async () => {
     if (!selectedPlanKey) {
-      Alert.alert('Error', 'Pick a plan to request');
+      notify('Error', 'Pick a plan to request');
       return;
     }
     setSubmittingRequest(true);
@@ -196,10 +186,10 @@ function SubscriptionScreen() {
         billing_cycle: billingCycle,
       });
       setShowUpgradeModal(false);
-      Alert.alert('Request Sent', res.data?.message || 'Your upgrade request has been sent to your platform admin.');
+      notify('Request Sent', res.data?.message || 'Your upgrade request has been sent to your platform admin.');
       load();
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to send upgrade request');
+      notify('Error', e?.response?.data?.detail || 'Failed to send upgrade request');
     } finally {
       setSubmittingRequest(false);
     }
@@ -211,7 +201,7 @@ function SubscriptionScreen() {
       await api.post('/organizations/me/subscription/cancel-request');
       load();
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to cancel request');
+      notify('Error', e?.response?.data?.detail || 'Failed to cancel request');
     } finally {
       setCancellingRequest(false);
     }
@@ -536,6 +526,7 @@ function SubscriptionScreen() {
       )}
 
       <Modal visible={showUpgradeModal} animationType="slide" transparent onRequestClose={() => setShowUpgradeModal(false)}>
+<ToastHost />
         <KeyboardAvoidingView style={s.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <View style={s.modalContent} data-testid="upgrade-request-modal">
             <ScrollView showsVerticalScrollIndicator={false}>

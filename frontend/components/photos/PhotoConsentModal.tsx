@@ -3,6 +3,8 @@ import { Modal, View, Text, StyleSheet, TouchableOpacity, Switch, TextInput, Ale
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PhotoConsent, photoApi } from '../../utils/casePhotos';
+import { notify } from '../../utils/toast';
+import ToastHost from '../ToastHost';
 
 interface Props {
   visible: boolean;
@@ -40,12 +42,13 @@ export default function PhotoConsentModal({ visible, procedureId, consent, canEd
       onSaved(c);
       onClose();
     } catch (e: any) {
-      Alert.alert('Could not save consent', e?.response?.data?.detail || 'Try again');
+      notify('Could not save consent', e?.response?.data?.detail || 'Try again');
     } finally { setSaving(false); }
   };
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+<ToastHost />
       <View style={styles.backdrop}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss" style={{ flex: 1 }} onPress={onClose} activeOpacity={1} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]} testID="photo-consent-modal">

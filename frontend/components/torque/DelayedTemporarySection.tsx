@@ -2,9 +2,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
-import { showAlert, showConfirm } from '../../utils/showAlert';
+import { showConfirm } from '../../utils/showAlert';
 import TorqueSection, { styles } from './TorqueSection';
 import ProvisionalProsthesisPicker from '../ProvisionalProsthesisPicker';
+import { notify } from '../../utils/toast';
 
 const STATUS: Record<string, string> = { draft: 'Draft (released with Phase 3)', submitted: 'Awaiting approval', approved: 'Approved', returned: 'Returned' };
 
@@ -19,8 +20,8 @@ export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: 
   useEffect(() => { load().catch(() => setErr(true)); }, [load]);
 
   const add = async () => {
-    if (!form?.type || !form.fdis.length) return showAlert('Delayed temporary', 'Choose the temporary prosthesis and at least one implant');
-    if (form.type === 'Other' && !(form.other || '').trim()) return showAlert('Delayed temporary', 'Describe the temporary prosthesis');
+    if (!form?.type || !form.fdis.length) return notify('Delayed temporary', 'Choose the temporary prosthesis and at least one implant');
+    if (form.type === 'Other' && !(form.other || '').trim()) return notify('Delayed temporary', 'Describe the temporary prosthesis');
     const temporaryType = form.type === 'Other' ? `Other: ${(form.other || '').trim()}` : form.type;
     setBusy(true);
     try {
@@ -29,14 +30,14 @@ export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: 
       else await api.post(`/procedures/${procedureId}/delayed-temporaries`, body);
       setForm(null); await load(); onTorqueSaved?.();
     }
-    catch (e: any) { showAlert('Could not save', e?.response?.data?.detail || 'Try again'); } finally { setBusy(false); }
+    catch (e: any) { notify('Could not save', e?.response?.data?.detail || 'Try again'); } finally { setBusy(false); }
   };
   const review = async (id: string, action: string) => {
     try { await api.post(`/procedures/${procedureId}/delayed-temporaries/${id}/review`, { action, note }); setNote(''); await load(); onTorqueSaved?.(); }
-    catch (e: any) { showAlert('Could not update', e?.response?.data?.detail || 'Try again'); }
+    catch (e: any) { notify('Could not update', e?.response?.data?.detail || 'Try again'); }
   };
   const remove = (id: string) => showConfirm('Delete this delayed temporary?', 'Its torque records and the loading date it set will be removed.', async () => {
-    try { await api.delete(`/procedures/${procedureId}/delayed-temporaries/${id}`); await load(); onTorqueSaved?.(); } catch (e: any) { showAlert('Could not delete', e?.response?.data?.detail || 'Try again'); }
+    try { await api.delete(`/procedures/${procedureId}/delayed-temporaries/${id}`); await load(); onTorqueSaved?.(); } catch (e: any) { notify('Could not delete', e?.response?.data?.detail || 'Try again'); }
   });
 
   if (err && !data) return <TouchableOpacity accessibilityRole="button" style={styles.wrap} testID="dt-retry" onPress={() => { setErr(false); load().catch(() => setErr(true)); }}><Text style={styles.warn}>Could not load delayed temporaries — tap to retry</Text></TouchableOpacity>;

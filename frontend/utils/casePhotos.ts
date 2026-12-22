@@ -6,6 +6,7 @@ import api, { getToken } from './api';
 import { BACKEND_URL } from './config';
 import { appendFile, uploadForm } from '../src/utils/upload';
 import { safeLaunchCamera, safeLaunchLibrary } from './safePicker';
+import { notify } from './toast';
 
 export type TabKey = 'occ' | 'lat' | 'eo' | 'rad';
 
@@ -122,7 +123,7 @@ export function pickPhotos(allowMultiple = true): Promise<PickedImage[]> {
         if (res.canceled) return resolve([]);
         resolve(res.assets.map((a, i) => ({ uri: a.uri, name: a.fileName || `photo_${Date.now()}_${i}.jpg`, source: 'device_gallery' as const })));
       } catch (e: any) {
-        Alert.alert('Could not open photo library', e?.message || 'Try again');
+        notify('Could not open photo library', e?.message || 'Try again');
         resolve([]);
       }
     };
@@ -133,7 +134,7 @@ export function pickPhotos(allowMultiple = true): Promise<PickedImage[]> {
         if (res.canceled) return resolve([]);
         resolve(res.assets.map((a) => ({ uri: a.uri, name: a.fileName || `camera_${Date.now()}.jpg`, source: 'camera' as const })));
       } catch (e: any) {
-        Alert.alert('Could not open camera', e?.message || 'Try again');
+        notify('Could not open camera', e?.message || 'Try again');
         resolve([]);
       }
     };
@@ -143,7 +144,7 @@ export function pickPhotos(allowMultiple = true): Promise<PickedImage[]> {
         if (res.canceled) return resolve([]);
         resolve(res.assets.map((a, i) => ({ uri: a.uri, name: a.name || `file_${Date.now()}_${i}.jpg`, source: 'device_files' as const })));
       } catch (e: any) {
-        Alert.alert('Could not open files', e?.message || 'Try again');
+        notify('Could not open files', e?.message || 'Try again');
         resolve([]);
       }
     };

@@ -4,11 +4,12 @@
  * for the owner, faculty approve/reject actions, and submitted-data readback.
  */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, StyleSheet, Alert, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, StyleSheet, ActivityIndicator, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import api, { getAuthFileUrl } from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
+import { notify } from '../utils/toast';
 
 const STATUS_META: Record<string, { label: string; bg: string; fg: string }> = {
   step1_pending: { label: 'Step 1 — Pre-procedure Pending', bg: '#ECEFF1', fg: '#546E7A' },
@@ -56,7 +57,7 @@ export default function AugmentationSection({ procedure, onChanged }: { procedur
 
   const act = async (action: 'approve' | 'reject') => {
     if (action === 'reject' && !rejectReason.trim()) {
-      Alert.alert('Reason required', 'Please enter a reason for rejection.');
+      notify('Reason required', 'Please enter a reason for rejection.');
       return;
     }
     setActing(true);
@@ -66,11 +67,11 @@ export default function AugmentationSection({ procedure, onChanged }: { procedur
         comment: comment.trim() || undefined,
         rejection_reason: action === 'reject' ? rejectReason.trim() : undefined,
       });
-      Alert.alert(action === 'approve' ? 'Approved' : 'Rejected', res.data?.message || 'Done');
+      notify(action === 'approve' ? 'Approved' : 'Rejected', res.data?.message || 'Done');
       setComment(''); setRejectReason(''); setShowReject(false);
       onChanged();
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Action failed');
+      notify('Error', e?.response?.data?.detail || 'Action failed');
     } finally { setActing(false); }
   };
 
@@ -188,7 +189,7 @@ export default function AugmentationSection({ procedure, onChanged }: { procedur
                           try {
                             const url = await getAuthFileUrl(f.filename);
                             await Linking.openURL(url);
-                          } catch { Alert.alert('Error', 'Could not open CBCT file'); }
+                          } catch { notify('Error', 'Could not open CBCT file'); }
                         }}
                         testID={`aug-step1-view-cbct-${i}`}>
                         <Ionicons name="scan-outline" size={15} color="#1565C0" />
@@ -241,7 +242,7 @@ export default function AugmentationSection({ procedure, onChanged }: { procedur
                           try {
                             const url = await getAuthFileUrl(f.filename);
                             await Linking.openURL(url);
-                          } catch { Alert.alert('Error', 'Could not open CBCT file'); }
+                          } catch { notify('Error', 'Could not open CBCT file'); }
                         }}
                         testID={`aug-step3-view-cbct-${i}`}>
                         <Ionicons name="scan-outline" size={15} color="#1565C0" />

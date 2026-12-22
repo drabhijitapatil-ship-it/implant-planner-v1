@@ -2,7 +2,7 @@
 // with their screenshots. Screenshot files are served only to the reporter
 // and super admins (backend serve_upload).
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Linking, RefreshControl, Alert, Image, Modal, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Linking, RefreshControl, Image, Modal, TextInput } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +10,8 @@ import { useFocusEffect } from 'expo-router';
 import api, { getAuthFileUrl } from '../../utils/api';
 import CenteredHeader from '../../components/CenteredHeader';
 import { formatISTDate, formatISTTime } from '../../utils/istTime';
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 const STATUSES = ['new', 'in_progress', 'resolved', 'closed'] as const;
 const STATUS_META: Record<string, { label: string; fg: string; bg: string }> = {
@@ -66,7 +68,7 @@ export default function IssueReportsScreen() {
         return body.status && filter !== 'all' ? next.filter((r) => r.id !== id) : next;
       });
     } catch (e: any) {
-      Alert.alert('Could not update', e?.response?.data?.detail || 'Please try again');
+      notify('Could not update', e?.response?.data?.detail || 'Please try again');
     }
   };
 
@@ -134,6 +136,7 @@ export default function IssueReportsScreen() {
       )}
 
       <Modal visible={!!viewer} transparent animationType="fade" onRequestClose={() => setViewer(null)}>
+<ToastHost />
         <TouchableOpacity accessibilityRole="button" style={s.viewer} activeOpacity={1} onPress={() => setViewer(null)}>
           {!!viewer && <Image source={{ uri: viewer }} style={s.viewerImg} resizeMode="contain" />}
           <Text style={s.viewerHint}>Tap to close</Text>
@@ -141,6 +144,7 @@ export default function IssueReportsScreen() {
       </Modal>
 
       <Modal visible={!!noteFor} transparent animationType="slide" onRequestClose={() => setNoteFor(null)}>
+<ToastHost />
         <View style={s.noteWrap}>
           <View style={s.noteSheet}>
             <Text style={s.noteTitle}>Note to the user</Text>

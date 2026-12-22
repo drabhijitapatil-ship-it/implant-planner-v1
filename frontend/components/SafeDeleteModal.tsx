@@ -1,19 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  Modal,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
+import { View, Text, Modal, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
 import { THEME } from '../constants/theme';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 interface SafeDeleteModalProps {
   visible: boolean;
@@ -48,7 +39,7 @@ export default function SafeDeleteModal({
 
   const handleDelete = async () => {
     if (!procedureId) {
-      Alert.alert('Error', 'Missing case ID');
+      notify('Error', 'Missing case ID');
       return;
     }
     if (!isMatch || isDeleting) return;
@@ -56,11 +47,11 @@ export default function SafeDeleteModal({
     setIsDeleting(true);
     try {
       await api.delete(`/procedures/${procedureId}`);
-      Alert.alert('Done', 'Case deleted successfully');
+      notify('Done', 'Case deleted successfully');
       onSuccess(procedureId);
       onClose();
     } catch (error: any) {
-      Alert.alert(
+      notify(
         'Error',
         error.response?.data?.detail || 'Failed to delete case',
       );
@@ -76,6 +67,7 @@ export default function SafeDeleteModal({
       animationType="fade"
       onRequestClose={onClose}
     >
+<ToastHost />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.overlay}

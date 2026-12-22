@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, router } from 'expo-router';
 import api from '../../../utils/api';
 import CenteredHeader from '../../../components/CenteredHeader';
+import { notify } from '../../../utils/toast';
 
 /**
  * Super-admin editor for a dental college's department licences
@@ -63,7 +64,7 @@ export default function CollegeLicencesScreen() {
           setNegotiated(cfg.negotiated_discount ? String(Math.round(cfg.negotiated_discount * 100)) : '');
         }
       } catch (e: any) {
-        Alert.alert('Could not load', e?.response?.data?.detail || 'Please try again');
+        notify('Could not load', e?.response?.data?.detail || 'Please try again');
       } finally {
         setLoading(false);
       }
@@ -105,7 +106,7 @@ export default function CollegeLicencesScreen() {
 
   const save = () => {
     const body = payload();
-    if (!body.licences.length) return Alert.alert('Add a licence', 'Enter at least one department with its PG students.');
+    if (!body.licences.length) return notify('Add a licence', 'Enter at least one department with its PG students.');
     Alert.alert(
       'Apply these licences?',
       `${quote?.licence_count} licence(s), ${quote?.total_pg_students} PGs — ${inr(quote?.net_annual_fee)}/year excl GST. ` +
@@ -120,7 +121,7 @@ export default function CollegeLicencesScreen() {
               await api.put(`/organizations/${id}/licences`, body);
               router.back();
             } catch (e: any) {
-              Alert.alert('Could not save', typeof e?.response?.data?.detail === 'string' ? e.response.data.detail : 'Please try again');
+              notify('Could not save', typeof e?.response?.data?.detail === 'string' ? e.response.data.detail : 'Please try again');
             } finally {
               setSaving(false);
             }

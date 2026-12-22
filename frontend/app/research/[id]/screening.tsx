@@ -3,12 +3,14 @@
  * Retrospective pull of the caller's cases; per-rule pass / fail / unknown.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, Alert, StyleSheet, TextInput, Modal, ScrollView } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, TextInput, Modal, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../../utils/api';
 import { RC, Chip, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, Segmented, Empty, errText, u } from '../../../components/research/ResearchUI';
+import { notify } from '../../../utils/toast';
+import ToastHost from '../../../components/ToastHost';
 
 type Filter = 'all' | 'eligible' | 'needs_review' | 'excluded';
 const RES_STYLE: Record<string, { c: string; b: string; l: string }> = {
@@ -37,7 +39,7 @@ export default function Screening() {
     try {
       const [c, s] = await Promise.all([api.get(`/research/studies/${id}/candidates`, { params: { limit: 200, search } }), api.get(`/research/studies/${id}`)]);
       setData(c.data); setStudy(s.data);
-    } catch (e) { Alert.alert('Error', errText(e)); }
+    } catch (e) { notify('Error', errText(e)); }
   }, [id, search]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
 
@@ -59,22 +61,22 @@ export default function Screening() {
         await api.post(`/research/studies/${id}/screening/exclude`, { procedure_id: sheet.procedure_id, tooth_number: sheet.tooth_number, reason: excludeReason });
       } else if (mode === 'request') {
         await api.post(`/research/studies/${id}/inclusion-requests`, { procedure_id: sheet.procedure_id, tooth_number: sheet.tooth_number, message, override_reason: override });
-        Alert.alert('Request sent', `The treating clinician${sheet.treating?.supervisor_name ? 's' : ''} (${[sheet.treating?.student_name, sheet.treating?.supervisor_name].filter(Boolean).join(', ')}) have been notified. The case is enrolled automatically once they confirm the patient's consent.`);
+        notify('Request sent', `The treating clinician${sheet.treating?.supervisor_name ? 's' : ''} (${[sheet.treating?.student_name, sheet.treating?.supervisor_name].filter(Boolean).join(', ')}) have been notified. The case is enrolled automatically once they confirm the patient's consent.`);
       } else {
         const r = await api.post(`/research/studies/${id}/enrol`, {
           procedure_id: sheet.procedure_id, tooth_number: sheet.tooth_number, checklist_ticked: ticks, consent_confirmed: consent,
           consent_method: consentMethod, consent_language: consentLang, override_reason: override,
         });
         const also = r.data.also_in_studies?.length ? `\n\nNote: this site is also enrolled in ${r.data.also_in_studies.join(', ')} — coordinate radiograph timing (BR-12).` : '';
-        Alert.alert('Enrolled', `Subject code ${r.data.subject_code}. ${r.data.forms.length} visit forms scheduled.${also}`);
+        notify('Enrolled', `Subject code ${r.data.subject_code}. ${r.data.forms.length} visit forms scheduled.${also}`);
       }
       setSheet(null); load();
-    } catch (e) { Alert.alert(mode === 'request' ? 'Request not sent' : 'Not enrolled', errText(e)); } finally { setBusy(false); }
+    } catch (e) { notify(mode === 'request' ? 'Request not sent' : 'Not enrolled', errText(e)); } finally { setBusy(false); }
   };
 
   const unexclude = async (row: any) => {
     try { await api.delete(`/research/studies/${id}/screening/exclude`, { params: { procedure_id: row.procedure_id, tooth_number: row.tooth_number } }); load(); }
-    catch (e) { Alert.alert('Error', errText(e)); }
+    catch (e) { notify('Error', errText(e)); }
   };
 
   const renderRow = ({ item: r }: { item: any }) => {
@@ -151,6 +153,7 @@ export default function Screening() {
         ListEmptyComponent={<Empty icon="search-outline" title="No candidate sites" body={`${data.summary.enrolled} already enrolled. ${dept ? 'Cases must be submitted (not draft).' : 'Cases must be submitted (not draft) and within your clinical access.'}`} />} />
 
       <Modal visible={!!sheet} animationType="slide" transparent onRequestClose={() => setSheet(null)}>
+<ToastHost />
         <View style={s.overlay}>
           <View style={s.sheet}>
             <View style={u.row}>

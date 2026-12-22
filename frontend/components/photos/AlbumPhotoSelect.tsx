@@ -3,9 +3,10 @@ import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator } fr
 import { Ionicons } from '@expo/vector-icons';
 import Sortable from 'react-native-sortables';
 import api from '../../utils/api';
-import { showAlert } from '../../utils/showAlert';
+
 import { CasePhoto, photoFileUrl } from '../../utils/casePhotos';
 import PhotoLabelSheet from './PhotoLabelSheet';
+import { notify } from '../../utils/toast';
 
 type SelPhoto = CasePhoto & { selected: boolean; needs_label: boolean; album_label: string };
 interface SelGroup { key: string; phase: number; visit: { id: string; label: string; date?: string } | null; tabs: { key: string; name: string; photos: SelPhoto[] }[] }
@@ -39,7 +40,7 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
       groups.forEach((g) => g.tabs.forEach((t) => { if (t.photos.length) order[`${g.key}|${t.key}`] = t.photos.map((p) => p.id); }));
       const res = (await api.put(base, { deselected: flat.filter((p) => !p.selected).map((p) => p.id), order })).data;
       apply({ groups: res.groups, selected: res.selected, unlabelled_selected: res.unlabelled_selected, total: res.total });
-    } catch (e: any) { showAlert('Could not save selection', e?.response?.data?.detail || 'Try again'); await load(); }
+    } catch (e: any) { notify('Could not save selection', e?.response?.data?.detail || 'Try again'); await load(); }
     finally { setSaving(false); }
   };
 
@@ -58,7 +59,7 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
   };
   const openLabel = async (p: CasePhoto) => {
     try { setSection((await api.get(`/procedures/${procedureId}/photo-section`, { params: { phase: p.phase } })).data); setLabelFor(p); }
-    catch { showAlert('Label', 'Could not open the label sheet'); }
+    catch { notify('Label', 'Could not open the label sheet'); }
   };
 
   if (!data) return <ActivityIndicator color="#AD1457" style={{ marginVertical: 16 }} />;

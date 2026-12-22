@@ -11,6 +11,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 type Props = {
   procedureId: string;
@@ -41,7 +43,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
         }));
         setStudents(list);
       } catch (e: any) {
-        Alert.alert('Error', e?.response?.data?.detail || 'Unable to load students.');
+        notify('Error', e?.response?.data?.detail || 'Unable to load students.');
       } finally {
         setLoading(false);
       }
@@ -75,7 +77,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
         [{ text: 'OK', onPress: () => { onSubmitted?.(); onClose(); } }],
       );
     } catch (e: any) {
-      Alert.alert('Transfer failed', e?.response?.data?.detail || 'Unable to initiate transfer.');
+      notify('Transfer failed', e?.response?.data?.detail || 'Unable to initiate transfer.');
     } finally {
       setSubmitting(false);
     }
@@ -83,6 +85,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
 
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
+<ToastHost />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.backdrop}>
         <View style={s.card} data-testid="transfer-case-modal">
           <View style={s.headerRow}>

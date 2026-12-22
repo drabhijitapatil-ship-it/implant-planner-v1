@@ -19,6 +19,8 @@ import { Ionicons } from "@expo/vector-icons";
 import api from "../../utils/api";
 import { useAuth } from "../../contexts/AuthContext";
 import CenteredHeader from "../../components/CenteredHeader";
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 /**
  * Department management. Org admin only (user.is_admin) — a department
@@ -236,7 +238,7 @@ export default function DepartmentsScreen() {
   const handleSave = async () => {
     const name = nameInput.trim();
     if (!name) {
-      Alert.alert("Error", `${entityLabel} name is required`);
+      notify("Error", `${entityLabel} name is required`);
       return;
     }
     setSaving(true);
@@ -259,7 +261,7 @@ export default function DepartmentsScreen() {
       }
       loadDepartments();
     } catch (error: any) {
-      Alert.alert(
+      notify(
         "Error",
         error.response?.data?.detail || `Failed to save ${entityLabel.toLowerCase()}`,
       );
@@ -285,7 +287,7 @@ export default function DepartmentsScreen() {
               setShowModal(false);
               loadDepartments();
             } catch (error: any) {
-              Alert.alert(
+              notify(
                 "Error",
                 error.response?.data?.detail || `Failed to delete ${entityLabel.toLowerCase()}`,
               );
@@ -330,7 +332,7 @@ export default function DepartmentsScreen() {
       closeAssignPicker();
       loadIncharges(editingDept.id);
     } catch (error: any) {
-      Alert.alert(
+      notify(
         "Error",
         error.response?.data?.detail || "Failed to assign incharge",
       );
@@ -356,7 +358,7 @@ export default function DepartmentsScreen() {
               });
               loadIncharges(editingDept.id);
             } catch (error: any) {
-              Alert.alert(
+              notify(
                 "Error",
                 error.response?.data?.detail || "Failed to remove incharge",
               );
@@ -372,11 +374,11 @@ export default function DepartmentsScreen() {
     const name = newIncharge.name.trim();
     const email = newIncharge.email.trim();
     if (!name || !EMAIL_RE.test(email)) {
-      Alert.alert("Error", "A valid name and email are required");
+      notify("Error", "A valid name and email are required");
       return;
     }
     if (emailStatus === "exists") {
-      Alert.alert("Error", "A user with this email is already registered");
+      notify("Error", "A user with this email is already registered");
       return;
     }
     setAssigning(true);
@@ -392,14 +394,14 @@ export default function DepartmentsScreen() {
       closeNewInchargeForm();
       setNewIncharge({ name: "", email: "" });
       loadIncharges(editingDept.id);
-      Alert.alert(
+      notify(
         "Incharge Created",
         resp.data?.email_sent
           ? `${name} has been added as Implant In-Charge for ${editingDept.name}. Login credentials were emailed to them.`
           : `${name} has been added as Implant In-Charge for ${editingDept.name}. Credentials email failed — share this password manually: ${password}`,
       );
     } catch (error: any) {
-      Alert.alert(
+      notify(
         "Error",
         error.response?.data?.detail || "Failed to create incharge",
       );
@@ -513,6 +515,7 @@ export default function DepartmentsScreen() {
         transparent
         onRequestClose={() => setShowModal(false)}
       >
+<ToastHost />
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -784,6 +787,7 @@ export default function DepartmentsScreen() {
 
       {/* Assign an existing org-wide Implant In-Charge to editingDept */}
       <Modal visible={showAssignPicker} animationType="fade" transparent>
+<ToastHost />
         <TouchableOpacity accessible={false}
           style={styles.pickerOverlay}
           activeOpacity={1}
@@ -870,6 +874,7 @@ export default function DepartmentsScreen() {
 
       {/* Create a brand-new Implant In-Charge directly into editingDept */}
       <Modal visible={showNewInchargeForm} animationType="slide" transparent>
+<ToastHost />
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === "ios" ? "padding" : undefined}

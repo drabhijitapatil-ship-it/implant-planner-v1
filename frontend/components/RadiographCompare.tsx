@@ -1,21 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Image,
-  Modal,
-  Pressable,
-  Platform,
-  ActivityIndicator,
-  TextInput,
-  Alert,
-} from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Image, Modal, Pressable, Platform, ActivityIndicator, TextInput } from "react-native";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import { Ionicons } from "@expo/vector-icons";
 import api, { getAuthFileUrl } from "../utils/api";
 import { useAuth } from "../contexts/AuthContext";
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 const FULL_ARCH_TYPES = new Set(['All on 4', 'All on 6', 'All on X', 'Implant Overdenture']);
 
@@ -522,6 +512,7 @@ function FullScreenCompare({
       transparent={false}
       onRequestClose={onClose}
     >
+<ToastHost />
       <View style={s.modalRoot}>
         <View style={s.modalHeader}>
           <Text accessibilityRole="header" style={s.modalTitle} numberOfLines={1}>
@@ -615,14 +606,14 @@ function AINotesPanel({
 
   const onGenerate = async () => {
     if (!hasGeneratable) {
-      Alert.alert(
+      notify(
         "Both radiographs required",
         "Upload the post-delivery IOPA first, then generate AI notes.",
       );
       return;
     }
     if (blockedByPdf) {
-      Alert.alert(
+      notify(
         "Image required",
         "AI analysis needs a JPG/PNG radiograph. Re-upload the file as an image to use this feature.",
       );
@@ -645,7 +636,7 @@ function AINotesPanel({
       setDraft(fresh.edited || fresh.ai_generated || "");
       setDirty(false);
     } catch (e: any) {
-      Alert.alert(
+      notify(
         "AI generation failed",
         e?.response?.data?.detail ||
           "Could not generate AI notes. Please try again.",
@@ -657,7 +648,7 @@ function AINotesPanel({
 
   const onSave = async () => {
     if (!draft.trim()) {
-      Alert.alert("Empty note", "Cannot save an empty note.");
+      notify("Empty note", "Cannot save an empty note.");
       return;
     }
     setSaving(true);
@@ -673,7 +664,7 @@ function AINotesPanel({
       setNote(fresh);
       setDirty(false);
     } catch (e: any) {
-      Alert.alert(
+      notify(
         "Save failed",
         e?.response?.data?.detail ||
           "Could not save your edits. Please try again.",

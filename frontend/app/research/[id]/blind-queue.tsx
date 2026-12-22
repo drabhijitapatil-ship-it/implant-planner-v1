@@ -4,13 +4,14 @@
  * no patient, subject-code or timepoint labels; measurements are tagged "blinded".
  */
 import React, { useCallback, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, RefreshControl, StyleSheet, Alert } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, RefreshControl, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../../utils/api';
 import { RC, Chip, Empty, Loading, ScreenHeader, Variable, errText, u } from '../../../components/research/ResearchUI';
 import RadiographMeasure from '../../../components/research/RadiographMeasure';
+import { notify } from '../../../utils/toast';
 
 type Item = {
   enrolment_id: string; timepoint_key: string; slot: string; image: any; variables: Variable[]; locked: boolean;
@@ -27,7 +28,7 @@ export default function BlindQueue() {
 
   const load = useCallback(async () => {
     try { const r = await api.get(`/research/studies/${id}/blind-queue`); setData(r.data); }
-    catch (e) { Alert.alert('Error', errText(e)); } finally { setRefreshing(false); }
+    catch (e) { notify('Error', errText(e)); } finally { setRefreshing(false); }
   }, [id]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 

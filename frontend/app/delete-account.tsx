@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import api from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
+import { notify } from '../utils/toast';
 
 export default function DeleteAccountScreen() {
   const { user, logout } = useAuth();
@@ -30,10 +31,10 @@ export default function DeleteAccountScreen() {
       try { await logout(); } catch {}
       router.replace('/auth/login');
       setTimeout(() => {
-        Alert.alert('Account deleted', 'Your Implanr account and personal data have been permanently deleted.');
+        notify('Account deleted', 'Your Implanr account and personal data have been permanently deleted.');
       }, 300);
     } catch (e: any) {
-      Alert.alert('Could not delete account', e?.response?.data?.detail || 'Please try again.');
+      notify('Could not delete account', e?.response?.data?.detail || 'Please try again.');
       setBusy(false);
     }
   };

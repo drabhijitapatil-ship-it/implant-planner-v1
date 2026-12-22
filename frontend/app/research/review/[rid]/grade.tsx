@@ -3,12 +3,13 @@
  * Implanr suggests each downgrade from the analysis; the reviewer decides and writes the footnote.
  */
 import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, Alert } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import api from '../../../../utils/api';
 import { Card, Chip, Empty, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, errText, u, RC } from '../../../../components/research/ResearchUI';
 import { can, fmt } from '../../../../components/research/ReviewUI';
+import { notify } from '../../../../utils/toast';
 
 const DOMAINS = [['risk_of_bias', 'Risk of bias'], ['inconsistency', 'Inconsistency'], ['indirectness', 'Indirectness'], ['imprecision', 'Imprecision'], ['publication_bias', 'Publication bias']];
 const UPS = [['large_effect', 'Large effect'], ['dose_response', 'Dose–response'], ['plausible_confounding', 'Plausible confounding']];
@@ -29,14 +30,14 @@ export default function Grade() {
       const e: Record<string, any> = {};
       b.data.forEach((r: any) => { if (r.analysis) e[r.outcome.id] = { analysis_id: r.analysis.id, start: r.start, decisions: JSON.parse(JSON.stringify(r.decisions)) }; });
       setEdit(e);
-    } catch (err) { Alert.alert('Error', errText(err)); }
+    } catch (err) { notify('Error', errText(err)); }
   }, [rid]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   if (!rv || !rows) return <Loading />;
   const editable = can(rv.my_roles, 'analyse');
   const save = async (oid: string) => {
-    try { const r = await api.put(`/research/reviews/${rid}/grade/${oid}`, edit[oid]); Alert.alert('GRADE', `Certainty: ${r.data.certainty}`); load(); } catch (err) { Alert.alert('GRADE', errText(err)); }
+    try { const r = await api.put(`/research/reviews/${rid}/grade/${oid}`, edit[oid]); notify('GRADE', `Certainty: ${r.data.certainty}`); load(); } catch (err) { notify('GRADE', errText(err)); }
   };
   const setDec = (oid: string, k: string, patch: any) => setEdit(e => ({ ...e, [oid]: { ...e[oid], decisions: { ...e[oid].decisions, [k]: { ...(e[oid].decisions[k] || {}), ...patch } } } }));
 

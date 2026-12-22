@@ -11,17 +11,7 @@
  * chip version which was missing the HbA1c sub-field.
  */
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -35,6 +25,7 @@ import {
   AUGMENTATION_REASONS, BONE_DEFECT_SIDES, DEFECT_SEVERITY,
   MEDICAL_RISK_FACTORS, calculateMedicalRisk,
 } from '../../../constants/checklist';
+import { notify } from '../../../utils/toast';
 
 const HAEMATOLOGY_FIELDS = [
   { id: 'hb', label: 'Haemoglobin (Hb)', placeholder: 'e.g. 13.5', hint: 'g/dL' },
@@ -87,7 +78,7 @@ export default function AugmentationStep1() {
           setMedical(res.data.medical_assessment);
         }
       } catch (e: any) {
-        Alert.alert('Error', e?.response?.data?.detail || 'Failed to load case');
+        notify('Error', e?.response?.data?.detail || 'Failed to load case');
       } finally { setLoadingProc(false); }
     })();
   }, [id]);
@@ -111,7 +102,7 @@ export default function AugmentationStep1() {
     if (cbctFiles.filter(Boolean).length === 0) missing.push('Pre-operative CBCT report (at least one)');
     if (!medicalComplete) missing.push('Medical Assessment (all factors)');
     if (missing.length) {
-      Alert.alert('Incomplete', `Please complete:\n• ${missing.join('\n• ')}`);
+      notify('Incomplete', `Please complete:\n• ${missing.join('\n• ')}`);
       return;
     }
     setLoading(true);
@@ -125,10 +116,10 @@ export default function AugmentationStep1() {
         medical_assessment: medical, medical_risk_level: risk.level,
         cbct_files: cbctFiles.filter(Boolean),
       });
-      Alert.alert('Step 1 Complete', 'Step 2 — Post-procedure Details is now unlocked.');
+      notify('Step 1 Complete', 'Step 2 — Post-procedure Details is now unlocked.');
       router.replace(`/procedures/${id}`);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to save Step 1');
+      notify('Error', e?.response?.data?.detail || 'Failed to save Step 1');
     } finally { setLoading(false); }
   };
 

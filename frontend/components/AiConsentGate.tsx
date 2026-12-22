@@ -14,6 +14,7 @@ import { Modal, View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIn
 import { Ionicons } from '@expo/vector-icons';
 import api, { setOnAiConsentRequired } from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
+import ToastHost from './ToastHost';
 
 export const AI_PROVIDERS_TEXT =
   'Third-party AI service providers — chat, case summaries, explanations, notes and radiograph comparison notes';
@@ -69,6 +70,7 @@ export default function AiConsentGate() {
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={() => finish(false)}>
+<ToastHost />
       <View style={st.overlay}>
         <View style={st.sheet} testID="ai-consent-sheet">
           <ScrollView showsVerticalScrollIndicator={false}>

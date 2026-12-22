@@ -3,11 +3,12 @@
  * with its superseded register (spec v2.1 §5–§6).
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, Switch, StyleSheet, Alert } from 'react-native';
+import { View, Text, ScrollView, Switch, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { RC, Chip, Card, ScreenHeader, Field, PrimaryButton, Loading, Segmented, errText, u } from '../../components/research/ResearchUI';
 import { tutorApi, SEVERITY_STYLE, PHASE_NAMES } from '../../utils/tutorApi';
+import { notify } from '../../utils/toast';
 
 export default function TutorRulebook() {
   const router = useRouter();
@@ -19,18 +20,18 @@ export default function TutorRulebook() {
 
   const load = useCallback(async () => {
     try { const [a, b] = await Promise.all([tutorApi.rulebook(Number(phase)), tutorApi.evidence()]); setRb(a); setEv(b); }
-    catch (e) { Alert.alert('Rulebooks', errText(e)); }
+    catch (e) { notify('Rulebooks', errText(e)); }
   }, [phase]);
   useEffect(() => { load(); }, [load]);
 
   const save = async (r: any) => {
     const e = edits[r.id] || {};
-    if (!e.note || e.note.trim().length < 3) { Alert.alert('Rulebooks', 'Add a short note explaining the change.'); return; }
+    if (!e.note || e.note.trim().length < 3) { notify('Rulebooks', 'Add a short note explaining the change.'); return; }
     try {
       const out = await tutorApi.editRule(r.id, { params: e.params, enabled: e.enabled, note: e.note.trim() });
       setEdits(x => ({ ...x, [r.id]: undefined })); await load();
-      Alert.alert('Rulebooks', `Saved as rulebook version ${out.version}. The next commit uses it.`);
-    } catch (err) { Alert.alert('Rulebooks', errText(err)); }
+      notify('Rulebooks', `Saved as rulebook version ${out.version}. The next commit uses it.`);
+    } catch (err) { notify('Rulebooks', errText(err)); }
   };
 
   if (!rb || !ev) return <Loading />;

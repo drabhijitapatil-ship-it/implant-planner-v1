@@ -1,22 +1,7 @@
 import { Redirect } from 'expo-router';
 import { HIDE_COMMERCE } from '../../utils/storePolicy';
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  Alert,
-  Keyboard,
-  FlatList,
-  Image,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator, Modal, Pressable, Keyboard, FlatList, Image } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -27,6 +12,8 @@ import api from '../../utils/api';
 import OtpEmailField from '../../components/OtpEmailField';
 import { INDIAN_STATES } from '../../constants/indianStates';
 import PasswordRequirements, { isPasswordValid } from '../../components/PasswordRequirements';
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 const PREFIXES = ['Dr.', 'Mr.', 'Mrs.', 'Ms.', 'Prof.'];
 
@@ -152,7 +139,7 @@ function ClinicRegisterScreen() {
       setShowSuccess(true);
     } catch (err: any) {
       const detail = err.response?.data?.detail;
-      Alert.alert('Signup Failed', typeof detail === 'string' ? detail : 'Please try again.');
+      notify('Signup Failed', typeof detail === 'string' ? detail : 'Please try again.');
     } finally {
       setLoading(false);
     }
@@ -388,6 +375,7 @@ function ClinicRegisterScreen() {
 
       {/* Prefix Picker */}
       <Modal visible={showPrefixPicker} animationType="fade" transparent>
+<ToastHost />
         <Pressable accessible={false} style={s.centeredOverlay} onPress={() => setShowPrefixPicker(false)}>
           <View style={s.prefixSheet}>
             {PREFIXES.map(p => (
@@ -405,6 +393,7 @@ function ClinicRegisterScreen() {
 
       {/* State Picker */}
       <Modal visible={!!statePicker} animationType="slide" transparent>
+<ToastHost />
         <View style={s.sheetOverlay}>
           <View style={s.sheet}>
             <View style={s.sheetHeader}>
@@ -441,6 +430,7 @@ function ClinicRegisterScreen() {
 
       {/* Info Modal */}
       <Modal visible={!!infoModal} animationType="fade" transparent>
+<ToastHost />
         <Pressable accessible={false} style={s.centeredOverlay} onPress={() => setInfoModal(null)}>
           <View style={s.infoCard}>
             <Ionicons name="information-circle" size={28} color="#2E7D32" style={{ marginBottom: 8 }} />
@@ -468,6 +458,7 @@ function ClinicRegisterScreen() {
 
       {/* Success Modal */}
       <Modal visible={showSuccess} animationType="fade" transparent statusBarTranslucent>
+<ToastHost />
         <View style={s.successOverlay}>
           <View style={s.successCard}>
             <View style={s.successIconWrap}>

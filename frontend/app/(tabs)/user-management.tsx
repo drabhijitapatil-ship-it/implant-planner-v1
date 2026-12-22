@@ -28,6 +28,8 @@ import { useAuth } from "../../contexts/AuthContext";
 import BackButton from "../../components/BackButton";
 import { ROLE_OPTIONS, CLINIC_ROLE_OPTIONS } from "../../constants/checklist";
 import { CARD_ROLE } from '../../utils/a11y';
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 const ROLE_COLORS: Record<string, string> = {
   administrator: "#9C27B0",
@@ -290,10 +292,10 @@ export default function UserManagementScreen() {
           dialogTitle: "Save Implanr user template",
         });
       } else {
-        Alert.alert("Template ready", `Saved to ${uri}`);
+        notify("Template ready", `Saved to ${uri}`);
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Could not create the template file");
+      notify("Error", e?.message || "Could not create the template file");
     } finally {
       setCsvBusy(false);
     }
@@ -316,7 +318,7 @@ export default function UserManagementScreen() {
       const content = await FileSystem.readAsStringAsync(asset.uri);
       const parsed = parseCsvText(content);
       if (parsed.length === 0) {
-        Alert.alert("Empty CSV", "That file has no rows.");
+        notify("Empty CSV", "That file has no rows.");
         setCsvBusy(false);
         return;
       }
@@ -360,7 +362,7 @@ export default function UserManagementScreen() {
       setCsvFileName(asset.name || "uploaded.csv");
       setCsvRows(rows);
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Could not read that CSV file");
+      notify("Error", e?.message || "Could not read that CSV file");
     } finally {
       setCsvBusy(false);
     }
@@ -377,7 +379,7 @@ export default function UserManagementScreen() {
         department_id: r.departmentId,
       }));
     if (validRows.length === 0) {
-      Alert.alert(
+      notify(
         "No valid rows",
         "Fix the errors in your CSV and upload it again.",
       );
@@ -411,11 +413,11 @@ export default function UserManagementScreen() {
       (r) => !r.name.trim() || !EMAIL_RE.test(r.email.trim()),
     );
     if (invalidRow) {
-      Alert.alert("Error", "Every row needs a name and a valid email");
+      notify("Error", "Every row needs a name and a valid email");
       return;
     }
     if (isSuperAdmin && !selectedOrgId) {
-      Alert.alert("Error", "Pick an organization first");
+      notify("Error", "Pick an organization first");
       return;
     }
     setBulkCreating(true);
@@ -521,14 +523,14 @@ export default function UserManagementScreen() {
               const resp = await api.post(
                 `/users/${userId}/resend-credentials`,
               );
-              Alert.alert(
+              notify(
                 "Success",
                 resp.data?.email_sent
                   ? "New credentials have been emailed."
                   : "Password reset, but the email could not be sent — share it manually.",
               );
             } catch (error: any) {
-              Alert.alert(
+              notify(
                 "Error",
                 error.response?.data?.detail || "Failed to resend credentials",
               );
@@ -552,11 +554,11 @@ export default function UserManagementScreen() {
       !newUser.email.trim() ||
       !newUser.password.trim()
     ) {
-      Alert.alert("Error", "Please fill in all fields");
+      notify("Error", "Please fill in all fields");
       return;
     }
     if (isSuperAdmin && !selectedOrgId) {
-      Alert.alert("Error", "Pick an organization first");
+      notify("Error", "Pick an organization first");
       return;
     }
     setCreating(true);
@@ -565,7 +567,7 @@ export default function UserManagementScreen() {
       if (isSuperAdmin) payload.org_id = selectedOrgId;
       if (isOrgAdmin && selectedDepartmentId) payload.department_id = selectedDepartmentId;
       const resp = await api.post("/users", payload);
-      Alert.alert(
+      notify(
         "Success",
         resp.data?.email_sent
           ? "User created. Login credentials have been emailed to them."
@@ -575,7 +577,7 @@ export default function UserManagementScreen() {
       setNewUser({ name: "", email: "", password: "", role: defaultRole });
       loadUsers();
     } catch (error: any) {
-      Alert.alert(
+      notify(
         "Error",
         error.response?.data?.detail || "Failed to create user",
       );
@@ -605,7 +607,7 @@ export default function UserManagementScreen() {
     const newEmail = editForm.email.trim().toLowerCase();
     if (newEmail && newEmail !== (editingUser.email || "").trim().toLowerCase()) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
-        Alert.alert("Invalid Email", "Please enter a valid email address.");
+        notify("Invalid Email", "Please enter a valid email address.");
         return;
       }
       payload.email = newEmail;
@@ -623,18 +625,18 @@ export default function UserManagementScreen() {
       payload.department_id = editForm.departmentId || "";
     }
     if (Object.keys(payload).length === 0) {
-      Alert.alert("No Changes", "No fields were modified");
+      notify("No Changes", "No fields were modified");
       return;
     }
     setUpdating(true);
     try {
       await api.put(`/users/${editingUser.id}`, payload);
-      Alert.alert("Success", "User updated successfully");
+      notify("Success", "User updated successfully");
       setShowEditModal(false);
       setEditingUser(null);
       loadUsers();
     } catch (error: any) {
-      Alert.alert(
+      notify(
         "Error",
         error.response?.data?.detail || "Failed to update user",
       );
@@ -652,10 +654,10 @@ export default function UserManagementScreen() {
         onPress: async () => {
           try {
             await api.delete(`/users/${userId}`);
-            Alert.alert("Success", "User deleted");
+            notify("Success", "User deleted");
             loadUsers();
           } catch (error: any) {
-            Alert.alert(
+            notify(
               "Error",
               error.response?.data?.detail || "Failed to delete user",
             );
@@ -1306,6 +1308,7 @@ export default function UserManagementScreen() {
           setOptionsMenuPosition(null);
         }}
       >
+<ToastHost />
         <TouchableOpacity accessible={false}
           style={styles.popoverOverlayInvisible}
           activeOpacity={1}
@@ -1399,6 +1402,7 @@ export default function UserManagementScreen() {
         transparent
         onRequestClose={() => setShowSortModal(false)}
       >
+<ToastHost />
         <TouchableOpacity accessible={false}
           style={styles.modalOverlay}
           activeOpacity={1}
@@ -1470,6 +1474,7 @@ export default function UserManagementScreen() {
 
       {/* Create User Modal */}
       <Modal visible={showCreateModal} animationType="slide" transparent>
+<ToastHost />
         {/* Keyboard-aware sheet: on Android edge-to-edge (SDK 54) the window
             no longer resizes, so the keyboard would cover the lower inputs. */}
         <KeyboardAvoidingView
@@ -2006,6 +2011,7 @@ export default function UserManagementScreen() {
 
       {/* Organization Picker (super_admin only) */}
       <Modal visible={showOrgPicker} animationType="fade" transparent>
+<ToastHost />
         <TouchableOpacity accessible={false}
           style={styles.pickerOverlay}
           activeOpacity={1}
@@ -2057,6 +2063,7 @@ export default function UserManagementScreen() {
 
       {/* Department Picker (org admin only) */}
       <Modal visible={showDeptPicker} animationType="fade" transparent>
+<ToastHost />
         <TouchableOpacity accessible={false}
           style={styles.pickerOverlay}
           activeOpacity={1}
@@ -2099,6 +2106,7 @@ export default function UserManagementScreen() {
 
       {/* Department Picker for Edit User modal (org admin only) */}
       <Modal visible={showEditDeptPicker} animationType="fade" transparent>
+<ToastHost />
         <TouchableOpacity accessible={false}
           style={styles.pickerOverlay}
           activeOpacity={1}
@@ -2141,6 +2149,7 @@ export default function UserManagementScreen() {
 
       {/* Bulk Role Picker */}
       <Modal visible={!!bulkRolePickerRowId} animationType="fade" transparent>
+<ToastHost />
         <TouchableOpacity accessible={false}
           style={styles.pickerOverlay}
           activeOpacity={1}
@@ -2174,6 +2183,7 @@ export default function UserManagementScreen() {
 
       {/* Bulk Create Results */}
       <Modal visible={!!bulkResults} animationType="slide" transparent>
+<ToastHost />
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent} data-testid="bulk-results-modal">
             <ScrollView showsVerticalScrollIndicator={false}>
@@ -2257,6 +2267,7 @@ export default function UserManagementScreen() {
 
       {/* Edit User Modal */}
       <Modal visible={showEditModal} animationType="slide" transparent>
+<ToastHost />
         {/* Keyboard-aware sheet: on Android edge-to-edge (SDK 54) the window
             no longer resizes, so the keyboard would cover the lower inputs. */}
         <KeyboardAvoidingView

@@ -8,6 +8,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import api from '../../../../utils/api';
 import { Card, Chip, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, errText, u, RC } from '../../../../components/research/ResearchUI';
 import { CheckList, LinkRow, REVIEW_STATUS, ROLE_LABEL, can, SmallBtn } from '../../../../components/research/ReviewUI';
+import { notify } from '../../../../utils/toast';
 
 export default function ReviewHub() {
   const { rid } = useLocalSearchParams<{ rid: string }>();
@@ -24,7 +25,7 @@ export default function ReviewHub() {
     try {
       const [a, b] = await Promise.all([api.get(`/research/reviews/${rid}`), api.get(`/research/reviews/${rid}/screening/stats`)]);
       setRv(a.data); setStats(b.data);
-    } catch (e) { Alert.alert('Error', errText(e)); } finally { setRefreshing(false); }
+    } catch (e) { notify('Error', errText(e)); } finally { setRefreshing(false); }
   }, [rid]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -38,15 +39,15 @@ export default function ReviewHub() {
 
   const openAdd = async () => {
     setAdding(true);
-    try { const r = await api.get(`/research/reviews/${rid}/users`); setUsers(r.data); } catch (e) { Alert.alert('Error', errText(e)); }
+    try { const r = await api.get(`/research/reviews/${rid}/users`); setUsers(r.data); } catch (e) { notify('Error', errText(e)); }
   };
   const addMember = async () => {
     if (!newUser) return;
     try { const r = await api.post(`/research/reviews/${rid}/members`, { user_id: newUser, role: newRole }); setRv({ ...rv, ...r.data }); setAdding(false); setNewUser(null); }
-    catch (e) { Alert.alert('Could not add', errText(e)); }
+    catch (e) { notify('Could not add', errText(e)); }
   };
   const removeMember = (m: any) => Alert.alert(`Remove ${m.name}?`, ROLE_LABEL[m.role] || m.role, [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: async () => {
-    try { const r = await api.delete(`/research/reviews/${rid}/members/${m.user_id}/${m.role}`); setRv({ ...rv, ...r.data }); } catch (e) { Alert.alert('Error', errText(e)); }
+    try { const r = await api.delete(`/research/reviews/${rid}/members/${m.user_id}/${m.role}`); setRv({ ...rv, ...r.data }); } catch (e) { notify('Error', errText(e)); }
   } }]);
 
   return (
@@ -103,10 +104,10 @@ export default function ReviewHub() {
           <View style={{ padding: 14 }}>
             <Text style={u.label}>Review status</Text>
             <PillSelect options={['protocol', 'searching', 'screening', 'extraction', 'analysis', 'complete', 'archived'].map(k => ({ key: k, label: REVIEW_STATUS[k].label }))} value={rv.status}
-              onChange={async (v) => { try { await api.post(`/research/reviews/${rid}/status`, { status: v }); load(); } catch (e) { Alert.alert('Error', errText(e)); } }} testID="sr-status" />
+              onChange={async (v) => { try { await api.post(`/research/reviews/${rid}/status`, { status: v }); load(); } catch (e) { notify('Error', errText(e)); } }} testID="sr-status" />
             {!rv.protocol_locked_at && (
               <PrimaryButton label="Delete review" variant="danger" style={{ marginTop: 20 }} testID="sr-delete" onPress={() => Alert.alert('Delete this review?', 'All records, decisions and analyses are removed.', [
-                { text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { try { await api.delete(`/research/reviews/${rid}`); router.replace('/research/review'); } catch (e) { Alert.alert('Error', errText(e)); } } }])} />
+                { text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { try { await api.delete(`/research/reviews/${rid}`); router.replace('/research/review'); } catch (e) { notify('Error', errText(e)); } } }])} />
             )}
           </View>
         )}

@@ -6,10 +6,11 @@
  *
  * Matches the working pattern in `admin/audit-log.tsx`.
  */
-import { Alert, Platform, Share } from 'react-native';
+import { Platform, Share } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { getToken } from './api';
+import { notify } from './toast';
 
 /**
  * Download a CSV (or any text/binary) from a protected backend URL.
@@ -48,7 +49,7 @@ export async function downloadAuthenticated(
       }
     }
   } catch (e: any) {
-    Alert.alert('Download failed', e?.message || 'Could not download file');
+    notify('Download failed', e?.message || 'Could not download file');
     throw e;
   }
 }

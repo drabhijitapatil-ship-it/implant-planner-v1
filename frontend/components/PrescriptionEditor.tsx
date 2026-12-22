@@ -10,6 +10,7 @@ import {
   Drug, DRUG_FORMS, FREQUENCY_OPTIONS, TIMING_OPTIONS, MAX_DRUGS, emptyDrug,
   STANDARD_TEMPLATE, DEFAULT_ADVICE, PREOP_TEMPLATE, PREOP_DEFAULT_ADVICE, prescriptionWarnings,
 } from '../constants/prescription';
+import { notify } from '../utils/toast';
 
 type RxState = { hasDrugs: boolean; creatorSigned: boolean };
 type RxKind = 'postop' | 'preop';
@@ -112,7 +113,7 @@ export default function PrescriptionEditor({
       onChanged?.();
       return res.data;
     } catch (e: any) {
-      Alert.alert('Error', e.response?.data?.detail || 'Could not save the prescription');
+      notify('Error', e.response?.data?.detail || 'Could not save the prescription');
       return null;
     } finally { setSaving(false); }
   };
@@ -131,9 +132,9 @@ export default function PrescriptionEditor({
     setDrugs(prev => prev.map((d, idx) => (idx === i ? { ...d, [key]: val } : d)));
 
   const doSign = async () => {
-    if (!hasNamedDrugs) { Alert.alert('Add a medication', 'Please add at least one drug before signing.'); return; }
+    if (!hasNamedDrugs) { notify('Add a medication', 'Please add at least one drug before signing.'); return; }
     const total = sigStrokes.reduce((a, s) => a + s.length, 0);
-    if (total < 8) { Alert.alert('Signature required', 'Please draw your signature in the box.'); return; }
+    if (total < 8) { notify('Signature required', 'Please draw your signature in the box.'); return; }
     const saved = await persist();
     if (!saved) return;
     try {
@@ -143,8 +144,8 @@ export default function PrescriptionEditor({
       syncedRef.current = res.data?.updated_at || syncedRef.current;
       setSigStrokes([]); setShowPad(false);
       onChanged?.();
-      Alert.alert('Signed', `Prescription signed as ${signSlot === 'supervisor' ? 'Supervisor' : 'Treating Clinician'}.`);
-    } catch (e: any) { Alert.alert('Error', e.response?.data?.detail || 'Could not record signature'); }
+      notify('Signed', `Prescription signed as ${signSlot === 'supervisor' ? 'Supervisor' : 'Treating Clinician'}.`);
+    } catch (e: any) { notify('Error', e.response?.data?.detail || 'Could not record signature'); }
   };
 
   const doReopen = () => {
@@ -152,7 +153,7 @@ export default function PrescriptionEditor({
       { text: 'Cancel' },
       { text: 'Reopen', style: 'destructive', onPress: async () => {
         try { await api.post(`/procedures/${procedure.id}/prescription/reopen${kq}`); onChanged?.(); }
-        catch (e: any) { Alert.alert('Error', e.response?.data?.detail || 'Could not reopen'); }
+        catch (e: any) { notify('Error', e.response?.data?.detail || 'Could not reopen'); }
       } },
     ]);
   };
@@ -162,7 +163,7 @@ export default function PrescriptionEditor({
       { text: 'Cancel' },
       { text: 'Approve', onPress: async () => {
         try { await api.post(`/procedures/${procedure.id}/prescription/approve${kq}`); onChanged?.(); }
-        catch (e: any) { Alert.alert('Error', e.response?.data?.detail || 'Could not approve'); }
+        catch (e: any) { notify('Error', e.response?.data?.detail || 'Could not approve'); }
       } },
     ]);
   };

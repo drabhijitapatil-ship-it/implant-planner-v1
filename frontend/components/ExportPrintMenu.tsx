@@ -1,16 +1,7 @@
 import React, { useState } from 'react';
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  ActivityIndicator,
-  ViewStyle,
-  TextStyle,
-} from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator, ViewStyle, TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import ToastHost from './ToastHost';
 
 type ExportPrintMenuProps = {
   /** Callback for Print PDF action */
@@ -120,6 +111,7 @@ export default function ExportPrintMenu({
         animationType="fade"
         onRequestClose={() => setOpen(false)}
       >
+<ToastHost />
         <Pressable accessible={false}
           style={styles.backdrop}
           onPress={() => (busy ? null : setOpen(false))}

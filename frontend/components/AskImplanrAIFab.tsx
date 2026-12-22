@@ -12,21 +12,12 @@
  *   <AskImplanrAIFab />
  */
 import React, { useState, useRef } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Modal,
-  TextInput,
-  StyleSheet,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
+import { View, Text, TouchableOpacity, Modal, TextInput, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import api from '../utils/api';
+import ToastHost from './ToastHost';
 
 type ChatMsg = { role: 'user' | 'assistant'; content: string };
 
@@ -101,6 +92,7 @@ export default function AskImplanrAIFab() {
 
       {/* Chat sheet */}
       <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
+<ToastHost />
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={0}

@@ -46,6 +46,8 @@ import RevisionComparisonModal, {
 import ZygomaImplantSelection, {
   type ZygImplantRow,
 } from "./ZygomaImplantSelection";
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 // ── Drilling Protocol PDF helpers (A4, backend-rendered) ────────────────────
 type DrillingPdfPayload = {
@@ -166,7 +168,7 @@ async function printDrillingProtocolPdf(payload: DrillingPdfPayload) {
     await Print.printAsync({ uri });
   } catch (err) {
     console.error("[DrillingProtocol] Print failed:", err);
-    Alert.alert("Print failed", "Could not open the drilling protocol PDF.");
+    notify("Print failed", "Could not open the drilling protocol PDF.");
   }
 }
 
@@ -200,7 +202,7 @@ async function exportDrillingProtocolPdf(payload: DrillingPdfPayload) {
     }
   } catch (err) {
     console.error("[DrillingProtocol] Export failed:", err);
-    Alert.alert("Export failed", "Could not export the drilling protocol PDF.");
+    notify("Export failed", "Could not export the drilling protocol PDF.");
   }
 }
 
@@ -1533,12 +1535,12 @@ export default function CaseImplantPlanning({
       });
       setPlans(newPlans);
       onPlanUpdated?.(newPlans, checkImplantPlansComplete(newPlans));
-      Alert.alert(
+      notify(
         "Saved",
         `Implant plan saved (${newPlans.length} implant${newPlans.length > 1 ? "s" : ""}).`,
       );
     } catch (err: any) {
-      Alert.alert(
+      notify(
         "Error",
         err.response?.data?.detail || "Failed to save implant plan.",
       );
@@ -1559,7 +1561,7 @@ export default function CaseImplantPlanning({
       item.position,
     );
     if (validation.block) {
-      Alert.alert("Cannot add implant", validation.block);
+      notify("Cannot add implant", validation.block);
       return;
     }
 
@@ -1604,7 +1606,7 @@ export default function CaseImplantPlanning({
       ]);
       const freshCanti = afterCanti.find((c) => !beforeCanti.has(c.pontic));
       if (freshCanti) {
-        Alert.alert(
+        notify(
           "Cantilever pontic detected",
           `${describeCantileverCandidate(freshCanti)}\n\nConfirm crown-to-implant ratio and occlusal load before proceeding. Cantilevers carry higher biomechanical risk — short cantilever length and balanced occlusion are essential.`,
         );
@@ -2748,6 +2750,7 @@ export default function CaseImplantPlanning({
         animationType="fade"
         onRequestClose={() => setBridgePrompt(null)}
       >
+<ToastHost />
         <View style={st.bridgeBackdrop}>
           <View style={st.bridgeSheet}>
             <View
@@ -2781,7 +2784,7 @@ export default function CaseImplantPlanning({
                   const cand = bridgePrompt;
                   setBridgePrompt(null);
                   if (cand) {
-                    Alert.alert(
+                    notify(
                       "Three-unit bridge is indicated",
                       `Clinical recommendation: a 3-unit bridge with ${cand.pontics.join(", ")} as the pontic. You may still choose your own prosthesis when entering Phase 2.`,
                     );
@@ -2814,6 +2817,7 @@ export default function CaseImplantPlanning({
         animationType="slide"
         onRequestClose={() => setBridgeMaterialFor(null)}
       >
+<ToastHost />
         <View style={st.bridgeBackdrop}>
           <View style={st.bridgeSheet}>
             <Text style={st.bridgeTitle}>Bridge material</Text>
@@ -2836,7 +2840,7 @@ export default function CaseImplantPlanning({
                       implants: cand.implants,
                     });
                   }
-                  Alert.alert(
+                  notify(
                     "Saved",
                     `Default prosthesis set to: Three-unit implant-supported bridge (${mat}).`,
                   );
@@ -3064,7 +3068,7 @@ function ImplantPlanModal({
       }
       setStep(3);
     } catch {
-      Alert.alert("Error", "Failed to get suggestions.");
+      notify("Error", "Failed to get suggestions.");
     } finally {
       setSearching(false);
     }
@@ -3086,7 +3090,7 @@ function ImplantPlanModal({
       });
       setRiskResult(res.data);
     } catch {
-      Alert.alert("Error", "Failed to calculate risk.");
+      notify("Error", "Failed to calculate risk.");
     } finally {
       setRiskLoading(false);
     }
@@ -3112,6 +3116,7 @@ function ImplantPlanModal({
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+<ToastHost />
       <ModalContent
         visible={visible}
         onClose={onClose}
@@ -5158,7 +5163,7 @@ function ModalContent(props: any) {
                           );
                           setAiExplanation(res.data.explanation);
                         } catch (e: any) {
-                          Alert.alert(
+                          notify(
                             "Error",
                             e.response?.data?.detail ||
                               "Failed to generate explanation",
@@ -5255,6 +5260,7 @@ function ModalContent(props: any) {
         transparent
         onRequestClose={() => setShowSystemDD(false)}
       >
+<ToastHost />
         <View style={ms.ddOverlay}>
           <View style={ms.ddModal}>
             <View style={ms.ddHeader}>
@@ -5316,7 +5322,7 @@ function ModalContent(props: any) {
                     ]}
                     onPress={() => {
                       if (isRestricted) {
-                        Alert.alert(
+                        notify(
                           "Not Indicated",
                           `This system is not indicated for tooth ${position}.`,
                         );

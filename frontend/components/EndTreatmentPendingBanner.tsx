@@ -9,11 +9,11 @@
  *   • Rejection requires a mandatory comment (matches backend contract).
  */
 import React, { useMemo, useState } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, Pressable, TextInput, Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, Pressable, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 type Props = {
   procedure: any;
@@ -58,7 +58,7 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
       await api.post(`/procedures/${procedure?.id || procedure?._id}/end-treatment/approve`, { action: 'approve' });
       onResolved();
     } catch (e: any) {
-      Alert.alert('Approval failed', e?.response?.data?.detail || 'Please try again');
+      notify('Approval failed', e?.response?.data?.detail || 'Please try again');
     } finally {
       setSubmitting(false);
     }
@@ -67,7 +67,7 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
   const handleReject = async () => {
     if (submitting) return;
     if (!rejectModal.comment.trim()) {
-      Alert.alert('Reason required', 'Please provide a reason for rejecting the end-treatment request.');
+      notify('Reason required', 'Please provide a reason for rejecting the end-treatment request.');
       return;
     }
     setSubmitting(true);
@@ -79,7 +79,7 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
       setRejectModal({ open: false, comment: '' });
       onResolved();
     } catch (e: any) {
-      Alert.alert('Rejection failed', e?.response?.data?.detail || 'Please try again');
+      notify('Rejection failed', e?.response?.data?.detail || 'Please try again');
     } finally {
       setSubmitting(false);
     }
@@ -148,6 +148,7 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
 
       {/* Reject modal */}
       <Modal transparent visible={rejectModal.open} animationType="fade" onRequestClose={() => setRejectModal({ open: false, comment: '' })}>
+<ToastHost />
         <Pressable accessible={false} style={s.backdrop} onPress={() => setRejectModal({ open: false, comment: '' })}>
           <Pressable accessible={false} style={s.sheet} onPress={(e) => e.stopPropagation()}>
             <View style={s.sheetHeader}>

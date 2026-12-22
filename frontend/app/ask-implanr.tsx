@@ -1,22 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  FlatList,
-  Modal,
-} from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, FlatList, Modal } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
 import BackButton from '../components/BackButton';
+import ToastHost from '../components/ToastHost';
 
 /**
  * iter-148: Standalone "Ask Implanr AI" chat — accessible without opening a
@@ -190,6 +180,7 @@ export default function AskImplanrAI() {
 
       {/* Scope picker modal */}
       <Modal visible={scopeOpen} transparent animationType="slide" onRequestClose={() => setScopeOpen(false)}>
+<ToastHost />
         <TouchableOpacity accessible={false} style={s.modalBackdrop} activeOpacity={1} onPress={() => setScopeOpen(false)}>
           <View style={s.modalCard}>
             <View style={s.modalHeader}>

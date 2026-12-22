@@ -10,6 +10,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../../utils/api';
 import { RC, Card, Chip, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, errText, u } from '../../../components/research/ResearchUI';
+import { notify } from '../../../utils/toast';
 
 export default function InclusionRequestScreen() {
   const { rid } = useLocalSearchParams<{ rid: string }>();
@@ -27,7 +28,7 @@ export default function InclusionRequestScreen() {
 
   const load = useCallback(async () => {
     try { const r = await api.get(`/research/inclusion-requests/${rid}`); setReq(r.data); setTicks((r.data.study.checklist || []).map(() => false)); }
-    catch (e) { Alert.alert('Error', errText(e)); } finally { setRefreshing(false); }
+    catch (e) { notify('Error', errText(e)); } finally { setRefreshing(false); }
   }, [rid]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -48,11 +49,11 @@ export default function InclusionRequestScreen() {
         const enr = r.data.enrolment;
         Alert.alert('Case included', `Enrolled as ${enr.subject_code}. ${enr.forms.length} visit forms scheduled.${iAmTreating ? ' You can enter visit data for this case from Research → forms due.' : ''}`,
           [{ text: 'Open enrolment', onPress: () => router.replace(`/research/enrolment/${enr.id}`) }, { text: 'Done', onPress: back }]);
-      } else { Alert.alert('Declined', 'The requester has been notified.'); back(); }
-    } catch (e) { Alert.alert('Not saved', errText(e)); } finally { setBusy(false); }
+      } else { notify('Declined', 'The requester has been notified.'); back(); }
+    } catch (e) { notify('Not saved', errText(e)); } finally { setBusy(false); }
   };
   const cancel = () => Alert.alert('Cancel request?', '', [{ text: 'Keep', style: 'cancel' }, { text: 'Cancel request', style: 'destructive', onPress: async () => {
-    try { await api.post(`/research/inclusion-requests/${rid}/cancel`); back(); } catch (e) { Alert.alert('Error', errText(e)); }
+    try { await api.post(`/research/inclusion-requests/${rid}/cancel`); back(); } catch (e) { notify('Error', errText(e)); }
   } }]);
 
   const statusChip = { pending: [RC.amber, RC.amberSoft], accepted: [RC.green, RC.greenSoft], declined: [RC.red, RC.redSoft], cancelled: [RC.sub, RC.greySoft] }[req.status as string] || [RC.sub, RC.greySoft];

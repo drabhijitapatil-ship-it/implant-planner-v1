@@ -13,6 +13,7 @@ import api from '../../../utils/api';
 import { useAuth } from '../../../contexts/AuthContext';
 import { Card, Chip, Empty, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, Segmented, errText, u, RC } from '../../../components/research/ResearchUI';
 import { Row, SmallBtn, openAuthed } from '../../../components/research/ReviewUI';
+import { notify } from '../../../utils/toast';
 
 const STATUS: Record<string, { label: string; color: string; bg: string }> = {
   active: { label: 'Active', color: RC.green, bg: RC.greenSoft }, pending_vendor: { label: 'Awaiting vendor confirmation', color: RC.amber, bg: RC.amberSoft },
@@ -53,11 +54,11 @@ export default function AccessScreen() {
     setBusy(true);
     try {
       await api.post('/research/access', { ...form, daily_run_limit: Number(form.daily_run_limit) || 50, licence_start: form.licence_start || null, licence_end: form.licence_end || null });
-      setForm(null); load(); Alert.alert('Saved', 'The key is stored encrypted for your institution only and will not be shown again.');
-    } catch (e) { Alert.alert('Not saved', errText(e)); } finally { setBusy(false); }
+      setForm(null); load(); notify('Saved', 'The key is stored encrypted for your institution only and will not be shown again.');
+    } catch (e) { notify('Not saved', errText(e)); } finally { setBusy(false); }
   };
   const act = (e: any, action: 'suspend' | 'reactivate' | 'revoke') => {
-    const run = async () => { try { await api.post(`/research/access/entries/${e.id}/${action}`, { reason: action }); load(); } catch (x) { Alert.alert('Error', errText(x)); } };
+    const run = async () => { try { await api.post(`/research/access/entries/${e.id}/${action}`, { reason: action }); load(); } catch (x) { notify('Error', errText(x)); } };
     if (action === 'revoke') Alert.alert('Revoke this access?', 'The stored key is deleted and cannot be restored. Ask the vendor to revoke it too.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Revoke', style: 'destructive', onPress: run }]);
     else run();
   };
@@ -65,12 +66,12 @@ export default function AccessScreen() {
     if (!rotate) return;
     try {
       await api.put(`/research/access/entries/${rotate.id}`, { secrets: { api_key: rotate.key, ...(rotate.token ? { inst_token: rotate.token } : {}) } });
-      setRotate(null); load(); Alert.alert('Rotated', 'The new key replaces the old one.');
-    } catch (e) { Alert.alert('Not rotated', errText(e)); }
+      setRotate(null); load(); notify('Rotated', 'The new key replaces the old one.');
+    } catch (e) { notify('Not rotated', errText(e)); }
   };
-  const loadUsage = async () => { try { const r = await api.get('/research/access/usage'); setUsage(r.data); } catch (e) { Alert.alert('Error', errText(e)); } };
+  const loadUsage = async () => { try { const r = await api.get('/research/access/usage'); setUsage(r.data); } catch (e) { notify('Error', errText(e)); } };
   const setVendor = async (vendor: string, confirmed: boolean) => {
-    try { const r = await api.put('/research/access/vendor-confirmations', { vendor, confirmed, reference: vref[vendor] || '' }); setVend(r.data); load(); } catch (e) { Alert.alert('Vendor confirmation', errText(e)); }
+    try { const r = await api.put('/research/access/vendor-confirmations', { vendor, confirmed, reference: vref[vendor] || '' }); setVend(r.data); load(); } catch (e) { notify('Vendor confirmation', errText(e)); }
   };
 
   return (

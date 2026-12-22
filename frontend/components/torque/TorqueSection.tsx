@@ -3,8 +3,10 @@ import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator,
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import api from '../../utils/api';
-import { showAlert } from '../../utils/showAlert';
+
 import TorqueHistoryModal from './TorqueHistoryModal';
+import { notify } from '../../utils/toast';
+import ToastHost from '../ToastHost';
 
 export type Ctx = 'phase2_temporary' | 'phase3_second_stage' | 'phase3_delayed_temporary' | 'phase4_final';
 interface Rec { min: number | null; max: number | null; source: string; text: string; source_line?: string }
@@ -146,7 +148,7 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
   const fetchRec = (fdi: string, kind: string, angled?: boolean | null) =>
     api.get(`/procedures/${procedureId}/screw-torque/recommendation`, { params: { context, fdi, kind, mua_angled: kind === 'multi_unit_abutment' ? (angled ?? undefined) : undefined } })
       .then((r) => setCards((cs) => cs.map((x) => (x.fdi !== fdi ? x : { ...x, joints: x.joints.map((j) => (j.kind === kind ? { ...j, recommended: r.data } : j)) }))))
-      .catch(() => showAlert('Manufacturer value unavailable', `Could not look up the recommended torque for FDI ${fdi}. Check your connection and pick the option again.`));
+      .catch(() => notify('Manufacturer value unavailable', `Could not look up the recommended torque for FDI ${fdi}. Check your connection and pick the option again.`));
   const changeRetention = (c: Card, retention: string) => {
     setCard(c.fdi, { retention });
     (MATRIX[retention] || []).forEach(([, kind]) => {
@@ -171,7 +173,7 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
     for (const c of shown) for (const j of c.joints) {
       const st = js[k(c.fdi, j.kind)];
       const w = warnsFor(c, j);
-      if (st?.method === 'torque_wrench' && st.applied && !/^\d+$/.test(st.applied)) { showAlert('Check the value', `FDI ${c.fdi}: torque must be a whole number from 1 to 80 Ncm`); return false; }
+      if (st?.method === 'torque_wrench' && st.applied && !/^\d+$/.test(st.applied)) { notify('Check the value', `FDI ${c.fdi}: torque must be a whole number from 1 to 80 Ncm`); return false; }
       if (w.length && !st?.reason_code) { setSheet({ key: k(c.fdi, j.kind), warns: w }); return false; }
       // W4 / AC-11 — a joint left blank asks for a reason (or "Record later"); never blocks.
       const blank = (!st || (st.method === 'torque_wrench' && !st.applied)) && editable(c, j) && !j.record && !(showHealingToggle && c.healing_abutment_placed);
@@ -202,13 +204,13 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
       apply(r.data);
       if (lockable) setLocked(true);
       const blanks = (await api.get(`/procedures/${procedureId}/screw-torque/warnings`, { params: { context } })).data.not_recorded;
-      showAlert('Torque saved', blanks.length ? `${blanks.map((b: any) => b.message).join('\n')}\n\nYou can still continue — add these later or record a reason.` : 'All screw joints recorded.');
+      notify('Torque saved', blanks.length ? `${blanks.map((b: any) => b.message).join('\n')}\n\nYou can still continue — add these later or record a reason.` : 'All screw joints recorded.');
       onSaved?.();
     } catch (e: any) {
       const detail = String(e?.response?.data?.detail || '');
       const hit = /choose a reason/.test(detail) && shown.flatMap((c) => c.joints.map((j) => ({ c, j }))).find(({ c, j }) => detail.startsWith(`FDI ${c.fdi} – ${j.label}`));
       if (hit) setSheet({ key: k(hit.c.fdi, hit.j.kind), warns: [{ code: 'W1', msg: `${detail.replace(': choose a reason', '')}: outside the manufacturer's recommended value` }, { code: 'W2', msg: '' }, { code: 'W3', msg: '' }] });
-      else showAlert('Could not save', detail || 'Try again');
+      else notify('Could not save', detail || 'Try again');
     }
     finally { setSaving(false); }
   };
@@ -348,6 +350,7 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
         </View>
       )}
       <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={() => setSheet(null)}>
+<ToastHost />
         <View style={styles.backdrop}><View style={styles.sheet} testID="reason-sheet">
           <ScrollView>
             {sheet?.warns.filter((x) => x.msg).map((x) => <Text key={x.code} style={styles.warn}>{x.msg}</Text>)}

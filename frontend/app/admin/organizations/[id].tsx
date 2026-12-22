@@ -1,19 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  ActivityIndicator,
-  RefreshControl,
-  TouchableOpacity,
-  Image,
-  Modal,
-  TextInput,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList, ActivityIndicator, RefreshControl, TouchableOpacity, Image, Modal, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
@@ -21,6 +7,8 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../../../utils/api';
 import { useAuth } from '../../../contexts/AuthContext';
 import CenteredHeader from '../../../components/CenteredHeader';
+import { notify } from '../../../utils/toast';
+import ToastHost from '../../../components/ToastHost';
 
 /**
  * Full metrics drill-down for a single organization — super_admin only.
@@ -241,7 +229,7 @@ export default function OrganizationDetailScreen() {
       setSubscription(res.data);
       setShowSubModal(false);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to update caps');
+      notify('Error', e?.response?.data?.detail || 'Failed to update caps');
     } finally {
       setSavingSub(false);
     }
@@ -249,7 +237,7 @@ export default function OrganizationDetailScreen() {
 
   const assignPlan = async () => {
     if (!selectedPlanKey) {
-      Alert.alert('Error', 'Pick a plan to assign');
+      notify('Error', 'Pick a plan to assign');
       return;
     }
     setSavingSub(true);
@@ -266,7 +254,7 @@ export default function OrganizationDetailScreen() {
       setSubscription(res.data);
       setShowSubModal(false);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to assign plan');
+      notify('Error', e?.response?.data?.detail || 'Failed to assign plan');
     } finally {
       setSavingSub(false);
     }
@@ -295,7 +283,7 @@ export default function OrganizationDetailScreen() {
       const res = await api.post(`/organizations/${id}/subscription/dismiss-request`);
       setSubscription(res.data);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to dismiss request');
+      notify('Error', e?.response?.data?.detail || 'Failed to dismiss request');
     } finally {
       setDismissingRequest(false);
     }
@@ -574,6 +562,7 @@ export default function OrganizationDetailScreen() {
       )}
 
       <Modal visible={showSubModal} animationType="slide" transparent onRequestClose={() => setShowSubModal(false)}>
+<ToastHost />
         <KeyboardAvoidingView style={s.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <View style={s.modalContent} data-testid="org-subscription-modal">
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">

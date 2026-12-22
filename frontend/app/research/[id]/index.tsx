@@ -15,6 +15,7 @@ import {
   RC, Card, Chip, Empty, Loading, PrimaryButton, ScreenHeader, SectionTitle, Segmented, Study,
   studyStatusStyle, STATUS_LABEL, STUDY_TYPE_LABEL, FORM_STATUS, ANCHOR_LABEL, MEMBER_ROLE_LABEL, errText, u,
 } from '../../../components/research/ResearchUI';
+import { notify } from '../../../utils/toast';
 
 type Tab = 'overview' | 'protocol' | 'cases' | 'team';
 
@@ -33,7 +34,7 @@ export default function StudyDetail() {
     try {
       const [s, e] = await Promise.all([api.get(`/research/studies/${id}`), api.get(`/research/studies/${id}/enrolments`)]);
       setStudy(s.data); setEnrolments(e.data);
-    } catch (e) { Alert.alert('Error', errText(e)); } finally { setRefreshing(false); }
+    } catch (e) { notify('Error', errText(e)); } finally { setRefreshing(false); }
   }, [id]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -53,7 +54,7 @@ export default function StudyDetail() {
       { text: 'Confirm', onPress: async () => {
         setBusy(true);
         try { const r = await api.post(`/research/studies/${id}/status`, { status }); setStudy(r.data); }
-        catch (e) { Alert.alert('Not allowed', errText(e)); } finally { setBusy(false); }
+        catch (e) { notify('Not allowed', errText(e)); } finally { setBusy(false); }
       } },
     ]);
   };
@@ -61,19 +62,19 @@ export default function StudyDetail() {
   const deleteDraft = () => Alert.alert('Delete draft study?', 'This removes the draft protocol. Enrolled data cannot exist for drafts.', [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Delete', style: 'destructive', onPress: async () => {
-      try { await api.delete(`/research/studies/${id}`); router.replace('/research'); } catch (e) { Alert.alert('Error', errText(e)); }
+      try { await api.delete(`/research/studies/${id}`); router.replace('/research'); } catch (e) { notify('Error', errText(e)); }
     } },
   ]);
 
   const submitToGuide = async () => {
     setBusy(true);
-    try { const r = await api.post(`/research/studies/${id}/submit-to-guide`); setStudy(r.data); Alert.alert('Sent', `Protocol sent to ${r.data.guide_name} for approval.`); }
-    catch (e) { Alert.alert('Cannot submit', errText(e)); } finally { setBusy(false); }
+    try { const r = await api.post(`/research/studies/${id}/submit-to-guide`); setStudy(r.data); notify('Sent', `Protocol sent to ${r.data.guide_name} for approval.`); }
+    catch (e) { notify('Cannot submit', errText(e)); } finally { setBusy(false); }
   };
   const guideReview = async (action: 'approve' | 'request_changes') => {
     setBusy(true);
     try { const r = await api.post(`/research/studies/${id}/guide-review`, { action, comments: guideComments }); setStudy(r.data); setGuideComments(''); }
-    catch (e) { Alert.alert('Error', errText(e)); } finally { setBusy(false); }
+    catch (e) { notify('Error', errText(e)); } finally { setBusy(false); }
   };
   const gr: any = (study as any).guide_review || {};
   const isGuide = (study as any).guide_user_id === user?.id;
@@ -86,7 +87,7 @@ export default function StudyDetail() {
     const next = { ...reminders, ...patch };
     setStudy(st => (st ? { ...st, reminders: next } as any : st));
     try { const r = await api.put(`/research/studies/${id}`, { reminders: next }); setStudy(r.data); }
-    catch (e) { Alert.alert('Not saved', errText(e)); load(); }
+    catch (e) { notify('Not saved', errText(e)); load(); }
   };
 
   const NavRow = ({ icon, label, sub, route, count }: { icon: IoniconsIconName; label: string; sub: string; route: string; count?: number }) => (

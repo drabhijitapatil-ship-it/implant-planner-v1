@@ -13,7 +13,7 @@
  *    + edit log).
  */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, Modal, ScrollView, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, Modal, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
 import SitePlanSection from './SitePlanSection';
@@ -30,6 +30,8 @@ import {
   usesSitePlan,
   syncSitePlan,
 } from '../constants/sitePlan';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 const graftLine = (a: any): string => {
   if (!a) return '';
@@ -159,11 +161,11 @@ function SiteCorrectionModal({ procedure, onClose, onSaved }: { procedure: any; 
 
   const save = async () => {
     if (reason.trim().length < 5) {
-      Alert.alert('Reason required', 'Please give the reason for the correction (at least 5 characters).');
+      notify('Reason required', 'Please give the reason for the correction (at least 5 characters).');
       return;
     }
     if (p2 && graftUsed && positions.some(isFdi) && Object.keys(bySite).length === 0) {
-      Alert.alert('Grafting site', 'Select the site(s) where grafting was done, or set grafting to No.');
+      notify('Grafting site', 'Select the site(s) where grafting was done, or set grafting to No.');
       return;
     }
     setSaving(true);
@@ -177,7 +179,7 @@ function SiteCorrectionModal({ procedure, onClose, onSaved }: { procedure: any; 
       const res = await api.put(`/procedures/${procedure.id || procedure._id}/site-details`, body);
       onSaved(res.data);
     } catch (e: any) {
-      Alert.alert('Could not save', e?.response?.data?.detail || 'Please try again.');
+      notify('Could not save', e?.response?.data?.detail || 'Please try again.');
     } finally {
       setSaving(false);
     }
@@ -185,6 +187,7 @@ function SiteCorrectionModal({ procedure, onClose, onSaved }: { procedure: any; 
 
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
+<ToastHost />
       <View style={s.modalHead}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} testID="site-correction-close"><Ionicons name="close" size={24} color="#37474F" /></TouchableOpacity>
         <Text accessibilityRole="header" style={s.modalTitle}>Correct site details</Text>

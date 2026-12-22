@@ -10,7 +10,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import api from '../../utils/api';
 import CenteredHeader from '../../components/CenteredHeader';
-import { showAlert } from '../../utils/showAlert';
+
+import { notify } from '../../utils/toast';
 
 const HEADER = 'brand,system,component_type,subtype,min_ncm,max_ncm,ifu_version';
 const EXAMPLE = `${HEADER}\nDIO,UF II,multi_unit_abutment,straight,30,,IFU 2025-03\nDIO,UF II,prosthetic_screw,multi,15,,IFU 2025-03`;
@@ -50,22 +51,22 @@ export default function TorqueLibrary() {
       setTypes(t.data.component_types || []);
     } catch (e: any) {
       setReport([]);
-      showAlert('Could not load', e?.response?.data?.detail || 'Try again');
+      notify('Could not load', e?.response?.data?.detail || 'Try again');
     }
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const run = async (dry: boolean) => {
     const { rows, errors } = parseCsv(csv);
-    if (errors.length) return showAlert('Check the rows', errors.slice(0, 6).join('\n'));
-    if (!rows.length) return showAlert('Nothing to import', 'Paste at least one row.');
+    if (errors.length) return notify('Check the rows', errors.slice(0, 6).join('\n'));
+    if (!rows.length) return notify('Nothing to import', 'Paste at least one row.');
     setBusy(true);
     try {
       const r = await api.post('/screw-torque/library-import', { rows, dry_run: dry });
       setResult(r.data);
-      if (!dry) { showAlert('Imported', `${r.data.ok} row(s) applied${r.data.failed ? `, ${r.data.failed} not matched` : ''}.`); load(); }
+      if (!dry) { notify('Imported', `${r.data.ok} row(s) applied${r.data.failed ? `, ${r.data.failed} not matched` : ''}.`); load(); }
     } catch (e: any) {
-      showAlert('Import failed', e?.response?.data?.detail ? (typeof e.response.data.detail === 'string' ? e.response.data.detail : 'Check the rows') : 'Try again');
+      notify('Import failed', e?.response?.data?.detail ? (typeof e.response.data.detail === 'string' ? e.response.data.detail : 'Check the rows') : 'Try again');
     } finally { setBusy(false); }
   };
 

@@ -6,9 +6,10 @@
  * Supervisor / Implant In-Charge / Admin can tick items as completed.
  */
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, TextInput } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import { notify } from '../utils/toast';
 
 type ChecklistItem = {
   id: string;
@@ -69,7 +70,7 @@ export default function AugmentationChecklist({
       });
       if (Array.isArray(r.data?.items)) setItems(r.data.items);
     } catch (e: any) {
-      Alert.alert('Update failed', e?.response?.data?.detail || e?.message || 'Unknown error');
+      notify('Update failed', e?.response?.data?.detail || e?.message || 'Unknown error');
     } finally {
       setBusyId(null);
     }
@@ -82,7 +83,7 @@ export default function AugmentationChecklist({
       const r = await api.post(`/procedures/${procedureId}/augmentation-checklist/regenerate`);
       if (Array.isArray(r.data?.items)) setItems(r.data.items);
     } catch (e: any) {
-      Alert.alert('Regenerate failed', e?.response?.data?.detail || e?.message || 'Unknown error');
+      notify('Regenerate failed', e?.response?.data?.detail || e?.message || 'Unknown error');
     } finally {
       setRegenerating(false);
     }

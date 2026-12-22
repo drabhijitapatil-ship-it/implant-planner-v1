@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { format, parseISO } from 'date-fns';
 import api from '../utils/api';
+import { notify } from '../utils/toast';
 
 export type InstrumentsAutoclaved = {
   marked: boolean;
@@ -81,7 +82,7 @@ export default function AutoclaveRow({
       onToggled(res.data?.instruments_autoclaved ?? null);
     } catch (err: any) {
       const msg = err?.response?.data?.detail || 'Could not update instrument status';
-      Alert.alert('Could not update', msg);
+      notify('Could not update', msg);
     } finally {
       setBusy(false);
     }

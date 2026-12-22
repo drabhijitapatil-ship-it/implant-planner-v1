@@ -1,19 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Tabs, useRouter, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Platform,
-  Image,
-  Alert,
-  useWindowDimensions,
-  ScrollView,
-} from 'react-native';
+import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet, Platform, Image, useWindowDimensions, ScrollView } from 'react-native';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,6 +12,7 @@ import api from '../../utils/api';
 import LogoutConfirmModal from '../../components/LogoutConfirmModal';
 import GlassTabBar from '../../components/GlassTabBar';
 import { canUseTutor } from '../../utils/tutorApi';
+import ToastHost from '../../components/ToastHost';
 
 // Fixed-size icon box so every tab's icon lines up in the glass bar.
 function GlassTabIcon({ focused, children }: { focused: boolean; children: React.ReactNode }) {
@@ -245,6 +234,7 @@ function DrawerMenu({
       onRequestClose={onClose}
       statusBarTranslucent
     >
+<ToastHost />
       <Pressable accessible={false} style={t.overlay} onPress={onClose} testID="tile-menu-overlay">
         <Pressable accessible={false}
           style={t.sheet}

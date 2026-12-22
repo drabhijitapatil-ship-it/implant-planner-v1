@@ -4,13 +4,14 @@
  * (never for dissertations). Blind by default; conflicts go to the adjudicator.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, Alert, TouchableOpacity, Linking, Switch } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Linking, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import api from '../../../../utils/api';
 import { Card, Chip, Empty, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, Segmented, errText, u, RC } from '../../../../components/research/ResearchUI';
 import { SmallBtn, StatusChip, can, openAuthed, pickAndUpload } from '../../../../components/research/ReviewUI';
+import { notify } from '../../../../utils/toast';
 
 const MODES = [{ key: 'single', label: 'Single' }, { key: 'single_verify', label: 'Single + verify %' }, { key: 'dual', label: 'Dual' }];
 
@@ -42,7 +43,7 @@ export default function Screening() {
   }, [rid, rv]);
   const loadConflicts = useCallback(async () => { const c = await api.get(`/research/reviews/${rid}/screening/conflicts`); setConf(c.data); }, [rid]);
 
-  useEffect(() => { (async () => { try { const b = await loadBase(); await loadQueue('ta', b); } catch (e) { Alert.alert('Error', errText(e)); } })(); }, [rid]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { (async () => { try { const b = await loadBase(); await loadQueue('ta', b); } catch (e) { notify('Error', errText(e)); } })(); }, [rid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!rv || !cfg) return <Loading />;
   const roles: string[] = rv.my_roles || [];
@@ -57,42 +58,42 @@ export default function Screening() {
     try {
       if (t === 'ta' || t === 'ft') await loadQueue(t);
       if (t === 'conflicts') await loadConflicts();
-    } catch (e) { Alert.alert('Error', errText(e)); }
+    } catch (e) { notify('Error', errText(e)); }
   };
   const decide = async (decision: 'include' | 'exclude' | 'maybe') => {
     if (!rec) return;
-    if (decision === 'exclude' && stage === 'ft' && !reason) { Alert.alert('Reason needed', 'Pick the criterion the report fails (PRISMA 2020 item 16b).'); return; }
+    if (decision === 'exclude' && stage === 'ft' && !reason) { notify('Reason needed', 'Pick the criterion the report fails (PRISMA 2020 item 16b).'); return; }
     setBusy(true);
     try {
       await api.post(`/research/reviews/${rid}/records/${rec.id}/decision`, { stage, decision, criterion_id: decision === 'exclude' ? reason : null, note });
       const s = await api.get(`/research/reviews/${rid}/screening/stats`); setStats(s.data);
       if (idx + 1 < (queue?.records?.length || 0)) { setIdx(idx + 1); setReason(null); setNote(''); setOa(null); } else await loadQueue(stage);
-    } catch (e) { Alert.alert('Could not save', errText(e)); } finally { setBusy(false); }
+    } catch (e) { notify('Could not save', errText(e)); } finally { setBusy(false); }
   };
   const runAi = async () => {
     setBusy(true);
-    try { const r = await api.post(`/research/reviews/${rid}/screening/ai-run`, { stage, limit: 25 }); Alert.alert('AI screening', `${r.data.assessed} assessed (${r.data.engine === 'ai' ? 'AI' : 'keyword pre-check'})${r.data.skipped_licensed ? `, ${r.data.skipped_licensed} skipped (licensed abstracts)` : ''}.`); await loadBase(); await loadQueue(stage); }
-    catch (e) { Alert.alert('AI screening', errText(e)); } finally { setBusy(false); }
+    try { const r = await api.post(`/research/reviews/${rid}/screening/ai-run`, { stage, limit: 25 }); notify('AI screening', `${r.data.assessed} assessed (${r.data.engine === 'ai' ? 'AI' : 'keyword pre-check'})${r.data.skipped_licensed ? `, ${r.data.skipped_licensed} skipped (licensed abstracts)` : ''}.`); await loadBase(); await loadQueue(stage); }
+    catch (e) { notify('AI screening', errText(e)); } finally { setBusy(false); }
   };
   const saveCfg = async () => {
     setBusy(true);
-    try { const r = await api.put(`/research/reviews/${rid}/screening/config`, cfg); setCfg(r.data); Alert.alert('Saved', 'Screening settings updated; statuses recomputed.'); await loadBase(); }
-    catch (e) { Alert.alert('Could not save', errText(e)); } finally { setBusy(false); }
+    try { const r = await api.put(`/research/reviews/${rid}/screening/config`, cfg); setCfg(r.data); notify('Saved', 'Screening settings updated; statuses recomputed.'); await loadBase(); }
+    catch (e) { notify('Could not save', errText(e)); } finally { setBusy(false); }
   };
   const adjudicate = async (r: any, decision: 'include' | 'exclude', cid?: string | null) => {
     try { await api.post(`/research/reviews/${rid}/records/${r.id}/adjudicate`, { stage: r.conflict_stage, decision, criterion_id: cid || null }); await loadConflicts(); await loadBase(); }
-    catch (e) { Alert.alert('Error', errText(e)); }
+    catch (e) { notify('Error', errText(e)); }
   };
   const uploadPdf = async () => {
     if (!rec) return;
-    try { await pickAndUpload(`/research/reviews/${rid}/records/${rec.id}/fulltext`, {}, ['application/pdf'], 'fulltext.pdf'); Alert.alert('Uploaded', 'Full text attached for the review team.'); await loadQueue('ft'); }
-    catch (e) { Alert.alert('Upload failed', errText(e)); }
+    try { await pickAndUpload(`/research/reviews/${rid}/records/${rec.id}/fulltext`, {}, ['application/pdf'], 'fulltext.pdf'); notify('Uploaded', 'Full text attached for the review team.'); await loadQueue('ft'); }
+    catch (e) { notify('Upload failed', errText(e)); }
   };
-  const findOa = async () => { if (!rec) return; try { const r = await api.get(`/research/reviews/${rid}/records/${rec.id}/oa`); setOa(r.data); } catch (e) { Alert.alert('Error', errText(e)); } };
+  const findOa = async () => { if (!rec) return; try { const r = await api.get(`/research/reviews/${rid}/records/${rec.id}/oa`); setOa(r.data); } catch (e) { notify('Error', errText(e)); } };
   const notRetrieved = async () => {
     if (!rec) return;
-    if (!note.trim()) { Alert.alert('Reason needed', 'Write why the report could not be retrieved in the Note box (e.g. no access after contacting the authors).'); return; }
-    try { await api.put(`/research/reviews/${rid}/records/${rec.id}/retrieval`, { status: 'not_retrieved', reason: note }); await loadQueue('ft'); } catch (e) { Alert.alert('Error', errText(e)); }
+    if (!note.trim()) { notify('Reason needed', 'Write why the report could not be retrieved in the Note box (e.g. no access after contacting the authors).'); return; }
+    try { await api.put(`/research/reviews/${rid}/records/${rec.id}/retrieval`, { status: 'not_retrieved', reason: note }); await loadQueue('ft'); } catch (e) { notify('Error', errText(e)); }
   };
 
   const ai = rec?.ai?.[stage];

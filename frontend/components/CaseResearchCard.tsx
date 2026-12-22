@@ -3,11 +3,13 @@
  * forms due, and active studies the case is eligible for.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
 import { RC, Chip, FORM_STATUS, Field, PillSelect, PrimaryButton, errText } from './research/ResearchUI';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 export default function CaseResearchCard({ procedureId, role }: { procedureId: string; role?: string }) {
   const router = useRouter();
@@ -35,9 +37,9 @@ export default function CaseResearchCard({ procedureId, role }: { procedureId: s
     try {
       await api.post('/research/offers', { study_id: offer.study_id, procedure_id: procedureId, tooth_number: offer.tooth_number, consent_confirmed: consent,
         checklist_ticked: ticks, consent_method: consentMethod, consent_language: consentLang, message });
-      Alert.alert('Case offered', `${offer.pi_name} (PI of ${offer.study_code}) has been notified and will accept or decline. Once accepted you can enter the study's visit data for this patient.`);
+      notify('Case offered', `${offer.pi_name} (PI of ${offer.study_code}) has been notified and will accept or decline. Once accepted you can enter the study's visit data for this patient.`);
       setOffer(null); load();
-    } catch (e) { Alert.alert('Not sent', errText(e)); } finally { setBusy(false); }
+    } catch (e) { notify('Not sent', errText(e)); } finally { setBusy(false); }
   };
 
   return (
@@ -83,6 +85,7 @@ export default function CaseResearchCard({ procedureId, role }: { procedureId: s
       ))}
 
       <Modal visible={!!offer} animationType="slide" transparent onRequestClose={() => setOffer(null)}>
+<ToastHost />
         <View style={s.overlay}>
           <View style={s.sheet}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>

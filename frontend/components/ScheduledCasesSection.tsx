@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { format, parseISO } from 'date-fns';
 import api from '../utils/api';
 import SharedAutoclaveRow, { InstrumentsAutoclaved as SharedInstrumentsAutoclaved } from './AutoclaveRow';
+import { notify } from '../utils/toast';
 
 type InstrumentsAutoclaved = {
   marked: boolean;
@@ -106,7 +107,7 @@ function AutoclaveRow({ caseId, locked, marked, markedAt, onToggled }: Autoclave
       onToggled(res.data?.instruments_autoclaved ?? null);
     } catch (err: any) {
       const msg = err?.response?.data?.detail || 'Could not update instrument status';
-      Alert.alert('Could not update', msg);
+      notify('Could not update', msg);
     } finally {
       setBusy(false);
     }

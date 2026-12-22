@@ -1,15 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,6 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import api from '../../utils/api';
 import PasswordRequirements, { isPasswordValid } from '../../components/PasswordRequirements';
+import { notify } from '../../utils/toast';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -67,7 +58,7 @@ export default function ForgotPasswordScreen() {
       startCooldown();
     } catch (err: any) {
       const detail = err.response?.data?.detail;
-      Alert.alert('Error', typeof detail === 'string' ? detail : 'Could not send reset code. Try again.');
+      notify('Error', typeof detail === 'string' ? detail : 'Could not send reset code. Try again.');
     } finally {
       setSending(false);
     }
@@ -104,7 +95,7 @@ export default function ForgotPasswordScreen() {
       setStage('done');
     } catch (err: any) {
       const detail = err.response?.data?.detail;
-      Alert.alert('Error', typeof detail === 'string' ? detail : 'Could not reset password. Try again.');
+      notify('Error', typeof detail === 'string' ? detail : 'Could not reset password. Try again.');
     } finally {
       setResetting(false);
     }

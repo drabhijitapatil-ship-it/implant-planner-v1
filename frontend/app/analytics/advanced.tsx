@@ -16,15 +16,7 @@
  * implant_incharge / administrator only. Nurse blocked.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  TextInput,
-  ActivityIndicator,
-  Alert,
-} from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator } from "react-native";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import Svg, {
   Path,
@@ -40,6 +32,7 @@ import api from "../../utils/api";
 import { downloadAuthenticated } from "../../utils/csvDownload";
 import CalendarPicker from "../../components/CalendarPicker";
 import { useAuth } from "../../contexts/AuthContext";
+import { notify } from '../../utils/toast';
 
 type Section =
   | "km"
@@ -952,7 +945,7 @@ function LearningCurvePane({ isFaculty }: { isFaculty: boolean }) {
       const r = await api.get("/analytics/learning-curve", { params });
       setData(r.data);
     } catch (e: any) {
-      Alert.alert("Error", e?.response?.data?.detail || "Failed to load");
+      notify("Error", e?.response?.data?.detail || "Failed to load");
     } finally {
       setLoading(false);
     }
@@ -1112,7 +1105,7 @@ function CaseMixPane({
         const r = await api.get("/analytics/case-mix-index", { params });
         setData(r.data);
       } catch (e: any) {
-        Alert.alert("Error", e?.response?.data?.detail || "Failed");
+        notify("Error", e?.response?.data?.detail || "Failed");
       } finally {
         setLoading(false);
       }

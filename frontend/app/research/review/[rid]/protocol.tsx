@@ -10,6 +10,7 @@ import { useLocalSearchParams } from 'expo-router';
 import api from '../../../../utils/api';
 import { Card, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, errText, u, RC, Chip } from '../../../../components/research/ResearchUI';
 import { CheckList, SmallBtn, can } from '../../../../components/research/ReviewUI';
+import { notify } from '../../../../utils/toast';
 
 const OUT_TYPES = [{ key: 'continuous', label: 'Continuous' }, { key: 'binary', label: 'Binary' }, { key: 'proportion', label: 'Proportion' }, { key: 'rate', label: 'Rate' }, { key: 'time_to_event', label: 'Time to event' }];
 let tmp = 0;
@@ -32,7 +33,7 @@ export default function ProtocolScreen() {
     try {
       const [a, c] = await Promise.all([api.get(`/research/reviews/${rid}`), api.get('/research/reviews/meta/catalogue')]);
       setRv(a.data); setP(JSON.parse(JSON.stringify(a.data.protocol))); setChecks(a.data.checks || []); setCat(c.data);
-    } catch (e) { Alert.alert('Error', errText(e)); }
+    } catch (e) { notify('Error', errText(e)); }
   };
   useEffect(() => { load(); }, [rid]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -45,17 +46,17 @@ export default function ProtocolScreen() {
   const setEl = (el: string, patch: any) => setP((x: any) => ({ ...x, elements: { ...x.elements, [el]: { ...(x.elements[el] || { include: [], exclude: [], notes: '' }), ...patch } } }));
 
   const save = async () => {
-    if (locked && !deviation.trim()) { Alert.alert('Protocol is locked', 'Write the reason for this change below; it is reported as a deviation from the protocol.'); return; }
+    if (locked && !deviation.trim()) { notify('Protocol is locked', 'Write the reason for this change below; it is reported as a deviation from the protocol.'); return; }
     setSaving(true);
     try {
       const r = await api.put(`/research/reviews/${rid}`, { protocol: p, deviation_reason: deviation || undefined });
       setRv(r.data); setP(JSON.parse(JSON.stringify(r.data.protocol))); setChecks(r.data.checks || []); setDeviation('');
-    } catch (e) { Alert.alert('Could not save', errText(e)); } finally { setSaving(false); }
+    } catch (e) { notify('Could not save', errText(e)); } finally { setSaving(false); }
   };
   const suggest = async (useAi: boolean) => {
     setSuggesting(true);
     try { const r = await api.post(`/research/reviews/${rid}/protocol/suggest`, { question: p.question, use_ai: useAi }); setDraft(r.data); }
-    catch (e) { Alert.alert('Assistant', errText(e)); } finally { setSuggesting(false); }
+    catch (e) { notify('Assistant', errText(e)); } finally { setSuggesting(false); }
   };
   const applyDraft = (mode: 'replace' | 'merge') => {
     const d = draft.draft;
@@ -84,10 +85,10 @@ export default function ProtocolScreen() {
 
   const lock = () => Alert.alert('Lock the protocol?', 'After locking, every change is recorded as a deviation from the protocol (PRISMA 2020 item 24c).', [
     { text: 'Cancel', style: 'cancel' }, { text: 'Lock', onPress: async () => {
-      try { const r = await api.post(`/research/reviews/${rid}/protocol/lock`); setRv(r.data); setChecks(r.data.checks); } catch (e) { Alert.alert('Cannot lock yet', errText(e)); }
+      try { const r = await api.post(`/research/reviews/${rid}/protocol/lock`); setRv(r.data); setChecks(r.data.checks); } catch (e) { notify('Cannot lock yet', errText(e)); }
     } }]);
   const guideReview = async (approved: boolean) => {
-    try { const r = await api.post(`/research/reviews/${rid}/protocol/approve`, { approved, comment: guideComment }); setRv(r.data); } catch (e) { Alert.alert('Error', errText(e)); }
+    try { const r = await api.post(`/research/reviews/${rid}/protocol/approve`, { approved, comment: guideComment }); setRv(r.data); } catch (e) { notify('Error', errText(e)); }
   };
   const byEl = (el: string) => checks.filter(c => c.element === el);
 

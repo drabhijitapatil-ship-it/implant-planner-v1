@@ -2,13 +2,14 @@
  * Research Module — results dashboard (S9 / S15) + export (S16).
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, Alert, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../../utils/api';
 import { downloadAuthenticated } from '../../../utils/csvDownload';
 import { RC, Card, Chip, Loading, PillSelect, ScreenHeader, SectionTitle, FORM_STATUS, errText, u } from '../../../components/research/ResearchUI';
+import { notify } from '../../../utils/toast';
 
 export default function Results() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -21,7 +22,7 @@ export default function Results() {
     try {
       const [s, d] = await Promise.all([api.get(`/research/studies/${id}`), api.get(`/research/studies/${id}/dashboard`, { params: groupBy ? { group_by: groupBy } : {} })]);
       setStudy(s.data); setDash(d.data);
-    } catch (e) { Alert.alert('Error', errText(e)); }
+    } catch (e) { notify('Error', errText(e)); }
   }, [id, groupBy]);
   useEffect(() => { load(); }, [load]);
 

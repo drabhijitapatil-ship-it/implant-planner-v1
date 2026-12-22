@@ -11,6 +11,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import api, { getToken } from '../../../utils/api';
 import CalendarPicker from '../../../components/CalendarPicker';
 import { RC, Card, Chip, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, errText, u } from '../../../components/research/ResearchUI';
+import { notify } from '../../../utils/toast';
 
 export default function EthicsEditor() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,13 +28,13 @@ export default function EthicsEditor() {
       iec_approval_date: s.data.iec_approval_date || '', ctri_number: s.data.ctri_number || '', consent_form_version: s.data.consent_form_version || '',
       planned_start: s.data.planned_start || '', planned_end: s.data.planned_end || '', notes: s.data.notes || '', study_type: s.data.study_type, title: s.data.title,
       recruitment_scope: s.data.recruitment_scope || 'team', iec_multi_operator_declared: !!s.data.iec_multi_operator_declared,
-    }); }).catch(e => Alert.alert('Error', errText(e)));
+    }); }).catch(e => notify('Error', errText(e)));
   }, [id]);
 
   const save = async () => {
     setSaving(true);
     try { await api.put(`/research/studies/${id}`, { ...form, target_n: Number(form.target_n) || 1 }); router.back(); }
-    catch (e) { Alert.alert('Could not save', errText(e)); } finally { setSaving(false); }
+    catch (e) { notify('Could not save', errText(e)); } finally { setSaving(false); }
   };
 
   const uploadLetter = async () => {
@@ -46,14 +47,14 @@ export default function EthicsEditor() {
       else fd.append('file', { uri: picked.uri, name: picked.name || 'iec_letter.pdf', type: picked.type || 'application/pdf' } as any);
       const r = await api.post(`/research/studies/${id}/iec-letter`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
       setLetter(r.data); setCanViewLetter(true);
-    } catch (e) { Alert.alert('Upload failed', errText(e)); } finally { setUploading(false); }
+    } catch (e) { notify('Upload failed', errText(e)); } finally { setUploading(false); }
   };
   const openLetter = async () => {
     const tok = await getToken('access_token');
     Linking.openURL(`${api.defaults.baseURL}/research/studies/${id}/iec-letter?token=${tok}`);
   };
   const removeLetter = () => Alert.alert('Remove IEC letter?', '', [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: async () => {
-    try { await api.delete(`/research/studies/${id}/iec-letter`); setLetter(null); } catch (e) { Alert.alert('Error', errText(e)); }
+    try { await api.delete(`/research/studies/${id}/iec-letter`); setLetter(null); } catch (e) { notify('Error', errText(e)); }
   } }]);
 
   if (!form) return <Loading />;

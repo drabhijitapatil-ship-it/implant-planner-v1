@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
 import AssistantPicker from './AssistantPicker';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 /**
  * iter-Jun-2026: Case Assistant card on the case-detail screen.
@@ -36,7 +38,7 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
       setOpen(false);
       onChanged();
     } catch (e: any) {
-      Alert.alert('Could not update assistant', e?.response?.data?.detail || 'Please try again.');
+      notify('Could not update assistant', e?.response?.data?.detail || 'Please try again.');
     } finally {
       setSaving(false);
     }
@@ -103,6 +105,7 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
       </View>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+<ToastHost />
         <View style={styles.backdrop}>
           <View style={styles.sheet}>
             <View style={styles.headerRow}>

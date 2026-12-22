@@ -3,13 +3,14 @@
  * dual-extraction discrepancies and consensus, conversion calculators, and risk of bias.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Alert, KeyboardAvoidingView, Platform, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import api from '../../../../../utils/api';
 import { Card, Chip, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, Segmented, errText, u, RC } from '../../../../../components/research/ResearchUI';
 import { SmallBtn, can, fmt, openAuthed } from '../../../../../components/research/ReviewUI';
+import { notify } from '../../../../../utils/toast';
 
 const ARM_KEYS: Record<string, string[]> = {
   continuous: ['mean', 'sd', 'n', 'se', 'ci_lower', 'ci_upper', 'median', 'q1', 'q3', 'min', 'max'],
@@ -47,7 +48,7 @@ export default function StudyScreen() {
       const me = studies.data.find((s: any) => s.id === sid);
       const rob = me?.rob?.consensus || Object.values(me?.rob?.by_assessor || {})[0] as any;
       if (rob) { setTool(rob.tool); setAnswers(rob.answers || {}); setJudg(rob.judgements || {}); setSugg(rob.suggested); setOverall(rob.overall || null); }
-    } catch (e) { Alert.alert('Error', errText(e)); }
+    } catch (e) { notify('Error', errText(e)); }
   };
   useEffect(() => { load(); }, [rid, sid]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -64,27 +65,27 @@ export default function StudyScreen() {
   const setArm = (i: number, arm: string, k: string, v: string) => setData(d => d.map((x, j) => (j === i ? { ...x, [arm]: { ...(x[arm] || {}), [k]: k === 'label' ? v : num(v) } } : x)));
   const saveMine = async () => {
     setBusy(true);
-    try { const r = await api.put(`/research/reviews/${rid}/studies/${sid}/extraction`, { values: vals, outcome_data: data }); setEx(r.data); Alert.alert('Saved', ex.dual ? 'Your extraction is saved. Consensus follows once two extractors finish.' : 'Extraction saved.'); }
-    catch (e) { Alert.alert('Could not save', errText(e)); } finally { setBusy(false); }
+    try { const r = await api.put(`/research/reviews/${rid}/studies/${sid}/extraction`, { values: vals, outcome_data: data }); setEx(r.data); notify('Saved', ex.dual ? 'Your extraction is saved. Consensus follows once two extractors finish.' : 'Extraction saved.'); }
+    catch (e) { notify('Could not save', errText(e)); } finally { setBusy(false); }
   };
   const saveConsensus = async () => {
     setBusy(true);
-    try { const r = await api.post(`/research/reviews/${rid}/studies/${sid}/extraction/consensus`, { values: vals, outcome_data: data }); setEx(r.data); Alert.alert('Consensus saved', 'These values are used in the meta-analysis.'); }
-    catch (e) { Alert.alert('Could not save', errText(e)); } finally { setBusy(false); }
+    try { const r = await api.post(`/research/reviews/${rid}/studies/${sid}/extraction/consensus`, { values: vals, outcome_data: data }); setEx(r.data); notify('Consensus saved', 'These values are used in the meta-analysis.'); }
+    catch (e) { notify('Could not save', errText(e)); } finally { setBusy(false); }
   };
   const saveRob = async (consensus: boolean) => {
     setBusy(true);
     try {
-      if (consensus) { const r = await api.post(`/research/reviews/${rid}/studies/${sid}/rob/consensus`, { tool, answers, judgements: judg, overall: overall || undefined }); setSugg(r.data.suggested); setOverall(r.data.overall); Alert.alert('Risk of bias', `Consensus: ${r.data.overall}`); }
-      else { const r = await api.put(`/research/reviews/${rid}/studies/${sid}/rob`, { tool, answers, judgements: judg, overall: overall || undefined, override_reason: override }); setSugg(r.data.suggested); Alert.alert('Saved', `Suggested overall: ${r.data.suggested.overall_suggested || 'complete every domain'}`); }
-    } catch (e) { Alert.alert('Risk of bias', errText(e)); } finally { setBusy(false); }
+      if (consensus) { const r = await api.post(`/research/reviews/${rid}/studies/${sid}/rob/consensus`, { tool, answers, judgements: judg, overall: overall || undefined }); setSugg(r.data.suggested); setOverall(r.data.overall); notify('Risk of bias', `Consensus: ${r.data.overall}`); }
+      else { const r = await api.put(`/research/reviews/${rid}/studies/${sid}/rob`, { tool, answers, judgements: judg, overall: overall || undefined, override_reason: override }); setSugg(r.data.suggested); notify('Saved', `Suggested overall: ${r.data.suggested.overall_suggested || 'complete every domain'}`); }
+    } catch (e) { notify('Risk of bias', errText(e)); } finally { setBusy(false); }
   };
   const runCalc = async () => {
     try {
       const body: any = { ...calc };
       Object.keys(body).forEach(k => { if (k !== 'kind' && k !== 'groups' && body[k] !== '' && body[k] !== undefined) body[k] = Number(body[k]); if (body[k] === '') delete body[k]; });
       const r = await api.post(`/research/reviews/${rid}/convert`, body); setCalcOut(r.data);
-    } catch (e) { Alert.alert('Calculator', errText(e)); }
+    } catch (e) { notify('Calculator', errText(e)); }
   };
   const t = cat.rob_tools[tool];
   const discFields = new Set((ex.discrepancies || []).map((d: any) => d.field));

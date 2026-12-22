@@ -3,11 +3,12 @@
  * approved items, add / propose, common first-attempt errors and learned cases.
  */
 import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, TextInput, StyleSheet, Alert } from 'react-native';
+import { View, Text, ScrollView, TextInput, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { RC, Chip, Card, SectionTitle, ScreenHeader, Field, PillSelect, PrimaryButton, Loading, Segmented, errText, u } from '../../components/research/ResearchUI';
 import { tutorApi, fmtDate, PHASE_NAMES } from '../../utils/tutorApi';
+import { notify } from '../../utils/toast';
 
 export default function TutorKnowledge() {
   const router = useRouter();
@@ -19,14 +20,14 @@ export default function TutorKnowledge() {
 
   const load = useCallback(async () => {
     try { const x = await tutorApi.knowledge(); setD(x); if (x.can_review && x.items.some((i: any) => i.status === 'proposed')) setTab(t => (t === 'approved' ? 'review' : t)); }
-    catch (e) { Alert.alert('Knowledge base', errText(e)); }
+    catch (e) { notify('Knowledge base', errText(e)); }
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const act = async (kid: string, action: string, statement?: string) => {
     setBusy(kid);
     try { await tutorApi.actKnowledge(kid, { action, ...(statement ? { statement } : {}) }); await load(); }
-    catch (e) { Alert.alert('Knowledge base', errText(e)); } finally { setBusy(''); }
+    catch (e) { notify('Knowledge base', errText(e)); } finally { setBusy(''); }
   };
 
   if (!d) return <Loading />;
@@ -97,8 +98,8 @@ export default function TutorKnowledge() {
                   await tutorApi.addKnowledge({ type: f.type, phase: Number(f.phase), statement: f.statement.trim(),
                     evidence: f.evidence.split(/[ ,;]+/).filter(Boolean), rule_ids: f.rules.split(/[ ,;]+/).filter(Boolean) });
                   setF({ type: 'pearl', phase: '1', statement: '', evidence: '', rules: '' }); await load(); setTab(d.can_review ? 'approved' : 'add');
-                  Alert.alert('Knowledge base', d.can_review ? 'Added.' : 'Sent to faculty for review.');
-                } catch (e) { Alert.alert('Knowledge base', errText(e)); } finally { setBusy(''); }
+                  notify('Knowledge base', d.can_review ? 'Added.' : 'Sent to faculty for review.');
+                } catch (e) { notify('Knowledge base', errText(e)); } finally { setBusy(''); }
               }} testID="kb-submit" />
           </Card>
         )}

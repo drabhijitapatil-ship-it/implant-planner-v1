@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator, Alert, ScrollView, TextInput, Modal, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator, ScrollView, TextInput, Modal, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import api from '../../utils/api';
@@ -10,6 +10,8 @@ import {
 import PhotoLabelSheet from './PhotoLabelSheet';
 import PhotoViewerModal from './PhotoViewerModal';
 import PhotoConsentModal from './PhotoConsentModal';
+import { notify } from '../../utils/toast';
+import ToastHost from '../ToastHost';
 
 interface Props {
   procedureId: string;
@@ -110,7 +112,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
 
   const addPhotos = async (preset?: { protocol_key?: string; label?: string }) => {
     if (!canEdit) return;
-    if (phase === 5 && !visitId) return Alert.alert('Choose a recall visit', 'Phase 5 photographs belong to a recall visit. Submit a follow-up appointment first.');
+    if (phase === 5 && !visitId) return notify('Choose a recall visit', 'Phase 5 photographs belong to a recall visit. Submit a follow-up appointment first.');
     const picked = await pickPhotos(!preset);
     if (!picked.length) return;
     setUploading(preset?.protocol_key || 'multi');
@@ -122,10 +124,10 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
         if (key) used.add(key);
         const res = await uploadCasePhoto(procedureId, img, { phase, tab: tab.key, protocol_key: key, recall_visit_id: visitId, source: img.source || 'device_gallery' });
         uploaded.push(res.photo);
-        if (res.duplicate_of) Alert.alert('Possible duplicate', 'An identical photograph already exists in this case.');
+        if (res.duplicate_of) notify('Possible duplicate', 'An identical photograph already exists in this case.');
       }
     } catch (e: any) {
-      Alert.alert('Upload failed', e?.response?.data?.detail || e?.message || 'Could not upload photograph');
+      notify('Upload failed', e?.response?.data?.detail || e?.message || 'Could not upload photograph');
     } finally {
       setUploading(null);
     }
@@ -167,10 +169,10 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
     const i = order.indexOf(tab.key); const j = i + dir;
     if (j < 0 || j >= order.length) return;
     [order[i], order[j]] = [order[j], order[i]];
-    try { await photoApi.reorderTabs(order); notifyPhotoChanges(); } catch (e: any) { Alert.alert('Could not reorder', e?.response?.data?.detail || 'Try again'); }
+    try { await photoApi.reorderTabs(order); notifyPhotoChanges(); } catch (e: any) { notify('Could not reorder', e?.response?.data?.detail || 'Try again'); }
   };
   const setOption = async (patch: Partial<CaseOptions>) => {
-    try { await photoApi.setOptions(procedureId, patch); notifyPhotoChanges(); } catch (e: any) { Alert.alert('Could not save', e?.response?.data?.detail || 'Try again'); }
+    try { await photoApi.setOptions(procedureId, patch); notifyPhotoChanges(); } catch (e: any) { notify('Could not save', e?.response?.data?.detail || 'Try again'); }
   };
   const saveRename = async (reset = false) => {
     try {
@@ -178,7 +180,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
       setRenameOpen(false);
       notifyPhotoChanges();
     } catch (e: any) {
-      Alert.alert('Could not rename', e?.response?.data?.detail || 'Try again');
+      notify('Could not rename', e?.response?.data?.detail || 'Try again');
     }
   };
 
@@ -346,6 +348,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
       <PhotoConsentModal visible={consentOpen} procedureId={procedureId} consent={consent} canEdit={canEdit} onClose={() => setConsentOpen(false)} onSaved={() => notifyPhotoChanges()} />
 
       <Modal visible={renameOpen} transparent animationType="fade" onRequestClose={() => setRenameOpen(false)}>
+<ToastHost />
         <View style={styles.centerBackdrop}>
           <View style={styles.renameBox} testID="rename-tab-modal">
             <Text style={styles.renameTitle}>Your tab name and position</Text>
@@ -369,7 +372,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
     {showAlbumCard && albumInfo && (
       <TouchableOpacity accessibilityRole="button"
         style={[styles.albumCard, !albumInfo.unlocked && styles.albumCardLocked]}
-        onPress={() => albumInfo.unlocked ? router.push(`/procedures/album/${procedureId}` as any) : Alert.alert('Album locked', 'The case album unlocks once Phase 4 is signed off.')}
+        onPress={() => albumInfo.unlocked ? router.push(`/procedures/album/${procedureId}` as any) : notify('Album locked', 'The case album unlocks once Phase 4 is signed off.')}
         testID="case-album-card"
       >
         <Ionicons name={albumInfo.unlocked ? 'albums-outline' : 'lock-closed-outline'} size={26} color={albumInfo.unlocked ? '#FFF' : '#78909C'} />

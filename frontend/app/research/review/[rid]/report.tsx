@@ -3,13 +3,14 @@
  * methods text, exports (RIS / CSV), the Word report and the audit trail.
  */
 import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, Alert } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import api from '../../../../utils/api';
 import { Card, Chip, Loading, PrimaryButton, ScreenHeader, SectionTitle, Segmented, errText, u, RC } from '../../../../components/research/ResearchUI';
 import { SmallBtn, SvgView, copy, openAuthed } from '../../../../components/research/ReviewUI';
+import { notify } from '../../../../utils/toast';
 
 const AM: Record<string, { color: string; icon: any }> = {
   yes: { color: RC.green, icon: 'checkmark-circle' }, partial: { color: RC.amber, icon: 'remove-circle' }, no: { color: RC.red, icon: 'close-circle' }, manual: { color: RC.grey, icon: 'help-circle' },
@@ -27,7 +28,7 @@ export default function Report() {
     try {
       const [a, b, c, d] = await Promise.all([api.get(`/research/reviews/${rid}`), api.get(`/research/reviews/${rid}/prisma`), api.get(`/research/reviews/${rid}/amstar`), api.get(`/research/reviews/${rid}/methods`)]);
       setRv(a.data); setPrisma(b.data); setAmstar(c.data); setMethods(d.data);
-    } catch (e) { Alert.alert('Error', errText(e)); }
+    } catch (e) { notify('Error', errText(e)); }
   }, [rid]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 

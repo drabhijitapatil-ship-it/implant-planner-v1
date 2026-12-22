@@ -2,12 +2,13 @@
  * Implanr Tutor — one case: the per-case tutor switch (§18) and phase tabs 1–5.
  */
 import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, Switch, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, ScrollView, Switch, TouchableOpacity, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { RC, Card, ScreenHeader, Loading, errText, u } from '../../components/research/ResearchUI';
 import TutorPhasePanel from '../../components/tutor/TutorPhasePanel';
 import { tutorApi, fmtDate, STATE_LABEL } from '../../utils/tutorApi';
+import { notify } from '../../utils/toast';
 
 const FIELD_LABEL: Record<string, string> = { on: 'Tutor mode', locked: 'Lock for students', hide_rules: 'Hide rule results while off' };
 
@@ -25,7 +26,7 @@ export default function TutorCase() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const change = async (patch: any) => {
-    try { await tutorApi.setting(String(id), patch); await load(); } catch (e) { Alert.alert('Implanr Tutor', errText(e)); }
+    try { await tutorApi.setting(String(id), patch); await load(); } catch (e) { notify('Implanr Tutor', errText(e)); }
   };
 
   if (!c && !err) return <Loading />;

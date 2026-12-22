@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Image, Alert, Switch, Platform, KeyboardAvoidingView } from 'react-native';
+import { Modal, View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Image, Switch, Platform, KeyboardAvoidingView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CasePhoto, SectionTab, photoApi, photoFileUrl, editSignature, fmtDate } from '../../utils/casePhotos';
+import { notify } from '../../utils/toast';
+import ToastHost from '../ToastHost';
 
 interface Props {
   visible: boolean;
@@ -73,20 +75,20 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
       const updated = await photoApi.patch(procedureId, photo.id, body);
       onSaved(updated);
     } catch (e: any) {
-      Alert.alert('Could not save', e?.response?.data?.detail || 'Try again');
+      notify('Could not save', e?.response?.data?.detail || 'Try again');
     } finally {
       setSaving(false);
     }
   };
 
   const doRemove = async () => {
-    if (removeReason.trim().length < 2) return Alert.alert('Reason required', 'Say briefly why this photograph is being removed.');
+    if (removeReason.trim().length < 2) return notify('Reason required', 'Say briefly why this photograph is being removed.');
     setSaving(true);
     try {
       await photoApi.remove(procedureId, photo.id, removeReason.trim());
       onRemoved(photo.id);
     } catch (e: any) {
-      Alert.alert('Could not remove', e?.response?.data?.detail || 'Try again');
+      notify('Could not remove', e?.response?.data?.detail || 'Try again');
     } finally {
       setSaving(false);
     }
@@ -96,6 +98,7 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+<ToastHost />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss" style={{ flex: 1 }} onPress={onClose} activeOpacity={1} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]} testID="photo-label-sheet">

@@ -1,8 +1,9 @@
-import { Platform, Alert } from 'react-native';
+import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as WebBrowser from 'expo-web-browser';
 import api, { getToken } from './api';
+import { notify } from './toast';
 
 /**
  * Download the signed prescription PDF and open it via the native Share sheet
@@ -19,14 +20,14 @@ export async function downloadPrescriptionPdf(procedureId: string, kind: 'postop
       return;
     }
     const token = await getToken('access_token');
-    if (!token) { Alert.alert('Session expired', 'Please log in again.'); return; }
+    if (!token) { notify('Session expired', 'Please log in again.'); return; }
     const baseUrl = api.defaults.baseURL || '';
     const localUri = `${FileSystem.cacheDirectory}prescription_${procedureId}_${Date.now()}.pdf`;
     const result = await FileSystem.downloadAsync(
       `${baseUrl}/procedures/${procedureId}/prescription/pdf${q}`, localUri,
       { headers: { Authorization: `Bearer ${token}` } },
     );
-    if (result.status !== 200) { Alert.alert('Download failed', `Server returned ${result.status}.`); return; }
+    if (result.status !== 200) { notify('Download failed', `Server returned ${result.status}.`); return; }
     if (await Sharing.isAvailableAsync()) {
       await Sharing.shareAsync(result.uri, { mimeType: 'application/pdf', dialogTitle: 'Prescription', UTI: 'com.adobe.pdf' });
     } else {
@@ -34,6 +35,6 @@ export async function downloadPrescriptionPdf(procedureId: string, kind: 'postop
     }
   } catch (err: any) {
     const msg = err?.response?.data?.detail || err?.message || 'Could not generate the prescription';
-    Alert.alert('Download failed', msg);
+    notify('Download failed', msg);
   }
 }

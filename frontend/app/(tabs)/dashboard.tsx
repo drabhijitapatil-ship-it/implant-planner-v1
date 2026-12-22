@@ -1,15 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  RefreshControl,
-  ActivityIndicator,
-  Image,
-  Alert,
-  useWindowDimensions,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, RefreshControl, ActivityIndicator, Image, useWindowDimensions } from "react-native";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Calendar } from "react-native-calendars";
@@ -35,6 +25,7 @@ import {
 import AssistingTodayStrip from "../../components/AssistingTodayStrip";
 import { HIDE_COMMERCE } from "../../utils/storePolicy";
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { notify } from '../../utils/toast';
 
 // ── Status helpers ────────────────────────────────────────
 const ACTION_NEEDED_MAP: Record<
@@ -679,9 +670,9 @@ function StudentDashboard({
     setApprovingDraftId(procId);
     try {
       await api.post(`/procedures/${procId}/request-phase1-approval`);
-      Alert.alert("Sent", "Case sent for Phase 1 approval.");
+      notify("Sent", "Case sent for Phase 1 approval.");
     } catch (err: any) {
-      Alert.alert("Error", String(err.response?.data?.detail || "Failed"));
+      notify("Error", String(err.response?.data?.detail || "Failed"));
     } finally {
       setApprovingDraftId(null);
     }

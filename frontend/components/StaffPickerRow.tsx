@@ -4,9 +4,10 @@
  * Case form). Saves through PATCH /procedures/{id}/staff.
  */
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import { notify } from '../utils/toast';
 
 type Slot = 'supervisor_id' | 'implant_incharge_id';
 
@@ -60,7 +61,7 @@ export default function StaffPickerRow({
       setOpen(false);
       onChanged();
     } catch (e: any) {
-      Alert.alert('Could not change', e.response?.data?.detail || 'Please try again.');
+      notify('Could not change', e.response?.data?.detail || 'Please try again.');
     } finally {
       setSaving(false);
     }

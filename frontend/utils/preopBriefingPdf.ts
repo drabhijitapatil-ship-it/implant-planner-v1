@@ -6,11 +6,12 @@
  * log entry). On web we open the blob in a new tab; on native we
  * download to cache and hand to the OS share sheet.
  */
-import { Platform, Alert } from 'react-native';
+import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as WebBrowser from 'expo-web-browser';
 import api from './api';
+import { notify } from './toast';
 
 export async function downloadPreopBriefing(procedureId: string) {
   try {
@@ -55,7 +56,7 @@ export async function downloadPreopBriefing(procedureId: string) {
         detail = parsed.detail || parsed.error || text;
       } catch {}
     }
-    Alert.alert('Download failed', detail || 'Could not generate Pre-Op Briefing.');
+    notify('Download failed', detail || 'Could not generate Pre-Op Briefing.');
   }
 }
 

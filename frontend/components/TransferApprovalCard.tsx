@@ -10,6 +10,8 @@ import { View, Text, StyleSheet, Pressable, Alert, TextInput, ActivityIndicator,
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 type Props = {
   procedure: any;
@@ -68,7 +70,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
         [{ text: 'OK', onPress: () => onChanged?.() }],
       );
     } catch (e: any) {
-      Alert.alert('Action failed', e?.response?.data?.detail || 'Unable to approve transfer.');
+      notify('Action failed', e?.response?.data?.detail || 'Unable to approve transfer.');
     } finally {
       setSubmitting(false);
     }
@@ -86,7 +88,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
         [{ text: 'OK', onPress: () => onChanged?.() }],
       );
     } catch (e: any) {
-      Alert.alert('Action failed', e?.response?.data?.detail || 'Unable to reject transfer.');
+      notify('Action failed', e?.response?.data?.detail || 'Unable to reject transfer.');
     } finally {
       setSubmitting(false);
     }
@@ -204,6 +206,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
       )}
 
       <Modal transparent animationType="fade" visible={showRejectModal} onRequestClose={() => setShowRejectModal(false)}>
+<ToastHost />
         <View style={s.modalBackdrop}>
           <View style={s.modalCard}>
             <Text accessibilityRole="header" style={s.modalTitle}>{secondaryTxt}</Text>

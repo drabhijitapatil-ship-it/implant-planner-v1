@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Modal } fr
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import ToastHost from './ToastHost';
 
 // Cross-phase deterministic clinical-rule warnings (ITI 2023 / Misch /
 // Buser / Sennerby-Meredith / Naujokat / Jiang). Rendered as a single
@@ -114,6 +115,7 @@ export default function ClinicalEvaluationBanner({ procedureId }: { procedureId:
       </TouchableOpacity>
 
       <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)} transparent>
+<ToastHost />
         <View style={styles.modalBg}>
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>

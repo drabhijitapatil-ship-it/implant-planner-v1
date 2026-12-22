@@ -10,10 +10,11 @@
  * Files go through the same temp-upload route Phase 1 uses.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Image, ActivityIndicator, Alert, Linking, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Image, ActivityIndicator, Linking, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api, { getToken } from '../utils/api';
 import { showUploadPicker } from '../utils/uploadPicker';
+import { notify } from '../utils/toast';
 
 export type IntraoralPhoto = {
   filename: string;
@@ -95,7 +96,7 @@ export default function IntraoralPhotosSection({
         label: slots[idx]?.label || (idx < INTRAORAL_LABELS.length ? INTRAORAL_LABELS[idx] : ''),
       });
     } catch (err: any) {
-      Alert.alert('Upload Failed', err?.response?.data?.detail || 'Could not upload intra-oral photograph');
+      notify('Upload Failed', err?.response?.data?.detail || 'Could not upload intra-oral photograph');
     } finally {
       setUploadingIdx(null);
     }
@@ -140,7 +141,7 @@ export default function IntraoralPhotosSection({
                     />
                     <TouchableOpacity accessibilityRole="button"
                       style={st.viewBtn}
-                      onPress={() => Linking.openURL(fileUrl(file)).catch(() => Alert.alert('Error', 'Could not open file'))}
+                      onPress={() => Linking.openURL(fileUrl(file)).catch(() => notify('Error', 'Could not open file'))}
                       testID={`${testIDPrefix}-view-${idx}`}
                     >
                       <Text style={st.viewBtnText} numberOfLines={1}>View Photograph</Text>

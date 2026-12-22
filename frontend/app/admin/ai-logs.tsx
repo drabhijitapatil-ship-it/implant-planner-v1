@@ -2,7 +2,7 @@
 // feature, model, speed, tokens, success or error). Metadata only — prompts
 // and answers are never stored because they can describe patients.
 import React, { useCallback, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Modal, TextInput, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Modal, TextInput } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +10,8 @@ import { useFocusEffect } from 'expo-router';
 import api from '../../utils/api';
 import CenteredHeader from '../../components/CenteredHeader';
 import { formatISTDate, formatISTTime } from '../../utils/istTime';
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 const RANGES = [7, 30, 90] as const;
 const GROUPS = [
@@ -134,7 +136,7 @@ export default function AiLogsScreen() {
       if (v.in.trim() === '' && v.out.trim() === '') continue;
       const i = Number(v.in), o = Number(v.out);
       if (!isFinite(i) || !isFinite(o) || i < 0 || o < 0 || v.in.trim() === '' || v.out.trim() === '') {
-        Alert.alert('Check prices', `Enter both prices for ${m} (numbers, per 1 million tokens).`);
+        notify('Check prices', `Enter both prices for ${m} (numbers, per 1 million tokens).`);
         return;
       }
       models[m] = { input_per_million: i, output_per_million: o };
@@ -145,7 +147,7 @@ export default function AiLogsScreen() {
       setPriceOpen(false);
       load();
     } catch (e: any) {
-      Alert.alert('Could not save', e?.response?.data?.detail || 'Please try again');
+      notify('Could not save', e?.response?.data?.detail || 'Please try again');
     } finally {
       setSavingPrices(false);
     }
@@ -308,6 +310,7 @@ export default function AiLogsScreen() {
       )}
 
       <Modal visible={priceOpen} transparent animationType="slide" onRequestClose={() => setPriceOpen(false)}>
+<ToastHost />
         <View style={s.sheetWrap}>
           <View style={s.sheet}>
             <Text style={s.sheetTitle}>AI prices</Text>

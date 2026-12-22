@@ -31,6 +31,8 @@ import api, { getAuthFileUrl } from '../utils/api';
 import { uploadErrorMessage } from '../utils/consentUpload';
 import { parseGs1, isValidGtin } from '../utils/gs1';
 import { safeLaunchCamera, safeLaunchLibrary } from '../utils/safePicker';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 // expo-camera throws at import time when the installed binary predates it
 // (OTA update on an older build), which would crash the whole Phase 2 screen.
@@ -147,7 +149,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
     setData(next);
     setMode('form');
     if (p.gtin) lookupGtin(p.gtin);
-    if (!p.is_gs1) Alert.alert('Code read', 'This code is not in GS1 format. The raw value was kept — please fill in the fields manually.');
+    if (!p.is_gs1) notify('Code read', 'This code is not in GS1 format. The raw value was kept — please fill in the fields manually.');
   };
 
   const onBarcode = ({ data: raw }: { data: string }) => {
@@ -182,7 +184,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
       const res = await api.post('/uploads/media-temp', fd, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120000 });
       update({ label_photo: res.data.filename, label_photo_name: res.data.original_name });
     } catch (err: any) {
-      Alert.alert('Box photo not uploaded', uploadErrorMessage(err, 'Could not upload the label photo'));
+      notify('Box photo not uploaded', uploadErrorMessage(err, 'Could not upload the label photo'));
     } finally {
       setUploading(false);
     }
@@ -206,7 +208,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
       const a = result.assets[0];
       await uploadLabelPhoto({ uri: a.uri, name: a.fileName || `label_${Date.now()}.jpg`, type: a.mimeType || 'image/jpeg' });
     } catch (err: any) {
-      Alert.alert('Photo unavailable', err?.message || 'Could not open the camera or photo library');
+      notify('Photo unavailable', err?.message || 'Could not open the camera or photo library');
     }
   };
 
@@ -275,6 +277,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+<ToastHost />
       <View style={st.backdrop}>
         <View style={st.sheet} testID="implant-scan-sheet">
           <View style={st.header}>
@@ -387,6 +390,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
 
           {/* Catalog picker */}
           <Modal visible={pickerOpen} animationType="fade" transparent onRequestClose={() => setPickerOpen(false)}>
+<ToastHost />
             <View style={st.backdrop}>
               <View style={[st.sheet, { maxHeight: '75%' }]} testID="trace-catalog-picker">
                 <View style={st.header}>

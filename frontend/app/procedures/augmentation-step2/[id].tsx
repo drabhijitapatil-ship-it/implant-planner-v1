@@ -4,17 +4,7 @@
  * graft, healing protocol → Submit for approval (Supervisor + In-Charge).
  */
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -27,6 +17,7 @@ import {
   MEMBRANE_TYPES, FIXATION_OPTIONS, SOFT_TISSUE_GRAFT_TYPES,
   SOFT_TISSUE_DONOR_SITES, SOFT_TISSUE_INDICATIONS, HEALING_PROTOCOLS,
 } from '../../../constants/checklist';
+import { notify } from '../../../utils/toast';
 
 const MultiChips = ({ options, values, onToggle, testPrefix }: any) => (
   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -115,7 +106,7 @@ export default function AugmentationStep2() {
           setHealingCustom(s2.healing_custom_text || '');
         }
       } catch (e: any) {
-        Alert.alert('Error', e?.response?.data?.detail || 'Failed to load case');
+        notify('Error', e?.response?.data?.detail || 'Failed to load case');
       } finally { setLoadingProc(false); }
     })();
   }, [id]);
@@ -145,7 +136,7 @@ export default function AugmentationStep2() {
     if (!healing) missing.push('Healing Protocol');
     if (healing === 'Custom' && !healingCustom.trim()) missing.push('Custom healing period');
     if (missing.length) {
-      Alert.alert('Incomplete', `Please complete:\n• ${missing.slice(0, 8).join('\n• ')}${missing.length > 8 ? `\n…and ${missing.length - 8} more` : ''}`);
+      notify('Incomplete', `Please complete:\n• ${missing.slice(0, 8).join('\n• ')}${missing.length > 8 ? `\n…and ${missing.length - 8} more` : ''}`);
       return;
     }
     setLoading(true);
@@ -163,7 +154,7 @@ export default function AugmentationStep2() {
       });
       setCompleted(true);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to submit Step 2');
+      notify('Error', e?.response?.data?.detail || 'Failed to submit Step 2');
     } finally { setLoading(false); }
   };
 

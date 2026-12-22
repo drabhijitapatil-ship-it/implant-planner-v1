@@ -15,6 +15,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Calendar } from 'react-native-calendars';
 import api from '../utils/api';
 import { calculateOris } from '../src/utils/orisCalculator';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 interface AdvancedClinical {
   zaga_confirmed_right?: string;
@@ -116,7 +118,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
       });
       onChanged && onChanged();
     } catch (e: any) {
-      Alert.alert('Save failed', e?.response?.data?.detail || e?.message || 'Unknown error');
+      notify('Save failed', e?.response?.data?.detail || e?.message || 'Unknown error');
     } finally {
       setSaving(false);
     }
@@ -130,11 +132,11 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
       setSaving(true);
       try {
         await api.post(`/procedures/${procId}/advanced-clinical/send-for-approval`, {});
-        Alert.alert('Sent', 'Advanced Clinical sent for approval.');
+        notify('Sent', 'Advanced Clinical sent for approval.');
         onChanged && onChanged();
         setState(prev => ({ ...prev, approval_status: 'pending' }));
       } catch (e: any) {
-        Alert.alert('Failed', e?.response?.data?.detail || e?.message || 'Unknown error');
+        notify('Failed', e?.response?.data?.detail || e?.message || 'Unknown error');
       } finally {
         setSaving(false);
       }
@@ -157,11 +159,11 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
     setSaving(true);
     try {
       await api.post(`/procedures/${procId}/advanced-clinical/approve`, {});
-      Alert.alert('Approved', 'Advanced Clinical approved.');
+      notify('Approved', 'Advanced Clinical approved.');
       onChanged && onChanged();
       setState(prev => ({ ...prev, approval_status: 'approved' }));
     } catch (e: any) {
-      Alert.alert('Failed', e?.response?.data?.detail || e?.message || 'Unknown error');
+      notify('Failed', e?.response?.data?.detail || e?.message || 'Unknown error');
     } finally {
       setSaving(false);
     }
@@ -176,11 +178,11 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
       setSaving(true);
       try {
         await api.post(`/procedures/${procId}/advanced-clinical/reopen`, {});
-        Alert.alert('Reopened', 'Advanced Clinical is editable again.');
+        notify('Reopened', 'Advanced Clinical is editable again.');
         onChanged && onChanged();
         setState(prev => ({ ...prev, approval_status: 'draft' }));
       } catch (e: any) {
-        Alert.alert('Failed', e?.response?.data?.detail || e?.message || 'Unknown error');
+        notify('Failed', e?.response?.data?.detail || e?.message || 'Unknown error');
       } finally {
         setSaving(false);
       }
@@ -350,6 +352,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
 
       {/* Calendar Modal */}
       <Modal visible={pickerFor !== null} transparent animationType="fade" onRequestClose={() => setPickerFor(null)}>
+<ToastHost />
         <View style={s.modalBackdrop}>
           <View style={s.modalCard} testID="adv-calendar-modal">
             <Text accessibilityRole="header" style={s.modalTitle}>Pick date — {pickerFor === 'day0' ? 'Day 0' : pickerFor === 'day7' ? 'Day 7' : 'Day 30'}</Text>

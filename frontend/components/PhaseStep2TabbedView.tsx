@@ -16,11 +16,12 @@
  * with `{ per_implant: {POS: {...}}, advanced_clinical: {...} }`.
  */
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import { calculateOris } from '../src/utils/orisCalculator';
 import { BACKEND_URL } from '../utils/config';
+import { notify } from '../utils/toast';
 
 const API = `${BACKEND_URL}/api`;
 
@@ -502,9 +503,9 @@ const PhaseStep2TabbedView: React.FC<Props> = ({
         { headers: { Authorization: `Bearer ${token}` } },
       );
       onSaved && onSaved();
-      Alert.alert('Saved', `Phase ${phase} tabbed data saved.`);
+      notify('Saved', `Phase ${phase} tabbed data saved.`);
     } catch (e: any) {
-      Alert.alert('Save failed', e?.response?.data?.detail || e?.message || 'Unknown error');
+      notify('Save failed', e?.response?.data?.detail || e?.message || 'Unknown error');
     } finally {
       setSaving(false);
     }

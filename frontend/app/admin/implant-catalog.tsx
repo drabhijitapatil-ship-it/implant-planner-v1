@@ -22,6 +22,8 @@ import api from '../../utils/api';
 import { useAuth } from '../../contexts/AuthContext';
 import BackButton from '../../components/BackButton';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 /**
  * iter-146: Implant Catalog browser — stacked vertical layout with cascading
@@ -138,7 +140,7 @@ export default function ImplantCatalogAdmin() {
       // systems themselves, and showing them as a 9th tile / chip confused users.
       setSystems(all.filter(s => !s.is_stub && !s.is_shared_instruments_doc));
     } catch (e: any) {
-      Alert.alert('Failed to load catalog', e?.response?.data?.detail || String(e?.message || e));
+      notify('Failed to load catalog', e?.response?.data?.detail || String(e?.message || e));
     } finally {
       setLoading(false); setRefreshing(false);
     }
@@ -326,7 +328,7 @@ export default function ImplantCatalogAdmin() {
             } catch (e: any) {
               const status = e?.response?.status;
               const detail = e?.response?.data?.detail || e?.message || String(e);
-              Alert.alert('Delete failed', `${detail}${status ? ` (HTTP ${status})` : ''}`);
+              notify('Delete failed', `${detail}${status ? ` (HTTP ${status})` : ''}`);
             }
           },
         },
@@ -354,7 +356,7 @@ export default function ImplantCatalogAdmin() {
             } catch (e: any) {
               const status = e?.response?.status;
               const detail = e?.response?.data?.detail || e?.message || String(e);
-              Alert.alert('Delete failed', `${detail}${status ? ` (HTTP ${status})` : ''}`);
+              notify('Delete failed', `${detail}${status ? ` (HTTP ${status})` : ''}`);
             }
           },
         },
@@ -825,6 +827,7 @@ export default function ImplantCatalogAdmin() {
         transparent
         onRequestClose={() => setPickerKind(null)}
       >
+<ToastHost />
         {/* iter-170: backdrop is a separate absolute-filled Pressable BEHIND the
             modal card. The card itself is a sibling View — taps on the card or
             its FlatList rows no longer bubble up to dismiss the modal. */}

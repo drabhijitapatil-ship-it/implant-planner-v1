@@ -6,18 +6,7 @@
  * Radiograph section embeds the 3-way comparison (Phase 2 → Phase 4 → now).
  */
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  ActivityIndicator,
-  Modal,
-} from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator, Modal } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -28,6 +17,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { showUploadPicker } from '../../../utils/uploadPicker';
 import DoneDatePicker, { todayIso } from '../../../components/DoneDatePicker';
 import RadiographCompare from '../../../components/RadiographCompare';
+import { notify } from '../../../utils/toast';
+import ToastHost from '../../../components/ToastHost';
 // import PhaseTabbedAutoFetch from '@/components/PhaseTabbedAutoFetch';
 
 const FULL_ARCH_TYPES = new Set(['All on 4', 'All on 6', 'All on X', 'Implant Overdenture']);
@@ -79,7 +70,7 @@ const Field = ({ label, required, children, info }: any) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
       <Text style={s.label}>{label}{required ? <Text style={{ color: '#DC3545' }}> *</Text> : null}</Text>
       {info ? (
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => Alert.alert(label, info)}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => notify(label, info)}>
           <Ionicons name="information-circle-outline" size={17} color="#1565C0" />
         </TouchableOpacity>
       ) : null}
@@ -131,7 +122,7 @@ export default function FollowUpForm() {
         const res = await api.get(`/procedures/${id}`);
         setProcedure(res.data);
       } catch (e: any) {
-        Alert.alert('Error', e?.response?.data?.detail || 'Failed to load case');
+        notify('Error', e?.response?.data?.detail || 'Failed to load case');
       } finally { setLoadingProc(false); }
     })();
   }, [id]);
@@ -216,7 +207,7 @@ export default function FollowUpForm() {
         else setIopaUploads(prev => ({ ...prev, [pos]: up }));
       }
     } catch (e: any) {
-      Alert.alert('Upload Failed', e?.response?.data?.detail || 'Could not upload radiograph');
+      notify('Upload Failed', e?.response?.data?.detail || 'Could not upload radiograph');
     } finally { setUploadingFor(null); }
   };
 
@@ -301,7 +292,7 @@ export default function FollowUpForm() {
       if (!overdenture.denture_hygiene) missing.push('Denture hygiene condition');
     }
     if (missing.length) {
-      Alert.alert('Incomplete', `Please complete:\n• ${missing.slice(0, 8).join('\n• ')}${missing.length > 8 ? `\n…and ${missing.length - 8} more` : ''}`);
+      notify('Incomplete', `Please complete:\n• ${missing.slice(0, 8).join('\n• ')}${missing.length > 8 ? `\n…and ${missing.length - 8} more` : ''}`);
       return;
     }
     setLoading(true);
@@ -323,7 +314,7 @@ export default function FollowUpForm() {
       });
       setCompleted(true);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to submit follow-up');
+      notify('Error', e?.response?.data?.detail || 'Failed to submit follow-up');
     } finally { setLoading(false); }
   };
 
@@ -733,6 +724,7 @@ export default function FollowUpForm() {
 
       {/* Failure reason dropdown modal */}
       <Modal visible={reasonModalFor !== null} transparent animationType="fade" onRequestClose={() => setReasonModalFor(null)}>
+<ToastHost />
         <TouchableOpacity accessibilityRole="button" style={s.modalOverlay} activeOpacity={1} onPress={() => setReasonModalFor(null)}>
           <View style={s.modalCard}>
             <Text style={{ fontSize: 15, fontWeight: '800', color: '#1A1A2E', marginBottom: 10 }}>Reason for failure — Implant {reasonModalFor}</Text>
@@ -752,6 +744,7 @@ export default function FollowUpForm() {
 
       {/* iter-390: probing site history modal — full chain Baseline → FUs → current */}
       <Modal visible={historyFor !== null} transparent animationType="fade" onRequestClose={() => setHistoryFor(null)}>
+<ToastHost />
         <TouchableOpacity accessible={false} style={s.modalOverlay} activeOpacity={1} onPress={() => setHistoryFor(null)}>
           <View style={s.modalCard}>
             {historyFor && (() => {
@@ -800,6 +793,7 @@ export default function FollowUpForm() {
 
       {/* Implant mobility dropdown modal (per implant) */}
       <Modal visible={mobilityModalFor !== null} transparent animationType="fade" onRequestClose={() => setMobilityModalFor(null)}>
+<ToastHost />
         <TouchableOpacity accessibilityRole="button" style={s.modalOverlay} activeOpacity={1} onPress={() => setMobilityModalFor(null)}>
           <View style={s.modalCard}>
             <Text style={{ fontSize: 15, fontWeight: '800', color: '#1A1A2E', marginBottom: 10 }}>Implant Mobility — Implant {mobilityModalFor}</Text>

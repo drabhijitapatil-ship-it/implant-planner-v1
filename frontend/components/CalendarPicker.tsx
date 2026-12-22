@@ -11,17 +11,10 @@
  *     never spills off-screen.
  */
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Modal,
-  Pressable,
-  Platform,
-} from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Modal, Pressable, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { CARD_ROLE } from '../utils/a11y';
+import ToastHost from './ToastHost';
 
 type Props = {
   value: string;
@@ -452,6 +445,7 @@ export default function CalendarPicker({
             setView("day");
           }}
         >
+<ToastHost />
           <Pressable accessibilityRole="button"
             style={cs.backdrop}
             onPress={() => {

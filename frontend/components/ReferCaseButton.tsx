@@ -1,22 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Modal,
-  TextInput,
-  ActivityIndicator,
-  Alert,
-  StyleSheet,
-  Platform,
-  KeyboardAvoidingView,
-} from 'react-native';
+import { View, Text, TouchableOpacity, Modal, TextInput, ActivityIndicator, StyleSheet, Platform, KeyboardAvoidingView } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import api from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
 import CalendarPicker from './CalendarPicker';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 // Mirrors the backend's "referral in progress" set (server.py, refer_procedure) —
 // while any of these is true for the case, the receiving department hasn't sent
@@ -122,11 +113,11 @@ export default function ReferCaseButton({
 
   const handleSubmit = async () => {
     if (!selectedDeptId) {
-      Alert.alert('Error', 'Pick a department to refer this case to');
+      notify('Error', 'Pick a department to refer this case to');
       return;
     }
     if (!reason.trim()) {
-      Alert.alert('Error', 'Enter a reason for the referral');
+      notify('Error', 'Enter a reason for the referral');
       return;
     }
     setSubmitting(true);
@@ -142,7 +133,7 @@ export default function ReferCaseButton({
       setShowModal(false);
       setHasActiveReferral(true);
       const needsApproval = user?.role === 'student' || user?.role === 'supervisor';
-      Alert.alert(
+      notify(
         needsApproval ? 'Referral Submitted' : 'Referral Sent',
         res.data?.message === 'Referral submitted for approval'
           ? (user?.role === 'student'
@@ -151,7 +142,7 @@ export default function ReferCaseButton({
           : 'The receiving department will see this in their Incoming Referrals.',
       );
     } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.detail || 'Failed to send referral');
+      notify('Error', error.response?.data?.detail || 'Failed to send referral');
     } finally {
       setSubmitting(false);
     }
@@ -176,6 +167,7 @@ export default function ReferCaseButton({
       </View>
 
       <Modal visible={showModal} animationType="slide" transparent onRequestClose={() => setShowModal(false)}>
+<ToastHost />
         <KeyboardAvoidingView
           style={styles.overlay}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

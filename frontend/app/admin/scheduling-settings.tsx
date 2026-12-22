@@ -1,20 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  TextInput,
-  Switch,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Modal,
-  FlatList,
-  Pressable,
-  Image,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, TextInput, Switch, KeyboardAvoidingView, Platform, Modal, FlatList, Pressable, Image } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,6 +8,8 @@ import api from '../../utils/api';
 import CenteredHeader from '../../components/CenteredHeader';
 import { useAuth } from '../../contexts/AuthContext';
 import { setScreenshotsAllowedLocally } from '../../hooks/useScreenshotPolicy';
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 /**
  * Organization Settings. Implant In-Charge only.
@@ -153,7 +140,7 @@ export default function SchedulingSettingsScreen() {
         setUsesDeptOverride(!!deptRes.data?.uses_department_override);
       }
     } catch {
-      Alert.alert('Error', 'Could not load organization settings');
+      notify('Error', 'Could not load organization settings');
     } finally {
       setLoading(false);
     }
@@ -175,7 +162,7 @@ export default function SchedulingSettingsScreen() {
       setScreenshotsAllowedLocally(r.data?.screenshots_allowed !== false);
     } catch (e: any) {
       setOrgShots(prev);
-      Alert.alert('Error', e?.response?.data?.detail || 'Could not update this setting');
+      notify('Error', e?.response?.data?.detail || 'Could not update this setting');
     } finally {
       setShotsSaving(false);
     }
@@ -193,7 +180,7 @@ export default function SchedulingSettingsScreen() {
     });
     if (result.canceled) return;
     if (!result.assets?.[0]?.base64) {
-      Alert.alert('Could not read photo', 'That photo could not be loaded. Please try a different one.');
+      notify('Could not read photo', 'That photo could not be loaded. Please try a different one.');
       return;
     }
     setLogoUploading(true);
@@ -201,9 +188,9 @@ export default function SchedulingSettingsScreen() {
       const base64Image = `data:image/jpeg;base64,${result.assets[0].base64}`;
       const res = await api.put('/organizations/me/logo', { logo: base64Image });
       setOrgLogo(res.data?.logo || base64Image);
-      Alert.alert('Success', 'Organization logo updated successfully!');
+      notify('Success', 'Organization logo updated successfully!');
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to upload logo');
+      notify('Error', e?.response?.data?.detail || 'Failed to upload logo');
     } finally {
       setLogoUploading(false);
     }
@@ -217,7 +204,7 @@ export default function SchedulingSettingsScreen() {
       await api.put('/organizations/me/scheduling-restriction', { enforce: value });
     } catch (e: any) {
       setEnforceRestriction(prev);
-      Alert.alert('Error', e?.response?.data?.detail || 'Could not update this setting');
+      notify('Error', e?.response?.data?.detail || 'Could not update this setting');
     } finally {
       setRestrictionSaving(false);
     }
@@ -238,11 +225,11 @@ export default function SchedulingSettingsScreen() {
     if (mode === 'custom') {
       for (const s of customSlots) {
         if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.time)) {
-          Alert.alert('Invalid time', 'Each custom slot needs a time in HH:MM (24-hour) format, e.g. 09:00 or 14:30.');
+          notify('Invalid time', 'Each custom slot needs a time in HH:MM (24-hour) format, e.g. 09:00 or 14:30.');
           return;
         }
         if (s.days.length === 0) {
-          Alert.alert('Missing days', 'Each custom slot needs at least one day selected.');
+          notify('Missing days', 'Each custom slot needs at least one day selected.');
           return;
         }
       }
@@ -250,13 +237,13 @@ export default function SchedulingSettingsScreen() {
     if (mode === 'open') {
       const h = parseFloat(openWindowHours);
       if (Number.isNaN(h) || h < 0.5 || h > 8) {
-        Alert.alert('Invalid duration', 'Slot duration must be between 0.5 and 8 hours.');
+        notify('Invalid duration', 'Slot duration must be between 0.5 and 8 hours.');
         return;
       }
     }
     const seats = parseInt(seatsPerSlot, 10);
     if (Number.isNaN(seats) || seats < 1 || seats > 20) {
-      Alert.alert('Invalid seats', 'Seats per slot must be a whole number between 1 and 20.');
+      notify('Invalid seats', 'Seats per slot must be a whole number between 1 and 20.');
       return;
     }
     setSaving(true);
@@ -270,13 +257,13 @@ export default function SchedulingSettingsScreen() {
       if (departmentId) {
         await api.put(`/departments/${departmentId}/scheduling-config`, payload);
         setUsesDeptOverride(true);
-        Alert.alert('Saved', 'Your department\'s scheduling settings have been updated — independent of every other department.');
+        notify('Saved', 'Your department\'s scheduling settings have been updated — independent of every other department.');
       } else {
         await api.put('/organizations/me/scheduling-config', payload);
-        Alert.alert('Saved', 'Scheduling settings updated.');
+        notify('Saved', 'Scheduling settings updated.');
       }
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Could not save scheduling settings');
+      notify('Error', e?.response?.data?.detail || 'Could not save scheduling settings');
     } finally {
       setSaving(false);
     }
@@ -633,6 +620,7 @@ export default function SchedulingSettingsScreen() {
           animationType="fade"
           onRequestClose={() => setActivePickerSlotIdx(null)}
         >
+<ToastHost />
           <Pressable accessible={false} style={s.modalOverlay} onPress={() => setActivePickerSlotIdx(null)}>
             <View style={s.modalContent}>
               <View style={s.modalHeader}>
@@ -674,6 +662,7 @@ export default function SchedulingSettingsScreen() {
           animationType="fade"
           onRequestClose={() => setShowHelpModal(false)}
         >
+<ToastHost />
           <Pressable accessible={false} style={s.modalOverlay} onPress={() => setShowHelpModal(false)}>
             <View style={s.modalContent}>
               <View style={s.modalHeader}>

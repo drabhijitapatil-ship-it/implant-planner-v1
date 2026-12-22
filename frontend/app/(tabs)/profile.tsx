@@ -32,6 +32,8 @@ import AssistantLogbookCard from '../../components/AssistantLogbookCard';
 import InstitutionNameSetting from '../../components/InstitutionNameSetting';
 import { HIDE_COMMERCE } from '../../utils/storePolicy';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -50,7 +52,7 @@ export default function ProfileScreen() {
         await refreshUser().catch(() => null);
       }
     } catch {
-      Alert.alert('Error', 'Could not update your AI preference. Please try again.');
+      notify('Error', 'Could not update your AI preference. Please try again.');
     } finally {
       setAiSaving(false);
     }
@@ -125,7 +127,7 @@ export default function ProfileScreen() {
       setPwStage('code');
       startPwCooldown();
     } catch {
-      Alert.alert('Error', 'Could not send verification code. Try again.');
+      notify('Error', 'Could not send verification code. Try again.');
       setShowPasswordModal(false);
     }
   };
@@ -168,7 +170,7 @@ export default function ProfileScreen() {
       );
     } catch (err: any) {
       const detail = err.response?.data?.detail;
-      Alert.alert('Error', typeof detail === 'string' ? detail : 'Could not update password. Try again.');
+      notify('Error', typeof detail === 'string' ? detail : 'Could not update password. Try again.');
       setPwStage('code');
     }
   };
@@ -198,16 +200,16 @@ export default function ProfileScreen() {
     if (!result.assets?.[0]?.base64) {
       // Picker returned but no base64 came back — surface this instead of
       // silently no-op'ing, which looks identical to "the button does nothing".
-      Alert.alert('Could not read photo', 'That photo could not be loaded. Please try a different one.');
+      notify('Could not read photo', 'That photo could not be loaded. Please try a different one.');
       return;
     }
     setUploading(true);
     try {
       const base64Image = `data:image/jpeg;base64,${result.assets[0].base64}`;
       await updateProfilePhoto(base64Image);
-      Alert.alert('Success', 'Profile photo updated successfully!');
+      notify('Success', 'Profile photo updated successfully!');
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to upload photo');
+      notify('Error', error.message || 'Failed to upload photo');
     } finally {
       setUploading(false);
     }
@@ -218,7 +220,7 @@ export default function ProfileScreen() {
     const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
     
     if (!permissionResult.granted) {
-      Alert.alert('Permission Required', 'Please allow access to your camera to take a profile picture.');
+      notify('Permission Required', 'Please allow access to your camera to take a profile picture.');
       return;
     }
 
@@ -233,16 +235,16 @@ export default function ProfileScreen() {
     console.log('[handleTakePhoto] result:', JSON.stringify({ canceled: result.canceled, hasAsset: !!result.assets?.[0], hasBase64: !!result.assets?.[0]?.base64 }));
     if (result.canceled) return;
     if (!result.assets?.[0]?.base64) {
-      Alert.alert('Could not read photo', 'That photo could not be loaded. Please try again.');
+      notify('Could not read photo', 'That photo could not be loaded. Please try again.');
       return;
     }
     setUploading(true);
     try {
       const base64Image = `data:image/jpeg;base64,${result.assets[0].base64}`;
       await updateProfilePhoto(base64Image);
-      Alert.alert('Success', 'Profile photo updated successfully!');
+      notify('Success', 'Profile photo updated successfully!');
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to upload photo');
+      notify('Error', error.message || 'Failed to upload photo');
     } finally {
       setUploading(false);
     }
@@ -708,6 +710,7 @@ export default function ProfileScreen() {
 
       {/* Change Password Modal — OTP verify + set new password */}
       <Modal visible={showPasswordModal} animationType="slide" transparent>
+<ToastHost />
         {/* KeyboardAvoidingView so the password fields aren't hidden behind the
             keyboard while typing the OTP / new password. */}
         <KeyboardAvoidingView

@@ -3,12 +3,13 @@
  * and pooling a locked Implanr study as an additional data source.
  */
 import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, Alert, Switch } from 'react-native';
+import { View, Text, ScrollView, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import api from '../../../../utils/api';
 import { Card, Chip, Empty, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, errText, u, RC } from '../../../../components/research/ResearchUI';
 import { LinkRow, SmallBtn, can } from '../../../../components/research/ReviewUI';
+import { notify } from '../../../../utils/toast';
 
 export default function Studies() {
   const { rid } = useLocalSearchParams<{ rid: string }>();
@@ -26,7 +27,7 @@ export default function Studies() {
       const [a, b] = await Promise.all([api.get(`/research/reviews/${rid}`), api.get(`/research/reviews/${rid}/studies`)]);
       setRv(a.data); setStudies(b.data);
       setFormText((a.data.extraction_form?.fields || []).map((f: any) => `${f.key} | ${f.label} | ${f.type}${f.options?.length ? ' | ' + f.options.join(', ') : ''}`).join('\n'));
-    } catch (e) { Alert.alert('Error', errText(e)); }
+    } catch (e) { notify('Error', errText(e)); }
   }, [rid]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -35,23 +36,23 @@ export default function Studies() {
   const outcomes = rv.protocol?.outcomes || [];
   const sync = async () => {
     setBusy(true);
-    try { const r = await api.post(`/research/reviews/${rid}/studies/sync`); setStudies(r.data.studies); if (r.data.created) Alert.alert('Studies', `${r.data.created} new studies from included reports.`); }
-    catch (e) { Alert.alert('Error', errText(e)); } finally { setBusy(false); }
+    try { const r = await api.post(`/research/reviews/${rid}/studies/sync`); setStudies(r.data.studies); if (r.data.created) notify('Studies', `${r.data.created} new studies from included reports.`); }
+    catch (e) { notify('Error', errText(e)); } finally { setBusy(false); }
   };
   const merge = async (target: any) => {
     if (!mergeFrom) return;
-    try { await api.post(`/research/reviews/${rid}/studies/${target.id}/merge`, { other_study_id: mergeFrom }); setMergeFrom(null); load(); } catch (e) { Alert.alert('Error', errText(e)); }
+    try { await api.post(`/research/reviews/${rid}/studies/${target.id}/merge`, { other_study_id: mergeFrom }); setMergeFrom(null); load(); } catch (e) { notify('Error', errText(e)); }
   };
   const saveForm = async (dual: boolean) => {
     const fields = formText.split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => p[0]).map(p => ({ key: p[0], label: p[1] || p[0], type: p[2] || 'text', options: (p[3] || '').split(',').map(x => x.trim()).filter(Boolean) }));
-    try { await api.put(`/research/reviews/${rid}/extraction/form`, { fields, dual }); load(); Alert.alert('Saved', 'Extraction form updated.'); } catch (e) { Alert.alert('Error', errText(e)); }
+    try { await api.put(`/research/reviews/${rid}/extraction/form`, { fields, dual }); load(); notify('Saved', 'Extraction form updated.'); } catch (e) { notify('Error', errText(e)); }
   };
-  const loadSources = async () => { try { const r = await api.get(`/research/reviews/${rid}/implanr-sources`); setSrc(r.data); } catch (e) { Alert.alert('Error', errText(e)); } };
+  const loadSources = async () => { try { const r = await api.get(`/research/reviews/${rid}/implanr-sources`); setSrc(r.data); } catch (e) { notify('Error', errText(e)); } };
   const addImplanr = async () => {
     try {
       await api.post(`/research/reviews/${rid}/studies/from-implanr`, { ...pick, timepoint_months: pick.timepoint_months ? Number(pick.timepoint_months) : null });
       setSrc(null); setPick({}); load();
-    } catch (e) { Alert.alert('Could not add', errText(e)); }
+    } catch (e) { notify('Could not add', errText(e)); }
   };
   const chosen = src?.find(s => s.id === pick.study_id);
   const groupVar = chosen?.variables.find((v: any) => v.key === pick.group_variable);

@@ -20,6 +20,8 @@ import { useFocusEffect } from 'expo-router';
 import api from '../../utils/api';
 import { useAuth } from '../../contexts/AuthContext';
 import CenteredHeader from '../../components/CenteredHeader';
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 /**
  * Subscription plan template management — super_admin only.
@@ -126,7 +128,7 @@ export default function SubscriptionPlansAdmin() {
       setTrial(applyTrial(res.data));
     } catch (e: any) {
       setTrial(prev);
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to update trial setting');
+      notify('Error', e?.response?.data?.detail || 'Failed to update trial setting');
     } finally {
       setTogglingTrial(false);
     }
@@ -137,7 +139,7 @@ export default function SubscriptionPlansAdmin() {
   const saveTrialForm = async () => {
     const days = parseInt(trialForm.trial_days, 10);
     if (!days || days < 1 || days > 365) {
-      Alert.alert('Error', 'Enter a trial length between 1 and 365 days');
+      notify('Error', 'Enter a trial length between 1 and 365 days');
       return;
     }
     setSavingTrial(true);
@@ -151,7 +153,7 @@ export default function SubscriptionPlansAdmin() {
       });
       setTrial(applyTrial(res.data));
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to update trial settings');
+      notify('Error', e?.response?.data?.detail || 'Failed to update trial settings');
     } finally {
       setSavingTrial(false);
     }
@@ -162,7 +164,7 @@ export default function SubscriptionPlansAdmin() {
       const res = await api.get('/subscription-plans');
       setPlans(res.data?.plans || []);
     } catch (e: any) {
-      Alert.alert('Failed to load plans', e?.response?.data?.detail || String(e?.message || e));
+      notify('Failed to load plans', e?.response?.data?.detail || String(e?.message || e));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -237,18 +239,18 @@ export default function SubscriptionPlansAdmin() {
 
   const save = async () => {
     if (!form.name?.trim()) {
-      Alert.alert('Error', 'Plan name is required');
+      notify('Error', 'Plan name is required');
       return;
     }
     if (!form.max_users?.trim() || !form.price_monthly?.trim() || !form.price_yearly?.trim()) {
-      Alert.alert('Error', 'Max users, monthly price, and yearly price are required');
+      notify('Error', 'Max users, monthly price, and yearly price are required');
       return;
     }
     setSaving(true);
     try {
       if (isNew) {
         if (!form.key?.trim() || !/^[a-z0-9_]+$/.test(form.key.trim())) {
-          Alert.alert('Error', 'Key is required — lowercase letters, numbers, underscores only');
+          notify('Error', 'Key is required — lowercase letters, numbers, underscores only');
           setSaving(false);
           return;
         }
@@ -293,7 +295,7 @@ export default function SubscriptionPlansAdmin() {
       closeEdit();
       await load();
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to save plan');
+      notify('Error', e?.response?.data?.detail || 'Failed to save plan');
     } finally {
       setSaving(false);
     }
@@ -314,7 +316,7 @@ export default function SubscriptionPlansAdmin() {
               closeEdit();
               await load();
             } catch (e: any) {
-              Alert.alert('Error', e?.response?.data?.detail || 'Failed to delete plan');
+              notify('Error', e?.response?.data?.detail || 'Failed to delete plan');
             }
           },
         },
@@ -466,6 +468,7 @@ export default function SubscriptionPlansAdmin() {
       </TouchableOpacity>
 
       <Modal visible={!!editing} animationType="slide" transparent onRequestClose={closeEdit}>
+<ToastHost />
         <KeyboardAvoidingView style={s.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <View style={s.modalContent} data-testid="plan-edit-modal">
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">

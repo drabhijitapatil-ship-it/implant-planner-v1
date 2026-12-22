@@ -4,10 +4,11 @@
  * files: (file|null)[] controlled by the parent.
  */
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Image, Linking } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Image, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api, { getToken } from '../utils/api';
 import { showUploadPicker } from '../utils/uploadPicker';
+import { notify } from '../utils/toast';
 
 export type CbctFile = { filename: string; original_name: string; content_type: string } | null;
 
@@ -33,7 +34,7 @@ export default function CbctSlots({ files, onChange, testPrefix = 'aug' }: {
       u[idx] = { filename: res.data.cbct_file, original_name: res.data.cbct_original_name, content_type: res.data.cbct_content_type };
       onChange(u);
     } catch (e: any) {
-      Alert.alert('Upload Failed', e?.response?.data?.detail || 'Could not upload CBCT file');
+      notify('Upload Failed', e?.response?.data?.detail || 'Could not upload CBCT file');
     } finally { setUploadingIdx(null); }
   };
 
@@ -57,7 +58,7 @@ export default function CbctSlots({ files, onChange, testPrefix = 'aug' }: {
                   )}
                   <TouchableOpacity accessibilityRole="button"
                     style={s.viewBtn}
-                    onPress={() => Linking.openURL(`${baseUrl}/uploads/${file.filename}?token=${authToken}`).catch(() => Alert.alert('Error', 'Could not open file'))}
+                    onPress={() => Linking.openURL(`${baseUrl}/uploads/${file.filename}?token=${authToken}`).catch(() => notify('Error', 'Could not open file'))}
                     testID={`${testPrefix}-view-cbct-${idx}`}
                   >
                     <Text style={s.viewBtnText} numberOfLines={1}>View CBCT Report</Text>

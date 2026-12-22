@@ -3,13 +3,14 @@
  * Reuses the Research Module look (ResearchUI).
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Linking, Platform, Alert, useWindowDimensions } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Linking, Platform, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SvgXml } from 'react-native-svg';
 import * as Clipboard from 'expo-clipboard';
 import api, { getToken } from '../../utils/api';
 import { showUploadPicker } from '../../utils/uploadPicker';
 import { RC, Chip, u, errText } from './ResearchUI';
+import { notify } from '../../utils/toast';
 
 export const REVIEW_STATUS: Record<string, { label: string; color: string; bg: string }> = {
   protocol: { label: 'Protocol', color: RC.purple, bg: RC.purpleSoft },
@@ -66,7 +67,7 @@ export async function openAuthed(path: string) {
     const tok = await getToken('access_token');
     const sep = path.includes('?') ? '&' : '?';
     await Linking.openURL(`${api.defaults.baseURL}${path}${sep}token=${encodeURIComponent(tok || '')}`);
-  } catch (e) { Alert.alert('Could not open', errText(e)); }
+  } catch (e) { notify('Could not open', errText(e)); }
 }
 
 /** Pick a file and POST it as multipart with extra form fields. */
@@ -86,7 +87,7 @@ export async function pickAndUpload(path: string, fields: Record<string, string>
 }
 
 export async function copy(text: string, what = 'Copied') {
-  try { await Clipboard.setStringAsync(text); Alert.alert(what, 'Paste it into the database search box.'); } catch { /* ignore */ }
+  try { await Clipboard.setStringAsync(text); notify(what, 'Paste it into the database search box.'); } catch { /* ignore */ }
 }
 
 export function SvgView({ xml, testID }: { xml?: string | null; testID?: string }) {

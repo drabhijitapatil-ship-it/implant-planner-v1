@@ -1,19 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  Modal,
-  Pressable,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Modal, Pressable, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import ToastHost from './ToastHost';
 
 type NudgeHistoryItem = {
   id: string;
@@ -123,6 +113,7 @@ export function NudgeBottomSheet({ visible, onClose, studentId, studentName, pen
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+<ToastHost />
       <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" style={s.backdrop} onPress={onClose} testID="nudge-backdrop" />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheetWrap}>
         <View style={s.sheet} data-testid="nudge-sheet">

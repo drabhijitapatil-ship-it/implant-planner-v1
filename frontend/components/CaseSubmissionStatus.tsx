@@ -14,10 +14,11 @@
  *   Locked                  → toast "Locked until previous phase is approved"
  */
 import React, { useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform, ToastAndroid, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Platform, ToastAndroid } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { notify } from '../utils/toast';
 
 type PhaseStatus = {
   state: 'done' | 'review' | 'in_progress' | 'rejected' | 'locked' | 'completed';
@@ -34,7 +35,7 @@ interface Props {
 
 const showInfoToast = (msg: string) => {
   if (Platform.OS === 'android') ToastAndroid.show(msg, ToastAndroid.SHORT);
-  else Alert.alert('', msg);
+  else notify('', msg);
 };
 
 const daysBetween = (from?: string | Date | null, to: Date = new Date()) => {

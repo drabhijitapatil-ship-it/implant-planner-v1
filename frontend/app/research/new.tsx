@@ -3,13 +3,14 @@
  * then identity fields. Protocol details are edited inside the study screen.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, StyleSheet, Switch, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Switch, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
 import { RC, Card, Field, PrimaryButton, ScreenHeader, SectionTitle, STUDY_TYPE_LABEL, errText, u } from '../../components/research/ResearchUI';
 import { StudyDesignPicker, UnitPicker } from '../../components/research/StudyDesignPicker';
+import { notify } from '../../utils/toast';
 
 export default function NewStudy() {
   const router = useRouter();
@@ -33,8 +34,8 @@ export default function NewStudy() {
   };
 
   const create = async () => {
-    if (!title.trim() || !code.trim()) { Alert.alert('Missing', 'Study code and title are required.'); return; }
-    if (units.length === 0) { Alert.alert('Missing', 'Choose at least one unit of analysis.'); return; }
+    if (!title.trim() || !code.trim()) { notify('Missing', 'Study code and title are required.'); return; }
+    if (units.length === 0) { notify('Missing', 'Choose at least one unit of analysis.'); return; }
     setSaving(true);
     try {
       const body: any = { code: code.trim().toUpperCase(), title: title.trim(), research_question: question, study_type: studyType,
@@ -43,7 +44,7 @@ export default function NewStudy() {
       else if (templateId && templateId !== 'blank') body.template_id = templateId;
       const r = await api.post('/research/studies', body);
       router.replace(`/research/${r.data.id}`);
-    } catch (e) { Alert.alert('Could not create study', errText(e)); } finally { setSaving(false); }
+    } catch (e) { notify('Could not create study', errText(e)); } finally { setSaving(false); }
   };
 
   return (

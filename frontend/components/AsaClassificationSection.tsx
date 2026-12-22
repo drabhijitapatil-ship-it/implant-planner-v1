@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import {
   ASA_CLASSES, ASA_OVERVIEW, ASA_E_MODIFIER, ASA_DECISION_RULES, getAsaInfo, AsaClassInfo,
 } from '../constants/asa';
+import ToastHost from './ToastHost';
 
 interface Props {
   value: string;
@@ -106,6 +107,7 @@ export default function AsaClassificationSection({ value, onChange, testidSuffix
 
       {/* ─── Info sheets ─── */}
       <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={() => setSheet(null)}>
+<ToastHost />
         <TouchableOpacity accessible={false} activeOpacity={1} style={styles.backdrop} onPress={() => setSheet(null)}>
           <TouchableOpacity accessible={false} activeOpacity={1} style={styles.sheet} onPress={() => { /* swallow */ }}
             testID={`asa-sheet-${testidSuffix}`} data-testid={`asa-sheet-${testidSuffix}`}>

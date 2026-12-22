@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -10,6 +10,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import {
   ANALYTICS_GUIDE, GUIDE_INTRO, RESEARCH_QUESTIONS, DATA_DICTIONARY, GuideEntry, buildAnalyticsGuideHtml,
 } from '../../constants/analyticsGuide';
+import { notify } from '../../utils/toast';
 
 function GuideCard({ entry, index, open, onToggle }: { entry: GuideEntry; index: number; open: boolean; onToggle: () => void }) {
   return (
@@ -75,10 +76,10 @@ export default function AnalyticsGuideScreen() {
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: 'Implanr_Analytics_Guide.pdf', UTI: 'com.adobe.pdf' });
       } else {
-        Alert.alert('Saved', 'The guide PDF was generated but sharing is not available on this device.');
+        notify('Saved', 'The guide PDF was generated but sharing is not available on this device.');
       }
     } catch (e: any) {
-      Alert.alert('Export failed', e?.message || 'Could not generate the guide PDF.');
+      notify('Export failed', e?.message || 'Could not generate the guide PDF.');
     }
   };
 

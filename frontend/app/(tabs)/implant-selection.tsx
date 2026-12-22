@@ -22,6 +22,8 @@ import { getImplantDetails } from '../../constants/implantIndications';
 import ColorStripe from '../../components/ColorStripe';
 import { evaluateImplantSafety, annotateImplantSafety, shortSafetyChip, rankImplantsByCloseness, type SafetyVerdict } from '../../utils/implantSafety';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 // ── Types ──────────────────────────────────────────────────
 type ImplantSystem = {
@@ -211,7 +213,7 @@ export default function ImplantSelectionScreen() {
         params: { brand: cSystem.brand, system: cSystem.system, bone_width: parseFloat(cWidth), bone_height: parseFloat(cHeight), tooth: cTooth },
       });
       setCResult(res.data);
-    } catch { Alert.alert('Error', 'Failed to get suggestion.'); }
+    } catch { notify('Error', 'Failed to get suggestion.'); }
     finally { setCSearching(false); }
   };
 
@@ -233,7 +235,7 @@ export default function ImplantSelectionScreen() {
         bone_width: parseFloat(sWidth), bone_height: parseFloat(sHeight),
       });
       setSResult(res.data);
-    } catch { Alert.alert('Error', 'Failed to get suggestions.'); }
+    } catch { notify('Error', 'Failed to get suggestions.'); }
     finally { setSSearching(false); }
   };
 
@@ -453,6 +455,7 @@ export default function ImplantSelectionScreen() {
 
         {/* ── System Dropdown Modal (shared for "Let Me Choose") ── */}
         <Modal visible={showDropdown} animationType="slide" transparent statusBarTranslucent={Platform.OS === 'android'} onRequestClose={() => setShowDropdown(false)}>
+<ToastHost />
           <Pressable accessible={false} style={s.modalOverlay} onPress={() => setShowDropdown(false)}>
             <Pressable accessible={false} style={s.modalContent} onPress={(e) => e.stopPropagation()}>
               <View style={s.modalHeader}>
@@ -518,7 +521,7 @@ function SystemDropdownRow({ item, index, selected, restricted, cTooth, onSelect
       style={[s.ddItem, selected && s.ddItemActive, restricted && s.ddItemRestricted]}
       onPress={() => {
         if (restricted) {
-          Alert.alert(
+          notify(
             'Not Indicated',
             `${item.brand} – ${item.system} is not indicated for tooth ${cTooth}.\n\n${item.indication}`
           );
@@ -715,7 +718,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
         tooth,
       });
       setRiskResult(res.data);
-    } catch { Alert.alert('Error', 'Failed to calculate risk.'); }
+    } catch { notify('Error', 'Failed to calculate risk.'); }
     finally { setRiskLoading(false); }
   };
 
@@ -733,7 +736,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
       if (riskResult.suggested_actions?.length) { lines.push('', 'Suggested Actions:'); riskResult.suggested_actions.forEach((a: string) => lines.push(`  - ${a}`)); }
     }
     await Clipboard.setStringAsync(lines.join('\n'));
-    Alert.alert('Copied', 'Recommendation copied to clipboard.');
+    notify('Copied', 'Recommendation copied to clipboard.');
   };
 
   return (
@@ -1007,7 +1010,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
                 });
                 setAiExplanation(res.data.explanation);
               } catch (e: any) {
-                Alert.alert('Error', e.response?.data?.detail || 'Failed to generate explanation');
+                notify('Error', e.response?.data?.detail || 'Failed to generate explanation');
               } finally { setAiExplaining(false); }
             }}
             disabled={aiExplaining}
@@ -1142,7 +1145,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
         tooth,
       });
       setRiskResult(res.data);
-    } catch { Alert.alert('Error', 'Failed to calculate risk.'); }
+    } catch { notify('Error', 'Failed to calculate risk.'); }
     finally { setRiskLoading(false); }
   };
 
@@ -1164,7 +1167,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
       if (riskResult.suggested_actions?.length) { lines.push('', 'Suggested Actions:'); riskResult.suggested_actions.forEach((a: string) => lines.push(`  - ${a}`)); }
     }
     await Clipboard.setStringAsync(lines.join('\n'));
-    Alert.alert('Copied', 'Suggestion copied to clipboard.');
+    notify('Copied', 'Suggestion copied to clipboard.');
   };
 
   return (
@@ -1422,7 +1425,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
                 });
                 setAiExplanation(res.data.explanation);
               } catch (e: any) {
-                Alert.alert('Error', e.response?.data?.detail || 'Failed to generate explanation');
+                notify('Error', e.response?.data?.detail || 'Failed to generate explanation');
               } finally { setAiExplaining(false); }
             }}
             disabled={aiExplaining}

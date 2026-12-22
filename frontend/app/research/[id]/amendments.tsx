@@ -4,12 +4,13 @@
  * unpublished changes, and lets the PI publish the next version with a summary + rationale.
  */
 import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, RefreshControl } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../../utils/api';
 import { RC, Card, Chip, Empty, Field, Loading, PrimaryButton, ScreenHeader, SectionTitle, errText, u } from '../../../components/research/ResearchUI';
+import { notify } from '../../../utils/toast';
 
 type Version = { version: string; published_at: string; published_by: string; summary: string; rationale: string; changes: string[]; iec_amendment_ref?: string; enrolments: number };
 type Data = { current_version: string; status: string; versions: Version[]; pending_changes: string[]; can_publish: boolean };
@@ -27,7 +28,7 @@ export default function Amendments() {
 
   const load = useCallback(async () => {
     try { const r = await api.get(`/research/studies/${id}/amendments`); setData(r.data); }
-    catch (e) { Alert.alert('Error', errText(e)); } finally { setRefreshing(false); }
+    catch (e) { notify('Error', errText(e)); } finally { setRefreshing(false); }
   }, [id]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -35,13 +36,13 @@ export default function Amendments() {
   const editable = data.can_publish && !['data_locked', 'archived', 'draft'].includes(data.status);
 
   const publish = async () => {
-    if (!summary.trim() || !rationale.trim()) { Alert.alert('Incomplete', 'Give a one-line summary and the rationale for the amendment.'); return; }
+    if (!summary.trim() || !rationale.trim()) { notify('Incomplete', 'Give a one-line summary and the rationale for the amendment.'); return; }
     setBusy(true);
     try {
       const r = await api.post(`/research/studies/${id}/amendments`, { summary, rationale, iec_amendment_ref: iecRef });
       setData(r.data); setSummary(''); setRationale(''); setIecRef('');
-      Alert.alert('Published', `Protocol v${r.data.current_version} is now current. Earlier data keeps its original version.`);
-    } catch (e) { Alert.alert('Cannot publish', errText(e)); } finally { setBusy(false); }
+      notify('Published', `Protocol v${r.data.current_version} is now current. Earlier data keeps its original version.`);
+    } catch (e) { notify('Cannot publish', errText(e)); } finally { setBusy(false); }
   };
 
   return (

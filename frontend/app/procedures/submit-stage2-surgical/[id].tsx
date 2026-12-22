@@ -28,13 +28,15 @@ import { PhaseHeader } from "../../../components/PhaseHeader";
 import SaveDraftButton from "../../../components/SaveDraftButton";
 import { draftStorageKey, loadDraft, clearDraft, useDraftAutosave, useUnsavedChangesGuard } from "../../../utils/draftAutosave";
 import { isOnlineNow, isNetworkError, OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE } from '../../../utils/connectivity';
-import { showAlert } from '../../../utils/showAlert';
+
 import { Ionicons } from "@expo/vector-icons";
 import { CHECKLIST_DATA } from "../../../constants/checklist";
 import DoneDatePicker, { todayIso } from "../../../components/DoneDatePicker";
 import ProvisionalProsthesisPicker from "../../../components/ProvisionalProsthesisPicker";
 import TorqueSection, { type TorqueHandle } from "../../../components/torque/TorqueSection";
 import { composePhase1Plan } from "../../../utils/prostheticPlan";
+import { notify } from '../../../utils/toast';
+import ToastHost from '../../../components/ToastHost';
 // iter-Jun-2026 (v13, Chunk D, Ask 1): PhaseTabbedAutoFetch removed from Phase 3.
 
 const CHECKLIST_ITEMS = CHECKLIST_DATA.second_stage.items;
@@ -320,7 +322,7 @@ export default function Stage2SurgicalSubmissionScreen() {
   const submitEditRequest = async () => {
     const chosen = Object.keys(editFieldsSel).filter((k) => editFieldsSel[k]);
     if (chosen.length === 0 && !editNote.trim()) {
-      Alert.alert(
+      notify(
         "Nothing to send",
         "Please select at least one field or add a note.",
       );
@@ -334,12 +336,12 @@ export default function Stage2SurgicalSubmissionScreen() {
       });
       setPendingEditRequest(res.data);
       setEditModalOpen(false);
-      Alert.alert(
+      notify(
         "Request sent",
         "Your Supervisor and Implant In-Charge have been notified. You can still submit Phase 3 — a pending-edit indicator will stay visible until they update the data.",
       );
     } catch (err: any) {
-      Alert.alert(
+      notify(
         "Could not send",
         err?.response?.data?.detail || "Failed to send edit request",
       );
@@ -355,7 +357,7 @@ export default function Stage2SurgicalSubmissionScreen() {
       );
       setPendingEditRequest(null);
     } catch (err: any) {
-      Alert.alert(
+      notify(
         "Could not cancel",
         err?.response?.data?.detail || "Failed to cancel request",
       );
@@ -414,7 +416,7 @@ export default function Stage2SurgicalSubmissionScreen() {
         return updated;
       });
     } catch (err: any) {
-      Alert.alert(
+      notify(
         "Upload Failed",
         err.response?.data?.detail || "Could not upload IOPA",
       );
@@ -427,7 +429,7 @@ export default function Stage2SurgicalSubmissionScreen() {
     // UI/UX plan item 4: never lose a submission to a dropped connection.
     if (!(await isOnlineNow())) {
       await saveNow();
-      showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+      notify(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
       return;
     }
     // iter-262: holistic pre-flight — list all missing sections at once.
@@ -483,7 +485,7 @@ export default function Stage2SurgicalSubmissionScreen() {
     // Validate all visible checklist items answered — ISQ item is optional per product spec
     // (user can tick Yes + enter a value, or skip entirely).
     if (unanswered.length > 0) {
-      Alert.alert(
+      notify(
         "Checklist Incomplete",
         `Please answer: ${unanswered[0].label}`,
       );
@@ -493,7 +495,7 @@ export default function Stage2SurgicalSubmissionScreen() {
     // Validate mandatory IOPA uploads
     const missingIopa = iopaFiles.filter((f) => f === null);
     if (missingIopa.length > 0) {
-      Alert.alert(
+      notify(
         "Missing IOPA",
         `Please upload all ${iopaFiles.length} IOPA Radiographs before submitting.`,
       );
@@ -502,14 +504,14 @@ export default function Stage2SurgicalSubmissionScreen() {
 
     // iter-357: single-section validation for the per-implant HA config.
     if (haMissingIdxs.length > 0) {
-      Alert.alert(
+      notify(
         "Healing Abutment Configuration Incomplete",
         `Please complete each implant: pick "Standard cuff height" (with mm value) OR "Customised healing abutment" (with details).\n\nMissing: ${haMissingIdxs.map((i) => (implantPositions[i] ? `Implant ${implantPositions[i]}` : "Implant —")).join(", ")}`,
       );
       return;
     }
     if (haOverWordsIdxs.length > 0) {
-      Alert.alert(
+      notify(
         "Customised description too long",
         `Customised healing abutment description exceeds ${WORDS_MAX} words on ${haOverWordsIdxs.map((i) => (implantPositions[i] ? `Implant ${implantPositions[i]}` : "Implant —")).join(", ")}. Please shorten before submitting.`,
       );
@@ -579,7 +581,7 @@ export default function Stage2SurgicalSubmissionScreen() {
             comment: "",
           });
         } catch {}
-        if (torqueNote) Alert.alert('Phase 3 submitted', torqueNote.trim());
+        if (torqueNote) notify('Phase 3 submitted', torqueNote.trim());
         setDoneCompleted(true);
       } else {
         Alert.alert(
@@ -591,9 +593,9 @@ export default function Stage2SurgicalSubmissionScreen() {
     } catch (error: any) {
       if (isNetworkError(error)) {
         await saveNow();
-        showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+        notify(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
       } else {
-        Alert.alert(
+        notify(
           "Error",
           error.response?.data?.detail || "Failed to submit Phase 3",
         );
@@ -1250,7 +1252,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                                     Linking.openURL(
                                       `${baseUrl}/uploads/${file.filename}?token=${authToken}`,
                                     ).catch(() =>
-                                      Alert.alert(
+                                      notify(
                                         "Error",
                                         "Could not open file",
                                       ),
@@ -1678,6 +1680,7 @@ export default function Stage2SurgicalSubmissionScreen() {
         animationType="slide"
         onRequestClose={() => setEditModalOpen(false)}
       >
+<ToastHost />
         <View style={s.modalBackdrop}>
           <View style={s.modalSheet}>
             <View style={s.modalHeader}>

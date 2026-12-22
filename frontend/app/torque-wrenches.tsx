@@ -4,8 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import api from '../utils/api';
-import { showAlert } from '../utils/showAlert';
+
 import { styles } from '../components/torque/TorqueSection';
+import { notify } from '../utils/toast';
 
 const EMPTY = { label: '', manufacturer: '', type: 'toggle', serial_number: '', last_calibrated_on: '', active: true };
 
@@ -20,16 +21,16 @@ export default function TorqueWrenches() {
   const [interval, setInterval_] = useState<string | null>(null);
   const saveInterval = async () => {
     const months = parseInt(interval || '', 10);
-    if (!months || months < 1 || months > 60) return showAlert('Calibration interval', 'Enter a number of months from 1 to 60');
+    if (!months || months < 1 || months > 60) return notify('Calibration interval', 'Enter a number of months from 1 to 60');
     try { await api.put('/torque-wrenches/calibration-interval', { months }); setInterval_(null); await load(); }
-    catch (e: any) { showAlert('Could not save', e?.response?.data?.detail || 'Try again'); }
+    catch (e: any) { notify('Could not save', e?.response?.data?.detail || 'Try again'); }
   };
   const save = async () => {
     try {
       const body = { ...form, last_calibrated_on: form.last_calibrated_on || null };
       if (form.id) await api.put(`/torque-wrenches/${form.id}`, body); else await api.post('/torque-wrenches', body);
       setForm(null); await load();
-    } catch (e: any) { showAlert('Could not save', e?.response?.data?.detail || 'Try again'); }
+    } catch (e: any) { notify('Could not save', e?.response?.data?.detail || 'Try again'); }
   };
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#F5F6FA' }} testID="torque-wrenches-screen">

@@ -5,14 +5,7 @@
  * custom SVG signature pad. Scrolling is frozen while the patient signs.
  */
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter, router as globalRouter } from 'expo-router';
@@ -20,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../../../utils/api';
 import { PhaseHeader } from '../../../components/PhaseHeader';
 import SignaturePad, { Stroke } from '../../../components/SignaturePad';
+import { notify } from '../../../utils/toast';
 
 /** Route-level error boundary: any render/runtime error on this screen shows
  * a readable message with Retry/Back instead of a blank native screen. */
@@ -98,7 +92,7 @@ export default function ConsentSignScreen() {
         setTexts(textRes.data.texts || {});
         setVersion(textRes.data.version || 'v2.1');
       } catch (e: any) {
-        Alert.alert('Error', e?.response?.data?.detail || 'Failed to load consent form');
+        notify('Error', e?.response?.data?.detail || 'Failed to load consent form');
       } finally {
         setLoading(false);
       }
@@ -127,7 +121,7 @@ export default function ConsentSignScreen() {
         language: lang,
         confirmed_explained: true,
       });
-      Alert.alert('Consent recorded', 'The e-signed consent has been saved.');
+      notify('Consent recorded', 'The e-signed consent has been saved.');
       router.replace(`/procedures/${id}` as any);
     } catch (e: any) {
       setError(e?.response?.data?.detail || 'Could not save the signature. Please try again.');

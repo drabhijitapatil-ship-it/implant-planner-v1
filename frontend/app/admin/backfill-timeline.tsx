@@ -7,16 +7,7 @@
  * phases and rejects future dates; partial updates are allowed.
  */
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  Alert,
-  Platform,
-  TextInput,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, TextInput } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -24,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
 import { useAuth } from '../../contexts/AuthContext';
 import CalendarPicker from '../../components/CalendarPicker';
+import { notify } from '../../utils/toast';
 
 type TimelineCase = {
   id: string;
@@ -108,7 +100,7 @@ export default function TimelineBackfillScreen() {
       });
       setEdits(seeded);
     } catch (e: any) {
-      Alert.alert('Error', e?.response?.data?.detail || 'Failed to load cases');
+      notify('Error', e?.response?.data?.detail || 'Failed to load cases');
     } finally {
       setLoading(false);
     }
@@ -133,13 +125,13 @@ export default function TimelineBackfillScreen() {
       });
       const res = await api.patch(`/admin/procedures/${caseId}/timeline`, body);
       if (res.data?.updated) {
-        Alert.alert('Saved', 'Treatment timeline updated for this case.');
+        notify('Saved', 'Treatment timeline updated for this case.');
         await load();
       } else {
-        Alert.alert('No changes', 'Nothing to save.');
+        notify('No changes', 'Nothing to save.');
       }
     } catch (err: any) {
-      Alert.alert('Save Failed', err?.response?.data?.detail || 'Could not save timeline');
+      notify('Save Failed', err?.response?.data?.detail || 'Could not save timeline');
     } finally {
       setSavingId(null);
     }

@@ -7,6 +7,8 @@ import api from '../utils/api';
 import { getToken } from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
 import { pickScanFiles, uploadScanFile, fmtBytes } from '../utils/scanUpload';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 type Summary = { files: any[]; scan_portal_link: string; lab_share: any | null };
 
@@ -58,7 +60,7 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
       await load();
       onChanged?.();
     } catch (e: any) {
-      Alert.alert('Cannot attach', e?.message || 'Please try again.');
+      notify('Cannot attach', e?.message || 'Please try again.');
     }
   };
 
@@ -67,7 +69,7 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
       try {
         const r = await api.delete(`/procedures/${procedureId}/scan-files/${f.file_id}`);
         setData(r.data); onChanged?.();
-      } catch (e: any) { Alert.alert('Could not remove', e?.response?.data?.detail || 'Please try again.'); }
+      } catch (e: any) { notify('Could not remove', e?.response?.data?.detail || 'Please try again.'); }
     };
     if (Platform.OS === 'web') { if ((globalThis as any).confirm?.(`Remove ${f.name}?`)) go(); return; }
     Alert.alert('Remove file', `Remove ${f.name} from this case?`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: go }]);
@@ -84,14 +86,14 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
     try {
       const r = await api.put(`/procedures/${procedureId}/scan-link`, { url: link.trim() });
       setData(r.data); setEditingLink(false); onChanged?.();
-    } catch (e: any) { Alert.alert('Invalid link', e?.response?.data?.detail || 'Please check the URL.'); }
+    } catch (e: any) { notify('Invalid link', e?.response?.data?.detail || 'Please check the URL.'); }
     finally { setSavingLink(false); }
   };
 
   const createLink = async () => {
     setBusy(true);
     try { await api.post(`/procedures/${procedureId}/lab-share`); await load(); }
-    catch (e: any) { Alert.alert('Could not create link', e?.response?.data?.detail || 'Please try again.'); }
+    catch (e: any) { notify('Could not create link', e?.response?.data?.detail || 'Please try again.'); }
     finally { setBusy(false); }
   };
 
@@ -104,12 +106,12 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
   const copy = async () => {
     if (!data?.lab_share?.url) return;
     await Clipboard.setStringAsync(data.lab_share.url);
-    Alert.alert('Copied', 'Lab link copied to clipboard.');
+    notify('Copied', 'Lab link copied to clipboard.');
   };
 
   const openLabs = async () => {
     try { const r = await api.get('/labs'); setLabs(r.data); setLabsOpen(true); }
-    catch { Alert.alert('Lab directory unavailable'); }
+    catch { notify('Lab directory unavailable'); }
   };
 
   const sendEmail = async (lab: any) => {
@@ -118,8 +120,8 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
       if (!data?.lab_share) await api.post(`/procedures/${procedureId}/lab-share`);
       await api.post(`/procedures/${procedureId}/lab-share/email`, { lab_id: lab.id });
       setLabsOpen(false); await load();
-      Alert.alert('Email sent', `Lab slip link sent to ${lab.name} (${lab.email}).`);
-    } catch (e: any) { Alert.alert('Email failed', e?.response?.data?.detail || 'Please try again.'); }
+      notify('Email sent', `Lab slip link sent to ${lab.name} (${lab.email}).`);
+    } catch (e: any) { notify('Email failed', e?.response?.data?.detail || 'Please try again.'); }
     finally { setSending(null); }
   };
 
@@ -224,6 +226,7 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
       )}
 
       <Modal visible={labsOpen} transparent animationType="fade" onRequestClose={() => setLabsOpen(false)}>
+<ToastHost />
         <View style={s.backdrop}>
           <View style={s.sheet}>
             <View style={s.head}>

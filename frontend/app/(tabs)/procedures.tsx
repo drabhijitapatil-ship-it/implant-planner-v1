@@ -34,6 +34,8 @@ import SafeDeleteModal from "../../components/SafeDeleteModal";
 import CaseRiskPills from '../../components/CaseRiskPills';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
 import { CARD_ROLE } from '../../utils/a11y';
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 
 export default function ProceduresScreen() {
@@ -340,7 +342,7 @@ function DefaultProceduresScreen() {
 
   const handleArchive = async (id: string) => {
     if (!id) {
-      Alert.alert("Error", "Missing case ID");
+      notify("Error", "Missing case ID");
       return;
     }
     Alert.alert(
@@ -356,9 +358,9 @@ function DefaultProceduresScreen() {
               setProcedures((prev: any) =>
                 prev.filter((p: any) => (p.id || p._id) !== id),
               );
-              Alert.alert("Done", "Case archived");
+              notify("Done", "Case archived");
             } catch (e: any) {
-              Alert.alert(
+              notify(
                 "Error",
                 e.response?.data?.detail || "Failed to archive",
               );
@@ -371,7 +373,7 @@ function DefaultProceduresScreen() {
 
   const handleDelete = (id: string, registrationNumber?: string, patientName?: string) => {
     if (!id) {
-      Alert.alert("Error", "Missing case ID");
+      notify("Error", "Missing case ID");
       return;
     }
     setSafeDeleteCase({
@@ -1301,6 +1303,7 @@ function DefaultProceduresScreen() {
             setSelectedProcedureForActions(null);
           }}
         >
+<ToastHost />
           <TouchableOpacity accessible={false}
             style={{
               flex: 1,
@@ -1430,6 +1433,7 @@ function DefaultProceduresScreen() {
         transparent={true}
         onRequestClose={() => setShowFilterModal(false)}
       >
+<ToastHost />
         <TouchableOpacity accessible={false}
           style={styles.modalOverlay}
           activeOpacity={1}

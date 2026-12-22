@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import ToastHost from './ToastHost';
 
 type LogoutConfirmModalProps = {
   visible: boolean;
@@ -16,6 +17,7 @@ export default function LogoutConfirmModal({ visible, onClose, onConfirm }: Logo
       animationType="fade"
       onRequestClose={onClose}
     >
+<ToastHost />
       <View style={styles.overlay}>
         <View style={styles.card}>
           {/* Warning Icon Container */}

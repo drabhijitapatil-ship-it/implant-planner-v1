@@ -36,6 +36,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import api, { getAuthFileUrl } from '../utils/api';
 import FdiAnatomicalChart from './FdiAnatomicalChart';
 import { useAuth } from '../contexts/AuthContext';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 // Mirrors Phase 4 Step 1's prosthetic-plan grouping so the prosthesis-history
 // defaults stay in sync with `constants/checklist.ts` and
@@ -573,14 +575,14 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
   };
   const addImplant = () => {
     if (implants.some(r => !r.saved)) {
-      Alert.alert('Save the current implant first', 'Please save the current implant before adding another one.');
+      notify('Save the current implant first', 'Please save the current implant before adding another one.');
       return;
     }
     setImplants(prev => [...prev, blankImplant()]);
   };
   const removeImplant = (idx: number) => {
     if (implants.length === 1) {
-      Alert.alert('At least one implant required', 'Add details for the implant in this row.');
+      notify('At least one implant required', 'Add details for the implant in this row.');
       return;
     }
     setImplants(prev => prev.filter((_, i) => i !== idx));
@@ -612,7 +614,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
   const saveImplantRow = (idx: number) => {
     const row = implants[idx];
     const err = validateRow(row, idx);
-    if (err) { Alert.alert('Missing info', err); return; }
+    if (err) { notify('Missing info', err); return; }
     setImplants(prev => prev.map((r, i) => (i === idx ? { ...r, saved: true } : r)));
   };
   const editImplantRow = (idx: number) => {
@@ -673,7 +675,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
       if (target.kind === 'iopa' && typeof target.idx === 'number') updateImplant(target.idx, 'iopa_url', filename);
       else setOpgUrl(filename);
     } catch (e: any) {
-      Alert.alert('Upload failed', e?.response?.data?.detail || e?.message || 'Could not upload the file.');
+      notify('Upload failed', e?.response?.data?.detail || e?.message || 'Could not upload the file.');
     } finally {
       setUploadingIdx(null);
     }
@@ -704,20 +706,20 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
       const a = r.assets[0];
       await uploadBlob(a.uri, a.fileName || `${target.kind}-${Date.now()}.jpg`, a.mimeType || 'image/jpeg', target);
     } catch (e: any) {
-      Alert.alert('Could not pick image', e?.message || 'Please try again.');
+      notify('Could not pick image', e?.message || 'Please try again.');
     }
   };
 
   const takePhotoInternal = async (target: { kind: 'iopa' | 'opg'; idx?: number }) => {
     try {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
-      if (!perm.granted) { Alert.alert('Permission needed', 'Please grant camera access.'); return; }
+      if (!perm.granted) { notify('Permission needed', 'Please grant camera access.'); return; }
       const r = await ImagePicker.launchCameraAsync({ quality: 0.7 });
       if (r.canceled || !r.assets?.length) return;
       const a = r.assets[0];
       await uploadBlob(a.uri, a.fileName || `${target.kind}-${Date.now()}.jpg`, a.mimeType || 'image/jpeg', target);
     } catch (e: any) {
-      Alert.alert('Could not take photo', e?.message || 'Please try again.');
+      notify('Could not take photo', e?.message || 'Please try again.');
     }
   };
 
@@ -728,7 +730,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
       const a = r.assets[0];
       await uploadBlob(a.uri, a.name || `${target.kind}-${Date.now()}.pdf`, a.mimeType || 'application/pdf', target);
     } catch (e: any) {
-      Alert.alert('Could not pick PDF', e?.message || 'Please try again.');
+      notify('Could not pick PDF', e?.message || 'Please try again.');
     }
   };
 
@@ -767,7 +769,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
 
   const submit = async (phaseToStart: 'phase3' | 'phase4_step1' | 'draft') => {
     const err = validate();
-    if (err) { Alert.alert('Missing info', err); return; }
+    if (err) { notify('Missing info', err); return; }
     setSubmitting(true);
     try {
       // iter-220: existing-implant cases are historical — surgery happened in
@@ -851,7 +853,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
         [{ text: 'Open case', onPress: () => router.replace(`/procedures/${res.data.id}`) }],
       );
     } catch (e: any) {
-      Alert.alert('Could not save', e?.response?.data?.detail || e?.message || 'Try again.');
+      notify('Could not save', e?.response?.data?.detail || e?.message || 'Try again.');
     } finally {
       setSubmitting(false);
     }
@@ -1413,6 +1415,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
           runPendingPick();
         }}
       >
+<ToastHost />
         <Pressable accessible={false} style={styles.modalBackdrop} onPress={() => setPicker(null)}>
           <Pressable accessible={false} style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
             <Text accessibilityRole="header" style={styles.modalTitle}>Upload Radiograph</Text>
@@ -1481,6 +1484,7 @@ function DropDown({ value, options, onPick, placeholder, disabled, testID }: {
         <Ionicons name="chevron-down" size={20} color="#1565C0" />
       </TouchableOpacity>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
+<ToastHost />
         <Pressable accessible={false} style={styles.modalBackdrop} onPress={() => setOpen(false)}>
           <Pressable accessible={false} style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
             <Text accessibilityRole="header" style={styles.modalTitle}>{placeholder || 'Select'}</Text>
@@ -1603,6 +1607,7 @@ function NativeCalendarTrigger({ value, onChange, testID }: { value: string; onC
         <Ionicons name="calendar-outline" size={20} color="#1565C0" />
       </TouchableOpacity>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
+<ToastHost />
         <Pressable accessible={false} style={styles.modalBackdrop} onPress={() => setOpen(false)}>
           <Pressable accessible={false} style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
@@ -1647,6 +1652,7 @@ function FdiSinglePicker({ value, onPick, testID }: { value: string; onPick: (t:
         <Ionicons name="grid-outline" size={20} color="#1565C0" />
       </TouchableOpacity>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
+<ToastHost />
         <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" style={styles.modalBackdrop} onPress={() => setOpen(false)}>
           <Pressable accessible={false} style={[styles.modalCard, { padding: 14, maxWidth: '95%' }]} onPress={(e) => e.stopPropagation()}>
             <Text accessibilityRole="header" style={styles.modalTitle}>Pick a tooth</Text>

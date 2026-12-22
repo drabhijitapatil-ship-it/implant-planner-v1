@@ -21,19 +21,7 @@
  *                        All-on-4/6/X cases.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  TextInput,
-  ActivityIndicator,
-  Alert,
-  Modal,
-  Pressable,
-  KeyboardAvoidingView,
-  Platform,
-} from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator, Modal, Pressable, KeyboardAvoidingView, Platform } from "react-native";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -48,6 +36,8 @@ import {
   getImmediateLoadingOptions,
   isFullArchProcedure,
 } from "../../../utils/immediateLoadingProsthesis";
+import { notify } from '../../../utils/toast';
+import ToastHost from '../../../components/ToastHost';
 
 const REASONS = [
   "Early failure",
@@ -161,6 +151,7 @@ function Dropdown({
         animationType="fade"
         onRequestClose={() => setOpen(false)}
       >
+<ToastHost />
         <Pressable accessible={false} style={s.mBackdrop} onPress={() => setOpen(false)}>
           <Pressable accessible={false} style={s.mSheet} onPress={(e) => e.stopPropagation()}>
             <Text style={s.mTitle}>{placeholder}</Text>
@@ -286,7 +277,7 @@ export default function SurvivalReview() {
         // iter-346: load prior review so history + multi-round submission works
         setSurvivalReviewState(proc?.phase2_survival_review || null);
       } catch (e: any) {
-        Alert.alert(
+        notify(
           "Error",
           e?.response?.data?.detail || "Failed to load survival review data",
         );
@@ -491,7 +482,7 @@ export default function SurvivalReview() {
       if (!filename) throw new Error("Upload returned no filename");
       setReplField(idx, { iopa_url: filename, iopa_uploading: false });
     } catch (e: any) {
-      Alert.alert(
+      notify(
         "Upload failed",
         e?.response?.data?.detail || e?.message || "Could not upload the IOPA.",
       );
@@ -501,7 +492,7 @@ export default function SurvivalReview() {
 
   const handleSubmit = async (afterSave: "phase3" | "back") => {
     if (allSurvived && !canSubmit()) {
-      Alert.alert(
+      notify(
         "Incomplete",
         "Please fill all required fields (reason, site change target, and replacement details).",
       );
@@ -578,7 +569,7 @@ export default function SurvivalReview() {
         router.replace(`/procedures/${id}`);
       }
     } catch (e: any) {
-      Alert.alert(
+      notify(
         "Save failed",
         e?.response?.data?.detail || "Please try again",
       );
@@ -594,18 +585,18 @@ export default function SurvivalReview() {
   const handleEndTreatment = async () => {
     if (endModal.submitting) return;
     if (!endModal.reason)
-      return Alert.alert("Missing field", "Please pick a failure reason.");
+      return notify("Missing field", "Please pick a failure reason.");
     if (
       endModal.decision_maker !== "Patient" &&
       endModal.decision_maker !== "Operator"
     ) {
-      return Alert.alert(
+      return notify(
         "Missing field",
         "Please pick who decided to end treatment.",
       );
     }
     if (!endModal.end_reason.trim())
-      return Alert.alert(
+      return notify(
         "Missing field",
         "Please describe the rationale for ending treatment.",
       );
@@ -645,7 +636,7 @@ export default function SurvivalReview() {
       // based on procedure.status.
       router.replace(`/procedures/${id}`);
     } catch (e: any) {
-      Alert.alert(
+      notify(
         "End treatment failed",
         e?.response?.data?.detail || "Please try again",
       );
@@ -1429,6 +1420,7 @@ export default function SurvivalReview() {
         animationType="fade"
         onRequestClose={() => setEndModal((m) => ({ ...m, open: false }))}
       >
+<ToastHost />
         <Pressable accessible={false}
           style={s.endModalBackdrop}
           onPress={() => setEndModal((m) => ({ ...m, open: false }))}

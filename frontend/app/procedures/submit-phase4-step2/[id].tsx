@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -26,13 +16,14 @@ import {
   useUnsavedChangesGuard,
 } from '../../../utils/draftAutosave';
 import { isOnlineNow, isNetworkError, OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE } from '../../../utils/connectivity';
-import { showAlert } from '../../../utils/showAlert';
+
 // iter-Jun-2026 (v13, Chunk D, Ask 1): PhaseTabbedAutoFetch removed from Phase 4 Step 2.
 import { Ionicons } from '@expo/vector-icons';
 import { CHECKLIST_DATA } from '../../../constants/checklist';
 import { showUploadPicker } from '../../../utils/uploadPicker';
 import RadiographCompare from '../../../components/RadiographCompare';
 import DoneDatePicker, { todayIso } from '../../../components/DoneDatePicker';
+import { notify } from '../../../utils/toast';
 
 const TRIAL_ITEMS = CHECKLIST_DATA.prosthetic_phase.step2.items;
 const FULL_ARCH_TYPES = new Set(['All on 4', 'All on 6', 'All on X', 'Implant Overdenture']);
@@ -133,7 +124,7 @@ export default function Phase4Step2Screen() {
           if (teeth.length > 0) setActiveTeeth(new Set(teeth));
         } catch {/* non-fatal */}
       } catch (e: any) {
-        Alert.alert('Error', e?.response?.data?.detail || 'Failed to load case');
+        notify('Error', e?.response?.data?.detail || 'Failed to load case');
       } finally {
         setLoadingProc(false);
       }
@@ -232,7 +223,7 @@ export default function Phase4Step2Screen() {
       const up = await uploadFile(['image/png', 'image/jpeg', 'image/heic', 'image/heif', 'application/pdf']);
       if (up) setIopaUploads(prev => ({ ...prev, [position]: up }));
     } catch (e: any) {
-      Alert.alert('Upload Failed', e?.response?.data?.detail || 'Could not upload IOPA');
+      notify('Upload Failed', e?.response?.data?.detail || 'Could not upload IOPA');
     } finally {
       setIopaUploadingFor(null);
     }
@@ -244,7 +235,7 @@ export default function Phase4Step2Screen() {
       const up = await uploadFile(['image/png', 'image/jpeg', 'image/heic', 'image/heif', 'application/pdf']);
       if (up) setOpgUpload(up);
     } catch (e: any) {
-      Alert.alert('Upload Failed', e?.response?.data?.detail || 'Could not upload OPG');
+      notify('Upload Failed', e?.response?.data?.detail || 'Could not upload OPG');
     } finally {
       setOpgUploading(false);
     }
@@ -262,7 +253,7 @@ export default function Phase4Step2Screen() {
         });
       }
     } catch (e: any) {
-      Alert.alert('Upload Failed', e?.response?.data?.detail || 'Could not upload photo');
+      notify('Upload Failed', e?.response?.data?.detail || 'Could not upload photo');
     } finally {
       setPhotoUploadingIdx(null);
     }
@@ -293,7 +284,7 @@ export default function Phase4Step2Screen() {
       });
     } catch (e: any) {
       // Non-fatal: case still in pending state if approve fails; user gets normal flow
-      Alert.alert('Auto-approve note', e?.response?.data?.detail || 'Submit succeeded, but auto-approval did not run. Please approve from the case page.');
+      notify('Auto-approve note', e?.response?.data?.detail || 'Submit succeeded, but auto-approval did not run. Please approve from the case page.');
     }
   };
 
@@ -301,16 +292,16 @@ export default function Phase4Step2Screen() {
     // UI/UX plan item 4: never lose a submission to a dropped connection.
     if (!(await isOnlineNow())) {
       await saveNow();
-      showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+      notify(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
       return;
     }
     const unchecked = TRIAL_ITEMS.filter(i => !trialChecklist[i.id]);
     if (unchecked.length > 0) {
-      Alert.alert('Checklist Incomplete', `Please complete: ${unchecked[0].label}`);
+      notify('Checklist Incomplete', `Please complete: ${unchecked[0].label}`);
       return;
     }
     if (!confirmed) {
-      Alert.alert('Confirmation Required', 'Please confirm the prosthesis delivery statement.');
+      notify('Confirmation Required', 'Please confirm the prosthesis delivery statement.');
       return;
     }
     // iter-Jun-2026 (v13, Chunk H, Ask 2): Modality-aware imaging
@@ -318,7 +309,7 @@ export default function Phase4Step2Screen() {
     // implants OR is a Conventional full-arch. IOPA required only for
     // Conventional implants — mixed cases must supply both.
     if (needsOpg && !opgUpload) {
-      Alert.alert('OPG Required',
+      notify('OPG Required',
         zygPtrImplantPositions.length > 0
           ? 'Upload the Post-Delivery OPG for the Zygoma / Pterygoid implants.'
           : 'Upload the Post-Delivery OPG for this full-arch case.',
@@ -328,18 +319,18 @@ export default function Phase4Step2Screen() {
     if (needsIopa) {
       const missing = iopaImplantPositions.filter(pos => !iopaUploads[pos]);
       if (missing.length > 0) {
-        Alert.alert('IOPA Required', `Upload IOPA for implant: ${missing.join(', ')}`);
+        notify('IOPA Required', `Upload IOPA for implant: ${missing.join(', ')}`);
         return;
       }
     }
     const validPhotos = prosthesisPhotos.filter((p): p is LabeledUpload => !!p);
     if (validPhotos.length < 2) {
-      Alert.alert('Prosthesis Photos Required', 'Upload at least 2 final intraoral prosthesis photos.');
+      notify('Prosthesis Photos Required', 'Upload at least 2 final intraoral prosthesis photos.');
       return;
     }
     // Ensure every photo has a label
     if (validPhotos.some(p => !p.label || !p.label.trim())) {
-      Alert.alert('Photo Label Required', 'Every uploaded prosthesis photo needs a descriptive label.');
+      notify('Photo Label Required', 'Every uploaded prosthesis photo needs a descriptive label.');
       return;
     }
 
@@ -368,9 +359,9 @@ export default function Phase4Step2Screen() {
     } catch (error: any) {
       if (isNetworkError(error)) {
         await saveNow();
-        showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+        notify(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
       } else {
-        Alert.alert('Error', error.response?.data?.detail || 'Failed to submit');
+        notify('Error', error.response?.data?.detail || 'Failed to submit');
       }
     } finally {
       setLoading(false);
@@ -628,7 +619,7 @@ export default function Phase4Step2Screen() {
                 Baseline Probing Depth of Peri-implant Soft Tissue
               </Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information"
-                onPress={() => Alert.alert(
+                onPress={() => notify(
                   'Baseline Probing Depth',
                   'Baseline probing depth is one of the most important criteria to evaluate the success of the treatment during follow up appointments. The baseline probing depth is measured after successful placement of the prosthesis and compared over follow up recall and maintenance appointments.'
                 )}

@@ -28,6 +28,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal, TextInput, Platform, Alert } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 const YES_NO_SIDE = ['Right', 'Left'];
 
@@ -98,10 +100,10 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
   };
 
   const commit = () => {
-    if (!pendingType) { Alert.alert('Pick a type'); return; }
-    if (pendingType !== 'conventional' && !draft.side) { Alert.alert('Pick a side'); return; }
-    if (pendingType === 'conventional' && !draft.tooth_position) { Alert.alert('Pick a tooth position'); return; }
-    if (!draft.system || !draft.diameter || !draft.length) { Alert.alert('Complete System / Diameter / Length'); return; }
+    if (!pendingType) { notify('Pick a type'); return; }
+    if (pendingType !== 'conventional' && !draft.side) { notify('Pick a side'); return; }
+    if (pendingType === 'conventional' && !draft.tooth_position) { notify('Pick a tooth position'); return; }
+    if (!draft.system || !draft.diameter || !draft.length) { notify('Complete System / Diameter / Length'); return; }
     const row: ZygImplantRow = { ...draft, implant_type: pendingType };
     if (editIdx !== null) {
       const next = [...value]; next[editIdx] = row; onChange(next);
@@ -208,6 +210,7 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
 
       {/* Add / Edit modal */}
       <Modal visible={pickerOpen} animationType="slide" transparent onRequestClose={() => setPickerOpen(false)}>
+<ToastHost />
         <View style={st.mBackdrop}>
           <View style={st.mCard}>
             <View style={st.mHeader}>

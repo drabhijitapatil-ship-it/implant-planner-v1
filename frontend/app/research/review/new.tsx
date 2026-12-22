@@ -2,11 +2,12 @@
  * New systematic review — title, question, review type, dissertation + guide.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Alert, KeyboardAvoidingView, Platform, Switch } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import api from '../../../utils/api';
 import { Card, Field, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, errText, u, RC } from '../../../components/research/ResearchUI';
+import { notify } from '../../../utils/toast';
 
 const TYPES = [
   { key: 'intervention', label: 'Intervention' }, { key: 'observational', label: 'Exposure / observational' },
@@ -35,7 +36,7 @@ export default function NewReview() {
     try {
       const r = await api.post('/research/reviews', { title, code: code.trim().toUpperCase(), question, review_type: type, use_suggestion: assist, is_dissertation: diss, guide_user_id: guide });
       router.replace(`/research/review/${r.data.id}/protocol`);
-    } catch (e) { Alert.alert('Could not create', errText(e)); } finally { setSaving(false); }
+    } catch (e) { notify('Could not create', errText(e)); } finally { setSaving(false); }
   };
 
   return (

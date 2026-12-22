@@ -10,6 +10,7 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import api from '../../../../utils/api';
 import { Card, Empty, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, errText, u, RC } from '../../../../components/research/ResearchUI';
 import { Row, SmallBtn, SvgView, can, copy, fmt, openAuthed } from '../../../../components/research/ReviewUI';
+import { notify } from '../../../../utils/toast';
 
 const MEASURES_BY_TYPE: Record<string, string[]> = {
   continuous: ['MD', 'SMD', 'MD_PAIRED', 'MN', 'GEN'], binary: ['RR', 'OR', 'RD', 'GEN_RATIO'], proportion: ['PLO', 'PFT', 'PR'], rate: ['IRLN'], time_to_event: ['GEN_RATIO'],
@@ -29,7 +30,7 @@ export default function Analysis() {
     try {
       const [a, b, c] = await Promise.all([api.get(`/research/reviews/${rid}`), api.get('/research/reviews/meta/catalogue'), api.get(`/research/reviews/${rid}/analyses`)]);
       setRv(a.data); setCat(b.data); setList(c.data);
-    } catch (e) { Alert.alert('Error', errText(e)); }
+    } catch (e) { notify('Error', errText(e)); }
   }, [rid]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -41,23 +42,23 @@ export default function Analysis() {
 
   const newCfg = () => {
     const o = outcomes.find((x: any) => x.primary) || outcomes[0];
-    if (!o) { Alert.alert('No outcomes', 'Define outcomes in the protocol first.'); return; }
+    if (!o) { notify('No outcomes', 'Define outcomes in the protocol first.'); return; }
     setCur(null); setTitle(o.name);
     setCfg({ outcome_id: o.id, measure: (MEASURES_BY_TYPE[o.type] || ['MD'])[0], model: 'random', tau2_method: 'REML', ci_method: 'hksj', pi_method: 't', cc: 0.5,
       bin_min_months: null, bin_max_months: null, icc: null, subgroup_field: null, moderators: [], sensitivity_exclude_high_rob: false, include_implanr: true });
   };
   const open = async (id: string) => {
-    try { const r = await api.get(`/research/reviews/${rid}/analyses/${id}`); setCur(r.data); setCfg(r.data.config); setTitle(r.data.title); } catch (e) { Alert.alert('Error', errText(e)); }
+    try { const r = await api.get(`/research/reviews/${rid}/analyses/${id}`); setCur(r.data); setCfg(r.data.config); setTitle(r.data.title); } catch (e) { notify('Error', errText(e)); }
   };
   const run = async () => {
     setBusy(true);
     try {
       const r = cur ? await api.put(`/research/reviews/${rid}/analyses/${cur.id}`, { title, config: cfg }) : await api.post(`/research/reviews/${rid}/analyses`, { title, config: cfg });
       setCur(r.data); setCfg(r.data.config); load();
-    } catch (e) { Alert.alert('Analysis', errText(e)); } finally { setBusy(false); }
+    } catch (e) { notify('Analysis', errText(e)); } finally { setBusy(false); }
   };
   const remove = () => Alert.alert('Delete this analysis?', '', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => {
-    try { await api.delete(`/research/reviews/${rid}/analyses/${cur.id}`); setCur(null); setCfg(null); load(); } catch (e) { Alert.alert('Error', errText(e)); }
+    try { await api.delete(`/research/reviews/${rid}/analyses/${cur.id}`); setCur(null); setCfg(null); load(); } catch (e) { notify('Error', errText(e)); }
   } }]);
 
   const outcome = cfg ? outcomes.find((o: any) => o.id === cfg.outcome_id) : null;

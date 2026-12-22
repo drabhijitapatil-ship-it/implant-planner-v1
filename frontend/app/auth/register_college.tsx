@@ -1,20 +1,7 @@
 import { Redirect } from 'expo-router';
 import { HIDE_COMMERCE } from '../../utils/storePolicy';
 import React, { useState, useMemo } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-  Modal,
-  FlatList,
-  Pressable,
-  Alert,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator, Modal, FlatList, Pressable } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,6 +9,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import api from '../../utils/api';
 import { DENTAL_COLLEGES, type DentalCollege } from '../../constants/dentalColleges';
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 const PREFIXES = ['Dr.', 'Mr.', 'Mrs.', 'Ms.', 'Prof.'];
 
@@ -112,7 +101,7 @@ function CollegeRegisterScreen() {
       setShowSuccess(true);
     } catch (err: any) {
       const detail = err.response?.data?.detail;
-      Alert.alert('Signup Failed', typeof detail === 'string' ? detail : 'Please try again.');
+      notify('Signup Failed', typeof detail === 'string' ? detail : 'Please try again.');
     } finally {
       setLoading(false);
     }
@@ -325,6 +314,7 @@ function CollegeRegisterScreen() {
 
       {/* ── College Search Modal ── */}
       <Modal visible={showCollegePicker} animationType="slide" transparent>
+<ToastHost />
         <View style={s.sheetOverlay}>
           <View style={s.sheet}>
             <View style={s.sheetHeader}>
@@ -387,6 +377,7 @@ function CollegeRegisterScreen() {
 
       {/* ── Prefix Picker ── */}
       <Modal visible={showPrefixPicker} animationType="fade" transparent>
+<ToastHost />
         <Pressable accessible={false} style={s.centeredOverlay} onPress={() => setShowPrefixPicker(false)}>
           <View style={s.prefixSheet}>
             {PREFIXES.map(p => (
@@ -404,6 +395,7 @@ function CollegeRegisterScreen() {
 
       {/* ── Info Modal ── */}
       <Modal visible={!!infoModal} animationType="fade" transparent>
+<ToastHost />
         <Pressable accessible={false} style={s.centeredOverlay} onPress={() => setInfoModal(null)}>
           <View style={s.infoCard}>
             <Ionicons name="information-circle" size={28} color="#1565C0" style={{ marginBottom: 8 }} />
@@ -438,6 +430,7 @@ function CollegeRegisterScreen() {
 
       {/* ── Success Modal ── */}
       <Modal visible={showSuccess} animationType="fade" transparent statusBarTranslucent>
+<ToastHost />
         <View style={s.successOverlay}>
           <View style={s.successCard}>
             <View style={s.successIconWrap}>

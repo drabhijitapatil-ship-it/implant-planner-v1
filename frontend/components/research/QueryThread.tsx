@@ -2,10 +2,11 @@
  * Research Module — data query thread (S17). Reused in form entry and the study queries screen.
  */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, StyleSheet, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
 import { RC, Chip, PrimaryButton, errText, u } from './ResearchUI';
+import { notify } from '../../utils/toast';
 
 export const QUERY_STATUS: Record<string, { label: string; color: string; bg: string }> = {
   open: { label: 'Open', color: RC.red, bg: RC.redSoft }, answered: { label: 'Answered', color: RC.amber, bg: RC.amberSoft }, closed: { label: 'Closed', color: RC.green, bg: RC.greenSoft },
@@ -18,10 +19,10 @@ export function QueryThread({ q, canClose, canReopen, onChanged, compact }: { q:
   const st = QUERY_STATUS[q.status] || QUERY_STATUS.open;
 
   const act = async (action: 'reply' | 'answer' | 'close' | 'reopen') => {
-    if ((action === 'reply' || action === 'answer') && !text.trim()) { Alert.alert('Message required', 'Type a reply first.'); return; }
+    if ((action === 'reply' || action === 'answer') && !text.trim()) { notify('Message required', 'Type a reply first.'); return; }
     setBusy(true);
     try { const r = await api.post(`/research/queries/${q.id}/reply`, { action, text }); onChanged(r.data); setText(''); }
-    catch (e) { Alert.alert('Error', errText(e)); } finally { setBusy(false); }
+    catch (e) { notify('Error', errText(e)); } finally { setBusy(false); }
   };
 
   return (

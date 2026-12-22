@@ -12,6 +12,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, Pressable, Platform } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
+import ToastHost from './ToastHost';
 
 export type ComparisonRevision = {
   label: string;                    // "R0", "R1", "R2"
@@ -113,6 +114,7 @@ export default function RevisionComparisonModal({ visible, onClose, historical, 
 
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+<ToastHost />
       <Pressable accessible={false} style={styles.backdrop} onPress={onClose}>
         <Pressable accessible={false} style={styles.sheet} onPress={(e) => e.stopPropagation()}>
           <View style={styles.header}>

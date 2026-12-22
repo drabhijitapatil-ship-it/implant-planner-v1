@@ -1,10 +1,11 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, TextInput, Alert, RefreshControl } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, TextInput, RefreshControl } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import api from '../../utils/api';
+import { notify } from '../../utils/toast';
 
 /**
  * iter-Jun-2026: Implant In-Charge / Administrator review of "Other" intraoral
@@ -24,7 +25,7 @@ export default function ScannerSuggestionsScreen() {
       const r = await api.get('/intraoral-scanners/pending');
       setItems(Array.isArray(r.data) ? r.data : []);
     } catch (e: any) {
-      Alert.alert('Could not load', e?.response?.data?.detail || 'Please try again.');
+      notify('Could not load', e?.response?.data?.detail || 'Please try again.');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -39,7 +40,7 @@ export default function ScannerSuggestionsScreen() {
       await api.post(`/intraoral-scanners/${id}/${action}`, action === 'approve' ? { company: e?.company, model: e?.model } : {});
       await load();
     } catch (err: any) {
-      Alert.alert('Action failed', err?.response?.data?.detail || 'Please try again.');
+      notify('Action failed', err?.response?.data?.detail || 'Please try again.');
     } finally {
       setBusy(null);
     }

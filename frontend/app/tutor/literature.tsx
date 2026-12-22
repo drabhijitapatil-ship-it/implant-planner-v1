@@ -5,11 +5,12 @@
  * superseded or changes a rule threshold without faculty approval.
  */
 import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, TextInput, Switch, Linking, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, ScrollView, TextInput, Switch, Linking, TouchableOpacity, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { RC, Chip, Card, SectionTitle, ScreenHeader, Field, PrimaryButton, Loading, Segmented, errText, u } from '../../components/research/ResearchUI';
 import { tutorApi, fmtDate } from '../../utils/tutorApi';
+import { notify } from '../../utils/toast';
 
 const REL: Record<string, { label: string; color: string; bg: string }> = {
   may_supersede: { label: 'May supersede', color: RC.red, bg: RC.redSoft },
@@ -35,16 +36,16 @@ export default function TutorLiterature() {
   const [nt, setNt] = useState({ topic: '', query: '' });
 
   const load = useCallback(async () => {
-    try { setD(await tutorApi.literature()); } catch (e) { Alert.alert('Literature watch', errText(e)); }
+    try { setD(await tutorApi.literature()); } catch (e) { notify('Literature watch', errText(e)); }
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const runCheck = async (topic_ids?: string[]) => {
     const sv = since.trim();
-    if (sv && !/^\d{4}\/\d{2}\/\d{2}$/.test(sv)) { Alert.alert('Literature watch', 'Use the format YYYY/MM/DD.'); return; }
+    if (sv && !/^\d{4}\/\d{2}\/\d{2}$/.test(sv)) { notify('Literature watch', 'Use the format YYYY/MM/DD.'); return; }
     setBusy('run');
     try { const r = await tutorApi.runLiterature({ ...(sv ? { since: sv } : {}), ...(topic_ids ? { topic_ids } : {}) }); setLastRun(r); await load(); }
-    catch (e) { Alert.alert('Literature watch', errText(e)); } finally { setBusy(''); }
+    catch (e) { notify('Literature watch', errText(e)); } finally { setBusy(''); }
   };
 
   if (!d) return <Loading />;
@@ -106,7 +107,7 @@ export default function TutorLiterature() {
                       try {
                         await tutorApi.actLiterature(p.id, { action: 'approve', key_point: kp[p.id], supersede: Object.entries(sup[p.id] || {}).filter(([, x]) => x).map(([k]) => k) });
                         await load();
-                      } catch (e) { Alert.alert('Literature watch', errText(e)); } finally { setBusy(''); }
+                      } catch (e) { notify('Literature watch', errText(e)); } finally { setBusy(''); }
                     }} />
                   <PrimaryButton label="Dismiss" variant="outline" onPress={async () => { await tutorApi.actLiterature(p.id, { action: 'dismiss' }); load(); }} />
                 </View>
@@ -135,7 +136,7 @@ export default function TutorLiterature() {
                 <Field label="Topic" value={nt.topic} onChangeText={t => setNt(o => ({ ...o, topic: t }))} />
                 <Field label="PubMed query" value={nt.query} onChangeText={t => setNt(o => ({ ...o, query: t }))} placeholder="zygomatic implant AND survival" />
                 <PrimaryButton label="Add topic" icon="add" disabled={!nt.topic || !nt.query} onPress={async () => {
-                  try { await tutorApi.addTopic(nt); setNt({ topic: '', query: '' }); load(); } catch (e) { Alert.alert('Literature watch', errText(e)); }
+                  try { await tutorApi.addTopic(nt); setNt({ topic: '', query: '' }); load(); } catch (e) { notify('Literature watch', errText(e)); }
                 }} />
                 <Text style={s.small}>Every query is limited to: {d.pt_filter.replace(' AND ', '')}</Text>
               </Card>

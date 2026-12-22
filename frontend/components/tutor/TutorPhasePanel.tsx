@@ -4,10 +4,11 @@
  * student feedback, and faculty review.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Switch, Alert, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Switch, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { RC, Chip, Card, SectionTitle, Field, PillSelect, PrimaryButton, Empty, errText, u } from '../research/ResearchUI';
 import { tutorApi, PhaseView, Session, Finding, AgentRun, RuleResult, SchemaField, STATUS_STYLE, SEVERITY_STYLE, fmtDate } from '../../utils/tutorApi';
+import { notify } from '../../utils/toast';
 
 type Props = { caseId: string; phase: number; onChanged?: () => void };
 
@@ -92,7 +93,7 @@ export default function TutorPhasePanel({ caseId, phase, onChanged }: Props) {
   const run = async (label: string, fn: () => Promise<any>, after?: (x: any) => void) => {
     setBusy(label);
     try { const x = await fn(); after?.(x); await load(); onChanged?.(); }
-    catch (e) { Alert.alert('Implanr Tutor', errText(e)); }
+    catch (e) { notify('Implanr Tutor', errText(e)); }
     finally { setBusy(''); }
   };
 

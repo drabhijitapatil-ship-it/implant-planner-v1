@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Linking, RefreshControl, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Linking, RefreshControl } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,6 +7,7 @@ import { useFocusEffect } from 'expo-router';
 import api from '../../utils/api';
 import CenteredHeader from '../../components/CenteredHeader';
 import { formatISTDate, formatISTTime } from '../../utils/istTime';
+import { notify } from '../../utils/toast';
 
 // Super-admin inbox for "Request access" submissions (iOS replaces
 // self-registration with this form — see utils/storePolicy).
@@ -47,7 +48,7 @@ export default function AccessRequestsScreen() {
       const { data } = await api.get('/admin/access-requests', { params: f === 'all' ? {} : { status: f } });
       setItems(data || []);
     } catch (e: any) {
-      Alert.alert('Could not load requests', e?.response?.data?.detail || 'Please try again');
+      notify('Could not load requests', e?.response?.data?.detail || 'Please try again');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -61,7 +62,7 @@ export default function AccessRequestsScreen() {
       await api.patch(`/admin/access-requests/${id}`, { status });
       setItems((prev) => (filter === 'all' ? prev.map((r) => (r.id === id ? { ...r, status } : r)) : prev.filter((r) => r.id !== id)));
     } catch (e: any) {
-      Alert.alert('Could not update', e?.response?.data?.detail || 'Please try again');
+      notify('Could not update', e?.response?.data?.detail || 'Please try again');
     }
   };
 

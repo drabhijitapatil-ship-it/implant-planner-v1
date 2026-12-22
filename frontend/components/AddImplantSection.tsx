@@ -20,19 +20,7 @@
  * from the implants already placed.
  */
 import React, { useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  TextInput,
-  Modal,
-  Pressable,
-  Platform,
-  ActivityIndicator,
-  Alert,
-  Linking,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, TextInput, Modal, Pressable, Platform, ActivityIndicator, Linking } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import api, { mintFileToken } from '../utils/api';
@@ -43,6 +31,8 @@ import SignaturePad, { Stroke } from './SignaturePad';
 import { showUploadPicker } from '../utils/uploadPicker';
 import { uploadConsentTemp, consentUploadError } from '../utils/consentUpload';
 import { openAdditionConsentTemplate } from '../utils/consentPdf';
+import { notify } from '../utils/toast';
+import ToastHost from './ToastHost';
 
 // Case types that always have more than one implant.
 const MULTI_TYPES = [
@@ -135,7 +125,7 @@ async function openStoredFile(filename: string) {
       await Linking.openURL(url);
     }
   } catch {
-    Alert.alert('Error', 'Could not open the file.');
+    notify('Error', 'Could not open the file.');
   }
 }
 
@@ -150,6 +140,7 @@ function Dropdown({ value, options, placeholder, onChange, testID }: {
         <Ionicons name="chevron-down" size={16} color="#546E7A" />
       </TouchableOpacity>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
+<ToastHost />
         <Pressable accessible={false} style={s.mBackdrop} onPress={() => setOpen(false)}>
           <View style={s.mSheet}>
             <Text style={s.mTitle}>{placeholder}</Text>
@@ -218,7 +209,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
     const identityChanged = ['tooth_number', 'system', 'system_other_text', 'diameter', 'length']
       .some(k => k in p && (p as any)[k] !== (form as any)[k]);
     if (identityChanged && form.consent) {
-      Alert.alert('Consent cleared', 'The implant details changed, so the consent addendum must be captured again for the new details.');
+      notify('Consent cleared', 'The implant details changed, so the consent addendum must be captured again for the new details.');
     }
     setForm(prev => {
       const next = { ...prev, ...p };
@@ -346,7 +337,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
     } catch (e: any) {
       setModalOpen(true);
       patch({ iopa_uploading: false });
-      Alert.alert('Upload failed', e?.response?.data?.detail || e?.message || 'Could not upload the radiograph.');
+      notify('Upload failed', e?.response?.data?.detail || e?.message || 'Could not upload the radiograph.');
     }
   };
 
@@ -361,14 +352,14 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
     } catch (e: any) {
       setModalOpen(true);
       patch({ consent_uploading: false });
-      Alert.alert('Upload failed', consentUploadError(e));
+      notify('Upload failed', consentUploadError(e));
     }
   };
 
   const saveEsign = async () => {
     const pts = strokes.reduce((a, st) => a + st.length, 0);
-    if (!confirmed) { Alert.alert('Consent', 'Please confirm the additional implant was explained to the patient.'); return; }
-    if (pts < 8) { Alert.alert('Consent', 'Patient signature is required — please sign inside the box.'); return; }
+    if (!confirmed) { notify('Consent', 'Please confirm the additional implant was explained to the patient.'); return; }
+    if (pts < 8) { notify('Consent', 'Patient signature is required — please sign inside the box.'); return; }
     setEsignSaving(true);
     try {
       const res = await api.post(`/procedures/${procedureId}/add-implant/consent/esign`, {
@@ -381,7 +372,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
       setStrokes([]);
       setConfirmed(false);
     } catch (e: any) {
-      Alert.alert('E-signature failed', e?.response?.data?.detail || 'Could not save the signature. Please try again.');
+      notify('E-signature failed', e?.response?.data?.detail || 'Could not save the signature. Please try again.');
     } finally { setEsignSaving(false); }
   };
 
@@ -410,7 +401,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
 
   const submit = async () => {
     const err = validate();
-    if (err) { Alert.alert('Incomplete', err); return; }
+    if (err) { notify('Incomplete', err); return; }
     setSaving(true);
     try {
       const res = await api.post(`/procedures/${procedureId}/add-implant`, {
@@ -438,12 +429,12 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
       setModalOpen(false);
       setForm(emptyForm());
       const tc = res.data?.type_change;
-      Alert.alert('Submitted', res.data?.request?.status === 'approved'
+      notify('Submitted', res.data?.request?.status === 'approved'
         ? `Implant added to this case.${tc ? ` Case type is now ${tc.to} (was ${tc.from}).` : ''}`
         : 'Implant addition submitted for approval.');
       onChanged();
     } catch (e: any) {
-      Alert.alert('Failed', e?.response?.data?.detail || 'Could not submit the implant addition.');
+      notify('Failed', e?.response?.data?.detail || 'Could not submit the implant addition.');
     } finally { setSaving(false); }
   };
 
@@ -452,10 +443,10 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
     try {
       const res = await api.post(`/procedures/${procedureId}/add-implant/${reqId}/resolve`, { action });
       const tc = res.data?.type_change;
-      if (tc) Alert.alert('Case type updated', `With ${tc.active_implants} active implants this case is now ${tc.to} (was ${tc.from}).`);
+      if (tc) notify('Case type updated', `With ${tc.active_implants} active implants this case is now ${tc.to} (was ${tc.from}).`);
       onChanged();
     } catch (e: any) {
-      Alert.alert('Failed', e?.response?.data?.detail || 'Could not resolve the request.');
+      notify('Failed', e?.response?.data?.detail || 'Could not resolve the request.');
     } finally { setResolving(null); }
   };
 
@@ -557,6 +548,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
       )}
 
       <Modal transparent visible={modalOpen} animationType="slide" onRequestClose={() => setModalOpen(false)}>
+<ToastHost />
         <View style={s.mBackdrop}>
           <View style={s.formSheet}>
             <View style={s.formHead}>

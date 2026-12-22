@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { showUploadPicker } from '../utils/uploadPicker';
 import { CHECKLIST_DATA } from '../constants/checklist';
 import api from '../utils/api';
+import { notify } from '../utils/toast';
 
 interface ChecklistFormProps {
   checklist: any;
@@ -82,7 +83,7 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
 
   const handleFileUpload = async (itemId: string) => {
     if (!procedureId) {
-      Alert.alert('Info', 'Please save the procedure first, then upload files from the procedure detail page.');
+      notify('Info', 'Please save the procedure first, then upload files from the procedure detail page.');
       return;
     }
     try {
@@ -105,7 +106,7 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
       });
       await loadFiles();
     } catch (err: any) {
-      Alert.alert('Upload Failed', err.response?.data?.detail || 'Could not upload file.');
+      notify('Upload Failed', err.response?.data?.detail || 'Could not upload file.');
     } finally {
       setUploadingItem(null);
     }
@@ -120,7 +121,7 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
           await api.delete(`/procedures/${procedureId}/checklist-files/${itemId}/${filename}`);
           await loadFiles();
         } catch {
-          Alert.alert('Error', 'Failed to delete file.');
+          notify('Error', 'Failed to delete file.');
         }
       }},
     ]);

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import api from '../../utils/api';
+import { notify } from '../../utils/toast';
 
 const EMPTY = { name: '', email: '', contact_person: '', phone: '', notes: '' };
 
@@ -23,12 +24,12 @@ export default function LabDirectoryScreen() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const save = async () => {
-    if (!form.name.trim() || !form.email.trim()) { Alert.alert('Missing details', 'Lab name and email are required.'); return; }
+    if (!form.name.trim() || !form.email.trim()) { notify('Missing details', 'Lab name and email are required.'); return; }
     setSaving(true);
     try {
       if (editingId) await api.put(`/labs/${editingId}`, form); else await api.post('/labs', form);
       setForm(EMPTY); setEditingId(null); await load();
-    } catch (e: any) { Alert.alert('Could not save', e?.response?.data?.detail || 'Please try again.'); }
+    } catch (e: any) { notify('Could not save', e?.response?.data?.detail || 'Please try again.'); }
     finally { setSaving(false); }
   };
 

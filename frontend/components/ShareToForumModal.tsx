@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet, Switch, ActivityIndicator, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
+import ToastHost from './ToastHost';
 
 interface Props {
   visible: boolean;
@@ -43,6 +44,7 @@ export default function ShareToForumModal({ visible, onClose, procedureId, patie
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+<ToastHost />
       <Pressable accessible={false} style={s.overlay} onPress={onClose}>
         <Pressable accessible={false} style={s.card} onPress={(e) => e.stopPropagation()}>
           <View style={s.headerRow}>

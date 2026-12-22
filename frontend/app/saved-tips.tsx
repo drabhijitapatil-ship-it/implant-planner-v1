@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
 import api from '../utils/api';
+import { notify } from '../utils/toast';
 
 // iter-280: Saved Smart Clinical Tips library.
 type Tip = {
@@ -37,7 +38,7 @@ export default function SavedTipsScreen() {
       const { data } = await api.get('/tips/saved');
       setTips(Array.isArray(data) ? data : []);
     } catch {
-      Alert.alert('Error', 'Could not load saved tips');
+      notify('Error', 'Could not load saved tips');
     } finally {
       setLoading(false);
     }
@@ -58,7 +59,7 @@ export default function SavedTipsScreen() {
       await api.post(`/tips/${tipId}/save`); // toggle removes
       setTips(prev => prev.filter(t => t.tip_id !== tipId));
     } catch {
-      Alert.alert('Error', 'Could not unsave tip');
+      notify('Error', 'Could not unsave tip');
     }
   };
 

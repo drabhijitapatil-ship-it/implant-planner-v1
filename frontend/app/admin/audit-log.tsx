@@ -1,18 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-  RefreshControl,
-  Modal,
-  TextInput,
-  Platform,
-  Share,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl, Modal, TextInput, Platform, Share } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,6 +11,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { router } from 'expo-router';
 import BackButton from '../../components/BackButton';
 import CenteredHeader from '../../components/CenteredHeader';
+import { notify } from '../../utils/toast';
+import ToastHost from '../../components/ToastHost';
 
 /**
  * HIPAA compliance review screen — Implant In-Charge + Administrator only.
@@ -76,7 +65,7 @@ export default function AuditLogScreen() {
   // Role gate — defensive, backend already enforces
   useEffect(() => {
     if (user && user.role !== 'implant_incharge' && user.role !== 'administrator') {
-      Alert.alert('Access denied', 'Only Implant In-Charge or Administrator roles can view the audit log.');
+      notify('Access denied', 'Only Implant In-Charge or Administrator roles can view the audit log.');
       router.back();
     }
   }, [user]);
@@ -108,7 +97,7 @@ export default function AuditLogScreen() {
       setSkip(reset ? items.length : skip + items.length);
     } catch (err: any) {
       if (err?.response?.status !== 403) {
-        Alert.alert('Load failed', err?.response?.data?.detail || 'Could not load audit log');
+        notify('Load failed', err?.response?.data?.detail || 'Could not load audit log');
       }
     } finally {
       setLoading(false);
@@ -185,7 +174,7 @@ export default function AuditLogScreen() {
         }
       }
     } catch (err: any) {
-      Alert.alert('Export failed', err?.message || 'Could not export CSV');
+      notify('Export failed', err?.message || 'Could not export CSV');
     } finally {
       setExportBusy(false);
     }
@@ -301,6 +290,7 @@ export default function AuditLogScreen() {
 
       {/* Filter modal */}
       <Modal visible={filterOpen} transparent animationType="slide" onRequestClose={() => setFilterOpen(false)}>
+<ToastHost />
         <View style={styles.modalBackdrop}>
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
