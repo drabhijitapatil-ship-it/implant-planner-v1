@@ -24,6 +24,8 @@ import {
 } from "react-native";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { isNetworkError, OFFLINE_SUBMIT_TITLE } from "../../utils/connectivity";
+import { showAlert } from '../../utils/showAlert';
 import {
   useRouter,
   useFocusEffect,
@@ -2978,7 +2980,13 @@ export default function NewProcedureScreen() {
       setStep("implants");
       await clearPersistedForm();
     } catch (err: any) {
-      Alert.alert("Error", apiErrorText(err, "Failed to create case"));
+      if (isNetworkError(err)) {
+        // UI/UX plan item 4: keep the entries and say why nothing was sent.
+        AsyncStorage.setItem(FORM_STORAGE_KEY, JSON.stringify({ formData, checklistItems })).catch(() => {});
+        showAlert(OFFLINE_SUBMIT_TITLE, "Nothing was sent. Your entries are still in the form and saved on this device. Submit again when you are back online.");
+      } else {
+        Alert.alert("Error", apiErrorText(err, "Failed to create case"));
+      }
     } finally {
       setLoading(false);
     }

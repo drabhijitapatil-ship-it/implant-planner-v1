@@ -7,8 +7,8 @@
  * navigating back before hitting the final Submit button.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useContext, useEffect, useRef } from 'react';
-import { AppState, Alert, AppStateStatus } from 'react-native';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { AppState, Alert, AppStateStatus, Platform } from 'react-native';
 import { NavigationContext } from '@react-navigation/native';
 
 export function draftStorageKey(screen: string, procedureId: string, userId?: string): string {
@@ -57,10 +57,13 @@ export function useDraftAutosave(opts: {
   const snapshotRef = useRef(opts.getSnapshot);
   snapshotRef.current = opts.getSnapshot;
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
+  // When the draft was last written to this device (shown by SaveDraftButton).
+  const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
 
   const saveNow = useCallback(async () => {
     if (!enabled) return;
     await saveDraft(storageKey, snapshotRef.current());
+    setLastSavedAt(Date.now());
   }, [enabled, storageKey]);
 
   useEffect(() => {
@@ -79,7 +82,7 @@ export function useDraftAutosave(opts: {
     return () => sub.remove();
   }, [saveNow]);
 
-  return { saveNow };
+  return { saveNow, lastSavedAt };
 }
 
 /**
@@ -108,6 +111,12 @@ export function useUnsavedChangesGuard(opts: {
     const sub = navigation.addListener('beforeRemove', (e: any) => {
       if (!hasUnsavedChanges) return;
       e.preventDefault();
+      // RN's Alert is a no-op on web, so a prompt there would trap the user
+      // on the screen. Save the draft on this device and let them leave.
+      if (Platform.OS === 'web') {
+        Promise.resolve(onSave()).finally(() => navigation.dispatch(e.data.action));
+        return;
+      }
       Alert.alert(
         'Save before leaving?',
         'You have unsaved changes on this form. Save a draft so nothing is lost, or discard them?',

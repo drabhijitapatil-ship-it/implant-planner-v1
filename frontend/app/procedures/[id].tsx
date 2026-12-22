@@ -67,6 +67,8 @@ import BackButton from "../../components/BackButton";
 import NextActionCard from "../../components/case/NextActionCard";
 import PhaseTabs from "../../components/case/PhaseTabs";
 import { getNextAction } from "../../utils/caseNextAction";
+import { isNetworkError, OFFLINE_SUBMIT_TITLE } from "../../utils/connectivity";
+import { showAlert } from '../../utils/showAlert';
 import ImplantTraceabilityCard from "../../components/ImplantTraceabilityCard";
 import RadiographThumb from "../../components/RadiographThumb";
 import ReferCaseButton from "../../components/ReferCaseButton";
@@ -1309,10 +1311,14 @@ export default function ProcedureDetailScreen() {
       setApprovalComment("");
       loadProcedure();
     } catch (error: any) {
-      Alert.alert(
-        "Error",
-        error.response?.data?.detail || "Failed to approve procedure",
-      );
+      if (isNetworkError(error)) {
+        showAlert(OFFLINE_SUBMIT_TITLE, "Nothing was sent. Your comment is still in the box. Try again when you are back online.");
+      } else {
+        Alert.alert(
+          "Error",
+          error.response?.data?.detail || "Failed to approve procedure",
+        );
+      }
     } finally {
       setActionLoading(false);
     }
@@ -1345,10 +1351,14 @@ export default function ProcedureDetailScreen() {
       setRejectionType(null);
       loadProcedure();
     } catch (error: any) {
-      Alert.alert(
-        "Error",
-        error.response?.data?.detail || "Failed to reject procedure",
-      );
+      if (isNetworkError(error)) {
+        showAlert(OFFLINE_SUBMIT_TITLE, "Nothing was sent. Your comment is still in the box. Try again when you are back online.");
+      } else {
+        Alert.alert(
+          "Error",
+          error.response?.data?.detail || "Failed to reject procedure",
+        );
+      }
     } finally {
       setActionLoading(false);
     }

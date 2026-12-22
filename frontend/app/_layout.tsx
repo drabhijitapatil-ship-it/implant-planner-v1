@@ -10,6 +10,7 @@ import { useScreenCaptureProtection } from '../hooks/useScreenCaptureProtection'
 import { useScreenshotPolicy } from '../hooks/useScreenshotPolicy';
 import AttachPickerModalRoot from '../components/AttachPickerModal';
 import UpdateBanner from '../components/UpdateBanner';
+import OfflineBanner from '../components/OfflineBanner';
 // Native splash hides as soon as the app mounts
 SplashScreen.hideAsync().catch(() => {});
 
@@ -156,6 +157,7 @@ export default function RootLayout() {
             <AiConsentGate />
           </ActivityTracker>
           <UpdateBanner />
+          <OfflineBanner />
         </TabletFrame>
       </AuthProvider>
     </GestureHandlerRootView>

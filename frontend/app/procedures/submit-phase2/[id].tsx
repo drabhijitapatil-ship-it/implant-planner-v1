@@ -29,6 +29,8 @@ import ImplantScanSheet, { type ImplantTraceability } from '../../../components/
 import { PhaseHeader } from '../../../components/PhaseHeader';
 import SaveDraftButton from '../../../components/SaveDraftButton';
 import { draftStorageKey, loadDraft, clearDraft, useDraftAutosave, useUnsavedChangesGuard } from '../../../utils/draftAutosave';
+import { isOnlineNow, isNetworkError, OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE } from '../../../utils/connectivity';
+import { showAlert } from '../../../utils/showAlert';
 import DoneDatePicker, { todayIso } from '../../../components/DoneDatePicker';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -276,7 +278,7 @@ export default function Phase2SubmissionScreen() {
     if (d.muaPlaced !== undefined) setMuaPlaced(d.muaPlaced);
     if (d.muaDetails && typeof d.muaDetails === 'object') setMuaDetails(d.muaDetails);
   };
-  const { saveNow } = useDraftAutosave({
+  const { saveNow, lastSavedAt } = useDraftAutosave({
     enabled: screenLoaded,
     storageKey: draftKey,
     getSnapshot: getDraftSnapshot,
@@ -431,10 +433,21 @@ export default function Phase2SubmissionScreen() {
       // Auto-collapse the checklist once it's signed off (saves real-estate
       // for the much-longer Surgical Procedure section).
       if (preopAt) setPreopExpanded(false);
+
+      // Overlay any locally-saved draft on top of the server prefill — the
+      // draft represents edits the user made after the last thing that
+      // actually reached the server (e.g. typed notes, uploaded IOPAs)
+      // before the app was backgrounded or they navigated away.
+      // (Restored Dec 2026: this block and setScreenLoaded were dropped in
+      // 699e249, which left Phase 2 autosave and Save Draft switched off.)
+      const draft = await loadDraft(draftKey);
+      if (draft) applyDraftSnapshot(draft);
     } catch {
       setTorqueValues(['']);
       setHealingAbutmentCuffHeight(['']);
       setIopaFiles([null]);
+    } finally {
+      setScreenLoaded(true);
     }
   };
 
@@ -602,6 +615,12 @@ export default function Phase2SubmissionScreen() {
   };
 
   const handleSubmit = async () => {
+    // UI/UX plan item 4: never lose a submission to a dropped connection.
+    if (!(await isOnlineNow())) {
+      await saveNow();
+      showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+      return;
+    }
     // iter-258: holistic pre-flight guard using the per-step completion
     // logic that powers the sticky progress strip. The granular
     // field-level Alerts below still serve as the authoritative messages,
@@ -856,7 +875,12 @@ export default function Phase2SubmissionScreen() {
           [{ text: 'OK', onPress: () => goBackOrHome() }]);
       }
     } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.detail || 'Failed to submit Phase 2');
+      if (isNetworkError(error)) {
+        await saveNow();
+        showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+      } else {
+        Alert.alert('Error', error.response?.data?.detail || 'Failed to submit Phase 2');
+      }
     } finally {
       setLoading(false);
     }
@@ -1033,7 +1057,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
         subtitle="Surgical Checklist"
         testID="phase2-submit-header"
       />
-      <SaveDraftButton onSave={saveNow} />
+      <SaveDraftButton onSave={saveNow} lastSavedAt={lastSavedAt} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView ref={scrollRef} contentContainerStyle={s.scroll} nestedScrollEnabled
           stickyHeaderIndices={[0]} onScroll={onScrollPhase2} scrollEventThrottle={64}>

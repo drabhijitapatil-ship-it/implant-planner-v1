@@ -2,21 +2,40 @@
  * Manual "Save Draft" pill for Phase 2/3/4 submission screens — pairs with
  * the autosave in utils/draftAutosave.ts so users have an explicit action
  * before navigating away, not just the periodic/background autosave.
+ *
+ * UI/UX plan item 4: also shows when the draft was last saved on this device
+ * and whether the device is online, so the user knows nothing is lost.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { TouchableOpacity, Text, View, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useOnline } from '../utils/connectivity';
+import { THEME } from '../constants/theme';
+import { savedAgo } from '../utils/savedAgo';
 
-export default function SaveDraftButton({ onSave }: { onSave: () => Promise<void> | void }) {
+export { savedAgo };
+
+export default function SaveDraftButton({
+  onSave,
+  lastSavedAt,
+}: {
+  onSave: () => Promise<void> | void;
+  lastSavedAt?: number | null;
+}) {
   const [saving, setSaving] = useState(false);
-  const [justSaved, setJustSaved] = useState(false);
+  const [, tick] = useState(0);
+  const online = useOnline();
+
+  // Refresh the "x min ago" text.
+  useEffect(() => {
+    const id = setInterval(() => tick((n) => n + 1), 15000);
+    return () => clearInterval(id);
+  }, []);
 
   const handlePress = async () => {
     setSaving(true);
     try {
       await onSave();
-      setJustSaved(true);
-      setTimeout(() => setJustSaved(false), 2500);
     } finally {
       setSaving(false);
     }
@@ -33,24 +52,31 @@ export default function SaveDraftButton({ onSave }: { onSave: () => Promise<void
         data-testid="save-draft-btn"
       >
         {saving ? (
-          <ActivityIndicator size="small" color="#1565C0" />
+          <ActivityIndicator size="small" color={THEME.colors.primary} />
         ) : (
-          <Ionicons name="save-outline" size={15} color="#1565C0" />
+          <Ionicons name="save-outline" size={15} color={THEME.colors.primary} />
         )}
         <Text style={s.btnText}>{saving ? 'Saving…' : 'Save Draft'}</Text>
       </TouchableOpacity>
-      {justSaved && <Text style={s.savedText}>Draft saved</Text>}
+      <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
+        <Text style={[s.status, !lastSavedAt && { color: THEME.colors.textSecondary }]} testID="save-status" numberOfLines={2}
+          // @ts-ignore RN-Web passthrough
+          data-testid="save-status">
+          {savedAgo(lastSavedAt)}
+          {!online ? ' · Offline: submit when back online' : ''}
+        </Text>
+      </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingTop: 2, paddingBottom: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 2, paddingBottom: 10 },
   btn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: '#E3F2FD', paddingVertical: 6, paddingHorizontal: 12,
-    borderRadius: 20, borderWidth: 1, borderColor: '#90CAF9',
+    backgroundColor: THEME.colors.primaryLight, paddingVertical: 6, paddingHorizontal: 12, minHeight: 36,
+    borderRadius: 20, borderWidth: 1, borderColor: THEME.colors.primaryMuted,
   },
-  btnText: { color: '#1565C0', fontWeight: '700', fontSize: 12 },
-  savedText: { color: '#2E7D32', fontWeight: '700', fontSize: 12 },
+  btnText: { color: THEME.colors.primary, fontWeight: '700', fontSize: 13 },
+  status: { color: THEME.colors.success, fontWeight: '600', fontSize: 12 },
 });

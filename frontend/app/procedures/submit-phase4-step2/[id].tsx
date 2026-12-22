@@ -25,6 +25,8 @@ import {
   useDraftAutosave,
   useUnsavedChangesGuard,
 } from '../../../utils/draftAutosave';
+import { isOnlineNow, isNetworkError, OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE } from '../../../utils/connectivity';
+import { showAlert } from '../../../utils/showAlert';
 // iter-Jun-2026 (v13, Chunk D, Ask 1): PhaseTabbedAutoFetch removed from Phase 4 Step 2.
 import { Ionicons } from '@expo/vector-icons';
 import { CHECKLIST_DATA } from '../../../constants/checklist';
@@ -105,7 +107,7 @@ export default function Phase4Step2Screen() {
     if (d.baselineProbing !== undefined) setBaselineProbing(d.baselineProbing);
     if (d.photoLabels !== undefined) setPhotoLabels(d.photoLabels);
   };
-  const { saveNow } = useDraftAutosave({
+  const { saveNow, lastSavedAt } = useDraftAutosave({
     enabled: screenLoaded,
     storageKey: draftKey,
     getSnapshot: getDraftSnapshot,
@@ -296,6 +298,12 @@ export default function Phase4Step2Screen() {
   };
 
   const handleSubmit = async () => {
+    // UI/UX plan item 4: never lose a submission to a dropped connection.
+    if (!(await isOnlineNow())) {
+      await saveNow();
+      showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+      return;
+    }
     const unchecked = TRIAL_ITEMS.filter(i => !trialChecklist[i.id]);
     if (unchecked.length > 0) {
       Alert.alert('Checklist Incomplete', `Please complete: ${unchecked[0].label}`);
@@ -358,7 +366,12 @@ export default function Phase4Step2Screen() {
       }
       setCompleted(true);
     } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.detail || 'Failed to submit');
+      if (isNetworkError(error)) {
+        await saveNow();
+        showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+      } else {
+        Alert.alert('Error', error.response?.data?.detail || 'Failed to submit');
+      }
     } finally {
       setLoading(false);
     }
@@ -393,7 +406,7 @@ export default function Phase4Step2Screen() {
 
   return (
     <SafeAreaView style={s.container} edges={['top', 'bottom']}>
-      <SaveDraftButton onSave={saveNow} />
+      <SaveDraftButton onSave={saveNow} lastSavedAt={lastSavedAt} />
       <PhaseHeader title="Phase 4 - Prosthetic Rehabilitation" subtitle="Step 2 of 2: Final Restoration" testID="phase4-step2-submit-header" />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={s.scroll} nestedScrollEnabled>

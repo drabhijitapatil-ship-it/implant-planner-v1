@@ -27,6 +27,8 @@ import BackToDashboard from "../../../components/BackToDashboard";
 import { PhaseHeader } from "../../../components/PhaseHeader";
 import SaveDraftButton from "../../../components/SaveDraftButton";
 import { draftStorageKey, loadDraft, clearDraft, useDraftAutosave, useUnsavedChangesGuard } from "../../../utils/draftAutosave";
+import { isOnlineNow, isNetworkError, OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE } from '../../../utils/connectivity';
+import { showAlert } from '../../../utils/showAlert';
 import { Ionicons } from "@expo/vector-icons";
 import { CHECKLIST_DATA } from "../../../constants/checklist";
 import DoneDatePicker, { todayIso } from "../../../components/DoneDatePicker";
@@ -164,7 +166,7 @@ export default function Stage2SurgicalSubmissionScreen() {
     if (d.intraoralPhotos !== undefined) setIntraoralPhotos(d.intraoralPhotos);
     if (d.haConfig !== undefined) setHaConfig(d.haConfig);
   };
-  const { saveNow } = useDraftAutosave({
+  const { saveNow, lastSavedAt } = useDraftAutosave({
     enabled: screenLoaded,
     storageKey: draftKey,
     getSnapshot: getDraftSnapshot,
@@ -422,6 +424,12 @@ export default function Stage2SurgicalSubmissionScreen() {
   };
 
   const handleSubmit = async () => {
+    // UI/UX plan item 4: never lose a submission to a dropped connection.
+    if (!(await isOnlineNow())) {
+      await saveNow();
+      showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+      return;
+    }
     // iter-262: holistic pre-flight — list all missing sections at once.
     const missing: string[] = [];
     const unanswered = CHECKLIST_ITEMS_FILTERED.filter(
@@ -581,10 +589,15 @@ export default function Stage2SurgicalSubmissionScreen() {
         );
       }
     } catch (error: any) {
-      Alert.alert(
-        "Error",
-        error.response?.data?.detail || "Failed to submit Phase 3",
-      );
+      if (isNetworkError(error)) {
+        await saveNow();
+        showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+      } else {
+        Alert.alert(
+          "Error",
+          error.response?.data?.detail || "Failed to submit Phase 3",
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -596,7 +609,7 @@ export default function Stage2SurgicalSubmissionScreen() {
         title="Phase 3 - Healing and Second Stage Surgery"
         testID="phase3-submit-header"
       />
-      <SaveDraftButton onSave={saveNow} />
+      <SaveDraftButton onSave={saveNow} lastSavedAt={lastSavedAt} />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}

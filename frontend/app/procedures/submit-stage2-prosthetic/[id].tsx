@@ -40,6 +40,8 @@ import {
   useDraftAutosave,
   useUnsavedChangesGuard,
 } from "../../../utils/draftAutosave";
+import { isOnlineNow, isNetworkError, OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE } from '../../../utils/connectivity';
+import { showAlert } from '../../../utils/showAlert';
 // iter-Jun-2026 (v13, Chunk D, Ask 1): PhaseTabbedAutoFetch removed from Phase 4 Step 1.
 import DoneDatePicker, { todayIso } from "../../../components/DoneDatePicker";
 import { Ionicons } from "@expo/vector-icons";
@@ -290,7 +292,7 @@ export default function Phase4Step1Screen() {
     if (d.zpFinalProstheticPlanOther !== undefined)
       setZpFinalProstheticPlanOther(d.zpFinalProstheticPlanOther);
   };
-  const { saveNow } = useDraftAutosave({
+  const { saveNow, lastSavedAt } = useDraftAutosave({
     enabled: screenLoaded,
     storageKey: draftKey,
     getSnapshot: getDraftSnapshot,
@@ -840,6 +842,12 @@ export default function Phase4Step1Screen() {
   };
 
   const handleSubmit = async () => {
+    // UI/UX plan item 4: never lose a submission to a dropped connection.
+    if (!(await isOnlineNow())) {
+      await saveNow();
+      showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+      return;
+    }
     const err = validateForm();
     if (err) {
       Alert.alert("Missing", err);
@@ -871,7 +879,12 @@ export default function Phase4Step1Screen() {
         ]);
       }
     } catch (error: any) {
-      Alert.alert("Error", error.response?.data?.detail || "Failed to submit");
+      if (isNetworkError(error)) {
+        await saveNow();
+        showAlert(OFFLINE_SUBMIT_TITLE, OFFLINE_SUBMIT_MESSAGE);
+      } else {
+        Alert.alert("Error", error.response?.data?.detail || "Failed to submit");
+      }
     } finally {
       setLoading(false);
     }
@@ -976,7 +989,7 @@ export default function Phase4Step1Screen() {
 
   return (
     <SafeAreaView style={s.container} edges={["top", "bottom"]}>
-      <SaveDraftButton onSave={saveNow} />
+      <SaveDraftButton onSave={saveNow} lastSavedAt={lastSavedAt} />
       <PhaseHeader
         title="Phase 4 - Prosthetic Rehabilitation"
         subtitle="Step 1 of 2: Prosthetic Planning"
