@@ -68,6 +68,7 @@ import NextActionCard from "../../components/case/NextActionCard";
 import PhaseTabs from "../../components/case/PhaseTabs";
 import { getNextAction } from "../../utils/caseNextAction";
 import { isNetworkError, OFFLINE_SUBMIT_TITLE } from "../../utils/connectivity";
+import { recordRecentCase } from "../../utils/recentCases";
 
 import ImplantTraceabilityCard from "../../components/ImplantTraceabilityCard";
 import RadiographThumb from "../../components/RadiographThumb";
@@ -705,6 +706,10 @@ export default function ProcedureDetailScreen() {
     } catch {}
   };
   const anchorRef = (key: string) => (r: View | null) => { nextAnchorRefs.current[key] = r; };
+  // UI/UX plan item 6: remember this case for "Recent cases" in search.
+  useEffect(() => {
+    if (procedure?.status) recordRecentCase(String(user?.id || (user as any)?._id || ""), procedure);
+  }, [procedure?.id, procedure?._id, procedure?.status]);
   const nextAction = useMemo(
     () => getNextAction(procedure, user ? { id: String(user.id || (user as any)._id || ""), role: user.role } : null),
     [procedure, user],

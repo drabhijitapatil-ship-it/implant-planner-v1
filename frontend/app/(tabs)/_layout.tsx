@@ -606,7 +606,16 @@ export default function TabsLayout() {
   );
 
   const HeaderRight = () => (
-    <View style={{ backgroundColor: '#FFF', paddingRight: 8, height: '100%', justifyContent: 'center' }}>
+    <View style={{ backgroundColor: '#FFF', paddingRight: 8, height: '100%', flexDirection: 'row', alignItems: 'center' }}>
+      {/* UI/UX plan item 6: global case search */}
+      <TouchableOpacity accessibilityRole="button"
+        accessibilityLabel="Search cases"
+        onPress={() => { tapLight(); router.push('/search' as any); }}
+        style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'center' }}
+        testID="header-search-btn"
+      >
+        <Ionicons name="search-outline" size={24} color="#1565C0" />
+      </TouchableOpacity>
       <TouchableOpacity accessibilityRole="button"
         onPress={() => { tapLight(); router.push('/(tabs)/notifications'); }}
         style={{

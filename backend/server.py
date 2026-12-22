@@ -8117,6 +8117,37 @@ async def get_booked_slots_month(month: str, current_user: dict = Depends(get_cu
     return {"month": month, "days": days, "mode": sched_mode, "seats_per_slot": seats}
 
 
+def _procedure_search_condition(q: Optional[str]) -> Optional[dict]:
+    """Mongo condition for the global case search (UI/UX plan item 6).
+
+    Matches, case-insensitively, a substring of the patient name,
+    registration number, patient id/OP number or phone; the start of the
+    case id; or an exact FDI tooth number (11-48) in the planned sites.
+    Returns None for an empty or one-character query.
+    """
+    if not q:
+        return None
+    term = str(q).strip()[:80]
+    if len(term) < 2:
+        return None
+    rx = {"$regex": re.escape(term), "$options": "i"}
+    ors: list = [
+        {"patient_name": rx},
+        {"registration_number": rx},
+        {"patient_id": rx},
+        {"patient_phone": rx},
+    ]
+    if re.fullmatch(r"[1-4][1-8]", term):
+        ors.append({"missing_teeth": term})
+        ors.append({"edentulous_sites": term})
+    if re.fullmatch(r"[0-9a-fA-F]{24}", term):
+        try:
+            ors.append({"_id": ObjectId(term)})
+        except Exception:
+            pass
+    return {"$or": ors}
+
+
 @api_router.get("/procedures")
 async def get_procedures(
     status: Optional[str] = None,
@@ -8126,6 +8157,7 @@ async def get_procedures(
     supervisor_id: Optional[str] = None,
     scope: Optional[str] = None,
     department_id: Optional[str] = None,
+    q: Optional[str] = None,
     current_user: dict = Depends(get_current_user)
 ):
     query = {}
@@ -8133,12 +8165,20 @@ async def get_procedures(
     # Exclude archived procedures by default
     query["archived"] = {"$ne": True}
 
+    # UI/UX plan item 6 (Dec 2026): global search. `q` narrows the same
+    # role-scoped query (it never widens access) by patient name,
+    # registration / OP number, case id or a tooth number, and searches
+    # all of the caller's cases rather than only the newest 100.
+    search_cond = _procedure_search_condition(q)
+
     # iter-Jun-2026: `scope=assisted` → cases where the caller is the named
     # assistant (read-only observer). Kept strictly separate from the
     # default "own cases" scope so assisted cases never mix into My Cases.
     if scope == "assisted":
         query["assistant_id"] = current_user["_id"]
         query["status"] = {"$ne": "draft"}
+        if search_cond:
+            query = {"$and": [query, search_cond]}
         cursor = db.procedures.find(query).sort("procedure_date", -1)
         out = []
         async for p in cursor:
@@ -8228,8 +8268,11 @@ async def get_procedures(
     
     if date:
         query["procedure_date"] = date
-    
-    procedures = await db.procedures.find(query).sort("created_at", -1).to_list(100)
+
+    if search_cond:
+        query = {"$and": [query, search_cond]}
+
+    procedures = await db.procedures.find(query).sort("created_at", -1).to_list(50 if search_cond else 100)
 
     proc_id_strs = [str(p["_id"]) for p in procedures]
     active_referrals = {}

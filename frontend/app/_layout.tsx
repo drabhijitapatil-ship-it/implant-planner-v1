@@ -67,6 +67,7 @@ export default function RootLayout() {
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="index" options={{ headerShown: false }} />
               <Stack.Screen name="auth/login" options={{ headerShown: false }} />
+              <Stack.Screen name="search" options={{ headerShown: false, animation: 'fade' }} />
               <Stack.Screen name="auth/register" options={{ headerShown: false }} />
               <Stack.Screen name="auth/request-access" options={{ headerShown: false }} />
               <Stack.Screen name="admin/access-requests" options={{ headerShown: false }} />
