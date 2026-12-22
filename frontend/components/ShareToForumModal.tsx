@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet, Switch, ActivityIndicator, Pressable } from 'react-native';
+import { Modal, View, Text, StyleSheet, Switch, ActivityIndicator, Pressable } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
 import ToastHost from './ToastHost';

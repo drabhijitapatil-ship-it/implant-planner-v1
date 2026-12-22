@@ -3,7 +3,8 @@
  * sections, tables rendered as cards, PDF download (rendered server-side from the same content).
  */
 import React, { useMemo, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, LayoutAnimation, Platform, UIManager } from 'react-native';
+import { View, Text, ScrollView, TextInput, StyleSheet, LayoutAnimation, Platform, UIManager } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

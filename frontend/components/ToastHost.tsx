@@ -5,7 +5,8 @@
  * be dismissed with a tap; the store announces them to screen readers once.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
+import { View, Text, StyleSheet, Animated } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { subscribeToasts, dismissToast, ToastItem } from '../utils/toast';

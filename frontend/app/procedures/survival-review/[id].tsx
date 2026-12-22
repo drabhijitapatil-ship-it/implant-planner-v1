@@ -21,7 +21,8 @@
  *                        All-on-4/6/X cases.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator, Modal, Pressable, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, StyleSheet, TextInput, ActivityIndicator, Modal, Pressable, KeyboardAvoidingView, Platform } from "react-native";
+import { TouchableOpacity } from "@/components/Touchable";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";

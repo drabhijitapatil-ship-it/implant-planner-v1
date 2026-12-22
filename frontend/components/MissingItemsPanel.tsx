@@ -5,7 +5,8 @@
  * with an `onGo` handler has a "Go" link that takes the student there.
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 

@@ -12,7 +12,8 @@
  * Role gate: administrator + implant_incharge only (403 otherwise).
  */
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator, Platform } from 'react-native';
+import { View, Text, StyleSheet, TextInput, ActivityIndicator, Platform } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';

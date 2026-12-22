@@ -4,7 +4,8 @@
  * phases are disabled. Tapping a tab opens that phase's section and scrolls to it.
  */
 import React from 'react';
-import { ScrollView, TouchableOpacity, Text, View, StyleSheet } from 'react-native';
+import { ScrollView, Text, View, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../../constants/theme';
 

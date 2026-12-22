@@ -10,10 +10,10 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   SafeAreaView,
   AccessibilityInfo,
 } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { router } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';

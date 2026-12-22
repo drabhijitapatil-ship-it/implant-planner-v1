@@ -2,7 +2,8 @@
 // GET /platform/analytics — organizations and plans, users and activity,
 // cases and their pipeline, top institutions, and what needs attention.
 import React, { useCallback, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';

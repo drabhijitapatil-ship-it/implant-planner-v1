@@ -13,7 +13,8 @@
  *    + edit log).
  */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, Modal, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, Modal, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
 import SitePlanSection from './SitePlanSection';

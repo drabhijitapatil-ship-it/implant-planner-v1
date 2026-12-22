@@ -13,7 +13,8 @@
  *   copy buttons.
  */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import AugStep2Form, { emptyAugStep2 } from './AugStep2Form';
 import FdiAnatomicalChart from './FdiAnatomicalChart';

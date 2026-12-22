@@ -9,7 +9,8 @@
  *   • Rejection requires a mandatory comment (matches backend contract).
  */
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, Pressable, TextInput } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Modal, Pressable, TextInput } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
 import { notify } from '../utils/toast';

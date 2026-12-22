@@ -5,7 +5,8 @@
  * superseded or changes a rule threshold without faculty approval.
  */
 import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, TextInput, Switch, Linking, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TextInput, Switch, Linking, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { RC, Chip, Card, SectionTitle, ScreenHeader, Field, PrimaryButton, Loading, Segmented, errText, u } from '../../components/research/ResearchUI';

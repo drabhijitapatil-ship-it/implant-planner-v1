@@ -10,7 +10,8 @@
  * Files go through the same temp-upload route Phase 1 uses.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Image, ActivityIndicator, Linking, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Image, ActivityIndicator, Linking, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import api, { getToken } from '../utils/api';
 import { showUploadPicker } from '../utils/uploadPicker';

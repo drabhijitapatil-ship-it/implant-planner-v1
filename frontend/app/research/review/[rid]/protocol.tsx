@@ -3,7 +3,8 @@
  * The assistant drafts criteria from the question and flags mismatches; the user decides.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Alert, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, Switch } from 'react-native';
+import { View, Text, ScrollView, Alert, KeyboardAvoidingView, Platform, TextInput, Switch } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';

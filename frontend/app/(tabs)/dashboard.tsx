@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, RefreshControl, ActivityIndicator, Image, useWindowDimensions } from "react-native";
+import { View, Text, StyleSheet, RefreshControl, ActivityIndicator, Image, useWindowDimensions } from "react-native";
+import { TouchableOpacity } from "@/components/Touchable";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Calendar } from "react-native-calendars";

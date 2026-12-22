@@ -2,7 +2,8 @@
 // Atlas items that the routine examination does not capture. Every field is
 // optional; filled values are graded by the Phase 1 Clinical Diagnosis.
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 
 export type AdditionalFindings = {

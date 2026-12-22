@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   Alert,
   Image,
   ActivityIndicator,
@@ -14,6 +13,7 @@ import {
   Platform,
   Switch,
 } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { requestAiConsent } from '../../utils/api';
 import { saveAiConsent } from '../../components/AiConsentGate';
 import ScrollView from '@/components/KeyboardAwareScrollView';

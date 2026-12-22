@@ -6,7 +6,8 @@
  * Supervisor / Implant In-Charge / Admin can tick items as completed.
  */
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, TextInput } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
 import { notify } from '../utils/toast';

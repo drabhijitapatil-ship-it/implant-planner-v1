@@ -10,7 +10,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   ActivityIndicator,
   Alert,
   TextInput,
@@ -23,6 +22,7 @@ import {
   LayoutAnimation,
   UIManager,
 } from "react-native";
+import { TouchableOpacity } from "@/components/Touchable";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 
 if (

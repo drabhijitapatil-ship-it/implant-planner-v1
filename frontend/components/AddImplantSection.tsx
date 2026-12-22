@@ -20,7 +20,8 @@
  * from the implants already placed.
  */
 import React, { useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, TextInput, Modal, Pressable, Platform, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Modal, Pressable, Platform, ActivityIndicator, Linking } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import api, { mintFileToken } from '../utils/api';

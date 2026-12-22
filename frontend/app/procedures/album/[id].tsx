@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Switch, TextInput, Platform, Share, Modal, Image, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Switch, TextInput, Platform, Share, Modal, Image, useWindowDimensions } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';

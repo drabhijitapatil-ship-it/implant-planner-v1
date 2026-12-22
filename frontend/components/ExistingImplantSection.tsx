@@ -18,7 +18,6 @@ import React, { useEffect, useMemo, useState, useRef } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   TextInput,
   Alert,
   StyleSheet,
@@ -28,6 +27,7 @@ import {
   Platform,
   Image,
 } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';

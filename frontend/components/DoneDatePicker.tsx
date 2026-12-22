@@ -9,7 +9,8 @@
  * required on either platform.
  */
 import React, { useState } from 'react';
-import { Platform, View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { Platform, View, Text, TextInput, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 
 export type DoneDatePickerProps = {

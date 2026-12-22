@@ -27,6 +27,18 @@ module.exports = defineConfig([
           message: 'Text smaller than 11 pt is hard to read. Use THEME.typography sizes (11 pt badges, 12 pt captions, 14 pt body).',
         },
       ],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react-native',
+              importNames: ['TouchableOpacity'],
+              message: "Import TouchableOpacity from '@/components/Touchable': it keeps small buttons large enough to tap.",
+            },
+          ],
+        },
+      ],
       'react-native-a11y/has-valid-accessibility-role': 'error',
       'react-native-a11y/has-valid-accessibility-state': 'error',
       'react-native-a11y/has-valid-accessibility-actions': 'error',

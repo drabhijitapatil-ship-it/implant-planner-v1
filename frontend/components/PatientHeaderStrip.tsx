@@ -8,7 +8,8 @@
  * and scroll to the Esthetic Risk Assessment / Medical Assessment section.
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import RiskLabelPill from './RiskLabelPill';
 import { caseRiskLevels } from './CaseRiskPills';

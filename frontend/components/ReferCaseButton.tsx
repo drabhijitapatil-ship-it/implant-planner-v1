@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, TextInput, ActivityIndicator, StyleSheet, Platform, KeyboardAvoidingView } from 'react-native';
+import { View, Text, Modal, TextInput, ActivityIndicator, StyleSheet, Platform, KeyboardAvoidingView } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';

@@ -3,7 +3,8 @@
  * derived (formula with live test). Keys are stable identifiers used in export.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, StyleSheet, TextInput, Modal, FlatList, Switch } from 'react-native';
+import { View, Text, ScrollView, Alert, StyleSheet, TextInput, Modal, FlatList, Switch } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

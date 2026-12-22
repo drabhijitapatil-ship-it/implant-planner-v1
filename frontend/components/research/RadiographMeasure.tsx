@@ -4,7 +4,8 @@
  * → pick a mm variable → tap two landmarks → value written to the form.
  */
 import React, { useMemo, useState } from 'react';
-import { View, Text, Modal, Image, Pressable, TouchableOpacity, StyleSheet, ScrollView, TextInput, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, Modal, Image, Pressable, StyleSheet, ScrollView, TextInput, Platform, useWindowDimensions } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Line } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';

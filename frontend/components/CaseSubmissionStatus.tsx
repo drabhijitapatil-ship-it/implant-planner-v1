@@ -14,7 +14,8 @@
  *   Locked                  → toast "Locked until previous phase is approved"
  */
 import React, { useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform, ToastAndroid } from 'react-native';
+import { View, Text, StyleSheet, Platform, ToastAndroid } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';

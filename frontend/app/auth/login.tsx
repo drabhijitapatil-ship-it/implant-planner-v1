@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
@@ -13,6 +12,7 @@ import {
   Image,
   Keyboard,
 } from "react-native";
+import { TouchableOpacity } from "@/components/Touchable";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import { LinearGradient } from "expo-linear-gradient";
 import { useAuth } from "../../contexts/AuthContext";

@@ -4,7 +4,8 @@
  * for the owner, faculty approve/reject actions, and submitted-data readback.
  */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, StyleSheet, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, TextInput, StyleSheet, ActivityIndicator, Linking } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import api, { getAuthFileUrl } from '../utils/api';

@@ -2,7 +2,8 @@
  * Research Module — team editor (S8): members + per-study roles.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput, Modal, FlatList } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TextInput, Modal, FlatList } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

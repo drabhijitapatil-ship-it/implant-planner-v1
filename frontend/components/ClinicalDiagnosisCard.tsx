@@ -2,7 +2,8 @@
 // (grouped, colour-coded) and the fully editable narrative. Used in Phase 1
 // Step 2 (above "Submit for Approval") and in Case Details.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Alert, StyleSheet, Platform } from 'react-native';
+import { View, Text, TextInput, ActivityIndicator, Alert, StyleSheet, Platform } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../utils/api';
 import { notify } from '../utils/toast';

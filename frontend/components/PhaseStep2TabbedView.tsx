@@ -16,7 +16,8 @@
  * with `{ per_implant: {POS: {...}}, advanced_clinical: {...} }`.
  */
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import { calculateOris } from '../src/utils/orisCalculator';

@@ -4,7 +4,8 @@
  * knowledge base, literature watch and rulebooks.
  */
 import React, { useCallback, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, RefreshControl, Switch, StyleSheet } from 'react-native';
+import { View, Text, FlatList, RefreshControl, Switch, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

@@ -3,7 +3,8 @@
  * Retrospective pull of the caller's cases; per-rule pass / fail / unknown.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, TextInput, Modal, ScrollView } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TextInput, Modal, ScrollView } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

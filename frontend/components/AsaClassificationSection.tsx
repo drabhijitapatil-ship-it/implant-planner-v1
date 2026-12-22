@@ -3,7 +3,8 @@
 // decision rules) and a per-class ⓘ (definition, examples, implant
 // relevance, decision rule). Shows a colour-coded guidance chip once chosen.
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, Modal, ScrollView, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import {
   ASA_CLASSES, ASA_OVERVIEW, ASA_E_MODIFIER, ASA_DECISION_RULES, getAsaInfo, AsaClassInfo,

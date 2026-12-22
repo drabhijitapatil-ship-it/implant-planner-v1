@@ -5,7 +5,8 @@
  * parent owns the value object (same schema as AugmentationStep2Submit).
  */
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import AugDropdown from './AugDropdown';
 import {

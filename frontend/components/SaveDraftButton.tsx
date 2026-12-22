@@ -7,7 +7,8 @@
  * and whether the device is online, so the user knows nothing is lost.
  */
 import React, { useEffect, useState } from 'react';
-import { TouchableOpacity, Text, View, StyleSheet, ActivityIndicator } from 'react-native';
+import { Text, View, StyleSheet, ActivityIndicator } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import { useOnline } from '../utils/connectivity';
 import { THEME } from '../constants/theme';

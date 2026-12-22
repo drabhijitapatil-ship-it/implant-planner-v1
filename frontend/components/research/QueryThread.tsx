@@ -2,7 +2,8 @@
  * Research Module — data query thread (S17). Reused in form entry and the study queries screen.
  */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
 import { RC, Chip, PrimaryButton, errText, u } from './ResearchUI';

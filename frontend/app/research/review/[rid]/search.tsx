@@ -3,7 +3,8 @@
  * file import, citation chasing, PRESS checks and the PRISMA-S search log.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Alert, TextInput, TouchableOpacity, Linking, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, Alert, TextInput, Linking, KeyboardAvoidingView, Platform } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';

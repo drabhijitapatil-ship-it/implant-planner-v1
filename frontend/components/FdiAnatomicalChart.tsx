@@ -15,7 +15,8 @@
  */
 
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 
 const UPPER_RIGHT = ['18', '17', '16', '15', '14', '13', '12', '11'];
 const UPPER_LEFT  = ['21', '22', '23', '24', '25', '26', '27', '28'];

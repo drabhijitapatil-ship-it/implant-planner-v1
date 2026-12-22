@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Image, Modal, Pressable, Platform, ActivityIndicator, TextInput } from "react-native";
+import { View, Text, StyleSheet, Image, Modal, Pressable, Platform, ActivityIndicator, TextInput } from "react-native";
+import { TouchableOpacity } from "@/components/Touchable";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import { Ionicons } from "@expo/vector-icons";
 import api, { getAuthFileUrl } from "../utils/api";

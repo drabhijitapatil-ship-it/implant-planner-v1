@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, useWindowDimensions, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { Modal, View, Text, StyleSheet, FlatList, Platform, useWindowDimensions, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';

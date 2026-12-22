@@ -7,7 +7,8 @@
  * present the slides, download PPTX/PDF, and lets faculty mark it as presented.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, TextInput, Switch, ScrollView, Image, Platform, Share, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Modal, TextInput, Switch, ScrollView, Image, Platform, Share, useWindowDimensions } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';

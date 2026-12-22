@@ -4,7 +4,8 @@
  * GS1 box-code data captured per implant, with the label-photo thumbnail.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Linking } from 'react-native';
+import { View, Text, StyleSheet, Image, Linking } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import api, { getAuthFileUrl } from '../utils/api';
 import ImplantScanSheet from './ImplantScanSheet';

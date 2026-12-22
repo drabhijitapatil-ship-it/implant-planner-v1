@@ -11,7 +11,8 @@
  * the picker looks identical across platforms.
  */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Modal, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Modal, Pressable } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Calendar } from 'react-native-calendars';
 import { Ionicons } from '@expo/vector-icons';
 import ToastHost from './ToastHost';

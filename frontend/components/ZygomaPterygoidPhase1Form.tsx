@@ -34,7 +34,8 @@
  */
 
 import React, { useCallback } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Platform } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 
 // ── Shared option lists ─────────────────────────────────────────────────

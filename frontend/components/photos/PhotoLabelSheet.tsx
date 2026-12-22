@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Image, Switch, Platform, KeyboardAvoidingView } from 'react-native';
+import { Modal, View, Text, StyleSheet, ScrollView, TextInput, Image, Switch, Platform, KeyboardAvoidingView } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CasePhoto, SectionTab, photoApi, photoFileUrl, editSignature, fmtDate } from '../../utils/casePhotos';

@@ -1,7 +1,8 @@
 import { Redirect } from 'expo-router';
 import { HIDE_COMMERCE } from '../utils/storePolicy';
 import React, { useCallback, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, RefreshControl, useWindowDimensions, Platform, TouchableOpacity, Modal, KeyboardAvoidingView } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, RefreshControl, useWindowDimensions, Platform, Modal, KeyboardAvoidingView } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';

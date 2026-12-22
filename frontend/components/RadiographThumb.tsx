@@ -8,7 +8,8 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Platform, Image } from 'react-native';
+import { View, Text, Platform, Image } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import { getAuthFileUrl } from '../utils/api';
 

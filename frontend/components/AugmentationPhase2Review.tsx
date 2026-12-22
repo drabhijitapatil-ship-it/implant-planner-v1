@@ -9,7 +9,8 @@
  * summary can no longer be scrolled past on the way into Phase 2.
  */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 
 const Row = ({ label, value }: { label: string; value?: string }) => {

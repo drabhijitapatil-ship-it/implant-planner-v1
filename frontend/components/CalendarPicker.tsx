@@ -11,7 +11,8 @@
  *     never spills off-screen.
  */
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Modal, Pressable, Platform } from "react-native";
+import { View, Text, StyleSheet, Modal, Pressable, Platform } from "react-native";
+import { TouchableOpacity } from "@/components/Touchable";
 import { Ionicons } from "@expo/vector-icons";
 import { CARD_ROLE } from '../utils/a11y';
 import ToastHost from './ToastHost';

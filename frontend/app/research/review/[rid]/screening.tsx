@@ -4,7 +4,8 @@
  * (never for dissertations). Blind by default; conflicts go to the adjudicator.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Linking, Switch } from 'react-native';
+import { View, Text, ScrollView, Linking, Switch } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';

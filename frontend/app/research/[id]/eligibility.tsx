@@ -3,7 +3,8 @@
  * Each rule = include/exclude × (query group of flat conditions | checklist item).
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput, Modal, FlatList } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TextInput, Modal, FlatList } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

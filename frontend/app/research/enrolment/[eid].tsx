@@ -4,7 +4,8 @@
  * not-done + reason (BR-10), window deviation reason (BR-09), complete / lock.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, StyleSheet, TextInput, Switch, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, Alert, StyleSheet, TextInput, Switch, KeyboardAvoidingView, Platform } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

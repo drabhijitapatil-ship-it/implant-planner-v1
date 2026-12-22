@@ -3,7 +3,8 @@
  * enrolled cases, team. Deeper editors live on sibling routes.
  */
 import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, StyleSheet, RefreshControl, TextInput, Switch } from 'react-native';
+import { View, Text, ScrollView, Alert, StyleSheet, RefreshControl, TextInput, Switch } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

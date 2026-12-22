@@ -16,7 +16,8 @@
  * implant_incharge / administrator only. Nurse blocked.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, TextInput, ActivityIndicator } from "react-native";
+import { TouchableOpacity } from "@/components/Touchable";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import Svg, {
   Path,

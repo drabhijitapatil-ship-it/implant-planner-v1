@@ -10,7 +10,8 @@
  * The choice can be changed anytime in Profile → Privacy → AI features.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { Modal, View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import api, { setOnAiConsentRequired } from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';

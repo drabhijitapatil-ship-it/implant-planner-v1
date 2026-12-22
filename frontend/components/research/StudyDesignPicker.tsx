@@ -3,7 +3,8 @@
  * multi-select primary-unit picker with custom units.
  */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView, TextInput, StyleSheet } from 'react-native';
+import { View, Text, Modal, ScrollView, TextInput, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { STUDY_DESIGNS, STUDY_DESIGN_MAP } from '../../constants/studyDesigns';

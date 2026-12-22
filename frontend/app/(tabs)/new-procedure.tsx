@@ -9,7 +9,6 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   StyleSheet,
   Alert,
   ActivityIndicator,
@@ -22,6 +21,7 @@ import {
   useWindowDimensions,
   Pressable,
 } from "react-native";
+import { TouchableOpacity } from "@/components/Touchable";
 import ScrollView from "@/components/KeyboardAwareScrollView";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { isNetworkError, OFFLINE_SUBMIT_TITLE } from "../../utils/connectivity";

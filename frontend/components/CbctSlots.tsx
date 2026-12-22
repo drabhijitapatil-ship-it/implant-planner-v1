@@ -4,7 +4,8 @@
  * files: (file|null)[] controlled by the parent.
  */
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Image, Linking } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Image, Linking } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import api, { getToken } from '../utils/api';
 import { showUploadPicker } from '../utils/uploadPicker';

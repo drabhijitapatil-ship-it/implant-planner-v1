@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { BACKEND_URL } from '../../utils/config';
 
 /** Declarative page model produced by the backend (same JSON drives PNG/PDF export). */

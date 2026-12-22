@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Tabs, useRouter, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet, Platform, Image, useWindowDimensions, ScrollView } from 'react-native';
+import { View, Text, Modal, Pressable, StyleSheet, Platform, Image, useWindowDimensions, ScrollView } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

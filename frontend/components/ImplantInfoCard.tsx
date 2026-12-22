@@ -4,7 +4,8 @@
  * credit-card-size PDF; supervisors / In-charge / Admin can re-issue.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, Platform, Share } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Alert, Platform, Share } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';

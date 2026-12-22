@@ -3,7 +3,8 @@
  * Reuses the Research Module look (ResearchUI).
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Linking, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, ScrollView, Linking, Platform, useWindowDimensions } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import { SvgXml } from 'react-native-svg';
 import * as Clipboard from 'expo-clipboard';

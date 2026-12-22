@@ -3,7 +3,8 @@
  * planned dates, notes. Required before activation (BR-07 / BR-16).
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Alert, KeyboardAvoidingView, Platform, TouchableOpacity, Linking } from 'react-native';
+import { View, Text, ScrollView, Alert, KeyboardAvoidingView, Platform, Linking } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import { showUploadPicker } from '../../../utils/uploadPicker';
 import { SafeAreaView } from 'react-native-safe-area-context';

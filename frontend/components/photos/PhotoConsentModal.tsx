@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, View, Text, StyleSheet, TouchableOpacity, Switch, TextInput, Alert, ScrollView } from 'react-native';
+import { Modal, View, Text, StyleSheet, Switch, TextInput, Alert, ScrollView } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PhotoConsent, photoApi } from '../../utils/casePhotos';

@@ -5,7 +5,8 @@
  * on inner screens) show a small drawing of the control instead.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet, useWindowDimensions, AccessibilityInfo } from 'react-native';
+import { Modal, View, Text, StyleSheet, useWindowDimensions, AccessibilityInfo } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { hasSeenTour, markTourSeen, measureTourTarget, onTourReplay, Rect } from '../utils/tour';

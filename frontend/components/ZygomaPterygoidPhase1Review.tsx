@@ -17,7 +17,8 @@
  * "Not captured yet" hint instead of an empty card.
  */
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 
 // The nested Phase 1 data type. Kept loose (any) so this component doesn't

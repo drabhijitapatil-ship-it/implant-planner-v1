@@ -4,7 +4,8 @@
  * student feedback, and faculty review.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Switch, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Switch, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import { RC, Chip, Card, SectionTitle, Field, PillSelect, PrimaryButton, Empty, errText, u } from '../research/ResearchUI';
 import { tutorApi, PhaseView, Session, Finding, AgentRun, RuleResult, SchemaField, STATUS_STYLE, SEVERITY_STYLE, fmtDate } from '../../utils/tutorApi';

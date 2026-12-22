@@ -4,7 +4,8 @@
  * viewer can act, a button that takes them to the control on this screen.
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../../constants/theme';
 import type { NextAction } from '../../utils/caseNextAction';
