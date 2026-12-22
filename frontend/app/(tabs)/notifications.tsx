@@ -18,6 +18,7 @@ import { format } from 'date-fns';
 import { useAuth } from '../../contexts/AuthContext';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
 import { CARD_ROLE } from '../../utils/a11y';
+import { groupByCase } from '../../utils/notificationGroups';
 
 export default function NotificationsScreen() {
   const { user } = useAuth();
@@ -26,6 +27,8 @@ export default function NotificationsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  // UI/UX plan item 11: case groups whose earlier updates are shown
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const router = useRouter();
 
   useEffect(() => {
@@ -241,6 +244,16 @@ export default function NotificationsScreen() {
   return (
     <View style={styles.container}>
 
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 12, paddingTop: 8 }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Notification settings"
+          onPress={() => router.push('/notification-settings' as any)}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 10 }}
+          testID="notification-settings-btn">
+          <Ionicons name="settings-outline" size={18} color="#1565C0" />
+          <Text style={{ color: '#1565C0', fontWeight: '700', fontSize: 14 }}>Settings</Text>
+        </TouchableOpacity>
+      </View>
+
       {/* Search bar — hidden for nurse (display-only alerts feed) */}
       {user?.role !== 'nurse' && (
       <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', margin: 12, marginBottom: 4, borderRadius: 12, borderWidth: 1, borderColor: '#E0E7EE', paddingHorizontal: 10 }}>
@@ -269,9 +282,30 @@ export default function NotificationsScreen() {
         </View>
       ) : (
         <FlatList
-          data={filteredNotifications}
-          renderItem={renderNotification}
-          keyExtractor={(item: any) => item.id}
+          // Grouped by case unless searching (then every match is listed).
+          data={searchQuery.trim() ? filteredNotifications.map((n: any) => ({ key: `one:${n.id}`, latest: n, earlier: [], unread: n.read ? 0 : 1 })) : groupByCase(filteredNotifications as any[])}
+          renderItem={({ item: g }: any) => (
+            <View>
+              {renderNotification({ item: g.latest })}
+              {g.earlier.length > 0 && (
+                <TouchableOpacity accessibilityRole="button"
+                  accessibilityState={{ expanded: !!openGroups[g.key] }}
+                  accessibilityLabel={`${g.earlier.length} earlier ${g.earlier.length === 1 ? 'update' : 'updates'} about this case${g.unread > (g.latest.read ? 0 : 1) ? ', some unread' : ''}`}
+                  onPress={() => setOpenGroups((o) => ({ ...o, [g.key]: !o[g.key] }))}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -6, marginBottom: 10, marginLeft: 16, minHeight: 36 }}
+                  testID={`notif-group-toggle-${g.key}`}>
+                  <Ionicons name={openGroups[g.key] ? 'chevron-up' : 'chevron-down'} size={16} color="#1565C0" />
+                  <Text style={{ color: '#1565C0', fontWeight: '700', fontSize: 13 }}>
+                    {openGroups[g.key] ? 'Hide' : 'Show'} {g.earlier.length} earlier {g.earlier.length === 1 ? 'update' : 'updates'} about this case
+                  </Text>
+                </TouchableOpacity>
+              )}
+              {openGroups[g.key] && g.earlier.map((n: any) => (
+                <View key={n.id} style={{ marginLeft: 16 }}>{renderNotification({ item: n })}</View>
+              ))}
+            </View>
+          )}
+          keyExtractor={(g: any) => g.key}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           contentContainerStyle={[styles.listContainer, { paddingBottom: TAB_BAR_CLEARANCE }]}
         />

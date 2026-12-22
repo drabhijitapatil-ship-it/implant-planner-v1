@@ -1447,6 +1447,9 @@ _EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
 # (user_id, procedure_id) → time of the last push, so the automatic push sent
 # for every in-app notification doesn't duplicate an explicit one.
 _recent_push: Dict[tuple, float] = {}
+# UI/UX plan item 11: per-user push preferences, throttle and daily summary.
+import notification_prefs as _nprefs
+_last_case_push: Dict[tuple, float] = {}
 
 
 def _user_push_tokens(user: dict) -> List[str]:
@@ -1480,7 +1483,27 @@ async def send_expo_push_notifications(user_ids: List[str], title: str, body: st
             if now - t > 120:
                 _recent_push.pop(k, None)
 
-    users = await db.users.find({"_id": {"$in": valid_oids}}, {"push_token": 1, "push_tokens": 1}).to_list(len(valid_oids))
+    users = await db.users.find({"_id": {"$in": valid_oids}}, {"push_token": 1, "push_tokens": 1, "notification_prefs": 1}).to_list(len(valid_oids))
+    # UI/UX plan item 11: respect each person's push choices, hold non-urgent
+    # pushes for the daily summary, and push about one case at most once per
+    # window (in-app notifications are unaffected).
+    ntype = str((data or {}).get("type") or "")
+    kept = []
+    for u in users:
+        uid_s = str(u["_id"])
+        if ntype != "daily_summary":
+            if not _nprefs.push_now(u.get("notification_prefs"), ntype):
+                continue
+            if _nprefs.throttled(_last_case_push.get((uid_s, pid)), now, pid):
+                continue
+            if pid:
+                _last_case_push[(uid_s, pid)] = now
+        kept.append(u)
+    users = kept
+    if len(_last_case_push) > 5000:
+        for k, t in list(_last_case_push.items()):
+            if now - t > _nprefs.THROTTLE_SECONDS:
+                _last_case_push.pop(k, None)
     owner_of: Dict[str, str] = {}
     for u in users:
         for t in _user_push_tokens(u):
@@ -23350,6 +23373,73 @@ async def mark_notification_read(
         {"$set": {"read": True}}
     )
     return {"message": "Notification marked as read"}
+
+@api_router.get("/notifications/preferences")
+async def get_notification_preferences(current_user: dict = Depends(get_current_user)):
+    """The caller's push choices (UI/UX plan item 11)."""
+    return {
+        "prefs": _nprefs.normalise_prefs(current_user.get("notification_prefs")),
+        "categories": [{"key": k, "label": v} for k, v in _nprefs.CATEGORIES.items()],
+    }
+
+
+class NotificationPrefsIn(BaseModel):
+    push: Optional[Dict[str, bool]] = None
+    daily_summary: Optional[bool] = None
+
+
+@api_router.put("/notifications/preferences")
+async def put_notification_preferences(body: NotificationPrefsIn, current_user: dict = Depends(get_current_user)):
+    cur = _nprefs.normalise_prefs(current_user.get("notification_prefs"))
+    if body.push:
+        for k, v in body.push.items():
+            if k in _nprefs.CATEGORIES:
+                cur["push"][k] = bool(v)
+    if body.daily_summary is not None:
+        cur["daily_summary"] = bool(body.daily_summary)
+    await db.users.update_one({"_id": ObjectId(current_user["_id"])}, {"$set": {"notification_prefs": cur}})
+    return {"prefs": cur}
+
+
+async def _send_daily_summaries(now_utc: Optional[datetime] = None) -> int:
+    """Send one summary push to each person who chose the daily summary.
+
+    Runs from the scheduler; once per person per India day, at or after
+    08:00 IST. Counts their unread notifications from the last 24 hours.
+    Returns how many summaries were sent."""
+    now_utc = now_utc or datetime.now(timezone.utc)
+    ist = now_utc + timedelta(hours=5, minutes=30)
+    if ist.hour < 8:
+        return 0
+    day = ist.strftime("%Y-%m-%d")
+    sent = 0
+    async for u in db.users.find({"notification_prefs.daily_summary": True, "last_daily_summary_on": {"$ne": day}}, {"_id": 1}):
+        since = now_utc - timedelta(hours=24)
+        rows = await db.notifications.aggregate([
+            {"$match": {"user_id": str(u["_id"]), "read": {"$ne": True}, "created_at": {"$gte": since}}},
+            {"$group": {"_id": "$type", "n": {"$sum": 1}}},
+        ]).to_list(50)
+        text = _nprefs.summary_text([(r["_id"], r["n"]) for r in rows])
+        await db.users.update_one({"_id": u["_id"]}, {"$set": {"last_daily_summary_on": day}})
+        if text:
+            await send_expo_push_notifications([str(u["_id"])], "Your Implanr summary", text, {"type": "daily_summary"})
+            sent += 1
+    return sent
+
+
+async def _daily_summary_loop(interval: int = 900):
+    while True:
+        try:
+            await _send_daily_summaries()
+        except Exception as exc:  # pragma: no cover
+            logging.warning("[push] daily summary failed: %s", exc)
+        await asyncio.sleep(interval)
+
+
+@app.on_event("startup")
+async def _start_daily_summary_loop():
+    asyncio.create_task(_daily_summary_loop(900))
+
 
 @api_router.get("/notifications/unread-count")
 async def get_unread_count(current_user: dict = Depends(get_current_user)):

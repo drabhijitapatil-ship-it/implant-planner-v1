@@ -511,6 +511,17 @@ export default function ProfileScreen() {
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
             style={styles.rowItem}
+            onPress={() => router.push('/notification-settings' as any)}
+            testID="link-notification-settings"
+          >
+            <View style={[styles.iconBadge, { backgroundColor: '#FFF3E0' }]}>
+              <Ionicons name="notifications-outline" size={20} color="#E65100" />
+            </View>
+            <Text style={styles.photoButtonText}>Notification settings</Text>
+            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button"
+            style={styles.rowItem}
             onPress={() => router.push('/analytics/guide')}
             data-testid="link-analytics-guide"
             testID="link-analytics-guide"
