@@ -34,6 +34,7 @@ import { HIDE_COMMERCE } from '../../utils/storePolicy';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
 import { notify } from '../../utils/toast';
 import ToastHost from '../../components/ToastHost';
+import { replayTour } from '../../utils/tour';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -494,6 +495,18 @@ export default function ProfileScreen() {
               <Ionicons name="help-circle" size={20} color="#3F51B5" />
             </View>
             <Text style={styles.photoButtonText}>How it works</Text>
+            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button"
+            style={styles.rowItem}
+            onPress={() => { router.push('/(tabs)/dashboard' as any); setTimeout(replayTour, 700); }}
+            data-testid="link-replay-tour"
+            testID="link-replay-tour"
+          >
+            <View style={[styles.iconBadge, { backgroundColor: '#E0F2F1' }]}>
+              <Ionicons name="navigate-circle-outline" size={20} color="#00796B" />
+            </View>
+            <Text style={styles.photoButtonText}>Replay app tour</Text>
             <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"

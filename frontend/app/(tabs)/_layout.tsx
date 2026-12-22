@@ -13,6 +13,8 @@ import LogoutConfirmModal from '../../components/LogoutConfirmModal';
 import GlassTabBar from '../../components/GlassTabBar';
 import { canUseTutor } from '../../utils/tutorApi';
 import ToastHost from '../../components/ToastHost';
+import CoachMarkTour from '../../components/CoachMarkTour';
+import { tourTarget } from '../../utils/tour';
 
 // Fixed-size icon box so every tab's icon lines up in the glass bar.
 function GlassTabIcon({ focused, children }: { focused: boolean; children: React.ReactNode }) {
@@ -581,6 +583,7 @@ export default function TabsLayout() {
   const HeaderLeft = () => (
     <View style={{ backgroundColor: '#FFF', paddingLeft: 8, height: '100%', justifyContent: 'center' }}>
       <TouchableOpacity accessibilityRole="button"
+        ref={tourTarget('hamburger-btn')}
         onPress={() => { tapLight(); setDrawerOpen(true); }}
         style={{
           width: 44,
@@ -610,6 +613,7 @@ export default function TabsLayout() {
       {/* UI/UX plan item 6: global case search */}
       <TouchableOpacity accessibilityRole="button"
         accessibilityLabel="Search cases"
+        ref={tourTarget('header-search-btn')}
         onPress={() => { tapLight(); router.push('/search' as any); }}
         style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'center' }}
         testID="header-search-btn"
@@ -617,6 +621,7 @@ export default function TabsLayout() {
         <Ionicons name="search-outline" size={24} color="#1565C0" />
       </TouchableOpacity>
       <TouchableOpacity accessibilityRole="button"
+        ref={tourTarget('header-notification-btn')}
         onPress={() => { tapLight(); router.push('/(tabs)/notifications'); }}
         style={{
           width: 44,
@@ -645,6 +650,8 @@ export default function TabsLayout() {
 
   return (
     <>
+      {/* UI/UX plan item 7: first-login tour (once per user per device) */}
+      <CoachMarkTour userId={user ? String((user as any).id || (user as any)._id || '') : null} />
       <DrawerMenu
         visible={drawerOpen}
         onClose={() => setDrawerOpen(false)}
