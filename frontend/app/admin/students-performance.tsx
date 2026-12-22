@@ -32,6 +32,8 @@ type StudentRow = {
   department_name?: string | null;
   department_color?: string | null;
   departments?: DepartmentItem[];
+  /** Name withheld from this supervisor by the institution's setting. */
+  name_hidden?: boolean;
 };
 
 export default function StudentsPerformanceScreen() {
@@ -209,6 +211,7 @@ export default function StudentsPerformanceScreen() {
               style={s.card}
               activeOpacity={0.7}
               onPress={() => router.push(`/admin/student/${st.student_id}`)}
+              disabled={st.name_hidden}
               data-testid={`students-perf-row-${idx}`}
             >
               <View style={s.rank}><Text style={s.rankT}>#{idx + 1}</Text></View>
@@ -236,7 +239,7 @@ export default function StudentsPerformanceScreen() {
                   )}
                 </View>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
+              {!st.name_hidden && <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />}
             </TouchableOpacity>
           ))
         )}

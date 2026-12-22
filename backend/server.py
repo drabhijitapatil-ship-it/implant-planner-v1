@@ -19,7 +19,7 @@ import logging
 import uuid
 from pathlib import Path
 from pydantic import BaseModel, Field, EmailStr, field_validator
-from typing import List, Optional, Dict, Any, Tuple
+from typing import List, Optional, Dict, Any, Tuple, Literal
 import asyncio
 from datetime import datetime, timedelta, timezone
 import re
@@ -5051,6 +5051,7 @@ async def get_my_organization(current_user: dict = Depends(get_current_user)):
         # already-live-for-students behavior until an in-charge opts out.
         "enforce_scheduling_restriction": org.get("enforce_scheduling_restriction", True),
         "scheduling_config": {**DEFAULT_SCHEDULING_CONFIG, **(org.get("scheduling_config") or {})},
+        "ranking_visibility": org.get("ranking_visibility") if org.get("ranking_visibility") in RANKING_VISIBILITY else "all",
     }
     if org.get("org_type") == "college":
         entry["state"] = org.get("state")
@@ -5110,6 +5111,24 @@ async def update_scheduling_restriction(payload: SchedulingRestrictionUpdate, cu
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Organization not found")
     return {"enforce_scheduling_restriction": bool(payload.enforce)}
+
+
+class RankingVisibilityUpdate(BaseModel):
+    visibility: Literal["all", "hide_names", "own"]
+
+
+@api_router.put("/organizations/me/ranking-visibility")
+async def update_ranking_visibility(payload: RankingVisibilityUpdate, current_user: dict = Depends(get_current_user)):
+    """What supervisors see of student performance. Implant In-Charge or org admin."""
+    if current_user.get("role") != "implant_incharge" and not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Only the Implant In-Charge can change this setting")
+    org_id = str(current_user.get("org_id") or "")
+    if not ObjectId.is_valid(org_id):
+        raise HTTPException(status_code=400, detail="No organization associated with this account")
+    r = await db.organizations.update_one({"_id": ObjectId(org_id)}, {"$set": {"ranking_visibility": payload.visibility}})
+    if r.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    return {"ranking_visibility": payload.visibility}
 
 
 class CustomSlotIn(BaseModel):
@@ -23683,6 +23702,41 @@ async def _incharge_department_snapshot(current_user: dict) -> List[Dict[str, An
 
 
 # Dashboard Stats
+# ── Who sees student performance figures (UI/UX plan item 17, Dec 2026) ─────
+# Students never receive these. The In-Charge decides what supervisors see:
+#   all        - every student in their department, by name (default)
+#   hide_names - every student, but names only for those they supervise
+#   own        - only the students they supervise
+RANKING_VISIBILITY = ("all", "hide_names", "own")
+
+
+async def _ranking_visibility(current_user: dict) -> str:
+    org_id = str(current_user.get("org_id") or "")
+    if not ObjectId.is_valid(org_id):
+        return "all"
+    org = await db.organizations.find_one({"_id": ObjectId(org_id)}, {"ranking_visibility": 1})
+    v = (org or {}).get("ranking_visibility")
+    return v if v in RANKING_VISIBILITY else "all"
+
+
+def _apply_ranking_visibility(result: dict, mode: str, supervisor_id: str) -> None:
+    """Trim a supervisor's /dashboard/stats payload in place."""
+    result["ranking_visibility"] = mode
+    if mode == "all":
+        return
+    rows = []
+    for r in result.get("student_stats") or []:
+        if r.get("under_me"):
+            rows.append(r)
+        elif mode == "hide_names":
+            n = len(rows) + 1
+            # Numbers only: no id, name or department that would identify them.
+            rows.append({"student_id": f"hidden-{n}", "student_name": f"Student {n}", "name_hidden": True, "under_me": 0,
+                         **{k: r.get(k, 0) for k in ("total", "completed", "rejected", "active")}})
+    result["student_stats"] = rows
+    result["supervisor_stats"] = [r for r in result.get("supervisor_stats") or [] if str(r.get("supervisor_id")) == supervisor_id]
+
+
 @api_router.get("/dashboard/stats")
 async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
     query = {}
@@ -23907,6 +23961,9 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
         # role="implant_incharge" (admin_role at signup) with is_admin=True.
         if current_user.get("is_admin"):
             result["incharge_stats"] = await _incharge_department_snapshot(current_user)
+
+        if role == "supervisor" and not current_user.get("is_admin"):
+            _apply_ranking_visibility(result, await _ranking_visibility(current_user), str(user_id))
 
     return result
 

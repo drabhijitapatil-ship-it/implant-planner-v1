@@ -81,6 +81,13 @@ const formatTime = (t: string): string => {
   return `${h}:${min} ${suffix}`;
 };
 
+type RankVis = 'all' | 'hide_names' | 'own';
+const RANK_OPTIONS: { v: RankVis; label: string; help: string }[] = [
+  { v: 'all', label: 'All students, with names', help: 'Every student in the supervisor’s department.' },
+  { v: 'hide_names', label: 'Hide names of other students', help: 'Names only for students they supervise; the rest show as “Student 1”, “Student 2”.' },
+  { v: 'own', label: 'Only their own students', help: 'Just the students whose cases they supervise.' },
+];
+
 export default function SchedulingSettingsScreen() {
   const { user } = useAuth();
   const departmentId = user?.department_id || null;
@@ -129,6 +136,8 @@ export default function SchedulingSettingsScreen() {
       if (org) {
         setOrgName(org.name || '');
         setOrgLogo(org.logo || null);
+        setRankVis(org.ranking_visibility || 'all');
+        setOrgType(org.org_type || '');
         setEnforceRestriction(org.enforce_scheduling_restriction ?? true);
         if (!departmentId) {
           applyConfig(org.scheduling_config || {});
@@ -193,6 +202,24 @@ export default function SchedulingSettingsScreen() {
       notify('Error', e?.response?.data?.detail || 'Failed to upload logo');
     } finally {
       setLogoUploading(false);
+    }
+  };
+
+  // UI/UX plan item 17: what supervisors see of student performance.
+  const [rankVis, setRankVis] = useState<RankVis>('all');
+  const [orgType, setOrgType] = useState('');
+  const [rankSaving, setRankSaving] = useState(false);
+  const saveRankVis = async (value: RankVis) => {
+    const prev = rankVis;
+    setRankVis(value);
+    setRankSaving(true);
+    try {
+      await api.put('/organizations/me/ranking-visibility', { visibility: value });
+    } catch (e: any) {
+      setRankVis(prev);
+      notify('Error', e?.response?.data?.detail || 'Could not update this setting');
+    } finally {
+      setRankSaving(false);
     }
   };
 
@@ -371,6 +398,39 @@ export default function SchedulingSettingsScreen() {
                       testID={`org-screenshots-${o.v === null ? 'default' : o.v ? 'allowed' : 'blocked'}`}
                     >
                       <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#FFF' : '#334155' }}>{o.label}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* ── Student performance visibility ── */}
+          {orgType === 'college' && (
+            <View style={s.card} testID="ranking-visibility-setting">
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <Ionicons name="school-outline" size={20} color="#1A73E8" />
+                <Text accessibilityRole="header" style={[s.cardTitle, { flex: 1 }]}>Student Performance</Text>
+                {rankSaving && <ActivityIndicator color="#1A73E8" />}
+              </View>
+              <Text style={s.hint}>
+                Choose what supervisors see in the student performance list. In-Charges always see everyone. Students never see it.
+              </Text>
+              <View accessibilityRole="radiogroup" style={{ gap: 8, marginTop: 12 }}>
+                {RANK_OPTIONS.map((o) => {
+                  const active = rankVis === o.v;
+                  return (
+                    <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: active }} aria-checked={active}
+                      key={o.v}
+                      onPress={() => !active && !rankSaving && saveRankVis(o.v)}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1.5, borderColor: active ? '#1A73E8' : '#CBD5E1' }}
+                      testID={`ranking-${o.v}`}
+                    >
+                      <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={20} color={active ? '#1A73E8' : '#64748B'} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontSize: 14, fontWeight: '700', color: '#0F172A' }}>{o.label}</Text>
+                        <Text style={{ fontSize: 13, color: '#546E7A', marginTop: 2 }}>{o.help}</Text>
+                      </View>
                     </TouchableOpacity>
                   );
                 })}
