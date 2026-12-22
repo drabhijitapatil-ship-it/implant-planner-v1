@@ -61,6 +61,6 @@ const s = StyleSheet.create({
   card: { backgroundColor: '#FFF', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: RC.border, marginTop: 8 },
   title: { fontSize: 13, fontWeight: '700', color: RC.text, flexShrink: 1 },
   msg: { backgroundColor: '#F7F9FC', borderRadius: 8, padding: 8, marginTop: 6 },
-  msgBy: { fontSize: 10, color: RC.sub, fontWeight: '700' },
+  msgBy: { fontSize: 11, color: RC.sub, fontWeight: '700' },
   msgTxt: { fontSize: 13, color: RC.text, marginTop: 2, lineHeight: 18 },
 });

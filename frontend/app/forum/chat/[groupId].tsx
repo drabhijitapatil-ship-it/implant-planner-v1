@@ -158,7 +158,7 @@ export default function ChatRoomScreen() {
           subtitle={`${(group.members || []).length} members${group.locked ? ' • locked' : ''}`}
           fallback="/forum/chat"
           rightAction={!group.locked ? (
-            <TouchableOpacity onPress={leaveGroup} hitSlop={{top:12,bottom:12,left:12,right:12}} testID="leave-group-btn" accessibilityLabel="leave-group-btn" /* @ts-ignore */ data-testid="leave-group-btn">
+            <TouchableOpacity onPress={leaveGroup} hitSlop={{top:12,bottom:12,left:12,right:12}} testID="leave-group-btn" accessibilityLabel="Leave group" /* @ts-ignore */ data-testid="leave-group-btn">
               <Ionicons name="exit-outline" size={22} color="#C62828" />
             </TouchableOpacity>
           ) : undefined}
@@ -232,16 +232,16 @@ export default function ChatRoomScreen() {
                 <View key={i} style={s.attChip}>
                   <Ionicons name={a.type === 'pdf' ? 'document' : 'image'} size={12} color="#1565C0" />
                   <Text style={s.attChipTxt} numberOfLines={1}>{a.filename}</Text>
-                  <TouchableOpacity onPress={() => setAttachments(p => p.filter((_, ii) => ii !== i))}><Ionicons name="close" size={14} color="#90A4AE" /></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setAttachments(p => p.filter((_, ii) => ii !== i))}><Ionicons name="close" size={14} color="#90A4AE" /></TouchableOpacity>
                 </View>
               ))}
               {attaching && <View style={[s.attChip, { backgroundColor: '#FFF8E1' }]}><ActivityIndicator size="small" color="#FF8F00" /><Text style={[s.attChipTxt, { color: '#E65100' }]}>Attaching…</Text></View>}
             </View>
           )}
           <View style={s.composerRow}>
-            <TouchableOpacity onPress={pickAttachment} disabled={attaching} style={[s.iconBtn, attaching && { opacity: 0.4 }]} testID="chat-attach-btn" accessibilityLabel="chat-attach-btn" /* @ts-ignore */ data-testid="chat-attach-btn"><Ionicons name="attach" size={24} color="#1565C0" /></TouchableOpacity>
-            <TextInput style={s.input} placeholder="Type a message..." value={composer} onChangeText={onComposerChange} multiline testID="chat-input" accessibilityLabel="chat-input" /* @ts-ignore */ data-testid="chat-input" />
-            <TouchableOpacity onPress={send} disabled={sending || (!composer.trim() && attachments.length === 0)} style={[s.sendBtn, (sending || (!composer.trim() && attachments.length === 0)) && { opacity: 0.4 }]} testID="chat-send-btn" accessibilityLabel="chat-send-btn" /* @ts-ignore */ data-testid="chat-send-btn">
+            <TouchableOpacity onPress={pickAttachment} disabled={attaching} style={[s.iconBtn, attaching && { opacity: 0.4 }]} testID="chat-attach-btn" accessibilityLabel="Attach file" /* @ts-ignore */ data-testid="chat-attach-btn"><Ionicons name="attach" size={24} color="#1565C0" /></TouchableOpacity>
+            <TextInput style={s.input} placeholder="Type a message..." value={composer} onChangeText={onComposerChange} multiline testID="chat-input" accessibilityLabel="Message" /* @ts-ignore */ data-testid="chat-input" />
+            <TouchableOpacity onPress={send} disabled={sending || (!composer.trim() && attachments.length === 0)} style={[s.sendBtn, (sending || (!composer.trim() && attachments.length === 0)) && { opacity: 0.4 }]} testID="chat-send-btn" accessibilityLabel="Send message" /* @ts-ignore */ data-testid="chat-send-btn">
               {sending ? <ActivityIndicator size="small" color="#FFF" /> : <Ionicons name="send" size={18} color="#FFF" />}
             </TouchableOpacity>
           </View>
@@ -259,26 +259,26 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#F5F7FA' },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
   headerName: { fontSize: 16, fontWeight: '700', color: '#37474F' },
-  headerSub: { fontSize: 11, color: '#78909C' },
+  headerSub: { fontSize: 12, color: '#78909C' },
   phiBanner: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E8F5E9', paddingHorizontal: 12, paddingVertical: 6 },
-  phiTxt: { fontSize: 11, color: '#2E7D32', flex: 1 },
+  phiTxt: { fontSize: 12, color: '#2E7D32', flex: 1 },
   noMsg: { textAlign: 'center', color: '#90A4AE', marginTop: 40 },
-  systemMsg: { textAlign: 'center', fontSize: 11, color: '#90A4AE', fontStyle: 'italic', marginVertical: 6 },
+  systemMsg: { textAlign: 'center', fontSize: 12, color: '#90A4AE', fontStyle: 'italic', marginVertical: 6 },
   msgRow: { marginBottom: 8, alignItems: 'flex-start' },
-  msgAuthor: { fontSize: 11, color: '#78909C', marginBottom: 2, marginLeft: 6 },
+  msgAuthor: { fontSize: 12, color: '#78909C', marginBottom: 2, marginLeft: 6 },
   bubble: { padding: 10, borderRadius: 12, maxWidth: '80%' },
   bubbleMine: { backgroundColor: '#1565C0', borderBottomRightRadius: 2 },
   bubbleOther: { backgroundColor: '#FFF', borderBottomLeftRadius: 2, borderWidth: 1, borderColor: '#ECEFF1' },
   msgBody: { fontSize: 14, color: '#37474F', lineHeight: 19 },
   deleted: { fontStyle: 'italic', color: '#90A4AE' },
-  msgTime: { fontSize: 10, color: '#90A4AE', marginTop: 4 },
+  msgTime: { fontSize: 11, color: '#90A4AE', marginTop: 4 },
   attachImg: { width: 200, height: 160, borderRadius: 8, backgroundColor: '#ECEFF1' },
   pdfChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFEBEE', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 6 },
-  pdfChipTxt: { fontSize: 11, color: '#C62828', fontWeight: '600', maxWidth: 160 },
+  pdfChipTxt: { fontSize: 12, color: '#C62828', fontWeight: '600', maxWidth: 160 },
   rxRow: { flexDirection: 'row', gap: 4, marginTop: 4, flexWrap: 'wrap' },
   rxChip: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 10, backgroundColor: '#F5F5F5' },
   rxChipOn: { backgroundColor: '#E3F2FD' },
-  rxCount: { fontSize: 10, color: '#546E7A' },
+  rxCount: { fontSize: 11, color: '#546E7A' },
   composer: { backgroundColor: '#FFF', padding: 8, borderTopWidth: 1, borderTopColor: '#ECEFF1' },
   typingRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 6, paddingVertical: 4, marginBottom: 4 },
   typingDots: { flexDirection: 'row', gap: 3 },
@@ -286,7 +286,7 @@ const s = StyleSheet.create({
   typingTxt: { fontSize: 12, color: '#546E7A', fontStyle: 'italic', flex: 1 },
   attRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginBottom: 6 },
   attChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#E3F2FD', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
-  attChipTxt: { fontSize: 11, color: '#1565C0', maxWidth: 120 },
+  attChipTxt: { fontSize: 12, color: '#1565C0', maxWidth: 120 },
   composerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   iconBtn: { padding: 6 },
   input: { flex: 1, maxHeight: 100, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#F5F7FA', borderRadius: 18, fontSize: 14, color: '#37474F', outlineWidth: 0 as any },

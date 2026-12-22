@@ -226,7 +226,7 @@ export default function Screening() {
             {(cfg.exclusion_reasons || []).map((x: any) => <Text key={x.id} style={u.kv}>• {x.text}</Text>)}
             <View style={u.row}>
               <View style={{ flex: 1 }}><Field label="" value={newReason} onChangeText={setNewReason} placeholder="e.g. Wrong outcome measure" /></View>
-              <TouchableOpacity onPress={() => { if (newReason.trim()) { setCfg({ ...cfg, exclusion_reasons: [...(cfg.exclusion_reasons || []), { text: newReason.trim() }] }); setNewReason(''); } }} style={{ padding: 8 }}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" hitSlop={10} onPress={() => { if (newReason.trim()) { setCfg({ ...cfg, exclusion_reasons: [...(cfg.exclusion_reasons || []), { text: newReason.trim() }] }); setNewReason(''); } }} style={{ padding: 8 }}>
                 <Ionicons name="add-circle" size={26} color={RC.primary} />
               </TouchableOpacity>
             </View>

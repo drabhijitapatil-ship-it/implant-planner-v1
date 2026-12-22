@@ -130,12 +130,12 @@ export default function FDIChart({
 
 const styles = StyleSheet.create({
   tooth: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, marginHorizontal: 1 },
-  num: { fontWeight: '700', fontSize: 10 },
+  num: { fontWeight: '700', fontSize: 11 },
   jawRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginVertical: 4 },
   quadrant: { flex: 1, alignItems: 'center' },
   teethRow: { flexDirection: 'row', alignItems: 'center' },
   midline: { width: 2, height: 24, backgroundColor: '#B0BEC5', marginHorizontal: 4 },
-  jawLabel: { fontSize: 11, fontWeight: '700', color: '#546E7A', textAlign: 'center', marginTop: 6 },
+  jawLabel: { fontSize: 12, fontWeight: '700', color: '#546E7A', textAlign: 'center', marginTop: 6 },
   jawDivider: { height: 1, backgroundColor: '#E0E6EF', marginVertical: 8 },
-  restrictHint: { fontSize: 11, color: '#78909C', textAlign: 'center', marginTop: 8, fontStyle: 'italic' },
+  restrictHint: { fontSize: 12, color: '#78909C', textAlign: 'center', marginTop: 8, fontStyle: 'italic' },
 });

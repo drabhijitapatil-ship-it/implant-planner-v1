@@ -81,7 +81,7 @@ export default function EligibilityEditor() {
             <View style={u.row}>
               <PillSelect value={r.kind} onChange={k => update(i, { kind: k })} options={[{ key: 'include', label: 'Include' }, { key: 'exclude', label: 'Exclude' }]} testID={`rule-${i}-kind`} />
               <View style={{ flex: 1 }} />
-              <TouchableOpacity onPress={() => setRules(rs => rs!.filter((_, j) => j !== i))} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`rule-${i}-remove`}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => setRules(rs => rs!.filter((_, j) => j !== i))} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`rule-${i}-remove`}>
                 <Ionicons name="trash-outline" size={20} color={RC.red} />
               </TouchableOpacity>
             </View>
@@ -136,7 +136,7 @@ export default function EligibilityEditor() {
                       ))}
                       {conds(r).length > 1 && (
                         <TouchableOpacity onPress={() => setConds(i, conds(r).filter((_, k) => k !== ci))} style={{ alignSelf: 'flex-end', marginTop: 4 }}>
-                          <Text style={{ fontSize: 11, color: RC.red }}>remove condition</Text>
+                          <Text style={{ fontSize: 12, color: RC.red }}>remove condition</Text>
                         </TouchableOpacity>
                       )}
                     </View>
@@ -202,7 +202,7 @@ function Feas({ n, label, color }: { n: number; label: string; color: string }) 
   return (
     <View style={{ flex: 1, backgroundColor: '#F7F9FC', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }}>
       <Text style={{ fontSize: 18, fontWeight: '800', color }}>{n}</Text>
-      <Text style={{ fontSize: 10, color: RC.sub, textTransform: 'uppercase' }}>{label}</Text>
+      <Text style={{ fontSize: 11, color: RC.sub, textTransform: 'uppercase' }}>{label}</Text>
     </View>
   );
 }
@@ -211,7 +211,7 @@ const s = StyleSheet.create({
   cond: { backgroundColor: '#F7F9FC', borderRadius: 10, padding: 10, marginTop: 8 },
   fieldBtn: { borderWidth: 1, borderColor: RC.primary, borderRadius: 10, padding: 10, backgroundColor: '#FFF', minHeight: 44 },
   fieldTxt: { fontSize: 14, fontWeight: '700', color: RC.text },
-  fieldSub: { fontSize: 11, color: RC.sub, marginTop: 2 },
+  fieldSub: { fontSize: 12, color: RC.sub, marginTop: 2 },
   addCond: { flexDirection: 'row', alignItems: 'center', marginTop: 10, minHeight: 32 },
   regRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F3F7', backgroundColor: '#FFF' },
 });

@@ -116,7 +116,7 @@ export default function ReferredCaseAssignModal({
               <Ionicons name="person-add" size={22} color="#1565C0" />
               <Text style={styles.title}>Assign to Student</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={22} color="#546E7A" />
             </TouchableOpacity>
           </View>

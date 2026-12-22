@@ -95,7 +95,7 @@ export default function ScannerSuggestionsScreen() {
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => router.back()} style={s.backBtn} testID="scanner-suggestions-back">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => router.back()} style={s.backBtn} testID="scanner-suggestions-back">
           <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
@@ -138,8 +138,8 @@ const s = StyleSheet.create({
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   meta: { flex: 1, fontSize: 12, color: '#777' },
   pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: '#FFF3E0' },
-  pillTxt: { fontSize: 11, fontWeight: '700', color: '#E65100' },
-  lbl: { fontSize: 11, fontWeight: '600', color: '#78909C', marginTop: 6, marginBottom: 4 },
+  pillTxt: { fontSize: 12, fontWeight: '700', color: '#E65100' },
+  lbl: { fontSize: 12, fontWeight: '600', color: '#78909C', marginTop: 6, marginBottom: 4 },
   input: { minHeight: 42, borderWidth: 1, borderColor: '#D0DCE8', borderRadius: 8, paddingHorizontal: 10, fontSize: 14, color: '#222', backgroundColor: '#FAFAFA' },
   actions: { flexDirection: 'row', gap: 10, marginTop: 12, justifyContent: 'flex-end' },
   btn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 40, borderRadius: 10 },

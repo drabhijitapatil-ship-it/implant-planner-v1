@@ -212,7 +212,7 @@ export default function DepartmentStatsScreen() {
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => router.back()} style={s.backBtn} testID="dept-stats-back">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => router.back()} style={s.backBtn} testID="dept-stats-back">
           <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
@@ -313,24 +313,24 @@ const s = StyleSheet.create({
   cardTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: '#1A2332' },
   cardSub: { fontSize: 12, color: '#607D8B', marginTop: 4 },
   unitBadge: { backgroundColor: '#EDE7F6', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  unitBadgeText: { fontSize: 10, fontWeight: '800', color: '#5E35B1', letterSpacing: 0.5 },
+  unitBadgeText: { fontSize: 11, fontWeight: '800', color: '#5E35B1', letterSpacing: 0.5 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
   chip: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, minWidth: 72 },
   chipValue: { fontSize: 16, fontWeight: '800' },
-  chipLabel: { fontSize: 10, color: '#607D8B', marginTop: 1 },
+  chipLabel: { fontSize: 11, color: '#607D8B', marginTop: 1 },
   breakdown: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#ECEFF1' },
   breakdownTitle: { fontSize: 13, fontWeight: '700', color: '#37474F', marginBottom: 8 },
   roleTab: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 16, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FFF' },
   roleTabText: { fontSize: 12, fontWeight: '700' },
   tableHead: { flexDirection: 'row', marginTop: 12, paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  th: { flex: 1, fontSize: 11, fontWeight: '700', color: '#78909C', textAlign: 'right' },
+  th: { flex: 1, fontSize: 12, fontWeight: '700', color: '#78909C', textAlign: 'right' },
   tr: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   td: { flex: 1, fontSize: 13, color: '#263238', textAlign: 'right' },
   memberName: { fontSize: 13, fontWeight: '600', color: '#1A2332' },
-  tag: { fontSize: 10, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: 'hidden' },
+  tag: { fontSize: 11, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: 'hidden' },
   tagGuest: { backgroundColor: '#E3F2FD', color: '#1565C0' },
   tagPending: { backgroundColor: '#FFF3E0', color: '#E65100' },
-  footnote: { fontSize: 11, color: '#90A4AE', marginTop: 8 },
+  footnote: { fontSize: 12, color: '#90A4AE', marginTop: 8 },
   empty: { fontSize: 13, color: '#78909C', textAlign: 'center' },
   errorBox: { backgroundColor: '#FFEBEE', borderRadius: 12, padding: 16, alignItems: 'center', gap: 10 },
   errorText: { color: '#C62828', fontSize: 13, textAlign: 'center' },

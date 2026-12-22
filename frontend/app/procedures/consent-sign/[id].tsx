@@ -284,7 +284,7 @@ const s = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   scroll: { padding: 16, paddingBottom: 48 },
   formTitle: { fontSize: 15, fontWeight: '800', color: '#0D47A1', textAlign: 'center', letterSpacing: 0.3 },
-  formSub: { fontSize: 11, color: '#78909C', textAlign: 'center', marginTop: 4, marginBottom: 14 },
+  formSub: { fontSize: 12, color: '#78909C', textAlign: 'center', marginTop: 4, marginBottom: 14 },
   sectionLabel: { fontSize: 13, fontWeight: '700', color: '#37474F', marginBottom: 8, marginTop: 6 },
   infoCard: { backgroundColor: '#FFF', borderRadius: 12, paddingHorizontal: 14, marginBottom: 14 },
   infoRow: {
@@ -305,7 +305,7 @@ const s = StyleSheet.create({
   langChipTextActive: { color: '#FFF' },
   textCard: { backgroundColor: '#FFF', borderRadius: 12, padding: 14, marginBottom: 14 },
   consentText: { fontSize: 13.5, lineHeight: 21, color: '#263238' },
-  versionNote: { fontSize: 10.5, color: '#90A4AE', marginTop: 8, fontStyle: 'italic' },
+  versionNote: { fontSize: 11, color: '#90A4AE', marginTop: 8, fontStyle: 'italic' },
   checkRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', marginBottom: 16, paddingRight: 6 },
   checkText: { flex: 1, fontSize: 12.5, lineHeight: 18, color: '#455A64' },
   sigHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -314,7 +314,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 10, paddingVertical: 4, borderRadius: 14, backgroundColor: '#FFEBEE',
   },
   clearBtnText: { fontSize: 12, fontWeight: '700', color: '#C62828' },
-  padHint: { fontSize: 10.5, color: '#90A4AE', marginTop: 6, fontStyle: 'italic' },
+  padHint: { fontSize: 11, color: '#90A4AE', marginTop: 6, fontStyle: 'italic' },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
   errorText: { flex: 1, fontSize: 12.5, color: '#C62828', fontWeight: '600' },
   submitBtn: {
@@ -323,5 +323,5 @@ const s = StyleSheet.create({
   },
   submitBtnDim: { opacity: 0.55 },
   submitBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
-  footNote: { fontSize: 11, color: '#90A4AE', textAlign: 'center', marginTop: 10, lineHeight: 16 },
+  footNote: { fontSize: 12, color: '#90A4AE', textAlign: 'center', marginTop: 10, lineHeight: 16 },
 });

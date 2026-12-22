@@ -116,7 +116,7 @@ export default function ForgotPasswordScreen() {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
 
-            <TouchableOpacity style={s.backBtn} onPress={() => router.back()} data-testid="forgot-password-back">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} style={s.backBtn} onPress={() => router.back()} data-testid="forgot-password-back">
               <Ionicons name="arrow-back" size={22} color="#1565C0" />
             </TouchableOpacity>
 

@@ -156,7 +156,7 @@ export default function TimelineBackfillScreen() {
   return (
     <SafeAreaView style={s.container} edges={['top', 'bottom']}>
       <View style={s.header}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={10}
           onPress={() => router.back()}
           style={s.backBtn}
           testID="backfill-back-btn"
@@ -193,7 +193,7 @@ export default function TimelineBackfillScreen() {
             testID="backfill-search-input"
           />
           {!!search && (
-            <TouchableOpacity onPress={() => setSearch('')} accessibilityLabel="Clear search" testID="backfill-search-clear">
+            <TouchableOpacity accessibilityRole="button" hitSlop={10} onPress={() => setSearch('')} accessibilityLabel="Clear search" testID="backfill-search-clear">
               <Ionicons name="close-circle" size={18} color="#94A3B8" />
             </TouchableOpacity>
           )}
@@ -351,7 +351,7 @@ const s = StyleSheet.create({
     backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center',
   },
   headerTitle: { fontSize: 16, fontWeight: '800', color: '#1E1B4B' },
-  headerSub: { fontSize: 11, color: '#64748B', marginTop: 2 },
+  headerSub: { fontSize: 12, color: '#64748B', marginTop: 2 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
   emptyText: { color: '#475569', fontSize: 14, fontWeight: '600', marginTop: 14, textAlign: 'center' },
   
@@ -379,11 +379,11 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', marginRight: 12,
   },
   statsTitle: { fontSize: 13, fontWeight: '700', color: '#1E1B4B' },
-  statsSub: { fontSize: 11, color: '#64748B', marginTop: 1 },
+  statsSub: { fontSize: 12, color: '#64748B', marginTop: 1 },
   statsBadge: {
     backgroundColor: '#EA580C', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12,
   },
-  statsBadgeText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
+  statsBadgeText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
 
   card: {
     backgroundColor: '#FFF', borderRadius: 16, padding: 16, marginBottom: 16,
@@ -402,11 +402,11 @@ const s = StyleSheet.create({
   patientName: { fontSize: 15, fontWeight: '800', color: '#0F172A' },
   metaBadges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  badgeText: { fontSize: 11, color: '#64748B', fontWeight: '500' },
+  badgeText: { fontSize: 12, color: '#64748B', fontWeight: '500' },
   
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
   chip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  chipText: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
+  chipText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
 
   timelineContainer: { marginTop: 16, paddingLeft: 4 },
   timelineRow: { flexDirection: 'row', minHeight: 70, marginBottom: 12 },

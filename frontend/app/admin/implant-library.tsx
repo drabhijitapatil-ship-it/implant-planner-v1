@@ -331,7 +331,7 @@ export default function ImplantLibraryAdmin() {
                               Ø {r.diameter}mm × {r.length}mm
                             </Text>
                             {!!r.added_by && <Text style={s.sizeRowMeta}>added by {r.added_by}</Text>}
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove"
                               onPress={() => deleteRow(r)}
                               data-testid={`library-delete-size-${key}-${idx}`}
                               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -364,7 +364,7 @@ export default function ImplantLibraryAdmin() {
         />
       )}
 
-      <TouchableOpacity style={s.fab} onPress={openAddSystem} data-testid="library-add-system-fab">
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" hitSlop={10} style={s.fab} onPress={openAddSystem} data-testid="library-add-system-fab">
         <Ionicons name="add" size={24} color="#FFF" />
       </TouchableOpacity>
 
@@ -375,7 +375,7 @@ export default function ImplantLibraryAdmin() {
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={s.modalHeader}>
                 <Text style={s.modalTitle}>Add Implant System</Text>
-                <TouchableOpacity onPress={() => setShowAddSystem(false)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setShowAddSystem(false)}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
@@ -420,7 +420,7 @@ export default function ImplantLibraryAdmin() {
                   keyboardType="decimal-pad"
                   data-testid="new-size-length-input"
                 />
-                <TouchableOpacity style={s.addChipBtn} onPress={addPendingSize} data-testid="new-size-add-btn">
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" hitSlop={10} style={s.addChipBtn} onPress={addPendingSize} data-testid="new-size-add-btn">
                   <Ionicons name="add" size={20} color="#FFF" />
                 </TouchableOpacity>
               </View>
@@ -430,7 +430,7 @@ export default function ImplantLibraryAdmin() {
                   {pendingSizes.map((p, idx) => (
                     <View key={idx} style={s.sizeChip} data-testid={`pending-size-chip-${idx}`}>
                       <Text style={s.sizeChipText}>{p.diameter} × {p.length}mm</Text>
-                      <TouchableOpacity onPress={() => removePendingSize(idx)} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => removePendingSize(idx)} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
                         <Ionicons name="close" size={14} color="#0277BD" />
                       </TouchableOpacity>
                     </View>
@@ -460,7 +460,7 @@ export default function ImplantLibraryAdmin() {
                 <Text style={s.modalTitle}>
                   Add Size — {showAddSize?.brand} {showAddSize?.system}
                 </Text>
-                <TouchableOpacity onPress={() => setShowAddSize(null)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setShowAddSize(null)}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
@@ -521,7 +521,7 @@ const s = StyleSheet.create({
   rowsBlock: { paddingHorizontal: 14, paddingBottom: 14, borderTopWidth: 1, borderTopColor: '#F0F4F8' },
   sizeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F5F7FA' },
   sizeRowText: { fontSize: 13, fontWeight: '600', color: '#263238', flex: 1 },
-  sizeRowMeta: { fontSize: 11, color: '#94A3B8' },
+  sizeRowMeta: { fontSize: 12, color: '#94A3B8' },
   addSizeBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10 },
   addSizeBtnText: { fontSize: 13, fontWeight: '700', color: '#0277BD' },
   emptyState: { alignItems: 'center', justifyContent: 'center', paddingVertical: 64, gap: 8 },

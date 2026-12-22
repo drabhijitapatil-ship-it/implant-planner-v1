@@ -516,7 +516,7 @@ export default function ReferralsScreen() {
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={styles.sheetHeaderRow}>
                 <Text style={styles.title}>Complete Referral</Text>
-                <TouchableOpacity onPress={() => setCompleteTarget(null)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setCompleteTarget(null)}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
@@ -658,7 +658,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   regBadgeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#1D4ED8',
   },
@@ -676,7 +676,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   statusBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.4,
   },
@@ -712,7 +712,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   phasePillText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#3730A3',
   },
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
   urgentChipText: {
     color: '#DC2626',
     fontWeight: '700',
-    fontSize: 11,
+    fontSize: 12,
   },
   routineChip: {
     backgroundColor: '#F1F5F9',
@@ -778,7 +778,7 @@ const styles = StyleSheet.create({
   routineChipText: {
     color: '#475569',
     fontWeight: '600',
-    fontSize: 11,
+    fontSize: 12,
   },
   pendingChip: {
     flexDirection: 'row',
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
   pendingChipText: {
     color: '#B45309',
     fontWeight: '600',
-    fontSize: 11,
+    fontSize: 12,
   },
   dateChip: {
     flexDirection: 'row',
@@ -806,7 +806,7 @@ const styles = StyleSheet.create({
   dateChipText: {
     color: '#475569',
     fontWeight: '600',
-    fontSize: 11,
+    fontSize: 12,
   },
   notesBox: {
     flexDirection: 'row',

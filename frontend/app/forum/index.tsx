@@ -177,11 +177,11 @@ export default function ForumListScreen() {
         <BackButton testID="forum-back-btn" />
         <View style={s.segmentWrap}>
           <View style={s.segment}>
-            <TouchableOpacity style={[s.segmentBtn, s.segmentBtnActive]} disabled testID="segment-forum" accessibilityLabel="segment-forum" /* @ts-ignore */ data-testid="segment-forum">
+            <TouchableOpacity style={[s.segmentBtn, s.segmentBtnActive]} disabled testID="segment-forum" accessibilityLabel="Forum" /* @ts-ignore */ data-testid="segment-forum">
               <Ionicons name="chatbubbles" size={14} color="#FFF" />
               <Text style={s.segmentTxtActive}>Forum</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.segmentBtn} onPress={() => router.push('/forum/chat' as any)} testID="segment-chat" accessibilityLabel="segment-chat" /* @ts-ignore */ data-testid="segment-chat">
+            <TouchableOpacity style={s.segmentBtn} onPress={() => router.push('/forum/chat' as any)} testID="segment-chat" accessibilityLabel="Chat" /* @ts-ignore */ data-testid="segment-chat">
               <Ionicons name="chatbox-ellipses-outline" size={14} color="#1565C0" />
               <Text style={s.segmentTxt}>Chat</Text>
             </TouchableOpacity>
@@ -203,7 +203,7 @@ export default function ForumListScreen() {
           data-testid="forum-search-input"
         />
         {!!query && (
-          <TouchableOpacity onPress={() => { setQuery(''); }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => { setQuery(''); }}>
             <Ionicons name="close-circle" size={18} color="#90A4AE" />
           </TouchableOpacity>
         )}
@@ -295,26 +295,26 @@ const s = StyleSheet.create({
   tagsFilter: { flexDirection: 'row', gap: 6, paddingHorizontal: 12, marginBottom: 8, flexWrap: 'wrap' },
   tagFilter: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: '#ECEFF1' },
   tagFilterActive: { backgroundColor: '#B3E5FC' },
-  tagFilterTxt: { fontSize: 11, color: '#78909C' },
+  tagFilterTxt: { fontSize: 12, color: '#78909C' },
   tagFilterTxtActive: { color: '#01579B', fontWeight: '700' },
   card: { backgroundColor: '#FFF', borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: '#ECEFF1' },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 },
   patient: { flex: 1, fontSize: 16, fontWeight: '700', color: '#37474F' },
   statusBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
-  statusBadgeTxt: { fontSize: 10, fontWeight: '700' },
+  statusBadgeTxt: { fontSize: 11, fontWeight: '700' },
   procType: { fontSize: 13, color: '#1565C0', fontWeight: '600', marginBottom: 6 },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 },
   meta: { fontSize: 12, color: '#78909C' },
   metaVal: { color: '#37474F', fontWeight: '600' },
   stageRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6, flexWrap: 'wrap' },
   stageBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#E3F2FD', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
-  stageTxt: { fontSize: 11, color: '#1565C0', fontWeight: '600' },
+  stageTxt: { fontSize: 12, color: '#1565C0', fontWeight: '600' },
   tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginBottom: 6 },
   tag: { backgroundColor: '#F5F5F5', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 },
-  tagTxt: { fontSize: 10, color: '#78909C' },
+  tagTxt: { fontSize: 11, color: '#78909C' },
   footerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 6, borderTopWidth: 1, borderTopColor: '#F5F5F5' },
   footerItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  footerTxt: { fontSize: 11, color: '#90A4AE' },
+  footerTxt: { fontSize: 12, color: '#90A4AE' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40 },
   emptyText: { fontSize: 15, color: '#546E7A', marginTop: 12, fontWeight: '600', textAlign: 'center' },
   emptySub: { fontSize: 13, color: '#90A4AE', marginTop: 6, textAlign: 'center' },

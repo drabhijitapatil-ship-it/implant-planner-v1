@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   },
   siteBadgeText: { color: '#FFF', fontWeight: '900', fontSize: 14, letterSpacing: 0.4 },
   title: { fontSize: 15, fontWeight: '900', color: '#0D47A1', letterSpacing: 0.3 },
-  subtitle: { fontSize: 11, color: '#546E7A', marginTop: 1 },
+  subtitle: { fontSize: 12, color: '#546E7A', marginTop: 1 },
 
   columnsWrap: { flexDirection: 'row', alignItems: 'stretch', gap: 0 },
   col: { flex: 1, padding: 4 },
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   revBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
   revBadgeActive: { backgroundColor: '#2E7D32' },
   revBadgeInactive: { backgroundColor: '#90A4AE' },
-  revBadgeText: { color: '#FFF', fontWeight: '800', fontSize: 11, letterSpacing: 0.5 },
+  revBadgeText: { color: '#FFF', fontWeight: '800', fontSize: 12, letterSpacing: 0.5 },
   divider: { width: 1, backgroundColor: '#ECEFF1', marginHorizontal: 6 },
 
   row: {
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 3, borderLeftColor: '#F57C00',
     borderRadius: 4,
   },
-  rowKey: { fontSize: 10.5, color: '#78909C', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 2 },
+  rowKey: { fontSize: 11, color: '#78909C', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 2 },
   rowVal: { fontSize: 12.5, color: '#263238', fontWeight: '600' },
   rowValHighlight: { color: '#E65100', fontWeight: '800' },
 
@@ -225,15 +225,15 @@ const styles = StyleSheet.create({
     marginTop: 6, padding: 8, borderRadius: 8,
     backgroundColor: '#FFEBEE', borderLeftWidth: 3, borderLeftColor: '#C62828',
   },
-  failLabel: { fontSize: 10, color: '#B71C1C', fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.5 },
+  failLabel: { fontSize: 11, color: '#B71C1C', fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.5 },
   failReason: { fontSize: 12, color: '#B71C1C', fontWeight: '700', marginTop: 2 },
-  failDate: { fontSize: 10, color: '#8E1B1B', fontStyle: 'italic', marginTop: 2 },
+  failDate: { fontSize: 11, color: '#8E1B1B', fontStyle: 'italic', marginTop: 2 },
 
   insightsCard: {
     marginTop: 12, padding: 10, borderRadius: 10,
     backgroundColor: '#FFF3E0', borderLeftWidth: 3, borderLeftColor: '#EF6C00',
   },
-  insightsTitle: { fontSize: 11, color: '#E65100', fontWeight: '900', letterSpacing: 0.6, textTransform: 'uppercase' },
+  insightsTitle: { fontSize: 12, color: '#E65100', fontWeight: '900', letterSpacing: 0.6, textTransform: 'uppercase' },
   insightRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, paddingVertical: 3 },
   insightDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#EF6C00', marginTop: 6 },
   insightText: { flex: 1, fontSize: 12, color: '#3E2723', lineHeight: 17, fontWeight: '600' },

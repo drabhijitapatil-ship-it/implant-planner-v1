@@ -126,7 +126,7 @@ export default function InchargesPerformanceScreen() {
   return (
     <SafeAreaView style={s.c} edges={['top', 'bottom']}>
       <View style={s.h}>
-        <TouchableOpacity onPress={() => router.back()} style={{ padding: 8 }} data-testid="incharges-perf-back" testID="incharges-perf-back">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => router.back()} style={{ padding: 8 }} data-testid="incharges-perf-back" testID="incharges-perf-back">
           <Ionicons name="arrow-back" size={22} color="#00695C" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 8 }}>
@@ -147,7 +147,7 @@ export default function InchargesPerformanceScreen() {
           testID="incharges-perf-search"
         />
         {query.length > 0 && (
-          <TouchableOpacity onPress={() => setQuery('')} data-testid="incharges-perf-search-clear">
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => setQuery('')} data-testid="incharges-perf-search-clear">
             <Ionicons name="close-circle" size={16} color="#B0BEC5" />
           </TouchableOpacity>
         )}
@@ -324,10 +324,10 @@ const s = StyleSheet.create({
     paddingHorizontal: 7, paddingVertical: 2, borderRadius: 12, alignSelf: 'flex-start',
     marginRight: 4, marginBottom: 4, maxWidth: '100%',
   },
-  deptText: { fontSize: 10.5, fontWeight: '700' },
+  deptText: { fontSize: 11, fontWeight: '700' },
   stats: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 2 },
   chip: { backgroundColor: '#F1F5F9', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2.5, marginRight: 4, marginBottom: 4 },
-  chipT: { fontSize: 10, fontWeight: '700' },
+  chipT: { fontSize: 11, fontWeight: '700' },
   blockedCard: { margin: 24, backgroundColor: '#FFF', borderRadius: 14, padding: 24, alignItems: 'center', gap: 10 },
   blockedTitle: { fontSize: 16, fontWeight: '800', color: '#C62828' },
   blockedBody: { fontSize: 13, color: '#546E7A', textAlign: 'center' },

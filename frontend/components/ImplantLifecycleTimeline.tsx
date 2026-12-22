@@ -166,9 +166,9 @@ const styles = StyleSheet.create({
   toothBadge: { width: 36, height: 36, borderRadius: 8, backgroundColor: '#1565C0', alignItems: 'center', justifyContent: 'center' },
   toothBadgeText: { color: '#FFF', fontWeight: '800', fontSize: 13 },
   positionTitle: { fontSize: 14, fontWeight: '800', color: '#1A237E' },
-  positionSub: { fontSize: 11, color: '#546E7A', marginTop: 2 },
+  positionSub: { fontSize: 12, color: '#546E7A', marginTop: 2 },
   statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  statusPillText: { fontSize: 11, fontWeight: '800' },
+  statusPillText: { fontSize: 12, fontWeight: '800' },
   eventList: { marginTop: 4 },
   eventRow: { flexDirection: 'row', gap: 10 },
   eventGutter: { alignItems: 'center', width: 22 },
@@ -176,10 +176,10 @@ const styles = StyleSheet.create({
   eventLine: { width: 2, flex: 1, backgroundColor: '#CFD8DC', marginTop: 2, marginBottom: 2 },
   eventBody: { flex: 1, paddingBottom: 12 },
   eventLabel: { fontSize: 13, fontWeight: '700' },
-  eventDate: { fontSize: 11, color: '#546E7A', marginTop: 2 },
-  eventReason: { fontSize: 11, color: '#546E7A', marginTop: 4, fontStyle: 'italic' },
+  eventDate: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  eventReason: { fontSize: 12, color: '#546E7A', marginTop: 4, fontStyle: 'italic' },
   eventMeta: { flexDirection: 'row', gap: 6, marginTop: 6, flexWrap: 'wrap' },
-  metaChip: { fontSize: 10, color: '#37474F', backgroundColor: '#ECEFF1', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, fontWeight: '600' },
+  metaChip: { fontSize: 11, color: '#37474F', backgroundColor: '#ECEFF1', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, fontWeight: '600' },
 });
 
 export default ImplantLifecycleTimeline;

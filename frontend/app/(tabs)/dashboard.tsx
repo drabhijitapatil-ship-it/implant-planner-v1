@@ -404,7 +404,7 @@ function Header({ user, router }: any) {
                     />
                     <Text
                       style={{
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: "700",
                         color: badgeColors.text,
                         letterSpacing: 0.3,
@@ -733,7 +733,7 @@ function DraftDeleteButton({ proc, testPrefix }: { proc: any; testPrefix: string
     ]);
   };
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10}
       style={{ padding: 8, marginLeft: 6, borderRadius: 8, backgroundColor: "#FFEBEE" }}
       onPress={confirm}
       disabled={busy}
@@ -1565,7 +1565,7 @@ function DepartmentsUnitsSection({ router }: { router: any }) {
                 <Text style={[s.perfName, { flexShrink: 1 }]} numberOfLines={1}>{d.name}</Text>
                 {d.is_unit && (
                   <View style={{ backgroundColor: "#EDE7F6", borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 }}>
-                    <Text style={{ fontSize: 9, fontWeight: "800", color: "#5E35B1", letterSpacing: 0.4 }}>UNIT</Text>
+                    <Text style={{ fontSize: 11, fontWeight: "800", color: "#5E35B1", letterSpacing: 0.4 }}>UNIT</Text>
                   </View>
                 )}
               </View>
@@ -3238,7 +3238,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  roleBadgeCardText: { fontSize: 10, fontWeight: "800", letterSpacing: 0.5 },
+  roleBadgeCardText: { fontSize: 11, fontWeight: "800", letterSpacing: 0.5 },
   avatarWrapper: { position: "relative" },
   avatarRing: {
     width: 86,
@@ -3287,7 +3287,7 @@ const s = StyleSheet.create({
   },
   statNumber: { fontSize: 22, fontWeight: "800", color: "#FFF" },
   statLabel: {
-    fontSize: 10,
+    fontSize: 11,
     color: "rgba(255,255,255,0.85)",
     fontWeight: "600",
     textTransform: "uppercase",
@@ -3314,7 +3314,7 @@ const s = StyleSheet.create({
   tileIcon: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   tileFigure: { fontSize: 20, fontWeight: "800" },
   tileTitle: { fontSize: 13, fontWeight: "700", color: "#0F172A" },
-  tileSub: { fontSize: 11, color: "#64748B", marginTop: 2 },
+  tileSub: { fontSize: 12, color: "#64748B", marginTop: 2 },
 
   // Calendar
   calendarCard: {
@@ -3381,7 +3381,7 @@ const s = StyleSheet.create({
   procPatient: { fontSize: 16, fontWeight: "600", color: "#1A1A1A", flex: 1 },
   procDetail: { fontSize: 12, color: "#90A4AE" },
   statusChip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  statusChipText: { fontSize: 9, color: "#FFF", fontWeight: "700" },
+  statusChipText: { fontSize: 11, color: "#FFF", fontWeight: "700" },
 
   // Action Needed (Student)
   actionCard: {
@@ -3461,8 +3461,8 @@ const s = StyleSheet.create({
     shadowRadius: 3,
     elevation: 1,
   },
-  remarkPhase: { fontSize: 11, fontWeight: "600", color: "#5C35A3" },
-  remarkPatient: { fontSize: 11, color: "#90A4AE" },
+  remarkPhase: { fontSize: 12, fontWeight: "600", color: "#5C35A3" },
+  remarkPatient: { fontSize: 12, color: "#90A4AE" },
   remarkText: {
     fontSize: 13,
     color: "#455A64",
@@ -3502,7 +3502,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  reviewChipText: { fontSize: 11, fontWeight: "700", color: "#FFF" },
+  reviewChipText: { fontSize: 12, fontWeight: "700", color: "#FFF" },
 
   // Pipeline (InCharge)
   pipelineCard: {
@@ -3522,7 +3522,7 @@ const s = StyleSheet.create({
   pipelineBar: { width: 28, borderRadius: 6, minHeight: 8 },
   pipelineCount: { fontSize: 16, fontWeight: "800", color: "#263238" },
   pipelineLabel: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: "600",
     color: "#90A4AE",
     textTransform: "uppercase",
@@ -3555,7 +3555,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  perfRankText: { fontSize: 11.5, fontWeight: "800", color: "#F57F17" },
+  perfRankText: { fontSize: 12, fontWeight: "800", color: "#F57F17" },
   perfName: {
     fontSize: 14,
     fontWeight: "700",
@@ -3574,7 +3574,7 @@ const s = StyleSheet.create({
     marginBottom: 2,
     maxWidth: "100%",
   },
-  perfDeptText: { fontSize: 10.5, fontWeight: "700" },
+  perfDeptText: { fontSize: 11, fontWeight: "700" },
   perfDeptDot: { width: 6.5, height: 6.5, borderRadius: 3.5 },
   perfStats: { flexDirection: "row", flexWrap: "wrap", marginTop: 2 },
   perfChip: {
@@ -3585,7 +3585,7 @@ const s = StyleSheet.create({
     marginRight: 4,
     marginBottom: 2,
   },
-  perfChipText: { fontSize: 10, fontWeight: "700" },
+  perfChipText: { fontSize: 11, fontWeight: "700" },
 
   // Show more / less button used by Student Performance + Recent Activity
   showMoreBtn: {
@@ -3619,7 +3619,7 @@ const s = StyleSheet.create({
     borderColor: "#CFD8DC",
     backgroundColor: "#FFF",
   },
-  lbToggleText: { fontSize: 10, fontWeight: "800", letterSpacing: 0.3 },
+  lbToggleText: { fontSize: 11, fontWeight: "800", letterSpacing: 0.3 },
   lbBadgePill: {
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -3627,7 +3627,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
   },
   lbBadgeText: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: "800",
     letterSpacing: 0.4,
     textTransform: "uppercase",
@@ -3647,7 +3647,7 @@ const s = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
   },
-  lbLegendText: { fontSize: 10, fontWeight: "700", letterSpacing: 0.2 },
+  lbLegendText: { fontSize: 11, fontWeight: "700", letterSpacing: 0.2 },
 
   // Quick Actions (InCharge)
   quickActions: { flexDirection: "row", gap: 10 },
@@ -3664,7 +3664,7 @@ const s = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  quickBtnText: { fontSize: 11, fontWeight: "600", color: "#37474F" },
+  quickBtnText: { fontSize: 12, fontWeight: "600", color: "#37474F" },
   analyticsCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -3694,5 +3694,5 @@ const s = StyleSheet.create({
     color: "#0D47A1",
     letterSpacing: 0.2,
   },
-  analyticsSub: { fontSize: 11, color: "#546E7A", marginTop: 3 },
+  analyticsSub: { fontSize: 12, color: "#546E7A", marginTop: 3 },
 });

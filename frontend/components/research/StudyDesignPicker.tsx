@@ -22,7 +22,7 @@ export function StudyDesignPicker({ value, onChange, disabled }: { value: string
               <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={on ? '#FFF' : RC.muted} />
               <Text style={[s.designTxt, on && { color: '#FFF' }]}>{sd.label}</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => setInfo(sd.key)} style={s.infoBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`design-info-${sd.key}`}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => setInfo(sd.key)} style={s.infoBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`design-info-${sd.key}`}>
               <Ionicons name="information-circle-outline" size={22} color={RC.primary} />
             </TouchableOpacity>
           </View>
@@ -99,7 +99,7 @@ export function UnitPicker({ value, onChange, disabled }: { value: string[]; onC
         <View style={[u.row, { marginTop: 8, gap: 8 }]}>
           <TextInput value={custom} onChangeText={setCustom} placeholder="Add custom unit (e.g. prosthesis, sinus, socket)" placeholderTextColor={RC.muted}
             style={[u.input, { flex: 1 }]} onSubmitEditing={add} returnKeyType="done" testID="study-unit-custom" />
-          <TouchableOpacity onPress={add} style={s.addBtn} testID="study-unit-add"><Ionicons name="add" size={20} color="#FFF" /></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" hitSlop={10} onPress={add} style={s.addBtn} testID="study-unit-add"><Ionicons name="add" size={20} color="#FFF" /></TouchableOpacity>
         </View>
       )}
       <Text style={u.hint}>Select one or more. ★ = primary unit (first chosen) — drives subject coding and feasibility counts.</Text>

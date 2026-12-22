@@ -72,7 +72,7 @@ export default function ScannerPicker({ value, onChange }: { value: ScannerValue
               autoCorrect={false}
               testID="scanner-company-search"
             />
-            {q ? <TouchableOpacity onPress={() => setQ('')}><Ionicons name="close-circle" size={16} color="#999" /></TouchableOpacity> : null}
+            {q ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => setQ('')}><Ionicons name="close-circle" size={16} color="#999" /></TouchableOpacity> : null}
           </View>
           <ScrollView style={{ maxHeight: 240 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
             {filteredCompanies.map((g) => {
@@ -197,10 +197,10 @@ const st = StyleSheet.create({
   itemActive: { backgroundColor: '#E3F2FD' },
   itemText: { flex: 1, fontSize: 14, color: '#333' },
   itemTextActive: { color: '#1A73E8', fontWeight: '700' },
-  itemCount: { fontSize: 11, color: '#999' },
+  itemCount: { fontSize: 12, color: '#999' },
   input: {
     marginTop: 8, minHeight: 44, borderWidth: 1.5, borderColor: '#FFB74D', borderRadius: 10,
     paddingHorizontal: 12, fontSize: 14, color: '#222', backgroundColor: '#FFF8E1',
   },
-  hint: { fontSize: 11, color: '#78909C', marginTop: 6 },
+  hint: { fontSize: 12, color: '#78909C', marginTop: 6 },
 });

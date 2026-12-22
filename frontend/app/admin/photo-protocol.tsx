@@ -62,7 +62,7 @@ export default function PhotoProtocolAdmin() {
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} testID="protocol-back"><Ionicons name="arrow-back" size={24} color="#263238" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => router.back()} style={styles.backBtn} testID="protocol-back"><Ionicons name="arrow-back" size={24} color="#263238" /></TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>Photo protocol & tabs</Text>
           <Text style={styles.headerSub}>Section title "Patient Photograph" is set by Implanr</Text>
@@ -108,7 +108,7 @@ export default function PhotoProtocolAdmin() {
                     </View>
                   )}
                   {it.scope === 'institution' && canEdit && (
-                    <TouchableOpacity style={styles.arrow} onPress={() => removeItem(it)} testID={`remove-${it.key}`}><Ionicons name="trash-outline" size={18} color="#C62828" /></TouchableOpacity>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10} style={styles.arrow} onPress={() => removeItem(it)} testID={`remove-${it.key}`}><Ionicons name="trash-outline" size={18} color="#C62828" /></TouchableOpacity>
                   )}
                 </View>
               </View>
@@ -145,13 +145,13 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 8, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#E3EAF3' },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 17, fontWeight: '700', color: '#263238' },
-  headerSub: { fontSize: 11, color: '#78909C' },
+  headerSub: { fontSize: 12, color: '#78909C' },
   groupLabel: { fontSize: 12, fontWeight: '700', color: '#546E7A', marginTop: 16, marginBottom: 6, paddingHorizontal: 16, letterSpacing: 0.3 },
   card: { marginHorizontal: 16, backgroundColor: '#FFF', borderRadius: 12, borderWidth: 1, borderColor: '#E3EAF3', paddingHorizontal: 12 },
   tabRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, minHeight: 52, borderBottomWidth: 1, borderBottomColor: '#F1F3F5' },
   tabOrderNum: { width: 20, fontSize: 13, fontWeight: '700', color: '#78909C' },
   tabName: { fontSize: 14, fontWeight: '600', color: '#263238' },
-  tabDefault: { fontSize: 11, color: '#90A4AE' },
+  tabDefault: { fontSize: 12, color: '#90A4AE' },
   arrow: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   chipRow: { paddingHorizontal: 16, gap: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#E3EAF3', minHeight: 40, justifyContent: 'center' },
@@ -163,10 +163,10 @@ const styles = StyleSheet.create({
   itemRow: { flexDirection: 'row', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F1F3F5' },
   itemNum: { width: 22, fontSize: 13, color: '#78909C', fontWeight: '700', paddingTop: 2 },
   itemLabel: { fontSize: 14, fontWeight: '600', color: '#263238' },
-  itemMeta: { fontSize: 11, color: '#90A4AE', marginTop: 2 },
+  itemMeta: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
   toggles: { alignItems: 'flex-end', gap: 2 },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  toggleLabel: { fontSize: 11, color: '#546E7A', fontWeight: '600' },
+  toggleLabel: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
   empty: { fontSize: 12, color: '#90A4AE', fontStyle: 'italic', paddingVertical: 12 },
   addLink: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 12, minHeight: 48 },
   addLinkText: { color: '#0D47A1', fontWeight: '600', fontSize: 13 },
@@ -176,5 +176,5 @@ const styles = StyleSheet.create({
   primaryText: { color: '#FFF', fontWeight: '700' },
   secondaryBtn: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14, alignItems: 'center', minHeight: 44, justifyContent: 'center' },
   secondaryText: { color: '#546E7A', fontWeight: '600' },
-  note: { fontSize: 11, color: '#90A4AE', paddingHorizontal: 16, marginTop: 12, fontStyle: 'italic' },
+  note: { fontSize: 12, color: '#90A4AE', paddingHorizontal: 16, marginTop: 12, fontStyle: 'italic' },
 });

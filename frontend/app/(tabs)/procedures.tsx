@@ -706,7 +706,7 @@ function DefaultProceduresScreen() {
             marginTop: 6,
           }}>
             <Ionicons name="swap-horizontal" size={14} color="#1D4ED8" style={{ marginRight: 6 }} />
-            <Text style={{ fontSize: 11, fontWeight: '700', color: '#1E40AF', flex: 1 }} numberOfLines={1}>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: '#1E40AF', flex: 1 }} numberOfLines={1}>
               Referred: {item.active_referral.from_department_name || 'Primary Dept'} ➔ {item.active_referral.to_department_name || 'Referred Dept'}
               {item.active_referral.assigned_phase ? ` (${item.active_referral.assigned_phase})` : ''}
             </Text>
@@ -745,7 +745,7 @@ function DefaultProceduresScreen() {
             marginTop: 6,
           }} data-testid={`aug-done-badge-${item.id}`}>
             <Ionicons name="bandage" size={14} color="#5D4037" style={{ marginRight: 6 }} />
-            <Text style={{ fontSize: 11, fontWeight: '700', color: '#5D4037', flex: 1 }} numberOfLines={1}>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: '#5D4037', flex: 1 }} numberOfLines={1}>
               Pre-Implant Augmentation ✓
             </Text>
           </View>
@@ -1027,7 +1027,7 @@ function DefaultProceduresScreen() {
               data-testid="search-input"
             />
             {searchQuery.length > 0 && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10}
                 onPress={() => setSearchQuery("")}
                 style={{ padding: 8 }}
                 data-testid="search-clear"
@@ -1037,7 +1037,7 @@ function DefaultProceduresScreen() {
             )}
           </View>
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Options" hitSlop={10}
             style={[
               styles.filterIconButton,
               (filter !== "all" || phaseFilter !== "all" || deptFilter !== "all" || typeFilter !== "all") && styles.filterIconButtonActive,
@@ -1167,7 +1167,7 @@ function DefaultProceduresScreen() {
                 <Text style={styles.appliedChipText}>
                   Action: {filterButtons.find((b) => b.key === filter)?.label || filter}
                 </Text>
-                <TouchableOpacity onPress={() => setFilter("all" as any)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => setFilter("all" as any)}>
                   <Ionicons name="close-circle" size={16} color="#1565C0" />
                 </TouchableOpacity>
               </View>
@@ -1178,7 +1178,7 @@ function DefaultProceduresScreen() {
                 <Text style={styles.appliedChipText}>
                   Phase: {PHASE_OPTIONS.find((ph) => ph.key === phaseFilter)?.label || phaseFilter}
                 </Text>
-                <TouchableOpacity onPress={() => setPhaseFilter("all")}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => setPhaseFilter("all")}>
                   <Ionicons name="close-circle" size={16} color="#1565C0" />
                 </TouchableOpacity>
               </View>
@@ -1187,7 +1187,7 @@ function DefaultProceduresScreen() {
             {typeFilter !== "all" && (
               <View style={styles.appliedChip}>
                 <Text style={styles.appliedChipText}>Type: {typeFilter}</Text>
-                <TouchableOpacity onPress={() => setTypeFilter("all")}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => setTypeFilter("all")}>
                   <Ionicons name="close-circle" size={16} color="#1565C0" />
                 </TouchableOpacity>
               </View>
@@ -1198,7 +1198,7 @@ function DefaultProceduresScreen() {
                 <Text style={styles.appliedChipText}>
                   Dept: {departments.find((d) => d.id === deptFilter)?.name || deptFilter}
                 </Text>
-                <TouchableOpacity onPress={() => setDeptFilter("all")}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => setDeptFilter("all")}>
                   <Ionicons name="close-circle" size={16} color="#1565C0" />
                 </TouchableOpacity>
               </View>
@@ -1713,7 +1713,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#1565C0",
   },
   filterText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
     color: "#666",
   },
@@ -1721,7 +1721,7 @@ const styles = StyleSheet.create({
     color: "#FFF",
   },
   filterCount: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "700",
     color: "#9AA0A6",
   },
@@ -1896,7 +1896,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF2F2",
   },
   segmentBadgeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
   },
   segmentBadgeTextInactive: {
@@ -2170,7 +2170,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF3E0",
   },
   rescheduledChipTxt: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
     color: "#E65100",
   },
@@ -2188,7 +2188,7 @@ const styles = StyleSheet.create({
     borderColor: "#D1C4E9",
   },
   assistingChipTxt: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "700",
     color: "#4527A0",
   },
@@ -2230,7 +2230,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   detailLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#64748B",
     fontWeight: "500",
     marginBottom: 2,
@@ -2273,7 +2273,7 @@ const styles = StyleSheet.create({
     maxWidth: 240,
   },
   zygPillTxt: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.3,
   },

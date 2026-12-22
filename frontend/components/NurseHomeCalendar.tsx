@@ -179,7 +179,7 @@ export function NurseHomeCalendar({ router }: { router: any }) {
               Cases on {format(new Date(selectedDate + 'T00:00:00'), 'EEE, MMM dd')}
             </Text>
             <View style={{ flex: 1 }} />
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
               onPress={() => setSelectedDate(null)}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               testID="nurse-home-close-date"
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tileLabel: { color: 'rgba(255,255,255,0.9)', fontSize: 11, fontWeight: '600', letterSpacing: 0.3, textTransform: 'uppercase' },
+  tileLabel: { color: 'rgba(255,255,255,0.9)', fontSize: 12, fontWeight: '600', letterSpacing: 0.3, textTransform: 'uppercase' },
   tileCount: { color: '#FFF', fontSize: 22, fontWeight: '800', marginTop: 1 },
   calendarWrap: {
     backgroundColor: '#FFF',
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 10, color: '#78909C' },
+  legendText: { fontSize: 11, color: '#78909C' },
   selectedBlock: {
     marginTop: 10,
     marginBottom: 6,
@@ -348,10 +348,10 @@ const styles = StyleSheet.create({
     minWidth: 72,
     justifyContent: 'center',
   },
-  timePillText: { color: '#FFF', fontSize: 10, fontWeight: '700' },
+  timePillText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
   patientName: { fontSize: 13, fontWeight: '700', color: '#0D47A1' },
-  meta: { fontSize: 11, color: '#546E7A', marginTop: 2 },
-  metaStudent: { fontSize: 11, color: '#546E7A', marginTop: 2 },
+  meta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  metaStudent: { fontSize: 12, color: '#546E7A', marginTop: 2 },
   statusPill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -372,5 +372,5 @@ const styles = StyleSheet.create({
   },
   statusOk: { backgroundColor: '#2E7D32' },
   statusWarn: { backgroundColor: '#C62828' },
-  statusPillText: { color: '#FFF', fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
+  statusPillText: { color: '#FFF', fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
 });

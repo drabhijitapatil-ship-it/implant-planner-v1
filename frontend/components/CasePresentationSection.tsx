@@ -215,7 +215,7 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
         <View key={v.id} style={st.olderRow}>
           <Text style={st.olderText}>v{v.version} · {fmt(v.built_at)} · {v.status === 'ready' ? `${v.slide_count} slides` : v.status}{v.presented ? ' · presented' : ''}</Text>
           {v.status === 'ready' && (
-            <TouchableOpacity onPress={() => download(v, 'pptx')} testID={`case-presentation-older-${v.version}`}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Download" hitSlop={10} onPress={() => download(v, 'pptx')} testID={`case-presentation-older-${v.version}`}>
               <Ionicons name="download-outline" size={18} color={accent} />
             </TouchableOpacity>
           )}
@@ -371,7 +371,7 @@ function SlideViewer({ procedureId, kind, version, onClose }: { procedureId: str
       <View style={st.viewer}>
         <View style={st.viewerBar}>
           <Text style={st.viewerTitle}>{page} / {total}</Text>
-          <TouchableOpacity onPress={onClose} testID="case-presentation-close-viewer"><Ionicons name="close" size={26} color="#FFF" /></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose} testID="case-presentation-close-viewer"><Ionicons name="close" size={26} color="#FFF" /></TouchableOpacity>
         </View>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           {!!token && <Image source={{ uri: src(page) }} style={{ width: w, height: w * 9 / 16 }} resizeMode="contain" />}
@@ -380,7 +380,7 @@ function SlideViewer({ procedureId, kind, version, onClose }: { procedureId: str
           <TouchableOpacity disabled={page <= 1} onPress={() => setPage(page - 1)} style={st.navBtn} testID="case-presentation-prev">
             <Ionicons name="chevron-back" size={28} color={page <= 1 ? '#555' : '#FFF'} />
           </TouchableOpacity>
-          <TouchableOpacity disabled={page >= total} onPress={() => setPage(page + 1)} style={st.navBtn} testID="case-presentation-next">
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next" hitSlop={10} disabled={page >= total} onPress={() => setPage(page + 1)} style={st.navBtn} testID="case-presentation-next">
             <Ionicons name="chevron-forward" size={28} color={page >= total ? '#555' : '#FFF'} />
           </TouchableOpacity>
         </View>
@@ -414,7 +414,7 @@ const st = StyleSheet.create({
   label: { fontSize: 14, fontWeight: '700', color: '#37474F', marginBottom: 4 },
   hint: { fontSize: 12, color: '#78909C', marginBottom: 8 },
   input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, padding: 10, fontSize: 14, marginBottom: 8, textAlignVertical: 'top' },
-  counter: { fontSize: 11, color: '#90A4AE', textAlign: 'right', marginTop: -4 },
+  counter: { fontSize: 12, color: '#90A4AE', textAlign: 'right', marginTop: -4 },
   primary: { backgroundColor: '#1565C0', borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 10, marginBottom: 8 },
   primaryText: { color: '#FFF', fontWeight: '700', fontSize: 15 },
   optRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6, gap: 12 },

@@ -484,7 +484,7 @@ export default function CatalogEditor() {
                         : <><Ionicons name="checkmark" size={14} color="#FFF" /><Text style={s.compDoneBtnText}>Done</Text></>}
                     </TouchableOpacity>
                   ) : (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" hitSlop={10}
                       onPress={() => toggleCompEdit(i, true)}
                       style={s.compIconBtn}
                       testID={`cat-comp-edit-${i}`}
@@ -493,7 +493,7 @@ export default function CatalogEditor() {
                       <Ionicons name="pencil" size={16} color="#0277BD" />
                     </TouchableOpacity>
                   )}
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10}
                     onPress={() => removeComponent(i)}
                     style={s.compIconBtn}
                     testID={`cat-comp-remove-${i}`} data-testid={`cat-comp-remove-${i}`}
@@ -587,7 +587,7 @@ export default function CatalogEditor() {
                 <Text style={s.attachName} numberOfLines={1}>{att.original_filename}</Text>
                 <Text style={s.attachMeta}>{formatBytes(att.size)} • {att.uploaded_by || 'unknown'}</Text>
               </View>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10}
                 onPress={() => removeAttachment(att)}
                 testID={`cat-attach-remove-${att.id}`}
                 data-testid={`cat-attach-remove-${att.id}`}
@@ -637,7 +637,7 @@ const EditableSection: React.FC<{
           </TouchableOpacity>
         ) : (
           !lockOnEdit && (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" hitSlop={10}
               style={s.iconBtn} onPress={onPencil}
               testID={`section-edit-${title.toLowerCase().replace(/[^a-z]/g, '-')}`}
             >
@@ -669,7 +669,7 @@ const s = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   headerBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#01579B' },
-  headerSub: { fontSize: 11, color: '#607D8B', marginTop: 2 },
+  headerSub: { fontSize: 12, color: '#607D8B', marginTop: 2 },
   saveBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#0277BD', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 },
   saveBtnText: { color: '#FFF', fontSize: 13, fontWeight: '700' },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#D32F2F', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 },
@@ -682,7 +682,7 @@ const s = StyleSheet.create({
   doneBtnText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
   label: { fontSize: 12, color: '#607D8B', fontWeight: '600', marginBottom: 4 },
   input: { backgroundColor: '#FAFCFE', borderColor: '#B3E5FC', borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, color: '#263238' },
-  hint: { fontSize: 11, color: '#90A4AE', fontStyle: 'italic', marginTop: 4 },
+  hint: { fontSize: 12, color: '#90A4AE', fontStyle: 'italic', marginTop: 4 },
   placeholder: { fontSize: 12, color: '#90A4AE', fontStyle: 'italic' },
   bodyText: { fontSize: 13, color: '#263238', lineHeight: 19 },
   bullet: { fontSize: 13, color: '#37474F', lineHeight: 20 },
@@ -696,11 +696,11 @@ const s = StyleSheet.create({
   compSummarySub: { fontSize: 12, color: '#455A64', marginTop: 2 },
   compIconBtn: { width: 30, height: 30, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF' },
   compDoneBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#43A047', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
-  compDoneBtnText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
+  compDoneBtnText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
   typeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 },
   typeChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: '#B3E5FC', backgroundColor: '#FFF' },
   typeChipActive: { backgroundColor: '#0277BD', borderColor: '#0277BD' },
-  typeChipText: { fontSize: 11, color: '#0277BD', fontWeight: '600' },
+  typeChipText: { fontSize: 12, color: '#0277BD', fontWeight: '600' },
   typeChipTextActive: { color: '#FFF' },
   addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderWidth: 1, borderColor: '#0277BD', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, marginTop: 4 },
   addBtnText: { fontSize: 13, color: '#0277BD', fontWeight: '700' },
@@ -708,5 +708,5 @@ const s = StyleSheet.create({
   attachBtnText: { fontSize: 12, color: '#0277BD', fontWeight: '700' },
   attachRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F5FBFF', borderColor: '#B3E5FC', borderWidth: 1, borderRadius: 10, padding: 10, marginTop: 8 },
   attachName: { fontSize: 13, color: '#01579B', fontWeight: '600' },
-  attachMeta: { fontSize: 11, color: '#607D8B', marginTop: 2 },
+  attachMeta: { fontSize: 12, color: '#607D8B', marginTop: 2 },
 });

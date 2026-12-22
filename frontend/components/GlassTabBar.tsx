@@ -168,5 +168,5 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(21,101,192,0.18)',
   },
   icon: { height: 24, alignItems: 'center', justifyContent: 'center' },
-  label: { fontSize: 11, fontWeight: '600', marginTop: 2 },
+  label: { fontSize: 12, fontWeight: '600', marginTop: 2 },
 });

@@ -352,8 +352,8 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
             <Text style={styles.hint}>Visible only to you, on every device and case. Default: {tab.default_name}</Text>
             <TextInput value={renameText} onChangeText={setRenameText} style={styles.input} maxLength={40} autoFocus testID="rename-tab-input" />
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, alignItems: 'center' }}>
-              <TouchableOpacity style={styles.secondaryBtn} onPress={() => moveTab(-1)} testID="move-tab-left"><Ionicons name="arrow-back" size={16} color="#546E7A" /></TouchableOpacity>
-              <TouchableOpacity style={styles.secondaryBtn} onPress={() => moveTab(1)} testID="move-tab-right"><Ionicons name="arrow-forward" size={16} color="#546E7A" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} style={styles.secondaryBtn} onPress={() => moveTab(-1)} testID="move-tab-left"><Ionicons name="arrow-back" size={16} color="#546E7A" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Continue" hitSlop={10} style={styles.secondaryBtn} onPress={() => moveTab(1)} testID="move-tab-right"><Ionicons name="arrow-forward" size={16} color="#546E7A" /></TouchableOpacity>
               <Text style={[styles.hint, { flex: 1 }]}>Move this tab left / right</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
@@ -389,13 +389,13 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
 const styles = StyleSheet.create({
   wrap: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginHorizontal: 16, marginBottom: 16, borderWidth: 1, borderColor: '#E3EAF3', borderLeftWidth: 4 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
-  headerMeta: { fontSize: 11, color: '#78909C', marginTop: 2 },
+  headerMeta: { fontSize: 12, color: '#78909C', marginTop: 2 },
   brokenTile: { position: 'absolute', top: 0, left: 0, borderRadius: 8, backgroundColor: '#FFF3E0', alignItems: 'center', justifyContent: 'center', padding: 8, gap: 4 },
-  brokenText: { fontSize: 11, color: '#E65100', textAlign: 'center', fontWeight: '600' },
+  brokenText: { fontSize: 12, color: '#E65100', textAlign: 'center', fontWeight: '600' },
   embedded: { marginHorizontal: 0 },
   title: { fontSize: 16, fontWeight: '700' },
   phasePill: { borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
-  phasePillText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
+  phasePillText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
   missingSummary: { fontSize: 12, color: '#E65100', fontWeight: '600', marginTop: 6 },
   consentRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F8FAFC', borderRadius: 10, padding: 10, marginTop: 10, marginBottom: 8, minHeight: 44 },
   consentText: { flex: 1, fontSize: 12, color: '#455A64' },
@@ -406,8 +406,8 @@ const styles = StyleSheet.create({
   tabBtn: { paddingHorizontal: 10, paddingVertical: 8, borderBottomWidth: 3, borderBottomColor: 'transparent', minHeight: 48, justifyContent: 'center', maxWidth: 190 },
   tabText: { fontSize: 13, fontWeight: '700', color: '#78909C' },
   tabMeta: { flexDirection: 'row', gap: 6, marginTop: 2 },
-  tabCount: { fontSize: 10, color: '#90A4AE' },
-  tabMissing: { fontSize: 10, color: '#E65100', fontWeight: '700' },
+  tabCount: { fontSize: 11, color: '#90A4AE' },
+  tabMissing: { fontSize: 11, color: '#E65100', fontWeight: '700' },
   statusLine: { fontSize: 12, color: '#607D8B', marginTop: 10 },
   actionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, marginBottom: 10, gap: 8, flexWrap: 'wrap' },
   addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, minHeight: 44 },
@@ -419,15 +419,15 @@ const styles = StyleSheet.create({
   tileImg: { borderRadius: 10, backgroundColor: '#ECEFF1' },
   star: { position: 'absolute', top: 6, left: 6, backgroundColor: '#F9A825', borderRadius: 10, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
   mirrorTag: { position: 'absolute', top: 6, right: 6, backgroundColor: '#455A64', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  mirrorTagText: { color: '#FFF', fontSize: 9, fontWeight: '700' },
+  mirrorTagText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
   tileLabel: { fontSize: 12, fontWeight: '700', color: '#263238', marginTop: 6 },
-  suggest: { fontSize: 10, color: '#6A1B9A', fontWeight: '600' },
-  tileDate: { fontSize: 10, color: '#90A4AE', marginTop: 2 },
+  suggest: { fontSize: 11, color: '#6A1B9A', fontWeight: '600' },
+  tileDate: { fontSize: 11, color: '#90A4AE', marginTop: 2 },
   placeholder: {},
   placeholderBox: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#B0BEC5', borderRadius: 10, padding: 10, justifyContent: 'space-between', backgroundColor: '#FAFBFC', gap: 6 },
   placeholderNum: { fontSize: 12, fontWeight: '700', color: '#546E7A' },
-  placeholderMissing: { fontSize: 10, color: '#E65100', fontWeight: '600', marginTop: 2 },
-  placeholderHint: { fontSize: 10, color: '#90A4AE', marginTop: 2 },
+  placeholderMissing: { fontSize: 11, color: '#E65100', fontWeight: '600', marginTop: 2 },
+  placeholderHint: { fontSize: 11, color: '#90A4AE', marginTop: 2 },
   placeholderAdd: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: '#E3F2FD', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, minHeight: 36 },
   placeholderAddText: { color: '#0D47A1', fontSize: 12, fontWeight: '700' },
   optionalTitle: { fontSize: 12, fontWeight: '700', color: '#546E7A', marginBottom: 6 },
@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
   optChipOn: { backgroundColor: '#455A64' },
   optionsRow: { backgroundColor: '#F8FAFC', borderRadius: 10, padding: 10, marginBottom: 8, gap: 8 },
   optionsText: { fontSize: 12, color: '#455A64' },
-  hint: { fontSize: 11, color: '#90A4AE', marginTop: 4 },
+  hint: { fontSize: 12, color: '#90A4AE', marginTop: 4 },
   errorText: { color: '#C62828', fontSize: 12, marginTop: 8 },
   retry: { marginTop: 8, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, backgroundColor: '#ECEFF1', borderRadius: 8, minHeight: 36 },
   retryText: { color: '#0D47A1', fontWeight: '600', fontSize: 12 },

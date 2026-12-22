@@ -68,7 +68,7 @@ export default function SavedTipsScreen() {
       
       {/* Custom Header Row */}
       <View style={s.headerContainer}>
-        <TouchableOpacity style={s.backButton} onPress={() => router.back()}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} style={s.backButton} onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={24} color="#0F172A" />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Saved Tips</Text>
@@ -113,7 +113,7 @@ export default function SavedTipsScreen() {
                   <View key={t.tip_id} style={s.card}>
                     <View style={s.cardHeader}>
                       <Text style={s.cardTitle}>{t.title}</Text>
-                      <TouchableOpacity 
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Bookmark" 
                         onPress={() => unsave(t.tip_id)} 
                         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} 
                         testID={`unsave-${t.tip_id}`}
@@ -276,7 +276,7 @@ const s = StyleSheet.create({
     borderRadius: 8 
   },
   tagChipTxt: { 
-    fontSize: 11, 
+    fontSize: 12, 
     fontWeight: '600', 
     color: '#475569', 
   },
@@ -295,7 +295,7 @@ const s = StyleSheet.create({
     borderRadius: 3 
   },
   evTxt: { 
-    fontSize: 11, 
+    fontSize: 12, 
     fontWeight: '600' 
   },
   cardBody: { 

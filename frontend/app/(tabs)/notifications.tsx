@@ -258,7 +258,7 @@ export default function NotificationsScreen() {
           data-testid="alerts-search-input"
         />
         {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchQuery('')} style={{ padding: 4 }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => setSearchQuery('')} style={{ padding: 4 }}>
             <Ionicons name="close-circle" size={20} color="#999" />
           </TouchableOpacity>
         )}
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   timestamp: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#999',
   },
   unreadDot: {

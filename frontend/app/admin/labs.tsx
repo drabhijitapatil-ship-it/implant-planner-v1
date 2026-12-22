@@ -49,7 +49,7 @@ export default function LabDirectoryScreen() {
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => router.back()} style={s.backBtn} testID="lab-directory-back"><Ionicons name="arrow-back" size={22} color="#1A1A1A" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => router.back()} style={s.backBtn} testID="lab-directory-back"><Ionicons name="arrow-back" size={22} color="#1A1A1A" /></TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={s.title}>Lab directory</Text>
           <Text style={s.subtitle}>Labs available in “Email lab” on the Lab Slip</Text>
@@ -92,8 +92,8 @@ export default function LabDirectoryScreen() {
               <Text style={s.labMeta}>{lab.email}{lab.contact_person ? ` · ${lab.contact_person}` : ''}{lab.phone ? ` · ${lab.phone}` : ''}</Text>
               {lab.notes ? <Text style={s.labMeta}>{lab.notes}</Text> : null}
             </View>
-            <TouchableOpacity style={s.iconBtn} onPress={() => { setEditingId(lab.id); setForm({ name: lab.name, email: lab.email, contact_person: lab.contact_person || '', phone: lab.phone || '', notes: lab.notes || '' }); }} testID={`lab-edit-${lab.id}`}><Ionicons name="create-outline" size={20} color="#1565C0" /></TouchableOpacity>
-            <TouchableOpacity style={s.iconBtn} onPress={() => remove(lab)} testID={`lab-remove-${lab.id}`}><Ionicons name="trash-outline" size={20} color="#C62828" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" hitSlop={10} style={s.iconBtn} onPress={() => { setEditingId(lab.id); setForm({ name: lab.name, email: lab.email, contact_person: lab.contact_person || '', phone: lab.phone || '', notes: lab.notes || '' }); }} testID={`lab-edit-${lab.id}`}><Ionicons name="create-outline" size={20} color="#1565C0" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10} style={s.iconBtn} onPress={() => remove(lab)} testID={`lab-remove-${lab.id}`}><Ionicons name="trash-outline" size={20} color="#C62828" /></TouchableOpacity>
           </View>
         ))}
       </ScrollView>
@@ -109,7 +109,7 @@ const s = StyleSheet.create({
   subtitle: { fontSize: 12, color: '#777', marginTop: 1 },
   card: { backgroundColor: '#FFF', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#ECEFF1', marginBottom: 20 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: '#1A1A1A' },
-  lbl: { fontSize: 11, fontWeight: '600', color: '#78909C', marginBottom: 4 },
+  lbl: { fontSize: 12, fontWeight: '600', color: '#78909C', marginBottom: 4 },
   input: { minHeight: 44, borderWidth: 1, borderColor: '#D0DCE8', borderRadius: 8, paddingHorizontal: 10, fontSize: 14, color: '#222', backgroundColor: '#FAFAFA' },
   btn: { minHeight: 46, borderRadius: 10, backgroundColor: '#1565C0', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   btnTxt: { color: '#FFF', fontWeight: '700', fontSize: 14 },

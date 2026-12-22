@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sectionTitle: { fontSize: 16, fontWeight: '700', color: '#1565C0', letterSpacing: 0.3 },
-  sectionSubtitle: { fontSize: 11, color: '#78909C', marginTop: 1 },
+  sectionSubtitle: { fontSize: 12, color: '#78909C', marginTop: 1 },
   emptyHint: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginTop: 8 },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8, marginBottom: 4 },
   pill: {
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, borderWidth: 1,
     maxWidth: '100%',
   },
-  pillText: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
+  pillText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
   group: { marginTop: 10 },
   groupTitle: {
     fontSize: 12, fontWeight: '800', color: '#1565C0',

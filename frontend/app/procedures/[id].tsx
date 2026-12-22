@@ -1686,7 +1686,7 @@ export default function ProcedureDetailScreen() {
               }}
             >
               <Text
-                style={{ fontSize: 11, fontWeight: "700", color: "#1A237E" }}
+                style={{ fontSize: 12, fontWeight: "700", color: "#1A237E" }}
               >
                 Supervisor + In-Charge
               </Text>
@@ -1736,7 +1736,7 @@ export default function ProcedureDetailScreen() {
           {user?.role !== "implant_incharge" && (
             <Text
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 color: "#7986CB",
                 marginTop: 6,
                 fontStyle: "italic",
@@ -1764,6 +1764,10 @@ export default function ProcedureDetailScreen() {
             onPress={handleApprove}
             disabled={actionLoading}
             data-testid="approve-btn"
+            testID="approve-btn"
+            accessibilityRole="button"
+            accessibilityLabel="Approve"
+            accessibilityState={{ disabled: !!actionLoading, busy: !!actionLoading }}
           >
             {actionLoading ? (
               <ActivityIndicator color="#FFF" />
@@ -1784,6 +1788,10 @@ export default function ProcedureDetailScreen() {
             onPress={() => setShowRejectDialog(true)}
             disabled={actionLoading}
             data-testid="reject-btn"
+            testID="reject-btn"
+            accessibilityRole="button"
+            accessibilityLabel="Reject"
+            accessibilityState={{ disabled: !!actionLoading, busy: !!actionLoading }}
           >
             <Ionicons name="close-circle" size={20} color="#FFF" />
             <Text style={styles.buttonText}>Reject</Text>
@@ -1981,7 +1989,7 @@ export default function ProcedureDetailScreen() {
               </Text>
               {!!(activeReferral || procedure?.active_referral)
                 ?.assigned_phase && (
-                <Text style={{ fontSize: 11, color: "#2563EB", marginTop: 2 }}>
+                <Text style={{ fontSize: 12, color: "#2563EB", marginTop: 2 }}>
                   Assigned Phase:{" "}
                   {
                     (activeReferral || procedure?.active_referral)
@@ -2860,7 +2868,7 @@ export default function ProcedureDetailScreen() {
                     >
                       <Text
                         style={{
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: "700",
                           color: "#2E7D32",
                           letterSpacing: 0.5,
@@ -2908,7 +2916,7 @@ export default function ProcedureDetailScreen() {
                       >
                         <Text
                           style={{
-                            fontSize: 11,
+                            fontSize: 12,
                             color: "#2E7D32",
                             fontWeight: "600",
                             textTransform: "uppercase",
@@ -2953,7 +2961,7 @@ export default function ProcedureDetailScreen() {
                   })()}
                   <Text
                     style={{
-                      fontSize: 10,
+                      fontSize: 11,
                       color: "#7CB342",
                       marginTop: 10,
                       fontStyle: "italic",
@@ -3077,7 +3085,7 @@ export default function ProcedureDetailScreen() {
                           >
                             <Text
                               style={{
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: "#F57C00",
                                 fontWeight: "700",
                               }}
@@ -3157,7 +3165,7 @@ export default function ProcedureDetailScreen() {
                         row.abutment_present !== null) && (
                         <Text
                           style={{
-                            fontSize: 11,
+                            fontSize: 12,
                             color: "#607D8B",
                             lineHeight: 17,
                           }}
@@ -3366,7 +3374,7 @@ export default function ProcedureDetailScreen() {
                                       <Text
                                         style={{
                                           color: "#FFF",
-                                          fontSize: 11,
+                                          fontSize: 12,
                                           fontWeight: "700",
                                         }}
                                       >
@@ -3385,7 +3393,7 @@ export default function ProcedureDetailScreen() {
                               <View style={{ marginBottom: 6 }}>
                                 <Text
                                   style={{
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: "700",
                                     color: "#5D4037",
                                     marginBottom: 3,
@@ -3416,7 +3424,7 @@ export default function ProcedureDetailScreen() {
                                         <Text
                                           style={{
                                             color: "#B71C1C",
-                                            fontSize: 11,
+                                            fontSize: 12,
                                             fontWeight: "600",
                                           }}
                                         >
@@ -3436,7 +3444,7 @@ export default function ProcedureDetailScreen() {
                               <View style={{ marginBottom: 6 }}>
                                 <Text
                                   style={{
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: "700",
                                     color: "#5D4037",
                                     marginBottom: 3,
@@ -3467,7 +3475,7 @@ export default function ProcedureDetailScreen() {
                                         <Text
                                           style={{
                                             color: "#E65100",
-                                            fontSize: 11,
+                                            fontSize: 12,
                                             fontWeight: "600",
                                           }}
                                         >
@@ -3526,7 +3534,7 @@ export default function ProcedureDetailScreen() {
                                       />
                                       <Text
                                         style={{
-                                          fontSize: 11,
+                                          fontSize: 12,
                                           color: "#0277BD",
                                           fontWeight: "700",
                                         }}
@@ -3894,7 +3902,7 @@ export default function ProcedureDetailScreen() {
                     >
                       {urgent ? "URGENT — " : ""}Surgery in {remaining}
                     </Text>
-                    <Text style={{ color: accent, fontSize: 11, marginTop: 2 }}>
+                    <Text style={{ color: accent, fontSize: 12, marginTop: 2 }}>
                       Pre-Surgical Checklist not yet completed.
                     </Text>
                   </View>
@@ -4431,7 +4439,7 @@ export default function ProcedureDetailScreen() {
                 </View>
                 <Text
                   style={{
-                    fontSize: 11,
+                    fontSize: 12,
                     color: "#999",
                     marginTop: 8,
                     fontStyle: "italic",
@@ -4481,7 +4489,7 @@ export default function ProcedureDetailScreen() {
                       {r.reason || "No reason provided"}
                     </Text>
                   </View>
-                  <Text style={{ fontSize: 11, color: "#888", marginTop: 8 }}>
+                  <Text style={{ fontSize: 12, color: "#888", marginTop: 8 }}>
                     {isOwner
                       ? `Open ${r.label}, correct the details, describe the corrective action taken and resubmit.`
                       : `Waiting for the student to correct and resubmit ${r.label}.`}
@@ -4541,7 +4549,7 @@ export default function ProcedureDetailScreen() {
                         marginTop: 6,
                       }}
                     >
-                      <Text style={{ fontSize: 11, fontWeight: "800", color: "#0D47A1", marginBottom: 4 }}>
+                      <Text style={{ fontSize: 12, fontWeight: "800", color: "#0D47A1", marginBottom: 4 }}>
                         {(REVISION_PHASES as any)[r.phase]?.label || "Phase"}
                       </Text>
                       <Text style={{ fontSize: 12, fontWeight: "700", color: "#BF360C" }}>
@@ -4880,7 +4888,7 @@ export default function ProcedureDetailScreen() {
                     >
                       <Text
                         style={{
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: "600",
                           color: "#475569",
                         }}
@@ -4914,7 +4922,7 @@ export default function ProcedureDetailScreen() {
                     />
                     <Text
                       style={{
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: "600",
                         color: "#475569",
                       }}
@@ -4935,6 +4943,9 @@ export default function ProcedureDetailScreen() {
                   {/* Phase 1 Accordion Header */}
                   <TouchableOpacity
                     onPress={() => togglePhase("p1")}
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded: !collapsedPhases.p1 }}
+                      accessibilityHint="Shows or hides this phase"
                     activeOpacity={0.7}
                     style={{
                       flexDirection: "row",
@@ -5011,7 +5022,7 @@ export default function ProcedureDetailScreen() {
                     >
                       <Text
                         style={{
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: "700",
                           color: badge.color,
                         }}
@@ -5543,7 +5554,7 @@ export default function ProcedureDetailScreen() {
                                       <Text
                                         style={{
                                           color: "#FFF",
-                                          fontSize: 11,
+                                          fontSize: 12,
                                           fontWeight: "800",
                                           letterSpacing: 0.3,
                                         }}
@@ -6039,7 +6050,7 @@ export default function ProcedureDetailScreen() {
                                   )}
                                   <Text
                                     style={{
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       color: "#5C6BC0",
                                       marginBottom: 6,
                                     }}
@@ -6177,7 +6188,7 @@ export default function ProcedureDetailScreen() {
                                               >
                                                 <Text
                                                   style={{
-                                                    fontSize: 10,
+                                                    fontSize: 11,
                                                     color: "#FFFFFF",
                                                     fontWeight: "800",
                                                   }}
@@ -6190,7 +6201,7 @@ export default function ProcedureDetailScreen() {
                                           {isRec && a.recommendation_reason ? (
                                             <Text
                                               style={{
-                                                fontSize: 11,
+                                                fontSize: 12,
                                                 color: "#33691E",
                                                 marginTop: 4,
                                                 fontStyle: "italic",
@@ -6218,7 +6229,7 @@ export default function ProcedureDetailScreen() {
                                   {a.loading_recommendation && (
                                     <Text
                                       style={{
-                                        fontSize: 11,
+                                        fontSize: 12,
                                         color: "#455A64",
                                         marginTop: 10,
                                         fontStyle: "italic",
@@ -6230,7 +6241,7 @@ export default function ProcedureDetailScreen() {
                                   {a.augmentation_note && (
                                     <Text
                                       style={{
-                                        fontSize: 11,
+                                        fontSize: 12,
                                         color: "#455A64",
                                         marginTop: 4,
                                         fontStyle: "italic",
@@ -6911,7 +6922,7 @@ export default function ProcedureDetailScreen() {
                                       CBCT Report {idx + 1}
                                     </Text>
                                     <Text
-                                      style={{ fontSize: 11, color: "#888" }}
+                                      style={{ fontSize: 12, color: "#888" }}
                                       numberOfLines={1}
                                     >
                                       {f.original_name}
@@ -7087,7 +7098,7 @@ export default function ProcedureDetailScreen() {
                                 >
                                   <Text
                                     style={{
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: "700",
                                       color:
                                         procedure.medical_risk_level ===
@@ -7242,7 +7253,7 @@ export default function ProcedureDetailScreen() {
                                         >
                                           <Text
                                             style={{
-                                              fontSize: 10,
+                                              fontSize: 11,
                                               fontWeight: "600",
                                               color: isHighRisk
                                                 ? "#F44336"
@@ -7256,7 +7267,7 @@ export default function ProcedureDetailScreen() {
                                       {canEditField() &&
                                         !rowEditing &&
                                         factor && (
-                                          <TouchableOpacity
+                                          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" hitSlop={10}
                                             onPress={handleStartRowEdit}
                                             style={{ padding: 4 }}
                                             data-testid={`edit-medical-${key}`}
@@ -7492,7 +7503,7 @@ export default function ProcedureDetailScreen() {
                                       {asaInfo && (
                                         <Text
                                           style={{
-                                            fontSize: 11,
+                                            fontSize: 12,
                                             color: asaInfo.color,
                                             marginTop: 2,
                                           }}
@@ -7514,7 +7525,7 @@ export default function ProcedureDetailScreen() {
                                       >
                                         <Text
                                           style={{
-                                            fontSize: 10,
+                                            fontSize: 11,
                                             fontWeight: "700",
                                             color: asaInfo.color,
                                           }}
@@ -7524,7 +7535,7 @@ export default function ProcedureDetailScreen() {
                                       </View>
                                     )}
                                     {canEditField() && !asaEditing && (
-                                      <TouchableOpacity
+                                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" hitSlop={10}
                                         onPress={() =>
                                           startEdit(asaKey, asaVal)
                                         }
@@ -8258,6 +8269,9 @@ export default function ProcedureDetailScreen() {
                     {/* Phase 2 Accordion Header */}
                     <TouchableOpacity
                       onPress={() => togglePhase("p2")}
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded: !collapsedPhases.p2 }}
+                      accessibilityHint="Shows or hides this phase"
                       activeOpacity={0.7}
                       style={{
                         flexDirection: "row",
@@ -8337,7 +8351,7 @@ export default function ProcedureDetailScreen() {
                       >
                         <Text
                           style={{
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: "700",
                             color: badge2.color,
                           }}
@@ -8646,7 +8660,7 @@ export default function ProcedureDetailScreen() {
                                   <Text
                                     key={i}
                                     style={{
-                                      fontSize: 11.5,
+                                      fontSize: 12,
                                       color: "#5D4037",
                                       marginTop: 1,
                                     }}
@@ -8718,7 +8732,7 @@ export default function ProcedureDetailScreen() {
                                               {LABEL[f]}: {String(c?.from ?? "—")} → {String(c?.to ?? "—")}
                                             </Text>
                                           ))}
-                                        <Text style={{ fontSize: 11, color: "#8D6E63" }}>
+                                        <Text style={{ fontSize: 12, color: "#8D6E63" }}>
                                           {h.by_user_name || "User"} · {h.at ? new Date(h.at).toLocaleString() : ""}
                                         </Text>
                                       </View>
@@ -9166,7 +9180,7 @@ export default function ProcedureDetailScreen() {
                                           >
                                             <Text
                                               style={{
-                                                fontSize: 10,
+                                                fontSize: 11,
                                                 fontWeight: "700",
                                                 color: chipColor,
                                                 letterSpacing: 0.3,
@@ -9586,7 +9600,7 @@ export default function ProcedureDetailScreen() {
                                           </Text>
                                           <Text
                                             style={{
-                                              fontSize: 11,
+                                              fontSize: 12,
                                               color: "#888",
                                             }}
                                             numberOfLines={1}
@@ -9725,7 +9739,7 @@ export default function ProcedureDetailScreen() {
                                         </Text>
                                         <Text
                                           style={{
-                                            fontSize: 11,
+                                            fontSize: 12,
                                             color: "#888",
                                           }}
                                           numberOfLines={1}
@@ -10036,7 +10050,7 @@ export default function ProcedureDetailScreen() {
                   </TouchableOpacity>
                   {open && !editingAiSurgical && (
                     <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end", marginTop: 8, marginBottom: 8 }}>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" hitSlop={10}
                         onPress={() => {
                           setAiSurgicalDraft(procedure.ai_surgical_notes || "");
                           setEditingAiSurgical(true);
@@ -10046,7 +10060,7 @@ export default function ProcedureDetailScreen() {
                       >
                         <Ionicons name="pencil" size={16} color="#3F51B5" />
                       </TouchableOpacity>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh" hitSlop={10}
                         onPress={() =>
                           Alert.alert(
                             "Regenerate Summary",
@@ -10200,6 +10214,9 @@ export default function ProcedureDetailScreen() {
                     {/* Phase 3 Accordion Header */}
                     <TouchableOpacity
                       onPress={() => togglePhase("p3")}
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded: !collapsedPhases.p3 }}
+                      accessibilityHint="Shows or hides this phase"
                       activeOpacity={0.7}
                       style={{
                         flexDirection: "row",
@@ -10279,7 +10296,7 @@ export default function ProcedureDetailScreen() {
                       >
                         <Text
                           style={{
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: "700",
                             color: badge3.color,
                           }}
@@ -10377,7 +10394,7 @@ export default function ProcedureDetailScreen() {
                                 <Text
                                   style={{
                                     color: "#FFF",
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: "700",
                                     letterSpacing: 0.3,
                                   }}
@@ -10415,7 +10432,7 @@ export default function ProcedureDetailScreen() {
                                 <Text
                                   style={{
                                     color: "#00695C",
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: "700",
                                     letterSpacing: 0.3,
                                   }}
@@ -10753,7 +10770,7 @@ export default function ProcedureDetailScreen() {
                                           >
                                             <Text
                                               style={{
-                                                fontSize: 10,
+                                                fontSize: 11,
                                                 fontWeight: "700",
                                                 color: chipColor,
                                                 letterSpacing: 0.3,
@@ -10768,7 +10785,7 @@ export default function ProcedureDetailScreen() {
                                           {cfg.phase2_component && (
                                             <Text
                                               style={{
-                                                fontSize: 10,
+                                                fontSize: 11,
                                                 color: "#78909C",
                                                 fontStyle: "italic",
                                               }}
@@ -10822,7 +10839,7 @@ export default function ProcedureDetailScreen() {
                                           >
                                             <Text
                                               style={{
-                                                fontSize: 11,
+                                                fontSize: 12,
                                                 fontWeight: "700",
                                                 color: "#6A1B9A",
                                                 marginBottom: 2,
@@ -10960,7 +10977,7 @@ export default function ProcedureDetailScreen() {
                                         </Text>
                                         <Text
                                           style={{
-                                            fontSize: 11,
+                                            fontSize: 12,
                                             color: "#888",
                                           }}
                                           numberOfLines={1}
@@ -11239,7 +11256,7 @@ export default function ProcedureDetailScreen() {
                                   Case
                                 </Text>
                               </View>
-                              <Text style={{ fontSize: 11, color: "#90A4AE" }}>
+                              <Text style={{ fontSize: 12, color: "#90A4AE" }}>
                                 {new Date(
                                   smartPlannerReport.generated_at,
                                 ).toLocaleDateString()}
@@ -11381,7 +11398,7 @@ export default function ProcedureDetailScreen() {
                                         >
                                           <Text
                                             style={{
-                                              fontSize: 11,
+                                              fontSize: 12,
                                               fontWeight: "700",
                                               color:
                                                 mod.severity === "SEVERE"
@@ -11987,6 +12004,9 @@ export default function ProcedureDetailScreen() {
                     {/* Phase 4 Accordion Header */}
                     <TouchableOpacity
                       onPress={() => togglePhase("p4")}
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded: !collapsedPhases.p4 }}
+                      accessibilityHint="Shows or hides this phase"
                       activeOpacity={0.7}
                       style={{
                         flexDirection: "row",
@@ -12069,7 +12089,7 @@ export default function ProcedureDetailScreen() {
                       >
                         <Text
                           style={{
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: "700",
                             color: badge4.color,
                           }}
@@ -12423,7 +12443,7 @@ export default function ProcedureDetailScreen() {
                                 {/* iter-209: replaced the always-on helper text with a tappable
                   i-circle that explains the slip in an Alert on demand —
                   keeps the card visually compact for repeat visits. */}
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button"
                                   onPress={() =>
                                     Alert.alert(
                                       "Lab Prescription",
@@ -12516,7 +12536,7 @@ export default function ProcedureDetailScreen() {
                                     />
                                     <Text
                                       style={{
-                                        fontSize: 11,
+                                        fontSize: 12,
                                         color: overLimit
                                           ? "#C62828"
                                           : "#7B1FA2",
@@ -13284,7 +13304,7 @@ export default function ProcedureDetailScreen() {
                   </View>
                   {user?.role !== "nurse" && procedure.ai_case_summary && (
                     <View style={{ flexDirection: "row", gap: 8 }}>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" hitSlop={10}
                         onPress={() => {
                           setAiClinicalDraft(procedure.ai_case_summary || "");
                           setEditingAiClinical(true);
@@ -13452,7 +13472,7 @@ export default function ProcedureDetailScreen() {
                   >
                     <Text
                       style={{
-                        fontSize: 11,
+                        fontSize: 12,
                         color: "#1565C0",
                         fontWeight: "700",
                       }}
@@ -13526,7 +13546,7 @@ export default function ProcedureDetailScreen() {
                     Edit Patient Consent Form
                   </Text>
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10}
                   onPress={() => setShowInchargeConsentEdit(false)}
                   style={{ padding: 4 }}
                   testID="close-incharge-consent-edit"
@@ -13583,7 +13603,7 @@ export default function ProcedureDetailScreen() {
                 </TouchableOpacity>
                 <Text
                   style={{
-                    fontSize: 11,
+                    fontSize: 12,
                     color: "#78909C",
                     textAlign: "center",
                     marginTop: 4,
@@ -13647,7 +13667,7 @@ export default function ProcedureDetailScreen() {
                     Edit History
                   </Text>
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10}
                   onPress={() => setShowEditHistory(false)}
                   style={{ padding: 4 }}
                   data-testid="close-edit-history"
@@ -13803,14 +13823,14 @@ export default function ProcedureDetailScreen() {
                                 size={13}
                                 color="#78909C"
                               />
-                              <Text style={{ fontSize: 11, color: "#546E7A" }}>
+                              <Text style={{ fontSize: 12, color: "#546E7A" }}>
                                 {entry.edited_by}
                                 {roleLabel ? ` · ${roleLabel}` : ""}
                               </Text>
-                              <Text style={{ fontSize: 11, color: "#90A4AE" }}>
+                              <Text style={{ fontSize: 12, color: "#90A4AE" }}>
                                 ·
                               </Text>
-                              <Text style={{ fontSize: 11, color: "#90A4AE" }}>
+                              <Text style={{ fontSize: 12, color: "#90A4AE" }}>
                                 {entry.edited_at
                                   ? format(
                                       new Date(entry.edited_at),
@@ -13942,7 +13962,7 @@ export default function ProcedureDetailScreen() {
             }}
             pointerEvents="box-none"
           >
-            <TouchableOpacity
+            <TouchableOpacity hitSlop={10}
               style={{
                 width: 56,
                 height: 56,
@@ -14013,7 +14033,7 @@ export default function ProcedureDetailScreen() {
                     Ask Implanr AI
                   </Text>
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10}
                   onPress={() => setAiChatVisible(false)}
                   data-testid="ai-chat-close"
                 >
@@ -14132,7 +14152,7 @@ export default function ProcedureDetailScreen() {
                   multiline
                   data-testid="ai-chat-input"
                 />
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send" hitSlop={10}
                   style={{
                     marginLeft: 8,
                     width: 42,
@@ -14538,7 +14558,7 @@ function InfoRow({
                   keyboardType={isNumericField ? "decimal-pad" : "default"}
                   autoFocus
                 />
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Confirm" hitSlop={10}
                   onPress={handleSave}
                   style={{
                     backgroundColor: "#4CAF50",
@@ -14553,7 +14573,7 @@ function InfoRow({
                     <Ionicons name="checkmark" size={16} color="#FFF" />
                   )}
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10}
                   onPress={handleCancel}
                   style={{
                     backgroundColor: "#F44336",
@@ -14573,7 +14593,7 @@ function InfoRow({
           </View>
         )}
         {showPencil && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" hitSlop={10}
             onPress={handleStartEdit}
             style={{ padding: 4 }}
             data-testid={`edit-field-${key}`}
@@ -14606,7 +14626,7 @@ const resStyles = StyleSheet.create({
     backgroundColor: "#E3F2FD",
   },
   rescheduleTxt: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: "#1565C0",
     letterSpacing: 0.2,
@@ -14619,7 +14639,7 @@ const resStyles = StyleSheet.create({
     gap: 8,
   },
   historyTitle: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: "#546E7A",
     letterSpacing: 0.4,
@@ -14628,7 +14648,7 @@ const resStyles = StyleSheet.create({
   },
   historyItem: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   historyLine: { fontSize: 13, color: "#37474F" },
-  historyMeta: { fontSize: 11, color: "#90A4AE", marginTop: 1 },
+  historyMeta: { fontSize: 12, color: "#90A4AE", marginTop: 1 },
   historyReason: {
     fontSize: 12,
     color: "#455A64",
@@ -14671,7 +14691,7 @@ const resStyles = StyleSheet.create({
     backgroundColor: "#E3F2FD",
     borderRadius: 10,
   },
-  editHistoryCountTxt: { fontSize: 11, fontWeight: "700", color: "#1565C0" },
+  editHistoryCountTxt: { fontSize: 12, fontWeight: "700", color: "#1565C0" },
   editHistoryItem: {
     paddingVertical: 8,
     borderTopWidth: 1,
@@ -14698,7 +14718,7 @@ const resStyles = StyleSheet.create({
   kindRemoved: { backgroundColor: "#FFEBEE" },
   kindEdited: { backgroundColor: "#FFF3E0" },
   editHistoryKindTxt: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "700",
     color: "#37474F",
     letterSpacing: 0.4,
@@ -14707,7 +14727,7 @@ const resStyles = StyleSheet.create({
   editChangeLine: { fontSize: 12, color: "#455A64" },
   editChangeFrom: { color: "#90A4AE", textDecorationLine: "line-through" },
   editChangeTo: { color: "#1565C0", fontWeight: "700" },
-  editHistoryMeta: { fontSize: 11, color: "#90A4AE", marginTop: 4 },
+  editHistoryMeta: { fontSize: 12, color: "#90A4AE", marginTop: 4 },
 });
 
 const styles = StyleSheet.create({
@@ -14766,13 +14786,13 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   progressCurrent: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "800",
     color: "#0D47A1",
     letterSpacing: 0.4,
   },
   progressNext: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
     color: "#546E7A",
     letterSpacing: 0.3,
@@ -14801,7 +14821,7 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   progressChipText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
     color: "#546E7A",
     letterSpacing: 0.3,
@@ -15028,7 +15048,7 @@ const styles = StyleSheet.create({
     borderLeftColor: "#78909C",
   },
   editHistoryText: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#546E7A",
     fontStyle: "italic",
     flexShrink: 1,
@@ -15087,7 +15107,7 @@ const styles = StyleSheet.create({
   },
   barButtonTextCompact: {
     color: "#FFF",
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     letterSpacing: 0.3,
   },
@@ -15118,7 +15138,7 @@ const styles = StyleSheet.create({
   },
   pdfButtonText: {
     color: "#FFF",
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     letterSpacing: 0.3,
   },
@@ -15256,7 +15276,7 @@ const styles = StyleSheet.create({
   },
   rejectTypeDesc: {
     color: "rgba(255,255,255,0.8)",
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 2,
   },
   dialogConfirmText: {
@@ -15300,7 +15320,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   terminationReasonLabel: {
-    fontSize: 10,
+    fontSize: 11,
     color: "#B71C1C",
     fontWeight: "800",
     letterSpacing: 0.5,
@@ -15335,7 +15355,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   terminationFoot: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#8E1B1B",
     fontStyle: "italic",
     textAlign: "center",
@@ -15378,7 +15398,7 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   exitSummaryEditedText: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: "700",
     color: "#AD1457",
     letterSpacing: 0.3,
@@ -15442,13 +15462,13 @@ const styles = StyleSheet.create({
     borderColor: "#C62828",
   },
   exitSummaryActionText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: "#B71C1C",
     letterSpacing: 0.2,
   },
   exitSummaryDisclaimer: {
-    fontSize: 10,
+    fontSize: 11,
     color: "#B71C1C",
     fontStyle: "italic",
     opacity: 0.75,
@@ -15562,7 +15582,7 @@ const styles = StyleSheet.create({
     color: "#1B5E20",
   },
   autoclaveBadgeSub: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#388E3C",
     marginTop: 1,
   },
@@ -15602,7 +15622,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   consentActionHint: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#78909C",
     textAlign: "center",
     marginTop: 4,
@@ -15761,13 +15781,13 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   timelineTimestamp: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#4CAF50",
     marginTop: 2,
     fontWeight: "500",
   },
   timelineApprover: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#1565C0",
     marginTop: 3,
     fontWeight: "600",
@@ -15785,7 +15805,7 @@ const styles = StyleSheet.create({
     borderColor: "#90CAF9",
   },
   durationPillText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: "#0D47A1",
     letterSpacing: 0.2,

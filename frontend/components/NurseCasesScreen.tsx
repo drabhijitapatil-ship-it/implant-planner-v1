@@ -203,7 +203,7 @@ export default function NurseCasesScreen() {
           testID="nurse-search-input"
         />
         {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={() => setSearchQuery('')} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
             <Ionicons name="close-circle" size={18} color="#90A4AE" />
           </TouchableOpacity>
         )}
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   },
   chipText: { fontSize: 12, fontWeight: '700', color: '#455A64' },
   chipTextActive: { color: '#FFF' },
-  chipCount: { fontSize: 11, fontWeight: '600', color: '#90A4AE' },
+  chipCount: { fontSize: 12, fontWeight: '600', color: '#90A4AE' },
   chipCountActive: { color: '#FFF' },
   searchContainer: {
     flexDirection: 'row',
@@ -309,8 +309,8 @@ const styles = StyleSheet.create({
   },
   patientName: { fontSize: 15, fontWeight: '700', color: '#0D47A1' },
   meta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  metaStudent: { fontSize: 11, color: '#546E7A', marginTop: 2 },
-  metaDate: { fontSize: 11, color: '#1565C0', marginTop: 2, fontWeight: '600' },
+  metaStudent: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  metaDate: { fontSize: 12, color: '#1565C0', marginTop: 2, fontWeight: '600' },
   pill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   },
   pillOk: { backgroundColor: '#2E7D32' },
   pillWarn: { backgroundColor: '#C62828' },
-  pillText: { color: '#FFF', fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
+  pillText: { color: '#FFF', fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', paddingVertical: 48, gap: 8 },
   emptyText: { fontSize: 13, color: '#78909C' },

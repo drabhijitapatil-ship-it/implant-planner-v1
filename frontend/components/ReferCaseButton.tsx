@@ -165,7 +165,7 @@ export default function ReferCaseButton({
           old {width:44} spacer, so the title must stay centered either way. */}
       <View style={styles.iconBtn}>
         {canShow && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share"
             onPress={openModal}
             data-testid="refer-case-btn"
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -184,7 +184,7 @@ export default function ReferCaseButton({
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={styles.header}>
                 <Text style={styles.title}>Refer Case</Text>
-                <TouchableOpacity onPress={() => setShowModal(false)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setShowModal(false)}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>

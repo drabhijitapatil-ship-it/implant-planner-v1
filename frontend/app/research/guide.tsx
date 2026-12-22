@@ -52,7 +52,7 @@ export default function ResearchGuide() {
         <View style={[u.input, u.row, { paddingVertical: 0 }]}>
           <Ionicons name="search" size={16} color={RC.muted} />
           <TextInput value={search} onChangeText={setSearch} placeholder="Search the guide… (e.g. calibrate, window, subject code)" placeholderTextColor={RC.muted} style={{ flex: 1, marginLeft: 8, fontSize: 14, color: RC.text, minHeight: 42 }} testID="guide-search" />
-          {!!search && <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}><Ionicons name="close-circle" size={18} color={RC.muted} /></TouchableOpacity>}
+          {!!search && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}><Ionicons name="close-circle" size={18} color={RC.muted} /></TouchableOpacity>}
         </View>
       </View>
       {!q && (
@@ -111,7 +111,7 @@ function BlockView({ b }: { b: Block }) {
 
 const st = StyleSheet.create({
   tocChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', borderWidth: 1, borderColor: RC.border, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, minHeight: 34, maxWidth: 200 },
-  tocNum: { width: 18, height: 18, borderRadius: 9, backgroundColor: RC.primary, color: '#FFF', fontSize: 10, fontWeight: '800', textAlign: 'center', lineHeight: 18, marginRight: 6, overflow: 'hidden' },
+  tocNum: { width: 18, height: 18, borderRadius: 9, backgroundColor: RC.primary, color: '#FFF', fontSize: 11, fontWeight: '800', textAlign: 'center', lineHeight: 18, marginRight: 6, overflow: 'hidden' },
   tocTxt: { fontSize: 12, fontWeight: '600', color: RC.text },
   section: { backgroundColor: '#FFF', marginHorizontal: 14, marginTop: 10, borderRadius: 14, borderWidth: 1, borderColor: RC.border, overflow: 'hidden' },
   sectionHdr: { flexDirection: 'row', alignItems: 'center', padding: 14, minHeight: 56 },
@@ -121,10 +121,10 @@ const st = StyleSheet.create({
   tip: { flexDirection: 'row', backgroundColor: RC.amberSoft, borderRadius: 10, padding: 10, marginTop: 8, alignItems: 'flex-start' },
   tipTxt: { flex: 1, marginLeft: 8, fontSize: 12, color: '#7A4100', lineHeight: 18 },
   later: { flexDirection: 'row', backgroundColor: RC.purpleSoft, borderRadius: 8, padding: 8, marginTop: 8, alignItems: 'flex-start' },
-  laterTxt: { flex: 1, marginLeft: 6, fontSize: 11, color: RC.purple, lineHeight: 16 },
+  laterTxt: { flex: 1, marginLeft: 6, fontSize: 12, color: RC.purple, lineHeight: 16 },
   stepRow: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 6 },
   stepNum: { width: 20, height: 20, borderRadius: 10, backgroundColor: RC.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: 8, marginTop: 1 },
-  stepNumTxt: { fontSize: 11, fontWeight: '800', color: RC.primary },
+  stepNumTxt: { fontSize: 12, fontWeight: '800', color: RC.primary },
   stepTxt: { flex: 1, fontSize: 13, color: RC.text, lineHeight: 19 },
   tcard: { backgroundColor: '#F7F9FC', borderRadius: 10, padding: 10 },
   tHead: { fontSize: 13, fontWeight: '800', color: RC.text },

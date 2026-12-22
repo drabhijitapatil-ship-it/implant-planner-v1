@@ -130,7 +130,7 @@ export function NudgeBottomSheet({ visible, onClose, studentId, studentName, pen
           <View style={s.headerRow}>
             <Ionicons name="megaphone-outline" size={20} color="#1565C0" />
             <Text style={s.headerTitle}>Nudge {studentName || 'Student'}</Text>
-            <TouchableOpacity onPress={onClose} style={s.closeBtn} testID="nudge-close">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose} style={s.closeBtn} testID="nudge-close">
               <Ionicons name="close" size={20} color="#90A4AE" />
             </TouchableOpacity>
           </View>
@@ -237,26 +237,26 @@ const s = StyleSheet.create({
   headerTitle: { flex: 1, fontSize: 16, fontWeight: '800', color: '#0D47A1' },
   closeBtn: { padding: 6 },
 
-  sectionLbl: { fontSize: 11, fontWeight: '800', color: '#546E7A', letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 8 },
+  sectionLbl: { fontSize: 12, fontWeight: '800', color: '#546E7A', letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 8 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tplChip: {
     paddingHorizontal: 12, paddingVertical: 6,
     borderRadius: 999, borderWidth: 1, borderColor: '#90CAF9', backgroundColor: '#E3F2FD',
   },
-  tplChipText: { fontSize: 11, fontWeight: '700', color: '#0D47A1', letterSpacing: 0.2 },
+  tplChipText: { fontSize: 12, fontWeight: '700', color: '#0D47A1', letterSpacing: 0.2 },
 
   input: {
     backgroundColor: '#FFF', borderRadius: 12, borderWidth: 1, borderColor: '#E0E0E0',
     padding: 12, minHeight: 96, fontSize: 13, color: '#37474F', textAlignVertical: 'top',
   } as any,
-  charCount: { textAlign: 'right', fontSize: 10, color: '#90A4AE', marginTop: 2, fontWeight: '600' },
+  charCount: { textAlign: 'right', fontSize: 11, color: '#90A4AE', marginTop: 2, fontWeight: '600' },
 
   errorBox: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     backgroundColor: '#FFEBEE', borderColor: '#FFCDD2', borderWidth: 1,
     borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, marginTop: 8,
   },
-  errorText: { fontSize: 11, color: '#B71C1C', fontWeight: '600', flex: 1 },
+  errorText: { fontSize: 12, color: '#B71C1C', fontWeight: '600', flex: 1 },
 
   actionRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
   cancelBtn: { flex: 1, paddingVertical: 12, borderRadius: 10, backgroundColor: '#ECEFF1', alignItems: 'center' },
@@ -269,7 +269,7 @@ const s = StyleSheet.create({
   historyEmpty: { fontSize: 12, color: '#90A4AE', fontStyle: 'italic', marginTop: 4 },
   historyItem: { flexDirection: 'row', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   dot: { width: 8, height: 8, borderRadius: 4, marginTop: 6 },
-  historyMeta: { fontSize: 11, fontWeight: '700', color: '#546E7A' },
+  historyMeta: { fontSize: 12, fontWeight: '700', color: '#546E7A' },
   historyMsg: { fontSize: 12, color: '#37474F', marginTop: 2 },
-  historyStatus: { fontSize: 9, color: '#90A4AE', marginTop: 2, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
+  historyStatus: { fontSize: 11, color: '#90A4AE', marginTop: 2, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
 });

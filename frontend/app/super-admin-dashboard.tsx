@@ -139,7 +139,7 @@ export default function SuperAdminDashboard() {
             <Text style={s.hello} numberOfLines={1}>{greeting()}, {(user?.name || 'Admin').split(' ')[0]}</Text>
             <Text style={s.helloSub} numberOfLines={1}>{user?.email}</Text>
           </View>
-          <TouchableOpacity style={s.logoutBtn} onPress={() => setShowLogoutModal(true)} data-testid="super-admin-logout-btn" accessibilityLabel="Sign Out">
+          <TouchableOpacity accessibilityRole="button" hitSlop={10} style={s.logoutBtn} onPress={() => setShowLogoutModal(true)} data-testid="super-admin-logout-btn" accessibilityLabel="Sign Out">
             <Ionicons name="log-out-outline" size={24} color="#DC2626" />
           </TouchableOpacity>
         </View>
@@ -301,7 +301,7 @@ const s = StyleSheet.create({
   brand: { fontSize: 26, fontWeight: '900', color: '#0D47C9', letterSpacing: -0.3, marginBottom: 10 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', backgroundColor: '#FFF8E1', borderColor: '#F5C84B', borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, marginBottom: 8 },
-  badgeText: { fontSize: 11, fontWeight: '800', color: '#A16207', letterSpacing: 0.8 },
+  badgeText: { fontSize: 12, fontWeight: '800', color: '#A16207', letterSpacing: 0.8 },
   hello: { fontSize: 26, fontWeight: '800', color: '#0F172A', letterSpacing: -0.3 },
   helloSub: { fontSize: 14, color: '#64748B', marginTop: 4 },
   logoutBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#FFF1F1', borderWidth: 1.5, borderColor: '#FBC7C7', alignItems: 'center', justifyContent: 'center' },
@@ -338,5 +338,5 @@ const s = StyleSheet.create({
   count: { minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center' },
   countText: { color: '#FFF', fontSize: 13, fontWeight: '800' },
 
-  footer: { textAlign: 'center', fontSize: 11, color: '#94A3B8', marginTop: 24 },
+  footer: { textAlign: 'center', fontSize: 12, color: '#94A3B8', marginTop: 24 },
 });

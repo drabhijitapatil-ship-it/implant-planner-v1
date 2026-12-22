@@ -132,7 +132,7 @@ export default function RequestAccessScreen() {
     <LinearGradient colors={["#F4F9FD", "#EBF4FC", "#D6E9FA"]} style={styles.container}>
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} style={styles.backBtn} onPress={() => router.back()}>
             <Ionicons name="arrow-back" size={22} color="#1565C0" />
           </TouchableOpacity>
 
@@ -238,8 +238,8 @@ const styles = StyleSheet.create({
   suggestBox: { backgroundColor: "#FFF", borderWidth: 1, borderColor: "#BBDEFB", borderRadius: 12, marginBottom: 14, overflow: "hidden" },
   suggestRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#EEF2F6" },
   suggestName: { fontSize: 14, fontWeight: "600", color: "#1A1A1A" },
-  suggestMeta: { fontSize: 11, color: "#78909C", marginTop: 1 },
-  suggestHint: { fontSize: 11, color: "#90A4AE", paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "#F8FAFC" },
+  suggestMeta: { fontSize: 12, color: "#78909C", marginTop: 1 },
+  suggestHint: { fontSize: 12, color: "#90A4AE", paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "#F8FAFC" },
   scroll: { padding: 20, paddingBottom: 48 },
   backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#FFF", alignItems: "center", justifyContent: "center", marginBottom: 12 },
   header: { marginBottom: 20 },

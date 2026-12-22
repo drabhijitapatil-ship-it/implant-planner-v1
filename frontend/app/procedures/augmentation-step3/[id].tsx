@@ -280,7 +280,7 @@ export default function AugmentationStep3() {
                         >
                           <Text style={s.cbctViewBtnText} numberOfLines={1}>View CBCT Report</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={() => { const u = [...cbctFiles]; u[idx] = null; setCbctFiles(u); }} testID={`aug-remove-cbct-${idx}`}>
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => { const u = [...cbctFiles]; u[idx] = null; setCbctFiles(u); }} testID={`aug-remove-cbct-${idx}`}>
                           <Ionicons name="close-circle" size={22} color="#E53935" />
                         </TouchableOpacity>
                       </View>
@@ -302,7 +302,7 @@ export default function AugmentationStep3() {
                     )}
                   </View>
                   {isExtra && (
-                    <TouchableOpacity onPress={() => setCbctFiles(prev => prev.filter((_, j) => j !== idx))} testID={`aug-remove-extra-cbct-${idx}`}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => setCbctFiles(prev => prev.filter((_, j) => j !== idx))} testID={`aug-remove-extra-cbct-${idx}`}>
                       <Ionicons name="remove-circle" size={26} color="#E53935" />
                     </TouchableOpacity>
                   )}

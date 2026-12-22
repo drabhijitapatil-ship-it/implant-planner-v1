@@ -579,7 +579,7 @@ export default function OrganizationDetailScreen() {
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={s.modalHeader}>
                 <Text style={s.modalTitle}>Manage Subscription</Text>
-                <TouchableOpacity onPress={() => setShowSubModal(false)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setShowSubModal(false)}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
@@ -751,7 +751,7 @@ const s = StyleSheet.create({
     shadowColor: '#0A2540', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.02, shadowRadius: 6, elevation: 1,
   },
   kpiValue: { fontSize: 20, fontWeight: '800' },
-  kpiLabel: { fontSize: 10.5, color: '#78909C', fontWeight: '600', marginTop: 4, textAlign: 'center' },
+  kpiLabel: { fontSize: 11, color: '#78909C', fontWeight: '600', marginTop: 4, textAlign: 'center' },
   pipelineCard: {
     backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginBottom: 18, gap: 12,
     borderWidth: 1, borderColor: '#E8EEF5',
@@ -794,7 +794,7 @@ const s = StyleSheet.create({
   userName: { fontSize: 14.5, fontWeight: '700', color: '#0D47A1' },
   userEmail: { fontSize: 12, color: '#607D8B', marginTop: 1 },
   userRoleTag: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5 },
-  userRoleTagText: { fontSize: 10.5, fontWeight: '700' },
+  userRoleTagText: { fontSize: 11, fontWeight: '700' },
   // Subscription card
   subCard: {
     backgroundColor: '#FFF', borderRadius: 14, padding: 14, marginBottom: 4,
@@ -807,12 +807,12 @@ const s = StyleSheet.create({
   subNone: { fontSize: 12.5, color: '#90A4AE', marginTop: 8 },
   subStatusRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
   subStatusChip: { borderRadius: 999, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3 },
-  subStatusChipText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.3 },
+  subStatusChipText: { fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
   subPlanName: { fontSize: 14, fontWeight: '700', color: '#1A202C' },
   subTrialDays: { fontSize: 12.5, color: '#E65100', fontWeight: '600', marginTop: 6 },
   subPrice: { fontSize: 12.5, color: '#2E7D32', fontWeight: '600', marginTop: 6 },
   subCapsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
-  subCapChip: { fontSize: 11, fontWeight: '600', color: '#546E7A', backgroundColor: '#F5F7FA', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: '#E2E8F0' },
+  subCapChip: { fontSize: 12, fontWeight: '600', color: '#546E7A', backgroundColor: '#F5F7FA', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: '#E2E8F0' },
   // Pending upgrade request card
   requestCard: { backgroundColor: '#FFFBEB', borderRadius: 14, borderWidth: 1, borderColor: '#FDE68A', padding: 14, marginBottom: 4 },
   requestHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
@@ -830,7 +830,7 @@ const s = StyleSheet.create({
   historyRow: { flexDirection: 'row', gap: 8 },
   historyDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#90A4AE', marginTop: 5 },
   historyDetail: { fontSize: 12.5, color: '#263238', fontWeight: '600' },
-  historyMeta: { fontSize: 11, color: '#90A4AE', marginTop: 2 },
+  historyMeta: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
   // Subscription modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 32, maxHeight: '90%' },
@@ -841,7 +841,7 @@ const s = StyleSheet.create({
   planOptRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: '#E2E8F0', marginBottom: 8 },
   planOptRowActive: { borderColor: '#0D47A1', backgroundColor: '#E3F2FD' },
   planOptName: { fontSize: 14, fontWeight: '700', color: '#1A202C' },
-  planOptPrice: { fontSize: 11.5, color: '#607D8B', marginTop: 2 },
+  planOptPrice: { fontSize: 12, color: '#607D8B', marginTop: 2 },
   segmentRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
   segmentBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E2E8F0', alignItems: 'center' },
   segmentBtnActive: { borderColor: '#0D47A1', backgroundColor: '#E3F2FD' },

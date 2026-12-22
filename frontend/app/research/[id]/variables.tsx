@@ -198,7 +198,7 @@ export default function VariablesEditor() {
 
 const s = StyleSheet.create({
   varRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, borderTopWidth: 1, borderTopColor: '#F0F3F7', minHeight: 50 },
-  help: { marginHorizontal: 14, marginTop: 14, fontSize: 11, color: RC.sub, lineHeight: 16 },
+  help: { marginHorizontal: 14, marginTop: 14, fontSize: 12, color: RC.sub, lineHeight: 16 },
   linkBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: RC.primarySoft, borderRadius: 12, padding: 12, marginBottom: 12, minHeight: 56 },
   regRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F3F7', backgroundColor: '#FFF' },
 });

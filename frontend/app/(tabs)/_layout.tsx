@@ -268,6 +268,8 @@ function DrawerMenu({
               style={t.closeBtn}
               hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
               testID="tile-menu-close"
+              accessibilityRole="button"
+              accessibilityLabel="Close menu"
               // @ts-ignore
               data-testid="tile-menu-close"
             >
@@ -298,7 +300,8 @@ function DrawerMenu({
                   onPress={() => { tapLight(); onClose(); onNavigate(item.route); }}
                   activeOpacity={0.75}
                   testID={`tile-${item.key}`}
-                  accessibilityLabel={`tile-${item.key}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={item.badge ? `${item.label}, has updates` : item.label}
                   // @ts-ignore
                   data-testid={`tile-${item.key}`}
                 >
@@ -327,7 +330,7 @@ function DrawerMenu({
               onPress={() => { tapMedium(); onClose(); onLogout(); }}
               activeOpacity={0.8}
               testID="tile-menu-logout"
-              accessibilityLabel="tile-menu-logout"
+              accessibilityLabel="Sign out"
               // @ts-ignore
               data-testid="tile-menu-logout"
             >
@@ -463,7 +466,7 @@ const d = StyleSheet.create({
   divider: { height: 1, backgroundColor: '#ECEFF1', marginVertical: 12 },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 4 },
   menuLabel: { flex: 1, fontSize: 15, fontWeight: '500', color: '#37474F' },
-  appName: { fontSize: 11, color: '#B0BEC5', textAlign: 'center' },
+  appName: { fontSize: 12, color: '#B0BEC5', textAlign: 'center' },
 });
 
 // ── Tab Layout ─────────────────────────────────────────────
@@ -580,7 +583,7 @@ export default function TabsLayout() {
   // What's-new entries (cleared on ack via GET /whatsnew returning empty).
   const HeaderLeft = () => (
     <View style={{ backgroundColor: '#FFF', paddingLeft: 8, height: '100%', justifyContent: 'center' }}>
-      <TouchableOpacity
+      <TouchableOpacity hitSlop={10}
         onPress={() => { tapLight(); setDrawerOpen(true); }}
         style={{
           width: 44,
@@ -591,7 +594,8 @@ export default function TabsLayout() {
           borderRadius: 22,
         }}
         testID="hamburger-btn"
-        accessibilityLabel="hamburger-btn"
+        accessibilityLabel="Open menu"
+        accessibilityRole="button"
         // @ts-ignore - RNW passes through
         data-testid="hamburger-btn"
       >
@@ -618,7 +622,8 @@ export default function TabsLayout() {
           borderRadius: 22,
         }}
         testID="header-notification-btn"
-        accessibilityLabel="header-notification-btn"
+        accessibilityLabel={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+        accessibilityRole="button"
       >
         <View>
           <Ionicons name="notifications-outline" size={24} color="#1565C0" />
@@ -797,7 +802,7 @@ const badgeStyles = StyleSheet.create({
   },
   badgeText: {
     color: '#FFF',
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
   },
   reddot: {

@@ -67,7 +67,7 @@ export default function ChatListScreen() {
         <Ionicons name="search" size={18} color="#90A4AE" />
         <TextInput style={s.searchInput} placeholder="Search groups..." value={q} onChangeText={setQ} returnKeyType="search" onSubmitEditing={load} />
       </View>
-      <TouchableOpacity style={s.newGroupBtn} onPress={() => router.push('/forum/chat/create' as any)} testID="new-group-btn" accessibilityLabel="new-group-btn" /* @ts-ignore */ data-testid="new-group-btn">
+      <TouchableOpacity style={s.newGroupBtn} onPress={() => router.push('/forum/chat/create' as any)} testID="new-group-btn" accessibilityLabel="New group" /* @ts-ignore */ data-testid="new-group-btn">
         <View style={s.newGroupIcon}><Ionicons name="people" size={20} color="#FFF" /></View>
         <Text style={s.newGroupTxt}>Start New Group Chat</Text>
         <Ionicons name="add" size={22} color="#FFF" />
@@ -141,9 +141,9 @@ const s = StyleSheet.create({
   rowNameUnread: { color: '#0D47A1' },
   rowPreview: { fontSize: 13, color: '#78909C', marginTop: 2 },
   rowPreviewUnread: { color: '#37474F', fontWeight: '600' },
-  rowTime: { fontSize: 11, color: '#90A4AE' },
+  rowTime: { fontSize: 12, color: '#90A4AE' },
   unreadBadge: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: '#1565C0', alignItems: 'center', justifyContent: 'center' },
-  unreadBadgeTxt: { fontSize: 11, fontWeight: '700', color: '#FFF' },
+  unreadBadgeTxt: { fontSize: 12, fontWeight: '700', color: '#FFF' },
   empty: { alignItems: 'center', padding: 40 },
   emptyTxt: { fontSize: 15, color: '#546E7A', marginTop: 12, fontWeight: '600' },
   emptySub: { fontSize: 13, color: '#90A4AE', marginTop: 6 },

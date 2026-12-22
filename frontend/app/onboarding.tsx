@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E3F2FD', borderRadius: 999,
     marginBottom: 18,
   },
-  roleChipText: { fontSize: 11, fontWeight: '800', color: '#0D47A1', letterSpacing: 0.4 },
+  roleChipText: { fontSize: 12, fontWeight: '800', color: '#0D47A1', letterSpacing: 0.4 },
   welcomeH1: { fontSize: 28, fontWeight: '800', color: '#0D47A1', letterSpacing: -0.4, marginBottom: 12, textAlign: 'center' },
   welcomeBody: { fontSize: 15, color: '#37474F', lineHeight: 22, textAlign: 'center', maxWidth: 460, marginBottom: 14 },
   welcomeHint: { fontSize: 12, color: '#78909C', textAlign: 'center' },

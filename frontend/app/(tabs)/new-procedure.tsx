@@ -428,13 +428,13 @@ function CalendarPicker({
       {open && (
         <View style={calStyles.container}>
           <View style={calStyles.header}>
-            <TouchableOpacity onPress={prevMonth} style={calStyles.navBtn}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous" hitSlop={10} onPress={prevMonth} style={calStyles.navBtn}>
               <Ionicons name="chevron-back" size={20} color="#1A73E8" />
             </TouchableOpacity>
             <Text style={calStyles.monthYear}>
               {monthNames[viewMonth]} {viewYear}
             </Text>
-            <TouchableOpacity onPress={nextMonth} style={calStyles.navBtn}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next" hitSlop={10} onPress={nextMonth} style={calStyles.navBtn}>
               <Ionicons name="chevron-forward" size={20} color="#1A73E8" />
             </TouchableOpacity>
           </View>
@@ -4346,7 +4346,7 @@ export default function NewProcedureScreen() {
             />
             <Text
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 color: "#999",
                 marginTop: 4,
                 textAlign: "right",
@@ -5043,7 +5043,7 @@ export default function NewProcedureScreen() {
                                 <Text
                                   style={[
                                     styles.chipText,
-                                    { fontSize: 11, marginTop: 1, opacity: 0.8, textAlign: "center" },
+                                    { fontSize: 12, marginTop: 1, opacity: 0.8, textAlign: "center" },
                                     isSelected && styles.chipTextActive,
                                     isBooked && styles.chipBookedText,
                                   ]}
@@ -5786,7 +5786,7 @@ export default function NewProcedureScreen() {
                   />
                   <Text
                     style={{
-                      fontSize: 11,
+                      fontSize: 12,
                       color: "#78909C",
                       marginTop: 4,
                       textAlign: "right",
@@ -6444,7 +6444,7 @@ export default function NewProcedureScreen() {
                           {countError && (
                             <Text
                               style={{
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: "#B71C1C",
                                 marginTop: 6,
                                 textAlign: "center",
@@ -6711,7 +6711,7 @@ export default function NewProcedureScreen() {
                                       >
                                         <Text
                                           style={{
-                                            fontSize: 11,
+                                            fontSize: 12,
                                             fontWeight: "800",
                                             color: "#FFF",
                                           }}
@@ -6893,7 +6893,7 @@ export default function NewProcedureScreen() {
                                       >
                                         <Text
                                           style={{
-                                            fontSize: 11,
+                                            fontSize: 12,
                                             fontWeight: "800",
                                             color: "#FFF",
                                           }}
@@ -6930,7 +6930,7 @@ export default function NewProcedureScreen() {
                                     />
                                     <Text
                                       style={{
-                                        fontSize: 11,
+                                        fontSize: 12,
                                         color: "#78909C",
                                         marginTop: 4,
                                         fontStyle: "italic",
@@ -6976,7 +6976,7 @@ export default function NewProcedureScreen() {
                                         >
                                           <Text
                                             style={{
-                                              fontSize: 11,
+                                              fontSize: 12,
                                               fontWeight: "800",
                                               color: "#FFF",
                                             }}
@@ -7245,7 +7245,7 @@ export default function NewProcedureScreen() {
                         Periodontal Status{" "}
                         <Text style={{ color: "#DC3545" }}>*</Text>
                       </Text>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" hitSlop={10}
                         onPress={() =>
                           Alert.alert(
                             "Periodontal Status Assessment",
@@ -7332,7 +7332,7 @@ export default function NewProcedureScreen() {
                               ? "Mandibular Restorative Space (mm)"
                               : "Restorative Space (mm)"}
                         </Text>
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" hitSlop={10}
                           onPress={() =>
                             Alert.alert(
                               "Info",
@@ -7842,7 +7842,7 @@ export default function NewProcedureScreen() {
                                 View CBCT Report
                               </Text>
                             </TouchableOpacity>
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10}
                               onPress={() => {
                                 const u = [...cbctFiles];
                                 u[idx] = null;
@@ -7882,7 +7882,7 @@ export default function NewProcedureScreen() {
                         )}
                       </View>
                       {isExtra && (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10}
                           onPress={() => removeExtraCbct(idx)}
                           data-testid={`remove-extra-cbct-${idx}`}
                         >
@@ -7918,7 +7918,7 @@ export default function NewProcedureScreen() {
                     Add CBCT Report
                   </Text>
                 </TouchableOpacity>
-                <Text style={{ fontSize: 11, color: "#999", marginTop: 2 }}>
+                <Text style={{ fontSize: 12, color: "#999", marginTop: 2 }}>
                   Minimum 2 CBCT Reports required. Accepted: PDF, PNG, JPG, HEIC
                   (Max 25MB each)
                 </Text>
@@ -8040,7 +8040,7 @@ export default function NewProcedureScreen() {
                                   View Photograph
                                 </Text>
                               </TouchableOpacity>
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10}
                                 onPress={() => {
                                   const u = [...intraoralPhotos];
                                   u[idx] = null;
@@ -8084,7 +8084,7 @@ export default function NewProcedureScreen() {
                           )}
                         </View>
                         {isExtra && (
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10}
                             onPress={() => removeExtraIntraoral(idx)}
                             data-testid={`remove-extra-intraoral-${idx}`}
                           >
@@ -8121,7 +8121,7 @@ export default function NewProcedureScreen() {
                     Add Photograph
                   </Text>
                 </TouchableOpacity>
-                <Text style={{ fontSize: 11, color: "#999", marginTop: 2 }}>
+                <Text style={{ fontSize: 12, color: "#999", marginTop: 2 }}>
                   Minimum 2 Photographs required. Accepted: PNG, JPEG, HEIC (Max
                   20 MB each)
                 </Text>
@@ -8990,14 +8990,14 @@ const staticStyles = StyleSheet.create({
   },
   existingStepPillDone: { backgroundColor: "#E8F5E9", borderColor: "#A5D6A7" },
   existingStepPillNum: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "700",
     color: "#37474F",
     marginRight: 4,
     lineHeight: 13,
   },
   existingStepPillText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "600",
     color: "#37474F",
     letterSpacing: 0.1,
@@ -9080,7 +9080,7 @@ const staticStyles = StyleSheet.create({
   chipBooked: { backgroundColor: "#F0F0F0", borderColor: "#DDD", opacity: 0.7 },
   chipBookedText: { color: "#999", textDecorationLine: "line-through" },
   bookedInfo: {
-    fontSize: 10,
+    fontSize: 11,
     color: "#999",
     marginTop: 2,
     maxWidth: 120,
@@ -9127,7 +9127,7 @@ const staticStyles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 6,
   },
-  hba1cOptional: { fontSize: 11, color: "#78909C", fontWeight: "400" },
+  hba1cOptional: { fontSize: 12, color: "#78909C", fontWeight: "400" },
   hba1cInput: {
     borderWidth: 1,
     borderColor: "#CFD8DC",
@@ -9151,7 +9151,7 @@ const staticStyles = StyleSheet.create({
     color: "#1E3A5F",
     marginBottom: 10,
   },
-  haematologyOptional: { fontSize: 11, fontWeight: "400", color: "#78909C" },
+  haematologyOptional: { fontSize: 12, fontWeight: "400", color: "#78909C" },
   haematologyRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -9161,7 +9161,7 @@ const staticStyles = StyleSheet.create({
     gap: 12,
   },
   haematologyLabel: { fontSize: 13, color: "#263238", fontWeight: "600" },
-  haematologyHint: { fontSize: 11, color: "#78909C", marginTop: 2 },
+  haematologyHint: { fontSize: 12, color: "#78909C", marginTop: 2 },
   haematologyInput: {
     borderWidth: 1,
     borderColor: "#CFD8DC",
@@ -9385,7 +9385,7 @@ const staticStyles = StyleSheet.create({
     transform: [{ translateY: -4 }],
   },
   timeModalSubLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#546E7A",
     marginTop: 6,
     fontWeight: "500",

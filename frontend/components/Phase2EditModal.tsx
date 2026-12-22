@@ -117,7 +117,7 @@ export default function Phase2EditModal({ visible, onClose, procedureId, request
                 <Text style={s.sub}>Requested by {request.requested_by_name}</Text>
               ) : null}
             </View>
-            <TouchableOpacity onPress={onClose} data-testid="phase2-edit-modal-close">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose} data-testid="phase2-edit-modal-close">
               <Ionicons name="close" size={22} color="#607D8B" />
             </TouchableOpacity>
           </View>

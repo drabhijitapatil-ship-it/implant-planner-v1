@@ -2337,7 +2337,7 @@ export default function CaseImplantPlanning({
                     </Text>
                     <Text
                       style={{
-                        fontSize: 11,
+                        fontSize: 12,
                         color: "#78909C",
                         textAlign: "center",
                         paddingHorizontal: 12,
@@ -3365,7 +3365,7 @@ function ModalContent(props: any) {
     <View style={[ms.container, { paddingTop: Math.max(insets.top, 20) }]}>
       {/* Header */}
       <View style={ms.header}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10}
           onPress={onClose}
           style={ms.closeBtn}
           data-testid="modal-close-btn"
@@ -3402,7 +3402,7 @@ function ModalContent(props: any) {
             {Array.isArray(allowedTeeth) && allowedTeeth.length > 0 && (
               <Text
                 style={{
-                  fontSize: 11,
+                  fontSize: 12,
                   color: "#546E7A",
                   textAlign: "center",
                   marginTop: 4,
@@ -3711,7 +3711,7 @@ function ModalContent(props: any) {
                     {boneWidthInfo && !bwFocused ? (
                       <Text
                         style={{
-                          fontSize: 11,
+                          fontSize: 12,
                           color: "#1565C0",
                           marginBottom: 4,
                           marginLeft: 2,
@@ -3750,7 +3750,7 @@ function ModalContent(props: any) {
                     {boneHeightInfo && !bhFocused ? (
                       <Text
                         style={{
-                          fontSize: 11,
+                          fontSize: 12,
                           color: "#1565C0",
                           marginBottom: 4,
                           marginLeft: 2,
@@ -3893,7 +3893,7 @@ function ModalContent(props: any) {
                     {boneWidthInfo && !bwFocused ? (
                       <Text
                         style={{
-                          fontSize: 11,
+                          fontSize: 12,
                           color: "#1565C0",
                           marginBottom: 4,
                           marginLeft: 2,
@@ -3931,7 +3931,7 @@ function ModalContent(props: any) {
                     {boneHeightInfo && !bhFocused ? (
                       <Text
                         style={{
-                          fontSize: 11,
+                          fontSize: 12,
                           color: "#1565C0",
                           marginBottom: 4,
                           marginLeft: 2,
@@ -4516,7 +4516,7 @@ function ModalContent(props: any) {
                           {mode === "choose" && !isRestrictedResult && (
                             <Text
                               style={{
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: "#78909C",
                                 marginBottom: 8,
                               }}
@@ -5160,7 +5160,7 @@ function ModalContent(props: any) {
                         <Text
                           key={i}
                           style={{
-                            fontSize: 11,
+                            fontSize: 12,
                             color: "#37474F",
                             marginBottom: 2,
                           }}
@@ -5299,7 +5299,7 @@ function ModalContent(props: any) {
           <View style={ms.ddModal}>
             <View style={ms.ddHeader}>
               <Text style={ms.ddHeaderTitle}>Select Implant System</Text>
-              <TouchableOpacity onPress={() => setShowSystemDD(false)}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setShowSystemDD(false)}>
                 <Ionicons name="close" size={24} color="#333" />
               </TouchableOpacity>
             </View>
@@ -5534,7 +5534,7 @@ const dc = StyleSheet.create({
     marginVertical: 8,
   },
   row: { marginVertical: 4 },
-  label: { fontSize: 11, color: "#888", fontWeight: "600", marginBottom: 4 },
+  label: { fontSize: 12, color: "#888", fontWeight: "600", marginBottom: 4 },
   teeth: {
     flexDirection: "row",
     justifyContent: "center",
@@ -5565,7 +5565,7 @@ const dc = StyleSheet.create({
     borderColor: "#CFD8DC",
     opacity: 0.55,
   },
-  toothNum: { fontSize: 9, fontWeight: "700", color: "#37474F" },
+  toothNum: { fontSize: 11, fontWeight: "700", color: "#37474F" },
   toothNumSel: { color: "#FFF" },
   toothNumDis: { color: "#E57373" },
   toothNumLocked: { color: "#B0BEC5" },
@@ -5630,14 +5630,14 @@ const st = StyleSheet.create({
   implantCardInactive: { backgroundColor: "#FAFAFA", opacity: 0.72 },
   textMuted: { color: "#78909C" },
   inactiveNote: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#B71C1C",
     fontStyle: "italic",
     marginTop: 3,
     fontWeight: "600",
   },
   revisionNote: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#2E7D32",
     fontStyle: "italic",
     marginTop: 3,
@@ -5659,7 +5659,7 @@ const st = StyleSheet.create({
   statusBadgeInactive: { backgroundColor: "#90A4AE" },
   statusBadgeText: {
     color: "#FFF",
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "800",
     textTransform: "uppercase",
     letterSpacing: 0.4,
@@ -5670,7 +5670,7 @@ const st = StyleSheet.create({
   statusChipEnded: { backgroundColor: "#C62828" },
   statusChipText: {
     color: "#FFF",
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "800",
     textTransform: "uppercase",
     letterSpacing: 0.3,
@@ -5693,7 +5693,7 @@ const st = StyleSheet.create({
     backgroundColor: "#ECEFF1",
   },
   inactiveHistoryText: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#78909C",
     fontWeight: "700",
     letterSpacing: 0.2,
@@ -5711,7 +5711,7 @@ const st = StyleSheet.create({
     backgroundColor: "#E3F2FD",
   },
   compareChipText: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#0D47A1",
     fontWeight: "800",
     letterSpacing: 0.2,
@@ -5732,7 +5732,7 @@ const st = StyleSheet.create({
     backgroundColor: "#0D47A1",
   },
   siteGroupText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "800",
     color: "#0D47A1",
     letterSpacing: 0.6,
@@ -5748,7 +5748,7 @@ const st = StyleSheet.create({
     borderColor: "#90CAF9",
   },
   revChipText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "800",
     color: "#0D47A1",
     letterSpacing: 0.4,
@@ -5767,7 +5767,7 @@ const st = StyleSheet.create({
   implantTitle: { fontSize: 14, fontWeight: "600", color: "#333" },
   implantSpecs: { fontSize: 12, color: "#888", marginTop: 2 },
   riskBadge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
-  riskBadgeText: { fontSize: 11, fontWeight: "700" },
+  riskBadgeText: { fontSize: 12, fontWeight: "700" },
   implantDetails: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -5776,7 +5776,7 @@ const st = StyleSheet.create({
     paddingLeft: 48,
   },
   detailText: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#888",
     backgroundColor: "#F5F5F5",
     paddingHorizontal: 8,
@@ -5792,7 +5792,7 @@ const st = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 4,
   },
-  torqueText: { fontSize: 11, color: "#BF360C", fontWeight: "500" },
+  torqueText: { fontSize: 12, color: "#BF360C", fontWeight: "500" },
   torqueValue: { fontSize: 13, fontWeight: "700", color: "#E65100" },
   implantActions: {
     flexDirection: "row",
@@ -5851,7 +5851,7 @@ const st = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  protocolStepBadgeText: { fontSize: 11, color: "#FFF", fontWeight: "700" },
+  protocolStepBadgeText: { fontSize: 12, color: "#FFF", fontWeight: "700" },
   protocolDrillText: { fontSize: 13, fontWeight: "600", color: "#333" },
   kitSeparator: {
     backgroundColor: "#E3F2FD",
@@ -5864,7 +5864,7 @@ const st = StyleSheet.create({
     borderLeftColor: "#1565C0",
   },
   kitSeparatorText: { fontSize: 13, fontWeight: "700", color: "#1565C0" },
-  protocolMetaText: { fontSize: 11, color: "#888" },
+  protocolMetaText: { fontSize: 12, color: "#888" },
   emptyState: {
     backgroundColor: "#FFF",
     padding: 30,
@@ -5912,7 +5912,7 @@ const st = StyleSheet.create({
     letterSpacing: 0.3,
   },
   pendingHint: {
-    fontSize: 10,
+    fontSize: 11,
     color: "#8D6E63",
     fontStyle: "italic",
     flex: 1,
@@ -5931,7 +5931,7 @@ const st = StyleSheet.create({
     backgroundColor: "#FFF3E0",
   },
   pendingChipText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "800",
     color: "#E65100",
     letterSpacing: 0.3,
@@ -6077,14 +6077,14 @@ const ms = StyleSheet.create({
   systemOptionsGrid: { flexDirection: "row", gap: 12 },
   systemOptionsCol: { flex: 1 },
   systemOptionsLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
     color: "#666",
     marginBottom: 4,
   },
   systemOptionsValues: { fontSize: 13, color: "#333", fontWeight: "500" },
   systemOptionsCount: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#888",
     marginTop: 8,
     fontStyle: "italic",
@@ -6189,8 +6189,8 @@ const ms = StyleSheet.create({
   },
   safetyChipBlocked: { backgroundColor: "#FFEBEE", borderColor: "#FFCDD2" },
   safetyChipWarn: { backgroundColor: "#FFF3E0", borderColor: "#FFE0B2" },
-  safetyChipText: { fontSize: 11, fontWeight: "700", letterSpacing: 0.2 },
-  bestBadgeText: { fontSize: 10, fontWeight: "700", color: "#4CAF50" },
+  safetyChipText: { fontSize: 12, fontWeight: "700", letterSpacing: 0.2 },
+  bestBadgeText: { fontSize: 11, fontWeight: "700", color: "#4CAF50" },
   summaryCard: {
     backgroundColor: "#FFF",
     borderRadius: 12,
@@ -6281,9 +6281,9 @@ const ms = StyleSheet.create({
   ddItemSelected: { backgroundColor: "#F0F8FF" },
   ddItemRestricted: { opacity: 0.4 },
   ddItemTitle: { fontSize: 14, fontWeight: "600", color: "#333" },
-  ddItemSub: { fontSize: 11, color: "#888", marginTop: 2 },
+  ddItemSub: { fontSize: 12, color: "#888", marginTop: 2 },
   ddItemIndication: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#1565C0",
     marginTop: 4,
     fontStyle: "italic",
@@ -6297,7 +6297,7 @@ const ms = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#66BB6A",
   },
-  matchBadgeText: { fontSize: 10, fontWeight: "700", color: "#2E7D32" },
+  matchBadgeText: { fontSize: 11, fontWeight: "700", color: "#2E7D32" },
   toothBadge: {
     backgroundColor: "#FFF3E0",
     paddingHorizontal: 8,
@@ -6306,7 +6306,7 @@ const ms = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#FFB74D",
   },
-  toothBadgeText: { fontSize: 10, fontWeight: "700", color: "#E65100" },
+  toothBadgeText: { fontSize: 11, fontWeight: "700", color: "#E65100" },
   indicationBanner: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -6368,7 +6368,7 @@ const ms = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#FFB74D",
   },
-  restrictedP1BadgeText: { fontSize: 10, fontWeight: "700", color: "#E65100" },
+  restrictedP1BadgeText: { fontSize: 11, fontWeight: "700", color: "#E65100" },
   // Narrow Ridge & Treatment Protocol styles
   narrowRidgeBanner: {
     flexDirection: "row",
@@ -6380,7 +6380,7 @@ const ms = StyleSheet.create({
     borderWidth: 1,
   },
   narrowRidgeLabel: { fontSize: 13, fontWeight: "700" },
-  narrowRidgeSubtext: { fontSize: 11, color: "#666", marginTop: 2 },
+  narrowRidgeSubtext: { fontSize: 12, color: "#666", marginTop: 2 },
   // Treatment Protocol Display (Step 3)
   treatmentProtocolCard: {
     borderRadius: 12,
@@ -6472,7 +6472,7 @@ const ms = StyleSheet.create({
   },
   treatmentWarningText: {
     flex: 1,
-    fontSize: 11,
+    fontSize: 12,
     color: "#37474F",
     lineHeight: 16,
   },
@@ -6585,7 +6585,7 @@ const ms = StyleSheet.create({
   },
   highConstraintWarnText: {
     flex: 1,
-    fontSize: 11,
+    fontSize: 12,
     color: "#37474F",
     lineHeight: 16,
   },
@@ -6606,7 +6606,7 @@ const ms = StyleSheet.create({
     marginBottom: 6,
   },
   protocolTitle: { fontSize: 14, fontWeight: "700", color: "#1565C0" },
-  protocolSubtitle: { fontSize: 11, color: "#666", marginBottom: 8 },
+  protocolSubtitle: { fontSize: 12, color: "#666", marginBottom: 8 },
   protocolDiameterLabel: {
     fontSize: 12,
     fontWeight: "600",
@@ -6633,11 +6633,11 @@ const ms = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  protocolStepNumText: { color: "#FFF", fontSize: 11, fontWeight: "700" },
+  protocolStepNumText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
   protocolDrill: { fontSize: 13, fontWeight: "600", color: "#333" },
-  protocolDetail: { fontSize: 11, color: "#666", marginTop: 1 },
+  protocolDetail: { fontSize: 12, color: "#666", marginTop: 1 },
   protocolNote: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#888",
     fontStyle: "italic",
     marginTop: 2,
@@ -6671,7 +6671,7 @@ const ms = StyleSheet.create({
     gap: 4,
   },
   protocolPreviewTitle: { fontSize: 15, fontWeight: "700", color: "#1565C0" },
-  protocolPreviewSub: { fontSize: 11, color: "#666", fontWeight: "500" },
+  protocolPreviewSub: { fontSize: 12, color: "#666", fontWeight: "500" },
   protocolPreviewBody: {
     paddingHorizontal: 14,
     paddingBottom: 14,

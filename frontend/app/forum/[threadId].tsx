@@ -437,7 +437,7 @@ export default function ForumThreadScreen() {
                   <Text style={s.authorRole}>{p.author_role} • {new Date(p.created_at).toLocaleString()}{p.edited_at ? ' (edited)' : ''}</Text>
                 </View>
                 {(p.author_id === user?.id || canRemove) && !p.deleted_at && (
-                  <TouchableOpacity onPress={() => deletePost(p)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => deletePost(p)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                     <Ionicons name="trash-outline" size={16} color="#78909C" />
                   </TouchableOpacity>
                 )}
@@ -508,7 +508,7 @@ export default function ForumThreadScreen() {
                 <View key={idx} style={s.attachedChip}>
                   <Ionicons name={a.type === 'pdf' ? 'document' : 'image'} size={12} color="#1565C0" />
                   <Text style={s.attachedTxt} numberOfLines={1}>{a.filename}</Text>
-                  <TouchableOpacity onPress={() => setAttachments(prev => prev.filter((_, i) => i !== idx))}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setAttachments(prev => prev.filter((_, i) => i !== idx))}>
                     <Ionicons name="close" size={14} color="#90A4AE" />
                   </TouchableOpacity>
                 </View>
@@ -522,7 +522,7 @@ export default function ForumThreadScreen() {
             </View>
           )}
           <View style={s.composerRow}>
-            <TouchableOpacity onPress={pickAttachment} disabled={attaching} style={[s.attachBtn, attaching && { opacity: 0.4 }]} data-testid="forum-attach-btn">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach file" hitSlop={10} onPress={pickAttachment} disabled={attaching} style={[s.attachBtn, attaching && { opacity: 0.4 }]} data-testid="forum-attach-btn">
               <Ionicons name="attach" size={22} color="#1565C0" />
             </TouchableOpacity>
             <TextInput
@@ -533,7 +533,7 @@ export default function ForumThreadScreen() {
               multiline
               data-testid="forum-reply-input"
             />
-            <TouchableOpacity onPress={submitPost} disabled={sending || (!composer.trim() && attachments.length === 0)} style={[s.sendBtn, (sending || (!composer.trim() && attachments.length === 0)) && { opacity: 0.4 }]} data-testid="forum-reply-send-btn">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send" hitSlop={10} onPress={submitPost} disabled={sending || (!composer.trim() && attachments.length === 0)} style={[s.sendBtn, (sending || (!composer.trim() && attachments.length === 0)) && { opacity: 0.4 }]} data-testid="forum-reply-send-btn">
               {sending ? <ActivityIndicator size="small" color="#FFF" /> : <Ionicons name="send" size={18} color="#FFF" />}
             </TouchableOpacity>
           </View>
@@ -593,15 +593,15 @@ const s = StyleSheet.create({
   summaryTitle: { fontSize: 13, fontWeight: '700', color: '#1565C0', textTransform: 'uppercase', letterSpacing: 0.5 },
   summaryKV: { fontSize: 13, color: '#37474F', marginBottom: 4, lineHeight: 18 },
   k: { fontWeight: '700', color: '#546E7A' },
-  sharedBy: { fontSize: 11, color: '#90A4AE', marginTop: 8, fontStyle: 'italic' },
+  sharedBy: { fontSize: 12, color: '#90A4AE', marginTop: 8, fontStyle: 'italic' },
   tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 },
   tag: { backgroundColor: '#E3F2FD', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
-  tagTxt: { fontSize: 11, color: '#1565C0', fontWeight: '600' },
+  tagTxt: { fontSize: 12, color: '#1565C0', fontWeight: '600' },
   summaryActionsRow: { flexDirection: 'row', marginTop: 10, gap: 8 },
   summaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 8, backgroundColor: '#E3F2FD' },
   summaryBtnTxt: { fontSize: 12, fontWeight: '600', color: '#1565C0' },
   anonCaseHint: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
-  anonCaseHintTxt: { flex: 1, fontSize: 11, color: '#90A4AE', fontStyle: 'italic' },
+  anonCaseHintTxt: { flex: 1, fontSize: 12, color: '#90A4AE', fontStyle: 'italic' },
   closedBanner: { margin: 14, padding: 12, backgroundColor: '#FFF3E0', borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 8 },
   closedTxt: { flex: 1, fontSize: 13, color: '#E65100' },
   modRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, marginBottom: 4, flexWrap: 'wrap' },
@@ -611,12 +611,12 @@ const s = StyleSheet.create({
   post: { backgroundColor: '#FFF', borderRadius: 12, padding: 12, marginBottom: 10, borderWidth: 1, borderColor: '#ECEFF1' },
   postVerified: { borderColor: '#A5D6A7', backgroundColor: '#F1F8E9' },
   verifiedBanner: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 8, paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: '#C8E6C9' },
-  verifiedTxt: { fontSize: 11, fontWeight: '700', color: '#2E7D32' },
+  verifiedTxt: { fontSize: 12, fontWeight: '700', color: '#2E7D32' },
   postHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#1565C0', alignItems: 'center', justifyContent: 'center' },
   avatarTxt: { fontSize: 14, fontWeight: '700', color: '#FFF' },
   authorName: { fontSize: 14, fontWeight: '700', color: '#37474F' },
-  authorRole: { fontSize: 11, color: '#78909C' },
+  authorRole: { fontSize: 12, color: '#78909C' },
   postBody: { fontSize: 14, color: '#37474F', lineHeight: 20, marginBottom: 6 },
   postDeleted: { fontStyle: 'italic', color: '#90A4AE' },
   attachment: { marginTop: 6, marginBottom: 2 },
@@ -627,16 +627,16 @@ const s = StyleSheet.create({
   reactChip: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 14, backgroundColor: '#F5F5F5' },
   reactChipOn: { backgroundColor: '#E3F2FD' },
   reactIcon: { fontSize: 14 },
-  reactCount: { fontSize: 11, fontWeight: '600', color: '#546E7A' },
+  reactCount: { fontSize: 12, fontWeight: '600', color: '#546E7A' },
   verifyBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 14, backgroundColor: '#F5F5F5' },
   verifyBtnOn: { backgroundColor: '#C8E6C9' },
-  verifyBtnTxt: { fontSize: 11, fontWeight: '700', color: '#78909C' },
+  verifyBtnTxt: { fontSize: 12, fontWeight: '700', color: '#78909C' },
   composer: { backgroundColor: '#FFF', padding: 10, borderTopWidth: 1, borderTopColor: '#ECEFF1' },
   jumpPill: { position: 'absolute', alignSelf: 'center', bottom: 110, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: '#1565C0', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.18, shadowRadius: 4, elevation: 4, zIndex: 50 },
   jumpPillTxt: { color: '#FFF', fontSize: 13, fontWeight: '700' },
   attachedRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginBottom: 8 },
   attachedChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#E3F2FD', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, maxWidth: 200 },
-  attachedTxt: { fontSize: 11, color: '#1565C0', flex: 1 },
+  attachedTxt: { fontSize: 12, color: '#1565C0', flex: 1 },
   composerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   attachBtn: { paddingVertical: 8, paddingHorizontal: 4 },
   input: { flex: 1, maxHeight: 100, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#F5F7FA', borderRadius: 20, fontSize: 14, color: '#37474F', outlineWidth: 0 as any },

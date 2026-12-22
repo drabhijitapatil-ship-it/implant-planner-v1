@@ -73,5 +73,5 @@ const s = StyleSheet.create({
     backgroundColor: "#FFF", borderWidth: 1.5, borderColor: "#F57C00", borderRadius: 8,
     padding: 10, minHeight: 90, textAlignVertical: "top", fontSize: 14, color: "#222",
   },
-  count: { fontSize: 11, color: "#888", textAlign: "right", marginTop: 2 },
+  count: { fontSize: 12, color: "#888", textAlign: "right", marginTop: 2 },
 });

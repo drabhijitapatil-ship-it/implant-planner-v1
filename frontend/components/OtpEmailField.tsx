@@ -85,7 +85,7 @@ export default function OtpEmailField({ value, onChangeText, verified, onVerifie
       <View style={[st.row, st.rowVerified]}>
         <Text style={st.verifiedText} numberOfLines={1}>{value}</Text>
         <Ionicons name="checkmark-circle" size={22} color="#2E7D32" style={{ marginRight: 10 }} />
-        <TouchableOpacity onPress={() => onVerifiedChange(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" onPress={() => onVerifiedChange(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="pencil-outline" size={18} color="#78909C" />
         </TouchableOpacity>
       </View>

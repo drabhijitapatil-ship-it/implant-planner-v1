@@ -126,7 +126,7 @@ function ClinicRegisterScreen() {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
 
-            <TouchableOpacity style={s.backBtn} onPress={() => router.back()}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} style={s.backBtn} onPress={() => router.back()}>
               <Ionicons name="arrow-back" size={22} color="#2E7D32" />
             </TouchableOpacity>
 
@@ -152,7 +152,7 @@ function ClinicRegisterScreen() {
               {/* Chief Dentist Name */}
               <View style={s.labelRow}>
                 <Text style={s.label}>Chief Dentist / Owner Name *</Text>
-                <TouchableOpacity onPress={() => setInfoModal('chief')}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" hitSlop={10} onPress={() => setInfoModal('chief')}>
                   <Ionicons name="information-circle-outline" size={19} color="#2E7D32" />
                 </TouchableOpacity>
               </View>
@@ -220,7 +220,7 @@ function ClinicRegisterScreen() {
               {/* Number of Users */}
               <View style={s.labelRow}>
                 <Text style={s.label}>Number of People Using the App *</Text>
-                <TouchableOpacity onPress={() => setInfoModal('users')}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" hitSlop={10} onPress={() => setInfoModal('users')}>
                   <Ionicons name="information-circle-outline" size={19} color="#2E7D32" />
                 </TouchableOpacity>
               </View>
@@ -310,7 +310,7 @@ function ClinicRegisterScreen() {
               <Text style={s.sheetTitle}>
                 {activePicker === 'regState' ? 'State of Registration' : 'State of Practice'}
               </Text>
-              <TouchableOpacity onPress={() => setActivePicker(null)}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setActivePicker(null)}>
                 <Ionicons name="close" size={24} color="#333" />
               </TouchableOpacity>
             </View>
@@ -344,7 +344,7 @@ function ClinicRegisterScreen() {
           <View style={s.sheet}>
             <View style={s.sheetHeader}>
               <Text style={s.sheetTitle}>Number of Users</Text>
-              <TouchableOpacity onPress={() => setShowUserRangePicker(false)}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setShowUserRangePicker(false)}>
                 <Ionicons name="close" size={24} color="#333" />
               </TouchableOpacity>
             </View>

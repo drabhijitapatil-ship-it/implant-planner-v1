@@ -561,7 +561,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
           <View style={s.formSheet}>
             <View style={s.formHead}>
               <Text style={s.formTitle}>Add Implant — {phaseText}</Text>
-              <TouchableOpacity onPress={() => setModalOpen(false)} testID="add-implant-close" data-testid="add-implant-close">
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setModalOpen(false)} testID="add-implant-close" data-testid="add-implant-close">
                 <Ionicons name="close" size={22} color="#546E7A" />
               </TouchableOpacity>
             </View>
@@ -894,9 +894,9 @@ const s = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   reqTitle: { fontSize: 13, fontWeight: '700', color: '#1E293B' },
-  reqSub: { fontSize: 11.5, color: '#64748B', marginTop: 2 },
+  reqSub: { fontSize: 12, color: '#64748B', marginTop: 2 },
   chip: { alignSelf: 'flex-start', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6 },
-  chipT: { fontSize: 10.5, fontWeight: '700' },
+  chipT: { fontSize: 11, fontWeight: '700' },
   approveBtn: { backgroundColor: '#16A34A', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
   approveT: { color: '#FFF', fontSize: 12, fontWeight: '700' },
   declineBtn: {
@@ -944,13 +944,13 @@ const s = StyleSheet.create({
   submitBtn: { backgroundColor: '#2E7D32', borderRadius: 999, paddingVertical: 12, alignItems: 'center', marginTop: 16, marginBottom: 6 },
   submitT: { color: '#FFF', fontSize: 14, fontWeight: '800' },
   sectionH: { fontSize: 13.5, fontWeight: '800', color: '#0F172A', marginTop: 18, borderTopWidth: 1, borderTopColor: '#ECEFF1', paddingTop: 12 },
-  hint: { fontSize: 11.5, color: '#78909C', marginTop: 4, lineHeight: 16 },
+  hint: { fontSize: 12, color: '#78909C', marginTop: 4, lineHeight: 16 },
   infoBox: { flexDirection: 'row', gap: 7, alignItems: 'flex-start', backgroundColor: '#E3F2FD', borderRadius: 9, padding: 10, marginTop: 10 },
   infoT: { flex: 1, fontSize: 12, color: '#0D47A1', lineHeight: 17 },
   warnBox: { backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FCD34D', borderRadius: 9, padding: 10, marginTop: 8 },
   warnT: { flex: 1, fontSize: 12, color: '#92400E', lineHeight: 17 },
   warnInline: { flexDirection: 'row', gap: 5, alignItems: 'center', marginTop: 4 },
-  warnInlineT: { flex: 1, fontSize: 11.5, color: '#B45309', fontWeight: '600' },
+  warnInlineT: { flex: 1, fontSize: 12, color: '#B45309', fontWeight: '600' },
   checkRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 8 },
   checkT: { flex: 1, fontSize: 12, color: '#455A64', lineHeight: 17 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },

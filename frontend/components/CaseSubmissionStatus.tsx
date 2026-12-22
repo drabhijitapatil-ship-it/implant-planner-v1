@@ -131,7 +131,7 @@ const computePhase4 = (p: any): PhaseStatus => {
 
 const STATE_META: Record<PhaseStatus['state'], { icon: string; label: string; bg: string; border: string; fill: string; iconColor: string; textColor: string; badgeBg: string; badgeText: string }> = {
   done:        { icon: 'checkmark-circle', label: 'Done',              bg: '#F0FDF4', border: '#DCFCE7', fill: '#15803D', iconColor: '#15803D', textColor: '#166534', badgeBg: '#DCFCE7', badgeText: '#15803D' },
-  review:      { icon: 'paper-plane',      label: 'Awaiting approval', bg: '#EFF6FF', border: '#DBEAFE', fill: '#1D4ED8', iconColor: '#1D4ED8', textColor: '#1E40AF', badgeBg: '#DBEAFE', badgeText: '#1D4ED8' },
+  review:      { icon: 'paper-plane',      label: 'In review', bg: '#EFF6FF', border: '#DBEAFE', fill: '#1D4ED8', iconColor: '#1D4ED8', textColor: '#1E40AF', badgeBg: '#DBEAFE', badgeText: '#1D4ED8' },
   in_progress: { icon: 'pulse',            label: 'In progress',   bg: '#FFF8E1', border: '#FEF3C7', fill: '#EA580C', iconColor: '#EA580C', textColor: '#C2410C', badgeBg: '#FFE0B2', badgeText: '#EA580C' },
   rejected:    { icon: 'alert-circle',     label: 'Needs rework',  bg: '#FEF2F2', border: '#FEE2E2', fill: '#DC2626', iconColor: '#DC2626', textColor: '#991B1B', badgeBg: '#FEE2E2', badgeText: '#DC2626' },
   locked:      { icon: 'lock-closed',      label: 'Locked',        bg: '#F8FAFC', border: '#F1F5F9', fill: '#E2E8F0', iconColor: '#64748B', textColor: '#64748B', badgeBg: '#E2E8F0', badgeText: '#64748B' },
@@ -261,12 +261,12 @@ const s = StyleSheet.create({
   cellHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   phaseBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   phaseBadgeCompact: { paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4 },
-  phaseLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
-  phaseLabelCompact: { fontSize: 10 },
+  phaseLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
+  phaseLabelCompact: { fontSize: 11 },
   stateLabel: { fontSize: 12, fontWeight: '600', marginBottom: 6 },
-  stateLabelCompact: { fontSize: 10, marginBottom: 4 },
+  stateLabelCompact: { fontSize: 11, marginBottom: 4 },
   track: { height: 6, backgroundColor: 'rgba(0,0,0,0.06)', borderRadius: 3, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3 },
-  elapsed: { marginTop: 4, fontSize: 10, fontWeight: '700', color: '#607D8B', textAlign: 'right' },
+  elapsed: { marginTop: 4, fontSize: 11, fontWeight: '700', color: '#607D8B', textAlign: 'right' },
   nextUp: { marginTop: 10, fontSize: 12, fontStyle: 'italic', color: '#546E7A' },
 });

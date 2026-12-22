@@ -34,7 +34,7 @@ export default function TorqueWrenches() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#F5F6FA' }} testID="torque-wrenches-screen">
       <View style={[styles.head, { paddingHorizontal: 12 }]}>
-        <TouchableOpacity onPress={() => router.back()} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="wrenches-back"><Ionicons name="arrow-back" size={22} color="#263238" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => router.back()} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="wrenches-back"><Ionicons name="arrow-back" size={22} color="#263238" /></TouchableOpacity>
         <Text style={styles.title}>Torque wrench list</Text>
         {data?.can_edit && !form && <TouchableOpacity onPress={() => setForm({ ...EMPTY })} testID="wrench-add"><Text style={styles.linkText}>Add wrench</Text></TouchableOpacity>}
       </View>

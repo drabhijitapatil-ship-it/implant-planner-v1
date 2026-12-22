@@ -398,7 +398,7 @@ export default function SchedulingSettingsScreen() {
                 <Ionicons name="calendar-outline" size={22} color="#1A73E8" />
                 <Text style={s.cardTitle}>Time Slot Mode</Text>
               </View>
-              <TouchableOpacity onPress={() => setShowHelpModal(true)} style={{ padding: 4 }} data-testid="scheduling-help-btn">
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Help" hitSlop={10} onPress={() => setShowHelpModal(true)} style={{ padding: 4 }} data-testid="scheduling-help-btn">
                 <Ionicons name="help-circle-outline" size={22} color="#64748B" />
               </TouchableOpacity>
             </View>
@@ -804,12 +804,12 @@ const s = StyleSheet.create({
     marginTop: 10,
   },
   scopeBadgeText: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '700',
     color: '#1A73E8',
   },
   inheritedHint: {
-    fontSize: 11.5,
+    fontSize: 12,
     color: '#94A3B8',
     fontStyle: 'italic',
     marginTop: 6,
@@ -855,7 +855,7 @@ const s = StyleSheet.create({
     color: '#1A73E8',
   },
   modeCardDesc: {
-    fontSize: 10,
+    fontSize: 11,
     color: '#64748B',
     textAlign: 'center',
     lineHeight: 14,
@@ -932,7 +932,7 @@ const s = StyleSheet.create({
     height: 52,
   },
   inputInsideLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
     color: '#64748B',
     marginBottom: 2,
@@ -988,7 +988,7 @@ const s = StyleSheet.create({
     borderColor: '#1A73E8',
   },
   dayChipText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
     color: '#0F172A',
   },

@@ -154,7 +154,7 @@ export default function ProcedureOverviewScreen() {
     <SafeAreaView style={s.container} edges={['top']}>
       {/* Header */}
       <View style={s.header}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous"
           onPress={() => router.back()}
           style={s.headerIcon}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -167,7 +167,7 @@ export default function ProcedureOverviewScreen() {
           <Text style={s.headerTitle} numberOfLines={1} data-testid="analytics-title">Procedure Analytics</Text>
           <Text style={s.headerSub}>{scopeLabel} · <Text style={{ textTransform: 'capitalize' }}>{roleLabel}</Text></Text>
         </View>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={10}
           onPress={() => router.push('/analytics/guide?tab=overview')}
           style={[s.exportBtn, { marginLeft: 6, paddingHorizontal: 8 }]}
           testID="analytics-guide-link"
@@ -706,7 +706,7 @@ const s = StyleSheet.create({
   },
   headerIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F0F4F8', alignItems: 'center', justifyContent: 'center', marginRight: 8 },
   headerTitle: { fontSize: 17, fontWeight: '800', color: '#1A2332', letterSpacing: 0.2 },
-  headerSub: { fontSize: 11, color: '#78909C', marginTop: 2 },
+  headerSub: { fontSize: 12, color: '#78909C', marginTop: 2 },
   exportBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     borderWidth: 1.5, borderColor: '#1E88E5',
@@ -722,7 +722,7 @@ const s = StyleSheet.create({
     borderWidth: 1, borderColor: '#E1E7EF',
   },
   filterRow: { flexDirection: 'row' },
-  filterLabel: { fontSize: 11, fontWeight: '700', color: '#546E7A', letterSpacing: 0.4, marginBottom: 4, textTransform: 'uppercase' },
+  filterLabel: { fontSize: 12, fontWeight: '700', color: '#546E7A', letterSpacing: 0.4, marginBottom: 4, textTransform: 'uppercase' },
   filterInput: {
     borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10,
     paddingHorizontal: 12, paddingVertical: 10,
@@ -743,7 +743,7 @@ const s = StyleSheet.create({
     borderRadius: 999, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FAFCFF',
   },
   typeChipActive: { borderColor: '#1E88E5', backgroundColor: '#E3F2FD' },
-  typeChipTxt: { fontSize: 11, color: '#546E7A', fontWeight: '600' },
+  typeChipTxt: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
   typeChipTxtActive: { color: '#1565C0', fontWeight: '700' },
   clearChip: { borderColor: '#F8C9C2', backgroundColor: '#FFEBEE' },
   applyBtn: {
@@ -776,7 +776,7 @@ const s = StyleSheet.create({
     alignItems: 'flex-start',
   },
   kpiVal: { fontSize: 20, fontWeight: '800', letterSpacing: 0.2 },
-  kpiLbl: { fontSize: 11, color: '#78909C', marginTop: 2, letterSpacing: 0.3 },
+  kpiLbl: { fontSize: 12, color: '#78909C', marginTop: 2, letterSpacing: 0.3 },
 
   cohortCard: {
     marginTop: 14, marginHorizontal: 14,
@@ -786,11 +786,11 @@ const s = StyleSheet.create({
   },
   cohortHeader: { fontSize: 12, fontWeight: '800', color: '#01579B', letterSpacing: 0.3 },
   cohortStat: { flexGrow: 1, flexBasis: '46%', backgroundColor: '#FFF', borderRadius: 10, padding: 10 },
-  cohortLbl: { fontSize: 10, color: '#546E7A', letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 4 },
+  cohortLbl: { fontSize: 11, color: '#546E7A', letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 4 },
   cohortYou: { fontSize: 16, fontWeight: '800', color: '#01579B' },
-  cohortVs: { fontSize: 10, color: '#90A4AE' },
+  cohortVs: { fontSize: 11, color: '#90A4AE' },
   cohortPeer: { fontSize: 13, fontWeight: '700', color: '#78909C' },
-  cohortDelta: { marginTop: 2, fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
+  cohortDelta: { marginTop: 2, fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
 
   sectionHeader: {
     marginTop: 20, marginHorizontal: 14, marginBottom: 6,
@@ -810,7 +810,7 @@ const s = StyleSheet.create({
   },
   tRow: { flexDirection: 'row', paddingHorizontal: 10, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' },
   tHeaderRow: { backgroundColor: '#F5F7FB' },
-  tHeaderTxt: { fontSize: 10, fontWeight: '800', color: '#546E7A', letterSpacing: 0.4, textTransform: 'uppercase' },
+  tHeaderTxt: { fontSize: 11, fontWeight: '800', color: '#546E7A', letterSpacing: 0.4, textTransform: 'uppercase' },
   tCell: { fontSize: 12, color: '#1A2332' },
   tCellType: { flex: 2.2, paddingRight: 4 },
   tCellNum: { flex: 1, textAlign: 'right' },
@@ -821,7 +821,7 @@ const s = StyleSheet.create({
     borderRadius: 12, padding: 12,
     borderWidth: 1, borderColor: '#FFE082',
   },
-  clinicalHeader: { fontSize: 11, fontWeight: '800', color: '#E65100', letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 8 },
+  clinicalHeader: { fontSize: 12, fontWeight: '800', color: '#E65100', letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 8 },
   clinicalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#FFECB3' },
   clinicalType: { fontSize: 12, color: '#5D4037', flex: 1, marginRight: 8, fontWeight: '600' },
   clinicalMetrics: { flexDirection: 'row', gap: 12 },
@@ -835,11 +835,11 @@ const s = StyleSheet.create({
   },
   mixType: { fontSize: 12, fontWeight: '700', color: '#1A2332', marginBottom: 6 },
   mixBar: { flexDirection: 'row', height: 22, borderRadius: 6, overflow: 'hidden', backgroundColor: '#ECEFF1' },
-  mixSegTxt: { color: '#FFF', fontSize: 10, fontWeight: '700' },
+  mixSegTxt: { color: '#FFF', fontSize: 11, fontWeight: '700' },
   mixLegend: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
   mixLegendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   mixLegendDot: { width: 8, height: 8, borderRadius: 4 },
-  mixLegendTxt: { fontSize: 11, color: '#546E7A' },
+  mixLegendTxt: { fontSize: 12, color: '#546E7A' },
 
   trendCard: {
     marginHorizontal: 14,
@@ -852,22 +852,22 @@ const s = StyleSheet.create({
 
   footerNote: {
     marginTop: 16, marginHorizontal: 14,
-    fontSize: 10, color: '#90A4AE',
+    fontSize: 11, color: '#90A4AE',
     fontStyle: 'italic', textAlign: 'center', lineHeight: 15,
   },
 
   drillWrap: { padding: 12, backgroundColor: '#F5F7FB', borderTopWidth: 1, borderTopColor: '#E1E7EF' },
   drillEmpty: { color: '#B0BEC5', fontStyle: 'italic', textAlign: 'center', padding: 12 },
   drillBlock: { backgroundColor: '#FFF', borderRadius: 8, padding: 10, marginBottom: 8, borderWidth: 1, borderColor: '#E1E7EF' },
-  drillHead: { fontSize: 11, fontWeight: '800', color: '#1565C0', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 6 },
+  drillHead: { fontSize: 12, fontWeight: '800', color: '#1565C0', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 6 },
   drillLine: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' },
   drillLbl: { fontSize: 12, color: '#37474F', flex: 1 },
   drillVal: { fontSize: 12, color: '#546E7A', fontWeight: '700' },
   drillLine2: { fontSize: 12, color: '#37474F', marginTop: 3 },
   gridCell: { width: 90, minHeight: 42, borderWidth: 1, borderColor: '#F0F4F8', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   gridHead: { backgroundColor: '#F5F7FB' },
-  gridHeadTxt: { fontSize: 10, fontWeight: '800', color: '#546E7A', textAlign: 'center' },
-  gridRowLbl: { fontSize: 11, fontWeight: '700', color: '#1A2332', textAlign: 'center' },
+  gridHeadTxt: { fontSize: 11, fontWeight: '800', color: '#546E7A', textAlign: 'center' },
+  gridRowLbl: { fontSize: 12, fontWeight: '700', color: '#1A2332', textAlign: 'center' },
   gridVal: { fontSize: 12, fontWeight: '800', color: '#1A2332' },
-  gridN: { fontSize: 9, color: '#90A4AE' },
+  gridN: { fontSize: 11, color: '#90A4AE' },
 });

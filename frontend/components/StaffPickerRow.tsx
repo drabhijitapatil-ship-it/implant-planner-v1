@@ -126,5 +126,5 @@ const styles = StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: '#EEF2F6' },
   itemSel: { backgroundColor: '#E3F2FD' },
   itemName: { fontSize: 14, color: '#263238', fontWeight: '600' },
-  itemSub: { fontSize: 11, color: '#78909C', marginTop: 1 },
+  itemSub: { fontSize: 12, color: '#78909C', marginTop: 1 },
 });

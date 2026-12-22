@@ -176,7 +176,7 @@ export default function AskImplanrAI() {
             testID="ai-input"
             data-testid="ai-input"
           />
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send" hitSlop={10}
             style={[s.sendBtn, (!input.trim() || loading) && { opacity: 0.5 }]}
             onPress={() => send()}
             disabled={!input.trim() || loading}
@@ -256,7 +256,7 @@ const s = StyleSheet.create({
   modalCard: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '70%', paddingBottom: 12 },
   modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
   modalTitle: { fontSize: 16, fontWeight: '700', color: '#01579B' },
-  scopeBrandHeader: { fontSize: 11, fontWeight: '700', color: '#607D8B', textTransform: 'uppercase', letterSpacing: 0.5, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
+  scopeBrandHeader: { fontSize: 12, fontWeight: '700', color: '#607D8B', textTransform: 'uppercase', letterSpacing: 0.5, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
   scopeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' },
   scopeRowActive: { backgroundColor: '#E1F5FE' },
   scopeRowText: { fontSize: 14, color: '#263238' },

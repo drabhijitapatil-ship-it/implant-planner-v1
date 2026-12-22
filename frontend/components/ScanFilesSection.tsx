@@ -145,7 +145,7 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
             <Text style={s.fileMeta}>{fmtBytes(f.size)} · {f.uploaded_by_name || ''} · {String(f.uploaded_at || '').slice(0, 10)}</Text>
           </TouchableOpacity>
           {canEdit ? (
-            <TouchableOpacity onPress={() => remove(f)} style={s.iconBtn} testID={`scan-file-remove-${f.file_id}`}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10} onPress={() => remove(f)} style={s.iconBtn} testID={`scan-file-remove-${f.file_id}`}>
               <Ionicons name="trash-outline" size={18} color="#C62828" />
             </TouchableOpacity>
           ) : null}
@@ -160,7 +160,7 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
               <View style={s.track}><View style={[s.fill, { width: `${Math.round(u.progress * 100)}%` }]} /></View>
             )}
           </View>
-          {u.error ? <TouchableOpacity onPress={() => setUploads((x) => x.filter((y) => y.name !== u.name))} style={s.iconBtn}><Ionicons name="close" size={18} color="#999" /></TouchableOpacity> : <Text style={s.fileMeta}>{Math.round(u.progress * 100)}%</Text>}
+          {u.error ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setUploads((x) => x.filter((y) => y.name !== u.name))} style={s.iconBtn}><Ionicons name="close" size={18} color="#999" /></TouchableOpacity> : <Text style={s.fileMeta}>{Math.round(u.progress * 100)}%</Text>}
         </View>
       ))}
       {canEdit ? (
@@ -176,14 +176,14 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
         {editingLink ? (
           <>
             <TextInput style={s.linkInput} value={link} onChangeText={setLink} placeholder="Medit Link / 3Shape Communicate / iTero / Drive URL" placeholderTextColor="#999" autoCapitalize="none" autoCorrect={false} testID="scan-link-input" />
-            <TouchableOpacity onPress={saveLink} style={s.iconBtn} disabled={savingLink} testID="scan-link-save">{savingLink ? <ActivityIndicator size="small" /> : <Ionicons name="checkmark" size={20} color="#2E7D32" />}</TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Confirm" hitSlop={10} onPress={saveLink} style={s.iconBtn} disabled={savingLink} testID="scan-link-save">{savingLink ? <ActivityIndicator size="small" /> : <Ionicons name="checkmark" size={20} color="#2E7D32" />}</TouchableOpacity>
           </>
         ) : (
           <>
             <TouchableOpacity style={{ flex: 1 }} onPress={() => data.scan_portal_link && Linking.openURL(data.scan_portal_link)} disabled={!data.scan_portal_link}>
               <Text style={[s.fileName, !data.scan_portal_link && { color: '#999', fontWeight: '400' }]} numberOfLines={1}>{data.scan_portal_link || 'No scanner portal link'}</Text>
             </TouchableOpacity>
-            {canEdit ? <TouchableOpacity onPress={() => setEditingLink(true)} style={s.iconBtn} testID="scan-link-edit"><Ionicons name="create-outline" size={18} color="#1565C0" /></TouchableOpacity> : null}
+            {canEdit ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" hitSlop={10} onPress={() => setEditingLink(true)} style={s.iconBtn} testID="scan-link-edit"><Ionicons name="create-outline" size={18} color="#1565C0" /></TouchableOpacity> : null}
           </>
         )}
       </View>
@@ -229,7 +229,7 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
             <View style={s.head}>
               <Text style={s.title}>Email lab</Text>
               <View style={{ flex: 1 }} />
-              <TouchableOpacity onPress={() => setLabsOpen(false)} style={s.iconBtn}><Ionicons name="close" size={22} color="#666" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setLabsOpen(false)} style={s.iconBtn}><Ionicons name="close" size={22} color="#666" /></TouchableOpacity>
             </View>
             <Text style={s.hint}>The lab receives the secure link (slip + files). Labs are managed by the Implant In-Charge.</Text>
             <ScrollView style={{ maxHeight: 320 }}>
@@ -256,10 +256,10 @@ const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   title: { fontSize: 14, fontWeight: '700', color: '#1565C0' },
   count: { marginLeft: 'auto', fontSize: 12, fontWeight: '700', color: '#1565C0', backgroundColor: '#E3F2FD', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 },
-  hint: { fontSize: 11, color: '#78909C', marginBottom: 8, lineHeight: 15 },
+  hint: { fontSize: 12, color: '#78909C', marginBottom: 8, lineHeight: 15 },
   fileRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFF', borderRadius: 10, padding: 10, marginBottom: 6, minHeight: 50, borderWidth: 1, borderColor: '#ECEFF1' },
   fileName: { fontSize: 13, fontWeight: '600', color: '#222' },
-  fileMeta: { fontSize: 11, color: '#78909C', marginTop: 2 },
+  fileMeta: { fontSize: 12, color: '#78909C', marginTop: 2 },
   iconBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   track: { height: 6, backgroundColor: '#E3F2FD', borderRadius: 3, marginTop: 6, overflow: 'hidden' },
   fill: { height: 6, backgroundColor: '#1565C0' },
@@ -268,7 +268,7 @@ const s = StyleSheet.create({
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, backgroundColor: '#FFF', borderRadius: 10, paddingHorizontal: 10, minHeight: 46, borderWidth: 1, borderColor: '#ECEFF1' },
   linkInput: { flex: 1, fontSize: 13, color: '#222', paddingVertical: 8 },
   shareBox: { marginTop: 12, backgroundColor: '#EDE7F6', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: '#D1C4E9' },
-  shareUrl: { fontSize: 11, color: '#4527A0', marginBottom: 6 },
+  shareUrl: { fontSize: 12, color: '#4527A0', marginBottom: 6 },
   btnRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   smallBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, minHeight: 36, borderRadius: 18, backgroundColor: '#FFF' },
   smallTxt: { fontSize: 12, fontWeight: '700', color: '#4527A0' },

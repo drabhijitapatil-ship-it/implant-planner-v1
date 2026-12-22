@@ -86,8 +86,8 @@ export default function EthicsEditor() {
                     <Text style={u.strong} numberOfLines={1}>{letter.filename || 'Approval letter uploaded'}</Text>
                     {!!letter.uploaded_by && <Text style={u.kv}>by {letter.uploaded_by} · {String(letter.uploaded_at || '').slice(0, 10)}</Text>}
                   </View>
-                  {canViewLetter && <TouchableOpacity onPress={openLetter} style={{ padding: 8 }} testID="iec-letter-open"><Ionicons name="eye-outline" size={20} color={RC.primary} /></TouchableOpacity>}
-                  <TouchableOpacity onPress={removeLetter} style={{ padding: 8 }} testID="iec-letter-remove"><Ionicons name="trash-outline" size={20} color={RC.red} /></TouchableOpacity>
+                  {canViewLetter && <TouchableOpacity accessibilityRole="button" accessibilityLabel="View" hitSlop={10} onPress={openLetter} style={{ padding: 8 }} testID="iec-letter-open"><Ionicons name="eye-outline" size={20} color={RC.primary} /></TouchableOpacity>}
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10} onPress={removeLetter} style={{ padding: 8 }} testID="iec-letter-remove"><Ionicons name="trash-outline" size={20} color={RC.red} /></TouchableOpacity>
                 </View>
               ) : (
                 <PrimaryButton label="Upload approval letter" variant="outline" icon="cloud-upload-outline" onPress={uploadLetter} loading={uploading} testID="iec-letter-upload" />

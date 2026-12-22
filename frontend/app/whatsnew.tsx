@@ -67,7 +67,7 @@ export default function WhatsNewScreen() {
       {/* Header Block */}
       <View style={styles.headerContainer}>
         {isHistory ? (
-          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} style={styles.backButton} onPress={() => router.back()}>
             <Ionicons name="arrow-back" size={24} color="#0F172A" />
           </TouchableOpacity>
         ) : (

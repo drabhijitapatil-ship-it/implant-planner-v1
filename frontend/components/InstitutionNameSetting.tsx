@@ -69,5 +69,5 @@ const styles = StyleSheet.create({
   btn: { backgroundColor: '#1565C0', borderRadius: 10, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
   btnDisabled: { backgroundColor: '#B0BEC5' },
   btnText: { color: '#FFF', fontWeight: '700' },
-  hint: { fontSize: 11, color: '#78909C', marginTop: 6 },
+  hint: { fontSize: 12, color: '#78909C', marginTop: 6 },
 });

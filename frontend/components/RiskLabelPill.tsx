@@ -31,5 +31,5 @@ const styles = StyleSheet.create({
   dot: { width: 9, height: 9, borderRadius: 5 },
   dotCompact: { width: 7, height: 7, borderRadius: 4 },
   text: { fontSize: 13, fontWeight: '700', letterSpacing: 0.2, flexShrink: 1 },
-  textCompact: { fontSize: 11 },
+  textCompact: { fontSize: 12 },
 });

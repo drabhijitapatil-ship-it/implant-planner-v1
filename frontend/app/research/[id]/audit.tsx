@@ -123,7 +123,7 @@ const s = StyleSheet.create({
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginHorizontal: 14, marginTop: 12 },
   row: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '#FFF', marginHorizontal: 14, marginTop: 8, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: RC.border },
   iconWrap: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
-  when: { fontSize: 11, color: RC.muted, fontWeight: '600' },
+  when: { fontSize: 12, color: RC.muted, fontWeight: '600' },
   changes: { marginTop: 8, backgroundColor: RC.bg, borderRadius: 8, padding: 8 },
   reason: { fontSize: 12, color: RC.text, fontStyle: 'italic', marginBottom: 4 },
   changeTxt: { fontSize: 12, color: RC.text, lineHeight: 17 },

@@ -108,5 +108,5 @@ const s = StyleSheet.create({
   tplOn: { borderColor: RC.primary, backgroundColor: RC.primarySoft },
   tplName: { fontSize: 14, fontWeight: '700', color: RC.text },
   tplDesc: { fontSize: 12, color: RC.sub, marginTop: 2, lineHeight: 17 },
-  tplMeta: { fontSize: 11, color: RC.muted, marginTop: 4 },
+  tplMeta: { fontSize: 12, color: RC.muted, marginTop: 4 },
 });

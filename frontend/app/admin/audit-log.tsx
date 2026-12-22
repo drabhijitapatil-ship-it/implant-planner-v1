@@ -252,7 +252,7 @@ export default function AuditLogScreen() {
                 <View style={styles.badge}><Text style={styles.badgeText}>{activeFilterCount}</Text></View>
               )}
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Download" hitSlop={10}
               style={styles.iconBtn}
               onPress={exportCsv}
               disabled={exportBusy}
@@ -305,7 +305,7 @@ export default function AuditLogScreen() {
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Filter audit log</Text>
-              <TouchableOpacity onPress={() => setFilterOpen(false)} testID="audit-filter-close">
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setFilterOpen(false)} testID="audit-filter-close">
                 <Ionicons name="close" size={22} color="#607D8B" />
               </TouchableOpacity>
             </View>
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 12, color: '#607D8B', marginTop: 2 },
   iconBtn: { padding: 10, borderRadius: 10, backgroundColor: '#E3F2FD' },
   badge: { position: 'absolute', top: -4, right: -4, backgroundColor: '#E65100', borderRadius: 999, minWidth: 16, height: 16, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { color: '#FFF', fontSize: 10, fontWeight: '800' },
+  badgeText: { color: '#FFF', fontSize: 11, fontWeight: '800' },
   activeFiltersBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#E3F2FD' },
   activeFiltersText: { flex: 1, fontSize: 12.5, fontWeight: '600', color: '#1565C0' },
   clearText: { fontSize: 12.5, fontWeight: '700', color: '#E65100' },
@@ -419,10 +419,10 @@ const styles = StyleSheet.create({
   rowTitleLine: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
   rowAction: { fontSize: 13.5, fontWeight: '800', color: '#0D47A1', textTransform: 'capitalize', flex: 1 },
   outcomePill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, borderWidth: 1 },
-  outcomeText: { fontSize: 10.5, fontWeight: '800', letterSpacing: 0.3, textTransform: 'uppercase' },
+  outcomeText: { fontSize: 11, fontWeight: '800', letterSpacing: 0.3, textTransform: 'uppercase' },
   rowSub: { fontSize: 12.5, color: '#37474F', fontWeight: '600' },
-  rowMeta: { fontSize: 11.5, color: '#546E7A', marginTop: 2 },
-  rowWhen: { fontSize: 11, color: '#90A4AE', marginTop: 4 },
+  rowMeta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  rowWhen: { fontSize: 12, color: '#90A4AE', marginTop: 4 },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(13,71,161,0.35)', justifyContent: 'flex-end' },
   modalSheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, maxHeight: '85%' },
   modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
   userRowActive: { backgroundColor: '#E3F2FD' },
   userRowText: { fontSize: 13, color: '#37474F', fontWeight: '600' },
   userRowTextActive: { color: '#0D47A1' },
-  userRoleText: { fontSize: 11, color: '#78909C', fontWeight: '500' },
+  userRoleText: { fontSize: 12, color: '#78909C', fontWeight: '500' },
   input: { borderWidth: 1.5, borderColor: '#D0DCE8', borderRadius: 10, padding: 12, fontSize: 14, backgroundColor: '#F8FAFC', marginTop: 4 },
   modalFooter: { flexDirection: 'row', gap: 10, marginTop: 14 },
   modalBtn: { flex: 1, paddingVertical: 12, borderRadius: 10, alignItems: 'center' },

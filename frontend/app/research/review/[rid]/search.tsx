@@ -98,7 +98,7 @@ export default function SearchScreen() {
                 <View style={u.row}>
                   <TextInput style={[u.input, { flex: 1 }]} value={b.name} editable={editable} onChangeText={t => setBlocks(bs => bs.map(x => (x.id === b.id ? { ...x, name: t } : x)))} />
                   {editable && <SmallBtn label={b.not ? 'NOT' : 'AND'} color={b.not ? RC.red : RC.primary} onPress={() => setBlocks(bs => bs.map(x => (x.id === b.id ? { ...x, not: !x.not } : x)))} />}
-                  {editable && <TouchableOpacity onPress={() => setBlocks(bs => bs.filter(x => x.id !== b.id))} style={{ padding: 6 }}><Ionicons name="trash-outline" size={18} color={RC.muted} /></TouchableOpacity>}
+                  {editable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10} onPress={() => setBlocks(bs => bs.filter(x => x.id !== b.id))} style={{ padding: 6 }}><Ionicons name="trash-outline" size={18} color={RC.muted} /></TouchableOpacity>}
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                   {b.terms.map((t: any, ti: number) => (
@@ -113,7 +113,7 @@ export default function SearchScreen() {
                     <View style={[u.row, { marginTop: 8 }]}>
                       <TextInput style={[u.input, { flex: 1 }]} value={termText[b.id] || ''} onChangeText={t => setTermText(x => ({ ...x, [b.id]: t }))} placeholder="Add a term (use * for truncation)" placeholderTextColor={RC.muted}
                         onSubmitEditing={() => addTerm(b.id)} testID={`sr-term-${bi}`} />
-                      <TouchableOpacity onPress={() => addTerm(b.id)} style={{ padding: 8 }}><Ionicons name="add-circle" size={26} color={RC.primary} /></TouchableOpacity>
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" hitSlop={10} onPress={() => addTerm(b.id)} style={{ padding: 8 }}><Ionicons name="add-circle" size={26} color={RC.primary} /></TouchableOpacity>
                     </View>
                     <PillSelect options={TERM_TYPES} value={termType[b.id] || 'free'} onChange={v => setTermType(x => ({ ...x, [b.id]: v }))} />
                     <Text style={u.hint}>Long-press a term to remove it.</Text>
@@ -164,7 +164,7 @@ export default function SearchScreen() {
                   {!!r.why && <Text style={[u.kv, { color: RC.amber }]}>{r.why}</Text>}
                   {isOpen && tr && (
                     <View style={{ marginTop: 8 }}>
-                      <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 11, color: RC.text, backgroundColor: '#F5F7FA', padding: 8, borderRadius: 8 }}>{tr.query || '(build the strategy first)'}</Text>
+                      <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, color: RC.text, backgroundColor: '#F5F7FA', padding: 8, borderRadius: 8 }}>{tr.query || '(build the strategy first)'}</Text>
                       {tr.warnings.map((w: string, i: number) => <Text key={i} style={[u.kv, { color: RC.amber }]}>⚠ {w}</Text>)}
                       <View style={[u.row, { flexWrap: 'wrap' }]}>
                         <SmallBtn label="Copy" icon="copy-outline" onPress={() => copy(tr.query)} />
@@ -183,7 +183,7 @@ export default function SearchScreen() {
             <Card testID="sr-guided-card">
               <SectionTitle title={`Guided: ${guided.label}`} icon="open-outline" />
               {guided.steps.map((s: string, i: number) => <Text key={i} style={[u.kv, { marginBottom: 4 }]}>{i + 1}. {s}</Text>)}
-              <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 11, backgroundColor: '#F5F7FA', padding: 8, borderRadius: 8, marginTop: 6 }}>{guided.query}</Text>
+              <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, backgroundColor: '#F5F7FA', padding: 8, borderRadius: 8, marginTop: 6 }}>{guided.query}</Text>
               {guided.warnings.map((w: string, i: number) => <Text key={i} style={[u.kv, { color: RC.amber }]}>⚠ {w}</Text>)}
               <View style={[u.row, { flexWrap: 'wrap' }]}>
                 <SmallBtn label="Copy string" icon="copy-outline" onPress={() => copy(guided.query)} />
@@ -203,7 +203,7 @@ export default function SearchScreen() {
                 <View style={u.row}>
                   <Text style={{ flex: 1, fontWeight: '700', color: RC.text }}>{data.sources?.[r.source]?.label || r.source} · {String(r.run_at).slice(0, 10)}</Text>
                   <Text style={u.kv}>{r.n_found} found · {r.n_imported} imported</Text>
-                  {editable && <TouchableOpacity onPress={() => removeRun(r)} style={{ padding: 6 }}><Ionicons name="trash-outline" size={16} color={RC.muted} /></TouchableOpacity>}
+                  {editable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10} onPress={() => removeRun(r)} style={{ padding: 6 }}><Ionicons name="trash-outline" size={16} color={RC.muted} /></TouchableOpacity>}
                 </View>
                 <Text style={u.kv}>{r.route_label} · by {r.by}{r.truncated ? ' · capped' : ''}</Text>
               </View>

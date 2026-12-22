@@ -48,7 +48,7 @@ function RegisterScreen() {
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
-          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} style={styles.backBtn} onPress={() => router.back()}>
             <Ionicons name="arrow-back" size={22} color="#1565C0" />
           </TouchableOpacity>
 
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     alignSelf: "flex-start",
   },
-  tagText: { fontSize: 11, fontWeight: "700" },
+  tagText: { fontSize: 12, fontWeight: "700" },
   cardTitle: { fontSize: 19, fontWeight: "800", color: "#0A2540", marginBottom: 8 },
   cardDesc: { fontSize: 14, color: "#64748B", lineHeight: 21, marginBottom: 18 },
   cardFooter: { flexDirection: "row", alignItems: "center", gap: 6 },

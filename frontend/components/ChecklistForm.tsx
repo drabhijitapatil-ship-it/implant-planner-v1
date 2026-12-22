@@ -176,7 +176,7 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
                           ? `${(file.size / 1024 / 1024).toFixed(1)} MB`
                           : `${Math.round(file.size / 1024)} KB`}
                       </Text>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10}
                         onPress={() => handleDeleteFile(item.id, file.filename, file.original_name)}
                         style={styles.deleteFileBtn}
                         data-testid={`delete-file-${file.filename}`}
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   checkboxChecked: { backgroundColor: '#4CAF50', borderColor: '#4CAF50' },
   labelContainer: { flex: 1 },
   checkboxLabel: { fontSize: 14, color: '#1A1A1A' },
-  uploadHint: { fontSize: 11, color: '#1565C0', marginTop: 2, fontStyle: 'italic' },
+  uploadHint: { fontSize: 12, color: '#1565C0', marginTop: 2, fontStyle: 'italic' },
   fileSection: {
     marginLeft: 36, marginBottom: 8, marginTop: 4,
   },
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F8FF', borderRadius: 8, padding: 8, marginBottom: 4,
   },
   fileName: { flex: 1, fontSize: 12, color: '#333', fontWeight: '500' },
-  fileSize: { fontSize: 10, color: '#999' },
+  fileSize: { fontSize: 11, color: '#999' },
   deleteFileBtn: { padding: 2 },
   uploadBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',

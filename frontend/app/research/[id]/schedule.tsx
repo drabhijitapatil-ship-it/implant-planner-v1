@@ -137,6 +137,6 @@ export default function ScheduleEditor() {
 }
 
 const s = StyleSheet.create({
-  help: { marginHorizontal: 14, marginTop: 14, fontSize: 11, color: RC.sub, lineHeight: 16 },
+  help: { marginHorizontal: 14, marginTop: 14, fontSize: 12, color: RC.sub, lineHeight: 16 },
   varRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#F0F3F7', minHeight: 48 },
 });

@@ -204,7 +204,7 @@ const s = StyleSheet.create({
   badgeText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
   cardTitle: { fontSize: 13, fontWeight: '700', color: '#263238', flex: 1 },
   label: { fontSize: 12, fontWeight: '700', color: '#37474F', marginTop: 8, marginBottom: 4 },
-  hint: { fontSize: 11, color: '#78909C', marginBottom: 4 },
+  hint: { fontSize: 12, color: '#78909C', marginBottom: 4 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { borderWidth: 1, borderColor: '#B0BEC5', borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#FFF' },
   chipText: { fontSize: 12, color: '#37474F' },

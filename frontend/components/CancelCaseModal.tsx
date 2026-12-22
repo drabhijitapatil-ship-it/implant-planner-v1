@@ -64,7 +64,7 @@ export default function CancelCaseModal({
               <Text style={s.title}>Cancel this case?</Text>
               {patientName ? <Text style={s.subtitle} numberOfLines={1}>{patientName}</Text> : null}
             </View>
-            <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} testID="cancel-case-close">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} testID="cancel-case-close">
               <Ionicons name="close" size={22} color="#546E7A" />
             </TouchableOpacity>
           </View>
@@ -142,7 +142,7 @@ const s = StyleSheet.create({
     backgroundColor: '#FAFCFF',
   },
   textarea: { minHeight: 80, textAlignVertical: 'top' },
-  helper: { fontSize: 11, color: '#90A4AE', marginTop: 6 },
+  helper: { fontSize: 12, color: '#90A4AE', marginTop: 6 },
   footer: { flexDirection: 'row', gap: 10, marginTop: 18 },
   backBtn: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 10, borderWidth: 1, borderColor: '#CFD8DC' },
   backTxt: { fontSize: 14, fontWeight: '700', color: '#455A64' },

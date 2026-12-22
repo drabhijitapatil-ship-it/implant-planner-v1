@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
   },
   textInputWrapper: { flex: 1, paddingLeft: 12, justifyContent: "center" },
   inputLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: "#718096",
     textTransform: "uppercase",

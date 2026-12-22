@@ -332,7 +332,7 @@ export default function StudentDrillDown() {
                       
                       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 6 }}>
                         <Ionicons name="calendar-outline" size={12} color="#1565C0" />
-                        <Text style={{ fontSize: 11, color: "#546E7A", marginLeft: 4 }}>
+                        <Text style={{ fontSize: 12, color: "#546E7A", marginLeft: 4 }}>
                           {p.procedure_date
                             ? (() => { try { return format(new Date(p.procedure_date), 'MMM dd, yyyy'); } catch { return p.procedure_date; } })()
                             : p.created_at
@@ -342,7 +342,7 @@ export default function StudentDrillDown() {
                         </Text>
                         <Text style={{ marginHorizontal: 6, color: "#CFD8DC" }}>|</Text>
                         <Ionicons name="time-outline" size={12} color="#1565C0" />
-                        <Text style={{ fontSize: 11, color: "#546E7A", marginLeft: 4 }}>
+                        <Text style={{ fontSize: 12, color: "#546E7A", marginLeft: 4 }}>
                           {p.procedure_time || "N/A"}
                         </Text>
                       </View>
@@ -472,13 +472,13 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, alignSelf: 'flex-start',
     paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999,
   },
-  headerDeptText: { fontSize: 11, color: '#37474F', fontWeight: '600' },
+  headerDeptText: { fontSize: 12, color: '#37474F', fontWeight: '600' },
   nudgeBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999,
     backgroundColor: '#1565C0',
   },
-  nudgeBtnText: { fontSize: 11, fontWeight: '800', color: '#FFF', letterSpacing: 0.3 },
+  nudgeBtnText: { fontSize: 12, fontWeight: '800', color: '#FFF', letterSpacing: 0.3 },
 
   kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingTop: 16 },
   kpiTile: {
@@ -488,7 +488,7 @@ const s = StyleSheet.create({
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 3, elevation: 1,
   },
   kpiValue: { fontSize: 22, fontWeight: '800' },
-  kpiLabel: { fontSize: 11, color: '#546E7A', fontWeight: '600', letterSpacing: 0.3 },
+  kpiLabel: { fontSize: 12, color: '#546E7A', fontWeight: '600', letterSpacing: 0.3 },
 
   section: { paddingHorizontal: 16, marginTop: 18 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
@@ -503,7 +503,7 @@ const s = StyleSheet.create({
   phaseBarOuter: { width: 22, height: 80, backgroundColor: '#ECEFF1', borderRadius: 6, justifyContent: 'flex-end', overflow: 'hidden' },
   phaseBarInner: { width: '100%' },
   phaseVal: { fontSize: 14, fontWeight: '800' },
-  phaseLbl: { fontSize: 10, color: '#90A4AE', fontWeight: '600' },
+  phaseLbl: { fontSize: 11, color: '#90A4AE', fontWeight: '600' },
 
   sparkRow: {
     flexDirection: 'row', justifyContent: 'space-between',
@@ -513,8 +513,8 @@ const s = StyleSheet.create({
   sparkCol: { flex: 1, alignItems: 'center', gap: 3 },
   sparkBarOuter: { width: 18, height: 60, backgroundColor: '#E3F2FD', borderRadius: 4, justifyContent: 'flex-end', overflow: 'hidden' },
   sparkBarInner: { width: '100%', backgroundColor: '#1A73E8', borderTopLeftRadius: 4, borderTopRightRadius: 4 },
-  sparkVal: { fontSize: 11, fontWeight: '700', color: '#0D47A1' },
-  sparkLbl: { fontSize: 9, color: '#90A4AE', fontWeight: '600' },
+  sparkVal: { fontSize: 12, fontWeight: '700', color: '#0D47A1' },
+  sparkLbl: { fontSize: 11, color: '#90A4AE', fontWeight: '600' },
 
   filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 },
   filterPill: {
@@ -522,7 +522,7 @@ const s = StyleSheet.create({
     borderRadius: 999, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FFF',
   },
   filterPillActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  filterPillText: { fontSize: 11, fontWeight: '700', color: '#546E7A', letterSpacing: 0.2 },
+  filterPillText: { fontSize: 12, fontWeight: '700', color: '#546E7A', letterSpacing: 0.2 },
   filterPillTextActive: { color: '#FFF' },
 
   searchWrap: {
@@ -562,5 +562,5 @@ const s = StyleSheet.create({
   caseStatusText: { fontSize: 12, fontWeight: '700' },
   caseTitle: { fontSize: 16, fontWeight: '700', color: '#0D47A1' },
   caseMeta: { fontSize: 13, color: '#546E7A', marginTop: 2 },
-  caseMetaSub: { fontSize: 10, color: '#90A4AE', marginTop: 1 },
+  caseMetaSub: { fontSize: 11, color: '#90A4AE', marginTop: 1 },
 });

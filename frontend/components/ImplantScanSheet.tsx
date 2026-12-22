@@ -282,7 +282,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
               <Text style={st.title}>Implant box code</Text>
               <Text style={st.subtitle}>{positionLabel}</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={st.closeBtn} testID="trace-close"><Ionicons name="close" size={22} color="#37474F" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose} style={st.closeBtn} testID="trace-close"><Ionicons name="close" size={22} color="#37474F" /></TouchableOpacity>
           </View>
 
           {mode === 'scan' && canUseCamera ? (
@@ -368,7 +368,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
                   {uploading ? <ActivityIndicator size="small" color="#1565C0" /> : <Text style={st.pickBtnText}>{data.label_photo ? 'Replace photo' : 'Add photo'}</Text>}
                 </TouchableOpacity>
                 {!!data.label_photo && (
-                  <TouchableOpacity onPress={() => update({ label_photo: undefined, label_photo_name: undefined })} style={st.closeBtn}><Ionicons name="trash-outline" size={18} color="#D32F2F" /></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10} onPress={() => update({ label_photo: undefined, label_photo_name: undefined })} style={st.closeBtn}><Ionicons name="trash-outline" size={18} color="#D32F2F" /></TouchableOpacity>
                 )}
               </View>
 
@@ -391,7 +391,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
               <View style={[st.sheet, { maxHeight: '75%' }]} testID="trace-catalog-picker">
                 <View style={st.header}>
                   <Text style={st.title}>Select implant system</Text>
-                  <TouchableOpacity onPress={() => setPickerOpen(false)} style={st.closeBtn}><Ionicons name="close" size={22} color="#37474F" /></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setPickerOpen(false)} style={st.closeBtn}><Ionicons name="close" size={22} color="#37474F" /></TouchableOpacity>
                 </View>
                 <TextInput style={st.input} placeholder="Search brand or system" placeholderTextColor="#9AA5B1" value={catalogFilter} onChangeText={setCatalogFilter} testID="trace-catalog-search" />
                 <ScrollView style={{ marginTop: 8 }}>
@@ -436,7 +436,7 @@ const st = StyleSheet.create({
   modelBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#E3F2FD', borderRadius: 12, padding: 12, marginBottom: 12 },
   modelText: { fontSize: 15, fontWeight: '600', color: '#0D47A1' },
   modelMissing: { color: '#E65100', fontWeight: '500' },
-  learned: { fontSize: 11, color: '#2E7D32', marginTop: 2 },
+  learned: { fontSize: 12, color: '#2E7D32', marginTop: 2 },
   pickBtn: { backgroundColor: '#FFF', borderWidth: 1, borderColor: '#1565C0', borderRadius: 10, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
   pickBtnText: { color: '#1565C0', fontWeight: '600' },
   warnRow: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF3E0', padding: 10, borderRadius: 10, marginBottom: 12 },

@@ -494,7 +494,7 @@ export default function Phase4Step2Screen() {
                       <Ionicons name="document-text" size={16} color="#0D47A1" />
                       <Text style={s.viewBtnText} numberOfLines={1}>{opgUpload.original_name}</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => setOpgUpload(null)} testID="opg-remove-btn">
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => setOpgUpload(null)} testID="opg-remove-btn">
                       <Ionicons name="close-circle" size={24} color="#D32F2F" />
                     </TouchableOpacity>
                   </>
@@ -550,7 +550,7 @@ export default function Phase4Step2Screen() {
                             <Ionicons name="document-attach" size={16} color="#FFF" />
                             <Text style={s.iopaViewBtnText} numberOfLines={1}>View IOPA</Text>
                           </TouchableOpacity>
-                          <TouchableOpacity onPress={() => setIopaUploads(prev => { const c = { ...prev }; delete c[pos]; return c; })} testID={`iopa-remove-${pos}`}>
+                          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => setIopaUploads(prev => { const c = { ...prev }; delete c[pos]; return c; })} testID={`iopa-remove-${pos}`}>
                             <Ionicons name="close-circle" size={22} color="#E53935" />
                           </TouchableOpacity>
                         </>
@@ -637,7 +637,7 @@ export default function Phase4Step2Screen() {
               <Text style={[s.sectionTitle, { flex: 1, flexShrink: 1, flexWrap: 'wrap' }]}>
                 Baseline Probing Depth of Peri-implant Soft Tissue
               </Text>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" hitSlop={10}
                 onPress={() => Alert.alert(
                   'Baseline Probing Depth',
                   'Baseline probing depth is one of the most important criteria to evaluate the success of the treatment during follow up appointments. The baseline probing depth is measured after successful placement of the prosthesis and compared over follow up recall and maintenance appointments.'
@@ -713,7 +713,7 @@ export default function Phase4Step2Screen() {
                         <Ionicons name="image" size={14} color="#0D47A1" />
                         <Text style={s.viewBtnText} numberOfLines={1}>{p.original_name}</Text>
                       </TouchableOpacity>
-                      <TouchableOpacity onPress={() => setProsthesisPhotos(prev => prev.map((x, i) => (i === idx ? null : x)))} testID={`photo-clear-${idx}`}>
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => setProsthesisPhotos(prev => prev.map((x, i) => (i === idx ? null : x)))} testID={`photo-clear-${idx}`}>
                         <Ionicons name="close-circle" size={20} color="#D32F2F" />
                       </TouchableOpacity>
                     </>
@@ -728,7 +728,7 @@ export default function Phase4Step2Screen() {
                     </TouchableOpacity>
                   )}
                   {idx >= 2 && (
-                    <TouchableOpacity onPress={() => removePhotoSlot(idx)} testID={`photo-remove-slot-${idx}`} style={{ marginLeft: 6 }}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10} onPress={() => removePhotoSlot(idx)} testID={`photo-remove-slot-${idx}`} style={{ marginLeft: 6 }}>
                       <Ionicons name="trash-outline" size={18} color="#D32F2F" />
                     </TouchableOpacity>
                   )}

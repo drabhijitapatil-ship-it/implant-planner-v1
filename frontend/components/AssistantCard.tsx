@@ -107,7 +107,7 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
           <View style={styles.sheet}>
             <View style={styles.headerRow}>
               <Text style={styles.sheetTitle}>{hasAssistant ? 'Change assistant' : 'Add assistant'}</Text>
-              <TouchableOpacity onPress={() => setOpen(false)} style={{ padding: 6 }} testID="assistant-modal-close">
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setOpen(false)} style={{ padding: 6 }} testID="assistant-modal-close">
                 <Ionicons name="close" size={22} color="#666" />
               </TouchableOpacity>
             </View>

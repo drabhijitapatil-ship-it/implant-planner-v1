@@ -88,7 +88,7 @@ export default function AskImplanrAIFab() {
       {/* Floating round button */}
       {/* Sits above the floating glass tab bar (bar height 72 + its gap). */}
       <View style={[styles.fab, { bottom: Math.max(insets.bottom - 6, 6) + 72 + 14 }]} pointerEvents="box-none">
-        <TouchableOpacity
+        <TouchableOpacity hitSlop={10}
           style={styles.fabBtn}
           onPress={() => setOpen(true)}
           testID="ask-implanr-fab"
@@ -122,7 +122,7 @@ export default function AskImplanrAIFab() {
                   <Text style={styles.headerSub}>Your personal assistant</Text>
                 </View>
               </View>
-              <TouchableOpacity onPress={() => setOpen(false)} testID="ask-implanr-close" hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setOpen(false)} testID="ask-implanr-close" hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}>
                 <Ionicons name="close" size={24} color="#37474F" />
               </TouchableOpacity>
             </View>
@@ -173,7 +173,7 @@ export default function AskImplanrAIFab() {
                 onSubmitEditing={send}
                 testID="ask-implanr-input"
               />
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send" hitSlop={10}
                 style={[styles.sendBtn, (!input.trim() || busy) && { opacity: 0.4 }]}
                 onPress={send}
                 disabled={!input.trim() || busy}

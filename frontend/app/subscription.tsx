@@ -541,7 +541,7 @@ function SubscriptionScreen() {
             <ScrollView showsVerticalScrollIndicator={false}>
               <View style={s.modalHeader}>
                 <Text style={s.modalTitle}>Request an Upgrade</Text>
-                <TouchableOpacity onPress={() => setShowUpgradeModal(false)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setShowUpgradeModal(false)}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
@@ -760,7 +760,7 @@ const s = StyleSheet.create({
     paddingVertical: 5,
   },
   statusChipText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.4,
   },
@@ -803,7 +803,7 @@ const s = StyleSheet.create({
     borderRadius: 10,
   },
   lockBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
     color: '#047857',
   },
@@ -879,7 +879,7 @@ const s = StyleSheet.create({
     marginTop: 8,
   },
   trialFooterText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
 
@@ -980,17 +980,17 @@ const s = StyleSheet.create({
     marginTop: 8,
   },
   capPctText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#64748B',
   },
   capStatusNormal: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#16A34A',
   },
   capStatusWarning: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
 
@@ -1014,7 +1014,7 @@ const s = StyleSheet.create({
     marginBottom: 2,
   },
   noticeSub: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     lineHeight: 16,
   },
@@ -1071,7 +1071,7 @@ const s = StyleSheet.create({
   },
   planOptRowActive: { borderColor: '#1565C0', backgroundColor: '#EFF6FF' },
   planOptName: { fontSize: 14, fontWeight: '700', color: '#1A202C' },
-  planOptPrice: { fontSize: 11.5, color: '#607D8B', marginTop: 2 },
+  planOptPrice: { fontSize: 12, color: '#607D8B', marginTop: 2 },
   segmentRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
   segmentBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E2E8F0', alignItems: 'center' },
   segmentBtnActive: { borderColor: '#1565C0', backgroundColor: '#EFF6FF' },

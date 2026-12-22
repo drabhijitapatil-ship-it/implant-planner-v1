@@ -121,11 +121,11 @@ export default function DoneDatePicker({
           {open && (
             <View style={calStyles.container}>
               <View style={calStyles.header}>
-                <TouchableOpacity onPress={prevMonth} style={calStyles.navBtn} data-testid={`${testID}-prev-month`}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous" hitSlop={10} onPress={prevMonth} style={calStyles.navBtn} data-testid={`${testID}-prev-month`}>
                   <Ionicons name="chevron-back" size={20} color="#1A73E8" />
                 </TouchableOpacity>
                 <Text style={calStyles.monthYear}>{monthNames[viewMonth]} {viewYear}</Text>
-                <TouchableOpacity onPress={nextMonth} style={calStyles.navBtn} data-testid={`${testID}-next-month`}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next" hitSlop={10} onPress={nextMonth} style={calStyles.navBtn} data-testid={`${testID}-next-month`}>
                   <Ionicons name="chevron-forward" size={20} color="#1A73E8" />
                 </TouchableOpacity>
               </View>
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9, paddingHorizontal: 12, fontSize: 14, color: '#1e2a44',
     backgroundColor: '#FFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
-  helper: { fontSize: 11, color: '#78909C', marginTop: 4 },
+  helper: { fontSize: 12, color: '#78909C', marginTop: 4 },
 });
 
 const calStyles = StyleSheet.create({

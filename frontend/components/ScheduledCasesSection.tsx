@@ -192,7 +192,7 @@ export function ScheduledCasesSection({ router }: { router: any }) {
           </View>
         )}
         <View style={{ flex: 1 }} />
-        <TouchableOpacity onPress={load} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID="scheduled-refresh">
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh" onPress={load} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID="scheduled-refresh">
           <Ionicons name="refresh" size={16} color="#78909C" />
         </TouchableOpacity>
       </View>
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   section: { paddingHorizontal: 16, marginTop: 20 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 },
   title: { fontSize: 16, fontWeight: '700', color: '#37474F' },
-  sub: { fontSize: 11, color: '#78909C', marginBottom: 10 },
+  sub: { fontSize: 12, color: '#78909C', marginBottom: 10 },
   countBadge: {
     backgroundColor: '#2E7D32',
     borderRadius: 10,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     marginLeft: 4,
   },
-  countBadgeText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
+  countBadgeText: { fontSize: 12, fontWeight: '700', color: '#FFF' },
   emptyCard: {
     backgroundColor: '#FFF',
     borderRadius: 12,
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     paddingLeft: 2,
   },
   groupCount: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: '#66BB6A',
     textTransform: 'none',
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   },
   consentPillOk: { backgroundColor: '#2E7D32' },
   consentPillWarn: { backgroundColor: '#C62828' },
-  consentPillText: { color: '#FFF', fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
+  consentPillText: { color: '#FFF', fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
   autoclaveRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     color: '#455A64',
   },
   autoclaveHint: {
-    fontSize: 10,
+    fontSize: 11,
     color: '#78909C',
     marginTop: 2,
   },
@@ -424,13 +424,13 @@ const styles = StyleSheet.create({
   },
   timePillText: {
     color: '#FFF',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
   patientName: { fontSize: 14, fontWeight: '700', color: '#0D47A1' },
   meta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  studentLine: { fontSize: 11, color: '#546E7A', marginTop: 2 },
+  studentLine: { fontSize: 12, color: '#546E7A', marginTop: 2 },
   showMoreBtn: {
     flexDirection: 'row',
     alignItems: 'center',

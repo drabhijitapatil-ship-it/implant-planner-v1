@@ -84,7 +84,7 @@ export default function AlbumPageViewer({ pages, startIndex, visible, theme, tok
           <View style={styles.dots}>
             {(pages || []).slice(0, 20).map((p, i) => <View key={p.index} style={[styles.dot, i === idx && styles.dotOn]} />)}
           </View>
-          <TouchableOpacity onPress={() => go(idx + 1)} disabled={!pages || idx >= pages.length - 1} style={[styles.navBtn, (!pages || idx >= pages.length - 1) && { opacity: 0.3 }]} testID="viewer-next" accessibilityLabel="Next page">
+          <TouchableOpacity accessibilityRole="button" hitSlop={10} onPress={() => go(idx + 1)} disabled={!pages || idx >= pages.length - 1} style={[styles.navBtn, (!pages || idx >= pages.length - 1) && { opacity: 0.3 }]} testID="viewer-next" accessibilityLabel="Next page">
             <Ionicons name="chevron-forward" size={24} color="#FFF" />
           </TouchableOpacity>
         </View>

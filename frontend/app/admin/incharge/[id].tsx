@@ -234,13 +234,13 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
     paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999,
   },
-  headerDeptText: { fontSize: 11, color: '#37474F', fontWeight: '600' },
+  headerDeptText: { fontSize: 12, color: '#37474F', fontWeight: '600' },
   adminBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
     backgroundColor: '#FFF8E1', borderWidth: 1, borderColor: '#FFECB3',
     paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999,
   },
-  adminBadgeText: { fontSize: 9, fontWeight: '800', color: '#B8860B', letterSpacing: 0.2 },
+  adminBadgeText: { fontSize: 11, fontWeight: '800', color: '#B8860B', letterSpacing: 0.2 },
 
   kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingTop: 16 },
   kpiTile: {
@@ -250,7 +250,7 @@ const s = StyleSheet.create({
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 3, elevation: 1,
   },
   kpiValue: { fontSize: 22, fontWeight: '800' },
-  kpiLabel: { fontSize: 11, color: '#546E7A', fontWeight: '600', letterSpacing: 0.3 },
+  kpiLabel: { fontSize: 12, color: '#546E7A', fontWeight: '600', letterSpacing: 0.3 },
 
   section: { paddingHorizontal: 16, marginTop: 18 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
@@ -265,7 +265,7 @@ const s = StyleSheet.create({
   phaseBarOuter: { width: 22, height: 80, backgroundColor: '#ECEFF1', borderRadius: 6, justifyContent: 'flex-end', overflow: 'hidden' },
   phaseBarInner: { width: '100%' },
   phaseVal: { fontSize: 14, fontWeight: '800' },
-  phaseLbl: { fontSize: 10, color: '#90A4AE', fontWeight: '600' },
+  phaseLbl: { fontSize: 11, color: '#90A4AE', fontWeight: '600' },
 
   sparkRow: {
     flexDirection: 'row', justifyContent: 'space-between',
@@ -275,6 +275,6 @@ const s = StyleSheet.create({
   sparkCol: { flex: 1, alignItems: 'center', gap: 3 },
   sparkBarOuter: { width: 18, height: 60, backgroundColor: '#E0F2F1', borderRadius: 4, justifyContent: 'flex-end', overflow: 'hidden' },
   sparkBarInner: { width: '100%', backgroundColor: '#00695C', borderTopLeftRadius: 4, borderTopRightRadius: 4 },
-  sparkVal: { fontSize: 11, fontWeight: '700', color: '#00695C' },
-  sparkLbl: { fontSize: 9, color: '#90A4AE', fontWeight: '600' },
+  sparkVal: { fontSize: 12, fontWeight: '700', color: '#00695C' },
+  sparkLbl: { fontSize: 11, color: '#90A4AE', fontWeight: '600' },
 });

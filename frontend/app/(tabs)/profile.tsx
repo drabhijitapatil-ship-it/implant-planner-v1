@@ -632,7 +632,7 @@ export default function ProfileScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.photoButtonText}>AI features</Text>
-              <Text style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
+              <Text style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>
                 {user?.ai_consent
                   ? 'On — de-identified case data is used for AI answers'
                   : 'Off — no data is sent to AI providers'}
@@ -705,7 +705,7 @@ export default function ProfileScreen() {
             Delete Account
           </Text>
         </TouchableOpacity>
-        <Text style={{ textAlign: 'center', color: '#94A3B8', fontSize: 11, marginTop: -24, marginBottom: 24 }} testID="profile-app-version">
+        <Text style={{ textAlign: 'center', color: '#94A3B8', fontSize: 12, marginTop: -24, marginBottom: 24 }} testID="profile-app-version">
           Version {appVersionLabel()}
         </Text>
       </ScrollView>
@@ -721,7 +721,7 @@ export default function ProfileScreen() {
           <View style={pwStyles.card}>
             <View style={pwStyles.header}>
               <Text style={pwStyles.title}>Change Password</Text>
-              <TouchableOpacity onPress={() => setShowPasswordModal(false)} data-testid="close-password-modal">
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setShowPasswordModal(false)} data-testid="close-password-modal">
                 <Ionicons name="close" size={24} color="#64748B" />
               </TouchableOpacity>
             </View>
@@ -947,7 +947,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   rowLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     fontWeight: '500',
     marginBottom: 2,
@@ -1004,7 +1004,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   legalFootnoteText: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#94A3B8',
     fontStyle: 'italic',
   },

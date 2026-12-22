@@ -92,7 +92,7 @@ export function errText(e: any, fallback = 'Something went wrong') {
 export function Chip({ label, color, bg, small, testID }: { label: string; color: string; bg: string; small?: boolean; testID?: string }) {
   return (
     <View style={[u.chip, { backgroundColor: bg }, small && { paddingVertical: 2, paddingHorizontal: 8 }]} testID={testID}>
-      <Text style={[u.chipTxt, { color }, small && { fontSize: 10 }]}>{label}</Text>
+      <Text style={[u.chipTxt, { color }, small && { fontSize: 11 }]}>{label}</Text>
     </View>
   );
 }
@@ -106,7 +106,7 @@ export function ScreenHeader({ title, subtitle, right, onBack, testID }: {
   const top = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0);
   return (
     <View style={[u.header, { paddingTop: top + 10 }]}>
-      <TouchableOpacity onPress={onBack || (() => (router.canGoBack() ? router.back() : router.replace('/research')))}
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous" onPress={onBack || (() => (router.canGoBack() ? router.back() : router.replace('/research')))}
         style={u.headerIcon} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} testID="research-back">
         <Ionicons name="chevron-back" size={22} color={RC.text} />
       </TouchableOpacity>
@@ -224,15 +224,15 @@ export const u = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: RC.border },
   headerIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F0F4F8', alignItems: 'center', justifyContent: 'center', marginRight: 8 },
   headerTitle: { fontSize: 17, fontWeight: '800', color: RC.text },
-  headerSub: { fontSize: 11, color: RC.sub, marginTop: 2 },
+  headerSub: { fontSize: 12, color: RC.sub, marginTop: 2 },
   card: { backgroundColor: RC.card, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border, marginHorizontal: 14, marginTop: 12 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   sectionTitle: { fontSize: 13, fontWeight: '800', color: RC.text, letterSpacing: 0.3, textTransform: 'uppercase' },
-  label: { fontSize: 11, fontWeight: '700', color: RC.sub, letterSpacing: 0.4, marginBottom: 4, textTransform: 'uppercase' },
+  label: { fontSize: 12, fontWeight: '700', color: RC.sub, letterSpacing: 0.4, marginBottom: 4, textTransform: 'uppercase' },
   input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: Platform.OS === 'ios' ? 12 : 9, fontSize: 14, color: RC.text, backgroundColor: '#FFF', minHeight: 44 },
-  hint: { fontSize: 11, color: RC.muted, marginTop: 4 },
+  hint: { fontSize: 12, color: RC.muted, marginTop: 4 },
   chip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, alignSelf: 'flex-start' },
-  chipTxt: { fontSize: 11, fontWeight: '700' },
+  chipTxt: { fontSize: 12, fontWeight: '700' },
   seg: { flexDirection: 'row', backgroundColor: '#E8EDF3', borderRadius: 12, padding: 3 },
   segItem: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center', minHeight: 40, justifyContent: 'center' },
   segItemActive: { backgroundColor: '#FFF', shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 3, elevation: 1 },

@@ -256,7 +256,7 @@ const s = StyleSheet.create({
     backgroundColor: '#E3F2FD', borderColor: '#90CAF9', borderWidth: 1,
     borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2,
   },
-  stagePillTxt: { fontSize: 11, color: '#0D47A1', fontWeight: '700' },
+  stagePillTxt: { fontSize: 12, color: '#0D47A1', fontWeight: '700' },
   factGrid: { marginTop: 10, gap: 8 },
   factRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   factLabel: { fontSize: 12, color: '#546E7A', fontWeight: '700' },

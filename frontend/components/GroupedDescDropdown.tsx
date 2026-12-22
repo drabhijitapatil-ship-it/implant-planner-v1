@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#CFD8DC',
   },
   groupHeaderText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
     color: '#37474F',
     letterSpacing: 0.4,

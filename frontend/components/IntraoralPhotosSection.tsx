@@ -145,7 +145,7 @@ export default function IntraoralPhotosSection({
                     >
                       <Text style={st.viewBtnText} numberOfLines={1}>View Photograph</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => setSlot(idx, null)} testID={`${testIDPrefix}-remove-${idx}`}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => setSlot(idx, null)} testID={`${testIDPrefix}-remove-${idx}`}>
                       <Ionicons name="close-circle" size={22} color="#E53935" />
                     </TouchableOpacity>
                   </View>
@@ -170,7 +170,7 @@ export default function IntraoralPhotosSection({
                 )}
               </View>
               {isExtra && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10}
                   onPress={() => { const u = [...slots]; u.splice(idx, 1); onChange(u); }}
                   testID={`${testIDPrefix}-remove-extra-${idx}`}
                 >
@@ -185,7 +185,7 @@ export default function IntraoralPhotosSection({
         <Ionicons name="add-circle" size={26} color="#4CAF50" />
         <Text style={{ color: '#4CAF50', fontWeight: '700', fontSize: 14 }}>Add Photograph</Text>
       </TouchableOpacity>
-      <Text style={{ fontSize: 11, color: '#999', marginTop: 2 }}>
+      <Text style={{ fontSize: 12, color: '#999', marginTop: 2 }}>
         {required ? 'Minimum 2 Photographs required. ' : ''}Accepted: PNG, JPEG, HEIC (Max 20 MB each)
       </Text>
     </View>

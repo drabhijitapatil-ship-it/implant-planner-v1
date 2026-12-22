@@ -87,7 +87,7 @@ export default function BackButton({
         style={s.btn}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         testID={testID}
-        accessibilityLabel="back-button"
+        accessibilityLabel="Go back"
         accessibilityRole="button"
         // @ts-ignore RN-Web mapping
         data-testid={testID}

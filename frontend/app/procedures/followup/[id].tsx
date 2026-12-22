@@ -79,7 +79,7 @@ const Field = ({ label, required, children, info }: any) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
       <Text style={s.label}>{label}{required ? <Text style={{ color: '#DC3545' }}> *</Text> : null}</Text>
       {info ? (
-        <TouchableOpacity onPress={() => Alert.alert(label, info)}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" hitSlop={10} onPress={() => Alert.alert(label, info)}>
           <Ionicons name="information-circle-outline" size={17} color="#1565C0" />
         </TouchableOpacity>
       ) : null}
@@ -555,18 +555,18 @@ export default function FollowUpForm() {
                         <View style={{ alignItems: 'flex-end', gap: 3 }}>
                           {delta && (
                             <View style={[s.deltaChip, { backgroundColor: delta.up ? '#FFF3E0' : '#E8F5E9' }]}>
-                              <Text style={{ fontSize: 10, fontWeight: '700', color: delta.up ? '#E65100' : '#1B5E20' }}>{delta.txt}</Text>
+                              <Text style={{ fontSize: 11, fontWeight: '700', color: delta.up ? '#E65100' : '#1B5E20' }}>{delta.txt}</Text>
                             </View>
                           )}
                           {deltaPrev && (
                             <View style={[s.deltaChip, { backgroundColor: deltaPrev.up ? '#FFF3E0' : '#E3F2FD' }]}>
-                              <Text style={{ fontSize: 10, fontWeight: '700', color: deltaPrev.up ? '#E65100' : '#0D47A1' }}>{deltaPrev.txt}</Text>
+                              <Text style={{ fontSize: 11, fontWeight: '700', color: deltaPrev.up ? '#E65100' : '#0D47A1' }}>{deltaPrev.txt}</Text>
                             </View>
                           )}
                         </View>
                       )}
                       {priorFollowups.length > 0 && (
-                        <TouchableOpacity onPress={() => setHistoryFor({ pos, key, label: lbl })} style={{ padding: 2 }} testID={`probing-history-${pos}-${key}`}>
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="History" hitSlop={10} onPress={() => setHistoryFor({ pos, key, label: lbl })} style={{ padding: 2 }} testID={`probing-history-${pos}-${key}`}>
                           <Ionicons name="time-outline" size={19} color="#1565C0" />
                         </TouchableOpacity>
                       )}
@@ -777,12 +777,12 @@ export default function FollowUpForm() {
                       <View key={i} style={s.histRow} testID={`probing-history-row-${i}`}>
                         <View style={{ flex: 1 }}>
                           <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#37474F' }}>{r.label}</Text>
-                          {r.date ? <Text style={{ fontSize: 10.5, color: '#90A4AE' }}>{r.date}</Text> : null}
+                          {r.date ? <Text style={{ fontSize: 11, color: '#90A4AE' }}>{r.date}</Text> : null}
                         </View>
                         <Text style={{ fontSize: 14, fontWeight: '800', color: '#0D47A1', minWidth: 56, textAlign: 'right' }}>
                           {r.value != null ? `${r.value} mm` : '—'}
                         </Text>
-                        <Text style={{ fontSize: 11, fontWeight: '700', minWidth: 92, textAlign: 'right', color: d == null ? '#B0BEC5' : d > 0 ? '#E65100' : '#1B5E20' }}>
+                        <Text style={{ fontSize: 12, fontWeight: '700', minWidth: 92, textAlign: 'right', color: d == null ? '#B0BEC5' : d > 0 ? '#E65100' : '#1B5E20' }}>
                           {d == null ? (i === 0 ? 'baseline' : '—') : d === 0 ? '= baseline' : `${d > 0 ? '+' : ''}${d} vs baseline`}
                         </Text>
                       </View>

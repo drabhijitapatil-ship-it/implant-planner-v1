@@ -227,7 +227,7 @@ export default function RescheduleModal({
               <Text style={s.title}>Reschedule surgery</Text>
               {patientName ? <Text style={s.subtitle} numberOfLines={1}>{patientName}</Text> : null}
             </View>
-            <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} testID="reschedule-close">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} testID="reschedule-close">
               <Ionicons name="close" size={22} color="#546E7A" />
             </TouchableOpacity>
           </View>
@@ -421,7 +421,7 @@ const s = StyleSheet.create({
   },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendTxt: { fontSize: 10, color: '#546E7A', fontWeight: '600' },
+  legendTxt: { fontSize: 11, color: '#546E7A', fontWeight: '600' },
   input: {
     borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10,
     paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#1A2332',
@@ -429,7 +429,7 @@ const s = StyleSheet.create({
   },
   inputError: { borderColor: '#EF9A9A', backgroundColor: '#FFF5F5' },
   textarea: { minHeight: 80, textAlignVertical: 'top' },
-  helper: { fontSize: 11, color: '#90A4AE', marginTop: 6 },
+  helper: { fontSize: 12, color: '#90A4AE', marginTop: 6 },
   slotRow: { flexDirection: 'row', gap: 10 },
   slot: {
     flex: 1, paddingVertical: 10, alignItems: 'center', gap: 4,
@@ -447,7 +447,7 @@ const s = StyleSheet.create({
   slotStatusChipBooked: { backgroundColor: '#FFEBEE' },
   slotStatusChipOnActive: { backgroundColor: 'rgba(255,255,255,0.18)' },
   slotStatusDot: { width: 6, height: 6, borderRadius: 3 },
-  slotStatusTxt: { fontSize: 10, fontWeight: '700', letterSpacing: 0.4 },
+  slotStatusTxt: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4 },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   errorTxt: { fontSize: 12, color: '#C62828', fontWeight: '600' },
   footer: { flexDirection: 'row', gap: 10, marginTop: 18 },

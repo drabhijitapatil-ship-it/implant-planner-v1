@@ -960,7 +960,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                       >
                         <Text
                           style={{
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: "700",
                             color: "#00695C",
                             letterSpacing: 0.3,
@@ -1036,7 +1036,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                           cfg.cuff_height_mm !== cfg.phase2_cuff_height_mm && (
                             <Text
                               style={{
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: "#E65100",
                                 fontStyle: "italic",
                               }}
@@ -1072,7 +1072,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                           style={{
                             textAlign: "right",
                             marginTop: 4,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: "600",
                             color: overWords
                               ? "#F44336"
@@ -1281,7 +1281,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                                     View
                                   </Text>
                                 </TouchableOpacity>
-                                <TouchableOpacity
+                                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10}
                                   onPress={() => {
                                     const u = [...iopaFiles];
                                     u[idx] = null;
@@ -1694,7 +1694,7 @@ export default function Stage2SurgicalSubmissionScreen() {
           <View style={s.modalSheet}>
             <View style={s.modalHeader}>
               <Text style={s.modalTitle}>Request Phase 2 Edit</Text>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10}
                 onPress={() => setEditModalOpen(false)}
                 data-testid="phase3-edit-modal-close"
               >

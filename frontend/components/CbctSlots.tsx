@@ -62,7 +62,7 @@ export default function CbctSlots({ files, onChange, testPrefix = 'aug' }: {
                   >
                     <Text style={s.viewBtnText} numberOfLines={1}>View CBCT Report</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => { const u = [...files]; u[idx] = null; onChange(u); }} testID={`${testPrefix}-remove-cbct-${idx}`}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => { const u = [...files]; u[idx] = null; onChange(u); }} testID={`${testPrefix}-remove-cbct-${idx}`}>
                     <Ionicons name="close-circle" size={22} color="#E53935" />
                   </TouchableOpacity>
                 </View>
@@ -75,7 +75,7 @@ export default function CbctSlots({ files, onChange, testPrefix = 'aug' }: {
               )}
             </View>
             {isExtra && (
-              <TouchableOpacity onPress={() => onChange(files.filter((_, j) => j !== idx))} testID={`${testPrefix}-remove-extra-cbct-${idx}`}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" hitSlop={10} onPress={() => onChange(files.filter((_, j) => j !== idx))} testID={`${testPrefix}-remove-extra-cbct-${idx}`}>
                 <Ionicons name="remove-circle" size={26} color="#E53935" />
               </TouchableOpacity>
             )}

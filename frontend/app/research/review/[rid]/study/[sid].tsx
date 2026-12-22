@@ -137,7 +137,7 @@ export default function StudyScreen() {
                     <View key={i} style={{ borderWidth: 1, borderColor: RC.border, borderRadius: 12, padding: 10, marginBottom: 10 }} testID={`sr-od-${i}`}>
                       <View style={u.row}>
                         <Text style={{ flex: 1, fontWeight: '800', color: RC.text }}>{o.name || 'Outcome'}</Text>
-                        {editable && <TouchableOpacity onPress={() => setData(x => x.filter((_, j) => j !== i))}><Ionicons name="trash-outline" size={18} color={RC.muted} /></TouchableOpacity>}
+                        {editable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10} onPress={() => setData(x => x.filter((_, j) => j !== i))}><Ionicons name="trash-outline" size={18} color={RC.muted} /></TouchableOpacity>}
                       </View>
                       <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
                         <View style={{ flex: 1 }}><Field label="Months" value={str(d.timepoint_months)} onChangeText={v => setD(i, { timepoint_months: num(v) })} keyboardType="decimal-pad" editable={editable} /></View>

@@ -335,7 +335,7 @@ function CollegeRegisterScreen() {
             keyboardShouldPersistTaps="handled"
           >
 
-            <TouchableOpacity style={s.backBtn} onPress={() => router.back()}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} style={s.backBtn} onPress={() => router.back()}>
               <Ionicons name="arrow-back" size={22} color="#1565C0" />
             </TouchableOpacity>
 
@@ -363,7 +363,7 @@ function CollegeRegisterScreen() {
                   </TouchableOpacity>
                 </View>
                 {logo && (
-                  <TouchableOpacity onPress={() => setLogo(null)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={() => setLogo(null)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                     <Ionicons name="close-circle" size={22} color="#B0BEC5" />
                   </TouchableOpacity>
                 )}
@@ -413,7 +413,7 @@ function CollegeRegisterScreen() {
                 )}
                 <Text style={[s.lockedTxt, state ? s.lockedTxtFilled : null]}>{state || 'Auto-filled from college selection'}</Text>
                 {state && (
-                  <TouchableOpacity onPress={() => setState('')}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" hitSlop={10} onPress={() => setState('')}>
                     <Ionicons name="pencil-outline" size={16} color="#90A4AE" />
                   </TouchableOpacity>
                 )}
@@ -432,7 +432,7 @@ function CollegeRegisterScreen() {
               {/* Incharge Name */}
               <View style={s.labelRow}>
                 <Text style={s.label}>Implant Admin Name *</Text>
-                <TouchableOpacity onPress={() => setInfoModal('incharge')}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" hitSlop={10} onPress={() => setInfoModal('incharge')}>
                   <Ionicons name="information-circle-outline" size={19} color="#1565C0" />
                 </TouchableOpacity>
               </View>
@@ -454,7 +454,7 @@ function CollegeRegisterScreen() {
               {/* Email */}
               <View style={s.labelRow}>
                 <Text style={s.label}>Email *</Text>
-                <TouchableOpacity onPress={() => setInfoModal('email')}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" hitSlop={10} onPress={() => setInfoModal('email')}>
                   <Ionicons name="information-circle-outline" size={19} color="#1565C0" />
                 </TouchableOpacity>
               </View>
@@ -470,7 +470,7 @@ function CollegeRegisterScreen() {
               {/* Number of Users */}
               <View style={s.labelRow}>
                 <Text style={s.label}>Number of People Using the App *</Text>
-                <TouchableOpacity onPress={() => setInfoModal('users')}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" hitSlop={10} onPress={() => setInfoModal('users')}>
                   <Ionicons name="information-circle-outline" size={19} color="#1565C0" />
                 </TouchableOpacity>
               </View>
@@ -559,7 +559,7 @@ function CollegeRegisterScreen() {
           <View style={s.sheet}>
             <View style={s.sheetHeader}>
               <Text style={s.sheetTitle}>Select Your College</Text>
-              <TouchableOpacity onPress={() => { setShowCollegePicker(false); setCollegeSearch(''); }}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => { setShowCollegePicker(false); setCollegeSearch(''); }}>
                 <Ionicons name="close" size={24} color="#333" />
               </TouchableOpacity>
             </View>

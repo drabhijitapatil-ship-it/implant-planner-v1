@@ -161,7 +161,7 @@ export default function CollegeLicencesScreen() {
                 <TextInput style={[s.input, { flex: 1 }]} value={l.pg_students} placeholder="PGs" placeholderTextColor="#999"
                   keyboardType="number-pad" onChangeText={(v) => setLine(i, { pg_students: v.replace(/\D/g, '') })} testID={`licence-pg-${i}`} />
                 {lines.length > 1 && (
-                  <TouchableOpacity onPress={() => setLines((ls) => ls.filter((_, j) => j !== i))} style={s.iconBtn}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10} onPress={() => setLines((ls) => ls.filter((_, j) => j !== i))} style={s.iconBtn}>
                     <Ionicons name="trash-outline" size={18} color="#D32F2F" />
                   </TouchableOpacity>
                 )}

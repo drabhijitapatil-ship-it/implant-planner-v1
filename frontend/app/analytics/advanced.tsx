@@ -135,7 +135,7 @@ export default function AdvancedAnalyticsHub() {
   return (
     <SafeAreaView style={s.container} edges={["top"]}>
       <View style={s.header}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous" hitSlop={10}
           onPress={() => router.back()}
           style={s.headerIcon}
           testID="adv-analytics-back"
@@ -148,7 +148,7 @@ export default function AdvancedAnalyticsHub() {
           </Text>
           <Text style={s.headerSub}>Phase Analytics-2 · Phase Analytics-3</Text>
         </View>
-          <TouchableOpacity onPress={() => router.push('/analytics/guide')} style={s.headerIcon} testID="adv-analytics-guide" /* @ts-ignore */ data-testid="adv-analytics-guide" accessibilityLabel="Open analytics guide">
+          <TouchableOpacity accessibilityRole="button" hitSlop={10} onPress={() => router.push('/analytics/guide')} style={s.headerIcon} testID="adv-analytics-guide" /* @ts-ignore */ data-testid="adv-analytics-guide" accessibilityLabel="Open analytics guide">
           <Ionicons name="help-circle-outline" size={22} color="#1565C0" />
         </TouchableOpacity>
       </View>
@@ -1280,12 +1280,12 @@ function FdiFailureArch({
           }}
         >
           {c > 0 && (
-            <Text style={{ fontSize: 9, fontWeight: "800", color: "#FFF" }}>
+            <Text style={{ fontSize: 11, fontWeight: "800", color: "#FFF" }}>
               {c}
             </Text>
           )}
         </View>
-        <Text style={{ fontSize: 8, color: "#78909C", marginTop: 2 }}>{n}</Text>
+        <Text style={{ fontSize: 11, color: "#78909C", marginTop: 2 }}>{n}</Text>
       </View>
     );
   };
@@ -2155,7 +2155,7 @@ function AdherencePane({
                 {(row.diffs || []).map((d: any, j: number) => (
                   <Text
                     key={j}
-                    style={{ fontSize: 11, color: "#5D4037", marginTop: 1 }}
+                    style={{ fontSize: 12, color: "#5D4037", marginTop: 1 }}
                   >
                     {d.field}: {d.planned} →{" "}
                     <Text style={{ color: "#C62828", fontWeight: "700" }}>
@@ -2581,7 +2581,7 @@ function AestheticRiskPane({ fromDate, toDate }: { fromDate: string; toDate: str
                     <View style={{ height: `${(m.Medium / maxMonth) * 100}%`, backgroundColor: GC.Medium }} />
                     <View style={{ height: `${(m.Low / maxMonth) * 100}%`, backgroundColor: GC.Low }} />
                   </View>
-                  <Text style={{ fontSize: 8, color: '#78909C', marginTop: 3 }}>{m.month.slice(2).replace('-', '/')}</Text>
+                  <Text style={{ fontSize: 11, color: '#78909C', marginTop: 3 }}>{m.month.slice(2).replace('-', '/')}</Text>
                 </View>
               ))}
             </View>
@@ -2629,9 +2629,9 @@ function AestheticRiskPane({ fromDate, toDate }: { fromDate: string; toDate: str
                   const b = f.by_grade?.[g] || {};
                   return (
                     <View key={g} style={{ flex: 1, backgroundColor: '#F5F7FB', borderRadius: 8, paddingVertical: 6, alignItems: 'center' }}>
-                      <Text style={{ fontSize: 10, color: GC[g], fontWeight: '700' }}>{g}</Text>
-                      <Text style={{ fontSize: 11, fontWeight: '800', color: '#1A2332' }}>{b.survival_rate != null ? `${b.survival_rate}%` : '—'}</Text>
-                      <Text style={{ fontSize: 9, color: '#90A4AE' }}>{b.implants ?? 0} impl · {b.cases ?? 0} cases</Text>
+                      <Text style={{ fontSize: 11, color: GC[g], fontWeight: '700' }}>{g}</Text>
+                      <Text style={{ fontSize: 12, fontWeight: '800', color: '#1A2332' }}>{b.survival_rate != null ? `${b.survival_rate}%` : '—'}</Text>
+                      <Text style={{ fontSize: 11, color: '#90A4AE' }}>{b.implants ?? 0} impl · {b.cases ?? 0} cases</Text>
                     </View>
                   );
                 })}
@@ -2827,7 +2827,7 @@ function ImpressionsPane({
                       }}
                     />
                   </View>
-                  <Text style={{ fontSize: 8, color: "#78909C", marginTop: 3 }}>
+                  <Text style={{ fontSize: 11, color: "#78909C", marginTop: 3 }}>
                     {m.month.slice(2).replace("-", "/")}
                   </Text>
                 </View>
@@ -2992,7 +2992,7 @@ const s = StyleSheet.create({
     marginRight: 8,
   },
   headerTitle: { fontSize: 17, fontWeight: "800", color: "#1A2332" },
-  headerSub: { fontSize: 11, color: "#78909C", marginTop: 2 },
+  headerSub: { fontSize: 12, color: "#78909C", marginTop: 2 },
   howToRow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end', marginHorizontal: 14, marginTop: 10, paddingHorizontal: 10, paddingVertical: 8, minHeight: 36, borderRadius: 999, backgroundColor: '#E3F2FD' },
   howToTxt: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
 
@@ -3019,7 +3019,7 @@ const s = StyleSheet.create({
     backgroundColor: "#FAFCFF",
   },
   tabActive: { borderColor: "#1E88E5", backgroundColor: "#1E88E5" },
-  tabTxt: { fontSize: 11, fontWeight: "700", color: "#546E7A" },
+  tabTxt: { fontSize: 12, fontWeight: "700", color: "#546E7A" },
   tabTxtActive: { color: "#FFF" },
 
   dateRow: {
@@ -3035,7 +3035,7 @@ const s = StyleSheet.create({
     minHeight: 84,
   },
   dateLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "800",
     color: "#1565C0",
     letterSpacing: 0.6,
@@ -3059,12 +3059,12 @@ const s = StyleSheet.create({
     marginBottom: 4,
   },
   cardHint: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#78909C",
     lineHeight: 15,
     marginBottom: 10,
   },
-  paneNote: { fontSize: 11, color: "#78909C", marginTop: 6 },
+  paneNote: { fontSize: 12, color: "#78909C", marginTop: 6 },
 
   pillRow: { flexDirection: "row", gap: 6, marginBottom: 8 },
   pill: {
@@ -3076,7 +3076,7 @@ const s = StyleSheet.create({
     backgroundColor: "#FAFCFF",
   },
   pillActive: { borderColor: "#1E88E5", backgroundColor: "#E3F2FD" },
-  pillTxt: { fontSize: 11, fontWeight: "700", color: "#546E7A" },
+  pillTxt: { fontSize: 12, fontWeight: "700", color: "#546E7A" },
   pillTxtActive: { color: "#1565C0" },
 
   applyBtn: {
@@ -3103,7 +3103,7 @@ const s = StyleSheet.create({
     flexBasis: "45%",
   },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
-  legendTxt: { fontSize: 10, color: "#546E7A", flex: 1 },
+  legendTxt: { fontSize: 11, color: "#546E7A", flex: 1 },
 
   sweetCard: {
     marginTop: 10,
@@ -3114,17 +3114,17 @@ const s = StyleSheet.create({
     borderColor: "#A5D6A7",
   },
   sweetHead: { fontSize: 12, fontWeight: "800", color: "#1B5E20" },
-  sweetLine: { fontSize: 11, color: "#33691E", marginTop: 3 },
+  sweetLine: { fontSize: 12, color: "#33691E", marginTop: 3 },
 
   heatColHead: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: "700",
     color: "#546E7A",
     textAlign: "center",
     paddingHorizontal: 3,
     marginBottom: 3,
   },
-  heatRowHead: { fontSize: 11, fontWeight: "800", color: "#1A2332" },
+  heatRowHead: { fontSize: 12, fontWeight: "800", color: "#1A2332" },
   heatCell: {
     width: 66,
     height: 42,
@@ -3134,7 +3134,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   heatCellVal: { fontSize: 12, fontWeight: "800", color: "#FFF" },
-  heatCellN: { fontSize: 9, color: "#FFF", opacity: 0.85 },
+  heatCellN: { fontSize: 11, color: "#FFF", opacity: 0.85 },
 
   chipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 4 },
   chipTiny: {
@@ -3146,10 +3146,10 @@ const s = StyleSheet.create({
     backgroundColor: "#FAFCFF",
   },
   chipTinyActive: { borderColor: "#1E88E5", backgroundColor: "#E3F2FD" },
-  chipTinyTxt: { fontSize: 10, fontWeight: "700", color: "#546E7A" },
+  chipTinyTxt: { fontSize: 11, fontWeight: "700", color: "#546E7A" },
   chipTinyTxtActive: { color: "#1565C0" },
   miniLbl: {
-    fontSize: 10,
+    fontSize: 11,
     color: "#78909C",
     textTransform: "uppercase",
     letterSpacing: 0.4,
@@ -3169,14 +3169,14 @@ const s = StyleSheet.create({
   },
   ctHead: { backgroundColor: "#F5F7FB" },
   ctHeadTxt: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "800",
     color: "#546E7A",
     textAlign: "center",
   },
-  ctRowLbl: { fontSize: 11, fontWeight: "700", color: "#1A2332" },
+  ctRowLbl: { fontSize: 12, fontWeight: "700", color: "#1A2332" },
   ctCellVal: { fontSize: 13, fontWeight: "800", color: "#1A2332" },
-  ctCellN: { fontSize: 9, color: "#90A4AE" },
+  ctCellN: { fontSize: 11, color: "#90A4AE" },
 
   cmiRow: {
     flexDirection: "row",
@@ -3194,16 +3194,16 @@ const s = StyleSheet.create({
     marginRight: 8,
   },
   cmiIdx: { fontSize: 18, fontWeight: "800", color: "#1565C0" },
-  cmiSub: { fontSize: 10, color: "#90A4AE" },
+  cmiSub: { fontSize: 11, color: "#90A4AE" },
 
   paretoLbl: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: "#1A2332",
     flex: 1,
     marginRight: 8,
   },
-  paretoRight: { fontSize: 11, fontWeight: "700", color: "#78909C" },
+  paretoRight: { fontSize: 12, fontWeight: "700", color: "#78909C" },
   paretoBar: {
     height: 10,
     backgroundColor: "#ECEFF1",
@@ -3222,25 +3222,25 @@ const s = StyleSheet.create({
   },
   benchType: { fontSize: 13, fontWeight: "800", color: "#1A2332", flex: 1 },
   benchBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
-  benchBadgeTxt: { fontSize: 10, fontWeight: "800", color: "#FFF" },
+  benchBadgeTxt: { fontSize: 11, fontWeight: "800", color: "#FFF" },
   benchLbl: {
-    fontSize: 9,
+    fontSize: 11,
     color: "#78909C",
     letterSpacing: 0.4,
     textTransform: "uppercase",
     fontWeight: "700",
   },
   benchYou: { fontSize: 18, fontWeight: "800", color: "#1565C0", marginTop: 2 },
-  benchN: { fontSize: 10, color: "#90A4AE" },
+  benchN: { fontSize: 11, color: "#90A4AE" },
   benchLit: { fontSize: 18, fontWeight: "700", color: "#546E7A", marginTop: 2 },
   benchCite: {
-    fontSize: 10,
+    fontSize: 11,
     color: "#78909C",
     fontStyle: "italic",
     marginTop: 6,
   },
 
-  dictLine: { fontSize: 10, color: "#37474F", marginTop: 3, lineHeight: 14 },
+  dictLine: { fontSize: 11, color: "#37474F", marginTop: 3, lineHeight: 14 },
 
   logRankBox: {
     marginTop: 10,
@@ -3251,7 +3251,7 @@ const s = StyleSheet.create({
     borderColor: "#E1E7EF",
   },
   logRankHead: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "800",
     color: "#546E7A",
     textTransform: "uppercase",
@@ -3272,7 +3272,7 @@ const s = StyleSheet.create({
   },
   bucketCount: { fontSize: 22, fontWeight: "800", color: "#C62828" },
   bucketLbl: {
-    fontSize: 10,
+    fontSize: 11,
     color: "#546E7A",
     textAlign: "center",
     marginTop: 2,
@@ -3288,7 +3288,7 @@ const s = StyleSheet.create({
   },
   replVal: { fontSize: 20, fontWeight: "800" },
   replLbl: {
-    fontSize: 10,
+    fontSize: 11,
     color: "#546E7A",
     marginTop: 2,
     textAlign: "center",
@@ -3302,7 +3302,7 @@ const s = StyleSheet.create({
     borderBottomColor: "#F0F4F8",
   },
   failName: { fontSize: 12, fontWeight: "700", color: "#1A2332" },
-  failReasons: { fontSize: 10, color: "#78909C", marginTop: 2 },
+  failReasons: { fontSize: 11, color: "#78909C", marginTop: 2 },
   failRate: { fontSize: 14, fontWeight: "800", color: "#C62828" },
-  failN: { fontSize: 10, color: "#90A4AE" },
+  failN: { fontSize: 11, color: "#90A4AE" },
 });

@@ -87,7 +87,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
         <View style={s.card} data-testid="transfer-case-modal">
           <View style={s.headerRow}>
             <Text style={s.title}>Transfer Case</Text>
-            <Pressable onPress={onClose} hitSlop={10} data-testid="transfer-close-btn">
+            <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={10} data-testid="transfer-close-btn">
               <Ionicons name="close" size={22} color="#37474F" />
             </Pressable>
           </View>
@@ -188,7 +188,7 @@ const s = StyleSheet.create({
   searchInput: { padding: 10, fontSize: 13, color: '#263238' },
   pickerRow: { paddingHorizontal: 14, paddingVertical: 10 },
   pickerName: { color: '#0D47A1', fontWeight: '600', fontSize: 14 },
-  pickerUser: { color: '#78909C', fontSize: 11, marginTop: 2 },
+  pickerUser: { color: '#78909C', fontSize: 12, marginTop: 2 },
   sep: { height: 1, backgroundColor: '#ECEFF1' },
   empty: { textAlign: 'center', color: '#78909C', padding: 14, fontSize: 12 },
   reasonInput: {

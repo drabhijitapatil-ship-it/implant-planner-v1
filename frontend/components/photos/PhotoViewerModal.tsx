@@ -118,7 +118,7 @@ export default function PhotoViewerModal({ visible, procedureId, photo, token, c
     <Modal visible={visible} animationType="fade" onRequestClose={onClose}>
       <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]} testID="photo-viewer">
         <View style={styles.topBar}>
-          <TouchableOpacity onPress={onClose} style={styles.iconBtn} testID="viewer-close"><Ionicons name="close" size={26} color="#FFF" /></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose} style={styles.iconBtn} testID="viewer-close"><Ionicons name="close" size={26} color="#FFF" /></TouchableOpacity>
           <Text style={styles.topTitle} numberOfLines={1}>{photo.label_text || 'Add a label'}</Text>
           {saving ? <ActivityIndicator color="#FFF" /> : <View style={{ width: 44 }} />}
         </View>
@@ -207,10 +207,10 @@ const styles = StyleSheet.create({
   tools: { paddingHorizontal: 12, paddingBottom: 8, gap: 8 },
   toolRow: { flexDirection: 'row', justifyContent: 'center', gap: 6, flexWrap: 'wrap' },
   tool: { alignItems: 'center', justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 10, minWidth: 64, minHeight: 48, borderRadius: 10, backgroundColor: '#1F2024' },
-  toolText: { color: '#CFD8DC', fontSize: 10, marginTop: 3 },
+  toolText: { color: '#CFD8DC', fontSize: 11, marginTop: 3 },
   saveBtn: { backgroundColor: '#1565C0', borderRadius: 10, paddingVertical: 12, alignItems: 'center', minHeight: 44 },
   saveText: { color: '#FFF', fontWeight: '700' },
-  maskWarn: { color: '#FFB74D', fontSize: 11, textAlign: 'center' },
+  maskWarn: { color: '#FFB74D', fontSize: 12, textAlign: 'center' },
   cropHint: { color: '#FFC107', fontSize: 12, textAlign: 'center' },
   errBox: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
   errText: { color: '#ECEFF1', fontSize: 13, textAlign: 'center' },

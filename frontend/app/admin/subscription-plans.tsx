@@ -461,7 +461,7 @@ export default function SubscriptionPlansAdmin() {
         </ScrollView>
       )}
 
-      <TouchableOpacity style={s.fab} onPress={openNew} data-testid="add-plan-fab">
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" hitSlop={10} style={s.fab} onPress={openNew} data-testid="add-plan-fab">
         <Ionicons name="add" size={24} color="#FFF" />
       </TouchableOpacity>
 
@@ -471,7 +471,7 @@ export default function SubscriptionPlansAdmin() {
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={s.modalHeader}>
                 <Text style={s.modalTitle}>{isNew ? 'New Plan' : editing?.name}</Text>
-                <TouchableOpacity onPress={closeEdit}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={closeEdit}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
@@ -712,9 +712,9 @@ const s = StyleSheet.create({
   priceText: { fontSize: 13, fontWeight: '700', color: '#00695C' },
   priceDot: { color: '#CBD5E1' },
   launchChip: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#FFF8E1', borderColor: '#FFD54F', borderWidth: 1, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
-  launchChipText: { fontSize: 10, fontWeight: '700', color: '#B7791F' },
+  launchChipText: { fontSize: 11, fontWeight: '700', color: '#B7791F' },
   inactiveChip: { backgroundColor: '#FEE2E2', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  inactiveChipText: { fontSize: 10, fontWeight: '700', color: '#DC2626' },
+  inactiveChipText: { fontSize: 11, fontWeight: '700', color: '#DC2626' },
   fab: {
     position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28,
     backgroundColor: '#4527A0', alignItems: 'center', justifyContent: 'center',

@@ -670,7 +670,7 @@ export default function SurvivalReview() {
   return (
     <SafeAreaView style={s.c} edges={["top", "bottom"]}>
       <View style={s.h}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10}
           onPress={() => router.back()}
           style={{ padding: 8 }}
           data-testid="survival-back"
@@ -1553,7 +1553,7 @@ const s = StyleSheet.create({
   itH: { fontSize: 14, fontWeight: "800", color: "#1A1A2E" },
   itSub: { fontSize: 12, color: "#546E7A", marginTop: 2 },
   lbl: { fontSize: 12, fontWeight: "700", color: "#37474F", marginBottom: 4 },
-  helper: { fontSize: 11, color: "#78909C", marginTop: 3 },
+  helper: { fontSize: 12, color: "#78909C", marginTop: 3 },
   pill: {
     paddingVertical: 12,
     paddingHorizontal: 24,
@@ -1624,7 +1624,7 @@ const s = StyleSheet.create({
     marginTop: 4,
   },
   fdiHelp: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#0277BD",
     marginBottom: 8,
     fontStyle: "italic",
@@ -1670,9 +1670,9 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#E3F2FD",
   },
-  histWhen: { fontSize: 11, color: "#546E7A", fontWeight: "700", minWidth: 80 },
+  histWhen: { fontSize: 12, color: "#546E7A", fontWeight: "700", minWidth: 80 },
   histWho: { fontSize: 12, fontWeight: "700", color: "#1A237E" },
-  histBody: { fontSize: 11, color: "#37474F", marginTop: 2 },
+  histBody: { fontSize: 12, color: "#37474F", marginTop: 2 },
   mBackdrop: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.4)",
@@ -1723,7 +1723,7 @@ const s = StyleSheet.create({
   },
   // iter-354: Phase 2-style optional-marker inside a label.
   lblOpt: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#78909C",
     fontStyle: "italic",
     fontWeight: "500",
@@ -1759,7 +1759,7 @@ const s = StyleSheet.create({
     letterSpacing: 0.4,
   },
   endTreatmentGlobalHelp: {
-    fontSize: 11,
+    fontSize: 12,
     color: "#8E1B1B",
     fontStyle: "italic",
     textAlign: "center",

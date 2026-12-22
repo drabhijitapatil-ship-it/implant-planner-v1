@@ -737,7 +737,7 @@ export default function ImplantCatalogAdmin() {
           {/* iter-159: Right-slot "+" pill (Implant In-Charge / Administrator only)
               replaces the previous full-width "Add Implant System" button below. */}
           {canEdit ? (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.addCircleBtn}
               onPress={() => router.push('/admin/implant-catalog-edit')}
               testID="catalog-add-new"
@@ -838,7 +838,7 @@ export default function ImplantCatalogAdmin() {
           <View style={[s.modalCard, isTablet && s.modalCardTablet]} onStartShouldSetResponder={() => true}>
             <View style={s.modalHeader}>
               <Text style={s.modalTitle}>{pickerTitle}</Text>
-              <TouchableOpacity onPress={() => setPickerKind(null)} data-testid="catalog-picker-close">
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setPickerKind(null)} data-testid="catalog-picker-close">
                 <Ionicons name="close" size={22} color="#607D8B" />
               </TouchableOpacity>
             </View>
@@ -875,7 +875,7 @@ export default function ImplantCatalogAdmin() {
                         Only shown in the brand picker; family/variant deletes happen
                         from the detail card. */}
                     {pickerKind === 'brand' && canEdit && (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10}
                         onPress={() => deleteBrand(item.value)}
                         style={s.pickerTrashBtn}
                         data-testid={`catalog-picker-delete-brand-${item.value}`}
@@ -978,7 +978,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#81D4FA',
   },
-  brandCountChipText: { fontSize: 11, fontWeight: '700', color: '#0277BD', letterSpacing: 0.3 },
+  brandCountChipText: { fontSize: 12, fontWeight: '700', color: '#0277BD', letterSpacing: 0.3 },
   dropdownPlaceholder: { color: '#90A4AE', fontWeight: '500' },
   // iter-206: inline system chips strip below the family dropdown so every
   // system in a multi-system brand is visible at a glance.
@@ -1047,9 +1047,9 @@ const s = StyleSheet.create({
   gridWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   gridCard: { width: '48%', backgroundColor: '#FFF', borderColor: '#B3E5FC', borderWidth: 1, borderRadius: 10, padding: 12, minHeight: 90, justifyContent: 'space-between' },
   gridCardActive: { backgroundColor: '#0277BD', borderColor: '#0277BD' },
-  gridCardBrand: { fontSize: 10, fontWeight: '700', color: '#607D8B', textTransform: 'uppercase', letterSpacing: 0.4 },
+  gridCardBrand: { fontSize: 11, fontWeight: '700', color: '#607D8B', textTransform: 'uppercase', letterSpacing: 0.4 },
   gridCardName: { fontSize: 13, fontWeight: '700', color: '#01579B', marginTop: 2 },
-  gridCardCount: { fontSize: 11, color: '#0277BD', fontWeight: '600', marginTop: 6 },
+  gridCardCount: { fontSize: 12, color: '#0277BD', fontWeight: '600', marginTop: 6 },
   // Picker modal
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   modalCard: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '75%', paddingBottom: 12 },

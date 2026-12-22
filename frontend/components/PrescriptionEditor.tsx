@@ -267,7 +267,7 @@ export default function PrescriptionEditor({
                 placeholder="Drug name" placeholderTextColor="#90A4AE" testID={`rx-drug-name-${i}`} />
             ) : <Text style={[s.drugName, { flex: 1 }]}>{d.name}</Text>}
             {canEdit && (
-              <TouchableOpacity onPress={() => removeDrug(i)} style={{ padding: 4 }} testID={`rx-remove-drug-${i}`}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" hitSlop={10} onPress={() => removeDrug(i)} style={{ padding: 4 }} testID={`rx-remove-drug-${i}`}>
                 <Ionicons name="trash-outline" size={18} color="#C62828" />
               </TouchableOpacity>
             )}
@@ -434,12 +434,12 @@ const s = StyleSheet.create({
   collapsedLine: { fontSize: 12, color: '#64748B', marginTop: 6 },
   title: { fontSize: 16, fontWeight: '700', color: '#00695C', flex: 1 },
   statusPill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999 },
-  statusTxt: { fontSize: 11, fontWeight: '700' },
+  statusTxt: { fontSize: 12, fontWeight: '700' },
   patientLine: { fontSize: 12, color: '#546E7A', marginTop: 4, fontWeight: '600' },
   emptyCta: { marginTop: 10, gap: 8 },
   emptyHint: { fontSize: 13, color: '#607D8B' },
   fieldLabel: { fontSize: 12, fontWeight: '700', color: '#37474F', marginBottom: 4 },
-  miniLabel: { fontSize: 11, fontWeight: '600', color: '#78909C', marginTop: 6, marginBottom: 3 },
+  miniLabel: { fontSize: 12, fontWeight: '600', color: '#78909C', marginTop: 6, marginBottom: 3 },
   input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: '#1A1A2E', backgroundColor: '#FAFCFF' },
   roView: { fontSize: 14, color: '#263238' },
   twoCol: { flexDirection: 'row', gap: 10 },
@@ -462,11 +462,11 @@ const s = StyleSheet.create({
   signBtnTxt: { color: '#FFF', fontSize: 14, fontWeight: '700' },
   sigSummary: { flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' },
   sigChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#E8F5E9', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  sigChipTxt: { fontSize: 11.5, color: '#2E7D32', fontWeight: '700' },
+  sigChipTxt: { fontSize: 12, color: '#2E7D32', fontWeight: '700' },
   approveBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#2E7D32', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
   reopenBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF3E0', borderWidth: 1, borderColor: '#FFCC80', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
   reopenTxt: { color: '#E65100', fontSize: 13, fontWeight: '700' },
   downloadBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E3F2FD', borderWidth: 1, borderColor: '#90CAF9', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
   downloadTxt: { color: '#1565C0', fontSize: 13, fontWeight: '700' },
-  lockedNote: { fontSize: 11, color: '#78909C', fontStyle: 'italic', marginTop: 8 },
+  lockedNote: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginTop: 8 },
 });

@@ -50,7 +50,7 @@ export default function TeamEditor() {
                 <Text style={u.kv}>{m.user_role ? m.user_role.replace('_', ' ') : ''}</Text>
               </View>
               {m.user_id === piId && m.role === 'pi' ? <Chip label="PI" color={RC.primary} bg={RC.primarySoft} /> : (
-                <TouchableOpacity onPress={() => setMembers(ms => ms!.filter((_, j) => j !== i))} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`member-${i}-remove`}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={() => setMembers(ms => ms!.filter((_, j) => j !== i))} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`member-${i}-remove`}>
                   <Ionicons name="close-circle" size={22} color={RC.red} />
                 </TouchableOpacity>
               )}
@@ -90,6 +90,6 @@ export default function TeamEditor() {
 }
 
 const s = StyleSheet.create({
-  help: { marginHorizontal: 14, marginTop: 14, fontSize: 11, color: RC.sub, lineHeight: 16 },
+  help: { marginHorizontal: 14, marginTop: 14, fontSize: 12, color: RC.sub, lineHeight: 16 },
   userRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F3F7', backgroundColor: '#FFF', minHeight: 56 },
 });

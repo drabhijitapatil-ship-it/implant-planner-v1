@@ -142,7 +142,7 @@ const s = StyleSheet.create({
   patientName: { fontSize: 17, fontWeight: '700', color: '#1A1A2E' },
   regNum: { fontSize: 13, color: '#666', marginTop: 2 },
   badge: { backgroundColor: '#78909C', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
+  badgeText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
   cardInfo: { marginBottom: 10 },
   infoText: { fontSize: 13, color: '#666', marginBottom: 2 },
   cardActions: { flexDirection: 'row', gap: 10, borderTopWidth: 1, borderTopColor: '#F0F4F8', paddingTop: 10 },

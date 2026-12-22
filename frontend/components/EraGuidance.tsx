@@ -47,5 +47,5 @@ const styles = StyleSheet.create({
   tipRow: { flexDirection: 'row', gap: 6, marginBottom: 6 },
   bullet: { fontSize: 13, lineHeight: 18 },
   tip: { flex: 1, fontSize: 12.5, color: '#37474F', lineHeight: 18 },
-  foot: { fontSize: 10.5, color: '#90A4AE', marginTop: 4, fontStyle: 'italic' },
+  foot: { fontSize: 11, color: '#90A4AE', marginTop: 4, fontStyle: 'italic' },
 });

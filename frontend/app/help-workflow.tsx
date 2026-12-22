@@ -133,7 +133,7 @@ export default function HelpWorkflowScreen() {
       {/* Header Row */}
       <View style={styles.header}>
         {!isFirstRun ? (
-          <TouchableOpacity style={styles.backBtn} onPress={close} testID="workflow-close-btn">
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} style={styles.backBtn} onPress={close} testID="workflow-close-btn">
             <Ionicons name="arrow-back" size={24} color="#0F172A" />
           </TouchableOpacity>
         ) : (
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   roleTagLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#64748B',
     letterSpacing: 0.5,
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     fontWeight: '600', 
     color: '#1E3A8A', 
     textTransform: 'uppercase',
-    fontSize: 11,
+    fontSize: 12,
   },
   intro: { 
     marginTop: 14, 
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   legendCode: { 
-    fontSize: 11, 
+    fontSize: 12, 
     fontWeight: '600', 
     color: '#334155', 
     fontFamily: 'monospace',

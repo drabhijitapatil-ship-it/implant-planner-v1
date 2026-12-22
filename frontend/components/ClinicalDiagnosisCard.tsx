@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 12, fontWeight: '600', flexShrink: 1 },
   gapText: { fontSize: 12, color: '#78909C', lineHeight: 17 },
   textHeader: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8, marginTop: 6 },
-  editedTag: { fontSize: 11, color: '#EF6C00', fontWeight: '600', flexShrink: 1, marginBottom: 6 },
+  editedTag: { fontSize: 12, color: '#EF6C00', fontWeight: '600', flexShrink: 1, marginBottom: 6 },
   input: { borderWidth: 1, borderColor: '#B0BEC5', borderRadius: 10, padding: 12, minHeight: 220, maxHeight: 320, fontSize: 13, lineHeight: 19, color: '#263238', backgroundColor: '#FAFBFD' },
   readText: { fontSize: 13, lineHeight: 19, color: '#263238', backgroundColor: '#FAFBFD', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: '#ECEFF1' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 10 },

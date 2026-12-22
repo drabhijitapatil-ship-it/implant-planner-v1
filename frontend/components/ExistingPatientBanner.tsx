@@ -35,7 +35,7 @@ export default function ExistingPatientBanner({ lookup, autofilled, onAutofill, 
             {p.sex ? ` · ${p.sex}` : ''} — {cases.length} previous case{cases.length === 1 ? '' : 's'}
           </Text>
         </View>
-        <TouchableOpacity onPress={onDismiss} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onDismiss} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           testID="existing-patient-dismiss-btn" data-testid="existing-patient-dismiss-btn">
           <Ionicons name="close" size={18} color="#78909C" />
         </TouchableOpacity>
@@ -104,7 +104,7 @@ const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   title: { fontSize: 14, fontWeight: '800', color: '#0D47A1' },
   sub: { fontSize: 12, color: '#37474F', marginTop: 1.5 },
-  note: { fontSize: 11.5, color: '#546E7A', marginTop: 8, lineHeight: 16 },
+  note: { fontSize: 12, color: '#546E7A', marginTop: 8, lineHeight: 16 },
   btnRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
   fillBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#1565C0', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   fillBtnDone: { backgroundColor: '#2E7D32' },
@@ -113,9 +113,9 @@ const s = StyleSheet.create({
   casesBtnTxt: { color: '#0D47A1', fontSize: 12.5, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFF', borderRadius: 10, padding: 10, marginTop: 8, borderWidth: 1, borderColor: '#DBE9F9' },
   numBubble: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#1565C0', alignItems: 'center', justifyContent: 'center' },
-  numTxt: { color: '#FFF', fontSize: 11, fontWeight: '800' },
+  numTxt: { color: '#FFF', fontSize: 12, fontWeight: '800' },
   rowTitle: { fontSize: 12.5, fontWeight: '700', color: '#37474F' },
-  rowSub: { fontSize: 11, color: '#78909C', marginTop: 2 },
+  rowSub: { fontSize: 12, color: '#78909C', marginTop: 2 },
   lockedNote: { backgroundColor: '#FFF7E8', borderRadius: 8, padding: 9, marginTop: 5, borderWidth: 1, borderColor: '#FFE0A3' },
-  lockedNoteTxt: { fontSize: 11.5, color: '#795548', lineHeight: 16 },
+  lockedNoteTxt: { fontSize: 12, color: '#795548', lineHeight: 16 },
 });

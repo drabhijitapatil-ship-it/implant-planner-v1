@@ -176,7 +176,7 @@ export default function CalendarPicker({
     <View style={compact ? cs.calCompact : cs.calendar}>
       {/* Header — chevrons + tappable title that drills up a level */}
       <View style={cs.calHeader}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous" hitSlop={10}
           onPress={() => {
             if (view === "day") prevMonth();
             else if (view === "month")
@@ -211,7 +211,7 @@ export default function CalendarPicker({
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next" hitSlop={10}
           onPress={() => {
             if (view === "day") nextMonth();
             else if (view === "month")
@@ -475,7 +475,7 @@ const cs = StyleSheet.create({
   wrap: { marginBottom: 12 },
   wrapCompact: { flex: 1 },
   label: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: "#546E7A",
     letterSpacing: 0.4,
@@ -585,7 +585,7 @@ const cs = StyleSheet.create({
   monthYear: { fontSize: 14, fontWeight: "800", color: "#1A2332" },
   weekRow: { flexDirection: "row", marginBottom: 4 },
   dayHead: { flex: 1, alignItems: "center" },
-  dayHeadTxt: { fontSize: 10, color: "#78909C", fontWeight: "700" },
+  dayHeadTxt: { fontSize: 11, color: "#78909C", fontWeight: "700" },
   gridWrap: { flexDirection: "row", flexWrap: "wrap" },
   dayCell: {
     width: `${100 / 7}%`,

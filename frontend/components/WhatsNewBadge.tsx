@@ -105,9 +105,9 @@ const styles = StyleSheet.create({
     borderColor: '#BBDEFB',
   },
   pillPressed: { backgroundColor: '#BBDEFB' },
-  pillText: { fontSize: 11, fontWeight: '700', color: '#0D47A1', letterSpacing: 0.3 },
+  pillText: { fontSize: 12, fontWeight: '700', color: '#0D47A1', letterSpacing: 0.3 },
   pillCount: {
-    fontSize: 11, fontWeight: '900', color: '#FFF',
+    fontSize: 12, fontWeight: '900', color: '#FFF',
     backgroundColor: '#1565C0',
     paddingHorizontal: 6, paddingVertical: 1, borderRadius: 8,
     overflow: 'hidden',

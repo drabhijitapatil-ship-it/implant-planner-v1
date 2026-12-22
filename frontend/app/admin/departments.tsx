@@ -499,7 +499,7 @@ export default function DepartmentsScreen() {
         />
       )}
 
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" hitSlop={10}
         style={styles.fab}
         onPress={openCreateModal}
         data-testid="create-department-fab"
@@ -531,7 +531,7 @@ export default function DepartmentsScreen() {
                         ? "New Unit"
                         : "New Department"}
                   </Text>
-                  <TouchableOpacity onPress={() => setShowModal(false)}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={() => setShowModal(false)}>
                     <Ionicons name="close" size={24} color="#666" />
                   </TouchableOpacity>
                 </View>
@@ -610,7 +610,7 @@ export default function DepartmentsScreen() {
                   data-testid="department-color-picker"
                 >
                   {DEPARTMENT_COLOR_PALETTE.map((c) => (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Confirm" hitSlop={10}
                       key={c}
                       style={[
                         styles.colorSwatch,
@@ -707,7 +707,7 @@ export default function DepartmentsScreen() {
                                 {u.email}
                               </Text>
                             </View>
-                            <TouchableOpacity
+                            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove"
                               onPress={() => handleRemoveIncharge(u)}
                               data-testid={`remove-incharge-${u.id}`}
                               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -878,7 +878,7 @@ export default function DepartmentsScreen() {
             <View style={styles.modalContent} data-testid="new-incharge-modal">
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>New Implant In-Charge</Text>
-                <TouchableOpacity onPress={closeNewInchargeForm}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={closeNewInchargeForm}>
                   <Ionicons name="close" size={24} color="#666" />
                 </TouchableOpacity>
               </View>
@@ -1195,7 +1195,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  roleBadgeText: { fontSize: 10, fontWeight: "700", color: "#475569" },
+  roleBadgeText: { fontSize: 11, fontWeight: "700", color: "#475569" },
   inchargeActionsRow: {
     flexDirection: "row",
     gap: 8,
