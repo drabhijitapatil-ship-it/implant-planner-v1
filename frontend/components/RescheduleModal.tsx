@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useMemo, useState } from 'react';
 import { View, Text, Modal, TextInput, StyleSheet, ActivityIndicator, Platform, KeyboardAvoidingView } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -164,10 +165,10 @@ export default function RescheduleModal({
     for (const [date, v] of Object.entries(monthMap)) {
       if (!v.booked) continue;
       const full = v.capacity != null && v.booked >= v.capacity;
-      m[date] = { marked: true, dotColor: full ? '#C62828' : '#F9A825' };
+      m[date] = { marked: true, dotColor: full ? THEME.colors.danger : THEME.colors.goldBright };
     }
     if (newDate) {
-      m[newDate] = { ...(m[newDate] || {}), selected: true, selectedColor: '#1565C0' };
+      m[newDate] = { ...(m[newDate] || {}), selected: true, selectedColor: THEME.colors.primary };
     }
     return m;
   }, [monthMap, newDate]);
@@ -221,14 +222,14 @@ export default function RescheduleModal({
               {patientName ? <Text style={s.subtitle} numberOfLines={1}>{patientName}</Text> : null}
             </View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} testID="reschedule-close">
-              <Ionicons name="close" size={22} color="#546E7A" />
+              <Ionicons name="close" size={22} color={THEME.colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 8 }}>
             {currentDate ? (
               <View style={s.currentRow}>
-                <Ionicons name="calendar-outline" size={16} color="#78909C" />
+                <Ionicons name="calendar-outline" size={16} color={THEME.colors.textMuted} />
                 <Text style={s.currentTxt}>
                   Current: <Text style={{ fontWeight: '700' }}>{currentDate} {currentTime ? `at ${currentTime}` : ''}</Text>
                 </Text>
@@ -242,9 +243,9 @@ export default function RescheduleModal({
               activeOpacity={0.7}
               testID="reschedule-date-open"
             >
-              <Ionicons name="calendar-outline" size={18} color="#1565C0" />
+              <Ionicons name="calendar-outline" size={18} color={THEME.colors.primary} />
               <Text style={s.dateRowTxt}>{prettyDate}</Text>
-              <Ionicons name={showCalendar ? 'chevron-up' : 'chevron-down'} size={18} color="#90A4AE" />
+              <Ionicons name={showCalendar ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
 
             {showCalendar ? (
@@ -260,9 +261,9 @@ export default function RescheduleModal({
                     setShowCalendar(false);
                   }}
                   theme={{
-                    selectedDayBackgroundColor: '#1565C0',
-                    todayTextColor: '#1565C0',
-                    arrowColor: '#1565C0',
+                    selectedDayBackgroundColor: THEME.colors.primary,
+                    todayTextColor: THEME.colors.primary,
+                    arrowColor: THEME.colors.primary,
                     textDayFontWeight: '500',
                     textMonthFontWeight: '700',
                     textMonthFontSize: 14,
@@ -272,15 +273,15 @@ export default function RescheduleModal({
                 />
                 <View style={s.legendRow} data-testid="reschedule-density-legend">
                   <View style={s.legendItem}>
-                    <View style={[s.legendDot, { backgroundColor: '#F9A825' }]} />
+                    <View style={[s.legendDot, { backgroundColor: THEME.colors.goldBright }]} />
                     <Text style={s.legendTxt}>Partially booked</Text>
                   </View>
                   <View style={s.legendItem}>
-                    <View style={[s.legendDot, { backgroundColor: '#C62828' }]} />
+                    <View style={[s.legendDot, { backgroundColor: THEME.colors.danger }]} />
                     <Text style={s.legendTxt}>OT full</Text>
                   </View>
                   <View style={s.legendItem}>
-                    <View style={[s.legendDot, { backgroundColor: '#CFD8DC' }]} />
+                    <View style={[s.legendDot, { backgroundColor: THEME.colors.borderStrong }]} />
                     <Text style={s.legendTxt}>Free</Text>
                   </View>
                 </View>
@@ -307,11 +308,11 @@ export default function RescheduleModal({
                     ]}>
                       <View style={[
                         s.slotStatusDot,
-                        { backgroundColor: booked ? '#C62828' : '#2E7D32' },
+                        { backgroundColor: booked ? THEME.colors.danger : THEME.colors.success },
                       ]} />
                       <Text style={[
                         s.slotStatusTxt,
-                        { color: active ? '#FFFFFF' : booked ? '#C62828' : '#2E7D32' },
+                        { color: active ? THEME.colors.textInverse : booked ? THEME.colors.danger : THEME.colors.success },
                       ]}>{booked ? (seats > 1 ? 'Full' : 'Booked') : seats > 1 && seatsUsed(slot.value) > 0 ? `${seatsUsed(slot.value)}/${seats}` : 'Free'}</Text>
                     </View>
                   </TouchableOpacity>
@@ -321,7 +322,7 @@ export default function RescheduleModal({
 
             {dateError ? (
               <View style={s.errorRow}>
-                <Ionicons name="alert-circle" size={14} color="#C62828" />
+                <Ionicons name="alert-circle" size={14} color={THEME.colors.danger} />
                 <Text style={s.errorTxt}>{dateError}</Text>
               </View>
             ) : null}
@@ -331,7 +332,7 @@ export default function RescheduleModal({
               value={reason}
               onChangeText={setReason}
               placeholder="e.g. Patient requested due to travel, equipment delay…"
-              placeholderTextColor="#B0BEC5"
+              placeholderTextColor={THEME.colors.placeholder}
               style={[s.input, s.textarea]}
               multiline
               numberOfLines={3}
@@ -352,10 +353,10 @@ export default function RescheduleModal({
               testID="reschedule-submit"
             >
               {submitting ? (
-                <ActivityIndicator color="#FFF" />
+                <ActivityIndicator color={THEME.colors.textInverse} />
               ) : (
                 <>
-                  <Ionicons name="checkmark-circle" size={18} color="#FFF" />
+                  <Ionicons name="checkmark-circle" size={18} color={THEME.colors.textInverse} />
                   <Text style={s.submitTxt}>Confirm reschedule</Text>
                 </>
               )}
@@ -370,7 +371,7 @@ export default function RescheduleModal({
 const s = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(15,25,40,0.45)', justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
     paddingHorizontal: 20,
@@ -379,28 +380,28 @@ const s = StyleSheet.create({
     maxHeight: '92%',
   },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  title: { fontSize: 17, fontWeight: '800', color: '#1A2332' },
-  subtitle: { fontSize: 12, color: '#78909C', marginTop: 2 },
+  title: { fontSize: 17, fontWeight: '800', color: THEME.colors.text },
+  subtitle: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   currentRow: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: '#ECEFF1', paddingHorizontal: 10, paddingVertical: 8,
+    backgroundColor: THEME.colors.surfaceMuted, paddingHorizontal: 10, paddingVertical: 8,
     borderRadius: 8, marginTop: 6, marginBottom: 4,
   },
-  currentTxt: { fontSize: 12, color: '#455A64' },
-  label: { fontSize: 12, fontWeight: '700', color: '#37474F', marginTop: 14, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 },
-  required: { color: '#C62828' },
+  currentTxt: { fontSize: 12, color: THEME.colors.textBody },
+  label: { fontSize: 12, fontWeight: '700', color: THEME.colors.textBody, marginTop: 14, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 },
+  required: { color: THEME.colors.danger },
   dateRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10,
-    paddingHorizontal: 12, paddingVertical: 12, backgroundColor: '#FAFCFF',
+    borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10,
+    paddingHorizontal: 12, paddingVertical: 12, backgroundColor: THEME.colors.surfaceSubtle,
   },
-  dateRowTxt: { flex: 1, fontSize: 14, color: '#1A2332', fontWeight: '600' },
+  dateRowTxt: { flex: 1, fontSize: 14, color: THEME.colors.text, fontWeight: '600' },
   calendarWrap: {
     marginTop: 8,
     borderRadius: 10,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E0E7EE',
+    borderColor: THEME.colors.border,
   },
   legendRow: {
     flexDirection: 'row',
@@ -408,48 +409,48 @@ const s = StyleSheet.create({
     gap: 14,
     paddingHorizontal: 10,
     paddingVertical: 8,
-    backgroundColor: '#F7FAFD',
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderTopWidth: 1,
-    borderTopColor: '#ECEFF1',
+    borderTopColor: THEME.colors.borderLight,
   },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendTxt: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
+  legendTxt: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '600' },
   input: {
-    borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10,
-    paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#1A2332',
-    backgroundColor: '#FAFCFF',
+    borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10,
+    paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: THEME.colors.text,
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
-  inputError: { borderColor: '#EF9A9A', backgroundColor: '#FFF5F5' },
+  inputError: { borderColor: THEME.colors.dangerBorder, backgroundColor: THEME.colors.background },
   textarea: { minHeight: 80, textAlignVertical: 'top' },
-  helper: { fontSize: 12, color: '#90A4AE', marginTop: 6 },
+  helper: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 6 },
   slotRow: { flexDirection: 'row', gap: 10 },
   slot: {
     flex: 1, paddingVertical: 10, alignItems: 'center', gap: 4,
-    borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, backgroundColor: '#FAFCFF',
+    borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, backgroundColor: THEME.colors.surfaceSubtle,
   },
-  slotActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  slotBooked: { borderColor: '#EF9A9A', backgroundColor: '#FFF5F5' },
-  slotTxt: { fontSize: 13, fontWeight: '700', color: '#37474F' },
-  slotTxtActive: { color: '#FFF' },
+  slotActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  slotBooked: { borderColor: THEME.colors.dangerBorder, backgroundColor: THEME.colors.background },
+  slotTxt: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody },
+  slotTxtActive: { color: THEME.colors.textInverse },
   slotStatusChip: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
     paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8,
   },
-  slotStatusChipFree: { backgroundColor: '#E8F5E9' },
-  slotStatusChipBooked: { backgroundColor: '#FFEBEE' },
+  slotStatusChipFree: { backgroundColor: THEME.colors.successLight },
+  slotStatusChipBooked: { backgroundColor: THEME.colors.dangerLight },
   slotStatusChipOnActive: { backgroundColor: 'rgba(255,255,255,0.18)' },
   slotStatusDot: { width: 6, height: 6, borderRadius: 3 },
   slotStatusTxt: { fontSize: 12, fontWeight: '700', letterSpacing: 0.4 },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
-  errorTxt: { fontSize: 12, color: '#C62828', fontWeight: '600' },
+  errorTxt: { fontSize: 12, color: THEME.colors.danger, fontWeight: '600' },
   footer: { flexDirection: 'row', gap: 10, marginTop: 18 },
-  cancelBtn: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 10, borderWidth: 1, borderColor: '#CFD8DC' },
-  cancelTxt: { fontSize: 14, fontWeight: '700', color: '#455A64' },
+  cancelBtn: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.borderStrong },
+  cancelTxt: { fontSize: 14, fontWeight: '700', color: THEME.colors.textBody },
   submitBtn: {
     flex: 1.4, paddingVertical: 12, alignItems: 'center', borderRadius: 10,
-    backgroundColor: '#1565C0', flexDirection: 'row', justifyContent: 'center', gap: 6,
+    backgroundColor: THEME.colors.primary, flexDirection: 'row', justifyContent: 'center', gap: 6,
   },
-  submitBtnDisabled: { backgroundColor: '#B0BEC5' },
-  submitTxt: { fontSize: 14, fontWeight: '700', color: '#FFF' },
+  submitBtnDisabled: { backgroundColor: THEME.colors.iconMuted },
+  submitTxt: { fontSize: 14, fontWeight: '700', color: THEME.colors.textInverse },
 });

@@ -69,10 +69,10 @@ const s = StyleSheet.create({
   box: { backgroundColor: THEME.colors.primarySubtle, borderRadius: THEME.radii.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: THEME.colors.primaryMuted },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 },
   title: { flex: 1, fontSize: 14, fontWeight: '700', color: THEME.colors.primaryDark },
-  row: { backgroundColor: '#FFFFFF', borderRadius: THEME.radii.sm, padding: 10, borderWidth: 1, borderColor: THEME.colors.border },
+  row: { backgroundColor: THEME.colors.surface, borderRadius: THEME.radii.sm, padding: 10, borderWidth: 1, borderColor: THEME.colors.border },
   label: { fontSize: 13, fontWeight: '700', color: THEME.colors.text },
   vals: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   before: { flex: 1, fontSize: 13, color: THEME.colors.danger, textDecorationLine: 'line-through' },
-  after: { flex: 1, fontSize: 13, color: '#065F46', fontWeight: '600' },
+  after: { flex: 1, fontSize: 13, color: THEME.colors.teal, fontWeight: '600' },
   more: { fontSize: 14, fontWeight: '700', color: THEME.colors.primary },
 });

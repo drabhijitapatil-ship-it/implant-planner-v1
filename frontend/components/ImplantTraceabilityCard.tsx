@@ -3,6 +3,7 @@
  * Case Details Phase 2 review (students, supervisors, in-charge) listing the
  * GS1 box-code data captured per implant, with the label-photo thumbnail.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, Linking } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -59,7 +60,7 @@ export default function ImplantTraceabilityCard({ traceability, labelFor, plans,
   return (
     <View style={st.card} testID="implant-traceability-card">
       <View style={st.head}>
-        <Ionicons name="qr-code-outline" size={20} color="#00695C" />
+        <Ionicons name="qr-code-outline" size={20} color={THEME.colors.teal} />
         <Text style={st.title}>Implant Traceability</Text>
       </View>
       {positions.map((pos) => {
@@ -85,7 +86,7 @@ export default function ImplantTraceabilityCard({ traceability, labelFor, plans,
               </>) : <Text style={st.missing}>Lot / box code not recorded</Text>}
               {editable && (
                 <TouchableOpacity accessibilityRole="button" style={[st.btn, !!t && st.btnDone]} onPress={() => setEditPos(pos)} testID={`trace-edit-${pos}`}>
-                  <Ionicons name={t ? 'create-outline' : 'scan-outline'} size={15} color={t ? '#00695C' : '#FFF'} />
+                  <Ionicons name={t ? 'create-outline' : 'scan-outline'} size={15} color={t ? THEME.colors.teal : THEME.colors.textInverse} />
                   <Text style={[st.btnText, !!t && st.btnTextDone]}>{t ? 'Edit' : 'Add lot / scan box'}</Text>
                 </TouchableOpacity>
               )}
@@ -113,27 +114,27 @@ const st = StyleSheet.create({
   // Matches the case screen's `styles.section` cards (margins, padding, border,
   // shadow) so it lines up with its neighbours instead of running edge-to-edge.
   card: {
-    backgroundColor: '#FFF', borderRadius: 16, padding: 18, marginHorizontal: 12, marginBottom: 12,
-    borderWidth: 1, borderColor: '#E8EDF5', borderLeftWidth: 4, borderLeftColor: '#00897B',
-    shadowColor: '#1565C0', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 3,
+    backgroundColor: THEME.colors.surface, borderRadius: 16, padding: 18, marginHorizontal: 12, marginBottom: 12,
+    borderWidth: 1, borderColor: THEME.colors.border, borderLeftWidth: 4, borderLeftColor: THEME.colors.teal,
+    shadowColor: THEME.colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 3,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
-  title: { fontSize: 16, fontWeight: '700', color: '#00695C' },
-  row: { flexDirection: 'row', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#ECEFF1' },
+  title: { fontSize: 16, fontWeight: '700', color: THEME.colors.teal },
+  row: { flexDirection: 'row', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
-  pos: { fontSize: 14, fontWeight: '700', color: '#1A1A2E' },
+  pos: { fontSize: 14, fontWeight: '700', color: THEME.colors.text },
   badge: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeScan: { backgroundColor: '#E8F5E9' },
-  badgeManual: { backgroundColor: '#FFF3E0' },
-  badgeText: { fontSize: 11, fontWeight: '700', color: '#37474F' },
-  model: { fontSize: 14, fontWeight: '600', color: '#0D47A1', marginBottom: 2 },
-  meta: { fontSize: 12, color: '#546E7A' },
-  expired: { color: '#D32F2F', fontWeight: '600' },
-  by: { fontSize: 12, color: '#90A4AE', marginTop: 4 },
-  missing: { fontSize: 12, color: '#E65100', fontWeight: '600', marginTop: 2 },
-  btn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 8, backgroundColor: '#00897B', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
-  btnDone: { backgroundColor: '#E0F2F1' },
-  btnText: { fontSize: 12.5, fontWeight: '700', color: '#FFF' },
-  btnTextDone: { color: '#00695C' },
-  thumb: { width: 72, height: 72, borderRadius: 10, backgroundColor: '#ECEFF1' },
+  badgeScan: { backgroundColor: THEME.colors.successLight },
+  badgeManual: { backgroundColor: THEME.colors.warningLight },
+  badgeText: { fontSize: 11, fontWeight: '700', color: THEME.colors.textBody },
+  model: { fontSize: 14, fontWeight: '600', color: THEME.colors.primaryDark, marginBottom: 2 },
+  meta: { fontSize: 12, color: THEME.colors.textSecondary },
+  expired: { color: THEME.colors.danger, fontWeight: '600' },
+  by: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4 },
+  missing: { fontSize: 12, color: THEME.colors.warning, fontWeight: '600', marginTop: 2 },
+  btn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 8, backgroundColor: THEME.colors.teal, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
+  btnDone: { backgroundColor: THEME.colors.tealLight },
+  btnText: { fontSize: 12.5, fontWeight: '700', color: THEME.colors.textInverse },
+  btnTextDone: { color: THEME.colors.teal },
+  thumb: { width: 72, height: 72, borderRadius: 10, backgroundColor: THEME.colors.surfaceMuted },
 });

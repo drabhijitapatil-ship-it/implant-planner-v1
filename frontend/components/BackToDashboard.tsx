@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import { Text, StyleSheet, View } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -18,7 +19,7 @@ export default function BackToDashboard({ label = 'Dashboard', floating = true }
 
   const button = (
     <TouchableOpacity accessibilityRole="button" style={styles.backButton} onPress={handlePress} data-testid="back-to-dashboard-btn">
-      <Ionicons name="home" size={14} color="#FFF" />
+      <Ionicons name="home" size={14} color={THEME.colors.textInverse} />
       <Text style={styles.backButtonText}>{label}</Text>
     </TouchableOpacity>
   );
@@ -42,10 +43,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 8,
     paddingHorizontal: 12,
-    backgroundColor: '#007AFF',
+    backgroundColor: THEME.colors.primary,
     borderRadius: 20,
     gap: 4,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     fontSize: 12,
-    color: '#FFF',
+    color: THEME.colors.textInverse,
     fontWeight: '600',
   },
 });

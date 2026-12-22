@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TextInput, Switch, KeyboardAvoidingView, Platform, Modal, FlatList, Pressable, Image } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -301,7 +302,7 @@ export default function SchedulingSettingsScreen() {
     return (
       <SafeAreaView style={s.container}>
         <CenteredHeader title="Organization Settings" fallback="/(tabs)/user-management" />
-        <View style={s.center}><ActivityIndicator size="large" color="#1A73E8" /></View>
+        <View style={s.center}><ActivityIndicator size="large" color={THEME.colors.primary} /></View>
       </SafeAreaView>
     );
   }
@@ -315,7 +316,7 @@ export default function SchedulingSettingsScreen() {
           {/* ── Organization Logo ── */}
           <View style={s.card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-              <Ionicons name="business" size={20} color="#1A73E8" />
+              <Ionicons name="business" size={20} color={THEME.colors.primary} />
               <Text accessibilityRole="header" style={s.cardTitle}>Organization Logo</Text>
             </View>
             <Text style={s.hint}>Shown on generated documents (case reports, lab slips, consent forms) and in the app.</Text>
@@ -324,7 +325,7 @@ export default function SchedulingSettingsScreen() {
                 <Image source={{ uri: orgLogo }} style={s.logoPreview} />
               ) : (
                 <View style={[s.logoPreview, s.logoPreviewPlaceholder]}>
-                  <Ionicons name="business" size={28} color="#94A3B8" />
+                  <Ionicons name="business" size={28} color={THEME.colors.iconMuted} />
                 </View>
               )}
               <TouchableOpacity accessibilityRole="button"
@@ -334,10 +335,10 @@ export default function SchedulingSettingsScreen() {
                 data-testid="change-org-logo-btn"
               >
                 {logoUploading ? (
-                  <ActivityIndicator color="#1A73E8" size="small" />
+                  <ActivityIndicator color={THEME.colors.primary} size="small" />
                 ) : (
                   <>
-                    <Ionicons name="image-outline" size={16} color="#1A73E8" style={{ marginRight: 6 }} />
+                    <Ionicons name="image-outline" size={16} color={THEME.colors.primary} style={{ marginRight: 6 }} />
                     <Text style={s.logoChangeBtnText}>{orgLogo ? 'Change Logo' : 'Upload Logo'}</Text>
                   </>
                 )}
@@ -348,7 +349,7 @@ export default function SchedulingSettingsScreen() {
           {/* ── 24-Hour Advance Scheduling ── */}
           <View style={s.card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-              <Ionicons name="time" size={20} color="#1A73E8" />
+              <Ionicons name="time" size={20} color={THEME.colors.primary} />
               <Text accessibilityRole="header" style={s.cardTitle}>24-Hour Advance Scheduling</Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
@@ -356,13 +357,13 @@ export default function SchedulingSettingsScreen() {
                 When on, Students and Supervisors cannot schedule a procedure less than 24 hours before the appointment. You (Implant In-Charge) can always schedule at any time regardless of this setting.
               </Text>
               {restrictionSaving ? (
-                <ActivityIndicator color="#1A73E8" style={{ marginLeft: 12 }} />
+                <ActivityIndicator color={THEME.colors.primary} style={{ marginLeft: 12 }} />
               ) : (
                 <Switch
                   value={enforceRestriction}
                   onValueChange={toggleRestriction}
-                  trackColor={{ false: '#E2E8F0', true: '#93C5FD' }}
-                  thumbColor={enforceRestriction ? '#1A73E8' : '#F1F5F9'}
+                  trackColor={{ false: THEME.colors.surfaceMuted, true: THEME.colors.primaryBorder }}
+                  thumbColor={enforceRestriction ? THEME.colors.primary : THEME.colors.background}
                   style={{ marginLeft: 12 }}
                   data-testid="scheduling-restriction-toggle"
                 />
@@ -374,9 +375,9 @@ export default function SchedulingSettingsScreen() {
           {isOrgAdmin && (
             <View style={s.card} testID="org-screenshot-setting">
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <Ionicons name="camera-outline" size={20} color="#1A73E8" />
+                <Ionicons name="camera-outline" size={20} color={THEME.colors.primary} />
                 <Text accessibilityRole="header" style={[s.cardTitle, { flex: 1 }]}>Screenshots</Text>
-                {shotsSaving && <ActivityIndicator color="#1A73E8" />}
+                {shotsSaving && <ActivityIndicator color={THEME.colors.primary} />}
               </View>
               <Text style={s.hint}>
                 Choose whether everyone in your organization can take screenshots and screen recordings in the app. Blocking them protects patient data; allowing them lets users attach screenshots to "Report an Issue". Changes apply when users next open the app.
@@ -394,11 +395,11 @@ export default function SchedulingSettingsScreen() {
                       onPress={() => !active && !shotsSaving && saveShots(o.v)}
                       style={{
                         paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, borderWidth: 1.5,
-                        borderColor: active ? '#1A73E8' : '#CBD5E1', backgroundColor: active ? '#1A73E8' : '#FFF',
+                        borderColor: active ? THEME.colors.primary : THEME.colors.borderStrong, backgroundColor: active ? THEME.colors.primary : THEME.colors.surface,
                       }}
                       testID={`org-screenshots-${o.v === null ? 'default' : o.v ? 'allowed' : 'blocked'}`}
                     >
-                      <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#FFF' : '#334155' }}>{o.label}</Text>
+                      <Text style={{ fontSize: 13, fontWeight: '700', color: active ? THEME.colors.textInverse : THEME.colors.textBody }}>{o.label}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -410,9 +411,9 @@ export default function SchedulingSettingsScreen() {
           {orgType === 'college' && (
             <View style={s.card} testID="ranking-visibility-setting">
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <Ionicons name="school-outline" size={20} color="#1A73E8" />
+                <Ionicons name="school-outline" size={20} color={THEME.colors.primary} />
                 <Text accessibilityRole="header" style={[s.cardTitle, { flex: 1 }]}>Student Performance</Text>
-                {rankSaving && <ActivityIndicator color="#1A73E8" />}
+                {rankSaving && <ActivityIndicator color={THEME.colors.primary} />}
               </View>
               <Text style={s.hint}>
                 Choose what supervisors see in the student performance list. In-Charges always see everyone. Students never see it.
@@ -424,13 +425,13 @@ export default function SchedulingSettingsScreen() {
                     <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: active }} aria-checked={active}
                       key={o.v}
                       onPress={() => !active && !rankSaving && saveRankVis(o.v)}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1.5, borderColor: active ? '#1A73E8' : '#CBD5E1' }}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1.5, borderColor: active ? THEME.colors.primary : THEME.colors.borderStrong }}
                       testID={`ranking-${o.v}`}
                     >
-                      <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={20} color={active ? '#1A73E8' : '#64748B'} />
+                      <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={20} color={active ? THEME.colors.primary : THEME.colors.textMuted} />
                       <View style={{ flex: 1 }}>
-                        <Text style={{ fontSize: 14, fontWeight: '700', color: '#0F172A' }}>{o.label}</Text>
-                        <Text style={{ fontSize: 13, color: '#546E7A', marginTop: 2 }}>{o.help}</Text>
+                        <Text style={{ fontSize: 14, fontWeight: '700', color: THEME.colors.text }}>{o.label}</Text>
+                        <Text style={{ fontSize: 13, color: THEME.colors.textSecondary, marginTop: 2 }}>{o.help}</Text>
                       </View>
                     </TouchableOpacity>
                   );
@@ -443,18 +444,18 @@ export default function SchedulingSettingsScreen() {
           <View style={s.card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="calendar-outline" size={22} color="#1A73E8" />
+                <Ionicons name="calendar-outline" size={22} color={THEME.colors.primary} />
                 <Text accessibilityRole="header" style={s.cardTitle}>Time Slot Mode</Text>
               </View>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Help" onPress={() => setShowHelpModal(true)} style={{ padding: 4 }} data-testid="scheduling-help-btn">
-                <Ionicons name="help-circle-outline" size={22} color="#64748B" />
+                <Ionicons name="help-circle-outline" size={22} color={THEME.colors.textMuted} />
               </TouchableOpacity>
             </View>
             <Text style={s.hint}>Controls what students and supervisors see when picking a procedure time during case creation.</Text>
 
             {departmentId ? (
               <View style={s.scopeBadge} data-testid="scheduling-scope-badge">
-                <Ionicons name="business" size={13} color="#1A73E8" />
+                <Ionicons name="business" size={13} color={THEME.colors.primary} />
                 <Text style={s.scopeBadgeText}>
                   {user?.department_name || 'Your department'} — independent of every other department
                 </Text>
@@ -480,10 +481,10 @@ export default function SchedulingSettingsScreen() {
                   >
                     {active && (
                       <View style={s.cardCheckBadge}>
-                        <Ionicons name="checkmark-circle" size={18} color="#1A73E8" />
+                        <Ionicons name="checkmark-circle" size={18} color={THEME.colors.primary} />
                       </View>
                     )}
-                    <Ionicons name={opt.icon as any} size={24} color={active ? '#1A73E8' : '#64748B'} style={{ marginBottom: 8 }} />
+                    <Ionicons name={opt.icon as any} size={24} color={active ? THEME.colors.primary : THEME.colors.textMuted} style={{ marginBottom: 8 }} />
                     <Text style={[s.modeCardTitle, active && s.modeCardTitleActive]}>{opt.label}</Text>
                     <Text style={[s.modeCardDesc, active && s.modeCardDescActive]}>{opt.desc}</Text>
                   </TouchableOpacity>
@@ -508,7 +509,7 @@ export default function SchedulingSettingsScreen() {
                 {/* Custom Slots Sub-Header */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16 }}>
                   <View style={s.subHeaderIconBg}>
-                    <Ionicons name="time-outline" size={18} color="#1A73E8" />
+                    <Ionicons name="time-outline" size={18} color={THEME.colors.primary} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.subHeaderTitle}>Define Time Slots</Text>
@@ -528,7 +529,7 @@ export default function SchedulingSettingsScreen() {
                           <TextInput accessibilityLabel="Label"
                             style={s.slotInputClean}
                             placeholder="e.g. Morning"
-                            placeholderTextColor="#94A3B8"
+                            placeholderTextColor={THEME.colors.placeholder}
                             value={slot.label}
                             onChangeText={(v) => setCustomSlots(prev => prev.map((s2, i) => i === idx ? { ...s2, label: v } : s2))}
                             data-testid={`custom-slot-label-${idx}`}
@@ -546,14 +547,14 @@ export default function SchedulingSettingsScreen() {
                         <View style={{ flex: 1 }}>
                           <Text style={s.inputInsideLabel}>Time</Text>
                           <Text 
-                            style={[s.slotInputCleanText, !slot.time && { color: '#94A3B8' }]}
+                            style={[s.slotInputCleanText, !slot.time && { color: THEME.colors.textMuted }]}
                             numberOfLines={1}
                             ellipsizeMode="tail"
                           >
                             {slot.time ? formatTime(slot.time) : '--:--'}
                           </Text>
                         </View>
-                        <Ionicons name="chevron-down-outline" size={14} color="#64748B" />
+                        <Ionicons name="chevron-down-outline" size={14} color={THEME.colors.textMuted} />
                       </TouchableOpacity>
 
                       {/* Delete Button (Red trash can inside a pink card) */}
@@ -563,7 +564,7 @@ export default function SchedulingSettingsScreen() {
                         disabled={customSlots.length <= 1}
                         data-testid={`custom-slot-remove-${idx}`}
                       >
-                        <Ionicons name="trash-outline" size={18} color={customSlots.length <= 1 ? '#FCA5A5' : '#EF4444'} />
+                        <Ionicons name="trash-outline" size={18} color={customSlots.length <= 1 ? THEME.colors.dangerBorder : THEME.colors.danger} />
                       </TouchableOpacity>
                     </View>
 
@@ -582,7 +583,7 @@ export default function SchedulingSettingsScreen() {
                             <Text style={[s.dayChipText, active && s.dayChipTextActive]}>{day}</Text>
                             {active ? (
                               <View style={s.dayChipBadgeSelected}>
-                                <Ionicons name="checkmark" size={8} color="#FFF" />
+                                <Ionicons name="checkmark" size={8} color={THEME.colors.textInverse} />
                               </View>
                             ) : (
                               <View style={s.dayChipBadgeUnselected} />
@@ -595,7 +596,7 @@ export default function SchedulingSettingsScreen() {
                 ))}
 
                 <TouchableOpacity accessibilityRole="button" style={s.addSlotBtnDashed} onPress={addSlot} data-testid="add-custom-slot">
-                  <Ionicons name="add-circle" size={18} color="#1A73E8" style={{ marginRight: 8 }} />
+                  <Ionicons name="add-circle" size={18} color={THEME.colors.primary} style={{ marginRight: 8 }} />
                   <Text style={s.addSlotBtnText}>Add Time Slot</Text>
                 </TouchableOpacity>
               </View>
@@ -662,10 +663,10 @@ export default function SchedulingSettingsScreen() {
               data-testid="save-scheduling-config"
             >
               {saving ? (
-                <ActivityIndicator color="#FFF" />
+                <ActivityIndicator color={THEME.colors.textInverse} />
               ) : (
                 <>
-                  <Ionicons name="save-outline" size={18} color="#FFF" style={{ marginRight: 8 }} />
+                  <Ionicons name="save-outline" size={18} color={THEME.colors.textInverse} style={{ marginRight: 8 }} />
                   <Text style={s.saveBtnText}>Save Time Slot Settings</Text>
                 </>
               )}
@@ -687,7 +688,7 @@ export default function SchedulingSettingsScreen() {
               <View style={s.modalHeader}>
                 <Text accessibilityRole="header" style={s.modalTitle}>Select Time</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setActivePickerSlotIdx(null)}>
-                  <Ionicons name="close" size={24} color="#64748B" />
+                  <Ionicons name="close" size={24} color={THEME.colors.textMuted} />
                 </TouchableOpacity>
               </View>
               <FlatList
@@ -705,7 +706,7 @@ export default function SchedulingSettingsScreen() {
                       }}
                     >
                       <Text style={[s.modalItemText, selected && s.modalItemTextSelected]}>{item.label}</Text>
-                      {selected && <Ionicons name="checkmark" size={18} color="#1A73E8" />}
+                      {selected && <Ionicons name="checkmark" size={18} color={THEME.colors.primary} />}
                     </TouchableOpacity>
                   );
                 }}
@@ -729,7 +730,7 @@ export default function SchedulingSettingsScreen() {
               <View style={s.modalHeader}>
                 <Text accessibilityRole="header" style={s.modalTitle}>Time Slot Modes Guide</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowHelpModal(false)}>
-                  <Ionicons name="close" size={24} color="#64748B" />
+                  <Ionicons name="close" size={24} color={THEME.colors.textMuted} />
                 </TouchableOpacity>
               </View>
               <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
@@ -774,7 +775,7 @@ export default function SchedulingSettingsScreen() {
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   center: {
     flex: 1,
@@ -782,13 +783,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   card: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#0F172A',
+    borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.surfaceDark,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.03,
     shadowRadius: 8,
@@ -797,12 +798,12 @@ const s = StyleSheet.create({
   cardTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0A192F',
+    color: THEME.colors.text,
   },
   hint: {
     flex: 1,
     fontSize: 13,
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     lineHeight: 20,
     fontWeight: '500',
   },
@@ -817,10 +818,10 @@ const s = StyleSheet.create({
     height: 64,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
   },
   logoPreviewPlaceholder: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: THEME.colors.surfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -832,21 +833,21 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: '#1A73E8',
-    backgroundColor: '#F0F7FF',
+    borderColor: THEME.colors.primary,
+    backgroundColor: THEME.colors.primarySubtle,
   },
   logoChangeBtnText: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#1A73E8',
+    color: THEME.colors.primary,
   },
   scopeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     alignSelf: 'flex-start',
-    backgroundColor: '#EFF6FF',
-    borderColor: '#BFDBFE',
+    backgroundColor: THEME.colors.primarySubtle,
+    borderColor: THEME.colors.primaryBorder,
     borderWidth: 1,
     borderRadius: 999,
     paddingHorizontal: 10,
@@ -856,11 +857,11 @@ const s = StyleSheet.create({
   scopeBadgeText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: '#1A73E8',
+    color: THEME.colors.primary,
   },
   inheritedHint: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: THEME.colors.textMuted,
     fontStyle: 'italic',
     marginTop: 6,
   },
@@ -879,49 +880,49 @@ const s = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFF',
+    borderColor: THEME.colors.border,
+    backgroundColor: THEME.colors.surface,
     position: 'relative',
   },
   modeCardActive: {
-    backgroundColor: '#F0F7FF',
-    borderColor: '#1A73E8',
+    backgroundColor: THEME.colors.primarySubtle,
+    borderColor: THEME.colors.primary,
   },
   cardCheckBadge: {
     position: 'absolute',
     top: -6,
     right: -6,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 9,
     zIndex: 10,
   },
   modeCardTitle: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#475569',
+    color: THEME.colors.textBody,
     marginBottom: 4,
   },
   modeCardTitleActive: {
-    color: '#1A73E8',
+    color: THEME.colors.primary,
   },
   modeCardDesc: {
     fontSize: 12,
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     textAlign: 'center',
     lineHeight: 14,
   },
   modeCardDescActive: {
-    color: '#1A73E8',
+    color: THEME.colors.primary,
   },
   modeBody: {
     marginTop: 18,
     paddingTop: 18,
     borderTopWidth: 1.5,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: THEME.colors.borderLight,
   },
   modeBodyHint: {
     fontSize: 13,
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     lineHeight: 18,
     marginBottom: 12,
     fontWeight: '500',
@@ -931,65 +932,65 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: THEME.colors.borderLight,
   },
   previewTime: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#0F172A',
+    color: THEME.colors.text,
   },
   previewDays: {
     fontSize: 13,
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     fontWeight: '600',
   },
   subHeaderIconBg: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#E8F0FE',
+    backgroundColor: THEME.colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
   subHeaderTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#0A192F',
+    color: THEME.colors.text,
   },
   subHeaderHint: {
     fontSize: 12,
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     marginTop: 2,
     fontWeight: '500',
   },
   slotCard: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     padding: 14,
     marginBottom: 12,
   },
   inputGroup: {
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 6,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     height: 52,
   },
   inputInsideLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     marginBottom: 2,
   },
   slotInputClean: {
     fontSize: 13,
-    color: '#0F172A',
+    color: THEME.colors.text,
     fontWeight: '800',
     padding: 0,
   },
@@ -999,20 +1000,20 @@ const s = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FEF2F2',
+    backgroundColor: THEME.colors.dangerLight,
     borderWidth: 1,
-    borderColor: '#FEE2E2',
+    borderColor: THEME.colors.dangerLight,
   },
   slotInputCleanText: {
     fontSize: 13,
-    color: '#0F172A',
+    color: THEME.colors.text,
     fontWeight: '800',
     marginTop: 2,
   },
   daysSectionLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     marginBottom: 8,
     marginTop: 4,
   },
@@ -1027,29 +1028,29 @@ const s = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 8,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFF',
+    borderColor: THEME.colors.border,
+    backgroundColor: THEME.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
   dayChipActive: {
-    backgroundColor: '#1A73E8',
-    borderColor: '#1A73E8',
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.primary,
   },
   dayChipText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#0F172A',
+    color: THEME.colors.text,
   },
   dayChipTextActive: {
-    color: '#FFF',
+    color: THEME.colors.textInverse,
   },
   dayChipBadgeSelected: {
     position: 'absolute',
     top: -4,
     right: -4,
-    backgroundColor: '#1A73E8',
+    backgroundColor: THEME.colors.primary,
     borderRadius: 7,
     width: 14,
     height: 14,
@@ -1064,8 +1065,8 @@ const s = StyleSheet.create({
     height: 14,
     borderRadius: 7,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#FFF',
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surface,
   },
   modalOverlay: {
     flex: 1,
@@ -1077,10 +1078,10 @@ const s = StyleSheet.create({
   modalContent: {
     width: '100%',
     maxHeight: '70%',
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     padding: 20,
-    shadowColor: '#0F172A',
+    shadowColor: THEME.colors.surfaceDark,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.1,
     shadowRadius: 20,
@@ -1093,12 +1094,12 @@ const s = StyleSheet.create({
     marginBottom: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: THEME.colors.borderLight,
   },
   modalTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0F172A',
+    color: THEME.colors.text,
   },
   modalItem: {
     flexDirection: 'row',
@@ -1109,15 +1110,15 @@ const s = StyleSheet.create({
     borderRadius: 10,
   },
   modalItemSelected: {
-    backgroundColor: '#F0F7FF',
+    backgroundColor: THEME.colors.primarySubtle,
   },
   modalItemText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#334155',
+    color: THEME.colors.textBody,
   },
   modalItemTextSelected: {
-    color: '#1A73E8',
+    color: THEME.colors.primary,
     fontWeight: '800',
   },
   addSlotBtnDashed: {
@@ -1129,85 +1130,85 @@ const s = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#1A73E8',
-    backgroundColor: '#FFF',
+    borderColor: THEME.colors.primary,
+    backgroundColor: THEME.colors.surface,
   },
   addSlotBtnText: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#1A73E8',
+    color: THEME.colors.primary,
   },
   durationLabel: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#334155',
+    color: THEME.colors.textBody,
   },
   durationInput: {
     width: 80,
     borderWidth: 2,
-    borderColor: '#1A73E8',
+    borderColor: THEME.colors.primary,
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 12,
     fontSize: 16,
     fontWeight: '800',
     textAlign: 'center',
-    backgroundColor: '#FFF',
-    color: '#1A73E8',
+    backgroundColor: THEME.colors.surface,
+    color: THEME.colors.primary,
   },
   durationUnit: {
     fontSize: 14,
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     fontWeight: '600',
   },
   slotPreview: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#1A73E8',
+    color: THEME.colors.primary,
     marginTop: 10,
   },
   saveBtnSolid: {
-    backgroundColor: '#1A73E8',
+    backgroundColor: THEME.colors.primary,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     marginTop: 20,
-    shadowColor: '#1A73E8',
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 8,
     elevation: 3,
   },
   saveBtnText: {
-    color: '#FFF',
+    color: THEME.colors.textInverse,
     fontSize: 14,
     fontWeight: '800',
   },
   helpTitle: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#0F172A',
+    color: THEME.colors.text,
     marginBottom: 12,
   },
   helpSubtitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1A73E8',
+    color: THEME.colors.primary,
     marginTop: 14,
     marginBottom: 4,
   },
   helpText: {
     fontSize: 12.5,
-    color: '#475569',
+    color: THEME.colors.textBody,
     lineHeight: 18,
   },
   exampleBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     padding: 10,
     marginTop: 8,
     marginBottom: 4,
@@ -1215,16 +1216,16 @@ const s = StyleSheet.create({
   exampleTextBold: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#0F172A',
+    color: THEME.colors.text,
     marginBottom: 4,
   },
   exampleText: {
     fontSize: 12,
-    color: '#475569',
+    color: THEME.colors.textBody,
     lineHeight: 16,
   },
   helpCloseBtn: {
-    backgroundColor: '#1A73E8',
+    backgroundColor: THEME.colors.primary,
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
@@ -1232,7 +1233,7 @@ const s = StyleSheet.create({
     marginTop: 20,
   },
   helpCloseBtnText: {
-    color: '#FFF',
+    color: THEME.colors.textInverse,
     fontSize: 13,
     fontWeight: '800',
   },

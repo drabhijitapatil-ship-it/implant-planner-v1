@@ -14,6 +14,7 @@
  * clinicians are trained to read. Colours: blue = present, red = selected.
  */
 
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -56,9 +57,9 @@ export default function FdiAnatomicalChart({
   mode = 'multi',
   value,
   onChange,
-  selectedColor = '#E53935',
-  presentColor = '#1E88E5',
-  presentBorderColor = '#1565C0',
+  selectedColor = THEME.colors.danger,
+  presentColor = THEME.colors.primary,
+  presentBorderColor = THEME.colors.primary,
   selectedLabel = 'Missing',
   presentLabel = 'Present',
   showLegend = true,
@@ -96,7 +97,7 @@ export default function FdiAnatomicalChart({
           borderRadius: r,
           backgroundColor: isSelected ? (toothColors?.[t] || selectedColor) : presentColor,
           borderWidth: 1.5,
-          borderColor: isSelected ? '#B71C1C' : presentBorderColor,
+          borderColor: isSelected ? THEME.colors.dangerDark : presentBorderColor,
           alignItems: 'center',
           justifyContent: 'center',
           marginHorizontal: 1,
@@ -104,7 +105,7 @@ export default function FdiAnatomicalChart({
         testID={`${testIDPrefix}-${t}`}
         /* @ts-ignore */ data-testid={`${testIDPrefix}-${t}`}
       >
-        <Text style={{ fontWeight: '700', fontSize: 12, color: '#FFF' }}>{t}</Text>
+        <Text style={{ fontWeight: '700', fontSize: 12, color: THEME.colors.textInverse }}>{t}</Text>
       </TouchableOpacity>
     );
   };
@@ -116,19 +117,19 @@ export default function FdiAnatomicalChart({
           {!hidePresentLegend && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: presentColor }} />
-              <Text style={{ fontSize: 12, color: '#546E7A' }}>{presentLabel}</Text>
+              <Text style={{ fontSize: 12, color: THEME.colors.textSecondary }}>{presentLabel}</Text>
             </View>
           )}
           {(legendItems && legendItems.length ? legendItems : [{ label: selectedLabel, color: selectedColor }]).map((li) => (
             <View key={li.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: li.color }} />
-              <Text style={{ fontSize: 12, color: '#546E7A' }}>{li.label}</Text>
+              <Text style={{ fontSize: 12, color: THEME.colors.textSecondary }}>{li.label}</Text>
             </View>
           ))}
         </View>
       )}
 
-      <Text style={{ fontSize: 12, fontWeight: '700', color: '#1565C0', marginBottom: 4, textAlign: 'center' }}>
+      <Text style={{ fontSize: 12, fontWeight: '700', color: THEME.colors.primary, marginBottom: 4, textAlign: 'center' }}>
         Upper Jaw (Maxillary)
       </Text>
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 2 }}>
@@ -137,9 +138,9 @@ export default function FdiAnatomicalChart({
         <View style={{ flexDirection: 'row' }}>{UPPER_LEFT.map(renderTooth)}</View>
       </View>
 
-      <View style={{ height: 1, backgroundColor: '#C5CDD5', marginVertical: 6, marginHorizontal: 20 }} />
+      <View style={{ height: 1, backgroundColor: THEME.colors.borderStrong, marginVertical: 6, marginHorizontal: 20 }} />
 
-      <Text style={{ fontSize: 12, fontWeight: '700', color: '#1565C0', marginBottom: 4, textAlign: 'center' }}>
+      <Text style={{ fontSize: 12, fontWeight: '700', color: THEME.colors.primary, marginBottom: 4, textAlign: 'center' }}>
         Lower Jaw (Mandibular)
       </Text>
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 2 }}>

@@ -3,6 +3,7 @@
  * dropdown of everyone eligible in the organization (same list as the New
  * Case form). Saves through PATCH /procedures/{id}/staff.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -71,17 +72,17 @@ export default function StaffPickerRow({
   return (
     <View>
       <View style={styles.row}>
-        <Ionicons name={icon as any} size={20} color="#666" />
+        <Ionicons name={icon as any} size={20} color={THEME.colors.textSecondary} />
         <View style={styles.content}>
           <Text style={styles.label}>{label}</Text>
           <Text style={styles.value}>{name || 'Not assigned'}</Text>
         </View>
         {canChange && (
           <TouchableOpacity accessibilityRole="button" onPress={toggle} style={styles.changeBtn} testID={`staff-change-${slot}`}>
-            {saving ? <ActivityIndicator size="small" color="#1565C0" /> : (
+            {saving ? <ActivityIndicator size="small" color={THEME.colors.primary} /> : (
               <>
                 <Text style={styles.changeTxt}>Change</Text>
-                <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={14} color="#1565C0" />
+                <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={14} color={THEME.colors.primary} />
               </>
             )}
           </TouchableOpacity>
@@ -90,7 +91,7 @@ export default function StaffPickerRow({
       {open && (
         <View style={styles.list}>
           {people === null ? (
-            <ActivityIndicator style={{ marginVertical: 12 }} color="#1565C0" />
+            <ActivityIndicator style={{ marginVertical: 12 }} color={THEME.colors.primary} />
           ) : people.length === 0 ? (
             <Text style={styles.empty}>No eligible staff found.</Text>
           ) : (
@@ -101,10 +102,10 @@ export default function StaffPickerRow({
                 return (
                   <TouchableOpacity accessibilityRole="button" key={uid} style={[styles.item, selected && styles.itemSel]} onPress={() => pick(u)} disabled={saving}>
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.itemName, selected && { color: '#1565C0' }]}>{u.name}</Text>
+                      <Text style={[styles.itemName, selected && { color: THEME.colors.primary }]}>{u.name}</Text>
                       {!!u.email && <Text style={styles.itemSub}>{u.email}</Text>}
                     </View>
-                    {selected && <Ionicons name="checkmark" size={18} color="#1565C0" />}
+                    {selected && <Ionicons name="checkmark" size={18} color={THEME.colors.primary} />}
                   </TouchableOpacity>
                 );
               })}
@@ -117,16 +118,16 @@ export default function StaffPickerRow({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' },
+  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
   content: { marginLeft: 12, flex: 1 },
-  label: { fontSize: 12, color: '#1565C0', marginBottom: 4, fontWeight: '500', letterSpacing: 0.2 },
-  value: { fontSize: 14, color: '#1A1A2E', fontWeight: '500' },
-  changeBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: '#E3F2FD' },
-  changeTxt: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
-  list: { borderWidth: 1, borderColor: '#E3EAF2', borderRadius: 10, marginTop: 6, marginBottom: 8, backgroundColor: '#FAFBFD' },
-  empty: { padding: 12, fontSize: 12, color: '#78909C' },
-  item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: '#EEF2F6' },
-  itemSel: { backgroundColor: '#E3F2FD' },
-  itemName: { fontSize: 14, color: '#263238', fontWeight: '600' },
-  itemSub: { fontSize: 12, color: '#78909C', marginTop: 1 },
+  label: { fontSize: 12, color: THEME.colors.primary, marginBottom: 4, fontWeight: '500', letterSpacing: 0.2 },
+  value: { fontSize: 14, color: THEME.colors.text, fontWeight: '500' },
+  changeBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: THEME.colors.primaryLight },
+  changeTxt: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary },
+  list: { borderWidth: 1, borderColor: THEME.colors.border, borderRadius: 10, marginTop: 6, marginBottom: 8, backgroundColor: THEME.colors.surfaceSubtle },
+  empty: { padding: 12, fontSize: 12, color: THEME.colors.textMuted },
+  item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  itemSel: { backgroundColor: THEME.colors.primaryLight },
+  itemName: { fontSize: 14, color: THEME.colors.text, fontWeight: '600' },
+  itemSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
 });

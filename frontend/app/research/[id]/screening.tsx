@@ -2,6 +2,7 @@
  * Research Module — screening list + enrol sheet (S10 / S11).
  * Retrospective pull of the caller's cases; per-rule pass / fail / unknown.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, TextInput, Modal, ScrollView } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -106,7 +107,7 @@ export default function Screening() {
         {r.other_studies?.length > 0 && <Text style={s.otherTxt}>Also in: {r.other_studies.join(', ')}</Text>}
         {r.exclusion_reason && <Text style={s.otherTxt}>Excluded manually: {r.exclusion_reason}</Text>}
         {r.inclusion_request && (
-          <View style={[s.reqBox, r.inclusion_request.status === 'declined' && { backgroundColor: RC.redSoft, borderColor: '#FFCDD2' }]} testID={`req-status-${r.procedure_id}-${r.tooth_number}`}>
+          <View style={[s.reqBox, r.inclusion_request.status === 'declined' && { backgroundColor: RC.redSoft, borderColor: THEME.colors.dangerBorder }]} testID={`req-status-${r.procedure_id}-${r.tooth_number}`}>
             <Ionicons name={r.inclusion_request.status === 'declined' ? 'close-circle-outline' : 'time-outline'} size={14} color={r.inclusion_request.status === 'declined' ? RC.red : RC.purple} />
             <Text style={[s.reqTxt, r.inclusion_request.status === 'declined' && { color: RC.red }]}>
               {r.inclusion_request.status === 'declined' ? `Inclusion declined by treating clinician: ${r.inclusion_request.decision_reason || 'no reason given'}` : r.inclusion_request.direction === 'offer' ? 'Offered by the treating clinician — awaiting your team\'s acceptance' : 'Inclusion requested — awaiting the treating clinician\'s consent confirmation'}
@@ -209,14 +210,14 @@ export default function Screening() {
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: '#FFF', marginHorizontal: 14, marginTop: 10, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border },
+  card: { backgroundColor: THEME.colors.surface, marginHorizontal: 14, marginTop: 10, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border },
   ruleTxt: { fontSize: 12, color: RC.text, marginLeft: 6, flex: 1 },
   otherTxt: { fontSize: 12, color: RC.amber, marginTop: 6, fontWeight: '600' },
   treatTxt: { fontSize: 12, color: RC.sub, marginTop: 2 },
-  reqBox: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: RC.purpleSoft, borderRadius: 10, padding: 8, marginTop: 8, borderWidth: 1, borderColor: '#E1BEE7' },
+  reqBox: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: RC.purpleSoft, borderRadius: 10, padding: 8, marginTop: 8, borderWidth: 1, borderColor: THEME.colors.purpleBorder },
   reqTxt: { flex: 1, marginLeft: 6, fontSize: 12, color: RC.purple, lineHeight: 16 },
   overlay: { flex: 1, backgroundColor: 'rgba(15,25,40,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, paddingBottom: 30 },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, paddingBottom: 30 },
   sheetTitle: { fontSize: 17, fontWeight: '800', color: RC.text },
   tickRow: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 8, minHeight: 44 },
   tickTxt: { flex: 1, marginLeft: 10, fontSize: 13, color: RC.text, lineHeight: 18 },

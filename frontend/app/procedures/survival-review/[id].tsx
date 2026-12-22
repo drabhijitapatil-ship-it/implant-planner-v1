@@ -20,6 +20,7 @@
  *                        implant_procedure_type + tooth count. Hidden for
  *                        All-on-4/6/X cases.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, TextInput, ActivityIndicator, Modal, Pressable, KeyboardAvoidingView, Platform } from "react-native";
 import { TouchableOpacity } from "@/components/Touchable";
@@ -139,12 +140,12 @@ function Dropdown({
         testID={testID}
       >
         <Text
-          style={[s.selectT, !value && { color: "#90A4AE" }]}
+          style={[s.selectT, !value && { color: THEME.colors.textMuted }]}
           numberOfLines={1}
         >
           {value || placeholder}
         </Text>
-        <Ionicons name="chevron-down" size={16} color="#546E7A" />
+        <Ionicons name="chevron-down" size={16} color={THEME.colors.textSecondary} />
       </TouchableOpacity>
       <Modal
         visible={open}
@@ -181,7 +182,7 @@ function Dropdown({
                     <Text
                       style={[
                         s.mItemT,
-                        sel && { fontWeight: "800", color: "#1565C0" },
+                        sel && { fontWeight: "800", color: THEME.colors.primary },
                       ]}
                     >
                       {opt}
@@ -190,7 +191,7 @@ function Dropdown({
                       <Ionicons
                         name="checkmark-circle"
                         size={18}
-                        color="#1565C0"
+                        color={THEME.colors.primary}
                       />
                     )}
                   </TouchableOpacity>
@@ -650,7 +651,7 @@ export default function SurvivalReview() {
       <SafeAreaView style={s.c}>
         <ActivityIndicator
           size="large"
-          color="#1565C0"
+          color={THEME.colors.primary}
           style={{ marginTop: 60 }}
         />
       </SafeAreaView>
@@ -668,7 +669,7 @@ export default function SurvivalReview() {
           data-testid="survival-back"
           testID="survival-back"
         >
-          <Ionicons name="arrow-back" size={22} color="#1565C0" />
+          <Ionicons name="arrow-back" size={22} color={THEME.colors.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 8 }}>
           <Text style={s.title}>Implant Survival Review</Text>
@@ -700,7 +701,7 @@ export default function SurvivalReview() {
                   marginBottom: 8,
                 }}
               >
-                <Ionicons name="time-outline" size={16} color="#0D47A1" />
+                <Ionicons name="time-outline" size={16} color={THEME.colors.primaryDark} />
                 <Text style={s.histTitle}>
                   Previous survival reviews ({survivalReviewState.events.length}
                   )
@@ -855,7 +856,7 @@ export default function SurvivalReview() {
                               style={[
                                 s.helper,
                                 wordCount(f.reason_other_text) > 100 && {
-                                  color: "#C62828",
+                                  color: THEME.colors.danger,
                                 },
                               ]}
                             >
@@ -988,7 +989,7 @@ export default function SurvivalReview() {
                           <Text
                             style={[
                               s.lbl,
-                              { fontWeight: "700", color: "#2E7D32" },
+                              { fontWeight: "700", color: THEME.colors.success },
                             ]}
                           >
                             Replacement implant (revision)
@@ -1086,7 +1087,7 @@ export default function SurvivalReview() {
                           replaces R0's IOPA everywhere (Phase 2 readback,
                           Phase 3 pre-fill, PDFs). REQUIRED. */}
                           <Text
-                            style={[s.lbl, { marginTop: 4, color: "#C62828" }]}
+                            style={[s.lbl, { marginTop: 4, color: THEME.colors.danger }]}
                           >
                             IOPA Radiograph *
                           </Text>
@@ -1102,13 +1103,13 @@ export default function SurvivalReview() {
                             testID={`imp-${i}-repl-iopa-btn`}
                           >
                             {f.replacement.iopa_uploading ? (
-                              <ActivityIndicator size="small" color="#1565C0" />
+                              <ActivityIndicator size="small" color={THEME.colors.primary} />
                             ) : (
                               <>
                                 <Ionicons
                                   name="cloud-upload-outline"
                                   size={18}
-                                  color="#1565C0"
+                                  color={THEME.colors.primary}
                                 />
                                 <Text style={s.iopaBtnT}>
                                   {f.replacement.iopa_url
@@ -1160,7 +1161,7 @@ export default function SurvivalReview() {
                           uses the same react-native-calendars picker as
                           Phase 1 Schedule > Procedure date. */}
                           <Text
-                            style={[s.lbl, { marginTop: 4, color: "#C62828" }]}
+                            style={[s.lbl, { marginTop: 4, color: THEME.colors.danger }]}
                           >
                             Placement date *
                           </Text>
@@ -1359,10 +1360,10 @@ export default function SurvivalReview() {
                 testID="survival-submit-back"
               >
                 {saving ? (
-                  <ActivityIndicator color="#1565C0" size="small" />
+                  <ActivityIndicator color={THEME.colors.primary} size="small" />
                 ) : (
                   <>
-                    <Ionicons name="save-outline" size={16} color="#1565C0" />
+                    <Ionicons name="save-outline" size={16} color={THEME.colors.primary} />
                     <Text style={s.submitAltT}>Update &amp; go back</Text>
                   </>
                 )}
@@ -1379,10 +1380,10 @@ export default function SurvivalReview() {
                 testID="survival-submit-phase3"
               >
                 {saving ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color={THEME.colors.textInverse} />
                 ) : (
                   <>
-                    <Ionicons name="arrow-forward" size={16} color="#fff" />
+                    <Ionicons name="arrow-forward" size={16} color={THEME.colors.textInverse} />
                     <Text style={s.submitT}>Continue to Phase 3</Text>
                   </>
                 )}
@@ -1401,7 +1402,7 @@ export default function SurvivalReview() {
               data-testid="survival-end-treatment-btn"
               testID="survival-end-treatment-btn"
             >
-              <Ionicons name="close-circle" size={18} color="#FFF" />
+              <Ionicons name="close-circle" size={18} color={THEME.colors.textInverse} />
               <Text style={s.endTreatmentGlobalT}>End Implant Treatment</Text>
             </TouchableOpacity>
             <Text style={s.endTreatmentGlobalHelp}>
@@ -1439,14 +1440,14 @@ export default function SurvivalReview() {
                   flex: 1,
                 }}
               >
-                <Ionicons name="warning" size={20} color="#C62828" />
+                <Ionicons name="warning" size={20} color={THEME.colors.danger} />
                 <Text style={s.endModalTitle}>End Implant Treatment</Text>
               </View>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                 onPress={() => setEndModal((m) => ({ ...m, open: false }))}
                 testID="end-treatment-close"
               >
-                <Ionicons name="close" size={22} color="#37474F" />
+                <Ionicons name="close" size={22} color={THEME.colors.textBody} />
               </TouchableOpacity>
             </View>
             <Text style={s.endModalWarn}>
@@ -1505,10 +1506,10 @@ export default function SurvivalReview() {
               data-testid="end-treatment-confirm"
             >
               {endModal.submitting ? (
-                <ActivityIndicator color="#FFF" />
+                <ActivityIndicator color={THEME.colors.textInverse} />
               ) : (
                 <>
-                  <Ionicons name="close-circle" size={18} color="#FFF" />
+                  <Ionicons name="close-circle" size={18} color={THEME.colors.textInverse} />
                   <Text style={s.endTreatmentGlobalT}>
                     Confirm &amp; End Treatment
                   </Text>
@@ -1523,36 +1524,36 @@ export default function SurvivalReview() {
 }
 
 const s = StyleSheet.create({
-  c: { flex: 1, backgroundColor: "#F5F7FA" },
+  c: { flex: 1, backgroundColor: THEME.colors.background },
   h: {
     flexDirection: "row",
     alignItems: "center",
     padding: 12,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: "#E0E6EF",
+    borderBottomColor: THEME.colors.border,
   },
-  title: { fontSize: 16, fontWeight: "800", color: "#1A237E" },
-  sub: { fontSize: 12, color: "#546E7A", marginTop: 2 },
+  title: { fontSize: 16, fontWeight: "800", color: THEME.colors.primaryDark },
+  sub: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
   card: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#E0E6EF",
+    borderColor: THEME.colors.border,
   },
-  q: { fontSize: 16, fontWeight: "700", color: "#0D47A1" },
-  itH: { fontSize: 14, fontWeight: "800", color: "#1A1A2E" },
-  itSub: { fontSize: 12, color: "#546E7A", marginTop: 2 },
-  lbl: { fontSize: 12, fontWeight: "700", color: "#37474F", marginBottom: 4 },
-  helper: { fontSize: 12, color: "#78909C", marginTop: 3 },
+  q: { fontSize: 16, fontWeight: "700", color: THEME.colors.primaryDark },
+  itH: { fontSize: 14, fontWeight: "800", color: THEME.colors.text },
+  itSub: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
+  lbl: { fontSize: 12, fontWeight: "700", color: THEME.colors.textBody, marginBottom: 4 },
+  helper: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 3 },
   pill: {
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: "#CFD8DC",
+    borderColor: THEME.colors.borderStrong,
     flex: 1,
     alignItems: "center",
   },
@@ -1561,7 +1562,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 18,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: "#CFD8DC",
+    borderColor: THEME.colors.borderStrong,
     flex: 1,
     alignItems: "center",
   },
@@ -1570,55 +1571,55 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: "#CFD8DC",
+    borderColor: THEME.colors.borderStrong,
   },
-  pillOn: { backgroundColor: "#1565C0", borderColor: "#1565C0" },
-  pillOnR: { backgroundColor: "#C62828", borderColor: "#C62828" },
-  pillT: { fontSize: 14, fontWeight: "700", color: "#37474F" },
-  pillTSm: { fontSize: 13, fontWeight: "700", color: "#37474F" },
-  pillTT: { fontSize: 12, fontWeight: "600", color: "#37474F" },
-  pillTOn: { color: "#FFF" },
+  pillOn: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  pillOnR: { backgroundColor: THEME.colors.danger, borderColor: THEME.colors.danger },
+  pillT: { fontSize: 14, fontWeight: "700", color: THEME.colors.textBody },
+  pillTSm: { fontSize: 13, fontWeight: "700", color: THEME.colors.textBody },
+  pillTT: { fontSize: 12, fontWeight: "600", color: THEME.colors.textBody },
+  pillTOn: { color: THEME.colors.textInverse },
   input: {
     borderWidth: 1,
-    borderColor: "#CFD8DC",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 8,
     padding: 10,
     fontSize: 13,
-    color: "#1e2a44",
-    backgroundColor: "#FFF",
+    color: THEME.colors.text,
+    backgroundColor: THEME.colors.surface,
   },
   select: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1,
-    borderColor: "#CFD8DC",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 12,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
-  selectT: { fontSize: 13, color: "#1e2a44", flex: 1 },
+  selectT: { fontSize: 13, color: THEME.colors.text, flex: 1 },
   replBox: {
     marginTop: 8,
     gap: 10,
     padding: 12,
-    backgroundColor: "#F1F8E9",
+    backgroundColor: THEME.colors.successLight,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#C5E1A5",
+    borderColor: THEME.colors.successBorder,
   },
   fdiBox: {
     padding: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#B3E5FC",
-    backgroundColor: "#E1F5FE",
+    borderColor: THEME.colors.primaryBorder,
+    backgroundColor: THEME.colors.primaryLight,
     marginTop: 4,
   },
   fdiHelp: {
     fontSize: 12,
-    color: "#0277BD",
+    color: THEME.colors.primary,
     marginBottom: 8,
     fontStyle: "italic",
   },
@@ -1628,11 +1629,11 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
     borderRadius: 12,
     paddingVertical: 14,
   },
-  submitT: { color: "#FFF", fontWeight: "800", fontSize: 14 },
+  submitT: { color: THEME.colors.textInverse, fontWeight: "800", fontSize: 14 },
   submitAlt: {
     marginTop: 6,
     flexDirection: "row",
@@ -1640,39 +1641,39 @@ const s = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     borderWidth: 1.5,
-    borderColor: "#1565C0",
+    borderColor: THEME.colors.primary,
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 14,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
-  submitAltT: { color: "#1565C0", fontWeight: "800", fontSize: 13 },
+  submitAltT: { color: THEME.colors.primary, fontWeight: "800", fontSize: 13 },
   histCard: {
-    backgroundColor: "#F8FAFF",
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 12,
     padding: 14,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#BBDEFB",
+    borderColor: THEME.colors.primaryBorder,
   },
-  histTitle: { fontSize: 13, fontWeight: "800", color: "#0D47A1" },
+  histTitle: { fontSize: 13, fontWeight: "800", color: THEME.colors.primaryDark },
   histRow: {
     flexDirection: "row",
     gap: 10,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#E3F2FD",
+    borderBottomColor: THEME.colors.borderLight,
   },
-  histWhen: { fontSize: 12, color: "#546E7A", fontWeight: "700", minWidth: 80 },
-  histWho: { fontSize: 12, fontWeight: "700", color: "#1A237E" },
-  histBody: { fontSize: 12, color: "#37474F", marginTop: 2 },
+  histWhen: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: "700", minWidth: 80 },
+  histWho: { fontSize: 12, fontWeight: "700", color: THEME.colors.primaryDark },
+  histBody: { fontSize: 12, color: THEME.colors.textBody, marginTop: 2 },
   mBackdrop: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.4)",
     justifyContent: "flex-end",
   },
   mSheet: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 16,
@@ -1681,7 +1682,7 @@ const s = StyleSheet.create({
   mTitle: {
     fontSize: 14,
     fontWeight: "800",
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     marginBottom: 12,
   },
   mItem: {
@@ -1691,10 +1692,10 @@ const s = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F2F5",
+    borderBottomColor: THEME.colors.borderLight,
   },
-  mItemOn: { backgroundColor: "#E3F2FD", borderRadius: 8 },
-  mItemT: { fontSize: 13, color: "#1e2a44" },
+  mItemOn: { backgroundColor: THEME.colors.primaryLight, borderRadius: 8 },
+  mItemT: { fontSize: 13, color: THEME.colors.text },
   // iter-353: IOPA upload button
   iopaBtn: {
     flexDirection: "row",
@@ -1702,22 +1703,22 @@ const s = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     borderWidth: 1.5,
-    borderColor: "#90CAF9",
+    borderColor: THEME.colors.primaryMuted,
     borderRadius: 10,
     paddingVertical: 12,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
   },
-  iopaBtnInvalid: { borderColor: "#EF9A9A", backgroundColor: "#FFF5F5" },
+  iopaBtnInvalid: { borderColor: THEME.colors.dangerBorder, backgroundColor: THEME.colors.background },
   iopaBtnT: {
     fontSize: 13,
     fontWeight: "800",
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     letterSpacing: 0.3,
   },
   // iter-354: Phase 2-style optional-marker inside a label.
   lblOpt: {
     fontSize: 12,
-    color: "#78909C",
+    color: THEME.colors.textMuted,
     fontStyle: "italic",
     fontWeight: "500",
   },
@@ -1733,27 +1734,27 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: "#C62828",
+    backgroundColor: THEME.colors.danger,
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 24,
     minWidth: 260,
     maxWidth: 360,
-    shadowColor: "#C62828",
+    shadowColor: THEME.colors.danger,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.25,
     shadowRadius: 6,
     elevation: 4,
   },
   endTreatmentGlobalT: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 14,
     fontWeight: "800",
     letterSpacing: 0.4,
   },
   endTreatmentGlobalHelp: {
     fontSize: 12,
-    color: "#8E1B1B",
+    color: THEME.colors.dangerDark,
     fontStyle: "italic",
     textAlign: "center",
     paddingHorizontal: 24,
@@ -1768,16 +1769,16 @@ const s = StyleSheet.create({
   endModalSheet: {
     width: "100%",
     maxWidth: 460,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     padding: 18,
     gap: 4,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOpacity: 0.25,
     shadowRadius: 24,
     elevation: 14,
     borderTopWidth: 4,
-    borderTopColor: "#C62828",
+    borderTopColor: THEME.colors.danger,
   },
   endModalHeader: {
     flexDirection: "row",
@@ -1788,13 +1789,13 @@ const s = StyleSheet.create({
   endModalTitle: {
     fontSize: 16,
     fontWeight: "800",
-    color: "#B71C1C",
+    color: THEME.colors.dangerDark,
     letterSpacing: 0.3,
   },
   endModalWarn: {
     fontSize: 12,
-    color: "#B71C1C",
-    backgroundColor: "#FFEBEE",
+    color: THEME.colors.dangerDark,
+    backgroundColor: THEME.colors.dangerLight,
     padding: 10,
     borderRadius: 8,
     lineHeight: 17,

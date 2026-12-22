@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import { Redirect } from 'expo-router';
 import { HIDE_COMMERCE } from '../../utils/storePolicy';
 import React from "react";
@@ -20,11 +21,11 @@ const OPTIONS = [
     title: "Dental College",
     description: "Set up a workspace for your institution. Manage supervisors, postgrad students, and cases under one roof.",
     tag: "For institutions",
-    tagColor: "#1565C0",
-    tagBg: "#E3F2FD",
-    iconBg: "#EBF4FF",
-    iconColor: "#1565C0",
-    borderColor: "#BBDEFB",
+    tagColor: THEME.colors.primary,
+    tagBg: THEME.colors.primaryLight,
+    iconBg: THEME.colors.primaryLight,
+    iconColor: THEME.colors.primary,
+    borderColor: THEME.colors.primaryBorder,
   },
   {
     route: "/auth/register-clinic",
@@ -32,11 +33,11 @@ const OPTIONS = [
     title: "Dental Clinic",
     description: "Set up a workspace for your private practice. Plan implant cases and manage clinical workflows.",
     tag: "For practitioners",
-    tagColor: "#2E7D32",
-    tagBg: "#E8F5E9",
-    iconBg: "#E8F5E9",
-    iconColor: "#2E7D32",
-    borderColor: "#C8E6C9",
+    tagColor: THEME.colors.success,
+    tagBg: THEME.colors.successLight,
+    iconBg: THEME.colors.successLight,
+    iconColor: THEME.colors.success,
+    borderColor: THEME.colors.successBorder,
   },
 ];
 
@@ -44,12 +45,12 @@ function RegisterScreen() {
   const router = useRouter();
 
   return (
-    <LinearGradient colors={["#F4F9FD", "#EBF4FC", "#D6E9FA"]} style={styles.container}>
+    <LinearGradient colors={THEME.gradients.auth} style={styles.container}>
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={22} color="#1565C0" />
+            <Ionicons name="arrow-back" size={22} color={THEME.colors.primary} />
           </TouchableOpacity>
 
           <View style={styles.header}>
@@ -103,15 +104,15 @@ const styles = StyleSheet.create({
   scroll: { padding: 24, paddingBottom: 48 },
   backBtn: { marginBottom: 20 },
   header: { marginBottom: 28 },
-  title: { fontSize: 28, fontWeight: "800", color: "#0A2540", marginBottom: 8 },
-  subtitle: { fontSize: 15, color: "#64748B", lineHeight: 22 },
+  title: { fontSize: 28, fontWeight: "800", color: THEME.colors.text, marginBottom: 8 },
+  subtitle: { fontSize: 15, color: THEME.colors.textMuted, lineHeight: 22 },
   cards: { gap: 16 },
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 20,
     padding: 22,
     borderWidth: 1.5,
-    shadowColor: "#0A2540",
+    shadowColor: THEME.colors.surfaceDark,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.06,
     shadowRadius: 12,
@@ -137,13 +138,13 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   tagText: { fontSize: 11, fontWeight: "700" },
-  cardTitle: { fontSize: 19, fontWeight: "800", color: "#0A2540", marginBottom: 8 },
-  cardDesc: { fontSize: 14, color: "#64748B", lineHeight: 21, marginBottom: 18 },
+  cardTitle: { fontSize: 19, fontWeight: "800", color: THEME.colors.text, marginBottom: 8 },
+  cardDesc: { fontSize: 14, color: THEME.colors.textMuted, lineHeight: 21, marginBottom: 18 },
   cardFooter: { flexDirection: "row", alignItems: "center", gap: 6 },
   selectText: { fontSize: 14, fontWeight: "700" },
   loginRow: { alignItems: "center", marginTop: 36 },
-  loginText: { fontSize: 14, color: "#64748B" },
-  loginLink: { color: "#007AFF", fontWeight: "700" },
+  loginText: { fontSize: 14, color: THEME.colors.textMuted },
+  loginLink: { color: THEME.colors.primary, fontWeight: "700" },
 });
 
 // iOS: no self-service signup / plans in the app (see utils/storePolicy).

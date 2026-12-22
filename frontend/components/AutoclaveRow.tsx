@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, ViewStyle } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -112,12 +113,12 @@ export default function AutoclaveRow({
         // Render as a single pill, matching the "Consent form uploaded" pill visually.
         <>
           {busy ? (
-            <ActivityIndicator size="small" color={marked ? '#FFF' : '#2E7D32'} />
+            <ActivityIndicator size="small" color={marked ? THEME.colors.textInverse : THEME.colors.success} />
           ) : (
             <Ionicons
               name={marked ? 'checkmark-circle' : 'ellipse-outline'}
               size={12}
-              color={marked ? '#FFF' : '#546E7A'}
+              color={marked ? THEME.colors.textInverse : THEME.colors.textSecondary}
             />
           )}
           <Text
@@ -131,17 +132,17 @@ export default function AutoclaveRow({
         <>
           <View style={[styles.checkbox, marked && styles.checkboxOn]}>
             {busy ? (
-              <ActivityIndicator size="small" color="#2E7D32" />
+              <ActivityIndicator size="small" color={THEME.colors.success} />
             ) : marked ? (
-              <Ionicons name="checkmark" size={14} color="#2E7D32" />
+              <Ionicons name="checkmark" size={14} color={THEME.colors.success} />
             ) : null}
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.label, marked && { color: '#1B5E20' }]} numberOfLines={1}>
+            <Text style={[styles.label, marked && { color: THEME.colors.textInverse }]} numberOfLines={1}>
               {marked ? 'Instruments autoclaved' : 'Mark instruments autoclaved'}
             </Text>
             {marked && markedAt ? (
-              <Text style={styles.hint} numberOfLines={1}>
+              <Text style={[styles.hint, { color: THEME.colors.textInverse }]} numberOfLines={1}>
                 {locked ? 'Locked · ' : ''}Marked {format(parseISO(markedAt), 'MMM dd · hh:mm a')}
               </Text>
             ) : !canInteract ? (
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: '#ECEFF1',
+    borderTopColor: THEME.colors.borderLight,
   },
   rowCompact: {
     alignSelf: 'flex-start',
@@ -175,15 +176,15 @@ const styles = StyleSheet.create({
     flexGrow: 0,
     flexShrink: 0,
   },
-  rowOff: { backgroundColor: '#ECEFF1', borderWidth: 1, borderColor: '#CFD8DC' },
-  rowOn: { backgroundColor: '#2E7D32', borderWidth: 1, borderColor: '#2E7D32' },
+  rowOff: { backgroundColor: THEME.colors.surfaceMuted, borderWidth: 1, borderColor: THEME.colors.borderStrong },
+  rowOn: { backgroundColor: THEME.colors.success, borderWidth: 1, borderColor: THEME.colors.success },
   checkbox: {
     width: 22,
     height: 22,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: '#2E7D32',
-    backgroundColor: '#FFF',
+    borderColor: THEME.colors.success,
+    backgroundColor: THEME.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -192,30 +193,30 @@ const styles = StyleSheet.create({
     height: 13,
     borderRadius: 3,
     borderWidth: 1.5,
-    borderColor: '#2E7D32',
-    backgroundColor: '#FFF',
+    borderColor: THEME.colors.success,
+    backgroundColor: THEME.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxOn: {
-    backgroundColor: '#FFF',
-    borderColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
+    borderColor: THEME.colors.surface,
   },
   label: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#455A64',
+    color: THEME.colors.textBody,
   },
   labelCompact: {
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.3,
   },
-  labelCompactOn: { color: '#FFF' },
-  labelCompactOff: { color: '#546E7A' },
+  labelCompactOn: { color: THEME.colors.textInverse },
+  labelCompactOff: { color: THEME.colors.textSecondary },
   hint: {
     fontSize: 12,
-    color: '#78909C',
+    color: THEME.colors.textMuted,
     marginTop: 2,
   },
 });

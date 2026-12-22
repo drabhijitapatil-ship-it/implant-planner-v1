@@ -33,6 +33,7 @@
  * All fields persist under procedure.zygoma_pterygoid_data.phase1.<section>.
  */
 
+import { THEME } from '@/constants/theme';
 import React, { useCallback } from 'react';
 import { View, Text, StyleSheet, TextInput, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -215,7 +216,7 @@ const _unused = getPath;
 // ── UI Primitives ──────────────────────────────────────────────────────
 const Field: React.FC<{ label: string; children: React.ReactNode; required?: boolean }> = ({ label, children, required }) => (
   <View style={s.field}>
-    <Text style={s.fieldLabel}>{label}{required ? <Text style={{ color: '#E53935' }}> *</Text> : null}</Text>
+    <Text style={s.fieldLabel}>{label}{required ? <Text style={{ color: THEME.colors.danger }}> *</Text> : null}</Text>
     {children}
   </View>
 );
@@ -229,7 +230,7 @@ const TextField: React.FC<{
     style={[s.input, multiline && s.multiline, readOnly && s.readOnly]}
     value={value || ''}
     placeholder={placeholder}
-    placeholderTextColor="#B0BEC5"
+    placeholderTextColor={THEME.colors.placeholder}
     onChangeText={onChange}
     editable={!readOnly}
     keyboardType={keyboardType}
@@ -296,7 +297,7 @@ const BilateralPair: React.FC<{
           style={[s.input, readOnly && s.readOnly]}
           value={value?.right || ''}
           placeholder={suffix || ''}
-          placeholderTextColor="#B0BEC5"
+          placeholderTextColor={THEME.colors.placeholder}
           onChangeText={t => onChange({ ...(value || {}), right: t })}
           editable={!readOnly}
           keyboardType={keyboardType}
@@ -308,7 +309,7 @@ const BilateralPair: React.FC<{
           style={[s.input, readOnly && s.readOnly]}
           value={value?.left || ''}
           placeholder={suffix || ''}
-          placeholderTextColor="#B0BEC5"
+          placeholderTextColor={THEME.colors.placeholder}
           onChangeText={t => onChange({ ...(value || {}), left: t })}
           editable={!readOnly}
           keyboardType={keyboardType}
@@ -336,7 +337,7 @@ const BilateralChoice: React.FC<{ label: string; options: string[]; value?: Bila
   );
 
 const SectionCard: React.FC<{ title: string; icon: keyof typeof Ionicons.glyphMap; tint?: string; children: React.ReactNode }>
-  = ({ title, icon, tint = '#5E35B1', children }) => (
+  = ({ title, icon, tint = THEME.colors.purple, children }) => (
     <View style={s.section}>
       <View style={[s.sectionHeader, { borderLeftColor: tint }]}>
         <Ionicons name={icon} size={18} color={tint} />
@@ -463,7 +464,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
 
   // Section 6 helper — reused inside both variants (full + lite).
   const renderIntraoralSection = () => (
-    <SectionCard title={isPterygoidLite ? 'Intraoral Examination (Pterygoid Supplementary)' : '6. Intraoral Examination (Zygoma/Pterygoid Supplementary)'} icon="scan-outline" tint="#6A1B9A">
+    <SectionCard title={isPterygoidLite ? 'Intraoral Examination (Pterygoid Supplementary)' : '6. Intraoral Examination (Zygoma/Pterygoid Supplementary)'} icon="scan-outline" tint={THEME.colors.purple}>
       <Field label="Residual Ridge Form (Cawood-Howell)">
         <ChipRow options={CAWOOD_HOWELL} value={value?.intraoral?.residual_ridge_form} onChange={v => set('intraoral.residual_ridge_form', v)} readOnly={readOnly} />
         {/* iter-Feb-2026 (v2): Cawood-Howell class description on selection */}
@@ -483,7 +484,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
   );
 
   const renderPterygomaxillarySection = () => (
-    <SectionCard title={isPterygoidLite ? 'Pterygomaxillary Region Assessment' : '10. Pterygomaxillary Region Assessment'} icon="triangle-outline" tint="#EF6C00">
+    <SectionCard title={isPterygoidLite ? 'Pterygomaxillary Region Assessment' : '10. Pterygomaxillary Region Assessment'} icon="triangle-outline" tint={THEME.colors.warning}>
       <BilateralPair label="Tuberosity Height" suffix="mm" value={value?.pterygomaxillary_region?.tuberosity_height_mm} onChange={v => set('pterygomaxillary_region.tuberosity_height_mm', v)} keyboardType="decimal-pad" readOnly={readOnly} />
       <BilateralPair label="Tuberosity Bone Density" value={value?.pterygomaxillary_region?.tuberosity_bone_density} onChange={v => set('pterygomaxillary_region.tuberosity_bone_density', v)} readOnly={readOnly} />
       <BilateralPair label="Pyramidal Process of Palatine — Volume" value={value?.pterygomaxillary_region?.pyramidal_process_volume} onChange={v => set('pterygomaxillary_region.pyramidal_process_volume', v)} readOnly={readOnly} />
@@ -499,7 +500,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
     return (
       <View style={s.wrapper}>
         <View style={s.liteBanner} testID="pterygoid-lite-banner">
-          <Ionicons name="information-circle" size={18} color="#1976D2" />
+          <Ionicons name="information-circle" size={18} color={THEME.colors.primary} />
           <Text style={s.liteBannerText}>
             {procedureType} — pterygoid supplementary data capture only. This is a routine full-arch case with pterygoid anchorage; the extended zygomatic assessment is not required.
           </Text>
@@ -514,7 +515,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
     <View style={s.wrapper}>
       {/* Header banner */}
       <View style={s.banner}>
-        <Ionicons name="alert-circle" size={20} color="#FF6F00" />
+        <Ionicons name="alert-circle" size={20} color={THEME.colors.warning} />
         <View style={{ flex: 1, marginLeft: 8 }}>
           <Text style={s.bannerTitle}>Advanced Maxillary Rehabilitation Case</Text>
           <Text style={s.bannerBody}>
@@ -524,14 +525,14 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
       </View>
 
       {/* 1. Configuration */}
-      <SectionCard title="1. Configuration" icon="git-network-outline" tint="#5E35B1">
+      <SectionCard title="1. Configuration" icon="git-network-outline" tint={THEME.colors.purple}>
         <Field label="Configuration" required>
           <ChipRow options={CONFIGURATION_OPTIONS} value={value?.configuration} onChange={v => set('configuration', v)} readOnly={readOnly} testID="zp-config" />
         </Field>
       </SectionCard>
 
       {/* 2. Medical Assessment */}
-      <SectionCard title="2. Medical Assessment (Safety Flags)" icon="medkit-outline" tint="#D81B60">
+      <SectionCard title="2. Medical Assessment (Safety Flags)" icon="medkit-outline" tint={THEME.colors.pink}>
         <Field label="Immunosuppression">
           <ChipRow options={YES_NO} value={value?.medical_assessment?.immunosuppression} onChange={v => set('medical_assessment.immunosuppression', v)} readOnly={readOnly} />
         </Field>
@@ -550,14 +551,14 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
       </SectionCard>
 
       {/* 3. Anaesthesia Plan */}
-      <SectionCard title="3. Anaesthesia Plan" icon="pulse-outline" tint="#1E88E5">
+      <SectionCard title="3. Anaesthesia Plan" icon="pulse-outline" tint={THEME.colors.primary}>
         <Field label="Planned Anaesthesia" required>
           <ChipRow options={ANAESTHESIA} value={value?.anaesthesia_plan} onChange={v => set('anaesthesia_plan', v)} readOnly={readOnly} />
         </Field>
       </SectionCard>
 
       {/* 4. Pre-Surgical Assessment */}
-      <SectionCard title="4. Pre-Surgical Assessment" icon="clipboard-outline" tint="#00897B">
+      <SectionCard title="4. Pre-Surgical Assessment" icon="clipboard-outline" tint={THEME.colors.teal}>
         <Field label="Maximum Interincisal Opening" required>
           <TextField value={value?.pre_surgical?.interincisal_opening_mm} placeholder="mm" onChange={v => set('pre_surgical.interincisal_opening_mm', v)} keyboardType="decimal-pad" readOnly={readOnly} />
         </Field>
@@ -573,7 +574,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
             {cautionFlags.map(f => (
               <View key={f.key} style={s.warning} testID={`pre-surgical-caution-${f.key}`}>
                 <View style={s.warningHeaderRow}>
-                  <Ionicons name="warning" size={18} color="#E65100" />
+                  <Ionicons name="warning" size={18} color={THEME.colors.warning} />
                   <Text style={s.warningTitle}>Caution</Text>
                 </View>
                 <Text style={s.warningText}>{f.message}</Text>
@@ -587,7 +588,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
       </SectionCard>
 
       {/* 5. Extraoral Examination */}
-      <SectionCard title="5. Extraoral Examination" icon="person-outline" tint="#8E24AA">
+      <SectionCard title="5. Extraoral Examination" icon="person-outline" tint={THEME.colors.purple}>
         <Field label="Facial Profile">
           <ChipRow options={FACIAL_PROFILE} value={value?.extraoral?.facial_profile} onChange={v => set('extraoral.facial_profile', v)} readOnly={readOnly} />
         </Field>
@@ -607,7 +608,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
       {renderIntraoralSection()}
 
       {/* 7. Existing Prosthesis */}
-      <SectionCard title="7. Existing Prosthesis Assessment" icon="fitness-outline" tint="#F57C00">
+      <SectionCard title="7. Existing Prosthesis Assessment" icon="fitness-outline" tint={THEME.colors.warning}>
         <Field label="Is patient using a prosthesis?">
           <ChipRow options={YES_NO} value={value?.existing_prosthesis?.using} onChange={v => set('existing_prosthesis.using', v)} readOnly={readOnly} />
         </Field>
@@ -633,7 +634,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
       </SectionCard>
 
       {/* 8. Radiographic Assessment */}
-      <SectionCard title="8. Radiographic Assessment" icon="radio-outline" tint="#0097A7">
+      <SectionCard title="8. Radiographic Assessment" icon="radio-outline" tint={THEME.colors.teal}>
         <Field label="Imaging Obtained (select all)">
           <MultiChipRow options={IMAGING} value={value?.radiographic?.imaging_obtained} onChange={v => set('radiographic.imaging_obtained', v)} readOnly={readOnly} />
         </Field>
@@ -643,7 +644,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
       </SectionCard>
 
       {/* 9. Zygomatic Region */}
-      <SectionCard title="9. Zygomatic Region Assessment" icon="body-outline" tint="#C62828">
+      <SectionCard title="9. Zygomatic Region Assessment" icon="body-outline" tint={THEME.colors.danger}>
         <BilateralPair label="Zygomatic Body Height" suffix="mm" value={value?.zygomatic_region?.body_height_mm} onChange={v => set('zygomatic_region.body_height_mm', v)} keyboardType="decimal-pad" readOnly={readOnly} />
         <BilateralPair label="Cortical Thickness at Planned Apex" suffix="mm" value={value?.zygomatic_region?.cortical_thickness_apex_mm} onChange={v => set('zygomatic_region.cortical_thickness_apex_mm', v)} keyboardType="decimal-pad" readOnly={readOnly} />
         <BilateralChoice label="Anterior Maxillary Wall Concavity" options={ANTERIOR_MAX_WALL_CONCAVITY} value={value?.zygomatic_region?.anterior_max_wall_concavity} onChange={v => set('zygomatic_region.anterior_max_wall_concavity', v)} readOnly={readOnly} />
@@ -659,20 +660,20 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
       {renderPterygomaxillarySection()}
 
       {/* 11. Bedrossian Zones */}
-      <SectionCard title="11. Bedrossian Zone Availability" icon="grid-outline" tint="#7CB342">
+      <SectionCard title="11. Bedrossian Zone Availability" icon="grid-outline" tint={THEME.colors.success}>
         <BilateralPair label="Zone 1 — Premaxilla" suffix="mm" value={value?.bedrossian_zones?.zone1_premaxilla_mm} onChange={v => set('bedrossian_zones.zone1_premaxilla_mm', v)} keyboardType="decimal-pad" readOnly={readOnly} />
         <BilateralPair label="Zone 1 — Premolar" suffix="mm" value={value?.bedrossian_zones?.zone1_premolar_mm} onChange={v => set('bedrossian_zones.zone1_premolar_mm', v)} keyboardType="decimal-pad" readOnly={readOnly} />
         <BilateralPair label="Zone 1 — Molar" suffix="mm" value={value?.bedrossian_zones?.zone1_molar_mm} onChange={v => set('bedrossian_zones.zone1_molar_mm', v)} keyboardType="decimal-pad" readOnly={readOnly} />
       </SectionCard>
 
       {/* 12. ZAGA Classification */}
-      <SectionCard title="12. ZAGA Classification (Aparicio)" icon="analytics-outline" tint="#00695C">
+      <SectionCard title="12. ZAGA Classification (Aparicio)" icon="analytics-outline" tint={THEME.colors.teal}>
         <BilateralChoice label="ZAGA Type" options={ZAGA_TYPES} value={value?.zaga} onChange={v => set('zaga', v)} readOnly={readOnly} />
         <Text style={s.helper}><Ionicons name="information-circle-outline" size={13} /> ZAGA guides surgical approach: Type 0/1 → Intrasinus · Type 2 → Sinus-slot · Type 3/4 → Extrasinus / Extramaxillary.</Text>
       </SectionCard>
 
       {/* 13. Diagnostic Summary */}
-      <SectionCard title="13. Diagnostic Summary" icon="document-text-outline" tint="#455A64">
+      <SectionCard title="13. Diagnostic Summary" icon="document-text-outline" tint={THEME.colors.textBody}>
         {/* iter-Feb-2026 (v3): Auto-generate button — computes 4 chip fields
             + narrative summary from Sections 1-12. All fields remain editable. */}
         {!readOnly ? (
@@ -681,7 +682,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
             onPress={generateDiagnosticSummary}
             testID="generate-diagnostic-summary-btn"
           >
-            <Ionicons name="flash-outline" size={16} color="#fff" />
+            <Ionicons name="flash-outline" size={16} color={THEME.colors.textInverse} />
             <Text style={s.generateBtnText}>Generate Summary from Sections 1-12</Text>
           </TouchableOpacity>
         ) : null}
@@ -720,7 +721,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
       </SectionCard>
 
       {/* 14. Prosthetic Planning */}
-      <SectionCard title="14. Prosthetic Planning" icon="construct-outline" tint="#4527A0">
+      <SectionCard title="14. Prosthetic Planning" icon="construct-outline" tint={THEME.colors.purple}>
         <Field label="Diagnostic Steps Completed">
           <MultiChipRow options={DIAGNOSTIC_STEPS} value={value?.prosthetic_planning?.diagnostic_steps} onChange={v => set('prosthetic_planning.diagnostic_steps', v)} readOnly={readOnly} />
         </Field>
@@ -733,7 +734,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
       </SectionCard>
 
       {/* 15. Design Checks */}
-      <SectionCard title="15. Design Checks" icon="checkmark-done-outline" tint="#2E7D32">
+      <SectionCard title="15. Design Checks" icon="checkmark-done-outline" tint={THEME.colors.success}>
         <Field label="Apices distance adequate">
           <ChipRow options={YES_NO} value={value?.design_checks?.apices_distance} onChange={v => set('design_checks.apices_distance', v)} readOnly={readOnly} />
           {value?.design_checks?.apices_distance === 'No' ? (
@@ -797,7 +798,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
       </SectionCard>
 
       {/* 16. Team Composition (iter-Feb-2026 improvisation) */}
-      <SectionCard title="16. Team Composition (Medico-Legal)" icon="people-outline" tint="#5D4037">
+      <SectionCard title="16. Team Composition (Medico-Legal)" icon="people-outline" tint={THEME.colors.brown}>
         <Field label="Primary Surgeon">
           <TextField value={value?.team_composition?.primary_surgeon} placeholder="Name" onChange={v => set('team_composition.primary_surgeon', v)} readOnly={readOnly} />
         </Field>
@@ -823,17 +824,17 @@ const s = StyleSheet.create({
   wrapper: { marginTop: 8, marginBottom: 8 },
   banner: {
     flexDirection: 'row', alignItems: 'flex-start',
-    backgroundColor: '#FFF3E0', borderLeftWidth: 4, borderLeftColor: '#FF6F00',
+    backgroundColor: THEME.colors.warningLight, borderLeftWidth: 4, borderLeftColor: THEME.colors.warningBorder,
     padding: 12, borderRadius: 8, marginBottom: 16,
     marginHorizontal: 4,
   },
-  bannerTitle: { fontSize: 14, fontWeight: '700', color: '#E65100', marginBottom: 2 },
-  bannerBody: { fontSize: 12, color: '#5D4037', lineHeight: 16, flexWrap: 'wrap' },
+  bannerTitle: { fontSize: 14, fontWeight: '700', color: THEME.colors.warning, marginBottom: 2 },
+  bannerBody: { fontSize: 12, color: THEME.colors.brown, lineHeight: 16, flexWrap: 'wrap' },
   section: {
-    backgroundColor: '#fff', borderRadius: 10, marginBottom: 12,
-    borderWidth: 1, borderColor: '#ECEFF1',
+    backgroundColor: THEME.colors.surface, borderRadius: 10, marginBottom: 12,
+    borderWidth: 1, borderColor: THEME.colors.borderLight,
     ...Platform.select({
-      ios: { shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
+      ios: { shadowColor: THEME.colors.black, shadowOpacity: 0.04, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
       android: { elevation: 1 },
       web: { boxShadow: '0 1px 3px rgba(0,0,0,0.04)' },
     }),
@@ -841,95 +842,95 @@ const s = StyleSheet.create({
   sectionHeader: {
     flexDirection: 'row', alignItems: 'center',
     borderLeftWidth: 4, paddingLeft: 12, paddingVertical: 10, paddingRight: 12,
-    borderBottomWidth: 1, borderBottomColor: '#ECEFF1',
+    borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight,
   },
   sectionTitle: { fontSize: 14, fontWeight: '700', marginLeft: 8 },
   sectionBody: { padding: 12 },
   field: { marginBottom: 12 },
-  fieldLabel: { fontSize: 13, fontWeight: '600', color: '#37474F', marginBottom: 6 },
-  suffix: { fontWeight: '400', color: '#78909C', fontSize: 12 },
+  fieldLabel: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody, marginBottom: 6 },
+  suffix: { fontWeight: '400', color: THEME.colors.textMuted, fontSize: 12 },
   input: {
-    backgroundColor: '#F5F7FA', borderRadius: 8, borderWidth: 1, borderColor: '#CFD8DC',
+    backgroundColor: THEME.colors.background, borderRadius: 8, borderWidth: 1, borderColor: THEME.colors.borderStrong,
     paddingHorizontal: 10, paddingVertical: Platform.OS === 'ios' ? 10 : 6,
-    fontSize: 14, color: '#263238',
+    fontSize: 14, color: THEME.colors.text,
   },
   multiline: { minHeight: 68, textAlignVertical: 'top' },
-  readOnly: { backgroundColor: '#ECEFF1', color: '#546E7A' },
+  readOnly: { backgroundColor: THEME.colors.surfaceMuted, color: THEME.colors.textSecondary },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 as any },
   chip: {
     paddingHorizontal: 12, paddingVertical: 6,
-    borderRadius: 16, borderWidth: 1, borderColor: '#CFD8DC',
-    backgroundColor: '#FFF',
+    borderRadius: 16, borderWidth: 1, borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surface,
   },
-  chipSelected: { backgroundColor: '#5E35B1', borderColor: '#5E35B1' },
-  chipText: { fontSize: 12, color: '#455A64' },
-  chipTextSelected: { color: '#fff', fontWeight: '600' },
+  chipSelected: { backgroundColor: THEME.colors.purple, borderColor: THEME.colors.purple },
+  chipText: { fontSize: 12, color: THEME.colors.textBody },
+  chipTextSelected: { color: THEME.colors.textInverse, fontWeight: '600' },
   bilateralRow: { flexDirection: 'row', gap: 8 as any },
   bilateralHalf: { flex: 1 },
-  sideLabel: { fontSize: 12, color: '#78909C', marginBottom: 4, fontWeight: '600' },
-  helper: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginTop: 4 },
+  sideLabel: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 4, fontWeight: '600' },
+  helper: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginTop: 4 },
   cautionGroup: { marginTop: 8, marginBottom: 8 },
   warning: {
     // iter-Feb-2026 (v3): switched to column layout — icon+title on top,
     // wrapped text below — guarantees NO clipping on any viewport width.
     flexDirection: 'column', alignItems: 'stretch',
-    backgroundColor: '#FFF3E0', borderRadius: 6,
+    backgroundColor: THEME.colors.warningLight, borderRadius: 6,
     paddingVertical: 10, paddingHorizontal: 12,
     marginBottom: 8, marginHorizontal: 0,
-    borderLeftWidth: 3, borderLeftColor: '#FB8C00',
+    borderLeftWidth: 3, borderLeftColor: THEME.colors.warningBorder,
     width: '100%',
   },
   warningHeaderRow: {
     flexDirection: 'row', alignItems: 'center', marginBottom: 4,
   },
   warningTitle: {
-    fontSize: 13, fontWeight: '700', color: '#E65100', marginLeft: 6,
+    fontSize: 13, fontWeight: '700', color: THEME.colors.warning, marginLeft: 6,
   },
   warningText: {
-    fontSize: 12, color: '#5D4037',
+    fontSize: 12, color: THEME.colors.brown,
     lineHeight: 18, flexWrap: 'wrap',
   },
   // iter-Feb-2026 (v2): Cawood-Howell class description box (Section 6 + 13)
   classDescBox: {
     marginTop: 8,
-    backgroundColor: '#F3E5F5',
-    borderLeftWidth: 3, borderLeftColor: '#8E24AA',
+    backgroundColor: THEME.colors.purpleLight,
+    borderLeftWidth: 3, borderLeftColor: THEME.colors.purple,
     borderRadius: 6,
     paddingHorizontal: 10, paddingVertical: 8,
   },
-  classDescLabel: { fontSize: 12, fontWeight: '700', color: '#4A148C', marginBottom: 2 },
-  classDescText: { fontSize: 12, color: '#37474F', lineHeight: 17 },
+  classDescLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.purple, marginBottom: 2 },
+  classDescText: { fontSize: 12, color: THEME.colors.textBody, lineHeight: 17 },
   // iter-Feb-2026 (v2): Design-check "No" reason textbox (Section 15)
   reasonBox: {
     marginTop: 8,
-    backgroundColor: '#FFF8E1',
-    borderLeftWidth: 3, borderLeftColor: '#F9A825',
+    backgroundColor: THEME.colors.goldLight,
+    borderLeftWidth: 3, borderLeftColor: THEME.colors.goldBorder,
     borderRadius: 6,
     paddingHorizontal: 10, paddingVertical: 8,
   },
-  reasonLabel: { fontSize: 12, fontWeight: '600', color: '#5D4037', marginBottom: 4 },
-  reasonAsterisk: { color: '#C62828', fontWeight: '700' },
+  reasonLabel: { fontSize: 12, fontWeight: '600', color: THEME.colors.brown, marginBottom: 4 },
+  reasonAsterisk: { color: THEME.colors.danger, fontWeight: '700' },
   // iter-Feb-2026 (v3): Auto-generate summary button (Section 13)
   generateBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#5E35B1', paddingVertical: 10, paddingHorizontal: 12,
+    backgroundColor: THEME.colors.purple, paddingVertical: 10, paddingHorizontal: 12,
     borderRadius: 8, marginBottom: 6,
     ...Platform.select({
-      ios: { shadowColor: '#5E35B1', shadowOpacity: 0.15, shadowRadius: 3, shadowOffset: { width: 0, height: 2 } },
+      ios: { shadowColor: THEME.colors.purple, shadowOpacity: 0.15, shadowRadius: 3, shadowOffset: { width: 0, height: 2 } },
       android: { elevation: 2 },
       web: { boxShadow: '0 2px 4px rgba(94,53,177,0.15)' },
     }),
   },
-  generateBtnText: { color: '#fff', fontWeight: '700', fontSize: 13, marginLeft: 6 },
-  generateHelper: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginBottom: 10, lineHeight: 15 },
+  generateBtnText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 13, marginLeft: 6 },
+  generateHelper: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginBottom: 10, lineHeight: 15 },
   // iter-Feb-2026 (v2): Pterygoid-lite variant banner (blue, informational)
   liteBanner: {
     flexDirection: 'row', alignItems: 'flex-start',
-    backgroundColor: '#E3F2FD', borderLeftWidth: 4, borderLeftColor: '#1976D2',
+    backgroundColor: THEME.colors.primaryLight, borderLeftWidth: 4, borderLeftColor: THEME.colors.primary,
     padding: 12, borderRadius: 8, marginBottom: 16,
   },
   liteBannerText: {
-    fontSize: 12, color: '#0D47A1', marginLeft: 8,
+    fontSize: 12, color: THEME.colors.primaryDark, marginLeft: 8,
     flex: 1, flexShrink: 1, flexWrap: 'wrap', lineHeight: 17,
   },
 });

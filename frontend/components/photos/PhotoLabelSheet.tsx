@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, StyleSheet, ScrollView, TextInput, Image, Switch, Platform, KeyboardAvoidingView } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -106,7 +107,7 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
           <View style={styles.handle} />
           <View style={styles.headRow}>
             <Text style={styles.title}>{queueInfo ? `Label photo ${queueInfo.index} of ${queueInfo.total}` : 'Photograph details'}</Text>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn} testID="label-sheet-close"><Ionicons name="close" size={22} color="#546E7A" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn} testID="label-sheet-close"><Ionicons name="close" size={22} color={THEME.colors.textSecondary} /></TouchableOpacity>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             <TouchableOpacity accessibilityRole="button" style={styles.previewRow} onPress={() => onOpenViewer(photo)} testID="label-sheet-open-viewer">
@@ -116,12 +117,12 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
                 <Text style={styles.previewMeta}>{fmtDate(photo.captured_at)}{photo.view ? ` · ${views[photo.view] || photo.view}` : ''}</Text>
                 <Text style={styles.previewLink}>Open viewer · rotate, mirror{photo.tab === 'eo' ? ', mask eyes' : ''}</Text>
               </View>
-              <Ionicons name="expand-outline" size={20} color="#1565C0" />
+              <Ionicons name="expand-outline" size={20} color={THEME.colors.primary} />
             </TouchableOpacity>
 
             {suggested && canEdit && (
               <TouchableOpacity accessibilityRole="button" style={styles.suggestChip} onPress={() => { setMode('protocol'); setProtocolKey(suggested.key); }} testID="label-sheet-suggestion">
-                <Ionicons name="sparkles-outline" size={14} color="#6A1B9A" />
+                <Ionicons name="sparkles-outline" size={14} color={THEME.colors.purple} />
                 <Text style={styles.suggestText}>Suggested: {suggested.label} — tap to use</Text>
               </TouchableOpacity>
             )}
@@ -143,17 +144,17 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
                     <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(active) }} key={l.key} style={[styles.labelRow, active && styles.labelRowActive]} onPress={() => canEdit && setProtocolKey(active ? null : l.key)} testID={`label-option-${l.key}`}>
                       <Text style={styles.labelNum}>{i + 1}.</Text>
                       <View style={{ flex: 1 }}>
-                        <Text style={[styles.labelText, active && { color: '#0D47A1' }]}>{l.label}{l.required ? ' *' : ''}</Text>
+                        <Text style={[styles.labelText, active && { color: THEME.colors.primaryDark }]}>{l.label}{l.required ? ' *' : ''}</Text>
                         {!!l.capture_hint && <Text style={styles.labelHint}>{l.capture_hint}</Text>}
                       </View>
-                      <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={20} color={active ? '#0D47A1' : '#B0BEC5'} />
+                      <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={20} color={active ? THEME.colors.primaryDark : THEME.colors.iconMuted} />
                     </TouchableOpacity>
                   );
                 })}
               </View>
             ) : (
               <View>
-                <TextInput value={ownLabel} onChangeText={setOwnLabel} placeholder="e.g. Soft-tissue thickness gauge" placeholderTextColor="#90A4AE" style={styles.input} maxLength={80} editable={canEdit} testID="own-label-input" />
+                <TextInput value={ownLabel} onChangeText={setOwnLabel} placeholder="e.g. Soft-tissue thickness gauge" placeholderTextColor={THEME.colors.placeholder} style={styles.input} maxLength={80} editable={canEdit} testID="own-label-input" />
                 <Text style={styles.sectionLabel}>What does it show?</Text>
                 <View style={styles.chipWrap}>
                   {allowedViews.map((v) => (
@@ -197,13 +198,13 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
             </View>
 
             <Text style={styles.sectionLabel}>Date taken (YYYY-MM-DD)</Text>
-            <TextInput accessibilityLabel="Date taken (YYYY-MM-DD)" value={date} onChangeText={setDate} placeholder="2026-04-06" placeholderTextColor="#90A4AE" style={styles.input} maxLength={10} editable={canEdit} testID="captured-date-input" />
+            <TextInput accessibilityLabel="Date taken (YYYY-MM-DD)" value={date} onChangeText={setDate} placeholder="2026-04-06" placeholderTextColor={THEME.colors.placeholder} style={styles.input} maxLength={10} editable={canEdit} testID="captured-date-input" />
 
             {canEdit && (
               showRemove ? (
                 <View style={styles.removeBox}>
                   <Text style={styles.removeTitle}>Why is this photograph being removed?</Text>
-                  <TextInput accessibilityLabel="Why is this photograph being removed?" value={removeReason} onChangeText={setRemoveReason} placeholder="Reason (required)" placeholderTextColor="#90A4AE" style={styles.input} maxLength={300} testID="remove-reason-input" />
+                  <TextInput accessibilityLabel="Why is this photograph being removed?" value={removeReason} onChangeText={setRemoveReason} placeholder="Reason (required)" placeholderTextColor={THEME.colors.placeholder} style={styles.input} maxLength={300} testID="remove-reason-input" />
                   <View style={{ flexDirection: 'row', gap: 10 }}>
                     <TouchableOpacity accessibilityRole="button" style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setShowRemove(false)}><Text style={styles.secondaryText}>Keep it</Text></TouchableOpacity>
                     <TouchableOpacity accessibilityRole="button" style={[styles.dangerBtn, { flex: 1 }]} onPress={doRemove} disabled={saving} testID="remove-confirm-btn"><Text style={styles.dangerText}>Remove</Text></TouchableOpacity>
@@ -211,7 +212,7 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
                 </View>
               ) : (
                 <TouchableOpacity accessibilityRole="button" style={styles.removeLink} onPress={() => setShowRemove(true)} testID="remove-photo-link">
-                  <Ionicons name="trash-outline" size={16} color="#C62828" />
+                  <Ionicons name="trash-outline" size={16} color={THEME.colors.danger} />
                   <Text style={styles.removeLinkText}>Remove photograph</Text>
                 </TouchableOpacity>
               )
@@ -230,47 +231,47 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 16, paddingTop: 8, maxHeight: '88%' },
-  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '#CFD8DC', alignSelf: 'center', marginBottom: 8 },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 16, paddingTop: 8, maxHeight: '88%' },
+  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: THEME.colors.borderStrong, alignSelf: 'center', marginBottom: 8 },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  title: { fontSize: 17, fontWeight: '700', color: '#263238' },
+  title: { fontSize: 17, fontWeight: '700', color: THEME.colors.text },
   closeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  previewRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#F5F9FF', borderRadius: 12, padding: 10, marginBottom: 10 },
-  preview: { width: 72, height: 72, borderRadius: 8, backgroundColor: '#ECEFF1' },
-  previewLabel: { fontSize: 14, fontWeight: '700', color: '#263238' },
-  previewMeta: { fontSize: 12, color: '#78909C', marginTop: 2 },
-  previewLink: { fontSize: 12, color: '#1565C0', marginTop: 4, fontWeight: '600' },
-  suggestChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#F3E5F5', borderRadius: 8, padding: 10, marginBottom: 8 },
-  suggestText: { fontSize: 12, color: '#6A1B9A', fontWeight: '600', flex: 1 },
-  sectionLabel: { fontSize: 12, fontWeight: '700', color: '#546E7A', marginTop: 12, marginBottom: 6, letterSpacing: 0.3 },
-  hint: { fontSize: 12, color: '#90A4AE' },
-  modeRow: { flexDirection: 'row', backgroundColor: '#ECEFF1', borderRadius: 10, padding: 3, marginBottom: 8 },
+  previewRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 12, padding: 10, marginBottom: 10 },
+  preview: { width: 72, height: 72, borderRadius: 8, backgroundColor: THEME.colors.surfaceMuted },
+  previewLabel: { fontSize: 14, fontWeight: '700', color: THEME.colors.text },
+  previewMeta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  previewLink: { fontSize: 12, color: THEME.colors.primary, marginTop: 4, fontWeight: '600' },
+  suggestChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.purpleLight, borderRadius: 8, padding: 10, marginBottom: 8 },
+  suggestText: { fontSize: 12, color: THEME.colors.purple, fontWeight: '600', flex: 1 },
+  sectionLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary, marginTop: 12, marginBottom: 6, letterSpacing: 0.3 },
+  hint: { fontSize: 12, color: THEME.colors.textMuted },
+  modeRow: { flexDirection: 'row', backgroundColor: THEME.colors.surfaceMuted, borderRadius: 10, padding: 3, marginBottom: 8 },
   modeBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 8, minHeight: 44, justifyContent: 'center' },
-  modeBtnActive: { backgroundColor: '#FFF' },
-  modeText: { fontSize: 13, fontWeight: '600', color: '#78909C' },
-  modeTextActive: { color: '#0D47A1' },
+  modeBtnActive: { backgroundColor: THEME.colors.surface },
+  modeText: { fontSize: 13, fontWeight: '600', color: THEME.colors.textMuted },
+  modeTextActive: { color: THEME.colors.primaryDark },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 10, minHeight: 48 },
-  labelRowActive: { backgroundColor: '#E3F2FD' },
-  labelNum: { width: 22, fontSize: 13, color: '#78909C', fontWeight: '700' },
-  labelText: { fontSize: 14, color: '#263238', fontWeight: '600' },
-  labelHint: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
-  empty: { fontSize: 12, color: '#90A4AE', fontStyle: 'italic', paddingVertical: 8 },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#263238', minHeight: 44 },
+  labelRowActive: { backgroundColor: THEME.colors.primaryLight },
+  labelNum: { width: 22, fontSize: 13, color: THEME.colors.textMuted, fontWeight: '700' },
+  labelText: { fontSize: 14, color: THEME.colors.text, fontWeight: '600' },
+  labelHint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  empty: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', paddingVertical: 8 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: THEME.colors.text, minHeight: 44 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: '#F1F3F5', minHeight: 36, justifyContent: 'center' },
-  chipActive: { backgroundColor: '#0D47A1' },
-  chipText: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
-  chipTextActive: { color: '#FFF' },
-  warn: { fontSize: 12, color: '#E65100', marginTop: 6 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: THEME.colors.background, minHeight: 36, justifyContent: 'center' },
+  chipActive: { backgroundColor: THEME.colors.primaryDark },
+  chipText: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '600' },
+  chipTextActive: { color: THEME.colors.textInverse },
+  warn: { fontSize: 12, color: THEME.colors.warning, marginTop: 6 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   removeLink: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 14, minHeight: 44 },
-  removeLinkText: { color: '#C62828', fontWeight: '600', fontSize: 13 },
-  removeBox: { backgroundColor: '#FFEBEE', borderRadius: 10, padding: 12, marginTop: 14, gap: 10 },
-  removeTitle: { fontSize: 13, fontWeight: '700', color: '#B71C1C' },
-  primaryBtn: { backgroundColor: '#0D47A1', borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 8, minHeight: 48 },
-  primaryText: { color: '#FFF', fontWeight: '700', fontSize: 15 },
-  secondaryBtn: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingVertical: 12, alignItems: 'center', minHeight: 44 },
-  secondaryText: { color: '#546E7A', fontWeight: '600' },
-  dangerBtn: { backgroundColor: '#C62828', borderRadius: 10, paddingVertical: 12, alignItems: 'center', minHeight: 44 },
-  dangerText: { color: '#FFF', fontWeight: '700' },
+  removeLinkText: { color: THEME.colors.danger, fontWeight: '600', fontSize: 13 },
+  removeBox: { backgroundColor: THEME.colors.dangerLight, borderRadius: 10, padding: 12, marginTop: 14, gap: 10 },
+  removeTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.dangerDark },
+  primaryBtn: { backgroundColor: THEME.colors.primaryDark, borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 8, minHeight: 48 },
+  primaryText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 15 },
+  secondaryBtn: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingVertical: 12, alignItems: 'center', minHeight: 44 },
+  secondaryText: { color: THEME.colors.textSecondary, fontWeight: '600' },
+  dangerBtn: { backgroundColor: THEME.colors.danger, borderRadius: 10, paddingVertical: 12, alignItems: 'center', minHeight: 44 },
+  dangerText: { color: THEME.colors.textInverse, fontWeight: '700' },
 });

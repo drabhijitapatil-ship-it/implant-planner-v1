@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -73,7 +74,7 @@ export function PatientConsentSection({ router }: { router: any }) {
   return (
     <View style={styles.section} testID="patient-consent-section">
       <View style={styles.header}>
-        <Ionicons name="document-text" size={16} color="#1565C0" />
+        <Ionicons name="document-text" size={16} color={THEME.colors.primary} />
         <Text style={styles.title}>Patient Consent Forms</Text>
         {cases.length > 0 && (
           <View style={styles.countBadge}>
@@ -82,17 +83,17 @@ export function PatientConsentSection({ router }: { router: any }) {
         )}
         <View style={{ flex: 1 }} />
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh" onPress={load} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID="consent-refresh">
-          <Ionicons name="refresh" size={16} color="#78909C" />
+          <Ionicons name="refresh" size={16} color={THEME.colors.textMuted} />
         </TouchableOpacity>
       </View>
 
       {loading ? (
         <View style={styles.emptyCard}>
-          <ActivityIndicator size="small" color="#1565C0" />
+          <ActivityIndicator size="small" color={THEME.colors.primary} />
         </View>
       ) : cases.length === 0 ? (
         <View style={styles.emptyCard}>
-          <Ionicons name="checkmark-circle" size={32} color="#81C784" />
+          <Ionicons name="checkmark-circle" size={32} color={THEME.colors.success} />
           <Text style={styles.emptyText}>All caught up</Text>
           <Text style={styles.emptySubtext}>No cases are waiting for a consent form.</Text>
         </View>
@@ -118,7 +119,7 @@ export function PatientConsentSection({ router }: { router: any }) {
                 </Text>
                 {(c.procedure_date || c.procedure_time) ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                    <Ionicons name="calendar-outline" size={12} color="#1565C0" />
+                    <Ionicons name="calendar-outline" size={12} color={THEME.colors.primary} />
                     <Text style={styles.scheduleText} numberOfLines={1}>
                       {c.procedure_date ? format(new Date(c.procedure_date), 'EEE, MMM dd') : ''}
                       {c.procedure_date && c.procedure_time ? '  ·  ' : ''}
@@ -130,19 +131,19 @@ export function PatientConsentSection({ router }: { router: any }) {
                   <Text style={styles.dateText}>Created {format(new Date(c.created_at), 'MMM dd, hh:mm a')}</Text>
                 ) : null}
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               onPress={() => handleUpload(c.id)}
               disabled={uploadingId === c.id}
-              style={[styles.uploadBtn, uploadingId === c.id && { backgroundColor: '#90CAF9' }]}
+              style={[styles.uploadBtn, uploadingId === c.id && { backgroundColor: THEME.colors.primaryMuted }]}
               testID={`consent-upload-${c.id}`}
             >
               {uploadingId === c.id ? (
-                <ActivityIndicator size="small" color="#FFF" />
+                <ActivityIndicator size="small" color={THEME.colors.textInverse} />
               ) : (
                 <>
-                  <Ionicons name="cloud-upload" size={16} color="#FFF" />
+                  <Ionicons name="cloud-upload" size={16} color={THEME.colors.textInverse} />
                   <Text style={styles.uploadBtnText}>Upload consent form</Text>
                 </>
               )}
@@ -152,14 +153,14 @@ export function PatientConsentSection({ router }: { router: any }) {
               style={styles.esignBtn}
               testID={`consent-esign-${c.id}`}
             >
-              <Ionicons name="finger-print" size={16} color="#FFF" />
+              <Ionicons name="finger-print" size={16} color={THEME.colors.textInverse} />
               <Text style={styles.uploadBtnText}>e-Sign on device</Text>
             </TouchableOpacity>
             <View style={{ marginTop: 6 }}>
               <ExportPrintMenu
                 label="Export / Print consent"
-                buttonStyle={{ backgroundColor: '#37474F', paddingVertical: 10, borderRadius: 8 }}
-                textStyle={{ fontSize: 12, color: '#FFF', fontWeight: '700', letterSpacing: 0.2 }}
+                buttonStyle={{ backgroundColor: THEME.colors.textBody, paddingVertical: 10, borderRadius: 8 }}
+                textStyle={{ fontSize: 12, color: THEME.colors.textInverse, fontWeight: '700', letterSpacing: 0.2 }}
                 triggerIcon="share-outline"
                 triggerIconSize={14}
                 testID={`consent-export-print-${c.id}`}
@@ -183,7 +184,7 @@ export function PatientConsentSection({ router }: { router: any }) {
                   <Ionicons
                     name={showAll ? 'chevron-up' : 'chevron-down'}
                     size={14}
-                    color="#1565C0"
+                    color={THEME.colors.primary}
                   />
                   <Text style={styles.showMoreText}>
                     {showAll ? 'Show less' : `Show more (${cases.length - 5})`}
@@ -214,44 +215,44 @@ function formatTimeSlot(t: string): string {
 const styles = StyleSheet.create({
   section: { paddingHorizontal: 16, marginTop: 20 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
-  title: { fontSize: 16, fontWeight: '700', color: '#37474F' },
+  title: { fontSize: 16, fontWeight: '700', color: THEME.colors.textBody },
   countBadge: {
-    backgroundColor: '#E53935',
+    backgroundColor: THEME.colors.danger,
     borderRadius: 10,
     paddingHorizontal: 7,
     paddingVertical: 2,
     marginLeft: 4,
   },
-  countBadgeText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
+  countBadgeText: { fontSize: 11, fontWeight: '700', color: THEME.colors.textInverse },
   emptyCard: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     paddingVertical: 22,
     paddingHorizontal: 16,
     alignItems: 'center',
     gap: 4,
   },
-  emptyText: { fontSize: 14, fontWeight: '700', color: '#455A64', marginTop: 4 },
-  emptySubtext: { fontSize: 12, color: '#78909C', textAlign: 'center' },
+  emptyText: { fontSize: 14, fontWeight: '700', color: THEME.colors.textBody, marginTop: 4 },
+  emptySubtext: { fontSize: 12, color: THEME.colors.textMuted, textAlign: 'center' },
   card: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     padding: 12,
     marginBottom: 10,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 4,
     elevation: 2,
     borderLeftWidth: 3,
-    borderLeftColor: '#FB8C00',
+    borderLeftColor: THEME.colors.warningBorder,
   },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  patientName: { fontSize: 14, fontWeight: '700', color: '#0D47A1' },
-  meta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  statusText: { fontSize: 12, color: '#FB8C00', fontWeight: '600', marginTop: 2 },
-  dateText: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
-  scheduleText: { fontSize: 12, color: '#1565C0', fontWeight: '600' },
+  patientName: { fontSize: 14, fontWeight: '700', color: THEME.colors.primaryDark },
+  meta: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
+  statusText: { fontSize: 12, color: THEME.colors.warning, fontWeight: '600', marginTop: 2 },
+  dateText: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  scheduleText: { fontSize: 12, color: THEME.colors.primary, fontWeight: '600' },
   showMoreBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -259,28 +260,28 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 10,
     marginTop: 2,
-    backgroundColor: '#E3F2FD',
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 8,
   },
-  showMoreText: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
+  showMoreText: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary },
   uploadBtn: {
     marginTop: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#1565C0',
+    backgroundColor: THEME.colors.primary,
     paddingVertical: 10,
     borderRadius: 8,
   },
-  uploadBtnText: { color: '#FFF', fontSize: 13, fontWeight: '700' },
+  uploadBtnText: { color: THEME.colors.textInverse, fontSize: 13, fontWeight: '700' },
   esignBtn: {
     marginTop: 6,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#00897B',
+    backgroundColor: THEME.colors.teal,
     paddingVertical: 10,
     borderRadius: 8,
   },
@@ -290,9 +291,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#ECEFF1',
+    backgroundColor: THEME.colors.surfaceMuted,
     paddingVertical: 8,
     borderRadius: 8,
   },
-  printBtnText: { color: '#37474F', fontSize: 12, fontWeight: '600' },
+  printBtnText: { color: THEME.colors.textBody, fontSize: 12, fontWeight: '600' },
 });

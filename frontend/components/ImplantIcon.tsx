@@ -1,9 +1,10 @@
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import Svg, { Path } from 'react-native-svg';
 
 export default function ImplantIcon({
   size = 28,
-  color = '#000',
+  color = THEME.colors.text,
 }: {
   size?: number;
   color?: string;

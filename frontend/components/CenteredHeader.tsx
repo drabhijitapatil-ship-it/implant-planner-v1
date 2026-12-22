@@ -14,6 +14,7 @@
  *   • /ask-implanr                  (iter-157)
  *   • /admin/audit-log              (iter-157, two right icons)
  */
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import BackButton from './BackButton';
@@ -49,9 +50,9 @@ const s = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#ECEFF1',
+    borderBottomColor: THEME.colors.borderLight,
     gap: 10,
   },
   titleBlock: {
@@ -60,11 +61,11 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 20, fontWeight: '800', color: '#01579B',
+    fontSize: 20, fontWeight: '800', color: THEME.colors.primaryDark,
     lineHeight: 24, textAlign: 'center',
   },
   sub: {
-    fontSize: 12, color: '#607D8B',
+    fontSize: 12, color: THEME.colors.textMuted,
     lineHeight: 14, textAlign: 'center', marginTop: 1,
   },
   rightSlot: {

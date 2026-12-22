@@ -2,6 +2,7 @@
  * Research Module — variables editor (S5): linked (registry), study-specific,
  * derived (formula with live test). Keys are stable identifiers used in export.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, Alert, StyleSheet, TextInput, Modal, FlatList, Switch } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -203,8 +204,8 @@ export default function VariablesEditor() {
 }
 
 const s = StyleSheet.create({
-  varRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, borderTopWidth: 1, borderTopColor: '#F0F3F7', minHeight: 50 },
+  varRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight, minHeight: 50 },
   help: { marginHorizontal: 14, marginTop: 14, fontSize: 12, color: RC.sub, lineHeight: 16 },
   linkBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: RC.primarySoft, borderRadius: 12, padding: 12, marginBottom: 12, minHeight: 56 },
-  regRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F3F7', backgroundColor: '#FFF' },
+  regRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, backgroundColor: THEME.colors.surface },
 });

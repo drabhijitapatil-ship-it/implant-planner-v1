@@ -115,7 +115,7 @@ export default function SearchScreen() {
             onChangeText={setQ}
             autoFocus
             placeholder="Name, reg. no., tooth or case ID"
-            placeholderTextColor={THEME.colors.textMuted}
+            placeholderTextColor={THEME.colors.placeholder}
             style={s.input}
             returnKeyType="search"
             autoCorrect={false}

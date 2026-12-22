@@ -4,6 +4,7 @@
  * all four phases stay visually consistent and titles render in full without
  * truncation (wraps to a second line on narrow devices).
  */
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import BackButton from './BackButton';
@@ -37,19 +38,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 8,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
   },
   backBtn: { padding: 6 },
   title: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#0D47A1',
+    color: THEME.colors.primaryDark,
     marginLeft: 12,
     lineHeight: 22,
   },
   subtitle: {
     fontSize: 13,
-    color: '#1565C0',
+    color: THEME.colors.primary,
     fontWeight: '700',
     marginLeft: 12,
     marginTop: 2,

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, Alert, RefreshControl, TextInput } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -82,17 +83,17 @@ export default function ArchivedScreen() {
       </View>
       <View style={s.cardActions}>
         <TouchableOpacity accessibilityRole="button" style={s.actionBtn} onPress={() => handleUnarchive(item.id || item._id)} data-testid={`unarchive-btn-${item.id}`}>
-          <Ionicons name="arrow-undo-outline" size={18} color="#1565C0" />
+          <Ionicons name="arrow-undo-outline" size={18} color={THEME.colors.primary} />
           <Text style={s.actionText}>Unarchive</Text>
         </TouchableOpacity>
         {user?.role === 'implant_incharge' && (
           <TouchableOpacity accessibilityRole="button"
-            style={[s.actionBtn, { borderColor: '#F44336' }]}
+            style={[s.actionBtn, { borderColor: THEME.colors.danger }]}
             onPress={() => handleDelete(item.id || item._id, item.registration_number, item.patient_name)}
             data-testid={`delete-archived-btn-${item.id}`}
           >
-            <Ionicons name="trash-outline" size={18} color="#F44336" />
-            <Text style={[s.actionText, { color: '#F44336' }]}>Delete</Text>
+            <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
+            <Text style={[s.actionText, { color: THEME.colors.danger }]}>Delete</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -104,7 +105,7 @@ export default function ArchivedScreen() {
       <TextInput accessibilityLabel="Search archived cases"
         style={s.searchBar}
         placeholder="Search archived cases..."
-        placeholderTextColor="#999"
+        placeholderTextColor={THEME.colors.placeholder}
         value={search}
         onChangeText={setSearch}
         data-testid="archived-search-input"
@@ -138,19 +139,19 @@ export default function ArchivedScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
-  searchBar: { backgroundColor: '#FFF', margin: 16, marginBottom: 0, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, borderWidth: 1, borderColor: '#E0E7EE' },
-  card: { backgroundColor: '#FFF', borderRadius: 12, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#E0E7EE' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
+  searchBar: { backgroundColor: THEME.colors.surface, margin: 16, marginBottom: 0, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, borderWidth: 1, borderColor: THEME.colors.border },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: THEME.colors.border },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 8 },
-  patientName: { fontSize: 17, fontWeight: '700', color: '#1A1A2E' },
-  regNum: { fontSize: 13, color: '#666', marginTop: 2 },
-  badge: { backgroundColor: '#78909C', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
+  patientName: { fontSize: 17, fontWeight: '700', color: THEME.colors.text },
+  regNum: { fontSize: 13, color: THEME.colors.textSecondary, marginTop: 2 },
+  badge: { backgroundColor: THEME.colors.iconMuted, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  badgeText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '700' },
   cardInfo: { marginBottom: 10 },
-  infoText: { fontSize: 13, color: '#666', marginBottom: 2 },
-  cardActions: { flexDirection: 'row', gap: 10, borderTopWidth: 1, borderTopColor: '#F0F4F8', paddingTop: 10 },
-  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: '#1565C0', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 },
-  actionText: { fontSize: 13, fontWeight: '600', color: '#1565C0' },
+  infoText: { fontSize: 13, color: THEME.colors.textSecondary, marginBottom: 2 },
+  cardActions: { flexDirection: 'row', gap: 10, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight, paddingTop: 10 },
+  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: THEME.colors.primary, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 },
+  actionText: { fontSize: 13, fontWeight: '600', color: THEME.colors.primary },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  emptyText: { fontSize: 16, color: '#999', marginTop: 10 },
+  emptyText: { fontSize: 16, color: THEME.colors.textMuted, marginTop: 10 },
 });

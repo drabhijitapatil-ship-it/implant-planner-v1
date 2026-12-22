@@ -3,6 +3,7 @@
  * Examiner sees the study's radiographs in a per-examiner shuffled order with
  * no patient, subject-code or timepoint labels; measurements are tagged "blinded".
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -55,7 +56,7 @@ export default function BlindQueue() {
             <View style={[u.row, { marginHorizontal: 14, marginTop: 12, gap: 8 }]}>
               {(['pending', 'all'] as const).map(f => (
                 <TouchableOpacity accessibilityRole="button" key={f} onPress={() => setFilter(f)} style={[u.pill, filter === f && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`blind-filter-${f}`}>
-                  <Text style={[u.pillTxt, filter === f && { color: '#FFF' }]}>{f === 'pending' ? `Pending (${data.pending})` : `All (${data.total})`}</Text>
+                  <Text style={[u.pillTxt, filter === f && { color: THEME.colors.textInverse }]}>{f === 'pending' ? `Pending (${data.pending})` : `All (${data.total})`}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -89,8 +90,8 @@ export default function BlindQueue() {
 }
 
 const s = StyleSheet.create({
-  intro: { flexDirection: 'row', alignItems: 'flex-start', marginHorizontal: 14, marginTop: 12, backgroundColor: RC.purpleSoft, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#E1BEE7' },
+  intro: { flexDirection: 'row', alignItems: 'flex-start', marginHorizontal: 14, marginTop: 12, backgroundColor: RC.purpleSoft, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: THEME.colors.purpleBorder },
   introTxt: { flex: 1, marginLeft: 8, fontSize: 12, color: RC.purple, lineHeight: 17 },
-  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', marginHorizontal: 14, marginTop: 10, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: RC.border, minHeight: 64 },
+  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.surface, marginHorizontal: 14, marginTop: 10, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: RC.border, minHeight: 64 },
   thumb: { width: 40, height: 40, borderRadius: 10, backgroundColor: RC.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
 });

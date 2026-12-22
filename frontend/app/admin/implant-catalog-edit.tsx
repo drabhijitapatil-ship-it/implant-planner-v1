@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   View,
@@ -342,7 +343,7 @@ export default function CatalogEditor() {
   const featuresArr = useMemo(() => features.split('\n').map(f => f.trim()).filter(Boolean), [features]);
 
   if (loading) {
-    return <SafeAreaView style={s.container}><View style={s.center}><ActivityIndicator size="large" color="#0277BD" /></View></SafeAreaView>;
+    return <SafeAreaView style={s.container}><View style={s.center}><ActivityIndicator size="large" color={THEME.colors.primary} /></View></SafeAreaView>;
   }
 
   return (
@@ -361,8 +362,8 @@ export default function CatalogEditor() {
             data-testid="catalog-delete-system"
           >
             {deletingSystem
-              ? <ActivityIndicator size="small" color="#FFF" />
-              : <><Ionicons name="trash" size={16} color="#FFF" /><Text style={s.deleteBtnText}>Delete</Text></>}
+              ? <ActivityIndicator size="small" color={THEME.colors.textInverse} />
+              : <><Ionicons name="trash" size={16} color={THEME.colors.textInverse} /><Text style={s.deleteBtnText}>Delete</Text></>}
           </TouchableOpacity>
         ) : (
           <TouchableOpacity accessibilityRole="button"
@@ -372,8 +373,8 @@ export default function CatalogEditor() {
             data-testid="catalog-save"
           >
             {saving
-              ? <ActivityIndicator size="small" color="#FFF" />
-              : <><Ionicons name="checkmark" size={16} color="#FFF" /><Text style={s.saveBtnText}>Create</Text></>}
+              ? <ActivityIndicator size="small" color={THEME.colors.textInverse} />
+              : <><Ionicons name="checkmark" size={16} color={THEME.colors.textInverse} /><Text style={s.saveBtnText}>Create</Text></>}
           </TouchableOpacity>
         )}
       </View>
@@ -423,7 +424,7 @@ export default function CatalogEditor() {
             style={[s.input, { minHeight: 100 }]}
             value={features} onChangeText={setFeatures} multiline
             placeholder="Friction-lock Morse taper&#10;Platform switching&#10;..."
-            placeholderTextColor="#aaa"
+            placeholderTextColor={THEME.colors.placeholder}
             testID="cat-features"
           />
         </EditableSection>
@@ -481,8 +482,8 @@ export default function CatalogEditor() {
                       data-testid={`cat-comp-done-${i}`}
                     >
                       {saving
-                        ? <ActivityIndicator size="small" color="#FFF" />
-                        : <><Ionicons name="checkmark" size={14} color="#FFF" /><Text style={s.compDoneBtnText}>Done</Text></>}
+                        ? <ActivityIndicator size="small" color={THEME.colors.textInverse} />
+                        : <><Ionicons name="checkmark" size={14} color={THEME.colors.textInverse} /><Text style={s.compDoneBtnText}>Done</Text></>}
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit"
@@ -491,7 +492,7 @@ export default function CatalogEditor() {
                       testID={`cat-comp-edit-${i}`}
                       data-testid={`cat-comp-edit-${i}`}
                     >
-                      <Ionicons name="pencil" size={16} color="#0277BD" />
+                      <Ionicons name="pencil" size={16} color={THEME.colors.primary} />
                     </TouchableOpacity>
                   )}
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete"
@@ -499,7 +500,7 @@ export default function CatalogEditor() {
                     style={s.compIconBtn}
                     testID={`cat-comp-remove-${i}`} data-testid={`cat-comp-remove-${i}`}
                   >
-                    <Ionicons name="trash" size={18} color="#D32F2F" />
+                    <Ionicons name="trash" size={18} color={THEME.colors.danger} />
                   </TouchableOpacity>
                 </View>
                 {editing && (
@@ -534,7 +535,7 @@ export default function CatalogEditor() {
             );
           })}
           <TouchableOpacity accessibilityRole="button" style={s.addBtn} onPress={addComponent} testID="cat-add-component" data-testid="cat-add-component">
-            <Ionicons name="add-circle" size={18} color="#0277BD" />
+            <Ionicons name="add-circle" size={18} color={THEME.colors.primary} />
             <Text style={s.addBtnText}>Add component</Text>
           </TouchableOpacity>
         </EditableSection>
@@ -549,7 +550,7 @@ export default function CatalogEditor() {
             style={[s.input, { minHeight: 80 }]}
             value={compatibilityNotes} onChangeText={setCompatibilityNotes} multiline
             placeholder="Cross-compatibility, platform-switch rules, etc."
-            placeholderTextColor="#aaa"
+            placeholderTextColor={THEME.colors.placeholder}
             testID="cat-compatibility"
           />
         </EditableSection>
@@ -567,8 +568,8 @@ export default function CatalogEditor() {
               data-testid="cat-attach-paperclip"
             >
               {uploadingAttachment
-                ? <ActivityIndicator size="small" color="#0277BD" />
-                : <Ionicons name="attach" size={18} color="#0277BD" />}
+                ? <ActivityIndicator size="small" color={THEME.colors.primary} />
+                : <Ionicons name="attach" size={18} color={THEME.colors.primary} />}
               <Text style={s.attachBtnText}>Attach</Text>
             </TouchableOpacity>
           </View>
@@ -582,7 +583,7 @@ export default function CatalogEditor() {
             <View key={att.id} style={s.attachRow}>
               <Ionicons
                 name={att.content_type === 'application/pdf' ? 'document' : 'image'}
-                size={20} color="#0277BD" style={{ marginRight: 10 }}
+                size={20} color={THEME.colors.primary} style={{ marginRight: 10 }}
               />
               <View style={{ flex: 1 }}>
                 <Text style={s.attachName} numberOfLines={1}>{att.original_filename}</Text>
@@ -593,7 +594,7 @@ export default function CatalogEditor() {
                 testID={`cat-attach-remove-${att.id}`}
                 data-testid={`cat-attach-remove-${att.id}`}
               >
-                <Ionicons name="trash-outline" size={18} color="#D32F2F" />
+                <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
               </TouchableOpacity>
             </View>
           ))}
@@ -633,8 +634,8 @@ const EditableSection: React.FC<{
             onPress={onDone} disabled={saving}
             testID={`section-done-${title.toLowerCase().replace(/[^a-z]/g, '-')}`}
           >
-            {saving ? <ActivityIndicator size="small" color="#FFF" />
-              : <><Ionicons name="checkmark" size={14} color="#FFF" /><Text style={s.doneBtnText}>Done</Text></>}
+            {saving ? <ActivityIndicator size="small" color={THEME.colors.textInverse} />
+              : <><Ionicons name="checkmark" size={14} color={THEME.colors.textInverse} /><Text style={s.doneBtnText}>Done</Text></>}
           </TouchableOpacity>
         ) : (
           !lockOnEdit && (
@@ -642,7 +643,7 @@ const EditableSection: React.FC<{
               style={s.iconBtn} onPress={onPencil}
               testID={`section-edit-${title.toLowerCase().replace(/[^a-z]/g, '-')}`}
             >
-              <Ionicons name="pencil" size={16} color="#0277BD" />
+              <Ionicons name="pencil" size={16} color={THEME.colors.primary} />
             </TouchableOpacity>
           )
         )}
@@ -657,57 +658,57 @@ const Field: React.FC<{ label: string; v: string; setV: (s: string) => void; pla
   <View style={{ marginBottom: 10 }}>
     <Text style={s.label}>{label}</Text>
     <TextInput accessibilityLabel={String(placeholder ?? "")}
-      style={[s.input, disabled && { opacity: 0.6, backgroundColor: '#F0F4F8' }]}
+      style={[s.input, disabled && { opacity: 0.6, backgroundColor: THEME.colors.background }]}
       value={v} onChangeText={setV} editable={!disabled}
-      placeholder={placeholder} placeholderTextColor="#aaa"
+      placeholder={placeholder} placeholderTextColor={THEME.colors.placeholder}
       testID={testID}
     />
   </View>
 );
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  headerBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#01579B' },
-  headerSub: { fontSize: 12, color: '#607D8B', marginTop: 2 },
-  saveBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#0277BD', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 },
-  saveBtnText: { color: '#FFF', fontSize: 13, fontWeight: '700' },
-  deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#D32F2F', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 },
-  deleteBtnText: { color: '#FFF', fontSize: 13, fontWeight: '700' },
-  section: { backgroundColor: '#FFF', borderRadius: 12, borderWidth: 1, borderColor: '#ECEFF1', padding: 14, marginBottom: 14 },
+  headerBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 12, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: THEME.colors.primaryDark },
+  headerSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  saveBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: THEME.colors.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 },
+  saveBtnText: { color: THEME.colors.textInverse, fontSize: 13, fontWeight: '700' },
+  deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: THEME.colors.danger, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 },
+  deleteBtnText: { color: THEME.colors.textInverse, fontSize: 13, fontWeight: '700' },
+  section: { backgroundColor: THEME.colors.surface, borderRadius: 12, borderWidth: 1, borderColor: THEME.colors.borderLight, padding: 14, marginBottom: 14 },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  sectionTitle: { fontSize: 14, fontWeight: '700', color: '#01579B', letterSpacing: 0.3 },
-  iconBtn: { width: 32, height: 32, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E1F5FE' },
-  doneBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#43A047', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
-  doneBtnText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
-  label: { fontSize: 12, color: '#607D8B', fontWeight: '600', marginBottom: 4 },
-  input: { backgroundColor: '#FAFCFE', borderColor: '#B3E5FC', borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, color: '#263238' },
-  hint: { fontSize: 12, color: '#90A4AE', fontStyle: 'italic', marginTop: 4 },
-  placeholder: { fontSize: 12, color: '#90A4AE', fontStyle: 'italic' },
-  bodyText: { fontSize: 13, color: '#263238', lineHeight: 19 },
-  bullet: { fontSize: 13, color: '#37474F', lineHeight: 20 },
+  sectionTitle: { fontSize: 14, fontWeight: '700', color: THEME.colors.primaryDark, letterSpacing: 0.3 },
+  iconBtn: { width: 32, height: 32, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.primaryLight },
+  doneBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: THEME.colors.success, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
+  doneBtnText: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700' },
+  label: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600', marginBottom: 4 },
+  input: { backgroundColor: THEME.colors.surfaceSubtle, borderColor: THEME.colors.primaryBorder, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, color: THEME.colors.text },
+  hint: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginTop: 4 },
+  placeholder: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic' },
+  bodyText: { fontSize: 13, color: THEME.colors.text, lineHeight: 19 },
+  bullet: { fontSize: 13, color: THEME.colors.textBody, lineHeight: 20 },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 },
   summaryRow: { flexDirection: 'row', paddingVertical: 4 },
-  summaryKey: { width: 130, fontSize: 12, color: '#607D8B', fontWeight: '600' },
-  summaryVal: { flex: 1, fontSize: 13, color: '#263238' },
-  compEditor: { backgroundColor: '#F5FBFF', borderColor: '#B3E5FC', borderWidth: 1, borderRadius: 10, padding: 12, marginBottom: 10 },
+  summaryKey: { width: 130, fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600' },
+  summaryVal: { flex: 1, fontSize: 13, color: THEME.colors.text },
+  compEditor: { backgroundColor: THEME.colors.surfaceSubtle, borderColor: THEME.colors.primaryBorder, borderWidth: 1, borderRadius: 10, padding: 12, marginBottom: 10 },
   compHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 },
-  compHeaderText: { fontSize: 13, fontWeight: '700', color: '#01579B', textTransform: 'capitalize' },
-  compSummarySub: { fontSize: 12, color: '#455A64', marginTop: 2 },
-  compIconBtn: { width: 30, height: 30, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF' },
-  compDoneBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#43A047', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
-  compDoneBtnText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
+  compHeaderText: { fontSize: 13, fontWeight: '700', color: THEME.colors.primaryDark, textTransform: 'capitalize' },
+  compSummarySub: { fontSize: 12, color: THEME.colors.textBody, marginTop: 2 },
+  compIconBtn: { width: 30, height: 30, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.surface },
+  compDoneBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: THEME.colors.success, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  compDoneBtnText: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700' },
   typeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 },
-  typeChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: '#B3E5FC', backgroundColor: '#FFF' },
-  typeChipActive: { backgroundColor: '#0277BD', borderColor: '#0277BD' },
-  typeChipText: { fontSize: 11, color: '#0277BD', fontWeight: '600' },
-  typeChipTextActive: { color: '#FFF' },
-  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderWidth: 1, borderColor: '#0277BD', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, marginTop: 4 },
-  addBtnText: { fontSize: 13, color: '#0277BD', fontWeight: '700' },
-  attachBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: '#0277BD', backgroundColor: '#FFF', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
-  attachBtnText: { fontSize: 12, color: '#0277BD', fontWeight: '700' },
-  attachRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F5FBFF', borderColor: '#B3E5FC', borderWidth: 1, borderRadius: 10, padding: 10, marginTop: 8 },
-  attachName: { fontSize: 13, color: '#01579B', fontWeight: '600' },
-  attachMeta: { fontSize: 12, color: '#607D8B', marginTop: 2 },
+  typeChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.primaryBorder, backgroundColor: THEME.colors.surface },
+  typeChipActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  typeChipText: { fontSize: 11, color: THEME.colors.primary, fontWeight: '600' },
+  typeChipTextActive: { color: THEME.colors.textInverse },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderWidth: 1, borderColor: THEME.colors.primary, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, marginTop: 4 },
+  addBtnText: { fontSize: 13, color: THEME.colors.primary, fontWeight: '700' },
+  attachBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: THEME.colors.primary, backgroundColor: THEME.colors.surface, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
+  attachBtnText: { fontSize: 12, color: THEME.colors.primary, fontWeight: '700' },
+  attachRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.surfaceSubtle, borderColor: THEME.colors.primaryBorder, borderWidth: 1, borderRadius: 10, padding: 10, marginTop: 8 },
+  attachName: { fontSize: 13, color: THEME.colors.primaryDark, fontWeight: '600' },
+  attachMeta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
 });

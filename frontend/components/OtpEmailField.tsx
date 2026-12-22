@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -85,9 +86,9 @@ export default function OtpEmailField({ value, onChangeText, verified, onVerifie
     return (
       <View style={[st.row, st.rowVerified]}>
         <Text style={st.verifiedText} numberOfLines={1}>{value}</Text>
-        <Ionicons name="checkmark-circle" size={22} color="#2E7D32" style={{ marginRight: 10 }} />
+        <Ionicons name="checkmark-circle" size={22} color={THEME.colors.success} style={{ marginRight: 10 }} />
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" onPress={() => onVerifiedChange(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Ionicons name="pencil-outline" size={18} color="#78909C" />
+          <Ionicons name="pencil-outline" size={18} color={THEME.colors.textMuted} />
         </TouchableOpacity>
       </View>
     );
@@ -111,7 +112,7 @@ export default function OtpEmailField({ value, onChangeText, verified, onVerifie
           disabled={!EMAIL_RE.test(value.trim()) || stage === 'sending'}
         >
           {stage === 'sending'
-            ? <ActivityIndicator size="small" color="#1565C0" />
+            ? <ActivityIndicator size="small" color={THEME.colors.primary} />
             : <Text style={st.verifyBtnTxt}>Verify</Text>
           }
         </TouchableOpacity>
@@ -137,7 +138,7 @@ export default function OtpEmailField({ value, onChangeText, verified, onVerifie
               disabled={otp.length !== 6 || stage === 'verifying'}
             >
               {stage === 'verifying'
-                ? <ActivityIndicator size="small" color="#FFF" />
+                ? <ActivityIndicator size="small" color={THEME.colors.textInverse} />
                 : <Text style={st.confirmBtnTxt}>Confirm</Text>
               }
             </TouchableOpacity>
@@ -159,36 +160,36 @@ const st = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: '#CFD8DC',
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: THEME.colors.surfaceSubtle,
     paddingRight: 6,
   },
-  rowErr: { borderColor: '#FF3B30' },
-  rowVerified: { borderColor: '#A5D6A7', backgroundColor: '#F1F8F1', paddingHorizontal: 14, paddingVertical: 12 },
-  input: { flex: 1, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: '#1A1A2E' },
-  verifyBtn: { backgroundColor: '#E3F2FD', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
+  rowErr: { borderColor: THEME.colors.danger },
+  rowVerified: { borderColor: THEME.colors.successBorder, backgroundColor: THEME.colors.background, paddingHorizontal: 14, paddingVertical: 12 },
+  input: { flex: 1, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: THEME.colors.text },
+  verifyBtn: { backgroundColor: THEME.colors.primaryLight, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
   verifyBtnDisabled: { opacity: 0.5 },
-  verifyBtnTxt: { color: '#1565C0', fontWeight: '700', fontSize: 13 },
-  verifiedText: { flex: 1, fontSize: 15, color: '#1A1A2E' },
-  err: { fontSize: 12, color: '#FF3B30', marginTop: 3 },
-  otpBox: { marginTop: 10, backgroundColor: '#F5F8FC', borderRadius: 10, padding: 12 },
-  otpLabel: { fontSize: 12, color: '#546E7A', marginBottom: 8 },
+  verifyBtnTxt: { color: THEME.colors.primary, fontWeight: '700', fontSize: 13 },
+  verifiedText: { flex: 1, fontSize: 15, color: THEME.colors.text },
+  err: { fontSize: 12, color: THEME.colors.danger, marginTop: 3 },
+  otpBox: { marginTop: 10, backgroundColor: THEME.colors.background, borderRadius: 10, padding: 12 },
+  otpLabel: { fontSize: 12, color: THEME.colors.textSecondary, marginBottom: 8 },
   otpRow: { flexDirection: 'row', gap: 8 },
   otpInput: {
     flex: 1,
     borderWidth: 1.5,
-    borderColor: '#CFD8DC',
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 18,
     letterSpacing: 6,
-    color: '#1A1A2E',
-    backgroundColor: '#FFF',
+    color: THEME.colors.text,
+    backgroundColor: THEME.colors.surface,
   },
-  confirmBtn: { backgroundColor: '#1565C0', borderRadius: 8, paddingHorizontal: 18, justifyContent: 'center' },
-  confirmBtnTxt: { color: '#FFF', fontWeight: '700', fontSize: 13 },
-  resendTxt: { fontSize: 12, color: '#1565C0', fontWeight: '600', marginTop: 8 },
-  resendTxtDisabled: { color: '#90A4AE' },
+  confirmBtn: { backgroundColor: THEME.colors.primary, borderRadius: 8, paddingHorizontal: 18, justifyContent: 'center' },
+  confirmBtnTxt: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 13 },
+  resendTxt: { fontSize: 12, color: THEME.colors.primary, fontWeight: '600', marginTop: 8 },
+  resendTxtDisabled: { color: THEME.colors.textMuted },
 });

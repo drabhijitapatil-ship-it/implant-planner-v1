@@ -1,6 +1,7 @@
 // Optional "Additional diagnostic findings" card (Phase 1 Step 1).
 // Atlas items that the routine examination does not capture. Every field is
 // optional; filled values are graded by the Phase 1 Clinical Diagnosis.
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -28,7 +29,7 @@ const NA_KEYS = { perio_na: ['plaque_pct', 'bop_pct', 'perio_stage', 'perio_grad
 function NaTick({ on, onToggle, tid }: { on: boolean; onToggle: () => void; tid: string }) {
   return (
     <TouchableOpacity style={styles.naRow} onPress={onToggle} testID={tid} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-      <Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? '#1565C0' : '#78909C'} />
+      <Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? THEME.colors.primary : THEME.colors.textMuted} />
       <Text style={styles.naText}>Not applicable — completely edentulous</Text>
     </TouchableOpacity>
   );
@@ -84,7 +85,7 @@ function NumField({ label, value, onChange, tid, hint }: { label: string; value:
       {!!hint && <Text style={styles.hint}>{hint}</Text>}
       <TextInput style={styles.input} value={value === undefined || value === null ? '' : String(value)}
         onChangeText={t => onChange(t.replace(/[^0-9.]/g, ''))} keyboardType="decimal-pad" placeholder="—"
-        placeholderTextColor="#999" testID={tid} data-testid={tid} />
+        placeholderTextColor={THEME.colors.placeholder} testID={tid} data-testid={tid} />
     </View>
   );
 }
@@ -134,12 +135,12 @@ export default function AdditionalFindingsCard({ procedureType, missingTeeth, va
   return (
     <View style={styles.card} testID="additional-findings-card" data-testid="additional-findings-card">
       <TouchableOpacity accessibilityRole="button" style={styles.header} onPress={() => setOpen(!open)} testID="additional-findings-toggle" data-testid="additional-findings-toggle">
-        <Ionicons name="clipboard-outline" size={20} color="#1565C0" />
+        <Ionicons name="clipboard-outline" size={20} color={THEME.colors.primary} />
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>Additional diagnostic findings</Text>
           <Text style={styles.sub}>Optional · {done} of {total} recorded · graded in the Clinical Diagnosis</Text>
         </View>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#546E7A" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={THEME.colors.textSecondary} />
       </TouchableOpacity>
 
       {open && (
@@ -151,7 +152,7 @@ export default function AdditionalFindingsCard({ procedureType, missingTeeth, va
               else { next.perio_na = true; next.occlusion_na = true; [...NA_KEYS.perio_na, ...NA_KEYS.occlusion_na].forEach((k) => { delete (next as any)[k]; }); }
               onChange(next);
             }} testID="af-edentulous" accessibilityRole="checkbox" accessibilityState={{ checked: perioNa && occlNa }}>
-              <Ionicons name={perioNa && occlNa ? 'checkbox' : 'square-outline'} size={22} color={perioNa && occlNa ? '#1565C0' : '#78909C'} />
+              <Ionicons name={perioNa && occlNa ? 'checkbox' : 'square-outline'} size={22} color={perioNa && occlNa ? THEME.colors.primary : THEME.colors.textMuted} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.naText}>Patient is completely edentulous</Text>
                 <Text style={styles.hint}>Marks Periodontal & hygiene and Occlusion as Not applicable</Text>
@@ -234,25 +235,25 @@ export default function AdditionalFindingsCard({ procedureType, missingTeeth, va
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFF', borderRadius: 12, borderWidth: 1, borderColor: '#CFD8DC', marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 12, borderWidth: 1, borderColor: THEME.colors.borderStrong, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, minHeight: 56 },
-  title: { fontSize: 15, fontWeight: '700', color: '#1565C0' },
+  title: { fontSize: 15, fontWeight: '700', color: THEME.colors.primary },
   naRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, marginBottom: 4 },
-  naText: { fontSize: 13, fontWeight: '600', color: '#37474F', flex: 1 },
-  edentRow: { backgroundColor: '#E3F2FD', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 8 },
-  sub: { fontSize: 12, color: '#607D8B', marginTop: 2 },
-  body: { paddingHorizontal: 16, paddingBottom: 16, borderTopWidth: 1, borderTopColor: '#ECEFF1' },
-  group: { fontSize: 13, fontWeight: '800', color: '#37474F', marginTop: 16, marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.4 },
+  naText: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody, flex: 1 },
+  edentRow: { backgroundColor: THEME.colors.primaryLight, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 8 },
+  sub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  body: { paddingHorizontal: 16, paddingBottom: 16, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
+  group: { fontSize: 13, fontWeight: '800', color: THEME.colors.textBody, marginTop: 16, marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.4 },
   field: { flex: 1, marginTop: 8 },
   row2: { flexDirection: 'row', gap: 12 },
-  label: { fontSize: 13, fontWeight: '600', color: '#455A64', marginTop: 8, marginBottom: 4 },
-  hint: { fontSize: 12, color: '#78909C', marginBottom: 4 },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, paddingHorizontal: 12, minHeight: 44, fontSize: 15, color: '#263238', backgroundColor: '#FAFAFA' },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody, marginTop: 8, marginBottom: 4 },
+  hint: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 4 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, paddingHorizontal: 12, minHeight: 44, fontSize: 15, color: THEME.colors.text, backgroundColor: THEME.colors.surfaceSubtle },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderRadius: 22, borderWidth: 1, borderColor: '#B0BEC5', backgroundColor: '#FFF' },
-  chipOn: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  chipText: { fontSize: 13, color: '#455A64' },
-  chipTextOn: { color: '#FFF', fontWeight: '700' },
-  site: { marginTop: 8, padding: 12, borderRadius: 10, backgroundColor: '#F5F8FA', borderWidth: 1, borderColor: '#E3EAEF' },
-  siteTitle: { fontSize: 14, fontWeight: '700', color: '#263238' },
+  chip: { paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderRadius: 22, borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface },
+  chipOn: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  chipText: { fontSize: 13, color: THEME.colors.textBody },
+  chipTextOn: { color: THEME.colors.textInverse, fontWeight: '700' },
+  site: { marginTop: 8, padding: 12, borderRadius: 10, backgroundColor: THEME.colors.background, borderWidth: 1, borderColor: THEME.colors.border },
+  siteTitle: { fontSize: 14, fontWeight: '700', color: THEME.colors.text },
 });

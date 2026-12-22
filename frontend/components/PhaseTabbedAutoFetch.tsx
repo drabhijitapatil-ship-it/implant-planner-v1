@@ -6,6 +6,7 @@
  * procedure id. Lets Phase 2/3/4/5 screens embed the tabbed view with a
  * one-line JSX call.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator, Text, StyleSheet } from 'react-native';
 import api, { getToken } from '../utils/api';
@@ -52,7 +53,7 @@ const PhaseTabbedAutoFetch: React.FC<Props> = ({ phase, procedureId, readOnly })
   if (loading) {
     return (
       <View style={s.loading}>
-        <ActivityIndicator size="small" color="#5E35B1" />
+        <ActivityIndicator size="small" color={THEME.colors.purple} />
         <Text style={s.loadingText}>Loading tabbed view…</Text>
       </View>
     );
@@ -74,7 +75,7 @@ const PhaseTabbedAutoFetch: React.FC<Props> = ({ phase, procedureId, readOnly })
 
 const s = StyleSheet.create({
   loading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12 },
-  loadingText: { fontSize: 12, color: '#78909C' },
+  loadingText: { fontSize: 12, color: THEME.colors.textMuted },
 });
 
 export default PhaseTabbedAutoFetch;

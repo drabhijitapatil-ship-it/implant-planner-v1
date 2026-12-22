@@ -1,6 +1,7 @@
 // Super Admin → AI Logs: every AI request made in the app (who, which
 // feature, model, speed, tokens, success or error). Metadata only — prompts
 // and answers are never stored because they can describe patients.
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, RefreshControl, Modal, TextInput } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -57,7 +58,7 @@ function Bars({ data, color, onPick, picked }: { data: Record<string, number>; c
       {entries.map(([k, v]) => (
         <TouchableOpacity accessibilityRole="button" key={k} disabled={!onPick} onPress={() => onPick?.(k)} activeOpacity={0.7}>
           <View style={s.barHead}>
-            <Text style={[s.barLabel, picked === k && { color: '#1565C0', fontWeight: '700' }]} numberOfLines={1}>{k}</Text>
+            <Text style={[s.barLabel, picked === k && { color: THEME.colors.primary, fontWeight: '700' }]} numberOfLines={1}>{k}</Text>
             <Text style={s.barValue}>{v}</Text>
           </View>
           <View style={s.barTrack}><View style={[s.barFill, { width: `${(v / max) * 100}%`, backgroundColor: color }]} /></View>
@@ -165,11 +166,11 @@ export default function AiLogsScreen() {
       <View style={s.filters}>
         {RANGES.map((d) => (
           <TouchableOpacity accessibilityRole="button" key={d} style={[s.chip, days === d && s.chipActive]} onPress={() => { setLoading(true); setDays(d); }}>
-            <Text style={[s.chipText, days === d && { color: '#FFF' }]}>Last {d} days</Text>
+            <Text style={[s.chipText, days === d && { color: THEME.colors.textInverse }]}>Last {d} days</Text>
           </TouchableOpacity>
         ))}
       </View>
-      {loading ? <ActivityIndicator style={{ marginTop: 40 }} color="#1565C0" /> : (
+      {loading ? <ActivityIndicator style={{ marginTop: 40 }} color={THEME.colors.primary} /> : (
         <ScrollView
           contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
@@ -177,10 +178,10 @@ export default function AiLogsScreen() {
           {summary && (
             <>
               <View style={s.tiles}>
-                <Tile label="AI requests" value={fmtNum(summary.calls)} icon="sparkles-outline" color="#7C3AED" />
-                <Tile label="Success rate" value={summary.success_rate == null ? '—' : `${summary.success_rate}%`} sub={summary.failed ? `${summary.failed} failed` : undefined} icon="checkmark-done-outline" color="#16A34A" />
-                <Tile label="Avg. response time" value={fmtMs(summary.avg_ms)} sub={summary.p95_ms ? `95% under ${fmtMs(summary.p95_ms)}` : undefined} icon="timer-outline" color="#0891B2" />
-                <Tile label="Tokens used" value={fmtNum((summary.input_tokens || 0) + (summary.output_tokens || 0))} sub={`${fmtNum(summary.input_tokens)} in · ${fmtNum(summary.output_tokens)} out`} icon="analytics-outline" color="#EA580C" />
+                <Tile label="AI requests" value={fmtNum(summary.calls)} icon="sparkles-outline" color={THEME.colors.purple} />
+                <Tile label="Success rate" value={summary.success_rate == null ? '—' : `${summary.success_rate}%`} sub={summary.failed ? `${summary.failed} failed` : undefined} icon="checkmark-done-outline" color={THEME.colors.success} />
+                <Tile label="Avg. response time" value={fmtMs(summary.avg_ms)} sub={summary.p95_ms ? `95% under ${fmtMs(summary.p95_ms)}` : undefined} icon="timer-outline" color={THEME.colors.teal} />
+                <Tile label="Tokens used" value={fmtNum((summary.input_tokens || 0) + (summary.output_tokens || 0))} sub={`${fmtNum(summary.input_tokens)} in · ${fmtNum(summary.output_tokens)} out`} icon="analytics-outline" color={THEME.colors.warning} />
               </View>
 
               <View style={s.card}>
@@ -199,14 +200,14 @@ export default function AiLogsScreen() {
                 <View style={s.usageHead}>
                   <Text accessibilityRole="header" style={[s.cardTitle, { marginBottom: 0, flex: 1 }]}>Usage over time</Text>
                   <TouchableOpacity accessibilityRole="button" onPress={openPrices} style={s.priceBtn}>
-                    <Ionicons name="pricetag-outline" size={14} color="#1565C0" />
+                    <Ionicons name="pricetag-outline" size={14} color={THEME.colors.primary} />
                     <Text style={s.priceBtnText}>AI prices</Text>
                   </TouchableOpacity>
                 </View>
                 <View style={[s.filters, { paddingHorizontal: 0, paddingTop: 10 }]}>
                   {GROUPS.map((g) => (
                     <TouchableOpacity accessibilityRole="button" key={g.key} style={[s.chip, group === g.key && s.chipActive]} onPress={() => { setLoading(true); setGroup(g.key); }}>
-                      <Text style={[s.chipText, group === g.key && { color: '#FFF' }]}>{g.label}</Text>
+                      <Text style={[s.chipText, group === g.key && { color: THEME.colors.textInverse }]}>{g.label}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -235,7 +236,7 @@ export default function AiLogsScreen() {
                           <Text style={s.tdStrong}>{periodLabel(p.period, group)}</Text>
                           {!!p.top_feature && <Text style={s.tdSub} numberOfLines={1}>Most: {p.top_feature}</Text>}
                         </View>
-                        <Text style={s.td}>{p.calls}{p.failed ? <Text style={{ color: '#DC2626' }}> ({p.failed} failed)</Text> : null}</Text>
+                        <Text style={s.td}>{p.calls}{p.failed ? <Text style={{ color: THEME.colors.danger }}> ({p.failed} failed)</Text> : null}</Text>
                         <Text style={s.td}>{fmtNum(p.input_tokens + p.output_tokens)}</Text>
                         <Text style={s.td}>{usage.priced ? fmtCost(p.cost, usage.currency) + (p.unpriced_calls ? '*' : '') : String(p.failed)}</Text>
                       </View>
@@ -250,7 +251,7 @@ export default function AiLogsScreen() {
 
               <View style={s.card}>
                 <Text accessibilityRole="header" style={s.cardTitle}>By feature {feature ? '· tap again to clear' : '· tap to filter the list'}</Text>
-                <Bars data={summary.by_feature} color="#7C3AED" picked={feature} onPick={(k) => { setLoading(true); setFeature(feature === k ? null : k); }} />
+                <Bars data={summary.by_feature} color={THEME.colors.purple} picked={feature} onPick={(k) => { setLoading(true); setFeature(feature === k ? null : k); }} />
               </View>
 
               <View style={s.card}>
@@ -273,7 +274,7 @@ export default function AiLogsScreen() {
 
               <View style={s.card}>
                 <Text accessibilityRole="header" style={s.cardTitle}>Models</Text>
-                <Bars data={summary.by_model} color="#0EA5E9" />
+                <Bars data={summary.by_model} color={THEME.colors.primary} />
               </View>
             </>
           )}
@@ -281,14 +282,14 @@ export default function AiLogsScreen() {
           <View style={s.listHead}>
             <Text accessibilityRole="header" style={s.cardTitle}>Recent requests {feature ? `· ${feature}` : ''} ({total})</Text>
             <TouchableOpacity accessibilityRole="button" style={[s.chip, onlyFailed && s.chipFailed]} onPress={() => { setLoading(true); setOnlyFailed(!onlyFailed); }}>
-              <Text style={[s.chipText, onlyFailed && { color: '#FFF' }]}>Failed only</Text>
+              <Text style={[s.chipText, onlyFailed && { color: THEME.colors.textInverse }]}>Failed only</Text>
             </TouchableOpacity>
           </View>
           {logs.length === 0 && <Text style={s.empty}>No AI requests{onlyFailed ? ' failed' : ''} in this view.</Text>}
           {logs.map((l) => (
             <View key={l.id} style={[s.logRow, !l.ok && s.logRowFailed]}>
               <View style={s.logTop}>
-                <Ionicons name={l.ok ? 'checkmark-circle' : 'alert-circle'} size={16} color={l.ok ? '#16A34A' : '#DC2626'} />
+                <Ionicons name={l.ok ? 'checkmark-circle' : 'alert-circle'} size={16} color={l.ok ? THEME.colors.success : THEME.colors.danger} />
                 <Text style={s.logFeature} numberOfLines={1}>{l.feature || 'Other'}</Text>
                 <Text style={s.logTime}>{formatISTDate(l.at)}, {formatISTTime(l.at)}</Text>
               </View>
@@ -303,7 +304,7 @@ export default function AiLogsScreen() {
           ))}
           {logs.length < total && (
             <TouchableOpacity accessibilityRole="button" style={s.more} onPress={loadMore} disabled={loadingMore}>
-              {loadingMore ? <ActivityIndicator color="#1565C0" /> : <Text style={s.moreText}>Load more</Text>}
+              {loadingMore ? <ActivityIndicator color={THEME.colors.primary} /> : <Text style={s.moreText}>Load more</Text>}
             </TouchableOpacity>
           )}
           <Text style={s.privacy}>Only usage details are logged. The questions sent to AI and its answers are never stored.</Text>
@@ -319,7 +320,7 @@ export default function AiLogsScreen() {
             <View style={[s.filters, { paddingHorizontal: 0, paddingTop: 4, marginBottom: 10 }]}>
               {['USD', 'INR'].map((c) => (
                 <TouchableOpacity accessibilityRole="button" key={c} style={[s.chip, currency === c && s.chipActive]} onPress={() => setCurrency(c)}>
-                  <Text style={[s.chipText, currency === c && { color: '#FFF' }]}>{c}</Text>
+                  <Text style={[s.chipText, currency === c && { color: THEME.colors.textInverse }]}>{c}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -329,20 +330,20 @@ export default function AiLogsScreen() {
                 <View key={m} style={{ marginBottom: 12 }}>
                   <Text style={s.modelName}>{m}</Text>
                   <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <TextInput accessibilityLabel="Input / 1M" style={s.priceInput} value={v.in} keyboardType="decimal-pad" placeholder="Input / 1M" placeholderTextColor="#94A3B8"
+                    <TextInput accessibilityLabel="Input / 1M" style={s.priceInput} value={v.in} keyboardType="decimal-pad" placeholder="Input / 1M" placeholderTextColor={THEME.colors.placeholder}
                       onChangeText={(t) => setPriceDraft((d) => ({ ...d, [m]: { ...d[m], in: t } }))} />
-                    <TextInput accessibilityLabel="Output / 1M" style={s.priceInput} value={v.out} keyboardType="decimal-pad" placeholder="Output / 1M" placeholderTextColor="#94A3B8"
+                    <TextInput accessibilityLabel="Output / 1M" style={s.priceInput} value={v.out} keyboardType="decimal-pad" placeholder="Output / 1M" placeholderTextColor={THEME.colors.placeholder}
                       onChangeText={(t) => setPriceDraft((d) => ({ ...d, [m]: { ...d[m], out: t } }))} />
                   </View>
                 </View>
               ))}
             </ScrollView>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
-              <TouchableOpacity accessibilityRole="button" style={[s.sheetBtn, { backgroundColor: '#ECEFF1' }]} onPress={() => setPriceOpen(false)}>
-                <Text style={[s.sheetBtnText, { color: '#37474F' }]}>Cancel</Text>
+              <TouchableOpacity accessibilityRole="button" style={[s.sheetBtn, { backgroundColor: THEME.colors.surfaceMuted }]} onPress={() => setPriceOpen(false)}>
+                <Text style={[s.sheetBtnText, { color: THEME.colors.textBody }]}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" style={s.sheetBtn} onPress={savePrices} disabled={savingPrices}>
-                {savingPrices ? <ActivityIndicator color="#FFF" /> : <Text style={s.sheetBtnText}>Save</Text>}
+                {savingPrices ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={s.sheetBtnText}>Save</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -353,62 +354,62 @@ export default function AiLogsScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 16, paddingTop: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#CFD8DC' },
-  chipActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  chipFailed: { backgroundColor: '#DC2626', borderColor: '#DC2626' },
-  chipText: { fontSize: 12, fontWeight: '600', color: '#37474F' },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.borderStrong },
+  chipActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  chipFailed: { backgroundColor: THEME.colors.danger, borderColor: THEME.colors.danger },
+  chipText: { fontSize: 12, fontWeight: '600', color: THEME.colors.textBody },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 14 },
-  tile: { flexBasis: '47%', flexGrow: 1, backgroundColor: '#FFF', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#E3E8EE' },
+  tile: { flexBasis: '47%', flexGrow: 1, backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: THEME.colors.border },
   tileIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  tileValue: { fontSize: 22, fontWeight: '800', color: '#0F172A' },
-  tileLabel: { fontSize: 12, color: '#475569', fontWeight: '600', marginTop: 2 },
-  tileSub: { fontSize: 12, color: '#94A3B8', marginTop: 2 },
-  card: { backgroundColor: '#FFF', borderRadius: 14, borderWidth: 1, borderColor: '#E3E8EE', padding: 14, marginBottom: 14 },
-  cardTitle: { fontSize: 13, fontWeight: '700', color: '#334155', marginBottom: 10 },
-  empty: { fontSize: 13, color: '#94A3B8' },
+  tileValue: { fontSize: 22, fontWeight: '800', color: THEME.colors.text },
+  tileLabel: { fontSize: 12, color: THEME.colors.textBody, fontWeight: '600', marginTop: 2 },
+  tileSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 14, borderWidth: 1, borderColor: THEME.colors.border, padding: 14, marginBottom: 14 },
+  cardTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 10 },
+  empty: { fontSize: 13, color: THEME.colors.textMuted },
   trend: { height: 80, flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
   trendCol: { flex: 1, height: '100%', justifyContent: 'flex-end' },
-  trendBar: { width: '100%', backgroundColor: '#7C3AED', borderRadius: 2 },
-  axis: { fontSize: 12, color: '#94A3B8', marginTop: 4, textAlign: 'right' },
+  trendBar: { width: '100%', backgroundColor: THEME.colors.purple, borderRadius: 2 },
+  axis: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4, textAlign: 'right' },
   barHead: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 },
-  barLabel: { flex: 1, fontSize: 13, color: '#334155', marginRight: 8 },
-  barValue: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
-  barTrack: { height: 8, borderRadius: 4, backgroundColor: '#EEF2F6', overflow: 'hidden' },
+  barLabel: { flex: 1, fontSize: 13, color: THEME.colors.textBody, marginRight: 8 },
+  barValue: { fontSize: 13, fontWeight: '700', color: THEME.colors.text },
+  barTrack: { height: 8, borderRadius: 4, backgroundColor: THEME.colors.surfaceMuted, overflow: 'hidden' },
   barFill: { height: 8, borderRadius: 4 },
-  listRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
-  listName: { flex: 1, fontSize: 13, color: '#1E293B', marginRight: 8 },
-  listMeta: { fontSize: 12, color: '#94A3B8' },
-  listValue: { fontSize: 13, fontWeight: '700', color: '#7C3AED' },
+  listRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  listName: { flex: 1, fontSize: 13, color: THEME.colors.text, marginRight: 8 },
+  listMeta: { fontSize: 12, color: THEME.colors.textMuted },
+  listValue: { fontSize: 13, fontWeight: '700', color: THEME.colors.purple },
   listHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
-  logRow: { backgroundColor: '#FFF', borderRadius: 10, borderWidth: 1, borderColor: '#E3E8EE', padding: 12, marginBottom: 8 },
-  logRowFailed: { borderColor: '#FECACA', backgroundColor: '#FFF7F7' },
+  logRow: { backgroundColor: THEME.colors.surface, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.border, padding: 12, marginBottom: 8 },
+  logRowFailed: { borderColor: THEME.colors.dangerBorder, backgroundColor: THEME.colors.surfaceSubtle },
   logTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  logFeature: { flex: 1, fontSize: 14, fontWeight: '700', color: '#0F172A' },
-  logTime: { fontSize: 12, color: '#94A3B8' },
-  logMeta: { fontSize: 12, color: '#64748B', marginTop: 3 },
-  logError: { fontSize: 12, color: '#B91C1C', marginTop: 4 },
+  logFeature: { flex: 1, fontSize: 14, fontWeight: '700', color: THEME.colors.text },
+  logTime: { fontSize: 12, color: THEME.colors.textMuted },
+  logMeta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 3 },
+  logError: { fontSize: 12, color: THEME.colors.danger, marginTop: 4 },
   more: { alignItems: 'center', paddingVertical: 12 },
-  moreText: { fontSize: 14, fontWeight: '700', color: '#1565C0' },
-  privacy: { fontSize: 12, color: '#94A3B8', textAlign: 'center', marginTop: 12 },
+  moreText: { fontSize: 14, fontWeight: '700', color: THEME.colors.primary },
+  privacy: { fontSize: 12, color: THEME.colors.textMuted, textAlign: 'center', marginTop: 12 },
   usageHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  priceBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: '#E3F2FD' },
-  priceBtnText: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
-  usageTotals: { fontSize: 12, color: '#475569', marginTop: 10 },
-  tableHead: { flexDirection: 'row', paddingVertical: 8, marginTop: 12, borderBottomWidth: 1, borderBottomColor: '#E2E8F0' },
-  th: { flex: 1, fontSize: 12, fontWeight: '700', color: '#64748B', textAlign: 'right' },
-  tr: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
-  td: { flex: 1, fontSize: 13, color: '#0F172A', textAlign: 'right' },
-  tdStrong: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
-  tdSub: { fontSize: 12, color: '#94A3B8', marginTop: 1 },
-  note: { fontSize: 12, color: '#94A3B8', marginTop: 10 },
+  priceBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: THEME.colors.primaryLight },
+  priceBtnText: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary },
+  usageTotals: { fontSize: 12, color: THEME.colors.textBody, marginTop: 10 },
+  tableHead: { flexDirection: 'row', paddingVertical: 8, marginTop: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.border },
+  th: { flex: 1, fontSize: 12, fontWeight: '700', color: THEME.colors.textMuted, textAlign: 'right' },
+  tr: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  td: { flex: 1, fontSize: 13, color: THEME.colors.text, textAlign: 'right' },
+  tdStrong: { fontSize: 13, fontWeight: '700', color: THEME.colors.text },
+  tdSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
+  note: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 10 },
   sheetWrap: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, paddingBottom: 32 },
-  sheetTitle: { fontSize: 17, fontWeight: '700', color: '#0F172A' },
-  sheetSub: { fontSize: 12, color: '#64748B', marginTop: 4, marginBottom: 8 },
-  modelName: { fontSize: 13, fontWeight: '700', color: '#334155', marginBottom: 6 },
-  priceInput: { flex: 1, borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: '#0F172A' },
-  sheetBtn: { flex: 1, backgroundColor: '#1565C0', borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
-  sheetBtnText: { color: '#FFF', fontSize: 14, fontWeight: '700' },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, paddingBottom: 32 },
+  sheetTitle: { fontSize: 17, fontWeight: '700', color: THEME.colors.text },
+  sheetSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4, marginBottom: 8 },
+  modelName: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 6 },
+  priceInput: { flex: 1, borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: THEME.colors.text },
+  sheetBtn: { flex: 1, backgroundColor: THEME.colors.primary, borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
+  sheetBtnText: { color: THEME.colors.textInverse, fontSize: 14, fontWeight: '700' },
 });

@@ -1,4 +1,5 @@
 /** Phase 2 / 3 / 4 screw torque side by side per implant, with changes highlighted. */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -18,10 +19,10 @@ function CellView({ c, testID }: { c?: Cell; testID: string }) {
   const changed = !!c.delta;
   return (
     <View style={[styles.cell, off ? styles.cellOff : changed ? styles.cellChanged : null]} testID={testID}>
-      <Text style={[styles.val, off ? { color: '#C62828' } : changed ? { color: '#E65100' } : null]}>
+      <Text style={[styles.val, off ? { color: THEME.colors.danger } : changed ? { color: THEME.colors.warning } : null]}>
         {c.applied_ncm != null ? `${c.applied_ncm} Ncm` : METHOD[c.method] || c.method}
       </Text>
-      {changed && <Text style={[styles.delta, off && { color: '#C62828' }]}>{c.delta! > 0 ? '+' : ''}{c.delta} Ncm</Text>}
+      {changed && <Text style={[styles.delta, off && { color: THEME.colors.danger }]}>{c.delta! > 0 ? '+' : ''}{c.delta} Ncm</Text>}
       {!!c.visit_date && <Text style={styles.date}>{c.visit_date}</Text>}
       {c.carried_forward && <Text style={styles.date}>carried forward</Text>}
     </View>
@@ -44,12 +45,12 @@ export default function TorqueComparisonCard({ procedureId, refreshKey = 0 }: { 
   return (
     <View style={styles.wrap} testID="torque-comparison">
       <TouchableOpacity accessibilityRole="button" style={styles.head} onPress={() => setOpen(!open)} testID="torque-comparison-toggle">
-        <Ionicons name="git-compare-outline" size={20} color="#4527A0" />
+        <Ionicons name="git-compare-outline" size={20} color={THEME.colors.purple} />
         <Text style={styles.title}>Prosthetic Screw Torque Comparison</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#546E7A" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={THEME.colors.textSecondary} />
       </TouchableOpacity>
-      {open && !!data && <TouchableOpacity accessibilityRole="button" onPress={load} style={styles.refresh} testID="torque-comparison-refresh"><Ionicons name="refresh" size={14} color="#4527A0" /><Text style={styles.refreshText}>Refresh</Text></TouchableOpacity>}
-      {open && !data && !err && <ActivityIndicator color="#4527A0" style={{ margin: 12 }} />}
+      {open && !!data && <TouchableOpacity accessibilityRole="button" onPress={load} style={styles.refresh} testID="torque-comparison-refresh"><Ionicons name="refresh" size={14} color={THEME.colors.purple} /><Text style={styles.refreshText}>Refresh</Text></TouchableOpacity>}
+      {open && !data && !err && <ActivityIndicator color={THEME.colors.purple} style={{ margin: 12 }} />}
       {open && err && <TouchableOpacity accessibilityRole="button" onPress={load} testID="torque-comparison-retry"><Text style={styles.err}>Could not load — tap to retry</Text></TouchableOpacity>}
       {open && data && (
         <View>
@@ -57,7 +58,7 @@ export default function TorqueComparisonCard({ procedureId, refreshKey = 0 }: { 
             <Text style={styles.prosLine}><Text style={styles.bold}>Final prosthesis: </Text>{p?.final || '—'}</Text>
             {!!p?.provisional_phase2 && <Text style={styles.prosLine}><Text style={styles.bold}>Provisional (Phase 2): </Text>{p.provisional_phase2}</Text>}
             {!!p?.provisional_phase3 && p.provisional_phase3 !== p.provisional_phase2 && (
-              <Text style={[styles.prosLine, { color: '#E65100' }]}><Text style={styles.bold}>Provisional (Phase 3): </Text>{p.provisional_phase3}</Text>)}
+              <Text style={[styles.prosLine, { color: THEME.colors.warning }]}><Text style={styles.bold}>Provisional (Phase 3): </Text>{p.provisional_phase3}</Text>)}
           </View>
           {data.rows.length === 0 && <Text style={styles.small}>No screw torque has been recorded yet.</Text>}
           {fdis.map((fdi) => {
@@ -88,27 +89,27 @@ export default function TorqueComparisonCard({ procedureId, refreshKey = 0 }: { 
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: '#FFF', borderRadius: 14, marginHorizontal: 16, marginBottom: 16, padding: 14, borderLeftWidth: 4, borderLeftColor: '#4527A0' },
+  wrap: { backgroundColor: THEME.colors.surface, borderRadius: 14, marginHorizontal: 16, marginBottom: 16, padding: 14, borderLeftWidth: 4, borderLeftColor: THEME.colors.purple },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
-  title: { flex: 1, fontSize: 15, fontWeight: '700', color: '#311B92' },
-  err: { color: '#C62828', fontSize: 13, marginTop: 8 },
-  pros: { backgroundColor: '#FFF8E1', borderRadius: 8, padding: 10, marginTop: 8, borderWidth: 1, borderColor: '#FFE082', gap: 4 },
-  prosLine: { fontSize: 13, color: '#3E2723' },
+  title: { flex: 1, fontSize: 15, fontWeight: '700', color: THEME.colors.primaryDark },
+  err: { color: THEME.colors.danger, fontSize: 13, marginTop: 8 },
+  pros: { backgroundColor: THEME.colors.goldLight, borderRadius: 8, padding: 10, marginTop: 8, borderWidth: 1, borderColor: THEME.colors.goldBorder, gap: 4 },
+  prosLine: { fontSize: 13, color: THEME.colors.text },
   bold: { fontWeight: '700' },
-  small: { fontSize: 12, color: '#607D8B', marginTop: 8 },
-  card: { borderWidth: 1, borderColor: '#ECEFF1', borderRadius: 10, padding: 10, marginTop: 10, backgroundColor: '#FAFAFA' },
-  cardTitle: { fontSize: 14, fontWeight: '800', color: '#1A2332', marginBottom: 6 },
-  row: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
+  small: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 8 },
+  card: { borderWidth: 1, borderColor: THEME.colors.borderLight, borderRadius: 10, padding: 10, marginTop: 10, backgroundColor: THEME.colors.surfaceSubtle },
+  cardTitle: { fontSize: 14, fontWeight: '800', color: THEME.colors.text, marginBottom: 6 },
+  row: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
   jointCol: { width: 78, paddingVertical: 8, paddingRight: 6, justifyContent: 'center' },
-  joint: { fontSize: 12, fontWeight: '600', color: '#37474F' },
-  colHead: { fontSize: 12, fontWeight: '700', color: '#546E7A', textAlign: 'center' },
+  joint: { fontSize: 12, fontWeight: '600', color: THEME.colors.textBody },
+  colHead: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary, textAlign: 'center' },
   cell: { flex: 1, minWidth: 0, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: 6 },
-  cellChanged: { backgroundColor: '#FFF3E0' },
-  cellOff: { backgroundColor: '#FFEBEE' },
+  cellChanged: { backgroundColor: THEME.colors.warningLight },
+  cellOff: { backgroundColor: THEME.colors.dangerLight },
   refresh: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-end', minHeight: 44, paddingHorizontal: 8 },
-  refreshText: { fontSize: 12, color: '#4527A0', fontWeight: '600' },
-  val: { fontSize: 13, fontWeight: '700', color: '#263238' },
-  delta: { fontSize: 12, fontWeight: '700', color: '#E65100' },
-  date: { fontSize: 12, color: '#78909C' },
-  empty: { fontSize: 13, color: '#B0BEC5' },
+  refreshText: { fontSize: 12, color: THEME.colors.purple, fontWeight: '600' },
+  val: { fontSize: 13, fontWeight: '700', color: THEME.colors.text },
+  delta: { fontSize: 12, fontWeight: '700', color: THEME.colors.warning },
+  date: { fontSize: 12, color: THEME.colors.textMuted },
+  empty: { fontSize: 13, color: THEME.colors.textMuted },
 });

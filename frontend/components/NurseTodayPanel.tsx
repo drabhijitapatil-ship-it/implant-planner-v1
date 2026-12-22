@@ -110,8 +110,8 @@ export default function NurseTodayPanel({ router }: { router: any }) {
                 accessibilityLabel={c.consent_uploaded ? 'Consent form uploaded' : 'Consent form pending, open the case to upload it'}
                 onPress={() => router.push(`/procedures/${c.id}`)}
                 style={[s.big, c.consent_uploaded ? s.bigOk : s.bigWarn]} testID={`nurse-consent-${c.id}`}>
-                <Ionicons name={c.consent_uploaded ? 'checkmark-circle' : 'document-attach-outline'} size={24} color={c.consent_uploaded ? '#065F46' : '#92400E'} />
-                <Text style={[s.bigText, { color: c.consent_uploaded ? '#065F46' : '#92400E' }]}>
+                <Ionicons name={c.consent_uploaded ? 'checkmark-circle' : 'document-attach-outline'} size={24} color={c.consent_uploaded ? THEME.colors.teal : THEME.colors.warning} />
+                <Text style={[s.bigText, { color: c.consent_uploaded ? THEME.colors.teal : THEME.colors.warning }]}>
                   {c.consent_uploaded ? 'Consent form uploaded' : 'Consent pending: upload'}
                 </Text>
               </TouchableOpacity>
@@ -135,10 +135,10 @@ const s = StyleSheet.create({
   segBtn: { paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: THEME.radii.full },
   segOn: { backgroundColor: THEME.colors.primary },
   segText: { fontSize: 14, fontWeight: '700', color: THEME.colors.textSecondary },
-  segTextOn: { color: '#FFFFFF' },
+  segTextOn: { color: THEME.colors.textInverse },
   summary: { fontSize: 15, color: THEME.colors.text, fontWeight: '600', marginTop: 12, marginBottom: 4 },
   err: { fontSize: 13, color: THEME.colors.danger, marginTop: 4 },
-  card: { marginTop: 12, borderRadius: THEME.radii.md, borderWidth: 1, borderColor: THEME.colors.border, padding: 12, gap: 10, backgroundColor: '#FFFFFF' },
+  card: { marginTop: 12, borderRadius: THEME.radii.md, borderWidth: 1, borderColor: THEME.colors.border, padding: 12, gap: 10, backgroundColor: THEME.colors.surface },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 },
   time: { fontSize: 18, fontWeight: '800', color: THEME.colors.primaryDark, minWidth: 84 },
   name: { fontSize: 18, fontWeight: '700', color: THEME.colors.text },

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, ScrollView, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -23,10 +24,10 @@ export default function TorqueHistoryModal({ visible, procedureId, onClose }: { 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
 <ToastHost />
-      <View style={{ flex: 1, backgroundColor: '#F5F6FA', paddingTop: 40 }} testID="torque-history">
+      <View style={{ flex: 1, backgroundColor: THEME.colors.background, paddingTop: 40 }} testID="torque-history">
         <View style={[styles.head, { paddingHorizontal: 16 }]}>
           <Text style={styles.title}>Screw Torque History</Text>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} testID="torque-history-close" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={24} color="#263238" /></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} testID="torque-history-close" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close" size={24} color={THEME.colors.text} /></TouchableOpacity>
         </View>
         {err ? <TouchableOpacity accessibilityRole="button" onPress={load} testID="torque-history-retry"><Text style={[styles.warn, { padding: 16 }]}>Could not load history — tap to retry</Text></TouchableOpacity> : !data ? <ActivityIndicator style={{ marginTop: 24 }} /> : (
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>

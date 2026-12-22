@@ -4,6 +4,7 @@
  * optional CBCT upload → decision (Complete / Failed + next action) →
  * Submit for approval (Supervisor + In-Charge).
  */
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator, Image, Linking } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -37,9 +38,9 @@ const Chips = ({ options, value, values, onSelect, onToggle, testPrefix }: any) 
 );
 
 const FAILED_ACTIONS = [
-  { id: 'terminate', label: 'Terminate Treatment', icon: 'close-circle-outline', color: '#C62828' },
-  { id: 'repeat', label: 'Repeat Pre-Implant Bone Augmentation', icon: 'refresh-circle-outline', color: '#E65100' },
-  { id: 'proceed_phase2', label: 'Proceed to Phase 2', icon: 'arrow-forward-circle-outline', color: '#1565C0' },
+  { id: 'terminate', label: 'Terminate Treatment', icon: 'close-circle-outline', color: THEME.colors.danger },
+  { id: 'repeat', label: 'Repeat Pre-Implant Bone Augmentation', icon: 'refresh-circle-outline', color: THEME.colors.warning },
+  { id: 'proceed_phase2', label: 'Proceed to Phase 2', icon: 'arrow-forward-circle-outline', color: THEME.colors.primary },
 ];
 
 export default function AugmentationStep3() {
@@ -152,10 +153,10 @@ export default function AugmentationStep3() {
       <SafeAreaView style={s.container} edges={['top', 'bottom']}>
         <PhaseHeader title="Pre-Implant Augmentation" subtitle="Step 3 — Review of Pre-Implant Augmentation" />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 }}>
-          <Ionicons name="checkmark-circle" size={64} color="#1B5E20" />
-          <Text style={{ fontSize: 17, fontWeight: '800', color: '#1B5E20', marginTop: 10 }} testID="aug-step3-submitted">Submitted for Approval</Text>
+          <Ionicons name="checkmark-circle" size={64} color={THEME.colors.successDark} />
+          <Text style={{ fontSize: 17, fontWeight: '800', color: THEME.colors.successDark, marginTop: 10 }} testID="aug-step3-submitted">Submitted for Approval</Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="aug-step3-view-case">
-            <Text style={{ color: '#1565C0', fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
+            <Text style={{ color: THEME.colors.primary, fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -165,7 +166,7 @@ export default function AugmentationStep3() {
     return (
       <SafeAreaView style={s.container}>
         <PhaseHeader title="Pre-Implant Augmentation" subtitle="Step 3 — Review of Pre-Implant Augmentation" />
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color="#1565C0" /></View>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color={THEME.colors.primary} /></View>
       </SafeAreaView>
     );
   }
@@ -178,16 +179,16 @@ export default function AugmentationStep3() {
 
           <View style={s.section} testID="aug-healing-status-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="pulse-outline" size={20} color="#00695C" />
-              <Text accessibilityRole="header" style={s.sectionTitle}>Healing status of Bone graft <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Ionicons name="pulse-outline" size={20} color={THEME.colors.teal} />
+              <Text accessibilityRole="header" style={s.sectionTitle}>Healing status of Bone graft <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             </View>
             <Chips options={GRAFT_HEALING_STATUS} value={healing} onSelect={setHealing} testPrefix="aug-heal" />
           </View>
 
           <View style={s.section} testID="aug-complications-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="warning-outline" size={20} color="#E65100" />
-              <Text accessibilityRole="header" style={s.sectionTitle}>Complications <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Ionicons name="warning-outline" size={20} color={THEME.colors.warning} />
+              <Text accessibilityRole="header" style={s.sectionTitle}>Complications <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             </View>
             <AugDropdown options={AUGMENTATION_COMPLICATIONS} selected={complications} onChange={onComplicationsChange} testPrefix="aug-comp" placeholder="Select complication(s), or None…" />
             {complications.includes('Other') && (
@@ -198,8 +199,8 @@ export default function AugmentationStep3() {
 
           <View style={s.section} testID="aug-outcome-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="analytics-outline" size={20} color="#6A1B9A" />
-              <Text accessibilityRole="header" style={s.sectionTitle}>Bone graft outcome <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Ionicons name="analytics-outline" size={20} color={THEME.colors.purple} />
+              <Text accessibilityRole="header" style={s.sectionTitle}>Bone graft outcome <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             </View>
             <AugDropdown options={GRAFT_OUTCOMES} selected={outcome ? [outcome] : []} onChange={(v) => setOutcome(v[0] || '')} multi={false} testPrefix="aug-outcome" placeholder="Select outcome…" />
 
@@ -229,7 +230,7 @@ export default function AugmentationStep3() {
               if (!w && !h) return null;
               return (
                 <View style={s.gainBox} testID="aug-gain-preview">
-                  <Ionicons name="trending-up" size={16} color="#1B5E20" />
+                  <Ionicons name="trending-up" size={16} color={THEME.colors.successDark} />
                   <View style={{ flex: 1 }}>
                     <Text style={s.gainTitle}>Bone gain vs pre-operative (Step 1)</Text>
                     {w ? <Text style={s.gainLine} testID="aug-gain-width">Width: {w}</Text> : null}
@@ -242,7 +243,7 @@ export default function AugmentationStep3() {
 
           <View style={s.section} testID="aug-cbct-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="scan-outline" size={20} color="#0277BD" />
+              <Ionicons name="scan-outline" size={20} color={THEME.colors.primary} />
               <Text accessibilityRole="header" style={s.sectionTitle}>CBCT Report</Text>
             </View>
             <Text style={s.helperText}>Upload the post-graft CBCT report (PDF or image) — same as Phase 1.</Text>
@@ -252,7 +253,7 @@ export default function AugmentationStep3() {
               return (
                 <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }} testID={`aug-cbct-slot-${idx}`}>
                   <View style={{ width: 30, alignItems: 'center' }}>
-                    <Text style={{ fontSize: 13, fontWeight: '700', color: '#555' }}>{idx + 1}</Text>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: THEME.colors.textBody }}>{idx + 1}</Text>
                   </View>
                   <View style={{ flex: 1 }}>
                     {file ? (
@@ -261,7 +262,7 @@ export default function AugmentationStep3() {
                           <Image source={{ uri: `${baseUrl}/uploads/${file.filename}?token=${authToken}`, headers: { Authorization: `Bearer ${authToken}` } }}
                             style={{ width: 36, height: 36, borderRadius: 6 }} resizeMode="cover" />
                         ) : (
-                          <Ionicons name="document-attach" size={22} color="#4CAF50" />
+                          <Ionicons name="document-attach" size={22} color={THEME.colors.success} />
                         )}
                         <TouchableOpacity accessibilityRole="button"
                           style={s.cbctViewBtn}
@@ -271,7 +272,7 @@ export default function AugmentationStep3() {
                           <Text style={s.cbctViewBtnText} numberOfLines={1}>View CBCT Report</Text>
                         </TouchableOpacity>
                         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => { const u = [...cbctFiles]; u[idx] = null; setCbctFiles(u); }} testID={`aug-remove-cbct-${idx}`}>
-                          <Ionicons name="close-circle" size={22} color="#E53935" />
+                          <Ionicons name="close-circle" size={22} color={THEME.colors.danger} />
                         </TouchableOpacity>
                       </View>
                     ) : (
@@ -281,10 +282,10 @@ export default function AugmentationStep3() {
                         testID={`aug-upload-cbct-${idx}`}
                       >
                         {cbctUploadingIdx === idx ? (
-                          <ActivityIndicator color="#FFF" size="small" />
+                          <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                         ) : (
                           <>
-                            <Ionicons name="cloud-upload" size={18} color="#FFF" />
+                            <Ionicons name="cloud-upload" size={18} color={THEME.colors.textInverse} />
                             <Text style={s.cbctUploadBtnText}>Upload CBCT Report</Text>
                           </>
                         )}
@@ -293,7 +294,7 @@ export default function AugmentationStep3() {
                   </View>
                   {isExtra && (
                     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={() => setCbctFiles(prev => prev.filter((_, j) => j !== idx))} testID={`aug-remove-extra-cbct-${idx}`}>
-                      <Ionicons name="remove-circle" size={26} color="#E53935" />
+                      <Ionicons name="remove-circle" size={26} color={THEME.colors.danger} />
                     </TouchableOpacity>
                   )}
                 </View>
@@ -301,39 +302,39 @@ export default function AugmentationStep3() {
             })}
             <TouchableOpacity accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 }}
               onPress={() => setCbctFiles(prev => [...prev, null])} testID="aug-add-extra-cbct-btn">
-              <Ionicons name="add-circle" size={26} color="#4CAF50" />
-              <Text style={{ color: '#4CAF50', fontWeight: '700', fontSize: 14 }}>Add CBCT Report</Text>
+              <Ionicons name="add-circle" size={26} color={THEME.colors.success} />
+              <Text style={{ color: THEME.colors.success, fontWeight: '700', fontSize: 14 }}>Add CBCT Report</Text>
             </TouchableOpacity>
           </View>
 
           <View style={s.section} testID="aug-decision-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="git-branch-outline" size={20} color="#37474F" />
-              <Text accessibilityRole="header" style={s.sectionTitle}>Augmentation Decision <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Ionicons name="git-branch-outline" size={20} color={THEME.colors.textBody} />
+              <Text accessibilityRole="header" style={s.sectionTitle}>Augmentation Decision <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             </View>
             <View style={{ gap: 10 }}>
               <TouchableOpacity accessibilityRole="button"
-                style={[s.decisionBtn, { borderColor: '#1B5E20' }, decision === 'complete' && { backgroundColor: '#1B5E20' }]}
+                style={[s.decisionBtn, { borderColor: THEME.colors.successDark }, decision === 'complete' && { backgroundColor: THEME.colors.successDark }]}
                 onPress={() => { setDecision('complete'); setFailedAction(''); }} testID="aug-graft-complete-btn">
-                <Ionicons name="checkmark-circle-outline" size={18} color={decision === 'complete' ? '#FFF' : '#1B5E20'} />
-                <Text style={[s.decisionText, { color: decision === 'complete' ? '#FFF' : '#1B5E20' }]}>Bone Graft Augmentation Complete</Text>
+                <Ionicons name="checkmark-circle-outline" size={18} color={decision === 'complete' ? THEME.colors.textInverse : THEME.colors.successDark} />
+                <Text style={[s.decisionText, { color: decision === 'complete' ? THEME.colors.textInverse : THEME.colors.successDark }]}>Bone Graft Augmentation Complete</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button"
-                style={[s.decisionBtn, { borderColor: '#C62828' }, decision === 'failed' && { backgroundColor: '#C62828' }]}
+                style={[s.decisionBtn, { borderColor: THEME.colors.danger }, decision === 'failed' && { backgroundColor: THEME.colors.danger }]}
                 onPress={() => setDecision('failed')} testID="aug-graft-failed-btn">
-                <Ionicons name="close-circle-outline" size={18} color={decision === 'failed' ? '#FFF' : '#C62828'} />
-                <Text style={[s.decisionText, { color: decision === 'failed' ? '#FFF' : '#C62828' }]}>Bone Graft Augmentation Failed</Text>
+                <Ionicons name="close-circle-outline" size={18} color={decision === 'failed' ? THEME.colors.textInverse : THEME.colors.danger} />
+                <Text style={[s.decisionText, { color: decision === 'failed' ? THEME.colors.textInverse : THEME.colors.danger }]}>Bone Graft Augmentation Failed</Text>
               </TouchableOpacity>
             </View>
             {decision === 'failed' && (
               <View style={{ marginTop: 14 }}>
-                <Text style={s.label}>Next step <Text style={{ color: '#DC3545' }}>*</Text></Text>
+                <Text style={s.label}>Next step <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
                 {FAILED_ACTIONS.map(a => (
                   <TouchableOpacity accessibilityRole="button" key={a.id}
                     style={[s.failedOption, failedAction === a.id && { borderColor: a.color, backgroundColor: `${a.color}14` }]}
                     onPress={() => setFailedAction(a.id)} testID={`aug-failed-${a.id.replace(/_/g, '-')}`}>
                     <Ionicons name={a.icon as any} size={18} color={a.color} />
-                    <Text style={{ flex: 1, fontSize: 13, fontWeight: '700', color: failedAction === a.id ? a.color : '#546E7A' }}>{a.label}</Text>
+                    <Text style={{ flex: 1, fontSize: 13, fontWeight: '700', color: failedAction === a.id ? a.color : THEME.colors.textSecondary }}>{a.label}</Text>
                     <View style={[s.radio, failedAction === a.id && { borderColor: a.color }]}>
                       {failedAction === a.id && <View style={[s.radioDot, { backgroundColor: a.color }]} />}
                     </View>
@@ -351,8 +352,8 @@ export default function AugmentationStep3() {
 
           <View style={{ padding: 16, paddingBottom: 32 }}>
             <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, loading && { opacity: 0.6 }]} onPress={handleSubmit} disabled={loading} testID="aug-step3-submit">
-              {loading ? <ActivityIndicator color="#FFF" /> : (
-                <><Ionicons name="checkmark-done" size={22} color="#FFF" /><Text style={s.submitText}>Submit for Approval</Text></>
+              {loading ? <ActivityIndicator color={THEME.colors.textInverse} /> : (
+                <><Ionicons name="checkmark-done" size={22} color={THEME.colors.textInverse} /><Text style={s.submitText}>Submit for Approval</Text></>
               )}
             </TouchableOpacity>
           </View>
@@ -363,34 +364,34 @@ export default function AugmentationStep3() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   scroll: { paddingBottom: 32, paddingTop: 8 },
-  section: { backgroundColor: '#FFF', marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: '#E8EDF2' },
+  section: { backgroundColor: THEME.colors.surface, marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: THEME.colors.border },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#1565C0', flex: 1, letterSpacing: 0.3 },
-  label: { fontSize: 13, fontWeight: '600', color: '#1565C0', marginBottom: 6 },
-  helperText: { fontSize: 12, color: '#999', fontStyle: 'italic', marginBottom: 10 },
-  input: { borderWidth: 1, borderColor: '#DDD', borderRadius: 8, padding: 10, fontSize: 13, backgroundColor: '#FAFAFA', minHeight: 40 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC' },
-  chipActive: { borderColor: '#1565C0', backgroundColor: '#1565C0' },
-  chipText: { fontSize: 12.5, color: '#666', fontWeight: '600' },
-  chipTextActive: { color: '#FFF' },
-  fileRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F1F7FE', borderRadius: 8, padding: 9, marginBottom: 8 },
-  cbctViewBtn: { flex: 1, backgroundColor: '#E3F2FD', borderRadius: 8, paddingVertical: 9, paddingHorizontal: 12, borderWidth: 1, borderColor: '#90CAF9' },
-  cbctViewBtnText: { color: '#1565C0', fontSize: 13, fontWeight: '700' },
-  cbctUploadBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#1565C0', borderRadius: 12, paddingVertical: 14, paddingHorizontal: 20, borderStyle: 'dashed' as any },
-  cbctUploadBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
-  uploadBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1.5, borderColor: '#1565C0', borderStyle: 'dashed', borderRadius: 10, paddingVertical: 12 },
-  uploadBtnText: { color: '#1565C0', fontSize: 13.5, fontWeight: '700' },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.primary, flex: 1, letterSpacing: 0.3 },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.primary, marginBottom: 6 },
+  helperText: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginBottom: 10 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, padding: 10, fontSize: 13, backgroundColor: THEME.colors.surfaceSubtle, minHeight: 40 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle },
+  chipActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primary },
+  chipText: { fontSize: 12.5, color: THEME.colors.textSecondary, fontWeight: '600' },
+  chipTextActive: { color: THEME.colors.textInverse },
+  fileRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: THEME.colors.background, borderRadius: 8, padding: 9, marginBottom: 8 },
+  cbctViewBtn: { flex: 1, backgroundColor: THEME.colors.primaryLight, borderRadius: 8, paddingVertical: 9, paddingHorizontal: 12, borderWidth: 1, borderColor: THEME.colors.primaryMuted },
+  cbctViewBtnText: { color: THEME.colors.primary, fontSize: 13, fontWeight: '700' },
+  cbctUploadBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: THEME.colors.primary, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 20, borderStyle: 'dashed' as any },
+  cbctUploadBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
+  uploadBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1.5, borderColor: THEME.colors.primary, borderStyle: 'dashed', borderRadius: 10, paddingVertical: 12 },
+  uploadBtnText: { color: THEME.colors.primary, fontSize: 13.5, fontWeight: '700' },
   decisionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1.5, borderRadius: 10, paddingVertical: 13 },
   decisionText: { fontSize: 14, fontWeight: '800' },
-  failedOption: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: '#E0E7EE', borderRadius: 10, padding: 12, marginBottom: 8, backgroundColor: '#FFF' },
-  radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: '#CFD8DC', alignItems: 'center', justifyContent: 'center' },
+  failedOption: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: THEME.colors.border, borderRadius: 10, padding: 12, marginBottom: 8, backgroundColor: THEME.colors.surface },
+  radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: THEME.colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 9, height: 9, borderRadius: 5 },
-  warnText: { fontSize: 12, color: '#8D6E63', marginTop: 10, fontStyle: 'italic' },
-  gainBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#E8F5E9', borderRadius: 10, borderWidth: 1, borderColor: '#A5D6A7', padding: 12, marginTop: 14 },
-  gainTitle: { fontSize: 12, fontWeight: '800', color: '#1B5E20', marginBottom: 3 },
-  gainLine: { fontSize: 12.5, fontWeight: '700', color: '#2E7D32' },
-  submitBtn: { flexDirection: 'row', backgroundColor: '#1B5E20', borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  submitText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  warnText: { fontSize: 12, color: THEME.colors.brown, marginTop: 10, fontStyle: 'italic' },
+  gainBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: THEME.colors.successLight, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.successBorder, padding: 12, marginTop: 14 },
+  gainTitle: { fontSize: 12, fontWeight: '800', color: THEME.colors.successDark, marginBottom: 3 },
+  gainLine: { fontSize: 12.5, fontWeight: '700', color: THEME.colors.success },
+  submitBtn: { flexDirection: 'row', backgroundColor: THEME.colors.successDark, borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  submitText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: '700' },
 });

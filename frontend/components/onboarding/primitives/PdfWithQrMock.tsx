@@ -2,6 +2,7 @@
  * Minimal mock-up of a Drilling Protocol PDF page with an animated QR badge
  * that "stamps" onto the corner. Used on slide 5.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Animated, {
@@ -37,7 +38,7 @@ export default function PdfWithQrMock() {
             <Text style={styles.h1}>Drilling Protocol</Text>
             <Text style={styles.h2}>Patient: J. Doe · Tooth #36</Text>
           </View>
-          <Ionicons name="document-text" size={22} color="#1565C0" />
+          <Ionicons name="document-text" size={22} color={THEME.colors.primary} />
         </View>
         <View style={styles.divider} />
         <Row label="Implant System" value="Bredent SKY 4.0 × 11.5" />
@@ -85,28 +86,28 @@ const styles = StyleSheet.create({
   wrap: { alignItems: 'center', paddingVertical: 4 },
   page: {
     width: '100%', maxWidth: 360,
-    backgroundColor: '#FFF', borderRadius: 12, padding: 16,
-    borderWidth: 1, borderColor: '#E0E6EB',
+    backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 16,
+    borderWidth: 1, borderColor: THEME.colors.border,
     boxShadow: '0px 12px 24px rgba(13, 71, 161, 0.10)',
     minHeight: 240,
   } as any,
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  h1: { fontSize: 14, fontWeight: '800', color: '#0D47A1' },
-  h2: { fontSize: 12, color: '#78909C', marginTop: 1 },
-  divider: { height: 1, backgroundColor: '#ECEFF1', marginVertical: 8 },
+  h1: { fontSize: 14, fontWeight: '800', color: THEME.colors.primaryDark },
+  h2: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
+  divider: { height: 1, backgroundColor: THEME.colors.surfaceMuted, marginVertical: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3 },
-  rowLabel: { fontSize: 12, color: '#546E7A' },
-  rowValue: { fontSize: 12, color: '#263238', fontWeight: '600' },
-  line: { height: 4, backgroundColor: '#ECEFF1', borderRadius: 2, marginTop: 6 },
+  rowLabel: { fontSize: 12, color: THEME.colors.textSecondary },
+  rowValue: { fontSize: 12, color: THEME.colors.text, fontWeight: '600' },
+  line: { height: 4, backgroundColor: THEME.colors.surfaceMuted, borderRadius: 2, marginTop: 6 },
   qrBadge: {
     position: 'absolute', right: 12, bottom: 12,
-    backgroundColor: '#FFF', borderRadius: 10, padding: 6,
-    borderWidth: 2, borderColor: '#0D47A1',
+    backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 6,
+    borderWidth: 2, borderColor: THEME.colors.primary,
     alignItems: 'center',
   },
   qrInner: { gap: 2 },
   qrRow: { flexDirection: 'row', gap: 2 },
-  qrCell: { width: 6, height: 6, backgroundColor: '#FFF' },
-  qrCellOn: { backgroundColor: '#0D47A1' },
-  qrLabel: { fontSize: 12, color: '#0D47A1', fontWeight: '800', marginTop: 4 },
+  qrCell: { width: 6, height: 6, backgroundColor: THEME.colors.surface },
+  qrCellOn: { backgroundColor: THEME.colors.primaryDark },
+  qrLabel: { fontSize: 12, color: THEME.colors.primaryDark, fontWeight: '800', marginTop: 4 },
 });

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -73,22 +74,22 @@ export function RecentActivityWidget({ router, limit = 5, studentId }: { router:
   return (
     <View style={styles.section} data-testid="recent-activity-widget">
       <View style={styles.header}>
-        <Ionicons name="pulse" size={16} color="#1565C0" />
+        <Ionicons name="pulse" size={16} color={THEME.colors.primary} />
         <Text style={styles.title}>Recent Activity</Text>
         <View style={{ flex: 1 }} />
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh" onPress={load} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} data-testid="recent-activity-refresh">
-          <Ionicons name="refresh" size={16} color="#78909C" />
+          <Ionicons name="refresh" size={16} color={THEME.colors.textMuted} />
         </TouchableOpacity>
       </View>
 
       <View style={styles.card}>
         {loading ? (
           <View style={styles.emptyState}>
-            <ActivityIndicator size="small" color="#1565C0" />
+            <ActivityIndicator size="small" color={THEME.colors.primary} />
           </View>
         ) : items.length === 0 ? (
           <View style={styles.emptyState}>
-            <Ionicons name="time-outline" size={28} color="#CFD8DC" />
+            <Ionicons name="time-outline" size={28} color={THEME.colors.borderStrong} />
             <Text style={styles.emptyText}>No edits in the last 30 days.</Text>
             <Text style={styles.emptySubtext}>When you or your team edit any case, recent changes will appear here.</Text>
           </View>
@@ -118,14 +119,14 @@ export function RecentActivityWidget({ router, limit = 5, studentId }: { router:
                   </Text>
                   <View style={styles.diffRow}>
                     <Text style={styles.oldVal} numberOfLines={1}>{fmt(a.old_value)}</Text>
-                    <Ionicons name="arrow-forward" size={10} color="#546E7A" />
+                    <Ionicons name="arrow-forward" size={10} color={THEME.colors.textSecondary} />
                     <Text style={styles.newVal} numberOfLines={1}>{fmt(a.new_value)}</Text>
                   </View>
                   <Text style={styles.rowMeta} numberOfLines={1}>
                     {who}{roleShort ? ` · ${roleShort}` : ''}  ·  {when}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color="#B0BEC5" />
+                <Ionicons name="chevron-forward" size={16} color={THEME.colors.iconMuted} />
               </TouchableOpacity>
             );
           })
@@ -136,7 +137,7 @@ export function RecentActivityWidget({ router, limit = 5, studentId }: { router:
             onPress={() => setExpanded(e => !e)}
             data-testid={expanded ? 'recent-activity-collapse' : 'recent-activity-expand'}
           >
-            <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color="#1A73E8" />
+            <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color={THEME.colors.primary} />
             <Text style={styles.showMoreText}>{expanded ? 'Collapse' : `Expand (${items.length})`}</Text>
           </TouchableOpacity>
         )}
@@ -148,41 +149,41 @@ export function RecentActivityWidget({ router, limit = 5, studentId }: { router:
 const styles = StyleSheet.create({
   section: { paddingHorizontal: 16, marginTop: 20 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
-  title: { fontSize: 16, fontWeight: '700', color: '#37474F' },
+  title: { fontSize: 16, fontWeight: '700', color: THEME.colors.textBody },
   card: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 4,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 4,
     elevation: 2,
   },
   emptyState: { alignItems: 'center', paddingVertical: 22, gap: 4 },
-  emptyText: { fontSize: 13, color: '#78909C', fontWeight: '600', marginTop: 4 },
-  emptySubtext: { fontSize: 12, color: '#B0BEC5', textAlign: 'center', paddingHorizontal: 16 },
+  emptyText: { fontSize: 13, color: THEME.colors.textMuted, fontWeight: '600', marginTop: 4 },
+  emptySubtext: { fontSize: 12, color: THEME.colors.textMuted, textAlign: 'center', paddingHorizontal: 16 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: THEME.colors.borderLight,
     gap: 10,
   },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#1565C0', marginTop: 4 },
-  rowTitle: { fontSize: 13, fontWeight: '700', color: '#0D47A1' },
-  rowPatient: { fontSize: 12, fontWeight: '500', color: '#78909C' },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: THEME.colors.primary, marginTop: 4 },
+  rowTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.primaryDark },
+  rowPatient: { fontSize: 12, fontWeight: '500', color: THEME.colors.textMuted },
   diffRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  oldVal: { fontSize: 12, color: '#B0BEC5', textDecorationLine: 'line-through', maxWidth: '42%' },
-  newVal: { fontSize: 12, color: '#2E7D32', fontWeight: '600', maxWidth: '42%' },
-  rowMeta: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
+  oldVal: { fontSize: 12, color: THEME.colors.textMuted, textDecorationLine: 'line-through', maxWidth: '42%' },
+  newVal: { fontSize: 12, color: THEME.colors.success, fontWeight: '600', maxWidth: '42%' },
+  rowMeta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   showMoreBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 6, paddingVertical: 10, marginTop: 6, marginBottom: 4,
-    borderRadius: 10, backgroundColor: '#E3F2FD',
-    borderWidth: 1, borderColor: '#BBDEFB',
+    borderRadius: 10, backgroundColor: THEME.colors.primaryLight,
+    borderWidth: 1, borderColor: THEME.colors.primaryBorder,
   },
-  showMoreText: { fontSize: 12, fontWeight: '700', color: '#1A73E8', letterSpacing: 0.2 },
+  showMoreText: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary, letterSpacing: 0.2 },
 });

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, ActivityIndicator, Modal, ScrollView, Switch } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -49,14 +50,14 @@ function Dropdown({ value, options, placeholder, onChange, disabled, testID }: {
   return (
     <View>
       <TouchableOpacity accessibilityRole="button" disabled={disabled} style={styles.dd} onPress={() => setOpen(!open)} testID={testID}>
-        <Text style={[styles.ddText, !sel && { color: '#90A4AE' }]} numberOfLines={2}>{sel ? sel.label : placeholder}</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#546E7A" />
+        <Text style={[styles.ddText, !sel && { color: THEME.colors.textMuted }]} numberOfLines={2}>{sel ? sel.label : placeholder}</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textSecondary} />
       </TouchableOpacity>
       {open && (
         <View style={styles.ddList}>
           {options.map((o) => (
             <TouchableOpacity accessibilityRole="button" key={o.key} style={[styles.ddItem, o.key === value && styles.ddItemOn]} onPress={() => { onChange(o.key); setOpen(false); }} testID={`${testID}-${o.key}`}>
-              <Text style={[styles.ddText, o.key === value && { color: '#4527A0', fontWeight: '700' }]}>{o.label}</Text>
+              <Text style={[styles.ddText, o.key === value && { color: THEME.colors.purple, fontWeight: '700' }]}>{o.label}</Text>
             </TouchableOpacity>))}
         </View>)}
     </View>
@@ -237,11 +238,11 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
   return (
     <View style={[styles.wrap, style]} testID={`torque-section-${context}`}>
       <TouchableOpacity accessibilityRole="button" style={styles.head} onPress={() => setOpen(!open)} testID={`torque-toggle-${context}`}>
-        <Ionicons name="construct-outline" size={20} color="#4527A0" />
+        <Ionicons name="construct-outline" size={20} color={THEME.colors.purple} />
         <Text style={styles.title}>{title}</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#546E7A" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={THEME.colors.textSecondary} />
       </TouchableOpacity>
-      {open && !data && !err && <ActivityIndicator color="#4527A0" style={{ margin: 12 }} />}
+      {open && !data && !err && <ActivityIndicator color={THEME.colors.purple} style={{ margin: 12 }} />}
       {open && err && <TouchableOpacity accessibilityRole="button" onPress={() => setErr(false)} testID="torque-retry"><Text style={styles.warn}>Could not load torque details — tap to retry</Text></TouchableOpacity>}
       {open && data && (
         <View>
@@ -249,12 +250,12 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
           {isLocked ? (
             <View style={styles.rowBetween}>
               <Text style={[styles.small, { flex: 1 }]}>Recorded values (read-only).</Text>
-              {!!data.can_edit && <TouchableOpacity accessibilityRole="button" style={styles.editBtn} onPress={() => setLocked(false)} testID={`torque-edit-${context}`}><Ionicons name="create-outline" size={16} color="#4527A0" /><Text style={styles.linkText}>Edit</Text></TouchableOpacity>}
+              {!!data.can_edit && <TouchableOpacity accessibilityRole="button" style={styles.editBtn} onPress={() => setLocked(false)} testID={`torque-edit-${context}`}><Ionicons name="create-outline" size={16} color={THEME.colors.purple} /><Text style={styles.linkText}>Edit</Text></TouchableOpacity>}
             </View>
           ) : <Text style={styles.small}>{"Manufacturer's recommended torque is shown for reference. Enter the value read off your torque wrench."}</Text>}
           {!!lockable && !locked && hasRecords && <TouchableOpacity accessibilityRole="button" style={styles.editBtn} onPress={() => { setLocked(true); load(); }} testID={`torque-cancel-edit-${context}`}><Text style={styles.linkText}>Cancel editing</Text></TouchableOpacity>}
           {canEdit && anyTorque && <WrenchBlock value={wrench} onChange={setWrench} />}
-          {canEdit && anyTorque && <TouchableOpacity accessibilityRole="button" onPress={tickAll} style={styles.tickAll} testID="tick-all-retorque"><Ionicons name="checkmark-done" size={16} color="#4527A0" /><Text style={styles.linkText}>Tick for all screws: re-tightened after 10 minutes</Text></TouchableOpacity>}
+          {canEdit && anyTorque && <TouchableOpacity accessibilityRole="button" onPress={tickAll} style={styles.tickAll} testID="tick-all-retorque"><Ionicons name="checkmark-done" size={16} color={THEME.colors.purple} /><Text style={styles.linkText}>Tick for all screws: re-tightened after 10 minutes</Text></TouchableOpacity>}
           {shown.length === 0 && <Text style={styles.small}>No implants for this section.</Text>}
           {isLocked && shown.map((c) => (
             <View key={c.fdi} style={styles.sumCard} testID={`torque-summary-${context}-${c.fdi}`}>
@@ -302,7 +303,7 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
                   const key = k(c.fdi, j.kind); const st = js[key] || { method: 'torque_wrench', applied: '' }; const w = warnsFor(c, j);
                   return (
                     <View key={j.kind} style={[styles.joint, !!j.pending && styles.pending, w.length > 0 && styles.dev]} testID={`joint-${c.fdi}-${j.kind}`}>
-                      <View style={styles.rowBetween}><Text style={styles.jointLabel}>{j.label}</Text><Text style={[styles.recText, j.recommended.source === 'none' && { color: '#546E7A', fontWeight: '600' }]} testID={`rec-${c.fdi}-${j.kind}`}>{j.recommended.text}</Text></View>
+                      <View style={styles.rowBetween}><Text style={styles.jointLabel}>{j.label}</Text><Text style={[styles.recText, j.recommended.source === 'none' && { color: THEME.colors.textSecondary, fontWeight: '600' }]} testID={`rec-${c.fdi}-${j.kind}`}>{j.recommended.text}</Text></View>
                       {!!j.recommended.source_line && <Text style={styles.tiny}>{j.recommended.source_line}</Text>}
                       {!!j.phase2_reference && <Text style={styles.refText} testID={`p2ref-${c.fdi}-${j.kind}`}>Phase 2 (surgery day): {j.phase2_reference.applied_ncm != null ? `${j.phase2_reference.applied_ncm} Ncm` : (METHODS.find(([m]) => m === j.phase2_reference!.method)?.[1] || j.phase2_reference.method)}{j.phase2_reference.visit_date ? ` · ${j.phase2_reference.visit_date}` : ''}</Text>}
                       {!!j.pending && <Text style={styles.w5} testID={`w5-${c.fdi}`}>{j.pending.message}</Text>}
@@ -325,7 +326,7 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
                         {w.length > 0 && canEdit && <TouchableOpacity accessibilityRole="button" onPress={() => setSheet({ key, warns: w })}><Text style={styles.linkText}>{st.reason_code ? 'Change reason' : 'Choose reason'}</Text></TouchableOpacity>}
                         {st.method === 'torque_wrench' && (
                           <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(st.retorqued_10min) }} disabled={!canEdit} style={styles.tick} onPress={() => setJ(key, { retorqued_10min: !st.retorqued_10min })} testID={`retorque-${c.fdi}-${j.kind}`}>
-                            <Ionicons name={st.retorqued_10min ? 'checkbox' : 'square-outline'} size={20} color="#4527A0" /><Text style={styles.small}>Re-tightened after 10 minutes</Text></TouchableOpacity>)}
+                            <Ionicons name={st.retorqued_10min ? 'checkbox' : 'square-outline'} size={20} color={THEME.colors.purple} /><Text style={styles.small}>Re-tightened after 10 minutes</Text></TouchableOpacity>)}
                         {j.new_screw_offered && (
                           <View style={styles.rowBetween}><Text style={styles.small}>New screw used</Text>
                             <View style={styles.chips}>{([[true, 'Yes'], [false, 'No']] as const).map(([v, l]) => <TouchableOpacity accessibilityRole="button" key={l} disabled={!canEdit} style={[styles.chipS, st.new_screw === v && styles.chipOn]} onPress={() => setJ(key, { new_screw: v })} testID={`newscrew-${c.fdi}-${l}`}><Text style={[styles.chipText, st.new_screw === v && styles.chipTextOn]}>{l}</Text></TouchableOpacity>)}</View></View>)}
@@ -346,7 +347,7 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
           <View style={styles.rowBetween}>
             <TouchableOpacity accessibilityRole="button" onPress={() => setHist(true)} testID="torque-history-btn"><Text style={styles.linkText}>Torque history</Text></TouchableOpacity>
             {canEdit && !deferred && shown.length > 0 && <TouchableOpacity accessibilityRole="button" style={[styles.saveBtn, saving && { opacity: 0.5 }]} disabled={saving} onPress={save} testID={`torque-save-${context}`}>
-              {saving ? <ActivityIndicator color="#FFF" /> : <Text style={styles.saveText}>Save torque</Text>}</TouchableOpacity>}
+              {saving ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={styles.saveText}>Save torque</Text>}</TouchableOpacity>}
           </View>
         </View>
       )}
@@ -381,50 +382,50 @@ const TorqueSection = forwardRef<TorqueHandle, Props>(function TorqueSection({ p
 export default TorqueSection;
 
 export const styles = StyleSheet.create({
-  wrap: { backgroundColor: '#FFF', borderRadius: 14, marginHorizontal: 16, marginBottom: 16, padding: 14, paddingBottom: 20, borderLeftWidth: 4, borderLeftColor: '#4527A0' },
+  wrap: { backgroundColor: THEME.colors.surface, borderRadius: 14, marginHorizontal: 16, marginBottom: 16, padding: 14, paddingBottom: 20, borderLeftWidth: 4, borderLeftColor: THEME.colors.purple },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
-  title: { flex: 1, fontSize: 15, fontWeight: '700', color: '#263238' },
-  small: { fontSize: 12, color: '#546E7A', marginVertical: 2 },
-  tiny: { fontSize: 12, color: '#78909C' },
-  label: { fontSize: 13, fontWeight: '600', color: '#37474F', marginTop: 8, marginBottom: 4 },
-  card: { borderWidth: 1, borderColor: '#E3EAF3', borderRadius: 12, padding: 12, marginTop: 10 },
-  cardTitle: { fontSize: 14, fontWeight: '700', color: '#263238' },
-  loadText: { fontSize: 12, color: '#2E7D32', fontWeight: '600', marginTop: 2 },
+  title: { flex: 1, fontSize: 15, fontWeight: '700', color: THEME.colors.text },
+  small: { fontSize: 12, color: THEME.colors.textSecondary, marginVertical: 2 },
+  tiny: { fontSize: 12, color: THEME.colors.textMuted },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody, marginTop: 8, marginBottom: 4 },
+  card: { borderWidth: 1, borderColor: THEME.colors.border, borderRadius: 12, padding: 12, marginTop: 10 },
+  cardTitle: { fontSize: 14, fontWeight: '700', color: THEME.colors.text },
+  loadText: { fontSize: 12, color: THEME.colors.success, fontWeight: '600', marginTop: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 4 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: '#D1D9E6', minHeight: 36, justifyContent: 'center', maxWidth: '100%' },
-  chipS: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: '#D1D9E6', minHeight: 32, justifyContent: 'center' },
-  chipOn: { backgroundColor: '#4527A0', borderColor: '#4527A0' },
-  chipText: { fontSize: 12, color: '#37474F', fontWeight: '600', flexShrink: 1 },
-  chipTextOn: { color: '#FFF' },
-  joint: { marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: '#F7F8FC' },
-  pending: { borderWidth: 1, borderColor: '#F9A825', backgroundColor: '#FFFDE7' },
-  dev: { borderWidth: 1, borderColor: '#FFB300' },
-  jointLabel: { fontSize: 13, fontWeight: '700', color: '#311B92' },
-  recText: { fontSize: 12, fontWeight: '700', color: '#2E7D32', flexShrink: 1, textAlign: 'right' },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: THEME.colors.borderStrong, minHeight: 36, justifyContent: 'center', maxWidth: '100%' },
+  chipS: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: THEME.colors.borderStrong, minHeight: 32, justifyContent: 'center' },
+  chipOn: { backgroundColor: THEME.colors.purple, borderColor: THEME.colors.purple },
+  chipText: { fontSize: 12, color: THEME.colors.textBody, fontWeight: '600', flexShrink: 1 },
+  chipTextOn: { color: THEME.colors.textInverse },
+  joint: { marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: THEME.colors.background },
+  pending: { borderWidth: 1, borderColor: THEME.colors.goldBorder, backgroundColor: THEME.colors.goldLight },
+  dev: { borderWidth: 1, borderColor: THEME.colors.goldBorder },
+  jointLabel: { fontSize: 13, fontWeight: '700', color: THEME.colors.primaryDark },
+  recText: { fontSize: 12, fontWeight: '700', color: THEME.colors.success, flexShrink: 1, textAlign: 'right' },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 6 },
   rowInput: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 6 },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, paddingHorizontal: 10, minHeight: 44, fontSize: 14, backgroundColor: '#FFF', marginTop: 4 },
-  unit: { fontSize: 13, fontWeight: '700', color: '#546E7A' },
-  warn: { fontSize: 12, color: '#E65100', fontWeight: '600', marginTop: 4 },
-  w5: { fontSize: 12, color: '#F57F17', fontWeight: '700', marginTop: 4 },
-  hint7: { fontSize: 12, color: '#E65100', marginTop: 2 },
-  linkText: { fontSize: 12, fontWeight: '700', color: '#4527A0', paddingVertical: 12, minHeight: 44, textAlignVertical: 'center' },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, paddingHorizontal: 10, minHeight: 44, fontSize: 14, backgroundColor: THEME.colors.surface, marginTop: 4 },
+  unit: { fontSize: 13, fontWeight: '700', color: THEME.colors.textSecondary },
+  warn: { fontSize: 12, color: THEME.colors.warning, fontWeight: '600', marginTop: 4 },
+  w5: { fontSize: 12, color: THEME.colors.gold, fontWeight: '700', marginTop: 4 },
+  hint7: { fontSize: 12, color: THEME.colors.warning, marginTop: 2 },
+  linkText: { fontSize: 12, fontWeight: '700', color: THEME.colors.purple, paddingVertical: 12, minHeight: 44, textAlignVertical: 'center' },
   tick: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 },
   tickAll: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40 },
-  wrench: { backgroundColor: '#F3F0FA', borderRadius: 10, padding: 10, marginTop: 8, gap: 4 },
+  wrench: { backgroundColor: THEME.colors.surfaceMuted, borderRadius: 10, padding: 10, marginTop: 8, gap: 4 },
   cement: { marginTop: 8 },
-  saveBtn: { backgroundColor: '#4527A0', borderRadius: 10, paddingHorizontal: 20, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
-  saveText: { color: '#FFF', fontWeight: '700', fontSize: 14 },
+  saveBtn: { backgroundColor: THEME.colors.purple, borderRadius: 10, paddingHorizontal: 20, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
+  saveText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 14 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, maxHeight: '80%' },
-  dd: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, paddingHorizontal: 12, minHeight: 44, backgroundColor: '#FFF', marginTop: 4 },
-  ddText: { flex: 1, fontSize: 13, color: '#263238' },
-  ddList: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, marginTop: 4, backgroundColor: '#FFF', overflow: 'hidden' },
-  ddItem: { paddingHorizontal: 12, paddingVertical: 12, minHeight: 44, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  ddItemOn: { backgroundColor: '#EDE7F6' },
-  sumCard: { borderWidth: 1, borderColor: '#ECEFF1', borderRadius: 8, padding: 10, marginTop: 8, backgroundColor: '#FAFAFA' },
-  sumLine: { fontSize: 13, color: '#263238', marginTop: 2, lineHeight: 19 },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, maxHeight: '80%' },
+  dd: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, paddingHorizontal: 12, minHeight: 44, backgroundColor: THEME.colors.surface, marginTop: 4 },
+  ddText: { flex: 1, fontSize: 13, color: THEME.colors.text },
+  ddList: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, marginTop: 4, backgroundColor: THEME.colors.surface, overflow: 'hidden' },
+  ddItem: { paddingHorizontal: 12, paddingVertical: 12, minHeight: 44, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  ddItemOn: { backgroundColor: THEME.colors.purpleLight },
+  sumCard: { borderWidth: 1, borderColor: THEME.colors.borderLight, borderRadius: 8, padding: 10, marginTop: 8, backgroundColor: THEME.colors.surfaceSubtle },
+  sumLine: { fontSize: 13, color: THEME.colors.text, marginTop: 2, lineHeight: 19 },
   editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 8 },
-  refText: { fontSize: 12, color: '#4527A0', fontWeight: '600', marginTop: 4 },
-  reason: { borderWidth: 1, borderColor: '#D1D9E6', borderRadius: 10, padding: 12, marginTop: 6, minHeight: 44 },
+  refText: { fontSize: 12, color: THEME.colors.purple, fontWeight: '600', marginTop: 4 },
+  reason: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 12, marginTop: 6, minHeight: 44 },
 });

@@ -5,6 +5,7 @@
  * Users take a normal phone screenshot of the problem and attach it here
  * (screenshot blocking is off app-wide, see app/_layout.tsx).
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -28,10 +29,10 @@ const CATEGORIES = [
 ] as const;
 
 const STATUS_LABEL: Record<string, { label: string; fg: string; bg: string }> = {
-  new: { label: 'Received', fg: '#1565C0', bg: '#E3F2FD' },
-  in_progress: { label: 'Being looked at', fg: '#EF6C00', bg: '#FFF3E0' },
-  resolved: { label: 'Resolved', fg: '#2E7D32', bg: '#E8F5E9' },
-  closed: { label: 'Closed', fg: '#546E7A', bg: '#ECEFF1' },
+  new: { label: 'Received', fg: THEME.colors.primary, bg: THEME.colors.primaryLight },
+  in_progress: { label: 'Being looked at', fg: THEME.colors.warning, bg: THEME.colors.warningLight },
+  resolved: { label: 'Resolved', fg: THEME.colors.success, bg: THEME.colors.successLight },
+  closed: { label: 'Closed', fg: THEME.colors.textSecondary, bg: THEME.colors.surfaceMuted },
 };
 
 const MAX_SHOTS = 5;
@@ -121,7 +122,7 @@ export default function ReportIssueScreen() {
     <SafeAreaView style={s.safe} edges={['top']}>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={s.backBtn} testID="report-issue-back">
-          <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
+          <Ionicons name="arrow-back" size={22} color={THEME.colors.text} />
         </TouchableOpacity>
         <Text style={s.title}>Report an Issue</Text>
       </View>
@@ -135,8 +136,8 @@ export default function ReportIssueScreen() {
             const active = category === c.key;
             return (
               <TouchableOpacity accessibilityRole="button" key={c.key} style={[s.chip, active && s.chipActive]} onPress={() => setCategory(c.key)} testID={`issue-cat-${c.key}`}>
-                <Ionicons name={c.icon as any} size={15} color={active ? '#FFF' : '#1565C0'} />
-                <Text style={[s.chipText, active && { color: '#FFF' }]}>{c.label}</Text>
+                <Ionicons name={c.icon as any} size={15} color={active ? THEME.colors.textInverse : THEME.colors.primary} />
+                <Text style={[s.chipText, active && { color: THEME.colors.textInverse }]}>{c.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -148,7 +149,7 @@ export default function ReportIssueScreen() {
           value={description}
           onChangeText={setDescription}
           placeholder="Which screen, what you tapped, what you expected and what happened instead…"
-          placeholderTextColor="#90A4AE"
+          placeholderTextColor={THEME.colors.placeholder}
           multiline
           maxLength={4000}
           textAlignVertical="top"
@@ -162,17 +163,17 @@ export default function ReportIssueScreen() {
             <View key={`${sh.uri}-${i}`} style={s.shot}>
               <Image source={{ uri: sh.uri }} style={s.shotImg} />
               {sh.uploading ? (
-                <View style={s.shotOverlay}><ActivityIndicator color="#FFF" /></View>
+                <View style={s.shotOverlay}><ActivityIndicator color={THEME.colors.textInverse} /></View>
               ) : (
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" style={s.shotRemove} onPress={() => setShots((prev) => prev.filter((_, j) => j !== i))}>
-                  <Ionicons name="close" size={14} color="#FFF" />
+                  <Ionicons name="close" size={14} color={THEME.colors.textInverse} />
                 </TouchableOpacity>
               )}
             </View>
           ))}
           {shots.length < MAX_SHOTS && (
             <TouchableOpacity accessibilityRole="button" style={[s.shot, s.shotAdd]} onPress={addShots} testID="issue-add-screenshots">
-              <Ionicons name="add" size={26} color="#1565C0" />
+              <Ionicons name="add" size={26} color={THEME.colors.primary} />
               <Text style={s.shotAddText}>Add screenshots</Text>
             </TouchableOpacity>
           )}
@@ -181,9 +182,9 @@ export default function ReportIssueScreen() {
         <Text style={s.meta}>Sent with your report: app version {appVersionLabel()}, {Platform.OS === 'ios' ? 'iPhone/iPad' : 'Android'}{from ? `, screen ${from}` : ''}.</Text>
 
         <TouchableOpacity accessibilityRole="button" style={[s.submit, submitting && { opacity: 0.7 }]} onPress={submit} disabled={submitting} testID="issue-submit">
-          {submitting ? <ActivityIndicator color="#FFF" /> : (
+          {submitting ? <ActivityIndicator color={THEME.colors.textInverse} /> : (
             <>
-              <Ionicons name="send" size={16} color="#FFF" />
+              <Ionicons name="send" size={16} color={THEME.colors.textInverse} />
               <Text style={s.submitText}>Send report</Text>
             </>
           )}
@@ -213,32 +214,32 @@ export default function ReportIssueScreen() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F5F7FA' },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#E5E9F0' },
+  safe: { flex: 1, backgroundColor: THEME.colors.background },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.border },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 18, fontWeight: '700', color: '#1A1A1A', marginLeft: 4 },
-  intro: { fontSize: 14, color: '#546E7A', marginBottom: 16, lineHeight: 20 },
-  label: { fontSize: 13, fontWeight: '700', color: '#37474F', marginBottom: 8 },
+  title: { fontSize: 18, fontWeight: '700', color: THEME.colors.text, marginLeft: 4 },
+  intro: { fontSize: 14, color: THEME.colors.textSecondary, marginBottom: 16, lineHeight: 20 },
+  label: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: '#BBDEFB', backgroundColor: '#FFF' },
-  chipActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  chipText: { fontSize: 13, fontWeight: '600', color: '#1565C0' },
-  input: { minHeight: 130, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 12, padding: 12, fontSize: 15, color: '#1A1A1A', marginBottom: 18 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: THEME.colors.primaryBorder, backgroundColor: THEME.colors.surface },
+  chipActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  chipText: { fontSize: 13, fontWeight: '600', color: THEME.colors.primary },
+  input: { minHeight: 130, backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 12, padding: 12, fontSize: 15, color: THEME.colors.text, marginBottom: 18 },
   shotRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 14 },
-  shot: { width: 92, height: 140, borderRadius: 10, overflow: 'hidden', backgroundColor: '#ECEFF1' },
+  shot: { width: 92, height: 140, borderRadius: 10, overflow: 'hidden', backgroundColor: THEME.colors.surfaceMuted },
   shotImg: { width: '100%', height: '100%' },
   shotOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
   shotRemove: { position: 'absolute', top: 4, right: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
-  shotAdd: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#90CAF9', backgroundColor: '#F3F8FE' },
-  shotAddText: { fontSize: 12, fontWeight: '600', color: '#1565C0', textAlign: 'center', marginTop: 4, paddingHorizontal: 6 },
-  meta: { fontSize: 12, color: '#90A4AE', marginBottom: 16 },
-  hint: { fontSize: 12, color: '#78909C', marginTop: -4, marginBottom: 10 },
-  submit: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#1565C0', borderRadius: 12, paddingVertical: 14 },
-  submitText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
-  mineRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: '#FFF', borderRadius: 10, borderWidth: 1, borderColor: '#E3EAF2', padding: 12, marginBottom: 8 },
-  mineText: { fontSize: 13, color: '#263238' },
-  mineDate: { fontSize: 12, color: '#90A4AE', marginTop: 3 },
-  mineNote: { fontSize: 12, color: '#2E7D32', marginTop: 4 },
+  shotAdd: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderStyle: 'dashed', borderColor: THEME.colors.primaryMuted, backgroundColor: THEME.colors.background },
+  shotAddText: { fontSize: 12, fontWeight: '600', color: THEME.colors.primary, textAlign: 'center', marginTop: 4, paddingHorizontal: 6 },
+  meta: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 16 },
+  hint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: -4, marginBottom: 10 },
+  submit: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: THEME.colors.primary, borderRadius: 12, paddingVertical: 14 },
+  submitText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
+  mineRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: THEME.colors.surface, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.border, padding: 12, marginBottom: 8 },
+  mineText: { fontSize: 13, color: THEME.colors.text },
+  mineDate: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 3 },
+  mineNote: { fontSize: 12, color: THEME.colors.success, marginTop: 4 },
   pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
   pillText: { fontSize: 11, fontWeight: '700' },
 });

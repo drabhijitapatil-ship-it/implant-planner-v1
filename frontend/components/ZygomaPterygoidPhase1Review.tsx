@@ -16,6 +16,7 @@
  * fields are guarded — an entirely-empty phase1 object yields a subtle
  * "Not captured yet" hint instead of an empty card.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -59,7 +60,7 @@ const Row: React.FC<{ label: string; value: string; icon?: any }> = ({ label, va
   return (
     <View style={styles.row}>
       <View style={styles.rowIconWrap}>
-        {icon ? <Ionicons name={icon} size={18} color="#1565C0" /> : null}
+        {icon ? <Ionicons name={icon} size={18} color={THEME.colors.primary} /> : null}
       </View>
       <View style={styles.rowContent}>
         <Text style={styles.rowLabel}>{label}</Text>
@@ -84,7 +85,7 @@ const Group: React.FC<{ title: string; icon?: any; children: React.ReactNode; te
   return (
     <View style={styles.sectionCard} testID={testID}>
       <View style={styles.sectionCardHeader}>
-        {icon ? <Ionicons name={icon} size={18} color="#1565C0" style={{ marginRight: 6 }} /> : null}
+        {icon ? <Ionicons name={icon} size={18} color={THEME.colors.primary} style={{ marginRight: 6 }} /> : null}
         <Text style={styles.sectionCardTitle}>{title}</Text>
       </View>
       <View style={styles.sectionCardBody}>{kids}</View>
@@ -128,28 +129,28 @@ const ZygomaPterygoidPhase1Review: React.FC<Props> = ({ procedure, testIdPrefix 
         <TouchableOpacity accessibilityRole="button" style={styles.header} onPress={() => setExpanded(v => !v)} activeOpacity={0.75}>
           <View style={styles.headerLeft}>
             <View style={styles.headerIcon}>
-              <Ionicons name="body-outline" size={16} color="#FFF" />
+              <Ionicons name="body-outline" size={16} color={THEME.colors.textInverse} />
             </View>
             <View>
               <Text accessibilityRole="header" style={styles.sectionTitle}>Zygoma / Pterygoid — Phase 1</Text>
               <Text style={styles.sectionSubtitle}>Diagnosis & Treatment Planning</Text>
             </View>
           </View>
-          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={20} color="#5E35B1" />
+          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={20} color={THEME.colors.purple} />
         </TouchableOpacity>
 
         {expanded && hasAny ? (
           <View style={styles.pillRow}>
             {!!config && (
-              <View style={[styles.pill, { backgroundColor: '#EDE7F6', borderColor: '#5E35B1' }]} testID={`${testIdPrefix}-config-pill`}>
-                <Ionicons name="options-outline" size={11} color="#4527A0" />
-                <Text style={[styles.pillText, { color: '#4527A0' }]}>{config}</Text>
+              <View style={[styles.pill, { backgroundColor: THEME.colors.purpleLight, borderColor: THEME.colors.purple }]} testID={`${testIdPrefix}-config-pill`}>
+                <Ionicons name="options-outline" size={11} color={THEME.colors.purple} />
+                <Text style={[styles.pillText, { color: THEME.colors.purple }]}>{config}</Text>
               </View>
             )}
             {convLocs.length > 0 && (
-              <View style={[styles.pill, { backgroundColor: '#FFFDE7', borderColor: '#FBC02D' }]} testID={`${testIdPrefix}-conv-pill`}>
-                <Ionicons name="ellipse-outline" size={11} color="#F57F17" />
-                <Text style={[styles.pillText, { color: '#F57F17' }]}>Conventional FDI: {convLocs.join(', ')}</Text>
+              <View style={[styles.pill, { backgroundColor: THEME.colors.goldLight, borderColor: THEME.colors.goldBorder }]} testID={`${testIdPrefix}-conv-pill`}>
+                <Ionicons name="ellipse-outline" size={11} color={THEME.colors.gold} />
+                <Text style={[styles.pillText, { color: THEME.colors.gold }]}>Conventional FDI: {convLocs.join(', ')}</Text>
               </View>
             )}
           </View>
@@ -278,28 +279,28 @@ const styles = StyleSheet.create({
   // shadow, `#E8EDF5` borders, InfoRow-style rows with icon + label above
   // value.  Zygoma / Pterygoid Phase 1 now looks identical to Conventional.
   headerCard: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     marginHorizontal: 12,
     marginTop: 8,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E8EDF5',
-    shadowColor: '#1565C0',
+    borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.primary,
     shadowOpacity: 0.05,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
   sectionCard: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     marginHorizontal: 12,
     marginTop: 12,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#E8EDF5',
-    shadowColor: '#1565C0',
+    borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.primary,
     shadowOpacity: 0.05,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
@@ -317,20 +318,20 @@ const styles = StyleSheet.create({
   sectionCardTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1565C0',
+    color: THEME.colors.primary,
     letterSpacing: 0.3,
   },
   sectionCardBody: {
     // No extra padding — matches Conventional's tight infoRow rhythm.
   },
   section: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     marginHorizontal: 12,
     marginTop: 8,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#E8EDF5',
+    borderColor: THEME.colors.border,
   },
   header: {
     flexDirection: 'row',
@@ -343,13 +344,13 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#1565C0',
+    backgroundColor: THEME.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#1565C0', letterSpacing: 0.3 },
-  sectionSubtitle: { fontSize: 12, color: '#78909C', marginTop: 1 },
-  emptyHint: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginTop: 8 },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.primary, letterSpacing: 0.3 },
+  sectionSubtitle: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
+  emptyHint: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginTop: 8 },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8, marginBottom: 4 },
   pill: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
@@ -359,7 +360,7 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
   group: { marginTop: 10 },
   groupTitle: {
-    fontSize: 12, fontWeight: '800', color: '#1565C0',
+    fontSize: 12, fontWeight: '800', color: THEME.colors.primary,
     letterSpacing: 0.5, marginBottom: 4, textTransform: 'uppercase',
   },
   // InfoRow-mirror: icon on the left, label above value, thin bottom divider.
@@ -368,20 +369,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F4F8',
+    borderBottomColor: THEME.colors.borderLight,
   },
   rowIconWrap: { width: 24, alignItems: 'center', justifyContent: 'center' },
   rowContent: { marginLeft: 12, flex: 1 },
   rowLabel: {
     fontSize: 12,
-    color: '#1565C0',
+    color: THEME.colors.primary,
     marginBottom: 4,
     fontWeight: '500',
     letterSpacing: 0.2,
   },
   rowValue: {
     fontSize: 14,
-    color: '#1A1A2E',
+    color: THEME.colors.text,
     fontWeight: '500',
   },
 });

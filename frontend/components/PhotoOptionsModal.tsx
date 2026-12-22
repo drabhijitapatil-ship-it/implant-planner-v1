@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -28,7 +29,7 @@ export default function PhotoOptionsModal({
         <View style={styles.card}>
           {/* Header Icon */}
           <View style={styles.iconContainer}>
-            <Ionicons name="camera-outline" size={28} color="#007AFF" />
+            <Ionicons name="camera-outline" size={28} color={THEME.colors.primary} />
           </View>
 
           {/* Texts */}
@@ -44,11 +45,11 @@ export default function PhotoOptionsModal({
             }}
             activeOpacity={0.7}
           >
-            <View style={[styles.optionIconContainer, { backgroundColor: '#EFF6FF' }]}>
-              <Ionicons name="camera" size={20} color="#007AFF" />
+            <View style={[styles.optionIconContainer, { backgroundColor: THEME.colors.primarySubtle }]}>
+              <Ionicons name="camera" size={20} color={THEME.colors.primary} />
             </View>
             <Text style={styles.optionText}>Take Photo</Text>
-            <Ionicons name="chevron-forward" size={16} color="#94A3B8" style={styles.chevron} />
+            <Ionicons name="chevron-forward" size={16} color={THEME.colors.iconMuted} style={styles.chevron} />
           </TouchableOpacity>
 
           <TouchableOpacity accessibilityRole="button"
@@ -59,11 +60,11 @@ export default function PhotoOptionsModal({
             }}
             activeOpacity={0.7}
           >
-            <View style={[styles.optionIconContainer, { backgroundColor: '#ECFDF5' }]}>
-              <Ionicons name="image" size={20} color="#059669" />
+            <View style={[styles.optionIconContainer, { backgroundColor: THEME.colors.tealLight }]}>
+              <Ionicons name="image" size={20} color={THEME.colors.success} />
             </View>
             <Text style={styles.optionText}>Choose from Library</Text>
-            <Ionicons name="chevron-forward" size={16} color="#94A3B8" style={styles.chevron} />
+            <Ionicons name="chevron-forward" size={16} color={THEME.colors.iconMuted} style={styles.chevron} />
           </TouchableOpacity>
 
           {/* Cancel */}
@@ -90,11 +91,11 @@ const styles = StyleSheet.create({
   card: {
     width: '85%',
     maxWidth: 340,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 24,
     padding: 24,
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 16,
@@ -104,7 +105,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: THEME.colors.primarySubtle,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
@@ -112,21 +113,21 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: THEME.colors.text,
     marginBottom: 6,
   },
   subtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     textAlign: 'center',
     marginBottom: 20,
   },
   optionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 16,
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
   optionText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#0F172A',
+    color: THEME.colors.text,
     flex: 1,
   },
   chevron: {
@@ -160,6 +161,6 @@ const styles = StyleSheet.create({
   cancelText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#64748B',
+    color: THEME.colors.textMuted,
   },
 });

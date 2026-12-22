@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
@@ -277,19 +278,19 @@ export default function ProfileScreen() {
   const getRoleColor = (role: string) => {
     switch (role) {
       case 'administrator':
-        return '#9C27B0';
+        return THEME.colors.purple;
       case 'supervisor':
-        return '#2196F3';
+        return THEME.colors.primary;
       case 'implant_incharge':
-        return '#FF9800';
+        return THEME.colors.warning;
       case 'student':
-        return '#4CAF50';
+        return THEME.colors.success;
       case 'nurse':
-        return '#E91E63';
+        return THEME.colors.pink;
       case 'super_admin':
-        return '#212121';
+        return THEME.colors.surfaceDark;
       default:
-        return '#757575';
+        return THEME.colors.textMuted;
     }
   };
 
@@ -305,7 +306,7 @@ export default function ProfileScreen() {
           >
             {uploading ? (
               <View style={styles.avatarPlaceholder}>
-                <ActivityIndicator size="large" color="#007AFF" />
+                <ActivityIndicator size="large" color={THEME.colors.primary} />
               </View>
             ) : user?.profile_photo ? (
               <Image 
@@ -314,11 +315,11 @@ export default function ProfileScreen() {
               />
             ) : (
               <View style={styles.avatarPlaceholder}>
-                <Ionicons name="person" size={54} color="#94A3B8" />
+                <Ionicons name="person" size={54} color={THEME.colors.iconMuted} />
               </View>
             )}
             <View style={styles.cameraIconContainer}>
-              <Ionicons name="camera" size={16} color="#FFF" />
+              <Ionicons name="camera" size={16} color={THEME.colors.textInverse} />
             </View>
           </TouchableOpacity>
           
@@ -329,7 +330,7 @@ export default function ProfileScreen() {
             </View>
             {isOrgAdmin && (
               <View
-                style={[styles.roleBadge, { backgroundColor: '#B8860B' }]}
+                style={[styles.roleBadge, { backgroundColor: THEME.colors.gold }]}
                 data-testid="profile-org-admin-badge"
               >
                 <Text style={styles.roleText}>ORG ADMIN</Text>
@@ -343,8 +344,8 @@ export default function ProfileScreen() {
           <Text accessibilityRole="header" style={styles.sectionTitle}>Account Information</Text>
           
           <View style={styles.rowItem}>
-            <View style={[styles.iconBadge, { backgroundColor: '#EFF6FF' }]}>
-              <Ionicons name="mail" size={20} color="#1D4ED8" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.primarySubtle }]}>
+              <Ionicons name="mail" size={20} color={THEME.colors.primary} />
             </View>
             <View style={styles.rowContent}>
               <Text style={styles.rowLabel}>Email</Text>
@@ -353,8 +354,8 @@ export default function ProfileScreen() {
           </View>
 
           <View style={styles.rowItem}>
-            <View style={[styles.iconBadge, { backgroundColor: '#EEF2F6' }]}>
-              <Ionicons name="shield-checkmark" size={20} color="#475569" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.surfaceMuted }]}>
+              <Ionicons name="shield-checkmark" size={20} color={THEME.colors.textBody} />
             </View>
             <View style={styles.rowContent}>
               <Text style={styles.rowLabel}>Role</Text>
@@ -366,8 +367,8 @@ export default function ProfileScreen() {
 
           {org && (
             <View style={(isIncharge || isOrgAdmin || departmentName) ? styles.rowItem : [styles.rowItem, styles.rowItemLast]}>
-              <View style={[styles.iconBadge, { backgroundColor: '#E0F2F1' }]}>
-                <Ionicons name="business" size={20} color="#00695C" />
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.tealLight }]}>
+                <Ionicons name="business" size={20} color={THEME.colors.teal} />
               </View>
               <View style={styles.rowContent}>
                 <Text style={styles.rowLabel}>Organization</Text>
@@ -381,8 +382,8 @@ export default function ProfileScreen() {
 
           {departmentName && (
             <View style={(isIncharge || isOrgAdmin) ? styles.rowItem : [styles.rowItem, styles.rowItemLast]} data-testid="profile-department-row">
-              <View style={[styles.iconBadge, { backgroundColor: '#EDE7F6' }]}>
-                <Ionicons name="home-outline" size={20} color="#5E35B1" />
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.purpleLight }]}>
+                <Ionicons name="home-outline" size={20} color={THEME.colors.purple} />
               </View>
               <View style={styles.rowContent}>
                 <Text style={styles.rowLabel}>Department</Text>
@@ -398,8 +399,8 @@ export default function ProfileScreen() {
               onPress={() => router.push('/admin/scheduling-settings')}
               data-testid="profile-org-settings-btn"
             >
-              <View style={[styles.iconBadge, { backgroundColor: '#EEF2F6' }]}>
-                <Ionicons name="settings-outline" size={20} color="#475569" />
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.surfaceMuted }]}>
+                <Ionicons name="settings-outline" size={20} color={THEME.colors.textBody} />
               </View>
               <View style={styles.rowContent}>
                 <Text style={styles.rowLabel}>Settings</Text>
@@ -407,7 +408,7 @@ export default function ProfileScreen() {
                   {isOrgAdmin ? 'Organization logo, scheduling, screenshots & more' : 'Organization logo, scheduling & more'}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
           )}
 
@@ -418,14 +419,14 @@ export default function ProfileScreen() {
               onPress={() => router.push('/admin/departments' as any)}
               data-testid="profile-departments-btn"
             >
-              <View style={[styles.iconBadge, { backgroundColor: '#E3F2FD' }]}>
-                <Ionicons name="business-outline" size={20} color="#1565C0" />
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.primaryLight }]}>
+                <Ionicons name="business-outline" size={20} color={THEME.colors.primary} />
               </View>
               <View style={styles.rowContent}>
                 <Text style={styles.rowLabel}>Departments and Units</Text>
                 <Text style={styles.rowValue}>Create departments or units &amp; assign Incharges</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
           )}
 
@@ -437,14 +438,14 @@ export default function ProfileScreen() {
               onPress={() => router.push('/subscription' as any)}
               data-testid="profile-subscription-btn"
             >
-              <View style={[styles.iconBadge, { backgroundColor: '#E0F2F1' }]}>
-                <Ionicons name="card-outline" size={20} color="#00695C" />
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.tealLight }]}>
+                <Ionicons name="card-outline" size={20} color={THEME.colors.teal} />
               </View>
               <View style={styles.rowContent}>
                 <Text style={styles.rowLabel}>Subscription</Text>
                 <Text style={styles.rowValue}>Plan, trial status &amp; usage limits</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
           )}
         </View>
@@ -454,11 +455,11 @@ export default function ProfileScreen() {
           <Text accessibilityRole="header" style={styles.sectionTitle}>Profile Photo</Text>
 
           <TouchableOpacity accessibilityRole="button" style={[styles.rowItem, styles.rowItemLast]} onPress={showPhotoOptions}>
-            <View style={[styles.iconBadge, { backgroundColor: '#E8F5E9' }]}>
-              <Ionicons name="image" size={20} color="#2E7D32" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.successLight }]}>
+              <Ionicons name="image" size={20} color={THEME.colors.success} />
             </View>
             <Text style={styles.photoButtonText}>Change Profile Photo</Text>
-            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
         </View>
 
@@ -467,11 +468,11 @@ export default function ProfileScreen() {
           <Text accessibilityRole="header" style={styles.sectionTitle}>Security</Text>
 
           <TouchableOpacity accessibilityRole="button" style={[styles.rowItem, styles.rowItemLast]} onPress={openPasswordModal} data-testid="change-password-btn">
-            <View style={[styles.iconBadge, { backgroundColor: '#FFF8E1' }]}>
-              <Ionicons name="key" size={20} color="#F57F17" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.goldLight }]}>
+              <Ionicons name="key" size={20} color={THEME.colors.gold} />
             </View>
             <Text style={styles.photoButtonText}>Change Password</Text>
-            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
         </View>
 
@@ -491,11 +492,11 @@ export default function ProfileScreen() {
             data-testid="link-how-it-works"
             testID="link-how-it-works"
           >
-            <View style={[styles.iconBadge, { backgroundColor: '#E8EAF6' }]}>
-              <Ionicons name="help-circle" size={20} color="#3F51B5" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.primaryLight }]}>
+              <Ionicons name="help-circle" size={20} color={THEME.colors.primary} />
             </View>
             <Text style={styles.photoButtonText}>How it works</Text>
-            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
             style={styles.rowItem}
@@ -503,22 +504,22 @@ export default function ProfileScreen() {
             data-testid="link-replay-tour"
             testID="link-replay-tour"
           >
-            <View style={[styles.iconBadge, { backgroundColor: '#E0F2F1' }]}>
-              <Ionicons name="navigate-circle-outline" size={20} color="#00796B" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.tealLight }]}>
+              <Ionicons name="navigate-circle-outline" size={20} color={THEME.colors.teal} />
             </View>
             <Text style={styles.photoButtonText}>Replay app tour</Text>
-            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
             style={styles.rowItem}
             onPress={() => router.push('/notification-settings' as any)}
             testID="link-notification-settings"
           >
-            <View style={[styles.iconBadge, { backgroundColor: '#FFF3E0' }]}>
-              <Ionicons name="notifications-outline" size={20} color="#E65100" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.warningLight }]}>
+              <Ionicons name="notifications-outline" size={20} color={THEME.colors.warning} />
             </View>
             <Text style={styles.photoButtonText}>Notification settings</Text>
-            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
             style={styles.rowItem}
@@ -526,11 +527,11 @@ export default function ProfileScreen() {
             data-testid="link-analytics-guide"
             testID="link-analytics-guide"
           >
-            <View style={[styles.iconBadge, { backgroundColor: '#E3F2FD' }]}>
-              <Ionicons name="stats-chart-outline" size={20} color="#1565C0" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.primaryLight }]}>
+              <Ionicons name="stats-chart-outline" size={20} color={THEME.colors.primary} />
             </View>
             <Text style={styles.photoButtonText}>Analytics guide</Text>
-            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
             style={[styles.rowItem, styles.rowItemLast]}
@@ -538,11 +539,11 @@ export default function ProfileScreen() {
             data-testid="link-whats-new"
             testID="link-whats-new"
           >
-            <View style={[styles.iconBadge, { backgroundColor: '#FFF3E0' }]}>
-              <Ionicons name="sparkles" size={20} color="#E65100" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.warningLight }]}>
+              <Ionicons name="sparkles" size={20} color={THEME.colors.warning} />
             </View>
             <Text style={styles.photoButtonText}>What's new</Text>
-            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
         </View>
 
@@ -557,11 +558,11 @@ export default function ProfileScreen() {
               data-testid="link-audit-log"
               testID="link-audit-log"
             >
-              <View style={[styles.iconBadge, { backgroundColor: '#F1F8E9' }]}>
-                <Ionicons name="shield" size={20} color="#558B2F" />
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.successLight }]}>
+                <Ionicons name="shield" size={20} color={THEME.colors.success} />
               </View>
               <Text style={styles.photoButtonText}>Audit log</Text>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={styles.rowItem}
@@ -569,11 +570,11 @@ export default function ProfileScreen() {
               data-testid="link-backfill-timeline"
               testID="link-backfill-timeline"
             >
-              <View style={[styles.iconBadge, { backgroundColor: '#E3F2FD' }]}>
-                <Ionicons name="calendar" size={20} color="#1565C0" />
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.primaryLight }]}>
+                <Ionicons name="calendar" size={20} color={THEME.colors.primary} />
               </View>
               <Text style={styles.photoButtonText}>Backfill treatment timeline</Text>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={styles.rowItem}
@@ -581,11 +582,11 @@ export default function ProfileScreen() {
               data-testid="link-scanner-suggestions"
               testID="link-scanner-suggestions"
             >
-              <View style={[styles.iconBadge, { backgroundColor: '#E3F2FD' }]}>
-                <Ionicons name="scan-outline" size={20} color="#1565C0" />
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.primaryLight }]}>
+                <Ionicons name="scan-outline" size={20} color={THEME.colors.primary} />
               </View>
               <Text style={styles.photoButtonText}>Intraoral scanner suggestions</Text>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={styles.rowItem}
@@ -593,11 +594,11 @@ export default function ProfileScreen() {
               data-testid="link-lab-directory"
               testID="link-lab-directory"
             >
-              <View style={[styles.iconBadge, { backgroundColor: '#E3F2FD' }]}>
-                <Ionicons name="business-outline" size={20} color="#1565C0" />
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.primaryLight }]}>
+                <Ionicons name="business-outline" size={20} color={THEME.colors.primary} />
               </View>
               <Text style={styles.photoButtonText}>Lab directory</Text>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={styles.rowItem}
@@ -605,11 +606,11 @@ export default function ProfileScreen() {
               data-testid="link-photo-protocol"
               testID="link-photo-protocol"
             >
-              <View style={[styles.iconBadge, { backgroundColor: '#E3F2FD' }]}>
-                <Ionicons name="images-outline" size={20} color="#1565C0" />
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.primaryLight }]}>
+                <Ionicons name="images-outline" size={20} color={THEME.colors.primary} />
               </View>
               <Text style={styles.photoButtonText}>Photo protocol & tabs</Text>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={[styles.rowItem, styles.rowItemLast]}
@@ -617,11 +618,11 @@ export default function ProfileScreen() {
               data-testid="link-survival-analytics"
               testID="link-survival-analytics"
             >
-              <View style={[styles.iconBadge, { backgroundColor: '#E0F7FA' }]}>
-                <Ionicons name="stats-chart" size={20} color="#00838F" />
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.tealLight }]}>
+                <Ionicons name="stats-chart" size={20} color={THEME.colors.teal} />
               </View>
               <Text style={styles.photoButtonText}>Implant survival analytics</Text>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
           </View>
         )}
@@ -636,11 +637,11 @@ export default function ProfileScreen() {
               data-testid="link-saved-tips"
               testID="link-saved-tips"
             >
-              <View style={[styles.iconBadge, { backgroundColor: '#FCE4EC' }]}>
-                <Ionicons name="bookmark" size={20} color="#C2185B" />
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.pinkLight }]}>
+                <Ionicons name="bookmark" size={20} color={THEME.colors.pink} />
               </View>
               <Text style={styles.photoButtonText}>Saved Smart Tips</Text>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
           </View>
         )}
@@ -649,19 +650,19 @@ export default function ProfileScreen() {
         <View style={styles.section}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>Privacy</Text>
           <View style={[styles.rowItem, styles.rowItemLast]} data-testid="ai-consent-row">
-            <View style={[styles.iconBadge, { backgroundColor: '#E3F2FD' }]}>
-              <Ionicons name="sparkles" size={20} color="#1565C0" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.primaryLight }]}>
+              <Ionicons name="sparkles" size={20} color={THEME.colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.photoButtonText}>AI features</Text>
-              <Text style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>
+              <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 }}>
                 {user?.ai_consent
                   ? 'On — de-identified case data is used for AI answers'
                   : 'Off — no data is sent to AI providers'}
               </Text>
             </View>
             {aiSaving ? (
-              <ActivityIndicator size="small" color="#1565C0" />
+              <ActivityIndicator size="small" color={THEME.colors.primary} />
             ) : (
               <Switch
                 value={!!user?.ai_consent}
@@ -680,38 +681,38 @@ export default function ProfileScreen() {
             onPress={() => router.push('/legal/privacy-policy')}
             data-testid="link-privacy-policy"
           >
-            <View style={[styles.iconBadge, { backgroundColor: '#ECEFF1' }]}>
-              <Ionicons name="shield-checkmark" size={20} color="#37474F" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.surfaceMuted }]}>
+              <Ionicons name="shield-checkmark" size={20} color={THEME.colors.textBody} />
             </View>
             <Text style={styles.photoButtonText}>Privacy Policy</Text>
-            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
             style={styles.rowItem}
             onPress={() => router.push('/report-issue?from=Profile' as any)}
             data-testid="link-report-issue"
           >
-            <View style={[styles.iconBadge, { backgroundColor: '#FFEBEE' }]}>
-              <Ionicons name="bug" size={20} color="#C62828" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.dangerLight }]}>
+              <Ionicons name="bug" size={20} color={THEME.colors.danger} />
             </View>
             <Text style={styles.photoButtonText}>Report an Issue</Text>
-            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
             style={[styles.rowItem, styles.rowItemLast]}
             onPress={() => router.push('/legal/terms')}
             data-testid="link-terms"
           >
-            <View style={[styles.iconBadge, { backgroundColor: '#ECEFF1' }]}>
-              <Ionicons name="document-text" size={20} color="#37474F" />
+            <View style={[styles.iconBadge, { backgroundColor: THEME.colors.surfaceMuted }]}>
+              <Ionicons name="document-text" size={20} color={THEME.colors.textBody} />
             </View>
             <Text style={styles.photoButtonText}>Terms of Service</Text>
-            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
         </View>
 
         <TouchableOpacity accessibilityRole="button" style={styles.logoutButton} onPress={handleLogout}>
-          <Ionicons name="log-out" size={20} color="#DC2626" />
+          <Ionicons name="log-out" size={20} color={THEME.colors.danger} />
           <Text style={styles.logoutButtonText}>Logout</Text>
         </TouchableOpacity>
 
@@ -722,12 +723,12 @@ export default function ProfileScreen() {
           testID="profile-delete-account"
           data-testid="profile-delete-account"
         >
-          <Ionicons name="trash-outline" size={16} color="#94A3B8" />
-          <Text style={{ color: '#64748B', fontSize: 13, fontWeight: '600', textDecorationLine: 'underline' }}>
+          <Ionicons name="trash-outline" size={16} color={THEME.colors.iconMuted} />
+          <Text style={{ color: THEME.colors.textMuted, fontSize: 13, fontWeight: '600', textDecorationLine: 'underline' }}>
             Delete Account
           </Text>
         </TouchableOpacity>
-        <Text style={{ textAlign: 'center', color: '#94A3B8', fontSize: 12, marginTop: -24, marginBottom: 24 }} testID="profile-app-version">
+        <Text style={{ textAlign: 'center', color: THEME.colors.textMuted, fontSize: 12, marginTop: -24, marginBottom: 24 }} testID="profile-app-version">
           Version {appVersionLabel()}
         </Text>
       </ScrollView>
@@ -745,13 +746,13 @@ export default function ProfileScreen() {
             <View style={pwStyles.header}>
               <Text style={pwStyles.title}>Change Password</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowPasswordModal(false)} data-testid="close-password-modal">
-                <Ionicons name="close" size={24} color="#64748B" />
+                <Ionicons name="close" size={24} color={THEME.colors.textMuted} />
               </TouchableOpacity>
             </View>
 
             {pwStage === 'sending' ? (
               <View style={pwStyles.sendingBox}>
-                <ActivityIndicator color="#007AFF" />
+                <ActivityIndicator color={THEME.colors.primary} />
                 <Text style={pwStyles.sendingTxt}>Sending verification code to {user?.email}…</Text>
               </View>
             ) : (
@@ -796,7 +797,7 @@ export default function ProfileScreen() {
                     data-testid="change-password-new"
                   />
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel={pwShowNew ? "Hide" : "Show"} onPress={() => setPwShowNew(!pwShowNew)}>
-                    <Ionicons name={pwShowNew ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
+                    <Ionicons name={pwShowNew ? 'eye-off-outline' : 'eye-outline'} size={20} color={THEME.colors.iconMuted} />
                   </TouchableOpacity>
                 </View>
                 {pwErrors.newPassword ? <Text style={pwStyles.err}>{pwErrors.newPassword}</Text> : null}
@@ -814,7 +815,7 @@ export default function ProfileScreen() {
                     data-testid="change-password-confirm"
                   />
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel={pwShowConfirm ? "Hide password" : "Show password"} onPress={() => setPwShowConfirm(!pwShowConfirm)}>
-                    <Ionicons name={pwShowConfirm ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
+                    <Ionicons name={pwShowConfirm ? 'eye-off-outline' : 'eye-outline'} size={20} color={THEME.colors.iconMuted} />
                   </TouchableOpacity>
                 </View>
                 {pwErrors.confirmPassword ? <Text style={pwStyles.err}>{pwErrors.confirmPassword}</Text> : null}
@@ -825,7 +826,7 @@ export default function ProfileScreen() {
                   disabled={pwStage === 'resetting'}
                   data-testid="change-password-submit"
                 >
-                  {pwStage === 'resetting' ? <ActivityIndicator color="#FFF" /> : <Text style={pwStyles.submitTxt}>Update Password</Text>}
+                  {pwStage === 'resetting' ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={pwStyles.submitTxt}>Update Password</Text>}
                 </TouchableOpacity>
               </>
             )}
@@ -856,17 +857,17 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   profileHeader: {
     alignItems: 'center',
     paddingTop: 32,
     paddingBottom: 28,
     paddingHorizontal: 24,
-    backgroundColor: '#0B1930',
+    backgroundColor: THEME.colors.surfaceDark,
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 12,
@@ -881,35 +882,35 @@ const styles = StyleSheet.create({
     height: 110,
     borderRadius: 55,
     borderWidth: 3,
-    borderColor: '#FFF',
+    borderColor: THEME.colors.surface,
   },
   avatarPlaceholder: {
     width: 110,
     height: 110,
     borderRadius: 55,
-    backgroundColor: '#334155',
+    backgroundColor: THEME.colors.textBody,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
-    borderColor: '#FFF',
+    borderColor: THEME.colors.surface,
   },
   cameraIconContainer: {
     position: 'absolute',
     bottom: 0,
     right: 0,
-    backgroundColor: '#007AFF',
+    backgroundColor: THEME.colors.primary,
     width: 34,
     height: 34,
     borderRadius: 17,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
-    borderColor: '#0B1930',
+    borderColor: THEME.colors.text,
   },
   userName: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#FFF',
+    color: THEME.colors.textInverse,
     marginBottom: 8,
   },
   roleBadge: {
@@ -920,29 +921,29 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.2)',
   },
   roleText: {
-    color: '#FFF',
+    color: THEME.colors.textInverse,
     fontSize: 12,
     fontWeight: '600',
   },
   section: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     marginTop: 16,
     marginHorizontal: 16,
     borderRadius: 16,
     paddingVertical: 8,
     paddingHorizontal: 16,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.03,
     shadowRadius: 8,
     elevation: 2,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
   },
   sectionTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1.2,
     marginTop: 12,
@@ -953,7 +954,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: THEME.colors.borderLight,
   },
   rowItemLast: {
     borderBottomWidth: 0,
@@ -971,19 +972,19 @@ const styles = StyleSheet.create({
   },
   rowLabel: {
     fontSize: 12,
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     fontWeight: '500',
     marginBottom: 2,
   },
   rowValue: {
     fontSize: 14,
-    color: '#0F172A',
+    color: THEME.colors.text,
     fontWeight: '600',
   },
   photoButtonText: {
     flex: 1,
     fontSize: 14,
-    color: '#0F172A',
+    color: THEME.colors.text,
     fontWeight: '600',
   },
   legalRow: {
@@ -991,19 +992,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: THEME.colors.borderLight,
   },
   legalRowText: {
     flex: 1,
     fontSize: 14,
-    color: '#0F172A',
+    color: THEME.colors.text,
     fontWeight: '600',
   },
   logoutButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FEF2F2',
+    backgroundColor: THEME.colors.dangerLight,
     marginHorizontal: 16,
     marginTop: 20,
     marginBottom: 32,
@@ -1011,10 +1012,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     gap: 8,
     borderWidth: 1,
-    borderColor: '#FEE2E2',
+    borderColor: THEME.colors.dangerLight,
   },
   logoutButtonText: {
-    color: '#DC2626',
+    color: THEME.colors.danger,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -1028,30 +1029,30 @@ const styles = StyleSheet.create({
   },
   legalFootnoteText: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: THEME.colors.textMuted,
     fontStyle: 'italic',
   },
 });
 
 const pwStyles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.6)', justifyContent: 'flex-end' },
-  card: { backgroundColor: '#FFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, maxHeight: '90%', shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.1, shadowRadius: 16, elevation: 16 },
+  card: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, maxHeight: '90%', shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.1, shadowRadius: 16, elevation: 16 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  title: { fontSize: 20, fontWeight: '700', color: '#0F172A' },
-  subtitle: { fontSize: 13, color: '#64748B', marginBottom: 12, lineHeight: 18 },
+  title: { fontSize: 20, fontWeight: '700', color: THEME.colors.text },
+  subtitle: { fontSize: 13, color: THEME.colors.textMuted, marginBottom: 12, lineHeight: 18 },
   sendingBox: { alignItems: 'center', paddingVertical: 40, gap: 12 },
-  sendingTxt: { fontSize: 14, color: '#64748B', textAlign: 'center' },
-  label: { fontSize: 12, fontWeight: '600', color: '#475569', marginBottom: 6, marginTop: 16, textTransform: 'uppercase', letterSpacing: 0.5 },
-  input: { borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: '#0F172A', backgroundColor: '#F8FAFC' },
+  sendingTxt: { fontSize: 14, color: THEME.colors.textMuted, textAlign: 'center' },
+  label: { fontSize: 12, fontWeight: '600', color: THEME.colors.textBody, marginBottom: 6, marginTop: 16, textTransform: 'uppercase', letterSpacing: 0.5 },
+  input: { borderWidth: 1.5, borderColor: THEME.colors.border, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: THEME.colors.text, backgroundColor: THEME.colors.surfaceSubtle },
   otpInput: { fontSize: 20, letterSpacing: 8, fontFamily: 'monospace', textAlign: 'center' },
-  inputErr: { borderColor: '#FF3B30' },
-  err: { fontSize: 12, color: '#FF3B30', marginTop: 3 },
-  pwRow: { borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 3, flexDirection: 'row', alignItems: 'center', backgroundColor: '#F8FAFC' },
-  pwInput: { flex: 1, fontSize: 15, color: '#0F172A', paddingVertical: 8 },
+  inputErr: { borderColor: THEME.colors.danger },
+  err: { fontSize: 12, color: THEME.colors.danger, marginTop: 3 },
+  pwRow: { borderWidth: 1.5, borderColor: THEME.colors.border, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 3, flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.surfaceSubtle },
+  pwInput: { flex: 1, fontSize: 15, color: THEME.colors.text, paddingVertical: 8 },
   resendRow: { marginTop: 8, alignItems: 'flex-end' },
-  resendTxt: { fontSize: 13, color: '#007AFF', fontWeight: '600' },
-  resendTxtDisabled: { color: '#94A3B8' },
-  submitBtn: { backgroundColor: '#007AFF', borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 24, marginBottom: 8 },
+  resendTxt: { fontSize: 13, color: THEME.colors.primary, fontWeight: '600' },
+  resendTxtDisabled: { color: THEME.colors.textMuted },
+  submitBtn: { backgroundColor: THEME.colors.primary, borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 24, marginBottom: 8 },
   btnDisabled: { opacity: 0.6 },
-  submitTxt: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  submitTxt: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: '700' },
 });

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -74,11 +75,11 @@ function Tooth({ tooth, isSelected, onPress, isUpper }: {
         width: w,
         height: isMolar ? 34 : TOOTH_TYPE[tooth] === 'premolar' ? 32 : TOOTH_TYPE[tooth] === 'canine' ? 30 : 28,
         borderRadius: isMolar ? 5 : 9,
-        backgroundColor: isSelected ? '#1E88E5' : '#E8EDF2',
-        borderColor: isSelected ? '#1565C0' : '#C5CDD5',
+        backgroundColor: isSelected ? THEME.colors.primary : THEME.colors.surfaceMuted,
+        borderColor: isSelected ? THEME.colors.primary : THEME.colors.borderStrong,
       }]}
     >
-      <Text style={[toothS.num, { color: isSelected ? '#FFF' : '#37474F' }]}>{tooth}</Text>
+      <Text style={[toothS.num, { color: isSelected ? THEME.colors.textInverse : THEME.colors.textBody }]}>{tooth}</Text>
     </TouchableOpacity>
   );
 }
@@ -129,7 +130,7 @@ function ToothRecBox({ tooth, info }: { tooth: string; info: ToothRec }) {
   return (
     <View style={s.toothRecBox}>
       <View style={s.toothRecHeader}>
-        <Ionicons name="information-circle" size={18} color="#1565C0" />
+        <Ionicons name="information-circle" size={18} color={THEME.colors.primary} />
         <Text style={s.toothRecTitle}>Tooth {tooth}: {info.region}</Text>
       </View>
       <View style={s.toothRecRow}>
@@ -254,12 +255,12 @@ export default function ImplantSelectionScreen() {
 
   if (loading) return (
     <SafeAreaView style={s.container} edges={['bottom']}>
-      <View style={s.center}><ActivityIndicator size="large" color="#1E88E5" /><Text style={s.centerText}>Loading implant data...</Text></View>
+      <View style={s.center}><ActivityIndicator size="large" color={THEME.colors.primary} /><Text style={s.centerText}>Loading implant data...</Text></View>
     </SafeAreaView>
   );
   if (loadError) return (
     <SafeAreaView style={s.container} edges={['bottom']}>
-      <View style={s.center}><Ionicons name="alert-circle" size={48} color="#D32F2F" /><Text style={s.errText}>{loadError}</Text></View>
+      <View style={s.center}><Ionicons name="alert-circle" size={48} color={THEME.colors.danger} /><Text style={s.errText}>{loadError}</Text></View>
     </SafeAreaView>
   );
 
@@ -279,7 +280,7 @@ export default function ImplantSelectionScreen() {
       <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: TAB_BAR_CLEARANCE }]} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={s.header}>
-          <Ionicons name="medical" size={26} color="#1E88E5" />
+          <Ionicons name="medical" size={26} color={THEME.colors.primary} />
           <Text accessibilityRole="header" style={s.headerTitle}>Implant Selection</Text>
         </View>
 
@@ -290,7 +291,7 @@ export default function ImplantSelectionScreen() {
             onPress={() => setActiveTab('choose')}
             data-testid="tab-let-me-choose"
           >
-            <Ionicons name="hand-left-outline" size={16} color={activeTab === 'choose' ? '#FFF' : '#546E7A'} />
+            <Ionicons name="hand-left-outline" size={16} color={activeTab === 'choose' ? THEME.colors.textInverse : THEME.colors.textSecondary} />
             <Text style={[s.tabText, activeTab === 'choose' && s.tabTextActive]}>Let Me Choose</Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
@@ -298,7 +299,7 @@ export default function ImplantSelectionScreen() {
             onPress={() => setActiveTab('suggest')}
             data-testid="tab-suggest-me"
           >
-            <Ionicons name="bulb-outline" size={16} color={activeTab === 'suggest' ? '#FFF' : '#546E7A'} />
+            <Ionicons name="bulb-outline" size={16} color={activeTab === 'suggest' ? THEME.colors.textInverse : THEME.colors.textSecondary} />
             <Text style={[s.tabText, activeTab === 'suggest' && s.tabTextActive]}>Suggest Me</Text>
           </TouchableOpacity>
         </View>
@@ -319,7 +320,7 @@ export default function ImplantSelectionScreen() {
             <View style={[s.card, !cTooth && s.cardOff]}>
               <Text accessibilityRole="header" style={s.cardTitle}>Select Implant System</Text>
               <TouchableOpacity accessibilityRole="button" style={s.dropdown} onPress={() => { if (cTooth) { setShowDropdown(true); setSearchQuery(''); } }} data-testid="system-dropdown">
-                <Ionicons name="medical" size={18} color={cTooth ? '#1E88E5' : '#B0BEC5'} />
+                <Ionicons name="medical" size={18} color={cTooth ? THEME.colors.primary : THEME.colors.iconMuted} />
                 <Text style={cSystem ? s.ddText : s.ddPlaceholder}>
                   {cSystem ? `${cSystem.brand} – ${cSystem.system}` : `Select Implant System (${systems.length})`}
                 </Text>
@@ -338,7 +339,7 @@ export default function ImplantSelectionScreen() {
                     </View>
                   );
                 })()}
-                <Ionicons name="chevron-down" size={18} color="#8E8E93" />
+                <Ionicons name="chevron-down" size={18} color={THEME.colors.textMuted} />
               </TouchableOpacity>
               {/* ── Verbatim Indications & Features from institutional doc ── */}
               {(() => {
@@ -346,14 +347,14 @@ export default function ImplantSelectionScreen() {
                 if (!detail) {
                   // Fallback to the legacy short indication when the system isn't in the doc yet.
                   return cSystem?.indication ? (
-                    <View style={s.indBox}><Ionicons name="information-circle" size={14} color="#0D47A1" /><Text style={s.indText}>{cSystem.indication}</Text></View>
+                    <View style={s.indBox}><Ionicons name="information-circle" size={14} color={THEME.colors.primaryDark} /><Text style={s.indText}>{cSystem.indication}</Text></View>
                   ) : null;
                 }
                 return (
                   <>
                     {detail.indications ? (
                       <View style={s.indBox} testID="lmc-indications-detail">
-                        <Ionicons name="checkmark-circle" size={14} color="#0D47A1" />
+                        <Ionicons name="checkmark-circle" size={14} color={THEME.colors.primaryDark} />
                         <View style={{ flex: 1 }}>
                           <Text style={[s.indText, { fontStyle: 'normal', fontWeight: '700', marginBottom: 2 }]}>Indications</Text>
                           <Text style={s.indText}>{detail.indications}</Text>
@@ -362,7 +363,7 @@ export default function ImplantSelectionScreen() {
                     ) : null}
                     {detail.features ? (
                       <View style={s.indBox} testID="lmc-features-detail">
-                        <Ionicons name="sparkles" size={14} color="#0D47A1" />
+                        <Ionicons name="sparkles" size={14} color={THEME.colors.primaryDark} />
                         <View style={{ flex: 1 }}>
                           <Text style={[s.indText, { fontStyle: 'normal', fontWeight: '700', marginBottom: 2 }]}>Features</Text>
                           <Text style={s.indText}>{detail.features}</Text>
@@ -381,8 +382,8 @@ export default function ImplantSelectionScreen() {
               <RidgeClassIndicator width={cWidth} />
               <TouchableOpacity accessibilityRole="button" style={[s.primaryBtn, (!cSystem || !cWidth || !cHeight) && s.btnOff]} onPress={handleChooseSuggest}
                 disabled={!cSystem || !cWidth || !cHeight || cSearching} data-testid="find-best-btn">
-                {cSearching ? <ActivityIndicator color="#FFF" size="small" /> : (
-                  <><Ionicons name="search" size={18} color="#FFF" /><Text style={s.primaryBtnText}>Find Best Implant</Text></>
+                {cSearching ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : (
+                  <><Ionicons name="search" size={18} color={THEME.colors.textInverse} /><Text style={s.primaryBtnText}>Find Best Implant</Text></>
                 )}
               </TouchableOpacity>
             </View>
@@ -413,7 +414,7 @@ export default function ImplantSelectionScreen() {
                 return (
                   <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(selected) }} key={proc} style={[s.procChip, selected && s.procChipActive]}
                     onPress={() => toggleProcedure(proc)} data-testid={`proc-${proc.replace(/\s+/g, '-').toLowerCase()}`}>
-                    <Ionicons name={selected ? 'checkbox' : 'square-outline'} size={20} color={selected ? '#1E88E5' : '#90A4AE'} />
+                    <Ionicons name={selected ? 'checkbox' : 'square-outline'} size={20} color={selected ? THEME.colors.primary : THEME.colors.iconMuted} />
                     <Text style={[s.procChipText, selected && s.procChipTextActive]}>{proc}</Text>
                   </TouchableOpacity>
                 );
@@ -442,8 +443,8 @@ export default function ImplantSelectionScreen() {
               <TouchableOpacity accessibilityRole="button" style={[s.suggestBtn, (!sBoneType || !sWidth || !sHeight || !sProcedures.length) && s.btnOff]}
                 onPress={handleSuggestMe} disabled={!sBoneType || !sWidth || !sHeight || !sProcedures.length || sSearching}
                 data-testid="suggest-me-btn">
-                {sSearching ? <ActivityIndicator color="#FFF" size="small" /> : (
-                  <><Ionicons name="bulb" size={18} color="#FFF" /><Text style={s.primaryBtnText}>Suggest Me</Text></>
+                {sSearching ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : (
+                  <><Ionicons name="bulb" size={18} color={THEME.colors.textInverse} /><Text style={s.primaryBtnText}>Suggest Me</Text></>
                 )}
               </TouchableOpacity>
             </View>
@@ -461,17 +462,17 @@ export default function ImplantSelectionScreen() {
               <View style={s.modalHeader}>
                 <Text accessibilityRole="header" style={s.modalTitle}>Select Implant System</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setShowDropdown(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} data-testid="close-dropdown">
-                  <Ionicons name="close-circle" size={28} color="#666" />
+                  <Ionicons name="close-circle" size={28} color={THEME.colors.textSecondary} />
                 </TouchableOpacity>
               </View>
               <View style={s.modalDiv} />
               <View style={s.searchBar}>
-                <Ionicons name="search" size={18} color="#90A4AE" />
+                <Ionicons name="search" size={18} color={THEME.colors.iconMuted} />
                 <TextInput accessibilityLabel="Search brand or system" style={s.searchInput} value={searchQuery} onChangeText={setSearchQuery}
-                  placeholder="Search brand or system..." placeholderTextColor="#B0BEC5" autoFocus data-testid="system-search-input" />
+                  placeholder="Search brand or system..." placeholderTextColor={THEME.colors.placeholder} autoFocus data-testid="system-search-input" />
                 {searchQuery.length > 0 && (
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                    <Ionicons name="close-circle" size={20} color="#B0BEC5" />
+                    <Ionicons name="close-circle" size={20} color={THEME.colors.iconMuted} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -542,16 +543,16 @@ function SystemDropdownRow({ item, index, selected, restricted, cTooth, onSelect
         testID={`system-color-stripe-${index}`}
       />
       <View style={{ flex: 1 }}>
-        <Text style={[s.ddItemTitle, restricted && { color: '#9E9E9E' }]}>{item.brand} – {item.system}</Text>
-        {item.indication ? <Text style={[s.ddItemInd, restricted && { color: '#B0BEC5' }]} numberOfLines={2}>{item.indication}</Text> : null}
-        <Text style={[s.ddItemSizes, restricted && { color: '#B0BEC5' }]}>
+        <Text style={[s.ddItemTitle, restricted && { color: THEME.colors.textMuted }]}>{item.brand} – {item.system}</Text>
+        {item.indication ? <Text style={[s.ddItemInd, restricted && { color: THEME.colors.textMuted }]} numberOfLines={2}>{item.indication}</Text> : null}
+        <Text style={[s.ddItemSizes, restricted && { color: THEME.colors.textMuted }]}>
           {item.count} sizes | D: {item.diameters[0]}–{item.diameters[item.diameters.length - 1]} mm | L: {item.lengths[0]}–{item.lengths[item.lengths.length - 1]} mm
         </Text>
         {restricted && (
-          <View style={s.restrictBadge}><Ionicons name="lock-closed" size={10} color="#E53935" /><Text style={s.restrictText}>Not for tooth {cTooth}</Text></View>
+          <View style={s.restrictBadge}><Ionicons name="lock-closed" size={10} color={THEME.colors.danger} /><Text style={s.restrictText}>Not for tooth {cTooth}</Text></View>
         )}
       </View>
-      {selected && <Ionicons name="checkmark-circle" size={22} color="#1E88E5" />}
+      {selected && <Ionicons name="checkmark-circle" size={22} color={THEME.colors.primary} />}
     </TouchableOpacity>
   );
 }
@@ -585,26 +586,26 @@ function BoneInputs({ width, height, setWidth, setHeight, enabled, tooth }: {
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Text style={s.inputLabel}>Bone Width (mm)</Text>
-        {widthInfo ? <Ionicons name="information-circle" size={18} color="#1565C0" /> : null}
+        {widthInfo ? <Ionicons name="information-circle" size={18} color={THEME.colors.primary} /> : null}
       </View>
-      {widthInfo && !widthFocused ? <Text style={{ fontSize: 12, color: '#1565C0', marginBottom: 4, marginLeft: 2, fontStyle: 'italic' }}>{widthInfo}</Text> : null}
+      {widthInfo && !widthFocused ? <Text style={{ fontSize: 12, color: THEME.colors.primary, marginBottom: 4, marginLeft: 2, fontStyle: 'italic' }}>{widthInfo}</Text> : null}
       <View style={s.inputRow}>
-        <Ionicons name="resize-outline" size={18} color="#1E88E5" />
+        <Ionicons name="resize-outline" size={18} color={THEME.colors.primary} />
         <TextInput style={s.measureInput} value={width} onChangeText={setWidth} placeholder="e.g. 7"
-          placeholderTextColor="#B0BEC5" keyboardType="decimal-pad" editable={enabled}
+          placeholderTextColor={THEME.colors.placeholder} keyboardType="decimal-pad" editable={enabled}
           onFocus={() => setWidthFocused(true)} onBlur={() => setWidthFocused(false)}
           data-testid="bone-width-input" />
         <Text style={s.unit}>mm</Text>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Text style={s.inputLabel}>Bone Height (mm)</Text>
-        {heightInfo ? <Ionicons name="information-circle" size={18} color="#1565C0" /> : null}
+        {heightInfo ? <Ionicons name="information-circle" size={18} color={THEME.colors.primary} /> : null}
       </View>
-      {heightInfo && !heightFocused ? <Text style={{ fontSize: 12, color: '#1565C0', marginBottom: 4, marginLeft: 2, fontStyle: 'italic' }}>{heightInfo}</Text> : null}
+      {heightInfo && !heightFocused ? <Text style={{ fontSize: 12, color: THEME.colors.primary, marginBottom: 4, marginLeft: 2, fontStyle: 'italic' }}>{heightInfo}</Text> : null}
       <View style={s.inputRow}>
-        <Ionicons name="arrow-up-outline" size={18} color="#1E88E5" />
+        <Ionicons name="arrow-up-outline" size={18} color={THEME.colors.primary} />
         <TextInput style={s.measureInput} value={height} onChangeText={setHeight} placeholder="e.g. 12"
-          placeholderTextColor="#B0BEC5" keyboardType="decimal-pad" editable={enabled}
+          placeholderTextColor={THEME.colors.placeholder} keyboardType="decimal-pad" editable={enabled}
           onFocus={() => setHeightFocused(true)} onBlur={() => setHeightFocused(false)}
           data-testid="bone-height-input" />
         <Text style={s.unit}>mm</Text>
@@ -722,7 +723,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
     finally { setRiskLoading(false); }
   };
 
-  const riskColor = riskResult?.color === 'green' ? '#4CAF50' : riskResult?.color === 'orange' ? '#FF9800' : '#F44336';
+  const riskColor = riskResult?.color === 'green' ? THEME.colors.success : riskResult?.color === 'orange' ? THEME.colors.warning : THEME.colors.danger;
 
   const copyRec = async () => {
     const imp = selectedImplant || baseImplants[0];
@@ -751,7 +752,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
           <SummaryRow label="Bone Height" value={`${boneHeight} mm`} />
         </View>
         {system.indication ? (
-          <View style={s.indResultBox}><Ionicons name="information-circle" size={16} color="#0D47A1" /><Text style={s.indResultText}>{system.indication}</Text></View>
+          <View style={s.indResultBox}><Ionicons name="information-circle" size={16} color={THEME.colors.primaryDark} /><Text style={s.indResultText}>{system.indication}</Text></View>
         ) : null}
 
         {/* Narrow Ridge Treatment Protocol Display */}
@@ -763,7 +764,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
         {/* No narrow options warning */}
         {result.narrow_ridge_warning && (
           <View style={nrS.noNarrowWarning} data-testid="no-narrow-options-warning">
-            <Ionicons name="warning" size={18} color="#E65100" />
+            <Ionicons name="warning" size={18} color={THEME.colors.warning} />
             <Text style={nrS.noNarrowWarningText}>{result.narrow_ridge_warning}</Text>
           </View>
         )}
@@ -771,7 +772,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
         {/* Blocked: Severe narrow ridge */}
         {isBlocked ? (
           <View style={nrS.blockedCard} data-testid="narrow-ridge-blocked">
-            <Ionicons name="ban" size={40} color="#B71C1C" />
+            <Ionicons name="ban" size={40} color={THEME.colors.dangerDark} />
             <Text style={nrS.blockedTitle}>Implant Placement Blocked</Text>
             <Text style={nrS.blockedText}>
               Ridge width ({result.narrow_ridge_evaluation?.ridge_width_mm}mm) is insufficient for any implant.{'\n'}Bone augmentation (GBR or block graft) is required before implant placement.
@@ -781,7 +782,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
         <>
         {isUsingNarrowOptions && (
           <View style={s.indResultBox}>
-            <Ionicons name="information-circle" size={16} color="#1565C0" />
+            <Ionicons name="information-circle" size={16} color={THEME.colors.primary} />
             <Text style={s.indResultText}>Showing narrow diameter ({'\u2264'}3.5mm) implants from {system.brand} {system.system} for narrow ridge compatibility.</Text>
           </View>
         )}
@@ -790,7 +791,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
           <View style={{ marginBottom: 12 }}>
             {isUsingAllOptions && (
               <View style={s.allOptionsNote}>
-                <Ionicons name="information-circle" size={16} color="#E65100" />
+                <Ionicons name="information-circle" size={16} color={THEME.colors.warning} />
                 <Text style={s.allOptionsNoteText}>No exact matches for given measurements. Showing all available sizes in this system.</Text>
               </View>
             )}
@@ -817,17 +818,17 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
                   onPress={() => handleImplantTap(i, imp)}
                   activeOpacity={0.7}
                   data-testid={`recommended-implant-${i}`}>
-                  <Ionicons name={isSelected ? 'radio-button-on' : 'radio-button-off'} size={22} color={isSelected ? '#1565C0' : '#B0BEC5'} />
+                  <Ionicons name={isSelected ? 'radio-button-on' : 'radio-button-off'} size={22} color={isSelected ? THEME.colors.primary : THEME.colors.iconMuted} />
                   <View style={{ flex: 1 }}>
                     <Text style={s.impSys}>{imp.brand} – {imp.system}</Text>
                     <View style={s.impSpecs}>
-                      <View style={[s.specBadge, isSelected && { backgroundColor: '#BBDEFB' }]}><Text style={[s.specText, isSelected && { color: '#0D47A1' }]}>Diameter: {imp.diameter} mm</Text></View>
-                      <View style={[s.specBadge, isSelected && { backgroundColor: '#BBDEFB' }]}><Text style={[s.specText, isSelected && { color: '#0D47A1' }]}>Length: {imp.length} mm</Text></View>
+                      <View style={[s.specBadge, isSelected && { backgroundColor: THEME.colors.primaryBorder }]}><Text style={[s.specText, isSelected && { color: THEME.colors.primaryDark }]}>Diameter: {imp.diameter} mm</Text></View>
+                      <View style={[s.specBadge, isSelected && { backgroundColor: THEME.colors.primaryBorder }]}><Text style={[s.specText, isSelected && { color: THEME.colors.primaryDark }]}>Length: {imp.length} mm</Text></View>
                     </View>
                     {chip && (
                       <View style={[s.safetyChip, s.safetyChipWarn]} testID={`safety-chip-${i}`}>
-                        <Ionicons name="warning" size={12} color="#E65100" />
-                        <Text style={[s.safetyChipText, { color: '#E65100' }]}>{chip}</Text>
+                        <Ionicons name="warning" size={12} color={THEME.colors.warning} />
+                        <Text style={[s.safetyChipText, { color: THEME.colors.warning }]}>{chip}</Text>
                       </View>
                     )}
                   </View>
@@ -838,18 +839,18 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
             {hasMore && !showAll && (
               <TouchableOpacity accessibilityRole="button" style={s.showMoreBtn} onPress={() => setShowAll(true)} data-testid="show-more-btn">
                 <Text style={s.showMoreText}>Show More ({baseImplants.length - 5} more)</Text>
-                <Ionicons name="chevron-down" size={16} color="#1E88E5" />
+                <Ionicons name="chevron-down" size={16} color={THEME.colors.primary} />
               </TouchableOpacity>
             )}
             {showAll && hasMore && (
               <TouchableOpacity accessibilityRole="button" style={s.showMoreBtn} onPress={() => setShowAll(false)} data-testid="show-less-btn">
                 <Text style={s.showMoreText}>Show Less</Text>
-                <Ionicons name="chevron-up" size={16} color="#1E88E5" />
+                <Ionicons name="chevron-up" size={16} color={THEME.colors.primary} />
               </TouchableOpacity>
             )}
           </View>
         ) : (
-          <View style={s.noMatch}><Ionicons name="information-circle" size={22} color="#FF9800" /><Text style={s.noMatchText}>No exact matches found for the given measurements in this system.</Text></View>
+          <View style={s.noMatch}><Ionicons name="information-circle" size={22} color={THEME.colors.warning} /><Text style={s.noMatchText}>No exact matches found for the given measurements in this system.</Text></View>
         )}
         <GuidanceBox guidance={result.clinical_guidance} />
 
@@ -859,7 +860,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
             style={s.drillProtocolBtn}
             onPress={() => onOpenProtocol(selectedImplant, tooth)}
             data-testid="give-drilling-protocol-btn">
-            <Ionicons name="construct" size={18} color="#FFF" />
+            <Ionicons name="construct" size={18} color={THEME.colors.textInverse} />
             <Text style={s.drillProtocolBtnText}>Give Drilling Protocol</Text>
           </TouchableOpacity>
         )}
@@ -871,7 +872,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
       {riskImplant && (
         <View style={s.card} data-testid="risk-calculator-card">
           <View style={s.riskHeader}>
-            <Ionicons name="shield-checkmark" size={22} color="#5C6BC0" />
+            <Ionicons name="shield-checkmark" size={22} color={THEME.colors.primary} />
             <Text style={s.riskHeaderTitle}>Implant Risk Calculator</Text>
           </View>
 
@@ -899,7 +900,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
               <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(sel) }} key={proc} style={[s.riskProcChip, sel && s.riskProcChipActive]}
                 onPress={() => { setRiskProcedure(proc); setRiskResult(null); }}
                 data-testid={`risk-proc-${proc.replace(/\s+/g, '-').toLowerCase()}`}>
-                <Ionicons name={sel ? 'radio-button-on' : 'radio-button-off'} size={18} color={sel ? '#5C6BC0' : '#B0BEC5'} />
+                <Ionicons name={sel ? 'radio-button-on' : 'radio-button-off'} size={18} color={sel ? THEME.colors.primary : THEME.colors.iconMuted} />
                 <Text style={[s.riskProcText, sel && s.riskProcTextActive]}>{proc}</Text>
               </TouchableOpacity>
             );
@@ -911,8 +912,8 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
             onPress={handleCalcRisk}
             disabled={!riskBoneType || !riskProcedure || riskLoading}
             data-testid="calculate-risk-btn">
-            {riskLoading ? <ActivityIndicator color="#FFF" size="small" /> : (
-              <><Ionicons name="calculator" size={18} color="#FFF" /><Text style={s.primaryBtnText}>Calculate Risk</Text></>
+            {riskLoading ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : (
+              <><Ionicons name="calculator" size={18} color={THEME.colors.textInverse} /><Text style={s.primaryBtnText}>Calculate Risk</Text></>
             )}
           </TouchableOpacity>
 
@@ -935,9 +936,9 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
                   <View style={[s.riskMeterFill, { width: `${Math.min((riskResult.total_score / 15) * 100, 100)}%`, backgroundColor: riskColor }]} />
                 </View>
                 <View style={s.riskMeterLabels}>
-                  <Text style={[s.riskMeterLabel, { color: '#4CAF50' }]}>Low (5-7)</Text>
-                  <Text style={[s.riskMeterLabel, { color: '#FF9800' }]}>Mod (8-11)</Text>
-                  <Text style={[s.riskMeterLabel, { color: '#F44336' }]}>High (12-15)</Text>
+                  <Text style={[s.riskMeterLabel, { color: THEME.colors.success }]}>Low (5-7)</Text>
+                  <Text style={[s.riskMeterLabel, { color: THEME.colors.warning }]}>Mod (8-11)</Text>
+                  <Text style={[s.riskMeterLabel, { color: THEME.colors.danger }]}>High (12-15)</Text>
                 </View>
               </View>
 
@@ -949,7 +950,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
                   <Text style={s.riskTableHCol}>Score</Text>
                 </View>
                 {riskResult.factors.map((f: any, i: number) => {
-                  const fc = f.risk === 'Low' ? '#4CAF50' : f.risk === 'Moderate' ? '#FF9800' : '#F44336';
+                  const fc = f.risk === 'Low' ? THEME.colors.success : f.risk === 'Moderate' ? THEME.colors.warning : THEME.colors.danger;
                   return (
                     <View key={i} style={s.riskTableRow}>
                       <View style={{ flex: 2 }}>
@@ -972,7 +973,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
                   <Text style={s.riskActionsTitle}>Suggested Actions</Text>
                   {riskResult.suggested_actions.map((a: string, i: number) => (
                     <View key={i} style={s.riskActionRow}>
-                      <Ionicons name="chevron-forward" size={14} color="#5C6BC0" />
+                      <Ionicons name="chevron-forward" size={14} color={THEME.colors.primary} />
                       <Text style={s.riskActionText}>{a}</Text>
                     </View>
                   ))}
@@ -987,7 +988,7 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
       {riskImplant && (
         <View style={s.card} data-testid="ai-explain-card">
           <TouchableOpacity accessibilityRole="button"
-            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#0D47A1', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, opacity: aiExplaining ? 0.7 : 1 }}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: THEME.colors.primaryDark, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, opacity: aiExplaining ? 0.7 : 1 }}
             onPress={async () => {
               if (aiExplaining) return;
               const imp = selectedImplant || baseImplants[0];
@@ -1016,16 +1017,16 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
             disabled={aiExplaining}
             data-testid="ai-explain-btn"
           >
-            {aiExplaining ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="sparkles" size={18} color="#FFF" />}
-            <Text style={{ color: '#FFF', fontSize: 14, fontWeight: '700' }}>Explain Recommendation</Text>
+            {aiExplaining ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : <Ionicons name="sparkles" size={18} color={THEME.colors.textInverse} />}
+            <Text style={{ color: THEME.colors.textInverse, fontSize: 14, fontWeight: '700' }}>Explain Recommendation</Text>
           </TouchableOpacity>
           {aiExplanation ? (
-            <View style={{ marginTop: 10, backgroundColor: '#E8EAF6', borderRadius: 12, padding: 14, borderLeftWidth: 3, borderLeftColor: '#3F51B5' }}>
+            <View style={{ marginTop: 10, backgroundColor: THEME.colors.primaryLight, borderRadius: 12, padding: 14, borderLeftWidth: 3, borderLeftColor: THEME.colors.primary }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                <Ionicons name="sparkles" size={14} color="#3F51B5" />
-                <Text style={{ fontSize: 12, fontWeight: '700', color: '#3F51B5' }}>AI Clinical Insight</Text>
+                <Ionicons name="sparkles" size={14} color={THEME.colors.primary} />
+                <Text style={{ fontSize: 12, fontWeight: '700', color: THEME.colors.primary }}>AI Clinical Insight</Text>
               </View>
-              <Text style={{ fontSize: 12, color: '#37474F', lineHeight: 18 }}>{aiExplanation}</Text>
+              <Text style={{ fontSize: 12, color: THEME.colors.textBody, lineHeight: 18 }}>{aiExplanation}</Text>
             </View>
           ) : null}
         </View>
@@ -1035,10 +1036,10 @@ function ChooseResult({ result, system, tooth, toothInfo, boneWidth, boneHeight,
       <View style={[s.card, { paddingVertical: 12 }]}>
         <View style={s.actions}>
           <TouchableOpacity accessibilityRole="button" style={s.copyBtn} onPress={copyRec} data-testid="copy-recommendation-btn">
-            <Ionicons name="copy-outline" size={18} color="#FFF" /><Text style={s.copyBtnText}>Copy Recommendation</Text>
+            <Ionicons name="copy-outline" size={18} color={THEME.colors.textInverse} /><Text style={s.copyBtnText}>Copy Recommendation</Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" style={s.resetBtn} onPress={onReset} data-testid="reset-btn">
-            <Ionicons name="refresh" size={18} color="#1E88E5" /><Text style={s.resetBtnText}>New Selection</Text>
+            <Ionicons name="refresh" size={18} color={THEME.colors.primary} /><Text style={s.resetBtnText}>New Selection</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -1149,7 +1150,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
     finally { setRiskLoading(false); }
   };
 
-  const riskColor = riskResult?.color === 'green' ? '#4CAF50' : riskResult?.color === 'orange' ? '#FF9800' : '#F44336';
+  const riskColor = riskResult?.color === 'green' ? THEME.colors.success : riskResult?.color === 'orange' ? THEME.colors.warning : THEME.colors.danger;
 
   const copySuggest = async () => {
     const imp = selectedImplant || (bestSystem?.implants?.[0] ? { brand: bestSystem.brand, system: bestSystem.system, ...bestSystem.implants[0] } : null);
@@ -1178,7 +1179,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
 
         {warnings.length > 0 && (
           <View style={s.warningBox}>
-            <Ionicons name="warning" size={18} color="#E65100" />
+            <Ionicons name="warning" size={18} color={THEME.colors.warning} />
             <View style={{ flex: 1 }}>
               {warnings.map((w, i) => <Text key={i} style={s.warningText}>{w}</Text>)}
             </View>
@@ -1204,7 +1205,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
         {/* Blocked: Severe narrow ridge */}
         {(result.narrow_ridge_blocked || result.narrow_ridge_evaluation?.blocked) ? (
           <View style={nrS.blockedCard} data-testid="narrow-ridge-blocked">
-            <Ionicons name="ban" size={40} color="#B71C1C" />
+            <Ionicons name="ban" size={40} color={THEME.colors.dangerDark} />
             <Text style={nrS.blockedTitle}>Implant Placement Blocked</Text>
             <Text style={nrS.blockedText}>
               Ridge width ({result.narrow_ridge_evaluation?.ridge_width_mm}mm) is insufficient for any implant.{'\n'}Bone augmentation (GBR or block graft) is required before implant placement.
@@ -1228,7 +1229,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
                 />
                 <View style={{ flex: 1 }}>
                 <View style={s.sugSysHeader}>
-                  <Ionicons name="checkmark-circle" size={20} color="#4CAF50" />
+                  <Ionicons name="checkmark-circle" size={20} color={THEME.colors.success} />
                   <Text style={s.sugSysName}>{sys.brand} – {sys.system}</Text>
                   {i === 0 && <View style={s.bestBadge}><Text style={s.bestBadgeText}>Best</Text></View>}
                 </View>
@@ -1248,13 +1249,13 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
                           onPress={() => handleSuggestTap(i, j, sys, imp)}
                           activeOpacity={0.7}
                           data-testid={`suggest-implant-${i}-${j}`}>
-                          <Ionicons name={isSelected ? 'radio-button-on' : 'radio-button-off'} size={14} color={isSelected ? '#0D47A1' : '#66BB6A'} />
-                          <Text style={[s.sugSizeText, isSelected && { color: '#0D47A1' }]}>D: {imp.diameter} mm  L: {imp.length} mm</Text>
+                          <Ionicons name={isSelected ? 'radio-button-on' : 'radio-button-off'} size={14} color={isSelected ? THEME.colors.primaryDark : THEME.colors.success} />
+                          <Text style={[s.sugSizeText, isSelected && { color: THEME.colors.primaryDark }]}>D: {imp.diameter} mm  L: {imp.length} mm</Text>
                         </TouchableOpacity>
                         {chip && hasWarning && (
                           <View style={[s.safetyChip, s.safetyChipWarn]} testID={`suggest-safety-chip-${i}-${j}`}>
-                            <Ionicons name="warning" size={12} color="#E65100" />
-                            <Text style={[s.safetyChipText, { color: '#E65100' }]}>{chip}</Text>
+                            <Ionicons name="warning" size={12} color={THEME.colors.warning} />
+                            <Text style={[s.safetyChipText, { color: THEME.colors.warning }]}>{chip}</Text>
                           </View>
                         )}
                       </View>
@@ -1267,18 +1268,18 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
             {hasMore && !showAll && (
               <TouchableOpacity accessibilityRole="button" style={s.showMoreBtn} onPress={() => setShowAll(true)} data-testid="suggest-show-more-btn">
                 <Text style={s.showMoreText}>Show More ({systems.length - 5} more)</Text>
-                <Ionicons name="chevron-down" size={16} color="#1E88E5" />
+                <Ionicons name="chevron-down" size={16} color={THEME.colors.primary} />
               </TouchableOpacity>
             )}
             {showAll && hasMore && (
               <TouchableOpacity accessibilityRole="button" style={s.showMoreBtn} onPress={() => setShowAll(false)} data-testid="suggest-show-less-btn">
                 <Text style={s.showMoreText}>Show Less</Text>
-                <Ionicons name="chevron-up" size={16} color="#1E88E5" />
+                <Ionicons name="chevron-up" size={16} color={THEME.colors.primary} />
               </TouchableOpacity>
             )}
           </View>
         ) : (
-          <View style={s.noMatch}><Ionicons name="information-circle" size={22} color="#FF9800" /><Text style={s.noMatchText}>No implants found matching these clinical conditions.</Text></View>
+          <View style={s.noMatch}><Ionicons name="information-circle" size={22} color={THEME.colors.warning} /><Text style={s.noMatchText}>No implants found matching these clinical conditions.</Text></View>
         )}
 
         {/* Give Drilling Protocol Button */}
@@ -1287,7 +1288,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
             style={s.drillProtocolBtn}
             onPress={() => onOpenProtocol(selectedImplant, tooth)}
             data-testid="suggest-give-drilling-protocol-btn">
-            <Ionicons name="construct" size={18} color="#FFF" />
+            <Ionicons name="construct" size={18} color={THEME.colors.textInverse} />
             <Text style={s.drillProtocolBtnText}>Give Drilling Protocol</Text>
           </TouchableOpacity>
         )}
@@ -1299,7 +1300,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
       {bestImplant && tooth && (
         <View style={s.card} data-testid="suggest-risk-calculator-card">
           <View style={s.riskHeader}>
-            <Ionicons name="shield-checkmark" size={22} color="#5C6BC0" />
+            <Ionicons name="shield-checkmark" size={22} color={THEME.colors.primary} />
             <Text style={s.riskHeaderTitle}>Implant Risk Calculator</Text>
           </View>
           <Text style={s.riskSubLabel}>
@@ -1317,7 +1318,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
                   <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(sel) }} key={proc} style={[s.riskProcChip, sel && s.riskProcChipActive]}
                     onPress={() => { setRiskProcedure(proc); setRiskResult(null); }}
                     data-testid={`suggest-risk-proc-${proc.replace(/\s+/g, '-').toLowerCase()}`}>
-                    <Ionicons name={sel ? 'radio-button-on' : 'radio-button-off'} size={18} color={sel ? '#5C6BC0' : '#B0BEC5'} />
+                    <Ionicons name={sel ? 'radio-button-on' : 'radio-button-off'} size={18} color={sel ? THEME.colors.primary : THEME.colors.iconMuted} />
                     <Text style={[s.riskProcText, sel && s.riskProcTextActive]}>{proc}</Text>
                   </TouchableOpacity>
                 );
@@ -1330,8 +1331,8 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
             onPress={handleCalcRisk}
             disabled={!riskProcedure || riskLoading}
             data-testid="suggest-calculate-risk-btn">
-            {riskLoading ? <ActivityIndicator color="#FFF" size="small" /> : (
-              <><Ionicons name="calculator" size={18} color="#FFF" /><Text style={s.primaryBtnText}>Calculate Risk</Text></>
+            {riskLoading ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : (
+              <><Ionicons name="calculator" size={18} color={THEME.colors.textInverse} /><Text style={s.primaryBtnText}>Calculate Risk</Text></>
             )}
           </TouchableOpacity>
 
@@ -1351,9 +1352,9 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
                   <View style={[s.riskMeterFill, { width: `${Math.min((riskResult.total_score / 15) * 100, 100)}%`, backgroundColor: riskColor }]} />
                 </View>
                 <View style={s.riskMeterLabels}>
-                  <Text style={[s.riskMeterLabel, { color: '#4CAF50' }]}>Low (5-7)</Text>
-                  <Text style={[s.riskMeterLabel, { color: '#FF9800' }]}>Mod (8-11)</Text>
-                  <Text style={[s.riskMeterLabel, { color: '#F44336' }]}>High (12-15)</Text>
+                  <Text style={[s.riskMeterLabel, { color: THEME.colors.success }]}>Low (5-7)</Text>
+                  <Text style={[s.riskMeterLabel, { color: THEME.colors.warning }]}>Mod (8-11)</Text>
+                  <Text style={[s.riskMeterLabel, { color: THEME.colors.danger }]}>High (12-15)</Text>
                 </View>
               </View>
 
@@ -1364,7 +1365,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
                   <Text style={s.riskTableHCol}>Score</Text>
                 </View>
                 {riskResult.factors.map((f: any, i: number) => {
-                  const fc = f.risk === 'Low' ? '#4CAF50' : f.risk === 'Moderate' ? '#FF9800' : '#F44336';
+                  const fc = f.risk === 'Low' ? THEME.colors.success : f.risk === 'Moderate' ? THEME.colors.warning : THEME.colors.danger;
                   return (
                     <View key={i} style={s.riskTableRow}>
                       <View style={{ flex: 2 }}>
@@ -1386,7 +1387,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
                   <Text style={s.riskActionsTitle}>Suggested Actions</Text>
                   {riskResult.suggested_actions.map((a: string, i: number) => (
                     <View key={i} style={s.riskActionRow}>
-                      <Ionicons name="chevron-forward" size={14} color="#5C6BC0" />
+                      <Ionicons name="chevron-forward" size={14} color={THEME.colors.primary} />
                       <Text style={s.riskActionText}>{a}</Text>
                     </View>
                   ))}
@@ -1401,7 +1402,7 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
       {bestImplant && tooth && (
         <View style={s.card} data-testid="suggest-ai-explain-card">
           <TouchableOpacity accessibilityRole="button"
-            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#0D47A1', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, opacity: aiExplaining ? 0.7 : 1 }}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: THEME.colors.primaryDark, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, opacity: aiExplaining ? 0.7 : 1 }}
             onPress={async () => {
               if (aiExplaining) return;
               const imp = selectedImplant || bestImplant;
@@ -1431,16 +1432,16 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
             disabled={aiExplaining}
             data-testid="suggest-ai-explain-btn"
           >
-            {aiExplaining ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="sparkles" size={18} color="#FFF" />}
-            <Text style={{ color: '#FFF', fontSize: 14, fontWeight: '700' }}>Explain Recommendation</Text>
+            {aiExplaining ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : <Ionicons name="sparkles" size={18} color={THEME.colors.textInverse} />}
+            <Text style={{ color: THEME.colors.textInverse, fontSize: 14, fontWeight: '700' }}>Explain Recommendation</Text>
           </TouchableOpacity>
           {aiExplanation ? (
-            <View style={{ marginTop: 10, backgroundColor: '#E8EAF6', borderRadius: 12, padding: 14, borderLeftWidth: 3, borderLeftColor: '#3F51B5' }}>
+            <View style={{ marginTop: 10, backgroundColor: THEME.colors.primaryLight, borderRadius: 12, padding: 14, borderLeftWidth: 3, borderLeftColor: THEME.colors.primary }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                <Ionicons name="sparkles" size={14} color="#3F51B5" />
-                <Text style={{ fontSize: 12, fontWeight: '700', color: '#3F51B5' }}>AI Clinical Insight</Text>
+                <Ionicons name="sparkles" size={14} color={THEME.colors.primary} />
+                <Text style={{ fontSize: 12, fontWeight: '700', color: THEME.colors.primary }}>AI Clinical Insight</Text>
               </View>
-              <Text style={{ fontSize: 12, color: '#37474F', lineHeight: 18 }}>{aiExplanation}</Text>
+              <Text style={{ fontSize: 12, color: THEME.colors.textBody, lineHeight: 18 }}>{aiExplanation}</Text>
             </View>
           ) : null}
         </View>
@@ -1450,10 +1451,10 @@ function SuggestResult({ result, tooth, toothInfo, onReset, onOpenProtocol }: {
       <View style={[s.card, { paddingVertical: 12 }]}>
         <View style={s.actions}>
           <TouchableOpacity accessibilityRole="button" style={s.copyBtn} onPress={copySuggest} data-testid="copy-suggest-btn">
-            <Ionicons name="copy-outline" size={18} color="#FFF" /><Text style={s.copyBtnText}>Copy Suggestion</Text>
+            <Ionicons name="copy-outline" size={18} color={THEME.colors.textInverse} /><Text style={s.copyBtnText}>Copy Suggestion</Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" style={s.resetBtn} onPress={onReset} data-testid="reset-suggest-btn">
-            <Ionicons name="refresh" size={18} color="#1E88E5" /><Text style={s.resetBtnText}>New Suggestion</Text>
+            <Ionicons name="refresh" size={18} color={THEME.colors.primary} /><Text style={s.resetBtnText}>New Suggestion</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -1477,7 +1478,7 @@ function GuidanceBox({ guidance }: { guidance: any }) {
       <View style={s.guidRow}><Text style={s.guidLabel}>Length Range:</Text><Text style={s.guidVal}>{guidance.recommended_length_range}</Text></View>
       <View style={s.guidRow}><Text style={s.guidLabel}>Category:</Text><Text style={s.guidVal}>{guidance.length_category}</Text></View>
       {guidance.safety_note && (
-        <View style={s.safetyBox}><Ionicons name="alert-circle" size={14} color="#E65100" /><Text style={s.safetyText}>{guidance.safety_note}</Text></View>
+        <View style={s.safetyBox}><Ionicons name="alert-circle" size={14} color={THEME.colors.warning} /><Text style={s.safetyText}>{guidance.safety_note}</Text></View>
       )}
     </View>
   );
@@ -1487,15 +1488,15 @@ function GuidanceBox({ guidance }: { guidance: any }) {
 function HighConstraintDisplay({ hc }: { hc: any }) {
   if (!hc?.active) return null;
   const isHigh = hc.risk_level === 'HIGH';
-  const riskColor = isHigh ? '#B71C1C' : '#E65100';
+  const riskColor = isHigh ? THEME.colors.dangerDark : THEME.colors.warning;
   return (
-    <View style={[hcS.card, { borderColor: isHigh ? '#EF9A9A' : '#FFB74D' }]} data-testid="high-constraint-display">
+    <View style={[hcS.card, { borderColor: isHigh ? THEME.colors.dangerBorder : THEME.colors.warningBorder }]} data-testid="high-constraint-display">
       <View style={[hcS.badge, { backgroundColor: riskColor }]}>
-        <Ionicons name="warning" size={14} color="#FFF" />
+        <Ionicons name="warning" size={14} color={THEME.colors.textInverse} />
         <Text style={hcS.badgeText}>High Constraint Mode — {hc.risk_level} Risk</Text>
       </View>
       <View style={hcS.region}>
-        <Ionicons name="locate" size={16} color="#37474F" />
+        <Ionicons name="locate" size={16} color={THEME.colors.textBody} />
         <Text style={hcS.regionText}>
           {hc.region?.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
           {hc.anatomical_constraint ? ` (${hc.anatomical_constraint.replace(/_/g, ' ')})` : ''}
@@ -1519,34 +1520,34 @@ function HighConstraintDisplay({ hc }: { hc: any }) {
 }
 
 const hcS = StyleSheet.create({
-  card: { borderRadius: 12, padding: 14, marginBottom: 14, borderWidth: 2, backgroundColor: '#FFF' },
+  card: { borderRadius: 12, padding: 14, marginBottom: 14, borderWidth: 2, backgroundColor: THEME.colors.surface },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 16, alignSelf: 'flex-start', marginBottom: 10 },
-  badgeText: { fontSize: 12, fontWeight: '700', color: '#FFF' },
-  region: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10, backgroundColor: '#F5F5F5', borderRadius: 8, padding: 8 },
-  regionText: { fontSize: 13, fontWeight: '600', color: '#37474F' },
+  badgeText: { fontSize: 12, fontWeight: '700', color: THEME.colors.textInverse },
+  region: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10, backgroundColor: THEME.colors.background, borderRadius: 8, padding: 8 },
+  regionText: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody },
   options: { marginBottom: 8 },
   option: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4 },
-  optionLabel: { fontSize: 12, fontWeight: '700', color: '#455A64', width: 80 },
-  optionValue: { fontSize: 13, color: '#37474F', flex: 1 },
+  optionLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.textBody, width: 80 },
+  optionValue: { fontSize: 13, color: THEME.colors.textBody, flex: 1 },
   recItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 3, paddingLeft: 4 },
-  recDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#1565C0' },
-  recText: { fontSize: 13, color: '#455A64' },
-  warnRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: '#FFF8E1', borderRadius: 6, padding: 8, marginTop: 4, borderLeftWidth: 3 },
-  warnText: { flex: 1, fontSize: 12, color: '#37474F', lineHeight: 16 },
+  recDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: THEME.colors.primary },
+  recText: { fontSize: 13, color: THEME.colors.textBody },
+  warnRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: THEME.colors.goldLight, borderRadius: 6, padding: 8, marginTop: 4, borderLeftWidth: 3 },
+  warnText: { flex: 1, fontSize: 12, color: THEME.colors.textBody, lineHeight: 16 },
 });
 
 // ── Narrow Ridge Treatment Protocol Display ────────────────
 function NarrowRidgeProtocol({ evaluation }: { evaluation: any }) {
   if (!evaluation || evaluation.classification === 'adequate') return null;
-  const sevColor = evaluation.severity === 'critical' ? '#B71C1C' : evaluation.severity === 'warning' ? '#E65100' : '#1565C0';
-  const sevBg = evaluation.severity === 'critical' ? '#FFEBEE' : evaluation.severity === 'warning' ? '#FFF3E0' : '#E3F2FD';
-  const sevBorder = evaluation.severity === 'critical' ? '#EF9A9A' : evaluation.severity === 'warning' ? '#FFB74D' : '#64B5F6';
+  const sevColor = evaluation.severity === 'critical' ? THEME.colors.dangerDark : evaluation.severity === 'warning' ? THEME.colors.warning : THEME.colors.primary;
+  const sevBg = evaluation.severity === 'critical' ? THEME.colors.dangerLight : evaluation.severity === 'warning' ? THEME.colors.warningLight : THEME.colors.primaryLight;
+  const sevBorder = evaluation.severity === 'critical' ? THEME.colors.dangerBorder : evaluation.severity === 'warning' ? THEME.colors.warningBorder : THEME.colors.primaryBorder;
   const sevIcon = (evaluation.severity === 'critical' ? 'close-circle' : evaluation.severity === 'warning' ? 'alert-circle' : 'information-circle') as any;
   return (
     <View style={[nrS.card, { borderColor: sevBorder }]} data-testid="treatment-protocol-display">
       <View style={nrS.header}>
         <View style={[nrS.badge, { backgroundColor: sevColor }]}>
-          <Ionicons name="medical" size={14} color="#FFF" />
+          <Ionicons name="medical" size={14} color={THEME.colors.textInverse} />
           <Text style={nrS.badgeText}>Narrow Ridge Assessment</Text>
         </View>
       </View>
@@ -1559,7 +1560,7 @@ function NarrowRidgeProtocol({ evaluation }: { evaluation: any }) {
       </View>
       {evaluation.recommendation?.implant_type && (
         <View style={nrS.row}>
-          <Ionicons name="fitness" size={16} color="#37474F" />
+          <Ionicons name="fitness" size={16} color={THEME.colors.textBody} />
           <Text style={nrS.rowLabel}>Implant Type: </Text>
           <Text style={nrS.rowValue}>{String(evaluation.recommendation.implant_type).replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}</Text>
         </View>
@@ -1577,23 +1578,23 @@ function NarrowRidgeProtocol({ evaluation }: { evaluation: any }) {
       )}
       {evaluation.recommendation?.drilling_protocol_label && (
         <View style={nrS.row}>
-          <Ionicons name="construct" size={16} color="#37474F" />
+          <Ionicons name="construct" size={16} color={THEME.colors.textBody} />
           <Text style={nrS.rowLabel}>Drilling: </Text>
           <Text style={nrS.rowValue}>{evaluation.recommendation.drilling_protocol_label}</Text>
         </View>
       )}
       {evaluation.recommendation?.label && (
         <View style={nrS.recommendBox}>
-          <Ionicons name="bulb" size={16} color="#1565C0" />
+          <Ionicons name="bulb" size={16} color={THEME.colors.primary} />
           <Text style={nrS.recommendText}>{evaluation.recommendation.label}</Text>
         </View>
       )}
       {evaluation.warnings?.length > 0 && (
         <View style={nrS.warnings}>
           {evaluation.warnings.map((w: any, i: number) => (
-            <View key={i} style={[nrS.warningRow, { borderLeftColor: w.severity === 'critical' ? '#B71C1C' : w.severity === 'high' ? '#E65100' : '#FF9800' }]}>
+            <View key={i} style={[nrS.warningRow, { borderLeftColor: w.severity === 'critical' ? THEME.colors.dangerDark : w.severity === 'high' ? THEME.colors.warning : THEME.colors.warningBorder }]}>
               <Ionicons name={w.severity === 'critical' ? 'close-circle' as any : 'alert-circle' as any} size={14}
-                color={w.severity === 'critical' ? '#B71C1C' : w.severity === 'high' ? '#E65100' : '#FF9800'} />
+                color={w.severity === 'critical' ? THEME.colors.dangerDark : w.severity === 'high' ? THEME.colors.warning : THEME.colors.warning} />
               <Text style={nrS.warningText}>{w.message}</Text>
             </View>
           ))}
@@ -1607,12 +1608,12 @@ function RidgeClassIndicator({ width }: { width: string }) {
   const w = parseFloat(width);
   if (!w || w <= 0) return null;
   const cls = w >= 6
-    ? { label: 'Adequate Ridge Width', icon: 'checkmark-circle' as any, color: '#2E7D32', bgColor: '#E8F5E9', borderColor: '#66BB6A' }
+    ? { label: 'Adequate Ridge Width', icon: 'checkmark-circle' as any, color: THEME.colors.success, bgColor: THEME.colors.successLight, borderColor: THEME.colors.successBorder }
     : w >= 4.5
-    ? { label: 'Mildly Narrow Ridge', icon: 'information-circle' as any, color: '#1565C0', bgColor: '#E3F2FD', borderColor: '#64B5F6' }
+    ? { label: 'Mildly Narrow Ridge', icon: 'information-circle' as any, color: THEME.colors.primary, bgColor: THEME.colors.primaryLight, borderColor: THEME.colors.primaryBorder }
     : w >= 3
-    ? { label: 'Moderately Narrow Ridge', icon: 'alert-circle' as any, color: '#E65100', bgColor: '#FFF3E0', borderColor: '#FFB74D' }
-    : { label: 'Severely Narrow Ridge — Augmentation Required', icon: 'close-circle' as any, color: '#B71C1C', bgColor: '#FFEBEE', borderColor: '#EF9A9A' };
+    ? { label: 'Moderately Narrow Ridge', icon: 'alert-circle' as any, color: THEME.colors.warning, bgColor: THEME.colors.warningLight, borderColor: THEME.colors.warningBorder }
+    : { label: 'Severely Narrow Ridge — Augmentation Required', icon: 'close-circle' as any, color: THEME.colors.dangerDark, bgColor: THEME.colors.dangerLight, borderColor: THEME.colors.dangerBorder };
   return (
     <View style={[nrS.ridgeBanner, { backgroundColor: cls.bgColor, borderColor: cls.borderColor }]} data-testid="ridge-classification-indicator">
       <Ionicons name={cls.icon} size={18} color={cls.color} />
@@ -1625,234 +1626,234 @@ function RidgeClassIndicator({ width }: { width: string }) {
 }
 
 const nrS = StyleSheet.create({
-  card: { borderRadius: 12, padding: 14, marginBottom: 14, borderWidth: 1.5, backgroundColor: '#FFF' },
+  card: { borderRadius: 12, padding: 14, marginBottom: 14, borderWidth: 1.5, backgroundColor: THEME.colors.surface },
   header: { marginBottom: 10 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 16, alignSelf: 'flex-start' },
-  badgeText: { fontSize: 12, fontWeight: '700', color: '#FFF' },
+  badgeText: { fontSize: 12, fontWeight: '700', color: THEME.colors.textInverse },
   classRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 8, padding: 10, marginBottom: 10 },
   classLabel: { fontSize: 14, fontWeight: '700' },
-  classSub: { fontSize: 12, color: '#666', marginTop: 1 },
+  classSub: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, paddingHorizontal: 4 },
-  rowLabel: { fontSize: 13, fontWeight: '600', color: '#37474F' },
-  rowValue: { fontSize: 13, color: '#455A64', flex: 1 },
+  rowLabel: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody },
+  rowValue: { fontSize: 13, color: THEME.colors.textBody, flex: 1 },
   section: { marginTop: 6, paddingLeft: 4, marginBottom: 6 },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: '#37474F', marginBottom: 6 },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 6 },
   protocolItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 3 },
-  protocolDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#1565C0' },
-  protocolItemText: { fontSize: 13, color: '#455A64' },
-  recommendBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#E3F2FD', borderRadius: 8, padding: 10, marginTop: 8 },
-  recommendText: { flex: 1, fontSize: 12, color: '#1565C0', fontWeight: '600', lineHeight: 17 },
+  protocolDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: THEME.colors.primary },
+  protocolItemText: { fontSize: 13, color: THEME.colors.textBody },
+  recommendBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: THEME.colors.primaryLight, borderRadius: 8, padding: 10, marginTop: 8 },
+  recommendText: { flex: 1, fontSize: 12, color: THEME.colors.primary, fontWeight: '600', lineHeight: 17 },
   warnings: { marginTop: 8 },
-  warningRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: '#FFF8E1', borderRadius: 6, padding: 8, marginBottom: 4, borderLeftWidth: 3 },
-  warningText: { flex: 1, fontSize: 12, color: '#37474F', lineHeight: 16 },
-  blockedCard: { alignItems: 'center', justifyContent: 'center' as const, backgroundColor: '#FFEBEE', borderRadius: 16, padding: 30, marginVertical: 20, borderWidth: 1.5, borderColor: '#EF9A9A', gap: 12 },
-  blockedTitle: { fontSize: 18, fontWeight: '700', color: '#B71C1C' },
-  blockedText: { fontSize: 14, color: '#5D4037', textAlign: 'center' as const, lineHeight: 20 },
+  warningRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: THEME.colors.goldLight, borderRadius: 6, padding: 8, marginBottom: 4, borderLeftWidth: 3 },
+  warningText: { flex: 1, fontSize: 12, color: THEME.colors.textBody, lineHeight: 16 },
+  blockedCard: { alignItems: 'center', justifyContent: 'center' as const, backgroundColor: THEME.colors.dangerLight, borderRadius: 16, padding: 30, marginVertical: 20, borderWidth: 1.5, borderColor: THEME.colors.dangerBorder, gap: 12 },
+  blockedTitle: { fontSize: 18, fontWeight: '700', color: THEME.colors.dangerDark },
+  blockedText: { fontSize: 14, color: THEME.colors.brown, textAlign: 'center' as const, lineHeight: 20 },
   ridgeBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 10, padding: 12, marginTop: 10, borderWidth: 1 },
   ridgeLabel: { fontSize: 13, fontWeight: '700' },
-  ridgeSubtext: { fontSize: 12, color: '#666', marginTop: 2 },
-  noNarrowWarning: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFF3E0', borderRadius: 10, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: '#FFB74D' },
-  noNarrowWarningText: { flex: 1, fontSize: 12, color: '#E65100', fontWeight: '600', lineHeight: 17 },
+  ridgeSubtext: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
+  noNarrowWarning: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: THEME.colors.warningLight, borderRadius: 10, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: THEME.colors.warningBorder },
+  noNarrowWarningText: { flex: 1, fontSize: 12, color: THEME.colors.warning, fontWeight: '600', lineHeight: 17 },
 });
 
 // ── Styles ─────────────────────────────────────────────────
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5FAFF' },
+  container: { flex: 1, backgroundColor: THEME.colors.primarySubtle },
   scroll: { padding: 16, paddingBottom: 40 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
-  centerText: { fontSize: 15, color: '#546E7A' },
-  errText: { fontSize: 14, color: '#D32F2F', textAlign: 'center', marginTop: 8 },
+  centerText: { fontSize: 15, color: THEME.colors.textSecondary },
+  errText: { fontSize: 14, color: THEME.colors.danger, textAlign: 'center', marginTop: 8 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
-  headerTitle: { fontSize: 22, fontWeight: '700', color: '#263238' },
+  headerTitle: { fontSize: 22, fontWeight: '700', color: THEME.colors.text },
 
   // Tab bar
-  tabBar: { flexDirection: 'row', backgroundColor: '#ECEFF1', borderRadius: 12, padding: 4, marginBottom: 16 },
+  tabBar: { flexDirection: 'row', backgroundColor: THEME.colors.surfaceMuted, borderRadius: 12, padding: 4, marginBottom: 16 },
   tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 10 },
-  tabActive: { backgroundColor: '#1E88E5' },
-  tabText: { fontSize: 14, fontWeight: '600', color: '#546E7A' },
-  tabTextActive: { color: '#FFF' },
+  tabActive: { backgroundColor: THEME.colors.primary },
+  tabText: { fontSize: 14, fontWeight: '600', color: THEME.colors.textSecondary },
+  tabTextActive: { color: THEME.colors.textInverse },
 
   // Cards
-  card: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginBottom: 14, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 3 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, marginBottom: 14, shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 3 },
   cardOff: { opacity: 0.45 },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: '#263238', marginBottom: 12 },
-  subLabel: { fontSize: 12, color: '#78909C', marginBottom: 8 },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.text, marginBottom: 12 },
+  subLabel: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 8 },
 
   // FDI
   jawRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   quadrant: { alignItems: 'center' },
   teethRow: { flexDirection: 'row', alignItems: 'center' },
-  midline: { width: 2, height: 40, backgroundColor: '#CFD8DC', marginHorizontal: 2, borderRadius: 1 },
-  jawDivider: { height: 1, backgroundColor: '#ECEFF1', marginVertical: 8 },
-  jawLabel: { fontSize: 12, fontWeight: '600', color: '#546E7A', marginBottom: 6, textAlign: 'center' },
+  midline: { width: 2, height: 40, backgroundColor: THEME.colors.borderStrong, marginHorizontal: 2, borderRadius: 1 },
+  jawDivider: { height: 1, backgroundColor: THEME.colors.surfaceMuted, marginVertical: 8 },
+  jawLabel: { fontSize: 12, fontWeight: '600', color: THEME.colors.textSecondary, marginBottom: 6, textAlign: 'center' },
 
   // Tooth rec
-  toothRecBox: { backgroundColor: '#E3F2FD', borderRadius: 10, padding: 12, marginTop: 10 },
+  toothRecBox: { backgroundColor: THEME.colors.primaryLight, borderRadius: 10, padding: 12, marginTop: 10 },
   toothRecHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
-  toothRecTitle: { fontSize: 13, fontWeight: '700', color: '#1565C0' },
+  toothRecTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.primary },
   toothRecRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 },
-  toothRecLabel: { fontSize: 12, color: '#37474F' },
-  toothRecVal: { fontSize: 12, fontWeight: '600', color: '#1565C0' },
+  toothRecLabel: { fontSize: 12, color: THEME.colors.textBody },
+  toothRecVal: { fontSize: 12, fontWeight: '600', color: THEME.colors.primary },
 
   // Dropdown
-  dropdown: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#D0D7DE', borderRadius: 12, padding: 14, backgroundColor: '#FAFAFA', gap: 10 },
-  ddText: { flex: 1, fontSize: 14, color: '#263238', fontWeight: '500' },
-  ddPlaceholder: { flex: 1, fontSize: 14, color: '#90A4AE' },
+  dropdown: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 12, padding: 14, backgroundColor: THEME.colors.surfaceSubtle, gap: 10 },
+  ddText: { flex: 1, fontSize: 14, color: THEME.colors.text, fontWeight: '500' },
+  ddPlaceholder: { flex: 1, fontSize: 14, color: THEME.colors.textMuted },
   brandSiblingChip: {
-    backgroundColor: '#E1F5FE',
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderWidth: 1,
-    borderColor: '#81D4FA',
+    borderColor: THEME.colors.primaryBorder,
   },
-  brandSiblingChipText: { fontSize: 11, fontWeight: '700', color: '#0277BD', letterSpacing: 0.3 },
-  indBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 10, backgroundColor: '#E8EAF6', borderRadius: 8, padding: 10 },
-  indText: { flex: 1, fontSize: 12, color: '#1A237E', fontStyle: 'italic', lineHeight: 16 },
+  brandSiblingChipText: { fontSize: 11, fontWeight: '700', color: THEME.colors.primary, letterSpacing: 0.3 },
+  indBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 10, backgroundColor: THEME.colors.primaryLight, borderRadius: 8, padding: 10 },
+  indText: { flex: 1, fontSize: 12, color: THEME.colors.primaryDark, fontStyle: 'italic', lineHeight: 16 },
 
   // Modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '80%', paddingBottom: 30, flex: 0 },
+  modalContent: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '80%', paddingBottom: 30, flex: 0 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 18 },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#263238' },
-  modalDiv: { height: 1, backgroundColor: '#F0F0F0' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginVertical: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#F5F5F5', borderRadius: 10, gap: 8 },
-  searchInput: { flex: 1, fontSize: 15, color: '#263238' },
+  modalTitle: { fontSize: 18, fontWeight: '700', color: THEME.colors.text },
+  modalDiv: { height: 1, backgroundColor: THEME.colors.surfaceMuted },
+  searchBar: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginVertical: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: THEME.colors.background, borderRadius: 10, gap: 8 },
+  searchInput: { flex: 1, fontSize: 15, color: THEME.colors.text },
   modalScroll: { paddingHorizontal: 8, flexGrow: 1 },
-  ddItem: { flexDirection: 'row', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: '#F0F0F0', marginHorizontal: 8, borderRadius: 8 },
-  ddItemActive: { backgroundColor: '#E3F2FD' },
-  ddItemRestricted: { backgroundColor: '#FAFAFA', opacity: 0.6 },
-  ddItemTitle: { fontSize: 14, fontWeight: '600', color: '#263238' },
-  ddItemInd: { fontSize: 12, color: '#1565C0', marginTop: 2, fontStyle: 'italic' },
-  ddItemSizes: { fontSize: 12, color: '#78909C', marginTop: 2 },
-  restrictBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, backgroundColor: '#FFEBEE', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, alignSelf: 'flex-start' },
-  restrictText: { fontSize: 12, color: '#E53935', fontWeight: '600' },
+  ddItem: { flexDirection: 'row', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, marginHorizontal: 8, borderRadius: 8 },
+  ddItemActive: { backgroundColor: THEME.colors.primaryLight },
+  ddItemRestricted: { backgroundColor: THEME.colors.surfaceSubtle, opacity: 0.6 },
+  ddItemTitle: { fontSize: 14, fontWeight: '600', color: THEME.colors.text },
+  ddItemInd: { fontSize: 12, color: THEME.colors.primary, marginTop: 2, fontStyle: 'italic' },
+  ddItemSizes: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  restrictBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, backgroundColor: THEME.colors.dangerLight, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, alignSelf: 'flex-start' },
+  restrictText: { fontSize: 12, color: THEME.colors.danger, fontWeight: '600' },
 
   // Procedure chips (Suggest Me)
-  procChip: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: '#E0E0E0', borderRadius: 10, marginBottom: 8, backgroundColor: '#FAFAFA' },
-  procChipActive: { borderColor: '#1E88E5', backgroundColor: '#E3F2FD' },
-  procChipText: { fontSize: 14, color: '#546E7A', flex: 1 },
-  procChipTextActive: { color: '#1565C0', fontWeight: '600' },
+  procChip: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: THEME.colors.border, borderRadius: 10, marginBottom: 8, backgroundColor: THEME.colors.surfaceSubtle },
+  procChipActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  procChipText: { fontSize: 14, color: THEME.colors.textSecondary, flex: 1 },
+  procChipTextActive: { color: THEME.colors.primary, fontWeight: '600' },
 
   // Bone type selector
   boneTypeRow: { flexDirection: 'row', gap: 10 },
-  boneTypeBtn: { flex: 1, paddingVertical: 14, borderRadius: 10, borderWidth: 1.5, borderColor: '#D0D7DE', alignItems: 'center', backgroundColor: '#FAFAFA' },
-  boneTypeBtnActive: { borderColor: '#1E88E5', backgroundColor: '#E3F2FD' },
-  boneTypeBtnText: { fontSize: 16, fontWeight: '700', color: '#90A4AE' },
-  boneTypeBtnTextActive: { color: '#1E88E5' },
+  boneTypeBtn: { flex: 1, paddingVertical: 14, borderRadius: 10, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, alignItems: 'center', backgroundColor: THEME.colors.surfaceSubtle },
+  boneTypeBtnActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  boneTypeBtnText: { fontSize: 16, fontWeight: '700', color: THEME.colors.textMuted },
+  boneTypeBtnTextActive: { color: THEME.colors.primary },
 
   // Inputs
-  inputLabel: { fontSize: 13, fontWeight: '600', color: '#546E7A', marginBottom: 6, marginTop: 10 },
-  inputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#D0D7DE', borderRadius: 12, padding: 12, backgroundColor: '#FAFAFA', gap: 8 },
-  measureInput: { flex: 1, fontSize: 16, color: '#263238', fontWeight: '500' },
-  unit: { fontSize: 14, color: '#90A4AE', fontWeight: '500' },
+  inputLabel: { fontSize: 13, fontWeight: '600', color: THEME.colors.textSecondary, marginBottom: 6, marginTop: 10 },
+  inputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 12, padding: 12, backgroundColor: THEME.colors.surfaceSubtle, gap: 8 },
+  measureInput: { flex: 1, fontSize: 16, color: THEME.colors.text, fontWeight: '500' },
+  unit: { fontSize: 14, color: THEME.colors.textMuted, fontWeight: '500' },
 
   // Buttons
-  primaryBtn: { flexDirection: 'row', backgroundColor: '#1E88E5', borderRadius: 12, padding: 14, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 16 },
-  suggestBtn: { flexDirection: 'row', backgroundColor: '#7B1FA2', borderRadius: 12, padding: 14, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 16 },
+  primaryBtn: { flexDirection: 'row', backgroundColor: THEME.colors.primary, borderRadius: 12, padding: 14, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 16 },
+  suggestBtn: { flexDirection: 'row', backgroundColor: THEME.colors.purple, borderRadius: 12, padding: 14, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 16 },
   btnOff: { opacity: 0.4 },
-  primaryBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  primaryBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
 
   // Summary
-  summaryBox: { backgroundColor: '#F5F5F5', borderRadius: 10, padding: 12, marginBottom: 14 },
+  summaryBox: { backgroundColor: THEME.colors.background, borderRadius: 10, padding: 12, marginBottom: 14 },
   sumRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  sumLabel: { fontSize: 13, color: '#546E7A' },
-  sumVal: { fontSize: 13, fontWeight: '600', color: '#263238', flexShrink: 1, textAlign: 'right' },
+  sumLabel: { fontSize: 13, color: THEME.colors.textSecondary },
+  sumVal: { fontSize: 13, fontWeight: '600', color: THEME.colors.text, flexShrink: 1, textAlign: 'right' },
 
   // Indication in result
-  indResultBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: '#E8EAF6', borderRadius: 8, padding: 10, marginBottom: 14 },
-  indResultText: { flex: 1, fontSize: 12, color: '#1A237E', fontStyle: 'italic', lineHeight: 16 },
+  indResultBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: THEME.colors.primaryLight, borderRadius: 8, padding: 10, marginBottom: 14 },
+  indResultText: { flex: 1, fontSize: 12, color: THEME.colors.primaryDark, fontStyle: 'italic', lineHeight: 16 },
 
   // Recommended
-  recTitle: { fontSize: 15, fontWeight: '700', color: '#2E7D32', marginBottom: 8 },
-  impCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F1F8E9', borderRadius: 10, padding: 12, marginBottom: 8, gap: 10, borderWidth: 1.5, borderColor: 'transparent' },
-  impCardSelected: { borderColor: '#1565C0', backgroundColor: '#E3F2FD' },
-  impSys: { fontSize: 14, fontWeight: '600', color: '#263238', marginBottom: 6 },
+  recTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.success, marginBottom: 8 },
+  impCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.successLight, borderRadius: 10, padding: 12, marginBottom: 8, gap: 10, borderWidth: 1.5, borderColor: 'transparent' },
+  impCardSelected: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  impSys: { fontSize: 14, fontWeight: '600', color: THEME.colors.text, marginBottom: 6 },
   impSpecs: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  specBadge: { backgroundColor: '#C8E6C9', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 4 },
-  specText: { fontSize: 12, fontWeight: '600', color: '#2E7D32' },
-  noMatch: { flexDirection: 'row', gap: 8, backgroundColor: '#FFF8E1', borderRadius: 10, padding: 14, alignItems: 'center', marginBottom: 14 },
-  noMatchText: { flex: 1, fontSize: 13, color: '#F57F17' },
+  specBadge: { backgroundColor: THEME.colors.successBorder, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 4 },
+  specText: { fontSize: 12, fontWeight: '600', color: THEME.colors.success },
+  noMatch: { flexDirection: 'row', gap: 8, backgroundColor: THEME.colors.goldLight, borderRadius: 10, padding: 14, alignItems: 'center', marginBottom: 14 },
+  noMatchText: { flex: 1, fontSize: 13, color: THEME.colors.gold },
 
   // Guidance
-  guidanceBox: { backgroundColor: '#E3F2FD', borderRadius: 10, padding: 14, marginBottom: 12 },
-  guidanceTitle: { fontSize: 13, fontWeight: '700', color: '#1565C0', marginBottom: 8 },
+  guidanceBox: { backgroundColor: THEME.colors.primaryLight, borderRadius: 10, padding: 14, marginBottom: 12 },
+  guidanceTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.primary, marginBottom: 8 },
   guidRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  guidLabel: { fontSize: 13, color: '#37474F' },
-  guidVal: { fontSize: 13, fontWeight: '600', color: '#1565C0' },
-  safetyBox: { flexDirection: 'row', gap: 6, backgroundColor: '#FFF3E0', borderRadius: 8, padding: 8, marginTop: 8, alignItems: 'flex-start' },
-  safetyText: { flex: 1, fontSize: 12, color: '#E65100', lineHeight: 16 },
+  guidLabel: { fontSize: 13, color: THEME.colors.textBody },
+  guidVal: { fontSize: 13, fontWeight: '600', color: THEME.colors.primary },
+  safetyBox: { flexDirection: 'row', gap: 6, backgroundColor: THEME.colors.warningLight, borderRadius: 8, padding: 8, marginTop: 8, alignItems: 'flex-start' },
+  safetyText: { flex: 1, fontSize: 12, color: THEME.colors.warning, lineHeight: 16 },
 
   // Warnings
-  warningBox: { flexDirection: 'row', gap: 8, backgroundColor: '#FFF3E0', borderRadius: 10, padding: 12, marginBottom: 14, alignItems: 'flex-start' },
-  warningText: { fontSize: 13, color: '#E65100', lineHeight: 18 },
+  warningBox: { flexDirection: 'row', gap: 8, backgroundColor: THEME.colors.warningLight, borderRadius: 10, padding: 12, marginBottom: 14, alignItems: 'flex-start' },
+  warningText: { fontSize: 13, color: THEME.colors.warning, lineHeight: 18 },
 
   // All Options
-  allOptTitle: { fontSize: 14, fontWeight: '700', color: '#263238', marginBottom: 8 },
-  impRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
-  impRowMatch: { backgroundColor: '#F1F8E9' },
-  impRowText: { fontSize: 14, color: '#37474F' },
+  allOptTitle: { fontSize: 14, fontWeight: '700', color: THEME.colors.text, marginBottom: 8 },
+  impRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  impRowMatch: { backgroundColor: THEME.colors.successLight },
+  impRowText: { fontSize: 14, color: THEME.colors.textBody },
 
   // Suggest Me result system cards
-  sugSysCard: { backgroundColor: '#F1F8E9', borderRadius: 12, padding: 14, marginBottom: 10, flexDirection: 'row', alignItems: 'stretch', gap: 10 },
+  sugSysCard: { backgroundColor: THEME.colors.successLight, borderRadius: 12, padding: 14, marginBottom: 10, flexDirection: 'row', alignItems: 'stretch', gap: 10 },
   sugSysHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
-  sugSysName: { fontSize: 14, fontWeight: '700', color: '#263238', flex: 1 },
-  sugSysInd: { fontSize: 12, color: '#1565C0', fontStyle: 'italic', marginBottom: 6, marginLeft: 28 },
+  sugSysName: { fontSize: 14, fontWeight: '700', color: THEME.colors.text, flex: 1 },
+  sugSysInd: { fontSize: 12, color: THEME.colors.primary, fontStyle: 'italic', marginBottom: 6, marginLeft: 28 },
   sugSysSizes: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginLeft: 28 },
-  sugSizeBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#C8E6C9', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1.5, borderColor: 'transparent' },
-  sugSizeBadgeSelected: { borderColor: '#0D47A1', backgroundColor: '#BBDEFB' },
-  sugSizeText: { fontSize: 12, fontWeight: '600', color: '#2E7D32' },
+  sugSizeBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: THEME.colors.successBorder, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1.5, borderColor: 'transparent' },
+  sugSizeBadgeSelected: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryBorder },
+  sugSizeText: { fontSize: 12, fontWeight: '600', color: THEME.colors.success },
 
   // Actions
   actions: { marginTop: 16, gap: 10 },
-  copyBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 14, backgroundColor: '#43A047', borderRadius: 12 },
-  copyBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
-  resetBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 12, borderWidth: 1, borderColor: '#1E88E5', borderRadius: 10 },
-  resetBtnText: { fontSize: 14, fontWeight: '600', color: '#1E88E5' },
+  copyBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 14, backgroundColor: THEME.colors.success, borderRadius: 12 },
+  copyBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
+  resetBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 12, borderWidth: 1, borderColor: THEME.colors.primary, borderRadius: 10 },
+  resetBtnText: { fontSize: 14, fontWeight: '600', color: THEME.colors.primary },
 
   // Risk Calculator
   riskHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
-  riskHeaderTitle: { fontSize: 16, fontWeight: '700', color: '#283593' },
-  riskSubLabel: { fontSize: 12, color: '#78909C', marginBottom: 12, fontStyle: 'italic' },
-  riskProcChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: '#E0E0E0', borderRadius: 10, marginBottom: 6, backgroundColor: '#FAFAFA' },
-  riskProcChipActive: { borderColor: '#5C6BC0', backgroundColor: '#E8EAF6' },
-  riskProcText: { fontSize: 13, color: '#546E7A', flex: 1 },
-  riskProcTextActive: { color: '#283593', fontWeight: '600' },
-  riskCalcBtn: { flexDirection: 'row', backgroundColor: '#5C6BC0', borderRadius: 12, padding: 14, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14 },
+  riskHeaderTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.primaryDark },
+  riskSubLabel: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 12, fontStyle: 'italic' },
+  riskProcChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: THEME.colors.border, borderRadius: 10, marginBottom: 6, backgroundColor: THEME.colors.surfaceSubtle },
+  riskProcChipActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  riskProcText: { fontSize: 13, color: THEME.colors.textSecondary, flex: 1 },
+  riskProcTextActive: { color: THEME.colors.primaryDark, fontWeight: '600' },
+  riskCalcBtn: { flexDirection: 'row', backgroundColor: THEME.colors.primary, borderRadius: 12, padding: 14, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14 },
   riskLevelBox: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderRadius: 12, padding: 14, marginBottom: 14 },
   riskLevelText: { fontSize: 18, fontWeight: '800' },
-  riskScoreText: { fontSize: 13, color: '#546E7A', marginTop: 2 },
+  riskScoreText: { fontSize: 13, color: THEME.colors.textSecondary, marginTop: 2 },
   riskMeter: { marginBottom: 16 },
-  riskMeterTrack: { height: 10, backgroundColor: '#ECEFF1', borderRadius: 5, overflow: 'hidden' },
+  riskMeterTrack: { height: 10, backgroundColor: THEME.colors.surfaceMuted, borderRadius: 5, overflow: 'hidden' },
   riskMeterFill: { height: '100%', borderRadius: 5 },
   riskMeterLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
   riskMeterLabel: { fontSize: 12, fontWeight: '600' },
-  riskTable: { backgroundColor: '#FAFAFA', borderRadius: 10, overflow: 'hidden', marginBottom: 14 },
-  riskTableHeader: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#ECEFF1', paddingVertical: 8, paddingHorizontal: 12 },
-  riskTableHCol: { flex: 1, fontSize: 12, fontWeight: '700', color: '#37474F' },
-  riskTableRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  riskTableCell: { fontSize: 13, fontWeight: '600', color: '#263238' },
-  riskTableDetail: { fontSize: 12, color: '#90A4AE', marginTop: 1 },
+  riskTable: { backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 10, overflow: 'hidden', marginBottom: 14 },
+  riskTableHeader: { flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.surfaceMuted, paddingVertical: 8, paddingHorizontal: 12 },
+  riskTableHCol: { flex: 1, fontSize: 12, fontWeight: '700', color: THEME.colors.textBody },
+  riskTableRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  riskTableCell: { fontSize: 13, fontWeight: '600', color: THEME.colors.text },
+  riskTableDetail: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
   riskBadge: { flex: 1, borderRadius: 6, paddingVertical: 3, paddingHorizontal: 6, alignItems: 'center' },
   riskBadgeText: { fontSize: 11, fontWeight: '700' },
   riskTableScore: { flex: 1, fontSize: 14, fontWeight: '700', textAlign: 'center' },
-  riskActionsBox: { backgroundColor: '#FFF8E1', borderRadius: 10, padding: 12 },
-  riskActionsTitle: { fontSize: 13, fontWeight: '700', color: '#E65100', marginBottom: 8 },
+  riskActionsBox: { backgroundColor: THEME.colors.goldLight, borderRadius: 10, padding: 12 },
+  riskActionsTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.warning, marginBottom: 8 },
   riskActionRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
-  riskActionText: { fontSize: 12, color: '#BF360C', flex: 1 },
+  riskActionText: { fontSize: 12, color: THEME.colors.warning, flex: 1 },
 
   // Selection & Drilling Protocol
-  selectHint: { fontSize: 12, color: '#78909C', marginBottom: 8, fontStyle: 'italic' },
-  bestBadge: { backgroundColor: '#FFF8E1', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: '#FFD54F' },
-  bestBadgeText: { fontSize: 11, fontWeight: '700', color: '#F57F17' },
+  selectHint: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 8, fontStyle: 'italic' },
+  bestBadge: { backgroundColor: THEME.colors.goldLight, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: THEME.colors.goldBorder },
+  bestBadgeText: { fontSize: 11, fontWeight: '700', color: THEME.colors.gold },
   safetyChip: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, marginTop: 6, borderWidth: 1 },
-  safetyChipBlocked: { backgroundColor: '#FFEBEE', borderColor: '#FFCDD2' },
-  safetyChipWarn: { backgroundColor: '#FFF3E0', borderColor: '#FFE0B2' },
+  safetyChipBlocked: { backgroundColor: THEME.colors.dangerLight, borderColor: THEME.colors.dangerBorder },
+  safetyChipWarn: { backgroundColor: THEME.colors.warningLight, borderColor: THEME.colors.warningBorder },
   safetyChipText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.2 },
-  showMoreBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderWidth: 1, borderColor: '#1E88E5', borderRadius: 10, borderStyle: 'dashed', marginTop: 4 },
-  showMoreText: { fontSize: 13, fontWeight: '600', color: '#1E88E5' },
-  drillProtocolBtn: { flexDirection: 'row', backgroundColor: '#00695C', borderRadius: 12, padding: 14, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
-  drillProtocolBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
-  allOptionsNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: '#FFF3E0', borderRadius: 8, padding: 10, marginBottom: 10 },
-  allOptionsNoteText: { flex: 1, fontSize: 12, color: '#E65100', lineHeight: 16 },
+  showMoreBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderWidth: 1, borderColor: THEME.colors.primary, borderRadius: 10, borderStyle: 'dashed', marginTop: 4 },
+  showMoreText: { fontSize: 13, fontWeight: '600', color: THEME.colors.primary },
+  drillProtocolBtn: { flexDirection: 'row', backgroundColor: THEME.colors.teal, borderRadius: 12, padding: 14, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
+  drillProtocolBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
+  allOptionsNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: THEME.colors.warningLight, borderRadius: 8, padding: 10, marginBottom: 10 },
+  allOptionsNoteText: { flex: 1, fontSize: 12, color: THEME.colors.warning, lineHeight: 16 },
 });

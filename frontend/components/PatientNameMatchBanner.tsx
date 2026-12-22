@@ -4,6 +4,7 @@
  * name, nothing is linked until the clinician confirms via "Auto-fill patient
  * details"; the Cancel tab rejects the match entirely.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -37,7 +38,7 @@ export default function PatientNameMatchBanner({ lookup, name, onConfirmAutofill
   return (
     <View style={s.card} testID="name-match-banner" data-testid="name-match-banner">
       <View style={s.head}>
-        <Ionicons name="people-outline" size={21} color="#B26A00" />
+        <Ionicons name="people-outline" size={21} color={THEME.colors.warning} />
         <View style={{ flex: 1 }}>
           <Text style={s.title}>Possible Existing Patient</Text>
           <Text style={s.sub}>
@@ -57,7 +58,7 @@ export default function PatientNameMatchBanner({ lookup, name, onConfirmAutofill
               testID={`name-match-patient-${i}`}
               data-testid={`name-match-patient-${i}`}
             >
-              <Ionicons name="person-outline" size={16} color="#B26A00" />
+              <Ionicons name="person-outline" size={16} color={THEME.colors.warning} />
               <View style={{ flex: 1 }}>
                 <Text style={s.rowTitle}>Reg. No. {p.registration_number || '—'}</Text>
                 <Text style={s.rowSub}>
@@ -65,7 +66,7 @@ export default function PatientNameMatchBanner({ lookup, name, onConfirmAutofill
                   {p.cases_count} case{p.cases_count === 1 ? '' : 's'}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={15} color="#B0BEC5" />
+              <Ionicons name="chevron-forward" size={15} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
           ))}
         </>
@@ -87,13 +88,13 @@ export default function PatientNameMatchBanner({ lookup, name, onConfirmAutofill
           <View style={s.btnRow}>
             <TouchableOpacity accessibilityRole="button" style={s.fillBtn} onPress={() => onConfirmAutofill(sel)}
               testID="name-match-autofill-btn" data-testid="name-match-autofill-btn">
-              <Ionicons name="flash-outline" size={15} color="#FFF" />
+              <Ionicons name="flash-outline" size={15} color={THEME.colors.textInverse} />
               <Text style={s.fillBtnTxt}>Auto-fill patient details</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={s.ghostBtn} onPress={() => setShowCases(!showCases)}
               testID="name-match-toggle-cases" data-testid="name-match-toggle-cases">
               <Text style={s.ghostBtnTxt}>{showCases ? 'Hide cases' : 'View cases'}</Text>
-              <Ionicons name={showCases ? 'chevron-up' : 'chevron-down'} size={14} color="#B26A00" />
+              <Ionicons name={showCases ? 'chevron-up' : 'chevron-down'} size={14} color={THEME.colors.warning} />
             </TouchableOpacity>
             {patients.length > 1 && (
               <TouchableOpacity accessibilityRole="button" style={s.ghostBtn} onPress={() => { setSelectedIdx(-1); setShowCases(false); }}
@@ -120,7 +121,7 @@ export default function PatientNameMatchBanner({ lookup, name, onConfirmAutofill
                 </Text>
                 <Text style={s.rowSub}>{c.procedure_date || 'Not scheduled'} · {(STATUS_LABELS as any)[c.status] || c.status}</Text>
               </View>
-              <Ionicons name={locked ? 'lock-closed' : 'chevron-forward'} size={15} color={locked ? '#90A4AE' : '#B0BEC5'} />
+              <Ionicons name={locked ? 'lock-closed' : 'chevron-forward'} size={15} color={locked ? THEME.colors.iconMuted : THEME.colors.iconMuted} />
             </TouchableOpacity>
             {locked && lockedNoteFor === c.id && (
               <View style={s.lockedNote} testID={`name-match-locked-note-${c.id}`}>
@@ -134,7 +135,7 @@ export default function PatientNameMatchBanner({ lookup, name, onConfirmAutofill
 
       <TouchableOpacity accessibilityRole="button" style={s.cancelBtn} onPress={onCancel}
         testID="name-match-cancel-btn" data-testid="name-match-cancel-btn">
-        <Ionicons name="close-circle-outline" size={15} color="#C62828" />
+        <Ionicons name="close-circle-outline" size={15} color={THEME.colors.danger} />
         <Text style={s.cancelBtnTxt}>Cancel — different patient</Text>
       </TouchableOpacity>
     </View>
@@ -142,24 +143,24 @@ export default function PatientNameMatchBanner({ lookup, name, onConfirmAutofill
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: '#FFF7E8', borderRadius: 12, padding: 13, marginTop: 4, marginBottom: 14, borderWidth: 1, borderColor: '#FFE0A3' },
+  card: { backgroundColor: THEME.colors.goldLight, borderRadius: 12, padding: 13, marginTop: 4, marginBottom: 14, borderWidth: 1, borderColor: THEME.colors.goldBorder },
   head: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  title: { fontSize: 14, fontWeight: '800', color: '#B26A00' },
-  sub: { fontSize: 12, color: '#5D4037', marginTop: 1.5 },
-  note: { fontSize: 12, color: '#795548', marginTop: 8, lineHeight: 16 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFF', borderRadius: 10, padding: 10, marginTop: 8, borderWidth: 1, borderColor: '#F5E3BC' },
-  selBox: { backgroundColor: '#FFF', borderRadius: 10, padding: 10, marginTop: 10, borderWidth: 1, borderColor: '#F5E3BC' },
-  rowTitle: { fontSize: 12.5, fontWeight: '700', color: '#37474F' },
-  rowSub: { fontSize: 12, color: '#8D6E63', marginTop: 2 },
+  title: { fontSize: 14, fontWeight: '800', color: THEME.colors.warning },
+  sub: { fontSize: 12, color: THEME.colors.brown, marginTop: 1.5 },
+  note: { fontSize: 12, color: THEME.colors.brown, marginTop: 8, lineHeight: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 10, marginTop: 8, borderWidth: 1, borderColor: THEME.colors.goldBorder },
+  selBox: { backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 10, marginTop: 10, borderWidth: 1, borderColor: THEME.colors.goldBorder },
+  rowTitle: { fontSize: 12.5, fontWeight: '700', color: THEME.colors.textBody },
+  rowSub: { fontSize: 12, color: THEME.colors.brown, marginTop: 2 },
   btnRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' },
-  fillBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#EF6C00', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  fillBtnTxt: { color: '#FFF', fontSize: 12.5, fontWeight: '700' },
+  fillBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.warning, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  fillBtnTxt: { color: THEME.colors.textInverse, fontSize: 12.5, fontWeight: '700' },
   ghostBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 8 },
-  ghostBtnTxt: { color: '#B26A00', fontSize: 12.5, fontWeight: '700' },
-  numBubble: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#EF6C00', alignItems: 'center', justifyContent: 'center' },
-  numTxt: { color: '#FFF', fontSize: 12, fontWeight: '800' },
-  cancelBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 11, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: '#EF9A9A', backgroundColor: '#FFF' },
-  cancelBtnTxt: { color: '#C62828', fontSize: 12.5, fontWeight: '700' },
-  lockedNote: { backgroundColor: '#FFF', borderRadius: 8, padding: 9, marginTop: 5, borderWidth: 1, borderColor: '#FFE0A3' },
-  lockedNoteTxt: { fontSize: 12, color: '#795548', lineHeight: 16 },
+  ghostBtnTxt: { color: THEME.colors.warning, fontSize: 12.5, fontWeight: '700' },
+  numBubble: { width: 22, height: 22, borderRadius: 11, backgroundColor: THEME.colors.warning, alignItems: 'center', justifyContent: 'center' },
+  numTxt: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: '800' },
+  cancelBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 11, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.dangerBorder, backgroundColor: THEME.colors.surface },
+  cancelBtnTxt: { color: THEME.colors.danger, fontSize: 12.5, fontWeight: '700' },
+  lockedNote: { backgroundColor: THEME.colors.surface, borderRadius: 8, padding: 9, marginTop: 5, borderWidth: 1, borderColor: THEME.colors.goldBorder },
+  lockedNoteTxt: { fontSize: 12, color: THEME.colors.brown, lineHeight: 16 },
 });

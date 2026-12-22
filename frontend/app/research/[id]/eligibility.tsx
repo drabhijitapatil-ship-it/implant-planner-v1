@@ -2,6 +2,7 @@
  * Research Module — eligibility rule builder (S4) with live feasibility count.
  * Each rule = include/exclude × (query group of flat conditions | checklist item).
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TextInput, Modal, FlatList } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -124,7 +125,7 @@ export default function EligibilityEditor() {
                                   const next = multi ? (on ? arr.filter(x => x !== String(o.code)) : [...arr, String(o.code)]) : String(o.code);
                                   setConds(i, conds(r).map((x, k) => (k === ci ? { ...x, value: next } : x)));
                                 }}>
-                                <Text style={[u.pillTxt, on && { color: '#FFF' }]}>{o.label}</Text>
+                                <Text style={[u.pillTxt, on && { color: THEME.colors.textInverse }]}>{o.label}</Text>
                               </TouchableOpacity>
                             );
                           })}
@@ -204,7 +205,7 @@ function normaliseValue(c: Cond, f?: RegField) {
 
 function Feas({ n, label, color }: { n: number; label: string; color: string }) {
   return (
-    <View style={{ flex: 1, backgroundColor: '#F7F9FC', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 10, paddingVertical: 10, alignItems: 'center' }}>
       <Text style={{ fontSize: 18, fontWeight: '800', color }}>{n}</Text>
       <Text style={{ fontSize: 12, color: RC.sub, textTransform: 'uppercase' }}>{label}</Text>
     </View>
@@ -212,10 +213,10 @@ function Feas({ n, label, color }: { n: number; label: string; color: string }) 
 }
 
 const s = StyleSheet.create({
-  cond: { backgroundColor: '#F7F9FC', borderRadius: 10, padding: 10, marginTop: 8 },
-  fieldBtn: { borderWidth: 1, borderColor: RC.primary, borderRadius: 10, padding: 10, backgroundColor: '#FFF', minHeight: 44 },
+  cond: { backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 10, padding: 10, marginTop: 8 },
+  fieldBtn: { borderWidth: 1, borderColor: RC.primary, borderRadius: 10, padding: 10, backgroundColor: THEME.colors.surface, minHeight: 44 },
   fieldTxt: { fontSize: 14, fontWeight: '700', color: RC.text },
   fieldSub: { fontSize: 12, color: RC.sub, marginTop: 2 },
   addCond: { flexDirection: 'row', alignItems: 'center', marginTop: 10, minHeight: 32 },
-  regRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F3F7', backgroundColor: '#FFF' },
+  regRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, backgroundColor: THEME.colors.surface },
 });

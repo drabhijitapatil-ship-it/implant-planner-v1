@@ -4,6 +4,7 @@
 // student → mandatory reason → send for supervisor + implant-incharge
 // approval → recipient acceptance. See backend
 // /procedures/{id}/transfer/request and /transfer/eligible-students.
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Modal, View, Text, StyleSheet, Pressable, TextInput, ActivityIndicator,
@@ -91,7 +92,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
           <View style={s.headerRow}>
             <Text style={s.title}>Transfer Case</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={10} data-testid="transfer-close-btn">
-              <Ionicons name="close" size={22} color="#37474F" />
+              <Ionicons name="close" size={22} color={THEME.colors.textBody} />
             </Pressable>
           </View>
           <Text style={s.help}>
@@ -109,14 +110,14 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
             <Text style={selected ? s.dropdownValue : s.dropdownPlaceholder}>
               {selected ? selected.name : loading ? 'Loading students…' : 'Choose a student…'}
             </Text>
-            <Ionicons name={pickerOpen ? 'chevron-up' : 'chevron-down'} size={18} color="#546E7A" />
+            <Ionicons name={pickerOpen ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textSecondary} />
           </Pressable>
 
           {pickerOpen && (
             <View style={s.pickerBox}>
               <TextInput accessibilityLabel="Search student"
                 placeholder="Search student…"
-                placeholderTextColor="#90A4AE"
+                placeholderTextColor={THEME.colors.placeholder}
                 value={q}
                 onChangeText={setQ}
                 style={s.searchInput}
@@ -151,7 +152,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
           <TextInput accessibilityLabel="Reason for transfer"
             style={s.reasonInput}
             placeholder="Explain why this case is being transferred (min 10 characters)…"
-            placeholderTextColor="#90A4AE"
+            placeholderTextColor={THEME.colors.placeholder}
             multiline
             value={reason}
             onChangeText={setReason}
@@ -165,7 +166,7 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
             data-testid="transfer-submit-btn"
           >
             {submitting
-              ? <ActivityIndicator color="#fff" />
+              ? <ActivityIndicator color={THEME.colors.textInverse} />
               : <Text style={s.submitTxt}>Transfer</Text>}
           </Pressable>
         </View>
@@ -176,32 +177,32 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
 
 const s = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(15, 27, 45, 0.55)', justifyContent: 'center', padding: 16 },
-  card: { backgroundColor: '#fff', borderRadius: 16, padding: 18, gap: 8 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 16, padding: 18, gap: 8 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontSize: 18, fontWeight: '800', color: '#0D47A1' },
-  help: { fontSize: 12, color: '#546E7A', lineHeight: 17, marginBottom: 4 },
-  label: { fontSize: 12, fontWeight: '700', color: '#37474F', marginTop: 6, marginBottom: 4 },
+  title: { fontSize: 18, fontWeight: '800', color: THEME.colors.primaryDark },
+  help: { fontSize: 12, color: THEME.colors.textSecondary, lineHeight: 17, marginBottom: 4 },
+  label: { fontSize: 12, fontWeight: '700', color: THEME.colors.textBody, marginTop: 6, marginBottom: 4 },
   dropdown: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12,
+    borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12,
   },
-  dropdownValue: { color: '#0D47A1', fontWeight: '600', fontSize: 14 },
-  dropdownPlaceholder: { color: '#90A4AE', fontSize: 14 },
-  pickerBox: { marginTop: 6, borderWidth: 1, borderColor: '#ECEFF1', borderRadius: 10, backgroundColor: '#F8FAFC' },
-  searchInput: { padding: 10, fontSize: 13, color: '#263238' },
+  dropdownValue: { color: THEME.colors.primaryDark, fontWeight: '600', fontSize: 14 },
+  dropdownPlaceholder: { color: THEME.colors.textMuted, fontSize: 14 },
+  pickerBox: { marginTop: 6, borderWidth: 1, borderColor: THEME.colors.borderLight, borderRadius: 10, backgroundColor: THEME.colors.surfaceSubtle },
+  searchInput: { padding: 10, fontSize: 13, color: THEME.colors.text },
   pickerRow: { paddingHorizontal: 14, paddingVertical: 10 },
-  pickerName: { color: '#0D47A1', fontWeight: '600', fontSize: 14 },
-  pickerUser: { color: '#78909C', fontSize: 12, marginTop: 2 },
-  sep: { height: 1, backgroundColor: '#ECEFF1' },
-  empty: { textAlign: 'center', color: '#78909C', padding: 14, fontSize: 12 },
+  pickerName: { color: THEME.colors.primaryDark, fontWeight: '600', fontSize: 14 },
+  pickerUser: { color: THEME.colors.textMuted, fontSize: 12, marginTop: 2 },
+  sep: { height: 1, backgroundColor: THEME.colors.surfaceMuted },
+  empty: { textAlign: 'center', color: THEME.colors.textMuted, padding: 14, fontSize: 12 },
   reasonInput: {
-    borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, padding: 10,
-    fontSize: 13, color: '#263238', minHeight: 84, textAlignVertical: 'top',
+    borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 10,
+    fontSize: 13, color: THEME.colors.text, minHeight: 84, textAlignVertical: 'top',
   },
   submitBtn: {
-    marginTop: 14, backgroundColor: '#0D47A1', borderRadius: 10, paddingVertical: 12,
+    marginTop: 14, backgroundColor: THEME.colors.primaryDark, borderRadius: 10, paddingVertical: 12,
     alignItems: 'center',
   },
-  submitBtnDisabled: { backgroundColor: '#B0BEC5' },
-  submitTxt: { color: '#fff', fontWeight: '800', fontSize: 15 },
+  submitBtnDisabled: { backgroundColor: THEME.colors.iconMuted },
+  submitTxt: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 15 },
 });

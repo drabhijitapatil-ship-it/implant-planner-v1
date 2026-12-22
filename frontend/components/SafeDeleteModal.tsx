@@ -120,7 +120,7 @@ export default function SafeDeleteModal({
                 confirmInput.length > 0 && (isMatch ? styles.inputValid : styles.inputInvalid),
               ]}
               placeholder={`Enter "${expectedText}"`}
-              placeholderTextColor={THEME.colors.textMuted}
+              placeholderTextColor={THEME.colors.placeholder}
               value={confirmInput}
               onChangeText={setConfirmInput}
               autoCapitalize="characters"
@@ -155,10 +155,10 @@ export default function SafeDeleteModal({
               {...({ 'data-testid': 'safe-delete-confirm-btn' } as any)}
             >
               {isDeleting ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={THEME.colors.textInverse} />
               ) : (
                 <>
-                  <Ionicons name="trash-outline" size={18} color="#FFFFFF" style={{ marginRight: 6 }} />
+                  <Ionicons name="trash-outline" size={18} color={THEME.colors.textInverse} style={{ marginRight: 6 }} />
                   <Text style={styles.deleteButtonText}>Delete Case</Text>
                 </>
               )}
@@ -184,10 +184,10 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: THEME.colors.cardBackground,
+    backgroundColor: THEME.colors.surface,
     borderRadius: 18,
     padding: 24,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.25,
     shadowRadius: 20,
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
   },
   inputValid: {
     borderColor: THEME.colors.danger,
-    backgroundColor: '#FFF5F5',
+    backgroundColor: THEME.colors.background,
   },
   inputInvalid: {
     borderColor: THEME.colors.borderStrong,
@@ -309,12 +309,12 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.danger,
   },
   deleteButtonDisabled: {
-    backgroundColor: '#FCA5A5',
+    backgroundColor: THEME.colors.dangerBorder,
     opacity: 0.65,
   },
   deleteButtonText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: THEME.colors.textInverse,
   },
 });

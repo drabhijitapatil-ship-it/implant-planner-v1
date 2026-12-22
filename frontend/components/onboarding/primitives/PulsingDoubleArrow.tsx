@@ -4,6 +4,7 @@
  * stagger their pulse so the eye perceives forward motion without any flashy
  * scrolling animation. Respects reduce-motion (kept at full opacity then).
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect } from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
 import Animated, {
@@ -12,7 +13,7 @@ import Animated, {
 import { Ionicons } from '@expo/vector-icons';
 
 export default function PulsingDoubleArrow({
-  color = '#90A4AE',
+  color = THEME.colors.textMuted,
   size = 16,
   style,
   delayMs = 0,

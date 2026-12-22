@@ -15,6 +15,7 @@
  * Role gate identical to procedure-overview: student / supervisor /
  * implant_incharge / administrator only. Nurse blocked.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, TextInput, ActivityIndicator } from "react-native";
 import { TouchableOpacity } from "@/components/Touchable";
@@ -80,6 +81,9 @@ const SECTIONS: {
   { key: "export", label: "Research Export", icon: "download-outline" },
 ];
 
+// Five-step survival scale; each step must stay visibly different.
+const SURVIVAL_COLORS = { none: "#ECEFF1", from95: "#2E7D32", from85: "#7CB342", from70: "#FDD835", from50: "#FB8C00", below50: "#C62828" };
+
 const PALETTE = [
   "#1E88E5",
   "#43A047",
@@ -111,15 +115,15 @@ export default function AdvancedAnalyticsHub() {
   if (authLoading) {
     return (
       <SafeAreaView style={s.center}>
-        <ActivityIndicator size="large" color="#1E88E5" />
+        <ActivityIndicator size="large" color={THEME.colors.primary} />
       </SafeAreaView>
     );
   }
   if (!canAccess) {
     return (
       <SafeAreaView style={s.center}>
-        <Ionicons name="lock-closed" size={44} color="#B0BEC5" />
-        <Text style={{ marginTop: 12, color: "#546E7A" }}>
+        <Ionicons name="lock-closed" size={44} color={THEME.colors.iconMuted} />
+        <Text style={{ marginTop: 12, color: THEME.colors.textSecondary }}>
           Advanced Analytics not available for your role.
         </Text>
       </SafeAreaView>
@@ -134,7 +138,7 @@ export default function AdvancedAnalyticsHub() {
           style={s.headerIcon}
           testID="adv-analytics-back"
         >
-          <Ionicons name="chevron-back" size={22} color="#1A2332" />
+          <Ionicons name="chevron-back" size={22} color={THEME.colors.text} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text accessibilityRole="header" style={s.headerTitle} data-testid="adv-analytics-title">
@@ -143,7 +147,7 @@ export default function AdvancedAnalyticsHub() {
           <Text style={s.headerSub}>Phase Analytics-2 · Phase Analytics-3</Text>
         </View>
           <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/analytics/guide')} style={s.headerIcon} testID="adv-analytics-guide" /* @ts-ignore */ data-testid="adv-analytics-guide" accessibilityLabel="Open analytics guide">
-          <Ionicons name="help-circle-outline" size={22} color="#1565C0" />
+          <Ionicons name="help-circle-outline" size={22} color={THEME.colors.primary} />
         </TouchableOpacity>
       </View>
 
@@ -171,7 +175,7 @@ export default function AdvancedAnalyticsHub() {
               <Ionicons
                 name={sec.icon}
                 size={13}
-                color={active ? "#FFF" : "#546E7A"}
+                color={active ? THEME.colors.textInverse : THEME.colors.textSecondary}
               />
               <Text
                 style={[s.tabTxt, active && s.tabTxtActive]}
@@ -212,9 +216,9 @@ export default function AdvancedAnalyticsHub() {
 
       <ScrollView contentContainerStyle={{ paddingBottom: 60 }}>
         <TouchableOpacity accessibilityRole="button" onPress={() => router.push(`/analytics/guide?tab=${section}`)} style={s.howToRow} testID="adv-how-to-read" /* @ts-ignore */ data-testid="adv-how-to-read">
-          <Ionicons name="information-circle-outline" size={16} color="#1565C0" />
+          <Ionicons name="information-circle-outline" size={16} color={THEME.colors.primary} />
           <Text style={s.howToTxt}>How to read this view</Text>
-          <Ionicons name="chevron-forward" size={14} color="#1565C0" />
+          <Ionicons name="chevron-forward" size={14} color={THEME.colors.primary} />
         </TouchableOpacity>
         {section === "km" && (
           <KaplanMeierPane fromDate={fromDate} toDate={toDate} />
@@ -360,7 +364,7 @@ function KaplanMeierPane({
                 y1={padT}
                 x2={padL}
                 y2={height - padB}
-                stroke="#CFD8DC"
+                stroke={THEME.colors.borderStrong}
                 strokeWidth="1"
               />
               <Line
@@ -368,7 +372,7 @@ function KaplanMeierPane({
                 y1={height - padB}
                 x2={width - padR}
                 y2={height - padB}
-                stroke="#CFD8DC"
+                stroke={THEME.colors.borderStrong}
                 strokeWidth="1"
               />
               {[0, 0.25, 0.5, 0.75, 1].map((v) => (
@@ -378,14 +382,14 @@ function KaplanMeierPane({
                     y1={yScale(v)}
                     x2={padL}
                     y2={yScale(v)}
-                    stroke="#78909C"
+                    stroke={THEME.colors.textMuted}
                     strokeWidth="1"
                   />
                   <SvgText
                     x={padL - 5}
                     y={yScale(v) + 3}
                     fontSize="8"
-                    fill="#78909C"
+                    fill={THEME.colors.textMuted}
                     textAnchor="end"
                   >
                     {Math.round(v * 100)}%
@@ -427,7 +431,7 @@ function KaplanMeierPane({
                 x={width / 2}
                 y={height - 5}
                 fontSize="9"
-                fill="#546E7A"
+                fill={THEME.colors.textSecondary}
                 textAnchor="middle"
               >
                 Days from placement (max {maxT}d)
@@ -462,8 +466,8 @@ function KaplanMeierPane({
                       fontWeight: "800",
                       color:
                         data.log_rank_top2.p_value < 0.05
-                          ? "#C62828"
-                          : "#546E7A",
+                          ? THEME.colors.danger
+                          : THEME.colors.textSecondary,
                     },
                   ]}
                 >
@@ -538,7 +542,7 @@ function ScatterPane({
                 y1={padT}
                 x2={padL}
                 y2={height - padB}
-                stroke="#CFD8DC"
+                stroke={THEME.colors.borderStrong}
                 strokeWidth="1"
               />
               <Line
@@ -546,7 +550,7 @@ function ScatterPane({
                 y1={height - padB}
                 x2={width - padR}
                 y2={height - padB}
-                stroke="#CFD8DC"
+                stroke={THEME.colors.borderStrong}
                 strokeWidth="1"
               />
               {[0, 20, 40, 60, 80].map((v) => (
@@ -555,7 +559,7 @@ function ScatterPane({
                   x={xScale(v)}
                   y={height - padB + 12}
                   fontSize="8"
-                  fill="#78909C"
+                  fill={THEME.colors.textMuted}
                   textAnchor="middle"
                 >
                   {v}
@@ -567,7 +571,7 @@ function ScatterPane({
                   x={padL - 5}
                   y={yScale(v) + 3}
                   fontSize="8"
-                  fill="#78909C"
+                  fill={THEME.colors.textMuted}
                   textAnchor="end"
                 >
                   {v}
@@ -579,16 +583,16 @@ function ScatterPane({
                 y={yScale(80)}
                 width={xScale(45) - xScale(35)}
                 height={yScale(70) - yScale(80)}
-                fill="#E8F5E9"
-                stroke="#A5D6A7"
+                fill={THEME.colors.successBorder}
+                stroke={THEME.colors.successBorder}
                 strokeDasharray="3,3"
               />
               {/* points */}
               {data.points.slice(0, 400).map((p: any, idx: number) => {
                 const color =
                   p.status === "Failed" || p.status === "Replaced"
-                    ? "#C62828"
-                    : "#43A047";
+                    ? THEME.colors.danger
+                    : THEME.colors.success;
                 return (
                   <Circle
                     key={idx}
@@ -604,7 +608,7 @@ function ScatterPane({
                 x={width / 2}
                 y={height - 5}
                 fontSize="9"
-                fill="#546E7A"
+                fill={THEME.colors.textSecondary}
                 textAnchor="middle"
               >
                 Insertion Torque (Ncm)
@@ -613,7 +617,7 @@ function ScatterPane({
                 x={12}
                 y={height / 2}
                 fontSize="9"
-                fill="#546E7A"
+                fill={THEME.colors.textSecondary}
                 textAnchor="middle"
                 transform={`rotate(-90 12 ${height / 2})`}
               >
@@ -677,12 +681,12 @@ function HeatmapPane({
   }, [fromDate, toDate]);
 
   const cellColor = (surv: number | null) => {
-    if (surv === null) return "#ECEFF1";
-    if (surv >= 95) return "#2E7D32";
-    if (surv >= 85) return "#7CB342";
-    if (surv >= 70) return "#FDD835";
-    if (surv >= 50) return "#FB8C00";
-    return "#C62828";
+    if (surv === null) return SURVIVAL_COLORS.none;
+    if (surv >= 95) return SURVIVAL_COLORS.from95;
+    if (surv >= 85) return SURVIVAL_COLORS.from85;
+    if (surv >= 70) return SURVIVAL_COLORS.from70;
+    if (surv >= 50) return SURVIVAL_COLORS.from50;
+    return SURVIVAL_COLORS.below50;
   };
 
   return (
@@ -905,7 +909,7 @@ function CrossTabPane({
                   <View
                     style={[
                       s.ctCell,
-                      { width: 120, backgroundColor: "#F5F7FB" },
+                      { width: 120, backgroundColor: THEME.colors.background },
                     ]}
                   >
                     <Text style={s.ctRowLbl} numberOfLines={2}>
@@ -976,17 +980,17 @@ function LearningCurvePane({ isFaculty }: { isFaculty: boolean }) {
           <View style={{ marginBottom: 8 }}>
             <TextInput accessibilityLabel="Student ID (leave blank for self)"
               placeholder="Student ID (leave blank for self)"
-              placeholderTextColor="#B0BEC5"
+              placeholderTextColor={THEME.colors.placeholder}
               value={studentId}
               onChangeText={setStudentId}
               style={{
                 borderWidth: 1,
-                borderColor: "#CFD8DC",
+                borderColor: THEME.colors.borderStrong,
                 borderRadius: 8,
                 paddingHorizontal: 10,
                 paddingVertical: 8,
                 fontSize: 12,
-                backgroundColor: "#FFF",
+                backgroundColor: THEME.colors.surface,
               }}
               testID="lc-student-id"
             />
@@ -1014,14 +1018,14 @@ function LearningCurvePane({ isFaculty }: { isFaculty: boolean }) {
                 y1={padT}
                 x2={padL}
                 y2={height - padB}
-                stroke="#CFD8DC"
+                stroke={THEME.colors.borderStrong}
               />
               <Line
                 x1={padL}
                 y1={height - padB}
                 x2={width - padR}
                 y2={height - padB}
-                stroke="#CFD8DC"
+                stroke={THEME.colors.borderStrong}
               />
               {[0, 50, 100].map((v) => (
                 <SvgText
@@ -1029,7 +1033,7 @@ function LearningCurvePane({ isFaculty }: { isFaculty: boolean }) {
                   x={padL - 5}
                   y={yScale(v) + 3}
                   fontSize="8"
-                  fill="#78909C"
+                  fill={THEME.colors.textMuted}
                   textAnchor="end"
                 >
                   {v}%
@@ -1048,16 +1052,16 @@ function LearningCurvePane({ isFaculty }: { isFaculty: boolean }) {
                   d += d ? ` L ${x} ${y}` : `M ${x} ${y}`;
                 });
                 return d ? (
-                  <Path d={d} stroke="#1E88E5" strokeWidth="2" fill="none" />
+                  <Path d={d} stroke={THEME.colors.primary} strokeWidth="2" fill="none" />
                 ) : null;
               })()}
               {series.map((row: any, i: number) => {
                 const color =
                   row.status_bucket === "completed"
-                    ? "#43A047"
+                    ? THEME.colors.success
                     : row.status_bucket === "terminated"
-                      ? "#C62828"
-                      : "#90A4AE";
+                      ? THEME.colors.danger
+                      : THEME.colors.textMuted;
                 return (
                   <Circle
                     key={i}
@@ -1072,7 +1076,7 @@ function LearningCurvePane({ isFaculty }: { isFaculty: boolean }) {
                 x={width / 2}
                 y={height - 5}
                 fontSize="9"
-                fill="#546E7A"
+                fill={THEME.colors.textSecondary}
                 textAnchor="middle"
               >
                 Case number
@@ -1258,7 +1262,7 @@ function FdiFailureArch({
     const intensity = c / maxCount;
     const size = 22 + intensity * 12;
     const bg =
-      c === 0 ? "#ECEFF1" : `rgba(198, 40, 40, ${0.3 + intensity * 0.7})`;
+      c === 0 ? THEME.colors.surfaceMuted : `rgba(198, 40, 40, ${0.3 + intensity * 0.7})`;
     return (
       <View style={{ alignItems: "center", marginHorizontal: 1 }}>
         <View
@@ -1270,16 +1274,16 @@ function FdiFailureArch({
             alignItems: "center",
             justifyContent: "center",
             borderWidth: 1,
-            borderColor: c === 0 ? "#CFD8DC" : "#C62828",
+            borderColor: c === 0 ? THEME.colors.borderStrong : THEME.colors.danger,
           }}
         >
           {c > 0 && (
-            <Text style={{ fontSize: 12, fontWeight: "800", color: "#FFF" }}>
+            <Text style={{ fontSize: 12, fontWeight: "800", color: THEME.colors.textInverse }}>
               {c}
             </Text>
           )}
         </View>
-        <Text style={{ fontSize: 12, color: "#78909C", marginTop: 2 }}>{n}</Text>
+        <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 }}>{n}</Text>
       </View>
     );
   };
@@ -1299,7 +1303,7 @@ function FdiFailureArch({
         ))}
       </View>
       <View
-        style={{ height: 1, backgroundColor: "#E1E7EF", marginVertical: 6 }}
+        style={{ height: 1, backgroundColor: THEME.colors.surfaceMuted, marginVertical: 6 }}
       />
       <View
         style={{
@@ -1390,14 +1394,14 @@ function FailurePane({
           hint="Of failed implants that were replaced, how many are currently still Active."
         >
           <View style={{ flexDirection: "row", gap: 10 }}>
-            <View style={[s.replBox, { backgroundColor: "#E8F5E9" }]}>
-              <Text style={[s.replVal, { color: "#1B5E20" }]}>
+            <View style={[s.replBox, { backgroundColor: THEME.colors.successLight }]}>
+              <Text style={[s.replVal, { color: THEME.colors.successDark }]}>
                 {data.replacement_outcomes.replacement_success_rate ?? "—"}%
               </Text>
               <Text style={s.replLbl}>Replacement success</Text>
             </View>
-            <View style={[s.replBox, { backgroundColor: "#E3F2FD" }]}>
-              <Text style={[s.replVal, { color: "#0D47A1" }]}>
+            <View style={[s.replBox, { backgroundColor: THEME.colors.primaryLight }]}>
+              <Text style={[s.replVal, { color: THEME.colors.primaryDark }]}>
                 {data.replacement_outcomes.n_currently_active}/
                 {data.replacement_outcomes.n_replaced}
               </Text>
@@ -1526,7 +1530,7 @@ function FailurePane({
               <Text style={[s.failName, { flex: 1 }]}>
                 {r.region.replace(/_/g, " ")}
               </Text>
-              <Text style={[s.failRate, { color: "#0D47A1" }]}>
+              <Text style={[s.failRate, { color: THEME.colors.primaryDark }]}>
                 {r.median ?? "—"}
               </Text>
               <Text style={[s.failN, { marginLeft: 8 }]}>
@@ -1579,12 +1583,12 @@ function BenchmarksPane({
           data.rows.map((r: any) => {
             const badgeColor =
               r.verdict === "above"
-                ? "#2E7D32"
+                ? THEME.colors.success
                 : r.verdict === "on_par"
-                  ? "#0277BD"
+                  ? THEME.colors.primary
                   : r.verdict === "below"
-                    ? "#C62828"
-                    : "#90A4AE";
+                    ? THEME.colors.danger
+                    : THEME.colors.iconMuted;
             const badgeLabel =
               r.verdict === "above"
                 ? "▲ Above"
@@ -1711,7 +1715,7 @@ function ResearchExportPane({
             onPress={downloadJson}
             style={[
               s.applyBtn,
-              { flex: 1, minWidth: 110, backgroundColor: "#2E7D32" },
+              { flex: 1, minWidth: 110, backgroundColor: THEME.colors.success },
             ]}
             testID="research-download-json"
           >
@@ -1721,7 +1725,7 @@ function ResearchExportPane({
             onPress={downloadCsv}
             style={[
               s.applyBtn,
-              { flex: 1, minWidth: 110, backgroundColor: "#0277BD" },
+              { flex: 1, minWidth: 110, backgroundColor: THEME.colors.primary },
             ]}
             testID="research-download-csv"
           >
@@ -1801,19 +1805,19 @@ function FollowUpPane({
       >
         <View style={s.bucketsRow}>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#1565C0" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.primary }]}>
               {c.completed_cases ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Completed cases</Text>
           </View>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#1B5E20" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.successDark }]}>
               {c.cases_with_followup ?? 0}
             </Text>
             <Text style={s.bucketLbl}>With ≥1 follow-up</Text>
           </View>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#00695C" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.teal }]}>
               {c.compliance_rate ?? 0}%
             </Text>
             <Text style={s.bucketLbl}>Compliance</Text>
@@ -1821,13 +1825,13 @@ function FollowUpPane({
         </View>
         <View style={[s.bucketsRow, { marginTop: 8 }]}>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#37474F" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.textBody }]}>
               {c.total_followups ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Total follow-ups</Text>
           </View>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#37474F" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.textBody }]}>
               {c.avg_days_to_first ?? "—"}
             </Text>
             <Text style={s.bucketLbl}>Avg days to first</Text>
@@ -1836,7 +1840,7 @@ function FollowUpPane({
             <Text
               style={[
                 s.bucketCount,
-                { color: (c.overdue || []).length ? "#C62828" : "#37474F" },
+                { color: (c.overdue || []).length ? THEME.colors.danger : THEME.colors.textBody },
               ]}
             >
               {(c.overdue || []).length}
@@ -1880,10 +1884,10 @@ function FollowUpPane({
                       width: `${b.survival_rate || 0}%`,
                       backgroundColor:
                         (b.survival_rate ?? 100) >= 95
-                          ? "#2E7D32"
+                          ? THEME.colors.success
                           : (b.survival_rate ?? 100) >= 85
-                            ? "#F9A825"
-                            : "#C62828",
+                            ? THEME.colors.gold
+                            : THEME.colors.danger,
                     },
                   ]}
                 />
@@ -1928,10 +1932,10 @@ function FollowUpPane({
                   {
                     color:
                       (row.mean_delta_mm ?? 0) > 1
-                        ? "#C62828"
+                        ? THEME.colors.danger
                         : (row.mean_delta_mm ?? 0) > 0
-                          ? "#F9A825"
-                          : "#2E7D32",
+                          ? THEME.colors.gold
+                          : THEME.colors.success,
                   },
                 ]}
               >
@@ -1955,7 +1959,7 @@ function FollowUpPane({
         hint="Completed cases with no follow-up in the last 6 months."
       >
         {!(c.overdue || []).length ? (
-          <Text style={{ color: "#2E7D32", fontStyle: "italic", marginTop: 4 }}>
+          <Text style={{ color: THEME.colors.success, fontStyle: "italic", marginTop: 4 }}>
             No overdue recalls — every completed case has been seen within 6
             months.
           </Text>
@@ -2018,7 +2022,7 @@ function AdherencePane({
     );
   const sum = data.summary || {};
   const rateColor = (r: number | null) =>
-    (r ?? 100) >= 90 ? "#2E7D32" : (r ?? 100) >= 70 ? "#F9A825" : "#C62828";
+    (r ?? 100) >= 90 ? THEME.colors.success : (r ?? 100) >= 70 ? THEME.colors.gold : THEME.colors.danger;
   return (
     <View style={s.pane} testID="adherence-analytics-pane">
       <SectionCard
@@ -2027,13 +2031,13 @@ function AdherencePane({
       >
         <View style={s.bucketsRow}>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#1565C0" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.primary }]}>
               {sum.comparable_cases ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Comparable cases</Text>
           </View>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#1B5E20" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.successDark }]}>
               {sum.as_planned ?? 0}
             </Text>
             <Text style={s.bucketLbl}>As planned</Text>
@@ -2042,7 +2046,7 @@ function AdherencePane({
             <Text
               style={[
                 s.bucketCount,
-                { color: sum.deviated ? "#C62828" : "#37474F" },
+                { color: sum.deviated ? THEME.colors.danger : THEME.colors.textBody },
               ]}
             >
               {sum.deviated ?? 0}
@@ -2110,7 +2114,7 @@ function AdherencePane({
         hint="Which part of the protocol deviates most often during surgery."
       >
         {!(data.deviation_fields || []).length ? (
-          <Text style={{ color: "#2E7D32", fontStyle: "italic", marginTop: 4 }}>
+          <Text style={{ color: THEME.colors.success, fontStyle: "italic", marginTop: 4 }}>
             No deviations recorded — every surgery followed its plan.
           </Text>
         ) : (
@@ -2149,10 +2153,10 @@ function AdherencePane({
                 {(row.diffs || []).map((d: any, j: number) => (
                   <Text
                     key={j}
-                    style={{ fontSize: 12, color: "#5D4037", marginTop: 1 }}
+                    style={{ fontSize: 12, color: THEME.colors.brown, marginTop: 1 }}
                   >
                     {d.field}: {d.planned} →{" "}
-                    <Text style={{ color: "#C62828", fontWeight: "700" }}>
+                    <Text style={{ color: THEME.colors.danger, fontWeight: "700" }}>
                       {d.actual}
                     </Text>
                   </Text>
@@ -2211,12 +2215,12 @@ function AugmentationPane({
   );
   const rateColor = (r: number | null) =>
     r == null
-      ? "#90A4AE"
+      ? THEME.colors.iconMuted
       : r >= 85
-        ? "#2E7D32"
+        ? THEME.colors.success
         : r >= 60
-          ? "#F9A825"
-          : "#C62828";
+          ? THEME.colors.gold
+          : THEME.colors.danger;
   const gain = (h: number | null, v: number | null) =>
     h == null && v == null
       ? "—"
@@ -2270,19 +2274,19 @@ function AugmentationPane({
       >
         <View style={s.bucketsRow}>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#5D4037" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.brown }]}>
               {sm.staged_cases ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Staged cases</Text>
           </View>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#1565C0" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.primary }]}>
               {sm.simultaneous_cases ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Simultaneous (Phase 2)</Text>
           </View>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#37474F" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.textBody }]}>
               {sm.total_rounds ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Graft rounds</Text>
@@ -2290,19 +2294,19 @@ function AugmentationPane({
         </View>
         <View style={[s.bucketsRow, { marginTop: 8 }]}>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#1B5E20" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.successDark }]}>
               {sm.success ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Successful</Text>
           </View>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#F9A825" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.gold }]}>
               {sm.partially_successful ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Partially successful</Text>
           </View>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#C62828" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.danger }]}>
               {sm.failed ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Failed</Text>
@@ -2313,7 +2317,7 @@ function AugmentationPane({
             <Text
               style={[
                 s.bucketCount,
-                { color: "#00695C", fontSize: 14, lineHeight: 20 },
+                { color: THEME.colors.teal, fontSize: 14, lineHeight: 20 },
               ]}
             >
               {gain(sm.mean_gain_h, sm.mean_gain_v)}
@@ -2321,13 +2325,13 @@ function AugmentationPane({
             <Text style={s.bucketLbl}>Mean bone gain</Text>
           </View>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#E65100" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.warning }]}>
               {sm.repeat_cases ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Repeat rounds needed</Text>
           </View>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#C62828" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.danger }]}>
               {sm.terminated_cases ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Treatment terminated</Text>
@@ -2380,7 +2384,7 @@ function AugmentationPane({
                     s.paretoBarFill,
                     {
                       width: `${(c.count / maxComp) * 100}%`,
-                      backgroundColor: "#C62828",
+                      backgroundColor: THEME.colors.danger,
                     },
                   ]}
                 />
@@ -2535,7 +2539,7 @@ function AestheticRiskPane({ fromDate, toDate }: { fromDate: string; toDate: str
   const sm = data.summary || {};
   const dist = sm.distribution || { Low: 0, Medium: 0, High: 0 };
   const GRADES: Array<'Low' | 'Medium' | 'High'> = ['Low', 'Medium', 'High'];
-  const GC: Record<string, string> = { Low: '#2E7D32', Medium: '#EF6C00', High: '#C62828' };
+  const GC: Record<string, string> = { Low: THEME.colors.success, Medium: THEME.colors.warning, High: THEME.colors.danger };
   const slug = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const anterior = sm.anterior_cases || 0;
   const monthly: any[] = data.monthly || [];
@@ -2545,7 +2549,7 @@ function AestheticRiskPane({ fromDate, toDate }: { fromDate: string; toDate: str
   const StackBar = ({ row }: { row: any }) => {
     const tot = Math.max(1, (row.Low || 0) + (row.Medium || 0) + (row.High || 0));
     return (
-      <View style={{ flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', backgroundColor: '#ECEFF1' }}>
+      <View style={{ flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', backgroundColor: THEME.colors.surfaceMuted }}>
         {GRADES.map(g => (row[g] ? <View key={g} style={{ width: `${(row[g] / tot) * 100}%`, backgroundColor: GC[g] }} /> : null))}
       </View>
     );
@@ -2555,7 +2559,7 @@ function AestheticRiskPane({ fromDate, toDate }: { fromDate: string; toDate: str
     <View style={s.pane} testID="aesthetic-analytics-pane">
       <SectionCard title="Overall aesthetic risk" hint="Phase 1 ERA — anterior-maxilla cases (FDI 11–13 / 21–23).">
         <View style={s.bucketsRow}>
-          <View style={s.bucketCard}><Text style={[s.bucketCount, { color: '#37474F' }]}>{anterior}</Text><Text style={s.bucketLbl}>Anterior cases</Text></View>
+          <View style={s.bucketCard}><Text style={[s.bucketCount, { color: THEME.colors.textBody }]}>{anterior}</Text><Text style={s.bucketLbl}>Anterior cases</Text></View>
           {GRADES.map(g => (
             <View key={g} style={s.bucketCard} testID={`era-an-dist-${g.toLowerCase()}`}>
               <Text style={[s.bucketCount, { color: GC[g] }]}>{dist[g] ?? 0}</Text>
@@ -2575,7 +2579,7 @@ function AestheticRiskPane({ fromDate, toDate }: { fromDate: string; toDate: str
                     <View style={{ height: `${(m.Medium / maxMonth) * 100}%`, backgroundColor: GC.Medium }} />
                     <View style={{ height: `${(m.Low / maxMonth) * 100}%`, backgroundColor: GC.Low }} />
                   </View>
-                  <Text style={{ fontSize: 12, color: '#78909C', marginTop: 3 }}>{m.month.slice(2).replace('-', '/')}</Text>
+                  <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 3 }}>{m.month.slice(2).replace('-', '/')}</Text>
                 </View>
               ))}
             </View>
@@ -2593,7 +2597,7 @@ function AestheticRiskPane({ fromDate, toDate }: { fromDate: string; toDate: str
                 <Text style={s.failName}>{g} risk</Text>
                 <Text style={s.failN}>{b.cases ?? 0} case(s) · {b.implants ?? 0} implant(s) · {b.failed ?? 0} failed · {b.ended ?? 0} ended early</Text>
               </View>
-              <Text style={[s.failRate, { color: b.failure_rate == null ? '#B0BEC5' : b.failure_rate > 5 ? '#C62828' : '#2E7D32' }]}>
+              <Text style={[s.failRate, { color: b.failure_rate == null ? THEME.colors.textMuted : b.failure_rate > 5 ? THEME.colors.danger : THEME.colors.success }]}>
                 {b.survival_rate != null ? `${b.survival_rate}% surv.` : '—'}
               </Text>
             </View>
@@ -2605,10 +2609,10 @@ function AestheticRiskPane({ fromDate, toDate }: { fromDate: string; toDate: str
         {(data.factors || []).map((f: any) => {
           const tot = Math.max(1, (f.options || []).reduce((a: number, o: any) => a + o.count, 0));
           return (
-            <View key={f.key} style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' }} testID={`era-an-factor-${slug(f.key)}`}>
+            <View key={f.key} style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight }} testID={`era-an-factor-${slug(f.key)}`}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <Text style={s.failName}>{f.label}</Text>
-                <Text style={[s.paretoRight, { color: (f.high_pct || 0) >= 40 ? '#C62828' : '#78909C' }]}>{f.high_pct != null ? `${f.high_pct}% high` : '—'}</Text>
+                <Text style={[s.paretoRight, { color: (f.high_pct || 0) >= 40 ? THEME.colors.danger : THEME.colors.textMuted }]}>{f.high_pct != null ? `${f.high_pct}% high` : '—'}</Text>
               </View>
               {(f.options || []).length === 0 ? <EmptyMsg /> : (f.options || []).map((o: any) => (
                 <View key={o.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -2622,10 +2626,10 @@ function AestheticRiskPane({ fromDate, toDate }: { fromDate: string; toDate: str
                 {GRADES.map(g => {
                   const b = f.by_grade?.[g] || {};
                   return (
-                    <View key={g} style={{ flex: 1, backgroundColor: '#F5F7FB', borderRadius: 8, paddingVertical: 6, alignItems: 'center' }}>
+                    <View key={g} style={{ flex: 1, backgroundColor: THEME.colors.background, borderRadius: 8, paddingVertical: 6, alignItems: 'center' }}>
                       <Text style={{ fontSize: 12, color: GC[g], fontWeight: '700' }}>{g}</Text>
-                      <Text style={{ fontSize: 12, fontWeight: '800', color: '#1A2332' }}>{b.survival_rate != null ? `${b.survival_rate}%` : '—'}</Text>
-                      <Text style={{ fontSize: 12, color: '#90A4AE' }}>{b.implants ?? 0} impl · {b.cases ?? 0} cases</Text>
+                      <Text style={{ fontSize: 12, fontWeight: '800', color: THEME.colors.text }}>{b.survival_rate != null ? `${b.survival_rate}%` : '—'}</Text>
+                      <Text style={{ fontSize: 12, color: THEME.colors.textMuted }}>{b.implants ?? 0} impl · {b.cases ?? 0} cases</Text>
                     </View>
                   );
                 })}
@@ -2638,7 +2642,7 @@ function AestheticRiskPane({ fromDate, toDate }: { fromDate: string; toDate: str
       {(data.by_procedure_type || []).length ? (
         <SectionCard title="Overall grade by procedure type" hint="Low / Medium / High split per implant procedure type (anterior cases).">
           {(data.by_procedure_type || []).map((r: any) => (
-            <View key={r.name} style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' }} testID={`era-an-ptype-${slug(r.name)}`}>
+            <View key={r.name} style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight }} testID={`era-an-ptype-${slug(r.name)}`}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
                 <Text style={s.failName}>{r.name}</Text>
                 <Text style={s.failN}>L {r.Low} · M {r.Medium} · H {r.High}</Text>
@@ -2758,13 +2762,13 @@ function ImpressionsPane({
       >
         <View style={s.bucketsRow}>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#37474F" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.textBody }]}>
               {sm.total ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Cases with impressions</Text>
           </View>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#2E7D32" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.success }]}>
               {sm.intraoral ?? 0}
             </Text>
             <Text style={s.bucketLbl}>
@@ -2773,7 +2777,7 @@ function ImpressionsPane({
             </Text>
           </View>
           <View style={s.bucketCard}>
-            <Text style={[s.bucketCount, { color: "#E65100" }]}>
+            <Text style={[s.bucketCount, { color: THEME.colors.warning }]}>
               {sm.conventional ?? 0}
             </Text>
             <Text style={s.bucketLbl}>Conventional</Text>
@@ -2809,7 +2813,7 @@ function ImpressionsPane({
                     <View
                       style={{
                         height: `${(m.conventional / maxMonth) * 100}%`,
-                        backgroundColor: "#FB8C00",
+                        backgroundColor: THEME.colors.warning,
                         borderTopLeftRadius: 3,
                         borderTopRightRadius: 3,
                       }}
@@ -2817,11 +2821,11 @@ function ImpressionsPane({
                     <View
                       style={{
                         height: `${(m.intraoral / maxMonth) * 100}%`,
-                        backgroundColor: "#43A047",
+                        backgroundColor: THEME.colors.success,
                       }}
                     />
                   </View>
-                  <Text style={{ fontSize: 12, color: "#78909C", marginTop: 3 }}>
+                  <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 3 }}>
                     {m.month.slice(2).replace("-", "/")}
                   </Text>
                 </View>
@@ -2837,7 +2841,7 @@ function ImpressionsPane({
       >
         <Pareto
           rows={data.scanners || []}
-          color="#2E7D32"
+          color={THEME.colors.success}
           testPrefix="imp-scanner"
         />
         {(data.scanners_by_company || []).length > 1 ? (
@@ -2845,7 +2849,7 @@ function ImpressionsPane({
             <Text style={[s.failName, { marginBottom: 6 }]}>By company</Text>
             <Pareto
               rows={data.scanners_by_company || []}
-              color="#00838F"
+              color={THEME.colors.teal}
               testPrefix="imp-company"
             />
           </View>
@@ -2858,7 +2862,7 @@ function ImpressionsPane({
       >
         <Pareto
           rows={data.materials || []}
-          color="#E65100"
+          color={THEME.colors.warning}
           testPrefix="imp-material"
         />
         {(data.material_families || []).length > 1 ? (
@@ -2868,7 +2872,7 @@ function ImpressionsPane({
             </Text>
             <Pareto
               rows={data.material_families || []}
-              color="#8E24AA"
+              color={THEME.colors.purple}
               testPrefix="imp-family"
             />
           </View>
@@ -2880,7 +2884,7 @@ function ImpressionsPane({
             </Text>
             <Pareto
               rows={data.techniques || []}
-              color="#6D4C41"
+              color={THEME.colors.brown}
               testPrefix="imp-technique"
             />
           </View>
@@ -2896,7 +2900,7 @@ function ImpressionsPane({
         </Text>
         <Pareto
           rows={data.scan_body_materials || []}
-          color="#1E88E5"
+          color={THEME.colors.primary}
           testPrefix="imp-sbm"
         />
         <Text style={[s.failName, { marginBottom: 6, marginTop: 12 }]}>
@@ -2904,7 +2908,7 @@ function ImpressionsPane({
         </Text>
         <Pareto
           rows={data.scan_body_types || []}
-          color="#5E35B1"
+          color={THEME.colors.purple}
           testPrefix="imp-sbt"
         />
         <Text style={[s.failName, { marginBottom: 6, marginTop: 12 }]}>
@@ -2912,7 +2916,7 @@ function ImpressionsPane({
         </Text>
         <Pareto
           rows={data.scan_levels || []}
-          color="#00838F"
+          color={THEME.colors.teal}
           testPrefix="imp-level"
         />
       </SectionCard>
@@ -2934,7 +2938,7 @@ function ImpressionsPane({
                   IOS {r.intraoral} · conventional {r.conventional}
                 </Text>
               </View>
-              <Text style={[s.failRate, { color: "#2E7D32" }]}>
+              <Text style={[s.failRate, { color: THEME.colors.success }]}>
                 {Math.round(
                   (r.intraoral / Math.max(1, r.intraoral + r.conventional)) *
                     100,
@@ -2951,28 +2955,28 @@ function ImpressionsPane({
 
 function EmptyMsg() {
   return (
-    <Text style={{ color: "#B0BEC5", fontStyle: "italic", marginTop: 10 }}>
+    <Text style={{ color: THEME.colors.textMuted, fontStyle: "italic", marginTop: 10 }}>
       No data yet for this view.
     </Text>
   );
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F5F7FB" },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   center: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F5F7FB",
+    backgroundColor: THEME.colors.background,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 12,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: "#E1E7EF",
+    borderBottomColor: THEME.colors.border,
     flexShrink: 0,
     zIndex: 10,
   },
@@ -2980,20 +2984,20 @@ const s = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#F0F4F8",
+    backgroundColor: THEME.colors.background,
     alignItems: "center",
     justifyContent: "center",
     marginRight: 8,
   },
-  headerTitle: { fontSize: 17, fontWeight: "800", color: "#1A2332" },
-  headerSub: { fontSize: 12, color: "#78909C", marginTop: 2 },
-  howToRow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end', marginHorizontal: 14, marginTop: 10, paddingHorizontal: 10, paddingVertical: 8, minHeight: 36, borderRadius: 999, backgroundColor: '#E3F2FD' },
-  howToTxt: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
+  headerTitle: { fontSize: 17, fontWeight: "800", color: THEME.colors.text },
+  headerSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  howToRow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end', marginHorizontal: 14, marginTop: 10, paddingHorizontal: 10, paddingVertical: 8, minHeight: 36, borderRadius: 999, backgroundColor: THEME.colors.primaryLight },
+  howToTxt: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary },
 
   tabsScroll: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: "#E1E7EF",
+    borderBottomColor: THEME.colors.border,
     paddingVertical: 8,
     maxHeight: 46,
     flexShrink: 0,
@@ -3009,21 +3013,21 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#CFD8DC",
-    backgroundColor: "#FAFCFF",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
-  tabActive: { borderColor: "#1E88E5", backgroundColor: "#1E88E5" },
-  tabTxt: { fontSize: 12, fontWeight: "700", color: "#546E7A" },
-  tabTxtActive: { color: "#FFF" },
+  tabActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primary },
+  tabTxt: { fontSize: 12, fontWeight: "700", color: THEME.colors.textSecondary },
+  tabTxtActive: { color: THEME.colors.textInverse },
 
   dateRow: {
     flexDirection: "row",
     paddingHorizontal: 14,
     paddingVertical: 12,
     alignItems: "flex-end",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: "#E1E7EF",
+    borderBottomColor: THEME.colors.border,
     flexShrink: 0,
     zIndex: 6,
     minHeight: 84,
@@ -3031,7 +3035,7 @@ const s = StyleSheet.create({
   dateLabel: {
     fontSize: 12,
     fontWeight: "800",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     letterSpacing: 0.6,
     marginBottom: 5,
     textTransform: "uppercase",
@@ -3039,26 +3043,26 @@ const s = StyleSheet.create({
 
   pane: { paddingHorizontal: 14, paddingBottom: 20 },
   card: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E1E7EF",
+    borderColor: THEME.colors.border,
     marginBottom: 12,
   },
   cardTitle: {
     fontSize: 14,
     fontWeight: "800",
-    color: "#1A2332",
+    color: THEME.colors.text,
     marginBottom: 4,
   },
   cardHint: {
     fontSize: 12,
-    color: "#78909C",
+    color: THEME.colors.textMuted,
     lineHeight: 15,
     marginBottom: 10,
   },
-  paneNote: { fontSize: 12, color: "#78909C", marginTop: 6 },
+  paneNote: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 6 },
 
   pillRow: { flexDirection: "row", gap: 6, marginBottom: 8 },
   pill: {
@@ -3066,23 +3070,23 @@ const s = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: "#CFD8DC",
-    backgroundColor: "#FAFCFF",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
-  pillActive: { borderColor: "#1E88E5", backgroundColor: "#E3F2FD" },
-  pillTxt: { fontSize: 11, fontWeight: "700", color: "#546E7A" },
-  pillTxtActive: { color: "#1565C0" },
+  pillActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  pillTxt: { fontSize: 11, fontWeight: "700", color: THEME.colors.textSecondary },
+  pillTxtActive: { color: THEME.colors.primary },
 
   applyBtn: {
     alignSelf: "flex-start",
     paddingHorizontal: 16,
     paddingVertical: 9,
-    backgroundColor: "#1E88E5",
+    backgroundColor: THEME.colors.primary,
     borderRadius: 999,
     marginTop: 8,
   },
   applyBtnTxt: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontWeight: "700",
     fontSize: 12,
     letterSpacing: 0.3,
@@ -3097,28 +3101,28 @@ const s = StyleSheet.create({
     flexBasis: "45%",
   },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
-  legendTxt: { fontSize: 12, color: "#546E7A", flex: 1 },
+  legendTxt: { fontSize: 12, color: THEME.colors.textSecondary, flex: 1 },
 
   sweetCard: {
     marginTop: 10,
-    backgroundColor: "#E8F5E9",
+    backgroundColor: THEME.colors.successLight,
     borderRadius: 10,
     padding: 10,
     borderWidth: 1,
-    borderColor: "#A5D6A7",
+    borderColor: THEME.colors.successBorder,
   },
-  sweetHead: { fontSize: 12, fontWeight: "800", color: "#1B5E20" },
-  sweetLine: { fontSize: 12, color: "#33691E", marginTop: 3 },
+  sweetHead: { fontSize: 12, fontWeight: "800", color: THEME.colors.successDark },
+  sweetLine: { fontSize: 12, color: THEME.colors.success, marginTop: 3 },
 
   heatColHead: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     textAlign: "center",
     paddingHorizontal: 3,
     marginBottom: 3,
   },
-  heatRowHead: { fontSize: 12, fontWeight: "800", color: "#1A2332" },
+  heatRowHead: { fontSize: 12, fontWeight: "800", color: THEME.colors.text },
   heatCell: {
     width: 66,
     height: 42,
@@ -3127,8 +3131,8 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  heatCellVal: { fontSize: 12, fontWeight: "800", color: "#FFF" },
-  heatCellN: { fontSize: 12, color: "#FFF", opacity: 0.85 },
+  heatCellVal: { fontSize: 12, fontWeight: "800", color: THEME.colors.textInverse },
+  heatCellN: { fontSize: 12, color: THEME.colors.textInverse, opacity: 0.85 },
 
   chipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 4 },
   chipTiny: {
@@ -3136,15 +3140,15 @@ const s = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#CFD8DC",
-    backgroundColor: "#FAFCFF",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
-  chipTinyActive: { borderColor: "#1E88E5", backgroundColor: "#E3F2FD" },
-  chipTinyTxt: { fontSize: 11, fontWeight: "700", color: "#546E7A" },
-  chipTinyTxtActive: { color: "#1565C0" },
+  chipTinyActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  chipTinyTxt: { fontSize: 11, fontWeight: "700", color: THEME.colors.textSecondary },
+  chipTinyTxtActive: { color: THEME.colors.primary },
   miniLbl: {
     fontSize: 12,
-    color: "#78909C",
+    color: THEME.colors.textMuted,
     textTransform: "uppercase",
     letterSpacing: 0.4,
     marginTop: 8,
@@ -3156,21 +3160,21 @@ const s = StyleSheet.create({
     width: 90,
     minHeight: 44,
     borderWidth: 1,
-    borderColor: "#F0F4F8",
+    borderColor: THEME.colors.borderLight,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 4,
   },
-  ctHead: { backgroundColor: "#F5F7FB" },
+  ctHead: { backgroundColor: THEME.colors.background },
   ctHeadTxt: {
     fontSize: 12,
     fontWeight: "800",
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     textAlign: "center",
   },
-  ctRowLbl: { fontSize: 12, fontWeight: "700", color: "#1A2332" },
-  ctCellVal: { fontSize: 13, fontWeight: "800", color: "#1A2332" },
-  ctCellN: { fontSize: 12, color: "#90A4AE" },
+  ctRowLbl: { fontSize: 12, fontWeight: "700", color: THEME.colors.text },
+  ctCellVal: { fontSize: 13, fontWeight: "800", color: THEME.colors.text },
+  ctCellN: { fontSize: 12, color: THEME.colors.textMuted },
 
   cmiRow: {
     flexDirection: "row",
@@ -3178,96 +3182,96 @@ const s = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F4F8",
+    borderBottomColor: THEME.colors.borderLight,
   },
   cmiName: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#1A2332",
+    color: THEME.colors.text,
     flex: 1,
     marginRight: 8,
   },
-  cmiIdx: { fontSize: 18, fontWeight: "800", color: "#1565C0" },
-  cmiSub: { fontSize: 12, color: "#90A4AE" },
+  cmiIdx: { fontSize: 18, fontWeight: "800", color: THEME.colors.primary },
+  cmiSub: { fontSize: 12, color: THEME.colors.textMuted },
 
   paretoLbl: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#1A2332",
+    color: THEME.colors.text,
     flex: 1,
     marginRight: 8,
   },
-  paretoRight: { fontSize: 12, fontWeight: "700", color: "#78909C" },
+  paretoRight: { fontSize: 12, fontWeight: "700", color: THEME.colors.textMuted },
   paretoBar: {
     height: 10,
-    backgroundColor: "#ECEFF1",
+    backgroundColor: THEME.colors.surfaceMuted,
     borderRadius: 5,
     overflow: "hidden",
   },
-  paretoBarFill: { height: "100%", backgroundColor: "#C62828" },
+  paretoBarFill: { height: "100%", backgroundColor: THEME.colors.danger },
 
   benchCard: {
     padding: 12,
     borderRadius: 10,
-    backgroundColor: "#FAFCFF",
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderWidth: 1,
-    borderColor: "#E1E7EF",
+    borderColor: THEME.colors.border,
     marginTop: 8,
   },
-  benchType: { fontSize: 13, fontWeight: "800", color: "#1A2332", flex: 1 },
+  benchType: { fontSize: 13, fontWeight: "800", color: THEME.colors.text, flex: 1 },
   benchBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
-  benchBadgeTxt: { fontSize: 11, fontWeight: "800", color: "#FFF" },
+  benchBadgeTxt: { fontSize: 11, fontWeight: "800", color: THEME.colors.textInverse },
   benchLbl: {
     fontSize: 12,
-    color: "#78909C",
+    color: THEME.colors.textMuted,
     letterSpacing: 0.4,
     textTransform: "uppercase",
     fontWeight: "700",
   },
-  benchYou: { fontSize: 18, fontWeight: "800", color: "#1565C0", marginTop: 2 },
-  benchN: { fontSize: 12, color: "#90A4AE" },
-  benchLit: { fontSize: 18, fontWeight: "700", color: "#546E7A", marginTop: 2 },
+  benchYou: { fontSize: 18, fontWeight: "800", color: THEME.colors.primary, marginTop: 2 },
+  benchN: { fontSize: 12, color: THEME.colors.textMuted },
+  benchLit: { fontSize: 18, fontWeight: "700", color: THEME.colors.textSecondary, marginTop: 2 },
   benchCite: {
     fontSize: 12,
-    color: "#78909C",
+    color: THEME.colors.textMuted,
     fontStyle: "italic",
     marginTop: 6,
   },
 
-  dictLine: { fontSize: 12, color: "#37474F", marginTop: 3, lineHeight: 14 },
+  dictLine: { fontSize: 12, color: THEME.colors.textBody, marginTop: 3, lineHeight: 14 },
 
   logRankBox: {
     marginTop: 10,
     padding: 10,
-    backgroundColor: "#F5F7FB",
+    backgroundColor: THEME.colors.background,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#E1E7EF",
+    borderColor: THEME.colors.border,
   },
   logRankHead: {
     fontSize: 12,
     fontWeight: "800",
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     textTransform: "uppercase",
     letterSpacing: 0.4,
     marginBottom: 4,
   },
-  logRankLine: { fontSize: 12, color: "#1A2332", marginTop: 2 },
+  logRankLine: { fontSize: 12, color: THEME.colors.text, marginTop: 2 },
 
   bucketsRow: { flexDirection: "row", gap: 8, marginTop: 4 },
   bucketCard: {
     flex: 1,
-    backgroundColor: "#F5F7FB",
+    backgroundColor: THEME.colors.background,
     borderRadius: 10,
     padding: 12,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#E1E7EF",
+    borderColor: THEME.colors.border,
   },
-  bucketCount: { fontSize: 22, fontWeight: "800", color: "#C62828" },
+  bucketCount: { fontSize: 22, fontWeight: "800", color: THEME.colors.danger },
   bucketLbl: {
     fontSize: 12,
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     textAlign: "center",
     marginTop: 2,
   },
@@ -3278,12 +3282,12 @@ const s = StyleSheet.create({
     padding: 12,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#E1E7EF",
+    borderColor: THEME.colors.border,
   },
   replVal: { fontSize: 20, fontWeight: "800" },
   replLbl: {
     fontSize: 12,
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     marginTop: 2,
     textAlign: "center",
   },
@@ -3293,10 +3297,10 @@ const s = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F4F8",
+    borderBottomColor: THEME.colors.borderLight,
   },
-  failName: { fontSize: 12, fontWeight: "700", color: "#1A2332" },
-  failReasons: { fontSize: 12, color: "#78909C", marginTop: 2 },
-  failRate: { fontSize: 14, fontWeight: "800", color: "#C62828" },
-  failN: { fontSize: 12, color: "#90A4AE" },
+  failName: { fontSize: 12, fontWeight: "700", color: THEME.colors.text },
+  failReasons: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  failRate: { fontSize: 14, fontWeight: "800", color: THEME.colors.danger },
+  failN: { fontSize: 12, color: THEME.colors.textMuted },
 });

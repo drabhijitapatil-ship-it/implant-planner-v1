@@ -2,6 +2,7 @@
  * Systematic review — protocol & eligibility assistant (PRISMA-P / PICOS).
  * The assistant drafts criteria from the question and flags mismatches; the user decides.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, Alert, KeyboardAvoidingView, Platform, TextInput, Switch } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -191,7 +192,7 @@ export default function ProtocolScreen() {
                 const on = p.planned_sources.includes(k);
                 return (
                   <TouchableOpacity accessibilityRole="button" key={k} onPress={() => editable && togglePlanned(k)} style={[u.pill, on && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`sr-src-${k}`}>
-                    <Text style={[u.pillTxt, on && { color: '#FFF' }]}>{s.label}</Text>
+                    <Text style={[u.pillTxt, on && { color: THEME.colors.textInverse }]}>{s.label}</Text>
                   </TouchableOpacity>
                 );
               })}

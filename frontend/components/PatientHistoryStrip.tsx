@@ -3,6 +3,7 @@
  * Groups every case sharing this patient's registration number so faculty
  * see the full treatment timeline (multiple implant episodes) at a glance.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -33,9 +34,9 @@ export default function PatientHistoryStrip({ procedure }: { procedure: any }) {
   return (
     <View style={s.card} testID="patient-history-strip">
       <TouchableOpacity accessibilityRole="button" style={s.head} onPress={() => setOpen(!open)} testID="patient-history-toggle">
-        <Ionicons name="albums-outline" size={19} color="#4527A0" />
+        <Ionicons name="albums-outline" size={19} color={THEME.colors.purple} />
         <Text style={s.title}>Patient Treatment History ({cases.length} cases)</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={17} color="#78909C" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={17} color={THEME.colors.textMuted} />
       </TouchableOpacity>
       {open && cases.map((c, i) => {
         const current = c.is_current;
@@ -57,9 +58,9 @@ export default function PatientHistoryStrip({ procedure }: { procedure: any }) {
             }}
             testID={`patient-history-case-${c.id}`}
           >
-            <View style={[s.numBubble, locked && { backgroundColor: '#90A4AE' }]}><Text style={s.numTxt}>{i + 1}</Text></View>
+            <View style={[s.numBubble, locked && { backgroundColor: THEME.colors.iconMuted }]}><Text style={s.numTxt}>{i + 1}</Text></View>
             <View style={{ flex: 1 }}>
-              <Text style={[s.rowTitle, locked && { color: '#78909C' }]} numberOfLines={1}>
+              <Text style={[s.rowTitle, locked && { color: THEME.colors.textMuted }]} numberOfLines={1}>
                 {c.implant_procedure_type || 'Implant Treatment'}
                 {(c.missing_teeth || []).length ? ` — teeth ${c.missing_teeth.join(', ')}` : ''}
               </Text>
@@ -69,29 +70,29 @@ export default function PatientHistoryStrip({ procedure }: { procedure: any }) {
               <View style={{ flexDirection: 'row', gap: 6, marginTop: 3, flexWrap: 'wrap' }}>
                 {current && <View style={s.badge}><Text style={s.badgeTxt}>This case</Text></View>}
                 {!!c.linked_parent_case_id && (
-                  <View style={[s.badge, { backgroundColor: '#E3F2FD' }]}>
-                    <Text style={[s.badgeTxt, { color: '#1565C0' }]}>Additional implant treatment</Text>
+                  <View style={[s.badge, { backgroundColor: THEME.colors.primaryLight }]}>
+                    <Text style={[s.badgeTxt, { color: THEME.colors.primary }]}>Additional implant treatment</Text>
                   </View>
                 )}
                 {!!c.augmentation_required && (
-                  <View style={[s.badge, { backgroundColor: '#EFEBE9' }]}>
-                    <Text style={[s.badgeTxt, { color: '#5D4037' }]}>Augmentation</Text>
+                  <View style={[s.badge, { backgroundColor: THEME.colors.surfaceMuted }]}>
+                    <Text style={[s.badgeTxt, { color: THEME.colors.brown }]}>Augmentation</Text>
                   </View>
                 )}
                 {locked && (
-                  <View style={[s.badge, { backgroundColor: '#ECEFF1' }]}>
-                    <Text style={[s.badgeTxt, { color: '#607D8B' }]}>No access</Text>
+                  <View style={[s.badge, { backgroundColor: THEME.colors.surfaceMuted }]}>
+                    <Text style={[s.badgeTxt, { color: THEME.colors.textMuted }]}>No access</Text>
                   </View>
                 )}
               </View>
             </View>
             {!current && (
-              <Ionicons name={locked ? 'lock-closed' : 'chevron-forward'} size={16} color={locked ? '#90A4AE' : '#B0BEC5'} />
+              <Ionicons name={locked ? 'lock-closed' : 'chevron-forward'} size={16} color={locked ? THEME.colors.iconMuted : THEME.colors.iconMuted} />
             )}
           </TouchableOpacity>
           {locked && lockedNoteFor === c.id && (
             <View style={s.lockedNote} testID={`patient-history-locked-note-${c.id}`}>
-              <Ionicons name="information-circle-outline" size={15} color="#B26A00" />
+              <Ionicons name="information-circle-outline" size={15} color={THEME.colors.warning} />
               <Text style={s.lockedNoteTxt}>{lockedMsg}</Text>
             </View>
           )}
@@ -103,18 +104,18 @@ export default function PatientHistoryStrip({ procedure }: { procedure: any }) {
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: '#F6F4FB', marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#DDD5F0' },
+  card: { backgroundColor: THEME.colors.background, marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: THEME.colors.purpleBorder },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { flex: 1, fontSize: 14.5, fontWeight: '800', color: '#4527A0' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFF', borderRadius: 10, padding: 11, marginTop: 9, borderWidth: 1, borderColor: '#ECE7F7' },
-  rowCurrent: { borderColor: '#B39DDB', backgroundColor: '#FBFAFE' },
-  numBubble: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#4527A0', alignItems: 'center', justifyContent: 'center' },
-  numTxt: { color: '#FFF', fontSize: 12, fontWeight: '800' },
-  rowTitle: { fontSize: 13, fontWeight: '700', color: '#37474F' },
-  rowSub: { fontSize: 12, color: '#78909C', marginTop: 2 },
-  badge: { backgroundColor: '#EDE7F6', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2.5 },
-  badgeTxt: { fontSize: 11, fontWeight: '700', color: '#4527A0' },
-  rowLocked: { opacity: 0.75, backgroundColor: '#FAFAFA', borderColor: '#E0E0E0' },
-  lockedNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: '#FFF7E8', borderRadius: 8, padding: 9, marginTop: 5, borderWidth: 1, borderColor: '#FFE0A3' },
-  lockedNoteTxt: { flex: 1, fontSize: 12, color: '#795548', lineHeight: 16 },
+  title: { flex: 1, fontSize: 14.5, fontWeight: '800', color: THEME.colors.purple },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 11, marginTop: 9, borderWidth: 1, borderColor: THEME.colors.border },
+  rowCurrent: { borderColor: THEME.colors.purpleBorder, backgroundColor: THEME.colors.surfaceSubtle },
+  numBubble: { width: 24, height: 24, borderRadius: 12, backgroundColor: THEME.colors.purple, alignItems: 'center', justifyContent: 'center' },
+  numTxt: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: '800' },
+  rowTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody },
+  rowSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  badge: { backgroundColor: THEME.colors.purpleLight, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2.5 },
+  badgeTxt: { fontSize: 11, fontWeight: '700', color: THEME.colors.purple },
+  rowLocked: { opacity: 0.75, backgroundColor: THEME.colors.surfaceSubtle, borderColor: THEME.colors.border },
+  lockedNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: THEME.colors.goldLight, borderRadius: 8, padding: 9, marginTop: 5, borderWidth: 1, borderColor: THEME.colors.goldBorder },
+  lockedNoteTxt: { flex: 1, fontSize: 12, color: THEME.colors.brown, lineHeight: 16 },
 });

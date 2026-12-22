@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
@@ -1711,7 +1712,7 @@ export default function CaseImplantPlanning({
   if (loading) {
     return (
       <View style={st.loadingBox}>
-        <ActivityIndicator size="small" color="#1E88E5" />
+        <ActivityIndicator size="small" color={THEME.colors.primary} />
         <Text style={st.loadingText}>Loading implant plans...</Text>
       </View>
     );
@@ -1743,7 +1744,7 @@ export default function CaseImplantPlanning({
           <Ionicons
             name="medical"
             size={22}
-            color={isZygCase ? "#5E35B1" : "#1E88E5"}
+            color={isZygCase ? THEME.colors.purple : THEME.colors.primary}
           />
           <Text accessibilityRole="header" style={st.headerTitle}>
             {isZygCase
@@ -2001,15 +2002,15 @@ export default function CaseImplantPlanning({
                       </Text>
                     </View>
                     {!!(plan as any).added_in_phase && (
-                    <View style={[st.revChip, { backgroundColor: '#E1F5FE' }]}
+                    <View style={[st.revChip, { backgroundColor: THEME.colors.primaryLight }]}
                       testID={`implant-plan-added-${idx}`} data-testid={`implant-plan-added-${idx}`}>
-                      <Text style={[st.revChipText, { color: '#01579B' }]}>{(plan as any).added_after_phase2 && (plan as any).added_in_phase === 2 ? 'Added after Phase 2' : `Added in Phase ${(plan as any).added_in_phase}`}</Text>
+                      <Text style={[st.revChipText, { color: THEME.colors.primaryDark }]}>{(plan as any).added_after_phase2 && (plan as any).added_in_phase === 2 ? 'Added after Phase 2' : `Added in Phase ${(plan as any).added_in_phase}`}</Text>
                     </View>
                   )}
                   {!!(plan as any).pending_stage2_verification && (
-                    <View style={[st.revChip, { backgroundColor: '#FFF3E0' }]}
+                    <View style={[st.revChip, { backgroundColor: THEME.colors.warningLight }]}
                       testID={`implant-plan-pending-s2-${idx}`} data-testid={`implant-plan-pending-s2-${idx}`}>
-                      <Text style={[st.revChipText, { color: '#E65100' }]}>Pending stage-2 verification</Text>
+                      <Text style={[st.revChipText, { color: THEME.colors.warning }]}>Pending stage-2 verification</Text>
                     </View>
                   )}
                   </View>
@@ -2022,7 +2023,7 @@ export default function CaseImplantPlanning({
                       style={[
                         st.inactiveNote,
                         isTreatmentEnded && {
-                          color: "#B71C1C",
+                          color: THEME.colors.dangerDark,
                           fontWeight: "700",
                         },
                       ]}
@@ -2045,10 +2046,10 @@ export default function CaseImplantPlanning({
                       {
                         backgroundColor:
                           plan.risk_level === "Low"
-                            ? "#E8F5E9"
+                            ? THEME.colors.successLight
                             : plan.risk_level === "Moderate"
-                              ? "#FFF3E0"
-                              : "#FFEBEE",
+                              ? THEME.colors.warningLight
+                              : THEME.colors.dangerLight,
                       },
                     ]}
                   >
@@ -2058,10 +2059,10 @@ export default function CaseImplantPlanning({
                         {
                           color:
                             plan.risk_level === "Low"
-                              ? "#4CAF50"
+                              ? THEME.colors.success
                               : plan.risk_level === "Moderate"
-                                ? "#FF9800"
-                                : "#F44336",
+                                ? THEME.colors.warning
+                                : THEME.colors.danger,
                         },
                       ]}
                     >
@@ -2090,7 +2091,7 @@ export default function CaseImplantPlanning({
                     style={st.torqueRow}
                     data-testid={`implant-torque-${idx}`}
                   >
-                    <Ionicons name="speedometer" size={14} color="#FF6D00" />
+                    <Ionicons name="speedometer" size={14} color={THEME.colors.warning} />
                     <Text style={st.torqueText}>
                       Torque:{" "}
                       <Text style={st.torqueValue}>
@@ -2107,7 +2108,7 @@ export default function CaseImplantPlanning({
                     onPress={() => handleEditImplant(idx)}
                     data-testid={`edit-implant-${idx}`}
                   >
-                    <Ionicons name="pencil" size={16} color="#1E88E5" />
+                    <Ionicons name="pencil" size={16} color={THEME.colors.primary} />
                     <Text style={st.editBtnText}>Edit</Text>
                   </TouchableOpacity>
                   {canDeleteImplant && (
@@ -2119,7 +2120,7 @@ export default function CaseImplantPlanning({
                       <Ionicons
                         name="trash-outline"
                         size={16}
-                        color="#F44336"
+                        color={THEME.colors.danger}
                       />
                       <Text style={st.deleteBtnText}>Remove</Text>
                     </TouchableOpacity>
@@ -2134,7 +2135,7 @@ export default function CaseImplantPlanning({
                       }
                       data-testid={`protocol-btn-${idx}`}
                     >
-                      <Ionicons name="construct" size={16} color="#5C6BC0" />
+                      <Ionicons name="construct" size={16} color={THEME.colors.primary} />
                       <Text style={st.protocolBtnText}>Drilling Protocol</Text>
                     </TouchableOpacity>
                   )}
@@ -2152,7 +2153,7 @@ export default function CaseImplantPlanning({
                       }
                       data-testid={`protocol-btn-${idx}`}
                     >
-                      <Ionicons name="construct" size={16} color="#5C6BC0" />
+                      <Ionicons name="construct" size={16} color={THEME.colors.primary} />
                       <Text style={st.protocolBtnText}>Drilling Protocol</Text>
                     </TouchableOpacity>
                   )}
@@ -2164,7 +2165,7 @@ export default function CaseImplantPlanning({
                     style={st.inactiveHistoryChip}
                     data-testid={`inactive-history-${idx}`}
                   >
-                    <Ionicons name="lock-closed" size={12} color="#78909C" />
+                    <Ionicons name="lock-closed" size={12} color={THEME.colors.textMuted} />
                     <Text style={st.inactiveHistoryText}>
                       Historical record — read-only
                     </Text>
@@ -2178,7 +2179,7 @@ export default function CaseImplantPlanning({
                       data-testid={`compare-r0-${idx}`}
                       testID={`compare-r0-${idx}`}
                     >
-                      <Ionicons name="git-compare" size={12} color="#0D47A1" />
+                      <Ionicons name="git-compare" size={12} color={THEME.colors.primaryDark} />
                       <Text style={st.compareChipText}>
                         Compare with current
                       </Text>
@@ -2189,7 +2190,7 @@ export default function CaseImplantPlanning({
               {expandedProtocol === idx && !isInactive && plan.bone_type && (
                 <View style={st.inlineProtocol}>
                   <View style={st.inlineProtocolHeader}>
-                    <Ionicons name="construct" size={16} color="#1565C0" />
+                    <Ionicons name="construct" size={16} color={THEME.colors.primary} />
                     <Text style={st.inlineProtocolTitle}>
                       Drilling Sequence: {plan.brand} {plan.diameter}mm (
                       {plan.bone_type})
@@ -2226,12 +2227,12 @@ export default function CaseImplantPlanning({
                       <ExportPrintMenu
                         label="Print / Export Drilling Protocol PDF"
                         buttonStyle={{
-                          backgroundColor: "#37474F",
+                          backgroundColor: THEME.colors.textBody,
                           paddingVertical: 10,
                           borderRadius: 8,
                         }}
                         textStyle={{
-                          color: "#FFF",
+                          color: THEME.colors.textInverse,
                           fontSize: 12,
                           fontWeight: "700",
                           letterSpacing: 0.3,
@@ -2293,7 +2294,7 @@ export default function CaseImplantPlanning({
                     <Text
                       style={{
                         fontSize: 12,
-                        color: "#C62828",
+                        color: THEME.colors.danger,
                         textAlign: "center",
                         padding: 8,
                         fontWeight: "600",
@@ -2304,7 +2305,7 @@ export default function CaseImplantPlanning({
                     <Text
                       style={{
                         fontSize: 12,
-                        color: "#78909C",
+                        color: THEME.colors.textMuted,
                         textAlign: "center",
                         paddingHorizontal: 12,
                         paddingBottom: 8,
@@ -2344,7 +2345,7 @@ export default function CaseImplantPlanning({
                 >
                   <View style={st.implantCardHeader}>
                     <View
-                      style={[st.positionBadge, { backgroundColor: "#90A4AE" }]}
+                      style={[st.positionBadge, { backgroundColor: THEME.colors.iconMuted }]}
                     >
                       <Text style={st.positionText}>{tooth}</Text>
                     </View>
@@ -2397,7 +2398,7 @@ export default function CaseImplantPlanning({
                           <Ionicons
                             name="speedometer"
                             size={14}
-                            color="#FF6D00"
+                            color={THEME.colors.warning}
                           />
                           <Text style={st.torqueText}>
                             Torque:{" "}
@@ -2438,7 +2439,7 @@ export default function CaseImplantPlanning({
                   )}
                   <View style={st.implantActions}>
                     <View style={st.inactiveHistoryChip}>
-                      <Ionicons name="lock-closed" size={12} color="#78909C" />
+                      <Ionicons name="lock-closed" size={12} color={THEME.colors.textMuted} />
                       <Text style={st.inactiveHistoryText}>
                         Historical record — read-only
                       </Text>
@@ -2451,7 +2452,7 @@ export default function CaseImplantPlanning({
                       data-testid={`compare-chain-${idx}-r${revNum}`}
                       testID={`compare-chain-${idx}-r${revNum}`}
                     >
-                      <Ionicons name="git-compare" size={12} color="#0D47A1" />
+                      <Ionicons name="git-compare" size={12} color={THEME.colors.primaryDark} />
                       <Text style={st.compareChipText}>
                         Compare with current
                       </Text>
@@ -2488,7 +2489,7 @@ export default function CaseImplantPlanning({
                       <View
                         style={[
                           st.positionBadge,
-                          { backgroundColor: "#2E7D32" },
+                          { backgroundColor: THEME.colors.success },
                         ]}
                       >
                         <Text style={st.positionText}>{tooth}</Text>
@@ -2534,7 +2535,7 @@ export default function CaseImplantPlanning({
                           <Ionicons
                             name="speedometer"
                             size={14}
-                            color="#FF6D00"
+                            color={THEME.colors.warning}
                           />
                           <Text style={st.torqueText}>
                             Torque:{" "}
@@ -2595,7 +2596,7 @@ export default function CaseImplantPlanning({
                         <Ionicons
                           name="git-compare"
                           size={12}
-                          color="#0D47A1"
+                          color={THEME.colors.primaryDark}
                         />
                         <Text style={st.compareChipText}>
                           Compare with previous
@@ -2615,7 +2616,7 @@ export default function CaseImplantPlanning({
 
       {plans.length === 0 && !isZygCase && (
         <View style={st.emptyState}>
-          <Ionicons name="medical-outline" size={36} color="#CCC" />
+          <Ionicons name="medical-outline" size={36} color={THEME.colors.iconMuted} />
           <Text style={st.emptyText}>No implants planned yet</Text>
           <Text style={st.emptySubtext}>
             Add implant positions for this case
@@ -2624,7 +2625,7 @@ export default function CaseImplantPlanning({
       )}
       {isZygCase && showConventionalSection && conventionalOnlyPlans.length === 0 && (
         <View style={[st.emptyState, st.zygCenteredCard]}>
-          <Ionicons name="medical-outline" size={36} color="#CCC" />
+          <Ionicons name="medical-outline" size={36} color={THEME.colors.iconMuted} />
           <Text style={st.emptyText}>No conventional implants planned yet</Text>
           <Text style={st.emptySubtext}>Add conventional anterior implants below</Text>
         </View>
@@ -2647,7 +2648,7 @@ export default function CaseImplantPlanning({
                 <Ionicons
                   name="alert-circle-outline"
                   size={14}
-                  color="#E65100"
+                  color={THEME.colors.warning}
                 />
                 <Text style={st.pendingHeaderText}>
                   Pending Implant Selection
@@ -2669,7 +2670,7 @@ export default function CaseImplantPlanning({
                     data-testid={`pending-implant-tooth-${t}`}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="add-circle" size={14} color="#E65100" />
+                    <Ionicons name="add-circle" size={14} color={THEME.colors.warning} />
                     <Text style={st.pendingChipText}>Implant {t}</Text>
                   </TouchableOpacity>
                 ))}
@@ -2690,10 +2691,10 @@ export default function CaseImplantPlanning({
           data-testid="add-implant-btn"
         >
           {saving ? (
-            <ActivityIndicator color="#1E88E5" size="small" />
+            <ActivityIndicator color={THEME.colors.primary} size="small" />
           ) : (
             <>
-              <Ionicons name="add-circle" size={20} color="#1E88E5" />
+              <Ionicons name="add-circle" size={20} color={THEME.colors.primary} />
               <Text style={st.addButtonText}>
                 {isZygCase ? "Add Conventional Implant" : "Add Implant Position"}
               </Text>
@@ -2761,7 +2762,7 @@ export default function CaseImplantPlanning({
                 marginBottom: 6,
               }}
             >
-              <Ionicons name="git-network-outline" size={20} color="#1565C0" />
+              <Ionicons name="git-network-outline" size={20} color={THEME.colors.primary} />
               <Text style={st.bridgeTitle}>Three-unit bridge?</Text>
             </View>
             <Text style={st.bridgeBody}>
@@ -2770,7 +2771,7 @@ export default function CaseImplantPlanning({
             <Text
               style={[
                 st.bridgeBody,
-                { marginTop: 8, fontWeight: "700", color: "#0D47A1" },
+                { marginTop: 8, fontWeight: "700", color: THEME.colors.primaryDark },
               ]}
             >
               Would you like to give a three-unit implant-supported bridge
@@ -2847,7 +2848,7 @@ export default function CaseImplantPlanning({
                 }}
                 testID={`bridge-material-${mat.replace(/\s+/g, "-").toLowerCase()}`}
               >
-                <Ionicons name="ellipse-outline" size={18} color="#1565C0" />
+                <Ionicons name="ellipse-outline" size={18} color={THEME.colors.primary} />
                 <Text style={st.bridgeMaterialText}>{mat}</Text>
               </TouchableOpacity>
             ))}
@@ -3263,35 +3264,35 @@ function ModalContent(props: any) {
       return {
         label: "Adequate Ridge Width",
         icon: "checkmark-circle" as const,
-        color: "#2E7D32",
-        bgColor: "#E8F5E9",
-        borderColor: "#66BB6A",
+        color: THEME.colors.success,
+        bgColor: THEME.colors.successLight,
+        borderColor: THEME.colors.successBorder,
         severity: "safe",
       };
     if (w >= 4.5)
       return {
         label: "Mildly Narrow Ridge",
         icon: "information-circle" as const,
-        color: "#1565C0",
-        bgColor: "#E3F2FD",
-        borderColor: "#64B5F6",
+        color: THEME.colors.primary,
+        bgColor: THEME.colors.primaryLight,
+        borderColor: THEME.colors.primaryBorder,
         severity: "info",
       };
     if (w >= 3)
       return {
         label: "Moderately Narrow Ridge",
         icon: "alert-circle" as const,
-        color: "#E65100",
-        bgColor: "#FFF3E0",
-        borderColor: "#FFB74D",
+        color: THEME.colors.warning,
+        bgColor: THEME.colors.warningLight,
+        borderColor: THEME.colors.warningBorder,
         severity: "warning",
       };
     return {
       label: "Severely Narrow Ridge — Augmentation Required",
       icon: "close-circle" as const,
-      color: "#B71C1C",
-      bgColor: "#FFEBEE",
-      borderColor: "#EF9A9A",
+      color: THEME.colors.dangerDark,
+      bgColor: THEME.colors.dangerLight,
+      borderColor: THEME.colors.dangerBorder,
       severity: "critical",
     };
   })();
@@ -3339,7 +3340,7 @@ function ModalContent(props: any) {
           style={ms.closeBtn}
           data-testid="modal-close-btn"
         >
-          <Ionicons name="close" size={28} color="#333" />
+          <Ionicons name="close" size={28} color={THEME.colors.text} />
         </TouchableOpacity>
         <Text accessibilityRole="header" style={ms.headerTitle}>
           {editItem ? "Edit" : "Add"} Implant Position
@@ -3372,7 +3373,7 @@ function ModalContent(props: any) {
               <Text
                 style={{
                   fontSize: 12,
-                  color: "#546E7A",
+                  color: THEME.colors.textSecondary,
                   textAlign: "center",
                   marginTop: 4,
                   fontStyle: "italic",
@@ -3401,7 +3402,7 @@ function ModalContent(props: any) {
               data-testid="step1-next"
             >
               <Text style={ms.nextBtnText}>Next: Select Implant</Text>
-              <Ionicons name="arrow-forward" size={20} color="#FFF" />
+              <Ionicons name="arrow-forward" size={20} color={THEME.colors.textInverse} />
             </TouchableOpacity>
           </View>
         )}
@@ -3422,7 +3423,7 @@ function ModalContent(props: any) {
                     <Ionicons
                       name="hand-left-outline"
                       size={16}
-                      color={mode === "choose" ? "#FFF" : "#666"}
+                      color={mode === "choose" ? THEME.colors.textInverse : THEME.colors.textSecondary}
                     />
                     <Text
                       style={[
@@ -3440,7 +3441,7 @@ function ModalContent(props: any) {
                     <Ionicons
                       name="bulb-outline"
                       size={16}
-                      color={mode === "suggest" ? "#FFF" : "#666"}
+                      color={mode === "suggest" ? THEME.colors.textInverse : THEME.colors.textSecondary}
                     />
                     <Text
                       style={[
@@ -3467,7 +3468,7 @@ function ModalContent(props: any) {
                           ? `${selectedSystem.brand} - ${selectedSystem.system}`
                           : `Select System (${systems.length})`}
                       </Text>
-                      <Ionicons name="chevron-down" size={20} color="#666" />
+                      <Ionicons name="chevron-down" size={20} color={THEME.colors.textSecondary} />
                     </TouchableOpacity>
 
                     {/* Show all available options of the selected system */}
@@ -3496,7 +3497,7 @@ function ModalContent(props: any) {
                                 <Ionicons
                                   name="information-circle"
                                   size={16}
-                                  color="#1565C0"
+                                  color={THEME.colors.primary}
                                 />
                                 <Text style={ms.indicationBannerText}>
                                   {selectedSystem.indication}
@@ -3514,7 +3515,7 @@ function ModalContent(props: any) {
                                   <Ionicons
                                     name="checkmark-circle"
                                     size={16}
-                                    color="#1565C0"
+                                    color={THEME.colors.primary}
                                   />
                                   <View style={{ flex: 1 }}>
                                     <Text
@@ -3539,7 +3540,7 @@ function ModalContent(props: any) {
                                   <Ionicons
                                     name="sparkles"
                                     size={16}
-                                    color="#1565C0"
+                                    color={THEME.colors.primary}
                                   />
                                   <View style={{ flex: 1 }}>
                                     <Text
@@ -3595,7 +3596,7 @@ function ModalContent(props: any) {
                             <Ionicons
                               name="construct"
                               size={18}
-                              color="#1565C0"
+                              color={THEME.colors.primary}
                             />
                             <Text style={ms.protocolTitle}>
                               Drilling Protocol: {selectedSystem.brand}{" "}
@@ -3669,7 +3670,7 @@ function ModalContent(props: any) {
                         <Ionicons
                           name="information-circle"
                           size={18}
-                          color="#1565C0"
+                          color={THEME.colors.primary}
                         />
                       ) : null}
                     </View>
@@ -3677,7 +3678,7 @@ function ModalContent(props: any) {
                       <Text
                         style={{
                           fontSize: 12,
-                          color: "#1565C0",
+                          color: THEME.colors.primary,
                           marginBottom: 4,
                           marginLeft: 2,
                           fontStyle: "italic",
@@ -3708,7 +3709,7 @@ function ModalContent(props: any) {
                         <Ionicons
                           name="information-circle"
                           size={18}
-                          color="#1565C0"
+                          color={THEME.colors.primary}
                         />
                       ) : null}
                     </View>
@@ -3716,7 +3717,7 @@ function ModalContent(props: any) {
                       <Text
                         style={{
                           fontSize: 12,
-                          color: "#1565C0",
+                          color: THEME.colors.primary,
                           marginBottom: 4,
                           marginLeft: 2,
                           fontStyle: "italic",
@@ -3743,7 +3744,7 @@ function ModalContent(props: any) {
                         <Ionicons
                           name="alert-circle"
                           size={16}
-                          color="#E65100"
+                          color={THEME.colors.warning}
                         />
                         <Text style={ms.restrictedBannerText}>
                           Restricted bone height detected. Recommended systems:
@@ -3804,7 +3805,7 @@ function ModalContent(props: any) {
                           <Ionicons
                             name={sel ? "checkbox" : "square-outline"}
                             size={18}
-                            color={sel ? "#1E88E5" : "#999"}
+                            color={sel ? THEME.colors.primary : THEME.colors.textMuted}
                           />
                           <Text
                             style={[
@@ -3851,7 +3852,7 @@ function ModalContent(props: any) {
                         <Ionicons
                           name="information-circle"
                           size={18}
-                          color="#1565C0"
+                          color={THEME.colors.primary}
                         />
                       ) : null}
                     </View>
@@ -3859,7 +3860,7 @@ function ModalContent(props: any) {
                       <Text
                         style={{
                           fontSize: 12,
-                          color: "#1565C0",
+                          color: THEME.colors.primary,
                           marginBottom: 4,
                           marginLeft: 2,
                           fontStyle: "italic",
@@ -3889,7 +3890,7 @@ function ModalContent(props: any) {
                         <Ionicons
                           name="information-circle"
                           size={18}
-                          color="#1565C0"
+                          color={THEME.colors.primary}
                         />
                       ) : null}
                     </View>
@@ -3897,7 +3898,7 @@ function ModalContent(props: any) {
                       <Text
                         style={{
                           fontSize: 12,
-                          color: "#1565C0",
+                          color: THEME.colors.primary,
                           marginBottom: 4,
                           marginLeft: 2,
                           fontStyle: "italic",
@@ -3978,11 +3979,11 @@ function ModalContent(props: any) {
                     data-testid="step2-search"
                   >
                     {searching ? (
-                      <ActivityIndicator color="#FFF" size="small" />
+                      <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                     ) : (
                       <>
                         <Text style={ms.nextBtnText}>Find Implant</Text>
-                        <Ionicons name="search" size={20} color="#FFF" />
+                        <Ionicons name="search" size={20} color={THEME.colors.textInverse} />
                       </>
                     )}
                   </TouchableOpacity>
@@ -4004,8 +4005,8 @@ function ModalContent(props: any) {
                         borderColor:
                           result.high_constraint_evaluation.risk_level ===
                           "HIGH"
-                            ? "#EF9A9A"
-                            : "#FFB74D",
+                            ? THEME.colors.dangerBorder
+                            : THEME.colors.warningBorder,
                       },
                     ]}
                     data-testid="high-constraint-display"
@@ -4017,19 +4018,19 @@ function ModalContent(props: any) {
                           backgroundColor:
                             result.high_constraint_evaluation.risk_level ===
                             "HIGH"
-                              ? "#B71C1C"
-                              : "#E65100",
+                              ? THEME.colors.dangerDark
+                              : THEME.colors.warning,
                         },
                       ]}
                     >
-                      <Ionicons name="warning" size={14} color="#FFF" />
+                      <Ionicons name="warning" size={14} color={THEME.colors.textInverse} />
                       <Text style={ms.highConstraintBadgeText}>
                         High Constraint Mode —{" "}
                         {result.high_constraint_evaluation.risk_level} Risk
                       </Text>
                     </View>
                     <View style={ms.highConstraintRegion}>
-                      <Ionicons name="locate" size={16} color="#37474F" />
+                      <Ionicons name="locate" size={16} color={THEME.colors.textBody} />
                       <Text style={ms.highConstraintRegionText}>
                         {result.high_constraint_evaluation.region
                           ?.replace(/_/g, " ")
@@ -4075,8 +4076,8 @@ function ModalContent(props: any) {
                               borderLeftColor:
                                 result.high_constraint_evaluation.risk_level ===
                                 "HIGH"
-                                  ? "#B71C1C"
-                                  : "#E65100",
+                                  ? THEME.colors.dangerDark
+                                  : THEME.colors.warning,
                             },
                           ]}
                         >
@@ -4086,8 +4087,8 @@ function ModalContent(props: any) {
                             color={
                               result.high_constraint_evaluation.risk_level ===
                               "HIGH"
-                                ? "#B71C1C"
-                                : "#E65100"
+                                ? THEME.colors.dangerDark
+                                : THEME.colors.warning
                             }
                           />
                           <Text style={ms.highConstraintWarnText}>{w}</Text>
@@ -4108,11 +4109,11 @@ function ModalContent(props: any) {
                           borderColor:
                             result.narrow_ridge_evaluation.severity ===
                             "critical"
-                              ? "#EF9A9A"
+                              ? THEME.colors.dangerBorder
                               : result.narrow_ridge_evaluation.severity ===
                                   "warning"
-                                ? "#FFB74D"
-                                : "#64B5F6",
+                                ? THEME.colors.warningBorder
+                                : THEME.colors.primaryBorder,
                         },
                       ]}
                       data-testid="treatment-protocol-display"
@@ -4125,15 +4126,15 @@ function ModalContent(props: any) {
                               backgroundColor:
                                 result.narrow_ridge_evaluation.severity ===
                                 "critical"
-                                  ? "#B71C1C"
+                                  ? THEME.colors.dangerDark
                                   : result.narrow_ridge_evaluation.severity ===
                                       "warning"
-                                    ? "#E65100"
-                                    : "#1565C0",
+                                    ? THEME.colors.warning
+                                    : THEME.colors.primary,
                             },
                           ]}
                         >
-                          <Ionicons name="medical" size={14} color="#FFF" />
+                          <Ionicons name="medical" size={14} color={THEME.colors.textInverse} />
                           <Text style={ms.treatmentProtocolBadgeText}>
                             Narrow Ridge Assessment
                           </Text>
@@ -4148,11 +4149,11 @@ function ModalContent(props: any) {
                             backgroundColor:
                               result.narrow_ridge_evaluation.severity ===
                               "critical"
-                                ? "#FFEBEE"
+                                ? THEME.colors.dangerLight
                                 : result.narrow_ridge_evaluation.severity ===
                                     "warning"
-                                  ? "#FFF3E0"
-                                  : "#E3F2FD",
+                                  ? THEME.colors.warningLight
+                                  : THEME.colors.primaryLight,
                           },
                         ]}
                       >
@@ -4170,11 +4171,11 @@ function ModalContent(props: any) {
                           color={
                             result.narrow_ridge_evaluation.severity ===
                             "critical"
-                              ? "#B71C1C"
+                              ? THEME.colors.dangerDark
                               : result.narrow_ridge_evaluation.severity ===
                                   "warning"
-                                ? "#E65100"
-                                : "#1565C0"
+                                ? THEME.colors.warning
+                                : THEME.colors.primary
                           }
                         />
                         <View style={{ flex: 1 }}>
@@ -4185,11 +4186,11 @@ function ModalContent(props: any) {
                                 color:
                                   result.narrow_ridge_evaluation.severity ===
                                   "critical"
-                                    ? "#B71C1C"
+                                    ? THEME.colors.dangerDark
                                     : result.narrow_ridge_evaluation
                                           .severity === "warning"
-                                      ? "#E65100"
-                                      : "#1565C0",
+                                      ? THEME.colors.warning
+                                      : THEME.colors.primary,
                               },
                             ]}
                           >
@@ -4209,7 +4210,7 @@ function ModalContent(props: any) {
                       {result.narrow_ridge_evaluation.recommendation
                         ?.implant_type && (
                         <View style={ms.treatmentRow}>
-                          <Ionicons name="fitness" size={16} color="#37474F" />
+                          <Ionicons name="fitness" size={16} color={THEME.colors.textBody} />
                           <Text style={ms.treatmentRowLabel}>
                             Implant Type:{" "}
                           </Text>
@@ -4256,7 +4257,7 @@ function ModalContent(props: any) {
                             <Ionicons
                               name="construct"
                               size={16}
-                              color="#37474F"
+                              color={THEME.colors.textBody}
                             />
                             <Text style={ms.treatmentRowLabel}>Drilling: </Text>
                             <Text style={ms.treatmentRowValue}>
@@ -4271,7 +4272,7 @@ function ModalContent(props: any) {
                       {/* Clinical Recommendation */}
                       {result.narrow_ridge_evaluation.recommendation?.label && (
                         <View style={ms.treatmentRecommendBox}>
-                          <Ionicons name="bulb" size={16} color="#1565C0" />
+                          <Ionicons name="bulb" size={16} color={THEME.colors.primary} />
                           <Text style={ms.treatmentRecommendText}>
                             {
                               result.narrow_ridge_evaluation.recommendation
@@ -4293,10 +4294,10 @@ function ModalContent(props: any) {
                                   {
                                     borderLeftColor:
                                       w.severity === "critical"
-                                        ? "#B71C1C"
+                                        ? THEME.colors.dangerDark
                                         : w.severity === "high"
-                                          ? "#E65100"
-                                          : "#FF9800",
+                                          ? THEME.colors.warning
+                                          : THEME.colors.warningBorder,
                                   },
                                 ]}
                               >
@@ -4309,10 +4310,10 @@ function ModalContent(props: any) {
                                   size={14}
                                   color={
                                     w.severity === "critical"
-                                      ? "#B71C1C"
+                                      ? THEME.colors.dangerDark
                                       : w.severity === "high"
-                                        ? "#E65100"
-                                        : "#FF9800"
+                                        ? THEME.colors.warning
+                                        : THEME.colors.warning
                                   }
                                 />
                                 <Text style={ms.treatmentWarningText}>
@@ -4332,7 +4333,7 @@ function ModalContent(props: any) {
                     style={ms.narrowNoOptionsWarning}
                     data-testid="no-narrow-options-warning"
                   >
-                    <Ionicons name="warning" size={18} color="#E65100" />
+                    <Ionicons name="warning" size={18} color={THEME.colors.warning} />
                     <Text style={ms.narrowNoOptionsText}>
                       {result.narrow_ridge_warning}
                     </Text>
@@ -4347,7 +4348,7 @@ function ModalContent(props: any) {
                       style={ms.blockedCard}
                       data-testid="narrow-ridge-blocked"
                     >
-                      <Ionicons name="ban" size={40} color="#B71C1C" />
+                      <Ionicons name="ban" size={40} color={THEME.colors.dangerDark} />
                       <Text style={ms.blockedTitle}>
                         Implant Placement Blocked
                       </Text>
@@ -4445,7 +4446,7 @@ function ModalContent(props: any) {
                               <Ionicons
                                 name="alert-circle"
                                 size={18}
-                                color="#E65100"
+                                color={THEME.colors.warning}
                               />
                               <Text style={ms.restrictedBannerText}>
                                 Restricted Bone Height (
@@ -4462,7 +4463,7 @@ function ModalContent(props: any) {
                               <Ionicons
                                 name="warning"
                                 size={18}
-                                color="#B71C1C"
+                                color={THEME.colors.dangerDark}
                               />
                               <Text style={ms.cautionBannerText}>
                                 {result.restricted_height_warning}
@@ -4482,7 +4483,7 @@ function ModalContent(props: any) {
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: "#78909C",
+                                color: THEME.colors.textMuted,
                                 marginBottom: 8,
                               }}
                               data-testid="case-closeness-ranking-hint"
@@ -4624,7 +4625,7 @@ function ModalContent(props: any) {
                                       : "radio-button-off"
                                   }
                                   size={22}
-                                  color={isSelected ? "#1E88E5" : "#CCC"}
+                                  color={isSelected ? THEME.colors.primary : THEME.colors.iconMuted}
                                 />
                                 <View style={{ flex: 1 }}>
                                   <View
@@ -4669,15 +4670,15 @@ function ModalContent(props: any) {
                                           blocked ? "close-circle" : "warning"
                                         }
                                         size={12}
-                                        color={blocked ? "#B71C1C" : "#E65100"}
+                                        color={blocked ? THEME.colors.dangerDark : THEME.colors.warning}
                                       />
                                       <Text
                                         style={[
                                           ms.safetyChipText,
                                           {
                                             color: blocked
-                                              ? "#B71C1C"
-                                              : "#E65100",
+                                              ? THEME.colors.dangerDark
+                                              : THEME.colors.warning,
                                           },
                                         ]}
                                       >
@@ -4690,13 +4691,13 @@ function ModalContent(props: any) {
                                   <View
                                     style={[
                                       ms.bestBadge,
-                                      { backgroundColor: "#E8F5E9" },
+                                      { backgroundColor: THEME.colors.successLight },
                                     ]}
                                   >
                                     <Text
                                       style={[
                                         ms.bestBadgeText,
-                                        { color: "#2E7D32" },
+                                        { color: THEME.colors.success },
                                       ]}
                                     >
                                       P1
@@ -4707,13 +4708,13 @@ function ModalContent(props: any) {
                                   <View
                                     style={[
                                       ms.bestBadge,
-                                      { backgroundColor: "#FFF3E0" },
+                                      { backgroundColor: THEME.colors.warningLight },
                                     ]}
                                   >
                                     <Text
                                       style={[
                                         ms.bestBadgeText,
-                                        { color: "#E65100" },
+                                        { color: THEME.colors.warning },
                                       ]}
                                     >
                                       P2
@@ -4734,13 +4735,13 @@ function ModalContent(props: any) {
                                     <View
                                       style={[
                                         ms.bestBadge,
-                                        { backgroundColor: "#E3F2FD" },
+                                        { backgroundColor: THEME.colors.primaryLight },
                                       ]}
                                     >
                                       <Text
                                         style={[
                                           ms.bestBadgeText,
-                                          { color: "#1565C0" },
+                                          { color: THEME.colors.primary },
                                         ]}
                                       >
                                         2nd
@@ -4754,13 +4755,13 @@ function ModalContent(props: any) {
                                     <View
                                       style={[
                                         ms.bestBadge,
-                                        { backgroundColor: "#FFF3E0" },
+                                        { backgroundColor: THEME.colors.warningLight },
                                       ]}
                                     >
                                       <Text
                                         style={[
                                           ms.bestBadgeText,
-                                          { color: "#E65100" },
+                                          { color: THEME.colors.warning },
                                         ]}
                                       >
                                         3rd
@@ -4779,7 +4780,7 @@ function ModalContent(props: any) {
                               <Ionicons
                                 name="chevron-down-circle-outline"
                                 size={20}
-                                color="#1A73E8"
+                                color={THEME.colors.primary}
                               />
                               <Text style={ms.showMoreText}>
                                 Show {remaining.length} more option
@@ -4795,7 +4796,7 @@ function ModalContent(props: any) {
                               <Ionicons
                                 name="chevron-up-circle-outline"
                                 size={20}
-                                color="#1A73E8"
+                                color={THEME.colors.primary}
                               />
                               <Text style={ms.showMoreText}>Show less</Text>
                             </TouchableOpacity>
@@ -4827,7 +4828,7 @@ function ModalContent(props: any) {
                               <Ionicons
                                 name="construct"
                                 size={20}
-                                color="#1565C0"
+                                color={THEME.colors.primary}
                               />
                               <Text style={ms.protocolPreviewTitle}>
                                 Drilling Protocol
@@ -4850,7 +4851,7 @@ function ModalContent(props: any) {
                                   showProtocol ? "chevron-up" : "chevron-down"
                                 }
                                 size={20}
-                                color="#1565C0"
+                                color={THEME.colors.primary}
                               />
                             </View>
                           </TouchableOpacity>
@@ -4940,7 +4941,7 @@ function ModalContent(props: any) {
                               : "arrow-forward"
                           }
                           size={20}
-                          color="#FFF"
+                          color={THEME.colors.textInverse}
                         />
                       </TouchableOpacity>
                     </View>
@@ -5014,13 +5015,13 @@ function ModalContent(props: any) {
                       data-testid="calc-risk-btn"
                     >
                       {riskLoading ? (
-                        <ActivityIndicator color="#FFF" size="small" />
+                        <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                       ) : (
                         <>
                           <Ionicons
                             name="shield-checkmark"
                             size={18}
-                            color="#FFF"
+                            color={THEME.colors.textInverse}
                           />
                           <Text style={ms.riskBtnText}>Calculate Risk</Text>
                         </>
@@ -5036,16 +5037,16 @@ function ModalContent(props: any) {
                       {
                         backgroundColor:
                           riskResult.risk_level === "Low"
-                            ? "#E8F5E9"
+                            ? THEME.colors.successLight
                             : riskResult.risk_level === "Moderate"
-                              ? "#FFF3E0"
-                              : "#FFEBEE",
+                              ? THEME.colors.warningLight
+                              : THEME.colors.dangerLight,
                         borderColor:
                           riskResult.risk_level === "Low"
-                            ? "#4CAF50"
+                            ? THEME.colors.success
                             : riskResult.risk_level === "Moderate"
-                              ? "#FF9800"
-                              : "#F44336",
+                              ? THEME.colors.warningBorder
+                              : THEME.colors.danger,
                       },
                     ]}
                   >
@@ -5058,10 +5059,10 @@ function ModalContent(props: any) {
                       size={24}
                       color={
                         riskResult.risk_level === "Low"
-                          ? "#4CAF50"
+                          ? THEME.colors.success
                           : riskResult.risk_level === "Moderate"
-                            ? "#FF9800"
-                            : "#F44336"
+                            ? THEME.colors.warning
+                            : THEME.colors.danger
                       }
                     />
                     <View style={{ flex: 1 }}>
@@ -5078,12 +5079,12 @@ function ModalContent(props: any) {
                 {riskResult?.medical_warnings?.length > 0 && (
                   <View
                     style={{
-                      backgroundColor: "#FFF3E0",
+                      backgroundColor: THEME.colors.warningLight,
                       borderRadius: 10,
                       padding: 10,
                       marginTop: 8,
                       borderLeftWidth: 3,
-                      borderLeftColor: "#FF9800",
+                      borderLeftColor: THEME.colors.warningBorder,
                     }}
                   >
                     {riskResult.medical_warnings.map((w: string, i: number) => (
@@ -5091,7 +5092,7 @@ function ModalContent(props: any) {
                         key={i}
                         style={{
                           fontSize: 12,
-                          color: "#5D4037",
+                          color: THEME.colors.brown,
                           marginBottom:
                             i < riskResult.medical_warnings.length - 1 ? 4 : 0,
                         }}
@@ -5104,7 +5105,7 @@ function ModalContent(props: any) {
                 {riskResult?.suggested_actions?.length > 0 && (
                   <View
                     style={{
-                      backgroundColor: "#E3F2FD",
+                      backgroundColor: THEME.colors.primaryLight,
                       borderRadius: 10,
                       padding: 10,
                       marginTop: 8,
@@ -5114,7 +5115,7 @@ function ModalContent(props: any) {
                       style={{
                         fontSize: 12,
                         fontWeight: "700",
-                        color: "#1565C0",
+                        color: THEME.colors.primary,
                         marginBottom: 4,
                       }}
                     >
@@ -5126,7 +5127,7 @@ function ModalContent(props: any) {
                           key={i}
                           style={{
                             fontSize: 12,
-                            color: "#37474F",
+                            color: THEME.colors.textBody,
                             marginBottom: 2,
                           }}
                         >
@@ -5146,7 +5147,7 @@ function ModalContent(props: any) {
                         alignItems: "center",
                         justifyContent: "center",
                         gap: 8,
-                        backgroundColor: "#0D47A1",
+                        backgroundColor: THEME.colors.primaryDark,
                         borderRadius: 12,
                         paddingVertical: 12,
                         paddingHorizontal: 16,
@@ -5176,13 +5177,13 @@ function ModalContent(props: any) {
                       data-testid="ai-explain-btn"
                     >
                       {aiExplaining ? (
-                        <ActivityIndicator color="#FFF" size="small" />
+                        <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                       ) : (
-                        <Ionicons name="sparkles" size={18} color="#FFF" />
+                        <Ionicons name="sparkles" size={18} color={THEME.colors.textInverse} />
                       )}
                       <Text
                         style={{
-                          color: "#FFF",
+                          color: THEME.colors.textInverse,
                           fontSize: 14,
                           fontWeight: "700",
                         }}
@@ -5194,11 +5195,11 @@ function ModalContent(props: any) {
                       <View
                         style={{
                           marginTop: 10,
-                          backgroundColor: "#E8EAF6",
+                          backgroundColor: THEME.colors.primaryLight,
                           borderRadius: 12,
                           padding: 14,
                           borderLeftWidth: 3,
-                          borderLeftColor: "#3F51B5",
+                          borderLeftColor: THEME.colors.primary,
                         }}
                       >
                         <View
@@ -5209,12 +5210,12 @@ function ModalContent(props: any) {
                             marginBottom: 6,
                           }}
                         >
-                          <Ionicons name="sparkles" size={14} color="#3F51B5" />
+                          <Ionicons name="sparkles" size={14} color={THEME.colors.primary} />
                           <Text
                             style={{
                               fontSize: 12,
                               fontWeight: "700",
-                              color: "#3F51B5",
+                              color: THEME.colors.primary,
                             }}
                           >
                             Implanr AI
@@ -5223,7 +5224,7 @@ function ModalContent(props: any) {
                         <Text
                           style={{
                             fontSize: 12,
-                            color: "#37474F",
+                            color: THEME.colors.textBody,
                             lineHeight: 18,
                           }}
                         >
@@ -5241,7 +5242,7 @@ function ModalContent(props: any) {
                     onPress={handleConfirm}
                     data-testid="confirm-implant-btn"
                   >
-                    <Ionicons name="checkmark-circle" size={20} color="#FFF" />
+                    <Ionicons name="checkmark-circle" size={20} color={THEME.colors.textInverse} />
                     <Text style={ms.confirmBtnText}>
                       {editItem ? "Update" : "Add"} Implant
                     </Text>
@@ -5266,11 +5267,11 @@ function ModalContent(props: any) {
             <View style={ms.ddHeader}>
               <Text style={ms.ddHeaderTitle}>Select Implant System</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowSystemDD(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={THEME.colors.text} />
               </TouchableOpacity>
             </View>
             <View style={ms.ddSearchRow}>
-              <Ionicons name="search" size={18} color="#999" />
+              <Ionicons name="search" size={18} color={THEME.colors.textMuted} />
               <TextInput accessibilityLabel="Search brand or system"
                 style={ms.ddSearchInput}
                 value={systemSearch}
@@ -5344,7 +5345,7 @@ function ModalContent(props: any) {
                         <Text
                           style={[
                             ms.ddItemTitle,
-                            isRestricted && { color: "#999" },
+                            isRestricted && { color: THEME.colors.textMuted },
                           ]}
                         >
                           {item.brand} - {item.system}
@@ -5386,7 +5387,7 @@ function ModalContent(props: any) {
                       <Ionicons
                         name="checkmark-circle"
                         size={22}
-                        color="#1E88E5"
+                        color={THEME.colors.primary}
                       />
                     )}
                   </TouchableOpacity>
@@ -5494,13 +5495,13 @@ function MiniDentalChart({
 
 const dc = StyleSheet.create({
   container: {
-    backgroundColor: "#F8F9FA",
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 12,
     padding: 12,
     marginVertical: 8,
   },
   row: { marginVertical: 4 },
-  label: { fontSize: 12, color: "#888", fontWeight: "600", marginBottom: 4 },
+  label: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: "600", marginBottom: 4 },
   teeth: {
     flexDirection: "row",
     justifyContent: "center",
@@ -5509,32 +5510,32 @@ const dc = StyleSheet.create({
   midline: {
     width: 2,
     height: 24,
-    backgroundColor: "#DDD",
+    backgroundColor: THEME.colors.borderStrong,
     marginHorizontal: 4,
   },
-  jawLine: { height: 2, backgroundColor: "#DDD", marginVertical: 4 },
+  jawLine: { height: 2, backgroundColor: THEME.colors.borderStrong, marginVertical: 4 },
   tooth: {
     width: 28,
     height: 28,
     borderRadius: 6,
-    backgroundColor: "#E8EDF2",
+    backgroundColor: THEME.colors.surfaceMuted,
     alignItems: "center",
     justifyContent: "center",
     marginHorizontal: 1,
     borderWidth: 1,
-    borderColor: "#C5CDD5",
+    borderColor: THEME.colors.borderStrong,
   },
-  toothSel: { backgroundColor: "#1E88E5", borderColor: "#1565C0" },
-  toothDis: { backgroundColor: "#FFCDD2", borderColor: "#EF9A9A" },
+  toothSel: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  toothDis: { backgroundColor: THEME.colors.dangerBorder, borderColor: THEME.colors.dangerBorder },
   toothLocked: {
-    backgroundColor: "#ECEFF1",
-    borderColor: "#CFD8DC",
+    backgroundColor: THEME.colors.surfaceMuted,
+    borderColor: THEME.colors.borderStrong,
     opacity: 0.55,
   },
-  toothNum: { fontSize: 12, fontWeight: "700", color: "#37474F" },
-  toothNumSel: { color: "#FFF" },
-  toothNumDis: { color: "#E57373" },
-  toothNumLocked: { color: "#B0BEC5" },
+  toothNum: { fontSize: 12, fontWeight: "700", color: THEME.colors.textBody },
+  toothNumSel: { color: THEME.colors.textInverse },
+  toothNumDis: { color: THEME.colors.danger },
+  toothNumLocked: { color: THEME.colors.textMuted },
 });
 
 // ── Styles ─────────────────────────────────────────────────
@@ -5552,59 +5553,59 @@ const st = StyleSheet.create({
     width: "100%",
     maxWidth: 420,
   },
-  zygDividerLine: { flex: 1, height: 1, backgroundColor: "#CFD8DC" },
+  zygDividerLine: { flex: 1, height: 1, backgroundColor: THEME.colors.borderStrong },
   zygDividerText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#5E35B1",
+    color: THEME.colors.purple,
     marginHorizontal: 10,
     letterSpacing: 0.4,
   },
   loadingBox: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     padding: 20,
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "center",
     gap: 8,
   },
-  loadingText: { fontSize: 14, color: "#666" },
+  loadingText: { fontSize: 14, color: THEME.colors.textSecondary },
   header: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
+    borderBottomColor: THEME.colors.borderLight,
   },
   headerLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
-  headerTitle: { fontSize: 16, fontWeight: "700", color: "#1A1A1A" },
+  headerTitle: { fontSize: 16, fontWeight: "700", color: THEME.colors.text },
   badge: {
-    backgroundColor: "#1E88E5",
+    backgroundColor: THEME.colors.primary,
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  badgeText: { color: "#FFF", fontSize: 12, fontWeight: "600" },
+  badgeText: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: "600" },
   implantCard: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     marginTop: 1,
     padding: 14,
     position: "relative",
   },
-  implantCardInactive: { backgroundColor: "#FAFAFA", opacity: 0.72 },
-  textMuted: { color: "#78909C" },
+  implantCardInactive: { backgroundColor: THEME.colors.surfaceSubtle, opacity: 0.72 },
+  textMuted: { color: THEME.colors.textMuted },
   inactiveNote: {
     fontSize: 12,
-    color: "#B71C1C",
+    color: THEME.colors.dangerDark,
     fontStyle: "italic",
     marginTop: 3,
     fontWeight: "600",
   },
   revisionNote: {
     fontSize: 12,
-    color: "#2E7D32",
+    color: THEME.colors.success,
     fontStyle: "italic",
     marginTop: 3,
     fontWeight: "600",
@@ -5621,31 +5622,31 @@ const st = StyleSheet.create({
     borderRadius: 999,
     zIndex: 2,
   },
-  statusBadgeActive: { backgroundColor: "#2E7D32" },
-  statusBadgeInactive: { backgroundColor: "#90A4AE" },
+  statusBadgeActive: { backgroundColor: THEME.colors.success },
+  statusBadgeInactive: { backgroundColor: THEME.colors.iconMuted },
   statusBadgeText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 11,
     fontWeight: "800",
     textTransform: "uppercase",
     letterSpacing: 0.4,
   },
   statusChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  statusChipActive: { backgroundColor: "#2E7D32" },
-  statusChipInactive: { backgroundColor: "#90A4AE" },
-  statusChipEnded: { backgroundColor: "#C62828" },
+  statusChipActive: { backgroundColor: THEME.colors.success },
+  statusChipInactive: { backgroundColor: THEME.colors.iconMuted },
+  statusChipEnded: { backgroundColor: THEME.colors.danger },
   statusChipText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 11,
     fontWeight: "800",
     textTransform: "uppercase",
     letterSpacing: 0.3,
   },
   implantCardEnded: {
-    backgroundColor: "#FFEBEE",
+    backgroundColor: THEME.colors.dangerLight,
     opacity: 0.85,
     borderLeftWidth: 3,
-    borderLeftColor: "#C62828",
+    borderLeftColor: THEME.colors.danger,
   },
   inactiveHistoryChip: {
     flexDirection: "row",
@@ -5655,12 +5656,12 @@ const st = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#CFD8DC",
-    backgroundColor: "#ECEFF1",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surfaceMuted,
   },
   inactiveHistoryText: {
     fontSize: 12,
-    color: "#78909C",
+    color: THEME.colors.textMuted,
     fontWeight: "700",
     letterSpacing: 0.2,
   },
@@ -5673,12 +5674,12 @@ const st = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#90CAF9",
-    backgroundColor: "#E3F2FD",
+    borderColor: THEME.colors.primaryMuted,
+    backgroundColor: THEME.colors.primaryLight,
   },
   compareChipText: {
     fontSize: 11,
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     fontWeight: "800",
     letterSpacing: 0.2,
   },
@@ -5695,28 +5696,28 @@ const st = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#0D47A1",
+    backgroundColor: THEME.colors.primaryDark,
   },
   siteGroupText: {
     fontSize: 12,
     fontWeight: "800",
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     letterSpacing: 0.6,
     textTransform: "uppercase",
   },
-  siteGroupLine: { flex: 1, height: 1, backgroundColor: "#CFD8DC" },
+  siteGroupLine: { flex: 1, height: 1, backgroundColor: THEME.colors.borderStrong },
   revChip: {
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderWidth: 1,
-    borderColor: "#90CAF9",
+    borderColor: THEME.colors.primaryMuted,
   },
   revChipText: {
     fontSize: 11,
     fontWeight: "800",
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     letterSpacing: 0.4,
   },
   implantCardHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
@@ -5724,14 +5725,14 @@ const st = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
   },
-  positionText: { fontSize: 14, fontWeight: "700", color: "#1565C0" },
+  positionText: { fontSize: 14, fontWeight: "700", color: THEME.colors.primary },
   implantInfo: { flex: 1 },
-  implantTitle: { fontSize: 14, fontWeight: "600", color: "#333" },
-  implantSpecs: { fontSize: 12, color: "#888", marginTop: 2 },
+  implantTitle: { fontSize: 14, fontWeight: "600", color: THEME.colors.text },
+  implantSpecs: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   riskBadge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
   riskBadgeText: { fontSize: 11, fontWeight: "700" },
   implantDetails: {
@@ -5743,8 +5744,8 @@ const st = StyleSheet.create({
   },
   detailText: {
     fontSize: 12,
-    color: "#888",
-    backgroundColor: "#F5F5F5",
+    color: THEME.colors.textMuted,
+    backgroundColor: THEME.colors.background,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 4,
@@ -5753,13 +5754,13 @@ const st = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#FFF3E0",
+    backgroundColor: THEME.colors.warningLight,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 4,
   },
-  torqueText: { fontSize: 12, color: "#BF360C", fontWeight: "500" },
-  torqueValue: { fontSize: 13, fontWeight: "700", color: "#E65100" },
+  torqueText: { fontSize: 12, color: THEME.colors.warning, fontWeight: "500" },
+  torqueValue: { fontSize: 13, fontWeight: "700", color: THEME.colors.warning },
   implantActions: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -5770,26 +5771,26 @@ const st = StyleSheet.create({
     paddingRight: 8,
   },
   editBtn: { flexDirection: "row", alignItems: "center", gap: 4 },
-  editBtnText: { fontSize: 12, color: "#1E88E5", fontWeight: "600" },
+  editBtnText: { fontSize: 12, color: THEME.colors.primary, fontWeight: "600" },
   deleteBtn: { flexDirection: "row", alignItems: "center", gap: 4 },
-  deleteBtnText: { fontSize: 12, color: "#F44336", fontWeight: "600" },
+  deleteBtnText: { fontSize: 12, color: THEME.colors.danger, fontWeight: "600" },
   protocolBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#E8EAF6",
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 6,
     padding: 6,
     paddingHorizontal: 10,
   },
-  protocolBtnText: { fontSize: 12, color: "#5C6BC0", fontWeight: "600" },
+  protocolBtnText: { fontSize: 12, color: THEME.colors.primary, fontWeight: "600" },
   inlineProtocol: {
     marginTop: 10,
-    backgroundColor: "#F5F7FF",
+    backgroundColor: THEME.colors.background,
     borderRadius: 8,
     padding: 10,
     borderWidth: 1,
-    borderColor: "#E0E4F2",
+    borderColor: THEME.colors.border,
   },
   inlineProtocolHeader: {
     flexDirection: "row",
@@ -5800,7 +5801,7 @@ const st = StyleSheet.create({
   inlineProtocolTitle: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     flex: 1,
   },
   protocolStepRow: {
@@ -5813,32 +5814,32 @@ const st = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
-  protocolStepBadgeText: { fontSize: 11, color: "#FFF", fontWeight: "700" },
-  protocolDrillText: { fontSize: 13, fontWeight: "600", color: "#333" },
+  protocolStepBadgeText: { fontSize: 11, color: THEME.colors.textInverse, fontWeight: "700" },
+  protocolDrillText: { fontSize: 13, fontWeight: "600", color: THEME.colors.text },
   kitSeparator: {
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 12,
     marginTop: 10,
     marginBottom: 6,
     borderLeftWidth: 3,
-    borderLeftColor: "#1565C0",
+    borderLeftColor: THEME.colors.primary,
   },
-  kitSeparatorText: { fontSize: 13, fontWeight: "700", color: "#1565C0" },
-  protocolMetaText: { fontSize: 12, color: "#888" },
+  kitSeparatorText: { fontSize: 13, fontWeight: "700", color: THEME.colors.primary },
+  protocolMetaText: { fontSize: 12, color: THEME.colors.textMuted },
   emptyState: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     padding: 30,
     alignItems: "center",
     gap: 8,
   },
-  emptyText: { fontSize: 15, fontWeight: "600", color: "#999" },
-  emptySubtext: { fontSize: 12, color: "#BBB" },
+  emptyText: { fontSize: 15, fontWeight: "600", color: THEME.colors.textMuted },
+  emptySubtext: { fontSize: 12, color: THEME.colors.textMuted },
   addButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -5849,20 +5850,20 @@ const st = StyleSheet.create({
     padding: 14,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: "#1E88E5",
+    borderColor: THEME.colors.primary,
     borderStyle: "dashed",
   },
-  addButtonText: { fontSize: 14, fontWeight: "600", color: "#1E88E5" },
+  addButtonText: { fontSize: 14, fontWeight: "600", color: THEME.colors.primary },
 
   // "Pending Implant Selection" block — quick-start cards seeded from Phase 1 missing teeth
   pendingWrap: {
     marginHorizontal: 16,
     marginTop: 12,
     padding: 12,
-    backgroundColor: "#FFF8E1",
+    backgroundColor: THEME.colors.goldLight,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#FFD54F",
+    borderColor: THEME.colors.goldBorder,
   },
   pendingHeader: {
     flexDirection: "row",
@@ -5874,12 +5875,12 @@ const st = StyleSheet.create({
   pendingHeaderText: {
     fontSize: 12,
     fontWeight: "800",
-    color: "#E65100",
+    color: THEME.colors.warning,
     letterSpacing: 0.3,
   },
   pendingHint: {
     fontSize: 12,
-    color: "#8D6E63",
+    color: THEME.colors.brown,
     fontStyle: "italic",
     flex: 1,
     textAlign: "right",
@@ -5893,13 +5894,13 @@ const st = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: "#FFB74D",
-    backgroundColor: "#FFF3E0",
+    borderColor: THEME.colors.warningBorder,
+    backgroundColor: THEME.colors.warningLight,
   },
   pendingChipText: {
     fontSize: 11,
     fontWeight: "800",
-    color: "#E65100",
+    color: THEME.colors.warning,
     letterSpacing: 0.3,
   },
   // ── Bridge nudge modal styles ──
@@ -5910,10 +5911,10 @@ const st = StyleSheet.create({
     padding: 24,
   },
   bridgeSheet: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     padding: 22,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOpacity: 0.18,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
@@ -5922,10 +5923,10 @@ const st = StyleSheet.create({
   bridgeTitle: {
     fontSize: 17,
     fontWeight: "800",
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     marginBottom: 4,
   },
-  bridgeBody: { fontSize: 13.5, color: "#37474F", lineHeight: 19 },
+  bridgeBody: { fontSize: 13.5, color: THEME.colors.textBody, lineHeight: 19 },
   bridgeBtn: {
     flex: 1,
     paddingVertical: 12,
@@ -5935,12 +5936,12 @@ const st = StyleSheet.create({
   },
   bridgeBtnGhost: {
     borderWidth: 1.5,
-    borderColor: "#CFD8DC",
-    backgroundColor: "#FFF",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surface,
   },
-  bridgeBtnGhostText: { fontSize: 13.5, fontWeight: "700", color: "#546E7A" },
-  bridgeBtnPrimary: { backgroundColor: "#1565C0" },
-  bridgeBtnPrimaryText: { fontSize: 13.5, fontWeight: "700", color: "#FFF" },
+  bridgeBtnGhostText: { fontSize: 13.5, fontWeight: "700", color: THEME.colors.textSecondary },
+  bridgeBtnPrimary: { backgroundColor: THEME.colors.primary },
+  bridgeBtnPrimaryText: { fontSize: 13.5, fontWeight: "700", color: THEME.colors.textInverse },
   bridgeMaterialRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -5949,15 +5950,15 @@ const st = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: "#E0E7EE",
+    borderColor: THEME.colors.border,
     marginTop: 8,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
-  bridgeMaterialText: { fontSize: 14, fontWeight: "600", color: "#37474F" },
+  bridgeMaterialText: { fontSize: 14, fontWeight: "600", color: THEME.colors.textBody },
 });
 
 const ms = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F5F5F5" },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   closeBtn: { padding: 8 },
   header: {
     flexDirection: "row",
@@ -5965,29 +5966,29 @@ const ms = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: "#E0E0E0",
+    borderBottomColor: THEME.colors.border,
   },
-  headerTitle: { fontSize: 18, fontWeight: "700", color: "#1A1A1A" },
-  stepIndicator: { fontSize: 14, color: "#888", fontWeight: "600" },
+  headerTitle: { fontSize: 18, fontWeight: "700", color: THEME.colors.text },
+  stepIndicator: { fontSize: 14, color: THEME.colors.textMuted, fontWeight: "600" },
   scroll: { padding: 16 },
   stepTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#1A1A1A",
+    color: THEME.colors.text,
     marginBottom: 16,
   },
   recBox: {
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 10,
     padding: 12,
     marginTop: 10,
   },
-  recTitle: { fontSize: 14, fontWeight: "600", color: "#1565C0" },
-  recText: { fontSize: 12, color: "#1976D2", marginTop: 4 },
+  recTitle: { fontSize: 14, fontWeight: "600", color: THEME.colors.primary },
+  recText: { fontSize: 12, color: THEME.colors.primary, marginTop: 4 },
   nextBtn: {
-    backgroundColor: "#1E88E5",
+    backgroundColor: THEME.colors.primary,
     borderRadius: 12,
     padding: 14,
     flexDirection: "row",
@@ -5997,7 +5998,7 @@ const ms = StyleSheet.create({
     marginTop: 20,
   },
   nextBtnFlex: { flex: 1 },
-  nextBtnText: { color: "#FFF", fontSize: 16, fontWeight: "600" },
+  nextBtnText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: "600" },
   btnDisabled: { opacity: 0.4 },
   modeRow: { flexDirection: "row", gap: 8, marginBottom: 16 },
   modeBtn: {
@@ -6008,28 +6009,28 @@ const ms = StyleSheet.create({
     gap: 6,
     padding: 12,
     borderRadius: 10,
-    backgroundColor: "#F0F0F0",
+    backgroundColor: THEME.colors.surfaceMuted,
   },
-  modeBtnActive: { backgroundColor: "#1E88E5" },
-  modeBtnText: { fontSize: 14, fontWeight: "600", color: "#666" },
-  modeBtnTextActive: { color: "#FFF" },
+  modeBtnActive: { backgroundColor: THEME.colors.primary },
+  modeBtnText: { fontSize: 14, fontWeight: "600", color: THEME.colors.textSecondary },
+  modeBtnTextActive: { color: THEME.colors.textInverse },
   dropdown: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
     padding: 14,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     marginBottom: 12,
   },
-  ddText: { fontSize: 15, color: "#333", flex: 1 },
-  ddPlaceholder: { fontSize: 15, color: "#999", flex: 1 },
+  ddText: { fontSize: 15, color: THEME.colors.text, flex: 1 },
+  ddPlaceholder: { fontSize: 15, color: THEME.colors.textMuted, flex: 1 },
   systemOptionsBox: {
-    backgroundColor: "#F0F8FF",
+    backgroundColor: THEME.colors.background,
     borderWidth: 1,
-    borderColor: "#B3D4FC",
+    borderColor: THEME.colors.primaryBorder,
     borderRadius: 10,
     padding: 12,
     marginBottom: 12,
@@ -6037,7 +6038,7 @@ const ms = StyleSheet.create({
   systemOptionsTitle: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginBottom: 8,
   },
   systemOptionsGrid: { flexDirection: "row", gap: 12 },
@@ -6045,30 +6046,30 @@ const ms = StyleSheet.create({
   systemOptionsLabel: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#666",
+    color: THEME.colors.textSecondary,
     marginBottom: 4,
   },
-  systemOptionsValues: { fontSize: 13, color: "#333", fontWeight: "500" },
+  systemOptionsValues: { fontSize: 13, color: THEME.colors.text, fontWeight: "500" },
   systemOptionsCount: {
     fontSize: 11,
-    color: "#888",
+    color: THEME.colors.textMuted,
     marginTop: 8,
     fontStyle: "italic",
   },
   inputLabel: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#444",
+    color: THEME.colors.textBody,
     marginTop: 12,
     marginBottom: 6,
   },
   input: {
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
     padding: 12,
     fontSize: 16,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
   procChip: {
     flexDirection: "row",
@@ -6077,11 +6078,11 @@ const ms = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
     marginBottom: 4,
-    backgroundColor: "#F8F8F8",
+    backgroundColor: THEME.colors.background,
   },
-  procChipActive: { backgroundColor: "#E3F2FD" },
-  procChipText: { fontSize: 13, color: "#666" },
-  procChipTextActive: { color: "#1565C0", fontWeight: "600" },
+  procChipActive: { backgroundColor: THEME.colors.primaryLight },
+  procChipText: { fontSize: 13, color: THEME.colors.textSecondary },
+  procChipTextActive: { color: THEME.colors.primary, fontWeight: "600" },
   boneTypeRow: { flexDirection: "row", gap: 8 },
   boneTypeBtn: {
     flex: 1,
@@ -6089,12 +6090,12 @@ const ms = StyleSheet.create({
     padding: 12,
     borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: "#DDD",
-    backgroundColor: "#FFF",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surface,
   },
-  boneTypeBtnActive: { borderColor: "#1E88E5", backgroundColor: "#E3F2FD" },
-  boneTypeBtnText: { fontSize: 14, fontWeight: "700", color: "#666" },
-  boneTypeBtnTextActive: { color: "#1E88E5" },
+  boneTypeBtnActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  boneTypeBtnText: { fontSize: 14, fontWeight: "700", color: THEME.colors.textSecondary },
+  boneTypeBtnTextActive: { color: THEME.colors.primary },
   navRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -6102,8 +6103,8 @@ const ms = StyleSheet.create({
     marginTop: 20,
   },
   backBtn: { flexDirection: "row", alignItems: "center", gap: 4, padding: 12 },
-  backBtnText: { fontSize: 14, color: "#666", fontWeight: "600" },
-  noResults: { fontSize: 14, color: "#999", textAlign: "center", padding: 20 },
+  backBtnText: { fontSize: 14, color: THEME.colors.textSecondary, fontWeight: "600" },
+  noResults: { fontSize: 14, color: THEME.colors.textMuted, textAlign: "center", padding: 20 },
   implantOption: {
     flexDirection: "row",
     alignItems: "center",
@@ -6111,17 +6112,17 @@ const ms = StyleSheet.create({
     padding: 14,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#E0E0E0",
-    backgroundColor: "#FFF",
+    borderColor: THEME.colors.border,
+    backgroundColor: THEME.colors.surface,
     marginBottom: 8,
   },
-  implantOptionSelected: { borderColor: "#1E88E5", backgroundColor: "#F0F8FF" },
-  implantName: { fontSize: 14, fontWeight: "600", color: "#333" },
-  implantSpec: { fontSize: 12, color: "#888", marginTop: 2 },
+  implantOptionSelected: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.background },
+  implantName: { fontSize: 14, fontWeight: "600", color: THEME.colors.text },
+  implantSpec: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   matchHeader: {
     fontSize: 15,
     fontWeight: "700",
-    color: "#333",
+    color: THEME.colors.text,
     marginBottom: 10,
     marginTop: 4,
   },
@@ -6133,11 +6134,11 @@ const ms = StyleSheet.create({
     paddingVertical: 12,
     marginTop: 4,
     borderRadius: 8,
-    backgroundColor: "#F0F7FF",
+    backgroundColor: THEME.colors.primarySubtle,
   },
-  showMoreText: { fontSize: 14, fontWeight: "600", color: "#1A73E8" },
+  showMoreText: { fontSize: 14, fontWeight: "600", color: THEME.colors.primary },
   bestBadge: {
-    backgroundColor: "#E8F5E9",
+    backgroundColor: THEME.colors.successLight,
     borderRadius: 6,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -6153,30 +6154,30 @@ const ms = StyleSheet.create({
     marginTop: 4,
     borderWidth: 1,
   },
-  safetyChipBlocked: { backgroundColor: "#FFEBEE", borderColor: "#FFCDD2" },
-  safetyChipWarn: { backgroundColor: "#FFF3E0", borderColor: "#FFE0B2" },
+  safetyChipBlocked: { backgroundColor: THEME.colors.dangerLight, borderColor: THEME.colors.dangerBorder },
+  safetyChipWarn: { backgroundColor: THEME.colors.warningLight, borderColor: THEME.colors.warningBorder },
   safetyChipText: { fontSize: 11, fontWeight: "700", letterSpacing: 0.2 },
-  bestBadgeText: { fontSize: 11, fontWeight: "700", color: "#4CAF50" },
+  bestBadgeText: { fontSize: 11, fontWeight: "700", color: THEME.colors.success },
   summaryCard: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
   },
   summaryLabel: {
     fontSize: 12,
-    color: "#888",
+    color: THEME.colors.textMuted,
     fontWeight: "600",
     marginTop: 8,
   },
   summaryValue: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#333",
+    color: THEME.colors.text,
     marginTop: 2,
   },
   riskBtn: {
-    backgroundColor: "#5C6BC0",
+    backgroundColor: THEME.colors.primary,
     borderRadius: 12,
     padding: 14,
     flexDirection: "row",
@@ -6185,7 +6186,7 @@ const ms = StyleSheet.create({
     gap: 8,
     marginTop: 12,
   },
-  riskBtnText: { color: "#FFF", fontSize: 15, fontWeight: "600" },
+  riskBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: "600" },
   riskResultBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -6196,9 +6197,9 @@ const ms = StyleSheet.create({
     marginTop: 12,
   },
   riskLevel: { fontSize: 16, fontWeight: "700" },
-  riskScore: { fontSize: 12, color: "#666", marginTop: 2 },
+  riskScore: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
   confirmBtn: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: THEME.colors.success,
     borderRadius: 12,
     padding: 14,
     flexDirection: "row",
@@ -6206,7 +6207,7 @@ const ms = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  confirmBtnText: { color: "#FFF", fontSize: 16, fontWeight: "700" },
+  confirmBtnText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: "700" },
   ddOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
@@ -6214,7 +6215,7 @@ const ms = StyleSheet.create({
     padding: 20,
   },
   ddModal: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     maxHeight: "80%",
     overflow: "hidden",
@@ -6225,7 +6226,7 @@ const ms = StyleSheet.create({
     justifyContent: "space-between",
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#E0E0E0",
+    borderBottomColor: THEME.colors.border,
   },
   ddHeaderTitle: { fontSize: 18, fontWeight: "600" },
   ddSearchRow: {
@@ -6234,7 +6235,7 @@ const ms = StyleSheet.create({
     gap: 8,
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
+    borderBottomColor: THEME.colors.borderLight,
   },
   ddSearchInput: { flex: 1, fontSize: 15, padding: 8 },
   ddItem: {
@@ -6242,41 +6243,41 @@ const ms = StyleSheet.create({
     alignItems: "center",
     padding: 14,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
+    borderBottomColor: THEME.colors.borderLight,
   },
-  ddItemSelected: { backgroundColor: "#F0F8FF" },
+  ddItemSelected: { backgroundColor: THEME.colors.background },
   ddItemRestricted: { opacity: 0.4 },
-  ddItemTitle: { fontSize: 14, fontWeight: "600", color: "#333" },
-  ddItemSub: { fontSize: 12, color: "#888", marginTop: 2 },
+  ddItemTitle: { fontSize: 14, fontWeight: "600", color: THEME.colors.text },
+  ddItemSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   ddItemIndication: {
     fontSize: 12,
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginTop: 4,
     fontStyle: "italic",
     lineHeight: 15,
   },
   matchBadge: {
-    backgroundColor: "#E8F5E9",
+    backgroundColor: THEME.colors.successLight,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#66BB6A",
+    borderColor: THEME.colors.successBorder,
   },
-  matchBadgeText: { fontSize: 11, fontWeight: "700", color: "#2E7D32" },
+  matchBadgeText: { fontSize: 11, fontWeight: "700", color: THEME.colors.success },
   toothBadge: {
-    backgroundColor: "#FFF3E0",
+    backgroundColor: THEME.colors.warningLight,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#FFB74D",
+    borderColor: THEME.colors.warningBorder,
   },
-  toothBadgeText: { fontSize: 11, fontWeight: "700", color: "#E65100" },
+  toothBadgeText: { fontSize: 11, fontWeight: "700", color: THEME.colors.warning },
   indicationBanner: {
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 8,
     padding: 10,
     marginTop: 8,
@@ -6286,55 +6287,55 @@ const ms = StyleSheet.create({
   indicationBannerText: {
     flex: 1,
     fontSize: 13,
-    color: "#1565C0",
+    color: THEME.colors.primary,
     fontWeight: "500",
     lineHeight: 18,
   },
   restrictedBanner: {
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: "#FFF3E0",
+    backgroundColor: THEME.colors.warningLight,
     borderRadius: 10,
     padding: 12,
     marginBottom: 12,
     gap: 8,
     borderWidth: 1,
-    borderColor: "#FFB74D",
+    borderColor: THEME.colors.warningBorder,
   },
   restrictedBannerText: {
     flex: 1,
     fontSize: 12,
-    color: "#E65100",
+    color: THEME.colors.warning,
     fontWeight: "500",
     lineHeight: 17,
   },
   cautionBanner: {
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: "#FFEBEE",
+    backgroundColor: THEME.colors.dangerLight,
     borderRadius: 10,
     padding: 12,
     marginBottom: 12,
     gap: 8,
     borderWidth: 1,
-    borderColor: "#EF9A9A",
+    borderColor: THEME.colors.dangerBorder,
   },
   cautionBannerText: {
     flex: 1,
     fontSize: 12,
-    color: "#B71C1C",
+    color: THEME.colors.dangerDark,
     fontWeight: "500",
     lineHeight: 17,
   },
   restrictedP1Badge: {
-    backgroundColor: "#FFF3E0",
+    backgroundColor: THEME.colors.warningLight,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#FFB74D",
+    borderColor: THEME.colors.warningBorder,
   },
-  restrictedP1BadgeText: { fontSize: 11, fontWeight: "700", color: "#E65100" },
+  restrictedP1BadgeText: { fontSize: 11, fontWeight: "700", color: THEME.colors.warning },
   // Narrow Ridge & Treatment Protocol styles
   narrowRidgeBanner: {
     flexDirection: "row",
@@ -6346,14 +6347,14 @@ const ms = StyleSheet.create({
     borderWidth: 1,
   },
   narrowRidgeLabel: { fontSize: 13, fontWeight: "700" },
-  narrowRidgeSubtext: { fontSize: 12, color: "#666", marginTop: 2 },
+  narrowRidgeSubtext: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
   // Treatment Protocol Display (Step 3)
   treatmentProtocolCard: {
     borderRadius: 12,
     padding: 14,
     marginBottom: 14,
     borderWidth: 1.5,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
   treatmentProtocolHeader: { marginBottom: 10 },
   treatmentProtocolBadge: {
@@ -6368,7 +6369,7 @@ const ms = StyleSheet.create({
   treatmentProtocolBadgeText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#FFF",
+    color: THEME.colors.textInverse,
   },
   treatmentClassRow: {
     flexDirection: "row",
@@ -6379,7 +6380,7 @@ const ms = StyleSheet.create({
     marginBottom: 10,
   },
   treatmentClassLabel: { fontSize: 14, fontWeight: "700" },
-  treatmentClassSub: { fontSize: 12, color: "#666", marginTop: 1 },
+  treatmentClassSub: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 1 },
   treatmentRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -6387,13 +6388,13 @@ const ms = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 4,
   },
-  treatmentRowLabel: { fontSize: 13, fontWeight: "600", color: "#37474F" },
-  treatmentRowValue: { fontSize: 13, color: "#455A64", flex: 1 },
+  treatmentRowLabel: { fontSize: 13, fontWeight: "600", color: THEME.colors.textBody },
+  treatmentRowValue: { fontSize: 13, color: THEME.colors.textBody, flex: 1 },
   treatmentSection: { marginTop: 6, paddingLeft: 4, marginBottom: 6 },
   treatmentSectionTitle: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#37474F",
+    color: THEME.colors.textBody,
     marginBottom: 6,
   },
   treatmentProtocolItem: {
@@ -6406,14 +6407,14 @@ const ms = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
   },
-  treatmentProtocolItemText: { fontSize: 13, color: "#455A64" },
+  treatmentProtocolItemText: { fontSize: 13, color: THEME.colors.textBody },
   treatmentRecommendBox: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 8,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 8,
     padding: 10,
     marginTop: 8,
@@ -6421,7 +6422,7 @@ const ms = StyleSheet.create({
   treatmentRecommendText: {
     flex: 1,
     fontSize: 12,
-    color: "#1565C0",
+    color: THEME.colors.primary,
     fontWeight: "600",
     lineHeight: 17,
   },
@@ -6430,7 +6431,7 @@ const ms = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 6,
-    backgroundColor: "#FFF8E1",
+    backgroundColor: THEME.colors.goldLight,
     borderRadius: 6,
     padding: 8,
     marginBottom: 4,
@@ -6439,42 +6440,42 @@ const ms = StyleSheet.create({
   treatmentWarningText: {
     flex: 1,
     fontSize: 12,
-    color: "#37474F",
+    color: THEME.colors.textBody,
     lineHeight: 16,
   },
   narrowNoOptionsWarning: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: "#FFF3E0",
+    backgroundColor: THEME.colors.warningLight,
     borderRadius: 10,
     padding: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#FFB74D",
+    borderColor: THEME.colors.warningBorder,
   },
   narrowNoOptionsText: {
     flex: 1,
     fontSize: 12,
-    color: "#E65100",
+    color: THEME.colors.warning,
     fontWeight: "600",
     lineHeight: 17,
   },
   blockedCard: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFEBEE",
+    backgroundColor: THEME.colors.dangerLight,
     borderRadius: 16,
     padding: 30,
     marginVertical: 20,
     borderWidth: 1.5,
-    borderColor: "#EF9A9A",
+    borderColor: THEME.colors.dangerBorder,
     gap: 12,
   },
-  blockedTitle: { fontSize: 18, fontWeight: "700", color: "#B71C1C" },
+  blockedTitle: { fontSize: 18, fontWeight: "700", color: THEME.colors.dangerDark },
   blockedText: {
     fontSize: 14,
-    color: "#5D4037",
+    color: THEME.colors.brown,
     textAlign: "center",
     lineHeight: 20,
   },
@@ -6484,7 +6485,7 @@ const ms = StyleSheet.create({
     padding: 14,
     marginBottom: 14,
     borderWidth: 2,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
   highConstraintBadge: {
     flexDirection: "row",
@@ -6496,20 +6497,20 @@ const ms = StyleSheet.create({
     alignSelf: "flex-start",
     marginBottom: 10,
   },
-  highConstraintBadgeText: { fontSize: 12, fontWeight: "700", color: "#FFF" },
+  highConstraintBadgeText: { fontSize: 12, fontWeight: "700", color: THEME.colors.textInverse },
   highConstraintRegion: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     marginBottom: 10,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: THEME.colors.background,
     borderRadius: 8,
     padding: 8,
   },
   highConstraintRegionText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#37474F",
+    color: THEME.colors.textBody,
   },
   highConstraintOptions: { marginBottom: 8 },
   highConstraintOption: {
@@ -6521,10 +6522,10 @@ const ms = StyleSheet.create({
   highConstraintOptionLabel: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#455A64",
+    color: THEME.colors.textBody,
     width: 80,
   },
-  highConstraintOptionValue: { fontSize: 13, color: "#37474F", flex: 1 },
+  highConstraintOptionValue: { fontSize: 13, color: THEME.colors.textBody, flex: 1 },
   highConstraintRecItem: {
     flexDirection: "row",
     alignItems: "center",
@@ -6536,14 +6537,14 @@ const ms = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
   },
-  highConstraintRecText: { fontSize: 13, color: "#455A64" },
+  highConstraintRecText: { fontSize: 13, color: THEME.colors.textBody },
   highConstraintWarnRow: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 6,
-    backgroundColor: "#FFF8E1",
+    backgroundColor: THEME.colors.goldLight,
     borderRadius: 6,
     padding: 8,
     marginTop: 4,
@@ -6552,15 +6553,15 @@ const ms = StyleSheet.create({
   highConstraintWarnText: {
     flex: 1,
     fontSize: 12,
-    color: "#37474F",
+    color: THEME.colors.textBody,
     lineHeight: 16,
   },
   // Drilling Protocol styles
   protocolBox: {
-    backgroundColor: "#F5F9FE",
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#BBDEFB",
+    borderColor: THEME.colors.primaryBorder,
     padding: 14,
     marginBottom: 12,
     marginTop: 4,
@@ -6571,14 +6572,14 @@ const ms = StyleSheet.create({
     gap: 8,
     marginBottom: 6,
   },
-  protocolTitle: { fontSize: 14, fontWeight: "700", color: "#1565C0" },
-  protocolSubtitle: { fontSize: 12, color: "#666", marginBottom: 8 },
+  protocolTitle: { fontSize: 14, fontWeight: "700", color: THEME.colors.primary },
+  protocolSubtitle: { fontSize: 12, color: THEME.colors.textSecondary, marginBottom: 8 },
   protocolDiameterLabel: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#444",
+    color: THEME.colors.textBody,
     marginBottom: 8,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
@@ -6595,35 +6596,35 @@ const ms = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: "#1E88E5",
+    backgroundColor: THEME.colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
-  protocolStepNumText: { color: "#FFF", fontSize: 11, fontWeight: "700" },
-  protocolDrill: { fontSize: 13, fontWeight: "600", color: "#333" },
-  protocolDetail: { fontSize: 12, color: "#666", marginTop: 1 },
+  protocolStepNumText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: "700" },
+  protocolDrill: { fontSize: 13, fontWeight: "600", color: THEME.colors.text },
+  protocolDetail: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 1 },
   protocolNote: {
     fontSize: 12,
-    color: "#888",
+    color: THEME.colors.textMuted,
     fontStyle: "italic",
     marginTop: 2,
   },
   kitSeparator: {
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 12,
     marginTop: 10,
     marginBottom: 6,
     borderLeftWidth: 3,
-    borderLeftColor: "#1565C0",
+    borderLeftColor: THEME.colors.primary,
   },
-  kitSeparatorText: { fontSize: 13, fontWeight: "700", color: "#1565C0" },
+  kitSeparatorText: { fontSize: 13, fontWeight: "700", color: THEME.colors.primary },
   protocolPreviewCard: {
-    backgroundColor: "#F5F9FF",
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#BBDEFB",
+    borderColor: THEME.colors.primaryBorder,
     marginTop: 16,
     marginBottom: 8,
     overflow: "hidden",
@@ -6636,21 +6637,21 @@ const ms = StyleSheet.create({
     flexWrap: "wrap",
     gap: 4,
   },
-  protocolPreviewTitle: { fontSize: 15, fontWeight: "700", color: "#1565C0" },
-  protocolPreviewSub: { fontSize: 12, color: "#666", fontWeight: "500" },
+  protocolPreviewTitle: { fontSize: 15, fontWeight: "700", color: THEME.colors.primary },
+  protocolPreviewSub: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: "500" },
   protocolPreviewBody: {
     paddingHorizontal: 14,
     paddingBottom: 14,
     borderTopWidth: 1,
-    borderTopColor: "#E3F2FD",
+    borderTopColor: THEME.colors.borderLight,
     paddingTop: 10,
   },
   protocolPreviewBone: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#555",
+    color: THEME.colors.textBody,
     marginBottom: 10,
-    backgroundColor: "#E8EAF6",
+    backgroundColor: THEME.colors.primaryLight,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,

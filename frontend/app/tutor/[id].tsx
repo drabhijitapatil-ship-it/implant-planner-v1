@@ -1,6 +1,7 @@
 /**
  * Implanr Tutor — one case: the per-case tutor switch (§18) and phase tabs 1–5.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, ScrollView, Switch, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -67,8 +68,8 @@ export default function TutorCase() {
           {c.phases.map((p: any) => (
             <TouchableOpacity accessibilityRole="button" key={p.n} disabled={!p.available} onPress={() => setPh(p.n)}
               style={[s.tab, ph === p.n && s.tabOn, !p.available && { opacity: 0.45 }]} testID={`tutor-phase-${p.n}`}>
-              <Text style={[s.tabTxt, ph === p.n && { color: '#FFF' }]}>{p.n} {p.short}</Text>
-              <Text style={[s.tabSub, ph === p.n && { color: '#E3F2FD' }]}>{p.available ? (p.state ? STATE_LABEL[p.state] : 'Open') : 'Not yet'}</Text>
+              <Text style={[s.tabTxt, ph === p.n && { color: THEME.colors.textInverse }]}>{p.n} {p.short}</Text>
+              <Text style={[s.tabSub, ph === p.n && { color: THEME.colors.primaryBorder }]}>{p.available ? (p.state ? STATE_LABEL[p.state] : 'Open') : 'Not yet'}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
@@ -89,7 +90,7 @@ const s = StyleSheet.create({
   small: { fontSize: 12, color: RC.sub, marginTop: 2 },
   link: { color: RC.primary, fontWeight: '700', fontSize: 12, marginTop: 6 },
   tabs: { paddingHorizontal: 14, paddingTop: 12, gap: 8 },
-  tab: { backgroundColor: '#FFF', borderWidth: 1, borderColor: RC.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, minWidth: 92 },
+  tab: { backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: RC.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, minWidth: 92 },
   tabOn: { backgroundColor: RC.primary, borderColor: RC.primary },
   tabTxt: { fontSize: 13, fontWeight: '800', color: RC.text },
   tabSub: { fontSize: 12, color: RC.sub, marginTop: 2 },

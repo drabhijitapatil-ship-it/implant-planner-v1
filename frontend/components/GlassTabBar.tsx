@@ -7,6 +7,7 @@
  * Content scrolls behind it: tab screens end their lists with
  * TAB_BAR_CLEARANCE so the last item still stops above the bar.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { LayoutChangeEvent, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
@@ -19,8 +20,8 @@ export const GLASS_BAR_HEIGHT = 70;
 const BAR_PADDING = 6;
 const PILL_HEIGHT = GLASS_BAR_HEIGHT - 12;
 const PILL_MAX_WIDTH = 88;
-const ACTIVE = '#1565C0';
-const INACTIVE = '#8E8E93';
+const ACTIVE = THEME.colors.primary;
+const INACTIVE = THEME.colors.textMuted;
 
 // One highlight that slides to the tapped tab, overshooting a little
 // before it settles; the new tab's icon gives a small hop as it arrives.
@@ -149,7 +150,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.85)',
     backgroundColor: 'rgba(255,255,255,0.04)',
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.10,
     shadowRadius: 18,

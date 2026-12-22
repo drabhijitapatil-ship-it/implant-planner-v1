@@ -426,7 +426,7 @@ function DefaultProceduresScreen() {
           key: "edit",
           label: "Edit",
           icon: "create-outline",
-          color: "#1565C0",
+          color: THEME.colors.primary,
           onPress: () => handleEdit(pid),
         });
       if (!isReferredToMyDept) {
@@ -441,7 +441,7 @@ function DefaultProceduresScreen() {
           key: "archive",
           label: "Archive",
           icon: "archive-outline",
-          color: "#1565C0",
+          color: THEME.colors.primary,
           onPress: () => handleArchive(pid),
         });
       }
@@ -454,7 +454,7 @@ function DefaultProceduresScreen() {
           key: "transfer",
           label: "Transfer Case",
           icon: "swap-horizontal-outline",
-          color: "#0D47A1",
+          color: THEME.colors.primaryDark,
           onPress: () => setTransferCase({ id: pid, privileged: true }),
         });
       }
@@ -463,7 +463,7 @@ function DefaultProceduresScreen() {
           key: "referral_assign",
           label: "Assign to Student",
           icon: "person-add-outline",
-          color: "#1565C0",
+          color: THEME.colors.primary,
           onPress: () => setAssignReferredCase({ id: pid, patientName: item.patient_name }),
         });
       }
@@ -475,7 +475,7 @@ function DefaultProceduresScreen() {
           key: "edit",
           label: "Edit",
           icon: "create-outline",
-          color: "#1565C0",
+          color: THEME.colors.primary,
           onPress: () => handleEdit(pid),
         });
       if (!isReferredToMyDept)
@@ -483,7 +483,7 @@ function DefaultProceduresScreen() {
           key: "archive",
           label: "Archive",
           icon: "archive-outline",
-          color: "#1565C0",
+          color: THEME.colors.primary,
           onPress: () => handleArchive(pid),
         });
       // Organization Admin — transfer within the case's own department,
@@ -493,7 +493,7 @@ function DefaultProceduresScreen() {
           key: "transfer",
           label: "Transfer Case",
           icon: "swap-horizontal-outline",
-          color: "#0D47A1",
+          color: THEME.colors.primaryDark,
           onPress: () => setTransferCase({ id: pid, privileged: true }),
         });
       }
@@ -502,7 +502,7 @@ function DefaultProceduresScreen() {
           key: "referral_assign",
           label: "Assign to Student",
           icon: "person-add-outline",
-          color: "#1565C0",
+          color: THEME.colors.primary,
           onPress: () => setAssignReferredCase({ id: pid, patientName: item.patient_name }),
         });
       }
@@ -512,7 +512,7 @@ function DefaultProceduresScreen() {
           key: "edit",
           label: "Edit",
           icon: "create-outline",
-          color: "#1565C0",
+          color: THEME.colors.primary,
           onPress: () => handleEdit(pid),
         });
       if (!isReferredToMyDept) {
@@ -520,7 +520,7 @@ function DefaultProceduresScreen() {
           key: "archive",
           label: "Archive",
           icon: "archive-outline",
-          color: "#1565C0",
+          color: THEME.colors.primary,
           onPress: () => handleArchive(pid),
         });
       }
@@ -530,7 +530,7 @@ function DefaultProceduresScreen() {
           key: "archive",
           label: "Archive",
           icon: "archive-outline",
-          color: "#1565C0",
+          color: THEME.colors.primary,
           onPress: () => handleArchive(pid),
         });
       }
@@ -542,7 +542,7 @@ function DefaultProceduresScreen() {
           key: "transfer",
           label: "Transfer Case",
           icon: "swap-horizontal-outline",
-          color: "#0D47A1",
+          color: THEME.colors.primaryDark,
           onPress: () => setTransferCase({ id: pid }),
         });
       }
@@ -558,7 +558,7 @@ function DefaultProceduresScreen() {
         key: "forum",
         label: "Add to Discussion Forum",
         icon: "chatbubbles-outline",
-        color: "#1565C0",
+        color: THEME.colors.primary,
         onPress: () =>
           setShareCase({ id: pid, patientName: item.patient_name }),
       });
@@ -584,7 +584,7 @@ function DefaultProceduresScreen() {
         key: "reschedule",
         label: "Reschedule",
         icon: "calendar-outline",
-        color: "#1565C0",
+        color: THEME.colors.primary,
         onPress: () =>
           setRescheduleCase({
             id: pid,
@@ -611,7 +611,7 @@ function DefaultProceduresScreen() {
         key: "cancel",
         label: "Cancel Case",
         icon: "close-circle-outline",
-        color: "#C62828",
+        color: THEME.colors.danger,
         onPress: () =>
           setCancelCase({ id: pid, patientName: item.patient_name }),
       });
@@ -644,7 +644,7 @@ function DefaultProceduresScreen() {
             <Text style={styles.patientName} numberOfLines={1}>{item.patient_name}</Text>
             {isAssistedView ? (
               <View style={styles.assistingChip} data-testid={`assisting-chip-${item.id}`}>
-                <Ionicons name="eye-outline" size={11} color="#4527A0" />
+                <Ionicons name="eye-outline" size={11} color={THEME.colors.purple} />
                 <Text style={styles.assistingChipTxt}>Assisting · read-only</Text>
               </View>
             ) : null}
@@ -662,7 +662,7 @@ function DefaultProceduresScreen() {
                 style={styles.threeDotButton}
                 data-testid={`three-dot-menu-${item.id}`}
               >
-                <Ionicons name="ellipsis-vertical" size={20} color="#666" />
+                <Ionicons name="ellipsis-vertical" size={20} color={THEME.colors.textSecondary} />
               </TouchableOpacity>
             )}
           </View>
@@ -681,16 +681,16 @@ function DefaultProceduresScreen() {
           <View style={{
             flexDirection: 'row',
             alignItems: 'center',
-            backgroundColor: '#EFF6FF',
-            borderColor: '#BFDBFE',
+            backgroundColor: THEME.colors.primarySubtle,
+            borderColor: THEME.colors.primaryBorder,
             borderWidth: 1,
             borderRadius: 8,
             paddingHorizontal: 8,
             paddingVertical: 5,
             marginTop: 6,
           }}>
-            <Ionicons name="swap-horizontal" size={14} color="#1D4ED8" style={{ marginRight: 6 }} />
-            <Text style={{ fontSize: 12, fontWeight: '700', color: '#1E40AF', flex: 1 }} numberOfLines={1}>
+            <Ionicons name="swap-horizontal" size={14} color={THEME.colors.primary} style={{ marginRight: 6 }} />
+            <Text style={{ fontSize: 12, fontWeight: '700', color: THEME.colors.primaryDark, flex: 1 }} numberOfLines={1}>
               Referred: {item.active_referral.from_department_name || 'Primary Dept'} → {item.active_referral.to_department_name || 'Referred Dept'}
               {item.active_referral.assigned_phase ? ` (${item.active_referral.assigned_phase})` : ''}
             </Text>
@@ -703,7 +703,7 @@ function DefaultProceduresScreen() {
             style={styles.rescheduledChip}
             data-testid={`rescheduled-chip-${item.id}`}
           >
-            <Ionicons name="calendar-outline" size={14} color="#E65100" />
+            <Ionicons name="calendar-outline" size={14} color={THEME.colors.warning} />
             <Text style={styles.rescheduledChipTxt}>
               Rescheduled
               {item.reschedule_history.length > 1
@@ -720,16 +720,16 @@ function DefaultProceduresScreen() {
           <View style={{
             flexDirection: 'row',
             alignItems: 'center',
-            backgroundColor: '#EFEBE9',
-            borderColor: '#D7CCC8',
+            backgroundColor: THEME.colors.surfaceMuted,
+            borderColor: THEME.colors.borderStrong,
             borderWidth: 1,
             borderRadius: 8,
             paddingHorizontal: 8,
             paddingVertical: 5,
             marginTop: 6,
           }} data-testid={`aug-done-badge-${item.id}`}>
-            <Ionicons name="bandage" size={14} color="#5D4037" style={{ marginRight: 6 }} />
-            <Text style={{ fontSize: 12, fontWeight: '700', color: '#5D4037', flex: 1 }} numberOfLines={1}>
+            <Ionicons name="bandage" size={14} color={THEME.colors.brown} style={{ marginRight: 6 }} />
+            <Text style={{ fontSize: 12, fontWeight: '700', color: THEME.colors.brown, flex: 1 }} numberOfLines={1}>
               Pre-Implant Augmentation done
             </Text>
           </View>
@@ -750,21 +750,21 @@ function DefaultProceduresScreen() {
           return (
             <View style={styles.zygPillRow} data-testid={`zyg-pills-${item.id}`}>
               {hasZyg && (
-                <View style={[styles.zygPill, { backgroundColor: '#FFF3E0', borderColor: '#FB8C00' }]} data-testid={`zyg-pill-zygoma-${item.id}`}>
-                  <Ionicons name="body-outline" size={11} color="#E65100" />
-                  <Text style={[styles.zygPillTxt, { color: '#E65100' }]}>Zygoma</Text>
+                <View style={[styles.zygPill, { backgroundColor: THEME.colors.warningLight, borderColor: THEME.colors.warningBorder }]} data-testid={`zyg-pill-zygoma-${item.id}`}>
+                  <Ionicons name="body-outline" size={11} color={THEME.colors.warning} />
+                  <Text style={[styles.zygPillTxt, { color: THEME.colors.warning }]}>Zygoma</Text>
                 </View>
               )}
               {hasPter && (
-                <View style={[styles.zygPill, { backgroundColor: '#E3F2FD', borderColor: '#1E88E5' }]} data-testid={`zyg-pill-pterygoid-${item.id}`}>
-                  <Ionicons name="triangle-outline" size={11} color="#1565C0" />
-                  <Text style={[styles.zygPillTxt, { color: '#1565C0' }]}>Pterygoid</Text>
+                <View style={[styles.zygPill, { backgroundColor: THEME.colors.primaryLight, borderColor: THEME.colors.primary }]} data-testid={`zyg-pill-pterygoid-${item.id}`}>
+                  <Ionicons name="triangle-outline" size={11} color={THEME.colors.primary} />
+                  <Text style={[styles.zygPillTxt, { color: THEME.colors.primary }]}>Pterygoid</Text>
                 </View>
               )}
               {!!cfg && (
-                <View style={[styles.zygPill, { backgroundColor: '#EDE7F6', borderColor: '#5E35B1' }]} data-testid={`zyg-pill-config-${item.id}`}>
-                  <Ionicons name="options-outline" size={11} color="#4527A0" />
-                  <Text style={[styles.zygPillTxt, { color: '#4527A0' }]} numberOfLines={1}>{cfg}</Text>
+                <View style={[styles.zygPill, { backgroundColor: THEME.colors.purpleLight, borderColor: THEME.colors.purple }]} data-testid={`zyg-pill-config-${item.id}`}>
+                  <Ionicons name="options-outline" size={11} color={THEME.colors.purple} />
+                  <Text style={[styles.zygPillTxt, { color: THEME.colors.purple }]} numberOfLines={1}>{cfg}</Text>
                 </View>
               )}
             </View>
@@ -777,8 +777,8 @@ function DefaultProceduresScreen() {
           <View style={styles.detailsColumn}>
             {item.student_name ? (
               <View style={styles.detailItem}>
-                <View style={[styles.detailIconContainer, { backgroundColor: '#E8F5E9' }]}>
-                  <Ionicons name="person" size={16} color="#2E7D32" />
+                <View style={[styles.detailIconContainer, { backgroundColor: THEME.colors.successLight }]}>
+                  <Ionicons name="person" size={16} color={THEME.colors.success} />
                 </View>
                 <View style={styles.detailTextContainer}>
                   <Text style={styles.detailLabel}>Student</Text>
@@ -791,8 +791,8 @@ function DefaultProceduresScreen() {
 
             {item.assistant_name && !isAssistedView ? (
               <View style={styles.detailItem}>
-                <View style={[styles.detailIconContainer, { backgroundColor: '#EDE7F6' }]}>
-                  <Ionicons name="people" size={16} color="#673AB7" />
+                <View style={[styles.detailIconContainer, { backgroundColor: THEME.colors.purpleLight }]}>
+                  <Ionicons name="people" size={16} color={THEME.colors.purple} />
                 </View>
                 <View style={styles.detailTextContainer}>
                   <Text style={styles.detailLabel}>Assistant</Text>
@@ -804,8 +804,8 @@ function DefaultProceduresScreen() {
             ) : null}
 
             <View style={styles.detailItem}>
-              <View style={[styles.detailIconContainer, { backgroundColor: '#E3F2FD' }]}>
-                <Ionicons name="school" size={16} color="#1565C0" />
+              <View style={[styles.detailIconContainer, { backgroundColor: THEME.colors.primaryLight }]}>
+                <Ionicons name="school" size={16} color={THEME.colors.primary} />
               </View>
               <View style={styles.detailTextContainer}>
                 <Text style={styles.detailLabel}>Supervisor</Text>
@@ -818,8 +818,8 @@ function DefaultProceduresScreen() {
             {/* Shift Site here if Student is not there */}
             {!item.student_name && (
               <View style={styles.detailItem}>
-                <View style={[styles.detailIconContainer, { backgroundColor: '#E8EAF6' }]}>
-                  <Ionicons name="location" size={16} color="#3F51B5" />
+                <View style={[styles.detailIconContainer, { backgroundColor: THEME.colors.primaryLight }]}>
+                  <Ionicons name="location" size={16} color={THEME.colors.primary} />
                 </View>
                 <View style={styles.detailTextContainer}>
                   <Text style={styles.detailLabel}>Site</Text>
@@ -837,8 +837,8 @@ function DefaultProceduresScreen() {
           {/* Right Column */}
           <View style={styles.detailsColumn}>
             <View style={styles.detailItem}>
-              <View style={[styles.detailIconContainer, { backgroundColor: '#EDE7F6' }]}>
-                <Ionicons name="calendar" size={16} color="#673AB7" />
+              <View style={[styles.detailIconContainer, { backgroundColor: THEME.colors.purpleLight }]}>
+                <Ionicons name="calendar" size={16} color={THEME.colors.purple} />
               </View>
               <View style={styles.detailTextContainer}>
                 <Text style={styles.detailLabel}>Date & Time</Text>
@@ -851,8 +851,8 @@ function DefaultProceduresScreen() {
             {/* Only show Site here if Student is present */}
             {!!item.student_name && (
               <View style={styles.detailItem}>
-                <View style={[styles.detailIconContainer, { backgroundColor: '#E8EAF6' }]}>
-                  <Ionicons name="location" size={16} color="#3F51B5" />
+                <View style={[styles.detailIconContainer, { backgroundColor: THEME.colors.primaryLight }]}>
+                  <Ionicons name="location" size={16} color={THEME.colors.primary} />
                 </View>
                 <View style={styles.detailTextContainer}>
                   <Text style={styles.detailLabel}>Site</Text>
@@ -870,7 +870,7 @@ function DefaultProceduresScreen() {
 
         {item.rejection_reason && (
           <View style={styles.rejectionContainer}>
-            <Ionicons name="alert-circle" size={16} color="#F44336" />
+            <Ionicons name="alert-circle" size={16} color={THEME.colors.danger} />
             <Text style={styles.rejectionText}>{item.rejection_reason}</Text>
           </View>
         )}
@@ -984,13 +984,13 @@ function DefaultProceduresScreen() {
             <Ionicons
               name="search"
               size={18}
-              color="#999"
+              color={THEME.colors.textMuted}
               style={{ marginLeft: 12 }}
             />
             <TextInput accessibilityLabel="Search by patient, registration, student"
               style={styles.searchInput}
               placeholder="Search by patient, registration, student..."
-              placeholderTextColor="#999"
+              placeholderTextColor={THEME.colors.placeholder}
               value={searchQuery}
               onChangeText={setSearchQuery}
               autoCorrect={false}
@@ -1002,7 +1002,7 @@ function DefaultProceduresScreen() {
                 style={{ padding: 8 }}
                 data-testid="search-clear"
               >
-                <Ionicons name="close-circle" size={20} color="#999" />
+                <Ionicons name="close-circle" size={20} color={THEME.colors.textMuted} />
               </TouchableOpacity>
             )}
           </View>
@@ -1023,7 +1023,7 @@ function DefaultProceduresScreen() {
             <Ionicons
               name="options-outline"
               size={20}
-              color={(filter !== "all" || phaseFilter !== "all" || deptFilter !== "all") ? "#FFF" : "#1565C0"}
+              color={(filter !== "all" || phaseFilter !== "all" || deptFilter !== "all") ? THEME.colors.textInverse : THEME.colors.primary}
             />
             {(filter !== "all" || phaseFilter !== "all" || deptFilter !== "all") && (
               <View style={styles.filterBadgeDot} />
@@ -1137,7 +1137,7 @@ function DefaultProceduresScreen() {
                   Action: {filterButtons.find((b) => b.key === filter)?.label || filter}
                 </Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setFilter("all" as any)}>
-                  <Ionicons name="close-circle" size={16} color="#1565C0" />
+                  <Ionicons name="close-circle" size={16} color={THEME.colors.primary} />
                 </TouchableOpacity>
               </View>
             )}
@@ -1148,7 +1148,7 @@ function DefaultProceduresScreen() {
                   Phase: {PHASE_OPTIONS.find((ph) => ph.key === phaseFilter)?.label || phaseFilter}
                 </Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setPhaseFilter("all")}>
-                  <Ionicons name="close-circle" size={16} color="#1565C0" />
+                  <Ionicons name="close-circle" size={16} color={THEME.colors.primary} />
                 </TouchableOpacity>
               </View>
             )}
@@ -1159,7 +1159,7 @@ function DefaultProceduresScreen() {
                   Dept: {departments.find((d) => d.id === deptFilter)?.name || deptFilter}
                 </Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setDeptFilter("all")}>
-                  <Ionicons name="close-circle" size={16} color="#1565C0" />
+                  <Ionicons name="close-circle" size={16} color={THEME.colors.primary} />
                 </TouchableOpacity>
               </View>
             )}
@@ -1330,7 +1330,7 @@ function DefaultProceduresScreen() {
             <TouchableOpacity accessible={false}
               activeOpacity={1}
               style={{
-                backgroundColor: "#FFF",
+                backgroundColor: THEME.colors.surface,
                 borderTopLeftRadius: 20,
                 borderTopRightRadius: 20,
                 paddingHorizontal: 20,
@@ -1346,7 +1346,7 @@ function DefaultProceduresScreen() {
                   width: 36,
                   height: 4,
                   borderRadius: 2,
-                  backgroundColor: "#CBD5E1",
+                  backgroundColor: THEME.colors.borderStrong,
                   alignSelf: "center",
                   marginBottom: 16,
                 }}
@@ -1361,17 +1361,17 @@ function DefaultProceduresScreen() {
                   marginBottom: 16,
                   paddingBottom: 12,
                   borderBottomWidth: 1,
-                  borderBottomColor: "#F1F5F9",
+                  borderBottomColor: THEME.colors.borderLight,
                 }}
               >
                 <View style={{ flex: 1, marginRight: 8 }}>
                   <Text
-                    style={{ fontSize: 18, fontWeight: "700", color: "#0F172A" }}
+                    style={{ fontSize: 18, fontWeight: "700", color: THEME.colors.text }}
                     numberOfLines={1}
                   >
                     {selectedProcedureForActions.patient_name}
                   </Text>
-                  <Text style={{ fontSize: 12, color: "#64748B", marginTop: 2 }}>
+                  <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 }}>
                     #{selectedProcedureForActions.registration_number}
                   </Text>
                 </View>
@@ -1381,7 +1381,7 @@ function DefaultProceduresScreen() {
                   }}
                   style={{ padding: 4 }}
                 >
-                  <Ionicons name="close-circle" size={24} color="#94A3B8" />
+                  <Ionicons name="close-circle" size={24} color={THEME.colors.iconMuted} />
                 </TouchableOpacity>
               </View>
 
@@ -1398,7 +1398,7 @@ function DefaultProceduresScreen() {
                       paddingHorizontal: 12,
                       borderRadius: 10,
                       marginBottom: 6,
-                      backgroundColor: "#F8FAFC",
+                      backgroundColor: THEME.colors.surfaceSubtle,
                     }}
                     onPress={() => {
                       setSelectedProcedureForActions(null);
@@ -1411,24 +1411,24 @@ function DefaultProceduresScreen() {
                         width: 36,
                         height: 36,
                         borderRadius: 18,
-                        backgroundColor: (action.color || "#1565C0") + "15",
+                        backgroundColor: (action.color || THEME.colors.primary) + "15",
                         alignItems: "center",
                         justifyContent: "center",
                       }}
                     >
-                      <Ionicons name={action.icon as any} size={18} color={action.color || "#1565C0"} />
+                      <Ionicons name={action.icon as any} size={18} color={action.color || THEME.colors.primary} />
                     </View>
                     <Text
                       style={{
                         fontSize: 15,
                         fontWeight: "600",
-                        color: action.color === "#C62828" ? "#DC2626" : "#1E293B",
+                        color: action.color === THEME.colors.danger ? THEME.colors.danger : THEME.colors.text,
                         flex: 1,
                       }}
                     >
                       {action.label}
                     </Text>
-                    <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+                    <Ionicons name="chevron-forward" size={16} color={THEME.colors.iconMuted} />
                   </TouchableOpacity>
                 ))}
               </ScrollView>
@@ -1462,7 +1462,7 @@ function DefaultProceduresScreen() {
                 onPress={() => setShowFilterModal(false)}
                 style={styles.sheetCloseBtn}
               >
-                <Ionicons name="close" size={22} color="#666" />
+                <Ionicons name="close" size={22} color={THEME.colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -1613,7 +1613,7 @@ function DefaultProceduresScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: THEME.colors.background,
   },
   loadingContainer: {
     flex: 1,
@@ -1624,50 +1624,50 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 16,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E5EA",
+    borderBottomColor: THEME.colors.border,
     gap: 8,
   },
   backButtonText: {
     fontSize: 16,
-    color: "#1565C0",
+    color: THEME.colors.primary,
     fontWeight: "500",
   },
   filterContainer: {
     flexDirection: "row",
     padding: 16,
     gap: 6,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E5EA",
+    borderBottomColor: THEME.colors.border,
   },
   filterButton: {
     flex: 1,
     paddingVertical: 8,
     paddingHorizontal: 4,
     borderRadius: 8,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: THEME.colors.background,
     alignItems: "center",
   },
   filterButtonActive: {
-    backgroundColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
   },
   filterText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#666",
+    color: THEME.colors.textSecondary,
   },
   filterTextActive: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
   },
   filterCount: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#9AA0A6",
+    color: THEME.colors.textMuted,
   },
   filterCountActive: {
-    color: "#E3F2FD",
+    color: THEME.colors.primaryBorder,
   },
   deptFilterRow: {
     flexDirection: "row",
@@ -1675,7 +1675,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 2,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
   deptChip: {
     position: "relative",
@@ -1685,17 +1685,17 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 999,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: THEME.colors.background,
     borderWidth: 1,
-    borderColor: "#E5E5EA",
+    borderColor: THEME.colors.border,
   },
   deptChipColorDot: { width: 7, height: 7, borderRadius: 3.5 },
   deptChipActive: {
-    backgroundColor: "#1565C0",
-    borderColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.primary,
   },
   deptChipMine: {
-    borderColor: "#FFD54F",
+    borderColor: THEME.colors.goldBorder,
   },
   deptChipDot: {
     position: "absolute",
@@ -1704,22 +1704,22 @@ const styles = StyleSheet.create({
     width: 9,
     height: 9,
     borderRadius: 5,
-    backgroundColor: "#43A047",
+    backgroundColor: THEME.colors.success,
     borderWidth: 1.5,
-    borderColor: "#FFF",
+    borderColor: THEME.colors.surface,
   },
   deptChipText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
   },
   deptChipTextActive: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
   },
   // Department chips fill with a pastel color — dark text stays readable
   // on top, unlike the white text used for the generic "All" chip fill.
   deptChipTextActiveDark: {
-    color: "#37474F",
+    color: THEME.colors.textBody,
   },
   searchRow: {
     flexDirection: "row",
@@ -1732,26 +1732,26 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E5E5EA",
+    borderColor: THEME.colors.border,
   },
   filterIconButton: {
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderWidth: 1,
-    borderColor: "#E5E5EA",
+    borderColor: THEME.colors.border,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,
     position: "relative",
   },
   filterIconButtonActive: {
-    backgroundColor: "#1565C0",
-    borderColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.primary,
   },
   filterBadgeDot: {
     position: "absolute",
@@ -1760,9 +1760,9 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#FF5252",
+    backgroundColor: THEME.colors.danger,
     borderWidth: 1,
-    borderColor: "#FFF",
+    borderColor: THEME.colors.surface,
   },
   segmentedWrapper: {
     marginBottom: 8,
@@ -1792,19 +1792,19 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     gap: 6,
     alignSelf: "flex-start",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: THEME.colors.surface,
     borderWidth: 1,
-    borderColor: "#E6EEF8",
-    shadowColor: "#0F172A",
+    borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.surfaceDark,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 1,
   },
   segmentItemActive: {
-    backgroundColor: "#2563EB",
-    borderColor: "#2563EB",
-    shadowColor: "#2563EB",
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.primary,
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
@@ -1813,10 +1813,10 @@ const styles = StyleSheet.create({
   segmentText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#475569",
+    color: THEME.colors.textBody,
   },
   segmentTextActive: {
-    color: "#FFFFFF",
+    color: THEME.colors.textInverse,
     fontWeight: "700",
   },
   segmentBadge: {
@@ -1828,26 +1828,26 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   segmentBadgeInactive: {
-    backgroundColor: "#EEF2FF",
+    backgroundColor: THEME.colors.primaryLight,
   },
   segmentBadgeActive: {
     backgroundColor: "rgba(255,255,255,0.22)",
   },
   segmentBadgeAlert: {
-    backgroundColor: "#FFF2F2",
+    backgroundColor: THEME.colors.dangerLight,
   },
   segmentBadgeText: {
     fontSize: 11,
     fontWeight: "700",
   },
   segmentBadgeTextInactive: {
-    color: "#1E293B",
+    color: THEME.colors.text,
   },
   segmentBadgeTextActive: {
-    color: "#FFFFFF",
+    color: THEME.colors.textInverse,
   },
   segmentBadgeTextAlert: {
-    color: "#C62828",
+    color: THEME.colors.danger,
   },
   phaseChipsWrapper: {
     marginBottom: 12,
@@ -1861,19 +1861,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: THEME.colors.surface,
     borderWidth: 1,
-    borderColor: "#E6EEF8",
-    shadowColor: "#0F172A",
+    borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.surfaceDark,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 1,
   },
   phaseChipActive: {
-    backgroundColor: "#2563EB",
-    borderColor: "#2563EB",
-    shadowColor: "#2563EB",
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.primary,
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
@@ -1882,10 +1882,10 @@ const styles = StyleSheet.create({
   phaseChipText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#475569",
+    color: THEME.colors.textBody,
   },
   phaseChipTextActive: {
-    color: "#FFFFFF",
+    color: THEME.colors.textInverse,
     fontWeight: "700",
   },
   appliedFiltersRow: {
@@ -1895,9 +1895,9 @@ const styles = StyleSheet.create({
   appliedChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderWidth: 1,
-    borderColor: "#90CAF9",
+    borderColor: THEME.colors.primaryMuted,
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -1906,12 +1906,12 @@ const styles = StyleSheet.create({
   appliedChipText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#1565C0",
+    color: THEME.colors.primary,
   },
   clearAllText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#DC3545",
+    color: THEME.colors.danger,
     marginLeft: 4,
   },
   modalOverlay: {
@@ -1920,7 +1920,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   bottomSheetContainer: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
@@ -1930,7 +1930,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 5,
     borderRadius: 3,
-    backgroundColor: "#E0E0E0",
+    backgroundColor: THEME.colors.borderStrong,
     alignSelf: "center",
     marginBottom: 14,
   },
@@ -1943,7 +1943,7 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#1A237E",
+    color: THEME.colors.primaryDark,
   },
   sheetCloseBtn: {
     padding: 4,
@@ -1954,7 +1954,7 @@ const styles = StyleSheet.create({
   filterSectionTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#333",
+    color: THEME.colors.text,
     marginBottom: 10,
   },
   chipGroup: {
@@ -1966,24 +1966,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: "#F5F7FA",
+    backgroundColor: THEME.colors.background,
     borderWidth: 1,
-    borderColor: "#E0E5EC",
+    borderColor: THEME.colors.border,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
   },
   modalChipActive: {
-    backgroundColor: "#1565C0",
-    borderColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.primary,
   },
   modalChipText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#555",
+    color: THEME.colors.textBody,
   },
   modalChipTextActive: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
   },
   sheetFooter: {
     flexDirection: "row",
@@ -1991,42 +1991,42 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#F0F0F0",
+    borderTopColor: THEME.colors.borderLight,
   },
   resetFilterBtn: {
     flex: 1,
     paddingVertical: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#CFD8DC",
+    borderColor: THEME.colors.borderStrong,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F8F9FA",
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   resetFilterText: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
   },
   applyFilterBtn: {
     flex: 2,
     paddingVertical: 14,
     borderRadius: 12,
-    backgroundColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
   applyFilterText: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#FFF",
+    color: THEME.colors.textInverse,
   },
   searchInput: {
     flex: 1,
     paddingVertical: 10,
     paddingHorizontal: 10,
     fontSize: 14,
-    color: "#1A1A1A",
+    color: THEME.colors.text,
   },
   emptyState: {
     flex: 1,
@@ -2036,18 +2036,18 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: "#999",
+    color: THEME.colors.textMuted,
     marginTop: 16,
   },
   listContainer: {
     padding: 16,
   },
   procedureCard: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     padding: 18,
     marginBottom: 12,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
@@ -2069,20 +2069,20 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   registrationBadge: {
-    backgroundColor: "#F1F3F4",
+    backgroundColor: THEME.colors.background,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
   },
   registrationNumber: {
     fontSize: 12,
-    color: "#5F6368",
+    color: THEME.colors.textSecondary,
     fontWeight: "600",
   },
   patientName: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#0B1930",
+    color: THEME.colors.text,
   },
   statusBanner: {
     flexDirection: "row",
@@ -2108,12 +2108,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: "#FFF3E0",
+    backgroundColor: THEME.colors.warningLight,
   },
   rescheduledChipTxt: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#E65100",
+    color: THEME.colors.warning,
   },
   assistingChip: {
     flexDirection: "row",
@@ -2124,21 +2124,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 999,
-    backgroundColor: "#EDE7F6",
+    backgroundColor: THEME.colors.purpleLight,
     borderWidth: 1,
-    borderColor: "#D1C4E9",
+    borderColor: THEME.colors.purpleBorder,
   },
   assistingChipTxt: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#4527A0",
+    color: THEME.colors.purple,
   },
   filterButtonAssisted: {
-    backgroundColor: "#EDE7F6",
+    backgroundColor: THEME.colors.purpleLight,
   },
   divider: {
     height: 1,
-    backgroundColor: "#F0F0F0",
+    backgroundColor: THEME.colors.surfaceMuted,
     marginVertical: 12,
   },
   detailsContainer: {
@@ -2152,7 +2152,7 @@ const styles = StyleSheet.create({
   },
   verticalDivider: {
     width: 1,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: THEME.colors.surfaceMuted,
     marginHorizontal: 12,
   },
   detailItem: {
@@ -2172,19 +2172,19 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 12,
-    color: "#64748B",
+    color: THEME.colors.textMuted,
     fontWeight: "500",
     marginBottom: 2,
   },
   detailValue: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#0F172A",
+    color: THEME.colors.text,
   },
   rejectionContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFEBEE",
+    backgroundColor: THEME.colors.dangerLight,
     padding: 12,
     borderRadius: 8,
     marginTop: 8,
@@ -2192,7 +2192,7 @@ const styles = StyleSheet.create({
   },
   rejectionText: {
     fontSize: 13,
-    color: "#F44336",
+    color: THEME.colors.danger,
     flex: 1,
   },
   // iter-Jun-2026 (v8): Zygoma / Pterygoid procedure-type pills.
@@ -2228,13 +2228,13 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 30,
     right: 0,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: "#1565C0",
+    borderColor: THEME.colors.primary,
     paddingVertical: 4,
     minWidth: 160,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 8,

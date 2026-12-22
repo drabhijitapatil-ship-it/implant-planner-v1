@@ -9,6 +9,7 @@
  *
  * Renders only for Zygoma / Pterygoid procedure types (auto-hide otherwise).
  */
+import { THEME } from '@/constants/theme';
 import React, { useMemo, useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Modal, TextInput, Alert, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -198,20 +199,20 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
     );
   };
 
-  const orisColor = oris.code >= 3 ? '#2E7D32' : oris.code === 2 ? '#F57F17' : '#C62828';
-  const statusColor = approvalStatus === 'approved' ? '#2E7D32' : approvalStatus === 'pending' ? '#F57F17' : '#78909C';
+  const orisColor = oris.code >= 3 ? THEME.colors.success : oris.code === 2 ? THEME.colors.gold : THEME.colors.danger;
+  const statusColor = approvalStatus === 'approved' ? THEME.colors.success : approvalStatus === 'pending' ? THEME.colors.gold : THEME.colors.iconMuted;
 
   return (
     <View style={s.card} testID="zyg-advanced-clinical-card">
       <TouchableOpacity accessibilityRole="button" style={s.header} onPress={() => setExpanded(v => !v)} activeOpacity={0.75}>
         <View style={s.headerLeft}>
-          <View style={s.icon}><Ionicons name="medkit-outline" size={14} color="#FFF" /></View>
+          <View style={s.icon}><Ionicons name="medkit-outline" size={14} color={THEME.colors.textInverse} /></View>
           <View style={{ flex: 1 }}>
             <Text style={s.title}>Advanced Clinical (Zygoma)</Text>
             <Text style={s.sub}>ZAGA · ORIS · Immediate Loading · Approval</Text>
           </View>
         </View>
-        <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={20} color="#5E35B1" />
+        <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={20} color={THEME.colors.purple} />
       </TouchableOpacity>
 
       {/* Meta row — ORIS pill + Status pill BELOW header so they no longer overlap */}
@@ -233,12 +234,12 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
             <View style={{ flex: 1 }}>
               <Text style={s.label}>ZAGA Right</Text>
               <TextInput accessibilityLabel="ZAGA Right" style={s.input} value={state.zaga_confirmed_right || ''} editable={!readOnly}
-                onChangeText={v => set('zaga_confirmed_right', v)} placeholder="0-4" placeholderTextColor="#B0BEC5" testID="adv-zaga-right" />
+                onChangeText={v => set('zaga_confirmed_right', v)} placeholder="0-4" placeholderTextColor={THEME.colors.placeholder} testID="adv-zaga-right" />
             </View>
             <View style={{ flex: 1, marginLeft: 8 }}>
               <Text style={s.label}>ZAGA Left</Text>
               <TextInput accessibilityLabel="ZAGA Left" style={s.input} value={state.zaga_confirmed_left || ''} editable={!readOnly}
-                onChangeText={v => set('zaga_confirmed_left', v)} placeholder="0-4" placeholderTextColor="#B0BEC5" testID="adv-zaga-left" />
+                onChangeText={v => set('zaga_confirmed_left', v)} placeholder="0-4" placeholderTextColor={THEME.colors.placeholder} testID="adv-zaga-left" />
             </View>
           </View>
 
@@ -255,7 +256,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
               onPress={() => toggle(k as keyof AdvancedClinical)}
               testID={`adv-toggle-${k}`}>
               <Ionicons name={(state as any)[k] ? 'checkbox' : 'square-outline'} size={20}
-                color={(state as any)[k] ? '#2E7D32' : '#78909C'} />
+                color={(state as any)[k] ? THEME.colors.success : THEME.colors.textMuted} />
               <Text style={s.toggleText}>{label}</Text>
             </TouchableOpacity>
           ))}
@@ -276,13 +277,13 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
                     {/* iter-Jun-2026 (v13, Chunk F, Ask 1): per-day "done" mini pill. */}
                     {done && (
                       <View style={s.dayDonePill} testID={`adv-day-${day}-done-pill`}>
-                        <Ionicons name="checkmark" size={9} color="#FFF" />
+                        <Ionicons name="checkmark" size={9} color={THEME.colors.textInverse} />
                         <Text style={s.dayDonePillText}>DONE</Text>
                       </View>
                     )}
                   </View>
-                  <Ionicons name="calendar-outline" size={24} color={dateStr ? '#5E35B1' : '#B0BEC5'} />
-                  <Text style={[s.dayDate, { color: dateStr ? '#37474F' : '#B0BEC5' }]}>{dateStr || 'Pick date'}</Text>
+                  <Ionicons name="calendar-outline" size={24} color={dateStr ? THEME.colors.purple : THEME.colors.iconMuted} />
+                  <Text style={[s.dayDate, { color: dateStr ? THEME.colors.textBody : THEME.colors.textMuted }]}>{dateStr || 'Pick date'}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -294,7 +295,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
               Student to close it out via Send for Approval. */}
           {closeOutReady.ready && approvalStatus === 'draft' && (
             <View style={s.lockingSoonBanner} testID="adv-locking-soon">
-              <Ionicons name="time-outline" size={16} color="#F57C00" />
+              <Ionicons name="time-outline" size={16} color={THEME.colors.warning} />
               <Text style={s.lockingSoonText}>
                 Locking soon — {closeOutReady.reason}. Please review the dates above and tap “Send Advanced Clinical for Approval” to close this section out.
               </Text>
@@ -309,9 +310,9 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
                 disabled={saving}
                 onPress={sendForApproval}
                 testID="adv-send-approval">
-                {saving ? <ActivityIndicator color="#FFF" size="small" /> : (
+                {saving ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : (
                   <>
-                    <Ionicons name="paper-plane-outline" size={14} color="#FFF" />
+                    <Ionicons name="paper-plane-outline" size={14} color={THEME.colors.textInverse} />
                     <Text style={s.actionBtnText}>Send Advanced Clinical for Approval</Text>
                   </>
                 )}
@@ -319,9 +320,9 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
             )}
             {canApprove && (
               <TouchableOpacity accessibilityRole="button" style={s.approveBtn} onPress={approve} disabled={saving} testID="adv-approve">
-                {saving ? <ActivityIndicator color="#FFF" size="small" /> : (
+                {saving ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : (
                   <>
-                    <Ionicons name="checkmark-done-outline" size={14} color="#FFF" />
+                    <Ionicons name="checkmark-done-outline" size={14} color={THEME.colors.textInverse} />
                     <Text style={s.actionBtnText}>Approve Advanced Clinical</Text>
                   </>
                 )}
@@ -330,9 +331,9 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
             {/* iter-Jun-2026 (v13, Chunk F, Ask 1): Reopen for approvers. */}
             {canReopen && (
               <TouchableOpacity accessibilityRole="button" style={s.reopenBtn} onPress={reopen} disabled={saving} testID="adv-reopen">
-                {saving ? <ActivityIndicator color="#FFF" size="small" /> : (
+                {saving ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : (
                   <>
-                    <Ionicons name="lock-open-outline" size={14} color="#FFF" />
+                    <Ionicons name="lock-open-outline" size={14} color={THEME.colors.textInverse} />
                     <Text style={s.actionBtnText}>Reopen for Edits</Text>
                   </>
                 )}
@@ -364,7 +365,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
                 setPickerFor(null);
                 save({ [k]: day.dateString } as any);
               }}
-              theme={{ selectedDayBackgroundColor: '#5E35B1', arrowColor: '#5E35B1', todayTextColor: '#5E35B1' }}
+              theme={{ selectedDayBackgroundColor: THEME.colors.purple, arrowColor: THEME.colors.purple, todayTextColor: THEME.colors.purple }}
             />
             <TouchableOpacity accessibilityRole="button" style={s.modalCancel} onPress={() => setPickerFor(null)}>
               <Text style={s.modalCancelText}>Cancel</Text>
@@ -377,49 +378,49 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
 };
 
 const s = StyleSheet.create({
-  card: { backgroundColor: '#FFF', borderRadius: 12, marginHorizontal: 12, marginTop: 8, padding: 12, borderLeftWidth: 4, borderLeftColor: '#5E35B1', borderWidth: 1, borderColor: '#EDE7F6', shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 12, marginHorizontal: 12, marginTop: 8, padding: 12, borderLeftWidth: 4, borderLeftColor: THEME.colors.purple, borderWidth: 1, borderColor: THEME.colors.border, shadowColor: THEME.colors.black, shadowOpacity: 0.04, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
-  icon: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#5E35B1', alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 14, fontWeight: '800', color: '#4527A0' },
-  sub: { fontSize: 12, color: '#7E57C2', marginTop: 1 },
+  icon: { width: 26, height: 26, borderRadius: 13, backgroundColor: THEME.colors.purple, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 14, fontWeight: '800', color: THEME.colors.purple },
+  sub: { fontSize: 12, color: THEME.colors.purple, marginTop: 1 },
   metaRow: { flexDirection: 'row', gap: 6, marginTop: 10, flexWrap: 'wrap' },
   metaPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  metaPillText: { color: '#FFF', fontSize: 11, fontWeight: '900', letterSpacing: 0.3 },
+  metaPillText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '900', letterSpacing: 0.3 },
   body: { marginTop: 10 },
   row2: { flexDirection: 'row', marginBottom: 6 },
-  label: { fontSize: 12, fontWeight: '700', color: '#455A64', marginBottom: 4, marginTop: 4 },
-  input: { backgroundColor: '#F5F7FA', borderRadius: 6, borderWidth: 1, borderColor: '#CFD8DC', paddingHorizontal: 10, paddingVertical: 8, fontSize: 13, color: '#263238' },
+  label: { fontSize: 12, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 4, marginTop: 4 },
+  input: { backgroundColor: THEME.colors.background, borderRadius: 6, borderWidth: 1, borderColor: THEME.colors.borderStrong, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13, color: THEME.colors.text },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
-  toggleText: { fontSize: 12, color: '#37474F' },
+  toggleText: { fontSize: 12, color: THEME.colors.textBody },
   dayRow: { flexDirection: 'row', gap: 6, justifyContent: 'center', alignItems: 'stretch' },
-  dayTile: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: '#D1C4E9', backgroundColor: '#F3E5F5', gap: 4 },
-  dayLabel: { fontSize: 12, fontWeight: '800', color: '#4527A0' },
+  dayTile: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.purpleBorder, backgroundColor: THEME.colors.purpleLight, gap: 4 },
+  dayLabel: { fontSize: 12, fontWeight: '800', color: THEME.colors.purple },
   dayDate: { fontSize: 12, fontWeight: '600' },
   actionsRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, backgroundColor: '#5E35B1' },
-  actionBtnDisabled: { backgroundColor: '#B0BEC5' },
-  approveBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, backgroundColor: '#2E7D32' },
-  reopenBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, backgroundColor: '#455A64' },
-  actionBtnText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
-  hint: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginTop: 6, textAlign: 'center' },
+  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, backgroundColor: THEME.colors.purple },
+  actionBtnDisabled: { backgroundColor: THEME.colors.iconMuted },
+  approveBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, backgroundColor: THEME.colors.success },
+  reopenBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, backgroundColor: THEME.colors.textMuted },
+  actionBtnText: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 12 },
+  hint: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginTop: 6, textAlign: 'center' },
   // iter-Jun-2026 (v13, Chunk F, Ask 1): amber "Locking soon" banner + per-day done pill.
   lockingSoonBanner: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 6,
-    backgroundColor: '#FFF3E0', borderColor: '#FFCC80', borderWidth: 1,
+    backgroundColor: THEME.colors.warningLight, borderColor: THEME.colors.warningBorder, borderWidth: 1,
     borderRadius: 8, padding: 8, marginTop: 10,
   },
-  lockingSoonText: { flex: 1, fontSize: 12, color: '#E65100', fontWeight: '600', lineHeight: 15 },
+  lockingSoonText: { flex: 1, fontSize: 12, color: THEME.colors.warning, fontWeight: '600', lineHeight: 15 },
   dayDonePill: {
     flexDirection: 'row', alignItems: 'center', gap: 2,
-    backgroundColor: '#2E7D32', paddingHorizontal: 5, paddingVertical: 2, borderRadius: 999,
+    backgroundColor: THEME.colors.success, paddingHorizontal: 5, paddingVertical: 2, borderRadius: 999,
   },
-  dayDonePillText: { color: '#FFF', fontSize: 11, fontWeight: '900', letterSpacing: 0.3 },
+  dayDonePillText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '900', letterSpacing: 0.3 },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 12 },
-  modalCard: { backgroundColor: '#FFF', borderRadius: 12, padding: 12, width: '100%', maxWidth: 380 },
-  modalTitle: { fontSize: 13, fontWeight: '800', color: '#4527A0', marginBottom: 8, textAlign: 'center' },
+  modalCard: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 12, width: '100%', maxWidth: 380 },
+  modalTitle: { fontSize: 13, fontWeight: '800', color: THEME.colors.purple, marginBottom: 8, textAlign: 'center' },
   modalCancel: { paddingVertical: 10, marginTop: 6, alignItems: 'center' },
-  modalCancelText: { color: '#5E35B1', fontWeight: '700' },
+  modalCancelText: { color: THEME.colors.purple, fontWeight: '700' },
 });
 
 export default AdvancedClinicalCard;

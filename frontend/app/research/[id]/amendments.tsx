@@ -3,6 +3,7 @@
  * Lists published protocol versions (v1.0 at activation, v1.1…), shows pending
  * unpublished changes, and lets the PI publish the next version with a summary + rationale.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, RefreshControl } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -121,6 +122,6 @@ function nextVersion(v: string) {
 const s = StyleSheet.create({
   changeTxt: { flex: 1, fontSize: 13, color: RC.text, lineHeight: 18 },
   note: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: RC.primarySoft, borderRadius: 10, padding: 10 },
-  verRow: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F0F3F7' },
+  verRow: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
   rationale: { fontSize: 13, color: RC.sub, fontStyle: 'italic', lineHeight: 18 },
 });

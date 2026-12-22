@@ -6,6 +6,7 @@
  * the latest version, lets the student add their own text, rebuild with options,
  * present the slides, download PPTX/PDF, and lets faculty mark it as presented.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Modal, TextInput, Switch, ScrollView, Image, Platform, Share, useWindowDimensions } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -59,7 +60,7 @@ const fmt = (d?: string | null) => {
   return isNaN(t.getTime()) ? String(d) : t.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
-export default function CasePresentationSection({ procedureId, kind, accent = '#1565C0' }: { procedureId: string; kind: Kind; accent?: string }) {
+export default function CasePresentationSection({ procedureId, kind, accent = THEME.colors.primary }: { procedureId: string; kind: Kind; accent?: string }) {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [showText, setShowText] = useState(false);
@@ -148,8 +149,8 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
 
       {!isBuilding && latest?.status === 'failed' && (
         <View style={st.warn}>
-          <Ionicons name="alert-circle-outline" size={16} color="#C62828" />
-          <Text style={[st.warnText, { color: '#C62828' }]}>Could not build version {latest.version}. {latest.error || ''}</Text>
+          <Ionicons name="alert-circle-outline" size={16} color={THEME.colors.danger} />
+          <Text style={[st.warnText, { color: THEME.colors.danger }]}>Could not build version {latest.version}. {latest.error || ''}</Text>
         </View>
       )}
 
@@ -160,14 +161,14 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
           </Text>
           {!latest.is_current && (
             <View style={st.warn} testID="case-presentation-out-of-date">
-              <Ionicons name="refresh-circle-outline" size={16} color="#B26B00" />
+              <Ionicons name="refresh-circle-outline" size={16} color={THEME.colors.warning} />
               <Text style={st.warnText}>The case record has changed since this version was built. Rebuild to update it.</Text>
             </View>
           )}
           {!!latest.presented && (
-            <View style={[st.warn, { backgroundColor: '#E8F5E9' }]}>
-              <Ionicons name="checkmark-circle-outline" size={16} color="#2E7D32" />
-              <Text style={[st.warnText, { color: '#2E7D32' }]}>
+            <View style={[st.warn, { backgroundColor: THEME.colors.successLight }]}>
+              <Ionicons name="checkmark-circle-outline" size={16} color={THEME.colors.success} />
+              <Text style={[st.warnText, { color: THEME.colors.success }]}>
                 Presented on {fmt(latest.presented.on)}{latest.presented.recorded_by_name ? ` · ${latest.presented.recorded_by_name}` : ''}{latest.presented.comment ? ` — “${latest.presented.comment}”` : ''}
               </Text>
             </View>
@@ -185,11 +186,11 @@ export default function CasePresentationSection({ procedureId, kind, accent = '#
 
       {!isBuilding && (meta.can_edit || meta.can_mark_presented) && (
         <View style={[st.row, { marginTop: 4 }]}>
-          {meta.can_edit && <Btn icon="create-outline" label="Your text" color="#455A64" onPress={() => setShowText(true)} testID="case-presentation-edit-text" />}
-          {meta.can_edit && <Btn icon="options-outline" label="Options" color="#455A64" onPress={() => setShowOptions(true)} testID="case-presentation-options" />}
-          {meta.can_edit && <Btn icon="refresh-outline" label="Rebuild" color="#455A64" busy={busy === 'build'} onPress={() => rebuild()} testID="case-presentation-rebuild" />}
+          {meta.can_edit && <Btn icon="create-outline" label="Your text" color={THEME.colors.textBody} onPress={() => setShowText(true)} testID="case-presentation-edit-text" />}
+          {meta.can_edit && <Btn icon="options-outline" label="Options" color={THEME.colors.textBody} onPress={() => setShowOptions(true)} testID="case-presentation-options" />}
+          {meta.can_edit && <Btn icon="refresh-outline" label="Rebuild" color={THEME.colors.textBody} busy={busy === 'build'} onPress={() => rebuild()} testID="case-presentation-rebuild" />}
           {meta.can_mark_presented && latest?.status === 'ready' && !latest.presented && (
-            <Btn icon="checkmark-done-outline" label="Mark as presented" color="#2E7D32" onPress={() => setShowPresented(true)} testID="case-presentation-mark-presented" />
+            <Btn icon="checkmark-done-outline" label="Mark as presented" color={THEME.colors.success} onPress={() => setShowPresented(true)} testID="case-presentation-mark-presented" />
           )}
         </View>
       )}
@@ -241,8 +242,8 @@ function Btn({ icon, label, color, onPress, busy, solid, testID }: { icon: any; 
   return (
     <TouchableOpacity accessibilityRole="button" onPress={onPress} disabled={busy} testID={testID}
       style={[st.btn, solid ? { backgroundColor: color, borderColor: color } : { borderColor: color }]}>
-      {busy ? <ActivityIndicator size="small" color={solid ? '#FFF' : color} /> : <Ionicons name={icon} size={16} color={solid ? '#FFF' : color} />}
-      <Text style={[st.btnText, { color: solid ? '#FFF' : color }]}>{label}</Text>
+      {busy ? <ActivityIndicator size="small" color={solid ? THEME.colors.textInverse : color} /> : <Ionicons name={icon} size={16} color={solid ? THEME.colors.textInverse : color} />}
+      <Text style={[st.btnText, { color: solid ? THEME.colors.textInverse : color }]}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -255,7 +256,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
         <View style={st.sheet}>
           <View style={st.sheetHead}>
             <Text style={st.sheetTitle}>{title}</Text>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose}><Ionicons name="close" size={22} color="#455A64" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose}><Ionicons name="close" size={22} color={THEME.colors.textBody} /></TouchableOpacity>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
         </View>
@@ -283,7 +284,7 @@ function TextModal({ kind, initial, onClose, onSave }: { kind: Kind; initial: Me
       <Text style={st.hint}>Shown on the slides as written by you. Nothing here is generated.</Text>
       <TouchableOpacity accessibilityRole="button" style={st.primary} disabled={saving} testID="case-presentation-save-text"
         onPress={async () => { setSaving(true); try { await onSave({ rationale, discussion_points: points.filter((x) => x.trim()) }); } catch { notify('Could not save', 'Please try again.'); } finally { setSaving(false); } }}>
-        {saving ? <ActivityIndicator color="#FFF" /> : <Text style={st.primaryText}>Save</Text>}
+        {saving ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={st.primaryText}>Save</Text>}
       </TouchableOpacity>
     </Sheet>
   );
@@ -332,7 +333,7 @@ function PresentedModal({ onClose, onSave }: { onClose: () => void; onSave: (b: 
       <TextInput accessibilityLabel="Comment" value={comment} onChangeText={(v) => setComment(v.slice(0, 500))} multiline style={[st.input, { minHeight: 80 }]} testID="case-presentation-presented-comment" />
       <TouchableOpacity accessibilityRole="button" style={st.primary} disabled={saving} testID="case-presentation-save-presented"
         onPress={async () => { setSaving(true); try { await onSave({ presented_on: on, comment }); } finally { setSaving(false); } }}>
-        {saving ? <ActivityIndicator color="#FFF" /> : <Text style={st.primaryText}>Save</Text>}
+        {saving ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={st.primaryText}>Save</Text>}
       </TouchableOpacity>
     </Sheet>
   );
@@ -352,17 +353,17 @@ function SlideViewer({ procedureId, kind, version, onClose }: { procedureId: str
       <View style={st.viewer}>
         <View style={st.viewerBar}>
           <Text style={st.viewerTitle}>{page} / {total}</Text>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} testID="case-presentation-close-viewer"><Ionicons name="close" size={26} color="#FFF" /></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} testID="case-presentation-close-viewer"><Ionicons name="close" size={26} color={THEME.colors.textInverse} /></TouchableOpacity>
         </View>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           {!!token && <Image source={{ uri: src(page) }} style={{ width: w, height: w * 9 / 16 }} resizeMode="contain" />}
         </View>
         <View style={st.viewerNav}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" disabled={page <= 1} onPress={() => setPage(page - 1)} style={st.navBtn} testID="case-presentation-prev">
-            <Ionicons name="chevron-back" size={28} color={page <= 1 ? '#555' : '#FFF'} />
+            <Ionicons name="chevron-back" size={28} color={page <= 1 ? THEME.colors.textBody : THEME.colors.textInverse} />
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open" disabled={page >= total} onPress={() => setPage(page + 1)} style={st.navBtn} testID="case-presentation-next">
-            <Ionicons name="chevron-forward" size={28} color={page >= total ? '#555' : '#FFF'} />
+            <Ionicons name="chevron-forward" size={28} color={page >= total ? THEME.colors.textBody : THEME.colors.textInverse} />
           </TouchableOpacity>
         </View>
       </View>
@@ -371,38 +372,38 @@ function SlideViewer({ procedureId, kind, version, onClose }: { procedureId: str
 }
 
 const st = StyleSheet.create({
-  wrap: { backgroundColor: '#FFF', padding: 16, marginHorizontal: 12, marginBottom: 12, borderRadius: 16, borderWidth: 1, borderColor: '#E8EDF5', borderLeftWidth: 4 },
+  wrap: { backgroundColor: THEME.colors.surface, padding: 16, marginHorizontal: 12, marginBottom: 12, borderRadius: 16, borderWidth: 1, borderColor: THEME.colors.border, borderLeftWidth: 4 },
   head: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   icon: { width: 34, height: 34, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   title: { fontSize: 16, fontWeight: '700', letterSpacing: 0.3 },
-  sub: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  sub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   building: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
-  buildingText: { fontSize: 13, color: '#455A64', flex: 1 },
-  version: { fontSize: 13, color: '#37474F', marginBottom: 8 },
-  warn: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: '#FFF8E1', borderRadius: 8, padding: 8, marginBottom: 8 },
-  warnText: { fontSize: 12.5, color: '#8D5A00', flex: 1, lineHeight: 18 },
+  buildingText: { fontSize: 13, color: THEME.colors.textBody, flex: 1 },
+  version: { fontSize: 13, color: THEME.colors.textBody, marginBottom: 8 },
+  warn: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: THEME.colors.goldLight, borderRadius: 8, padding: 8, marginBottom: 8 },
+  warnText: { fontSize: 12.5, color: THEME.colors.gold, flex: 1, lineHeight: 18 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   btn: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
   btnText: { fontSize: 13, fontWeight: '700' },
-  note: { fontSize: 12, color: '#78909C', marginTop: 8 },
+  note: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 8 },
   link: { fontSize: 13, fontWeight: '600' },
-  olderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6, borderTopWidth: 1, borderTopColor: '#ECEFF1' },
-  olderText: { fontSize: 12.5, color: '#546E7A' },
+  olderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
+  olderText: { fontSize: 12.5, color: THEME.colors.textSecondary },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, maxHeight: '88%' },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, maxHeight: '88%' },
   sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  sheetTitle: { fontSize: 17, fontWeight: '700', color: '#263238' },
-  label: { fontSize: 14, fontWeight: '700', color: '#37474F', marginBottom: 4 },
-  hint: { fontSize: 12, color: '#78909C', marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, padding: 10, fontSize: 14, marginBottom: 8, textAlignVertical: 'top' },
-  counter: { fontSize: 11, color: '#90A4AE', textAlign: 'right', marginTop: -4 },
-  primary: { backgroundColor: '#1565C0', borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 10, marginBottom: 8 },
-  primaryText: { color: '#FFF', fontWeight: '700', fontSize: 15 },
+  sheetTitle: { fontSize: 17, fontWeight: '700', color: THEME.colors.text },
+  label: { fontSize: 14, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 4 },
+  hint: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 8 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 10, fontSize: 14, marginBottom: 8, textAlignVertical: 'top' },
+  counter: { fontSize: 11, color: THEME.colors.textMuted, textAlign: 'right', marginTop: -4 },
+  primary: { backgroundColor: THEME.colors.primary, borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 10, marginBottom: 8 },
+  primaryText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 15 },
   optRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6, gap: 12 },
-  optLabel: { fontSize: 13.5, color: '#37474F', flex: 1 },
-  viewer: { flex: 1, backgroundColor: '#000' },
+  optLabel: { fontSize: 13.5, color: THEME.colors.textBody, flex: 1 },
+  viewer: { flex: 1, backgroundColor: THEME.colors.black },
   viewerBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: Platform.OS === 'ios' ? 50 : 16, paddingBottom: 8 },
-  viewerTitle: { color: '#FFF', fontSize: 15, fontWeight: '600' },
+  viewerTitle: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '600' },
   viewerNav: { flexDirection: 'row', justifyContent: 'center', gap: 60, paddingBottom: 30, paddingTop: 10 },
   navBtn: { padding: 10 },
 });

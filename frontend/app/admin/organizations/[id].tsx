@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, RefreshControl, Image, Modal, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -317,7 +318,7 @@ export default function OrganizationDetailScreen() {
   const renderHeader = () => (
     <View>
       {detailLoading ? (
-        <View style={s.loadingBox}><ActivityIndicator color="#1565C0" /></View>
+        <View style={s.loadingBox}><ActivityIndicator color={THEME.colors.primary} /></View>
       ) : (
         <>
           <View style={s.infoCard}>
@@ -325,8 +326,8 @@ export default function OrganizationDetailScreen() {
               {profile?.logo ? (
                 <Image source={{ uri: profile.logo }} style={s.typeIconWrap} />
               ) : (
-                <View style={[s.typeIconWrap, { backgroundColor: profile?.org_type === 'clinic' ? '#E8F5E9' : '#E3F2FD' }]}>
-                  <Ionicons name={profile?.org_type === 'clinic' ? 'medkit' : 'school'} size={22} color={profile?.org_type === 'clinic' ? '#2E7D32' : '#1565C0'} />
+                <View style={[s.typeIconWrap, { backgroundColor: profile?.org_type === 'clinic' ? THEME.colors.successLight : THEME.colors.primaryLight }]}>
+                  <Ionicons name={profile?.org_type === 'clinic' ? 'medkit' : 'school'} size={22} color={profile?.org_type === 'clinic' ? THEME.colors.success : THEME.colors.primary} />
                 </View>
               )}
               <View style={{ flex: 1 }}>
@@ -352,7 +353,7 @@ export default function OrganizationDetailScreen() {
           {subscription?.requested_plan_key && (
             <View style={s.requestCard} data-testid="org-upgrade-request-card">
               <View style={s.requestHeaderRow}>
-                <Ionicons name="arrow-up-circle" size={18} color="#B7791F" />
+                <Ionicons name="arrow-up-circle" size={18} color={THEME.colors.gold} />
                 <Text style={s.requestTitle}>Upgrade Requested</Text>
               </View>
               <Text style={s.requestBody}>
@@ -361,7 +362,7 @@ export default function OrganizationDetailScreen() {
               </Text>
               <View style={s.requestBtnRow}>
                 <TouchableOpacity accessibilityRole="button" style={s.requestApproveBtn} onPress={approveRequest} data-testid="org-upgrade-approve-btn">
-                  <Ionicons name="checkmark" size={14} color="#FFF" />
+                  <Ionicons name="checkmark" size={14} color={THEME.colors.textInverse} />
                   <Text style={s.requestApproveBtnText}>Review &amp; Approve</Text>
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button"
@@ -370,7 +371,7 @@ export default function OrganizationDetailScreen() {
                   disabled={dismissingRequest}
                   data-testid="org-upgrade-dismiss-btn"
                 >
-                  {dismissingRequest ? <ActivityIndicator size="small" color="#B7791F" /> : <Text style={s.requestDismissBtnText}>Dismiss</Text>}
+                  {dismissingRequest ? <ActivityIndicator size="small" color={THEME.colors.gold} /> : <Text style={s.requestDismissBtnText}>Dismiss</Text>}
                 </TouchableOpacity>
               </View>
             </View>
@@ -387,12 +388,12 @@ export default function OrganizationDetailScreen() {
                   onPress={() => router.push({ pathname: '/admin/organizations/licences', params: { id: String(id), name: profile?.name || '' } } as any)}
                   data-testid="org-licences-btn"
                 >
-                  <Ionicons name="layers-outline" size={14} color="#0D47A1" />
+                  <Ionicons name="layers-outline" size={14} color={THEME.colors.primaryDark} />
                   <Text style={s.subEditBtnText}>Department Licences</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity accessibilityRole="button" style={s.subEditBtn} onPress={openSubModal} data-testid="org-subscription-edit-btn">
-                <Ionicons name="create-outline" size={14} color="#0D47A1" />
+                <Ionicons name="create-outline" size={14} color={THEME.colors.primaryDark} />
                 <Text style={s.subEditBtnText}>Manage</Text>
               </TouchableOpacity>
             </View>
@@ -430,7 +431,7 @@ export default function OrganizationDetailScreen() {
                       onPress={() => setShowHistory((v) => !v)}
                       data-testid="org-subscription-history-toggle"
                     >
-                      <Ionicons name={showHistory ? 'chevron-up' : 'chevron-down'} size={14} color="#0D47A1" />
+                      <Ionicons name={showHistory ? 'chevron-up' : 'chevron-down'} size={14} color={THEME.colors.primaryDark} />
                       <Text style={s.historyToggleText}>
                         {showHistory ? 'Hide' : 'Show'} history ({subscription.history.length})
                       </Text>
@@ -456,20 +457,20 @@ export default function OrganizationDetailScreen() {
 
           <Text accessibilityRole="header" style={s.sectionTitle}>Case KPIs</Text>
           <View style={s.kpiGrid}>
-            <KpiBox label="Total" value={kpis.total} color="#0D47A1" />
-            <KpiBox label="Pending" value={kpis.pending} color="#EF6C00" />
-            <KpiBox label="Approved" value={kpis.approved} color="#1565C0" />
-            <KpiBox label="Completed" value={kpis.completed} color="#2E7D32" />
-            <KpiBox label="Rejected" value={kpis.rejected} color="#C62828" />
+            <KpiBox label="Total" value={kpis.total} color={THEME.colors.primaryDark} />
+            <KpiBox label="Pending" value={kpis.pending} color={THEME.colors.warning} />
+            <KpiBox label="Approved" value={kpis.approved} color={THEME.colors.primary} />
+            <KpiBox label="Completed" value={kpis.completed} color={THEME.colors.success} />
+            <KpiBox label="Rejected" value={kpis.rejected} color={THEME.colors.danger} />
           </View>
 
           <Text accessibilityRole="header" style={s.sectionTitle}>Phase Pipeline</Text>
           <View style={s.pipelineCard}>
-            <PipelineBar label="Phase 1" value={pp.phase1} max={maxPipeline} color="#1565C0" />
-            <PipelineBar label="Phase 2" value={pp.phase2} max={maxPipeline} color="#9C27B0" />
-            <PipelineBar label="Phase 3" value={pp.phase3} max={maxPipeline} color="#EF6C00" />
-            <PipelineBar label="Phase 4" value={pp.phase4} max={maxPipeline} color="#00838F" />
-            <PipelineBar label="Completed" value={pp.completed} max={maxPipeline} color="#2E7D32" />
+            <PipelineBar label="Phase 1" value={pp.phase1} max={maxPipeline} color={THEME.colors.primary} />
+            <PipelineBar label="Phase 2" value={pp.phase2} max={maxPipeline} color={THEME.colors.purple} />
+            <PipelineBar label="Phase 3" value={pp.phase3} max={maxPipeline} color={THEME.colors.warning} />
+            <PipelineBar label="Phase 4" value={pp.phase4} max={maxPipeline} color={THEME.colors.teal} />
+            <PipelineBar label="Completed" value={pp.completed} max={maxPipeline} color={THEME.colors.success} />
           </View>
 
           <Text accessibilityRole="header" style={s.sectionTitle}>Monthly Throughput (completed cases)</Text>
@@ -523,7 +524,7 @@ export default function OrganizationDetailScreen() {
       {item.profile_photo ? (
         <Image source={{ uri: item.profile_photo }} style={s.userAvatarImage} />
       ) : (
-        <View style={[s.userAvatar, { backgroundColor: ROLE_COLORS[item.role] || '#757575' }]}>
+        <View style={[s.userAvatar, { backgroundColor: ROLE_COLORS[item.role] || THEME.colors.textMuted }]}>
           <Text style={s.userAvatarText}>{item.name?.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)}</Text>
         </View>
       )}
@@ -531,8 +532,8 @@ export default function OrganizationDetailScreen() {
         <Text style={s.userName} numberOfLines={1}>{item.name}</Text>
         <Text style={s.userEmail} numberOfLines={1}>{item.email}</Text>
       </View>
-      <View style={[s.userRoleTag, { backgroundColor: (ROLE_COLORS[item.role] || '#757575') + '15' }]}>
-        <Text style={[s.userRoleTagText, { color: ROLE_COLORS[item.role] || '#757575' }]}>{ROLE_LABELS[item.role] || item.role}</Text>
+      <View style={[s.userRoleTag, { backgroundColor: (ROLE_COLORS[item.role] || THEME.colors.textMuted) + '15' }]}>
+        <Text style={[s.userRoleTagText, { color: ROLE_COLORS[item.role] || THEME.colors.textMuted }]}>{ROLE_LABELS[item.role] || item.role}</Text>
       </View>
     </View>
   );
@@ -541,7 +542,7 @@ export default function OrganizationDetailScreen() {
     <SafeAreaView style={s.container} edges={['top', 'bottom']}>
       <CenteredHeader title={profile?.name || 'Organization'} subtitle={profile?.org_type === 'clinic' ? 'Dental Clinic' : 'Dental College'} fallback="/admin/organizations" />
       {usersLoading ? (
-        <View style={s.loadingBox}><ActivityIndicator size="large" color="#1565C0" /></View>
+        <View style={s.loadingBox}><ActivityIndicator size="large" color={THEME.colors.primary} /></View>
       ) : (
         <FlatList
           data={users}
@@ -552,10 +553,10 @@ export default function OrganizationDetailScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           onEndReached={onEndReached}
           onEndReachedThreshold={0.4}
-          ListFooterComponent={usersLoadingMore ? <ActivityIndicator color="#1565C0" style={{ marginVertical: 16 }} /> : null}
+          ListFooterComponent={usersLoadingMore ? <ActivityIndicator color={THEME.colors.primary} style={{ marginVertical: 16 }} /> : null}
           ListEmptyComponent={
             <View style={s.emptyState}>
-              <Ionicons name="people-outline" size={40} color="#CCC" />
+              <Ionicons name="people-outline" size={40} color={THEME.colors.iconMuted} />
               <Text style={s.emptyText}>No users in this organization yet</Text>
             </View>
           }
@@ -570,7 +571,7 @@ export default function OrganizationDetailScreen() {
               <View style={s.modalHeader}>
                 <Text accessibilityRole="header" style={s.modalTitle}>Manage Subscription</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowSubModal(false)}>
-                  <Ionicons name="close" size={24} color="#666" />
+                  <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
                 </TouchableOpacity>
               </View>
 
@@ -582,7 +583,7 @@ export default function OrganizationDetailScreen() {
                   onPress={() => setSelectedPlanKey(p.key)}
                   data-testid={`assign-plan-${p.key}`}
                 >
-                  <Ionicons name={selectedPlanKey === p.key ? 'radio-button-on' : 'radio-button-off'} size={18} color={selectedPlanKey === p.key ? '#0D47A1' : '#94A3B8'} />
+                  <Ionicons name={selectedPlanKey === p.key ? 'radio-button-on' : 'radio-button-off'} size={18} color={selectedPlanKey === p.key ? THEME.colors.primaryDark : THEME.colors.iconMuted} />
                   <View style={{ flex: 1 }}>
                     <Text style={s.planOptName}>{p.name}</Text>
                     <Text style={s.planOptPrice}>₹{p.price_monthly.toLocaleString('en-IN')}/mo · ₹{p.price_yearly.toLocaleString('en-IN')}/yr{p.launch_offer_first_year_price != null ? ` · launch ₹${p.launch_offer_first_year_price.toLocaleString('en-IN')}` : ''}</Text>
@@ -600,7 +601,7 @@ export default function OrganizationDetailScreen() {
                     ))}
                   </View>
                   <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(useLaunchOffer) }} style={s.launchToggleRow} onPress={() => setUseLaunchOffer((v) => !v)} data-testid="use-launch-offer-toggle">
-                    <Ionicons name={useLaunchOffer ? 'checkbox' : 'square-outline'} size={20} color="#0D47A1" />
+                    <Ionicons name={useLaunchOffer ? 'checkbox' : 'square-outline'} size={20} color={THEME.colors.primaryDark} />
                     <Text style={s.launchToggleText}>Apply launch offer (first year)</Text>
                   </TouchableOpacity>
                 </>
@@ -614,7 +615,7 @@ export default function OrganizationDetailScreen() {
                 style={s.input}
                 keyboardType="number-pad"
                 placeholder={subscription?.status === 'trial' ? 'e.g. 14 — resets countdown from today' : 'e.g. 14 — starts a fresh trial'}
-                placeholderTextColor="#999"
+                placeholderTextColor={THEME.colors.placeholder}
                 value={subForm.trial_days}
                 onChangeText={(v) => setSubForm((f) => ({ ...f, trial_days: v }))}
                 data-testid="override-trial-days"
@@ -624,31 +625,31 @@ export default function OrganizationDetailScreen() {
               <View style={s.fieldRow}>
                 <View style={s.fieldHalf}>
                   <Text style={s.smallLabel}>Max Users</Text>
-                  <TextInput accessibilityLabel="Max Users" style={s.input} keyboardType="number-pad" value={subForm.max_users} placeholder="—" placeholderTextColor="#999"
+                  <TextInput accessibilityLabel="Max Users" style={s.input} keyboardType="number-pad" value={subForm.max_users} placeholder="—" placeholderTextColor={THEME.colors.placeholder}
                     onChangeText={(v) => setSubForm((f) => ({ ...f, max_users: v }))} data-testid="override-max-users" />
                 </View>
                 <View style={s.fieldHalf}>
                   <Text style={s.smallLabel}>Max Implant In-Charges</Text>
-                  <TextInput accessibilityLabel="Max Implant In-Charges" style={s.input} keyboardType="number-pad" value={subForm.max_implant_incharges} placeholder="—" placeholderTextColor="#999"
+                  <TextInput accessibilityLabel="Max Implant In-Charges" style={s.input} keyboardType="number-pad" value={subForm.max_implant_incharges} placeholder="—" placeholderTextColor={THEME.colors.placeholder}
                     onChangeText={(v) => setSubForm((f) => ({ ...f, max_implant_incharges: v }))} data-testid="override-max-incharges" />
                 </View>
               </View>
               <View style={s.fieldRow}>
                 <View style={s.fieldHalf}>
                   <Text style={s.smallLabel}>Max Department</Text>
-                  <TextInput accessibilityLabel="Max Department" style={s.input} keyboardType="number-pad" value={subForm.max_department} placeholder="—" placeholderTextColor="#999"
+                  <TextInput accessibilityLabel="Max Department" style={s.input} keyboardType="number-pad" value={subForm.max_department} placeholder="—" placeholderTextColor={THEME.colors.placeholder}
                     onChangeText={(v) => setSubForm((f) => ({ ...f, max_department: v }))} data-testid="override-max-department" />
                 </View>
                 <View style={s.fieldHalf}>
                   <Text style={s.smallLabel}>Max Students</Text>
-                  <TextInput accessibilityLabel="Max Students" style={s.input} keyboardType="number-pad" value={subForm.max_students} placeholder="—" placeholderTextColor="#999"
+                  <TextInput accessibilityLabel="Max Students" style={s.input} keyboardType="number-pad" value={subForm.max_students} placeholder="—" placeholderTextColor={THEME.colors.placeholder}
                     onChangeText={(v) => setSubForm((f) => ({ ...f, max_students: v }))} data-testid="override-max-students" />
                 </View>
               </View>
 
               {selectedPlanKey ? (
                 <TouchableOpacity accessibilityRole="button" style={[s.saveBtn, savingSub && s.btnDisabled]} onPress={assignPlan} disabled={savingSub} data-testid="submit-assign-plan">
-                  {savingSub ? <ActivityIndicator color="#FFF" /> : <Text style={s.saveBtnText}>Assign Plan</Text>}
+                  {savingSub ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={s.saveBtnText}>Assign Plan</Text>}
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity accessibilityRole="button"
@@ -657,7 +658,7 @@ export default function OrganizationDetailScreen() {
                   disabled={savingSub}
                   data-testid="submit-override-caps"
                 >
-                  {savingSub ? <ActivityIndicator color="#FFF" /> : <Text style={s.saveBtnText}>Save</Text>}
+                  {savingSub ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={s.saveBtnText}>Save</Text>}
                 </TouchableOpacity>
               )}
               {!selectedPlanKey && (!subscription || subscription.status === 'none') && (
@@ -672,20 +673,20 @@ export default function OrganizationDetailScreen() {
 }
 
 function subStatusStyle(status: string) {
-  if (status === 'trial') return { backgroundColor: '#FFF3E0', borderColor: '#FFCC80' };
-  if (status === 'active') return { backgroundColor: '#E8F5E9', borderColor: '#A5D6A7' };
-  return { backgroundColor: '#FFEBEE', borderColor: '#FFCDD2' };
+  if (status === 'trial') return { backgroundColor: THEME.colors.warningLight, borderColor: THEME.colors.warningBorder };
+  if (status === 'active') return { backgroundColor: THEME.colors.successLight, borderColor: THEME.colors.successBorder };
+  return { backgroundColor: THEME.colors.dangerLight, borderColor: THEME.colors.dangerBorder };
 }
 function subStatusTextStyle(status: string) {
-  if (status === 'trial') return { color: '#E65100' };
-  if (status === 'active') return { color: '#2E7D32' };
-  return { color: '#C62828' };
+  if (status === 'trial') return { color: THEME.colors.warning };
+  if (status === 'active') return { color: THEME.colors.success };
+  return { color: THEME.colors.danger };
 }
 
 function InfoRow({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string }) {
   return (
     <View style={s.infoRow}>
-      <Ionicons name={icon} size={14} color="#78909C" style={{ marginRight: 6 }} />
+      <Ionicons name={icon} size={14} color={THEME.colors.textMuted} style={{ marginRight: 6 }} />
       <Text style={s.infoLabel}>{label}:</Text>
       <Text style={s.infoValue} numberOfLines={1}>{value}</Text>
     </View>
@@ -714,135 +715,135 @@ function PipelineBar({ label, value, max, color }: { label: string; value: numbe
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F8FC' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   loadingBox: { paddingVertical: 60, alignItems: 'center', justifyContent: 'center' },
   listContent: { padding: 16, paddingBottom: 40 },
   emptyState: { alignItems: 'center', paddingVertical: 40, gap: 8 },
-  emptyText: { fontSize: 13, color: '#90A4AE', fontWeight: '600' },
+  emptyText: { fontSize: 13, color: THEME.colors.textMuted, fontWeight: '600' },
   infoCard: {
-    backgroundColor: '#FFF', borderRadius: 16, padding: 16, marginBottom: 18,
-    borderWidth: 1, borderColor: '#E8EEF5',
-    shadowColor: '#0A2540', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.03, shadowRadius: 10, elevation: 1,
+    backgroundColor: THEME.colors.surface, borderRadius: 16, padding: 16, marginBottom: 18,
+    borderWidth: 1, borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.surfaceDark, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.03, shadowRadius: 10, elevation: 1,
   },
   infoTop: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
   typeIconWrap: { width: 46, height: 46, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
-  orgName: { fontSize: 18, fontWeight: '800', color: '#0D47A1' },
-  orgType: { fontSize: 12, color: '#607D8B', fontWeight: '600', marginTop: 2 },
+  orgName: { fontSize: 18, fontWeight: '800', color: THEME.colors.primaryDark },
+  orgType: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600', marginTop: 2 },
   infoGrid: { gap: 8 },
   infoRow: { flexDirection: 'row', alignItems: 'center' },
-  infoLabel: { fontSize: 12.5, color: '#78909C', fontWeight: '500', marginRight: 4 },
-  infoValue: { fontSize: 12.5, color: '#37474F', fontWeight: '600', flexShrink: 1 },
-  sectionTitle: { fontSize: 14, fontWeight: '800', color: '#0D47A1', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 10, marginTop: 16 },
+  infoLabel: { fontSize: 12.5, color: THEME.colors.textMuted, fontWeight: '500', marginRight: 4 },
+  infoValue: { fontSize: 12.5, color: THEME.colors.textBody, fontWeight: '600', flexShrink: 1 },
+  sectionTitle: { fontSize: 14, fontWeight: '800', color: THEME.colors.primaryDark, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 10, marginTop: 16 },
   kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 18 },
   kpiBox: {
     flexBasis: '30%', flexGrow: 1, minWidth: 100,
-    backgroundColor: '#FFF', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center',
-    borderWidth: 1, borderColor: '#E8EEF5', borderLeftWidth: 4,
-    shadowColor: '#0A2540', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.02, shadowRadius: 6, elevation: 1,
+    backgroundColor: THEME.colors.surface, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center',
+    borderWidth: 1, borderColor: THEME.colors.border, borderLeftWidth: 4,
+    shadowColor: THEME.colors.surfaceDark, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.02, shadowRadius: 6, elevation: 1,
   },
   kpiValue: { fontSize: 20, fontWeight: '800' },
-  kpiLabel: { fontSize: 12, color: '#78909C', fontWeight: '600', marginTop: 4, textAlign: 'center' },
+  kpiLabel: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600', marginTop: 4, textAlign: 'center' },
   pipelineCard: {
-    backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginBottom: 18, gap: 12,
-    borderWidth: 1, borderColor: '#E8EEF5',
-    shadowColor: '#0A2540', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.03, shadowRadius: 10, elevation: 1,
+    backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, marginBottom: 18, gap: 12,
+    borderWidth: 1, borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.surfaceDark, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.03, shadowRadius: 10, elevation: 1,
   },
   pipelineRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  pipelineLabel: { fontSize: 12, fontWeight: '600', color: '#546E7A', width: 72 },
-  pipelineTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: '#ECEFF1', overflow: 'hidden' },
+  pipelineLabel: { fontSize: 12, fontWeight: '600', color: THEME.colors.textSecondary, width: 72 },
+  pipelineTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: THEME.colors.surfaceMuted, overflow: 'hidden' },
   pipelineFill: { height: '100%', borderRadius: 5 },
-  pipelineCount: { fontSize: 12.5, fontWeight: '800', color: '#0D47A1', width: 28, textAlign: 'right' },
+  pipelineCount: { fontSize: 12.5, fontWeight: '800', color: THEME.colors.primaryDark, width: 28, textAlign: 'right' },
   monthlyCard: {
-    backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginBottom: 18, gap: 12,
-    borderWidth: 1, borderColor: '#E8EEF5',
-    shadowColor: '#0A2540', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.03, shadowRadius: 10, elevation: 1,
+    backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, marginBottom: 18, gap: 12,
+    borderWidth: 1, borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.surfaceDark, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.03, shadowRadius: 10, elevation: 1,
   },
   monthlyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  monthlyLabel: { fontSize: 12, fontWeight: '600', color: '#546E7A', width: 66 },
-  monthlyBarTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: '#ECEFF1', overflow: 'hidden' },
-  monthlyBarFill: { height: '100%', borderRadius: 5, backgroundColor: '#1565C0' },
-  monthlyCount: { fontSize: 12.5, fontWeight: '800', color: '#0D47A1', width: 24, textAlign: 'right' },
+  monthlyLabel: { fontSize: 12, fontWeight: '600', color: THEME.colors.textSecondary, width: 66 },
+  monthlyBarTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: THEME.colors.surfaceMuted, overflow: 'hidden' },
+  monthlyBarFill: { height: '100%', borderRadius: 5, backgroundColor: THEME.colors.primary },
+  monthlyCount: { fontSize: 12.5, fontWeight: '800', color: THEME.colors.primaryDark, width: 24, textAlign: 'right' },
   usersSectionHeader: { marginTop: 8 },
   roleFilterRow: { flexDirection: 'row', gap: 8, paddingBottom: 12 },
   roleFilterChip: {
-    borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#FFF',
-    borderWidth: 1, borderColor: '#CFD8DC',
-    shadowColor: '#0A2540', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.02, shadowRadius: 2,
+    borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: THEME.colors.surface,
+    borderWidth: 1, borderColor: THEME.colors.borderStrong,
+    shadowColor: THEME.colors.surfaceDark, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.02, shadowRadius: 2,
   },
-  roleFilterChipActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  roleFilterText: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
-  roleFilterTextActive: { color: '#FFF' },
+  roleFilterChipActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  roleFilterText: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '600' },
+  roleFilterTextActive: { color: THEME.colors.textInverse },
   userCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF',
+    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: THEME.colors.surface,
     borderRadius: 14, padding: 12, marginBottom: 8,
-    borderWidth: 1, borderColor: '#E8EEF5',
-    shadowColor: '#0A2540', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.02, shadowRadius: 8, elevation: 1,
+    borderWidth: 1, borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.surfaceDark, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.02, shadowRadius: 8, elevation: 1,
   },
   userAvatar: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
   userAvatarImage: { width: 40, height: 40, borderRadius: 20 },
-  userAvatarText: { color: '#FFF', fontSize: 14, fontWeight: '800' },
-  userName: { fontSize: 14.5, fontWeight: '700', color: '#0D47A1' },
-  userEmail: { fontSize: 12, color: '#607D8B', marginTop: 1 },
+  userAvatarText: { color: THEME.colors.textInverse, fontSize: 14, fontWeight: '800' },
+  userName: { fontSize: 14.5, fontWeight: '700', color: THEME.colors.primaryDark },
+  userEmail: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
   userRoleTag: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5 },
   userRoleTagText: { fontSize: 11, fontWeight: '700' },
   // Subscription card
   subCard: {
-    backgroundColor: '#FFF', borderRadius: 14, padding: 14, marginBottom: 4,
-    borderWidth: 1, borderColor: '#E8EEF5',
+    backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 14, marginBottom: 4,
+    borderWidth: 1, borderColor: THEME.colors.border,
   },
   subActionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8, marginBottom: 12 },
   subHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 0 },
-  subEditBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: '#BBDEFB', backgroundColor: '#E3F2FD' },
-  subEditBtnText: { fontSize: 12, fontWeight: '700', color: '#0D47A1' },
-  subNone: { fontSize: 12.5, color: '#90A4AE', marginTop: 8 },
+  subEditBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.primaryBorder, backgroundColor: THEME.colors.primaryLight },
+  subEditBtnText: { fontSize: 12, fontWeight: '700', color: THEME.colors.primaryDark },
+  subNone: { fontSize: 12.5, color: THEME.colors.textMuted, marginTop: 8 },
   subStatusRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
   subStatusChip: { borderRadius: 999, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3 },
   subStatusChipText: { fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
-  subPlanName: { fontSize: 14, fontWeight: '700', color: '#1A202C' },
-  subTrialDays: { fontSize: 12.5, color: '#E65100', fontWeight: '600', marginTop: 6 },
-  subPrice: { fontSize: 12.5, color: '#2E7D32', fontWeight: '600', marginTop: 6 },
+  subPlanName: { fontSize: 14, fontWeight: '700', color: THEME.colors.text },
+  subTrialDays: { fontSize: 12.5, color: THEME.colors.warning, fontWeight: '600', marginTop: 6 },
+  subPrice: { fontSize: 12.5, color: THEME.colors.success, fontWeight: '600', marginTop: 6 },
   subCapsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
-  subCapChip: { fontSize: 11, fontWeight: '600', color: '#546E7A', backgroundColor: '#F5F7FA', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: '#E2E8F0' },
+  subCapChip: { fontSize: 11, fontWeight: '600', color: THEME.colors.textSecondary, backgroundColor: THEME.colors.background, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: THEME.colors.border },
   // Pending upgrade request card
-  requestCard: { backgroundColor: '#FFFBEB', borderRadius: 14, borderWidth: 1, borderColor: '#FDE68A', padding: 14, marginBottom: 4 },
+  requestCard: { backgroundColor: THEME.colors.goldLight, borderRadius: 14, borderWidth: 1, borderColor: THEME.colors.goldBorder, padding: 14, marginBottom: 4 },
   requestHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
-  requestTitle: { fontSize: 14, fontWeight: '800', color: '#B7791F' },
-  requestBody: { fontSize: 12.5, color: '#78350F', lineHeight: 18 },
+  requestTitle: { fontSize: 14, fontWeight: '800', color: THEME.colors.gold },
+  requestBody: { fontSize: 12.5, color: THEME.colors.warning, lineHeight: 18 },
   requestBtnRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  requestApproveBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#B7791F', borderRadius: 10, paddingVertical: 10 },
-  requestApproveBtnText: { color: '#FFF', fontSize: 12.5, fontWeight: '700' },
-  requestDismissBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#FDE68A', alignItems: 'center', justifyContent: 'center' },
-  requestDismissBtnText: { color: '#B7791F', fontSize: 12.5, fontWeight: '700' },
+  requestApproveBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: THEME.colors.gold, borderRadius: 10, paddingVertical: 10 },
+  requestApproveBtnText: { color: THEME.colors.textInverse, fontSize: 12.5, fontWeight: '700' },
+  requestDismissBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.goldBorder, alignItems: 'center', justifyContent: 'center' },
+  requestDismissBtnText: { color: THEME.colors.gold, fontSize: 12.5, fontWeight: '700' },
   // History timeline
-  historyToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#F0F4F8' },
-  historyToggleText: { fontSize: 12.5, fontWeight: '700', color: '#0D47A1' },
+  historyToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
+  historyToggleText: { fontSize: 12.5, fontWeight: '700', color: THEME.colors.primaryDark },
   historyList: { marginTop: 10, gap: 10 },
   historyRow: { flexDirection: 'row', gap: 8 },
-  historyDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#90A4AE', marginTop: 5 },
-  historyDetail: { fontSize: 12.5, color: '#263238', fontWeight: '600' },
-  historyMeta: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
+  historyDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: THEME.colors.iconMuted, marginTop: 5 },
+  historyDetail: { fontSize: 12.5, color: THEME.colors.text, fontWeight: '600' },
+  historyMeta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   // Subscription modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 32, maxHeight: '90%' },
+  modalContent: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 32, maxHeight: '90%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#1A202C', flex: 1, marginRight: 8 },
-  modalLabel: { fontSize: 13, fontWeight: '700', color: '#0D47A1', marginBottom: 8 },
-  smallLabel: { fontSize: 12, fontWeight: '600', color: '#546E7A', marginBottom: 6 },
-  planOptRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: '#E2E8F0', marginBottom: 8 },
-  planOptRowActive: { borderColor: '#0D47A1', backgroundColor: '#E3F2FD' },
-  planOptName: { fontSize: 14, fontWeight: '700', color: '#1A202C' },
-  planOptPrice: { fontSize: 12, color: '#607D8B', marginTop: 2 },
+  modalTitle: { fontSize: 18, fontWeight: '700', color: THEME.colors.text, flex: 1, marginRight: 8 },
+  modalLabel: { fontSize: 13, fontWeight: '700', color: THEME.colors.primaryDark, marginBottom: 8 },
+  smallLabel: { fontSize: 12, fontWeight: '600', color: THEME.colors.textSecondary, marginBottom: 6 },
+  planOptRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.border, marginBottom: 8 },
+  planOptRowActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  planOptName: { fontSize: 14, fontWeight: '700', color: THEME.colors.text },
+  planOptPrice: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   segmentRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  segmentBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E2E8F0', alignItems: 'center' },
-  segmentBtnActive: { borderColor: '#0D47A1', backgroundColor: '#E3F2FD' },
-  segmentBtnText: { fontSize: 13, fontWeight: '600', color: '#64748B' },
-  segmentBtnTextActive: { color: '#0D47A1' },
+  segmentBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.border, alignItems: 'center' },
+  segmentBtnActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  segmentBtnText: { fontSize: 13, fontWeight: '600', color: THEME.colors.textMuted },
+  segmentBtnTextActive: { color: THEME.colors.primaryDark },
   launchToggleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
-  launchToggleText: { fontSize: 13, fontWeight: '600', color: '#1A202C' },
+  launchToggleText: { fontSize: 13, fontWeight: '600', color: THEME.colors.text },
   fieldRow: { flexDirection: 'row', gap: 10 },
   fieldHalf: { flex: 1 },
-  input: { borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 10, padding: 12, fontSize: 15, color: '#1A202C' },
-  saveBtn: { backgroundColor: '#0D47A1', borderRadius: 10, padding: 14, alignItems: 'center', marginTop: 20 },
-  saveBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  input: { borderWidth: 1, borderColor: THEME.colors.border, borderRadius: 10, padding: 12, fontSize: 15, color: THEME.colors.text },
+  saveBtn: { backgroundColor: THEME.colors.primaryDark, borderRadius: 10, padding: 14, alignItems: 'center', marginTop: 20 },
+  saveBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
   btnDisabled: { opacity: 0.5 },
 });

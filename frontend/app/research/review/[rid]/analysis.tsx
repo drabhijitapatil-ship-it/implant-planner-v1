@@ -3,6 +3,7 @@
  * τ² estimator, CI method (Wald / HKSJ), prediction interval, time bins, clustering (ICC), subgroups,
  * meta-regression and sensitivity analyses. Results: forest + funnel plots, heterogeneity, R script.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, ScrollView, Alert, Switch, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -173,7 +174,7 @@ export default function Analysis() {
             )}
             <Card>
               <SectionTitle title="Reproduce in R (metafor)" icon="code-slash-outline" right={<SmallBtn label="Copy" icon="copy-outline" onPress={() => copy(cur.r_script, 'R script copied')} />} />
-              <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, color: RC.text, backgroundColor: '#F5F7FA', padding: 8, borderRadius: 8 }}>{cur.r_script}</Text>
+              <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, color: RC.text, backgroundColor: THEME.colors.background, padding: 8, borderRadius: 8 }}>{cur.r_script}</Text>
             </Card>
             {(cur.history || []).length > 0 && (
               <Card>

@@ -2,6 +2,7 @@
  * Research Module — study detail (S8/S9 hub): overview, protocol summary,
  * enrolled cases, team. Deeper editors live on sibling routes.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, ScrollView, Alert, StyleSheet, RefreshControl, TextInput, Switch } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -220,7 +221,7 @@ export default function StudyDetail() {
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                       {[0, 1, 3, 7, 14].map(d => (
                         <TouchableOpacity accessibilityRole="button" key={d} onPress={() => saveReminders({ days_before: d })} style={[u.pill, reminders.days_before === d && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`reminder-days-${d}`}>
-                          <Text style={[u.pillTxt, reminders.days_before === d && { color: '#FFF' }]}>{d === 0 ? 'On the day' : `${d} day${d === 1 ? '' : 's'}`}</Text>
+                          <Text style={[u.pillTxt, reminders.days_before === d && { color: THEME.colors.textInverse }]}>{d === 0 ? 'On the day' : `${d} day${d === 1 ? '' : 's'}`}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>
@@ -228,7 +229,7 @@ export default function StudyDetail() {
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                       {[3, 7, 14, 30].map(d => (
                         <TouchableOpacity accessibilityRole="button" key={d} onPress={() => saveReminders({ overdue_repeat_days: d })} style={[u.pill, reminders.overdue_repeat_days === d && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`reminder-repeat-${d}`}>
-                          <Text style={[u.pillTxt, reminders.overdue_repeat_days === d && { color: '#FFF' }]}>{d} days</Text>
+                          <Text style={[u.pillTxt, reminders.overdue_repeat_days === d && { color: THEME.colors.textInverse }]}>{d} days</Text>
                         </TouchableOpacity>
                       ))}
                     </View>
@@ -266,7 +267,7 @@ export default function StudyDetail() {
             {guideCanEdit && !isPI && <Text style={s.notice}>As guide you can edit the protocol and ethics while it is in draft; your edits are audited and do not reset the approval status.</Text>}
             {study.status === 'active' && protocolEditable && <Text style={s.notice}>Active protocol: you can add variables/timepoints but not remove or rename them (BR-06).</Text>}
             {study.status !== 'draft' && (
-              <TouchableOpacity accessibilityRole="button" style={[s.versionBar, pendingChanges.length > 0 && { backgroundColor: RC.amberSoft, borderColor: '#FFE0B2' }]} onPress={() => router.push(`/research/${id}/amendments`)} testID="protocol-version-bar">
+              <TouchableOpacity accessibilityRole="button" style={[s.versionBar, pendingChanges.length > 0 && { backgroundColor: RC.amberSoft, borderColor: THEME.colors.warningBorder }]} onPress={() => router.push(`/research/${id}/amendments`)} testID="protocol-version-bar">
                 <Ionicons name="git-compare-outline" size={16} color={pendingChanges.length ? RC.amber : RC.primary} />
                 <Text style={[s.versionTxt, pendingChanges.length > 0 && { color: RC.amber }]}>
                   Protocol v{protocolVersion}{pendingChanges.length ? ` · ${pendingChanges.length} unpublished change${pendingChanges.length === 1 ? '' : 's'} — publish amendment` : ' · published'}
@@ -353,7 +354,7 @@ export default function StudyDetail() {
           <Card>
             <SectionTitle title="Study team" icon="people-outline" right={isPI ? <EditBtn onPress={() => router.push(`/research/${id}/team`)} testID="edit-team" /> : null} />
             {study.members.map((m, i) => (
-              <View key={`${m.user_id}-${m.role}-${i}`} style={[u.row, { paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: '#F0F3F7' }]}>
+              <View key={`${m.user_id}-${m.role}-${i}`} style={[u.row, { paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: THEME.colors.borderLight }]}>
                 <View style={s.avatar}><Text style={s.avatarTxt}>{(m.name || '?').slice(0, 1).toUpperCase()}</Text></View>
                 <View style={{ flex: 1, marginLeft: 10 }}>
                   <Text style={u.strong}>{m.name}</Text>
@@ -409,27 +410,27 @@ export function describeQuery(q: any, study?: { variables: any[] }, registry?: R
 const s = StyleSheet.create({
   observerBar: { flexDirection: 'row', alignItems: 'flex-start', marginHorizontal: 14, marginTop: 10, backgroundColor: RC.greySoft, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: RC.border },
   observerTxt: { flex: 1, marginLeft: 8, fontSize: 12, color: RC.sub, lineHeight: 16 },
-  versionBar: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 14, marginTop: 12, backgroundColor: RC.primarySoft, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: '#BBDEFB', minHeight: 44 },
+  versionBar: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 14, marginTop: 12, backgroundColor: RC.primarySoft, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: THEME.colors.primaryBorder, minHeight: 44 },
   versionTxt: { flex: 1, marginLeft: 8, fontSize: 12, fontWeight: '700', color: RC.primary },
-  guideBox: { backgroundColor: '#FAF5FC', borderRadius: 10, padding: 10, marginTop: 10, borderWidth: 1, borderColor: '#E1BEE7' },
+  guideBox: { backgroundColor: THEME.colors.background, borderRadius: 10, padding: 10, marginTop: 10, borderWidth: 1, borderColor: THEME.colors.purpleBorder },
   guideComment: { fontSize: 12, color: RC.red, marginTop: 6, fontStyle: 'italic' },
   question: { fontSize: 14, color: RC.text, lineHeight: 20, fontStyle: 'italic' },
   kpiRow: { flexDirection: 'row', marginTop: 14, gap: 8 },
-  kpi: { flex: 1, backgroundColor: '#F7F9FC', borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
+  kpi: { flex: 1, backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
   kpiVal: { fontSize: 16, fontWeight: '800', color: RC.text },
   kpiLbl: { fontSize: 12, color: RC.sub, marginTop: 2, textTransform: 'uppercase', letterSpacing: 0.3 },
   checkTxt: { marginLeft: 8, fontSize: 13, color: RC.text },
   errBox: { backgroundColor: RC.redSoft, borderRadius: 8, padding: 8, marginTop: 8 },
   errTxt: { fontSize: 12, color: RC.red },
-  navRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F0F3F7', minHeight: 56 },
+  navRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight, minHeight: 56 },
   navIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: RC.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
-  notice: { marginHorizontal: 14, marginTop: 12, fontSize: 12, color: RC.sub, backgroundColor: '#FFF8E1', padding: 10, borderRadius: 10 },
+  notice: { marginHorizontal: 14, marginTop: 12, fontSize: 12, color: RC.sub, backgroundColor: THEME.colors.goldLight, padding: 10, borderRadius: 10 },
   ruleTxt: { fontSize: 13, color: RC.text, marginLeft: 8 },
   keyTxt: { fontSize: 12, color: RC.muted, fontFamily: 'monospace' as any, marginLeft: 6 },
   levelHdr: { fontSize: 12, fontWeight: '800', color: RC.muted, letterSpacing: 0.6, marginBottom: 4 },
   editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: RC.primary, minHeight: 30 },
   editTxt: { fontSize: 12, fontWeight: '700', color: RC.primary },
-  enrolCard: { backgroundColor: '#FFF', marginHorizontal: 14, marginTop: 10, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border },
+  enrolCard: { backgroundColor: THEME.colors.surface, marginHorizontal: 14, marginTop: 10, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border },
   subjectCode: { fontSize: 13, fontWeight: '800', color: RC.primary, letterSpacing: 0.4 },
   avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: RC.primarySoft, alignItems: 'center', justifyContent: 'center' },
   avatarTxt: { fontWeight: '800', color: RC.primary },

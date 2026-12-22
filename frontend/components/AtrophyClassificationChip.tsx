@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -55,7 +56,7 @@ const COLORS: Record<string, { bg: string; fg: string; border: string }> = {
 // Carames PDF (anterior thresholds 16/12/8 mm; posterior 12/8/4 mm).
 // The user's measured value is pinned on the matching band so students
 // can see exactly where their case falls relative to clinical thresholds.
-const SEVERITY_BANDS = [
+const SEVERITY_BANDS_COLORS = [
   { key: 'simple',   label: 'AVAILABLE', bg: '#43A047', anteriorTop: '>16', posteriorTop: '>12' },
   { key: 'moderate', label: 'MODERATE',  bg: '#FBC02D', anteriorTop: '12–16', posteriorTop: '8–12' },
   { key: 'advanced', label: 'ADVANCED',  bg: '#F57C00', anteriorTop: '8–12',  posteriorTop: '4–8' },
@@ -70,7 +71,7 @@ export const CaramesSeverityStrip: React.FC<{
   testIdSuffix: string;
 }> = ({ region, severity, measuredHeight, measuredWidth, testIdSuffix }) => (
   <View style={{ marginTop: 6, marginBottom: 8 }} data-testid={`severity-strip-${testIdSuffix}`}>
-    {SEVERITY_BANDS.map(b => {
+    {SEVERITY_BANDS_COLORS.map(b => {
       const active = b.key === severity;
       const thresholdLabel = region === 'anterior' ? b.anteriorTop : b.posteriorTop;
       return (
@@ -83,20 +84,20 @@ export const CaramesSeverityStrip: React.FC<{
             paddingVertical: active ? 7 : 4,
             paddingHorizontal: 8,
             borderWidth: active ? 2 : 0,
-            borderColor: '#263238',
+            borderColor: THEME.colors.text,
             opacity: active ? 1 : 0.55,
           }}
           data-testid={`severity-band-${testIdSuffix}-${b.key}${active ? '-active' : ''}`}
         >
-          <Text style={{ fontSize: 12, fontWeight: '800', color: '#FFFFFF', letterSpacing: 0.5, flex: 1 }}>
+          <Text style={{ fontSize: 12, fontWeight: '800', color: THEME.colors.textInverse, letterSpacing: 0.5, flex: 1 }}>
             {b.label}
           </Text>
-          <Text style={{ fontSize: 12, color: '#FFFFFF', fontWeight: '700' }}>
+          <Text style={{ fontSize: 12, color: THEME.colors.textInverse, fontWeight: '700' }}>
             {thresholdLabel} mm
           </Text>
           {active ? (
-            <View style={{ marginLeft: 8, backgroundColor: '#FFFFFF', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4 }}>
-              <Text style={{ fontSize: 12, color: '#263238', fontWeight: '800' }}>
+            <View style={{ marginLeft: 8, backgroundColor: THEME.colors.surface, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4 }}>
+              <Text style={{ fontSize: 12, color: THEME.colors.text, fontWeight: '800' }}>
                 ← {measuredHeight || '?'} mm{measuredWidth ? ` / w ${measuredWidth}` : ''}
               </Text>
             </View>
@@ -148,8 +149,8 @@ export const AtrophyClassificationChip: React.FC<Props> = (p) => {
   if (!ready) return null;
   if (loading) return (
     <View style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <ActivityIndicator size="small" color="#1565C0" />
-      <Text style={{ fontSize: 12, color: '#5C6BC0' }}>Analysing atrophy assessment…</Text>
+      <ActivityIndicator size="small" color={THEME.colors.primary} />
+      <Text style={{ fontSize: 12, color: THEME.colors.primary }}>Analysing atrophy assessment…</Text>
     </View>
   );
   if (!result?.ok || !result.class) return null;
@@ -196,10 +197,10 @@ export const AtrophyClassificationChip: React.FC<Props> = (p) => {
 
       {/* ── Decision aid (helps the student choose between the 3 options) ── */}
       {result.decision_aid && result.decision_aid.length > 0 ? (
-        <View style={{ backgroundColor: '#F1F8E9', borderColor: '#7CB342', borderLeftWidth: 3, borderRadius: 8, padding: 10, marginBottom: 8 }} data-testid={`atrophy-decision-aid-${p.arch}`}>
+        <View style={{ backgroundColor: THEME.colors.successLight, borderColor: THEME.colors.successBorder, borderLeftWidth: 3, borderRadius: 8, padding: 10, marginBottom: 8 }} data-testid={`atrophy-decision-aid-${p.arch}`}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-            <Ionicons name="bulb-outline" size={14} color="#33691E" />
-            <Text style={{ fontSize: 12, fontWeight: '700', color: '#33691E' }}>How to choose between these options</Text>
+            <Ionicons name="bulb-outline" size={14} color={THEME.colors.success} />
+            <Text style={{ fontSize: 12, fontWeight: '700', color: THEME.colors.success }}>How to choose between these options</Text>
           </View>
           {result.decision_aid.map((line, i) => {
             const isRec = result.recommended_option_index === i;
@@ -208,14 +209,14 @@ export const AtrophyClassificationChip: React.FC<Props> = (p) => {
                 key={i}
                 style={{
                   fontSize: 12,
-                  color: '#33691E',
+                  color: THEME.colors.success,
                   lineHeight: 17,
                   marginBottom: i === result.decision_aid!.length - 1 ? 0 : 4,
                   fontWeight: isRec ? '800' : '400',
                 }}
                 data-testid={`atrophy-decision-bullet-${p.arch}-${i}${isRec ? '-recommended' : ''}`}
               >
-                {isRec ? <Ionicons name="checkmark" size={13} color="#33691E" accessibilityLabel="Recommended" /> : '•'}{' '}{line}
+                {isRec ? <Ionicons name="checkmark" size={13} color={THEME.colors.success} accessibilityLabel="Recommended" /> : '•'}{' '}{line}
               </Text>
             );
           })}
@@ -223,7 +224,7 @@ export const AtrophyClassificationChip: React.FC<Props> = (p) => {
       ) : null}
 
       {result.treatment_options && result.treatment_options.length > 0 && (
-        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 8, padding: 10, borderLeftWidth: 3, borderLeftColor: palette.border }}>
+        <View style={{ backgroundColor: THEME.colors.surface, borderRadius: 8, padding: 10, borderLeftWidth: 3, borderLeftColor: palette.border }}>
           {result.treatment_options.map((opt, i) => {
             const isOpen = !!expanded[i];
             const shortTxt = opt.description_short || opt.description;
@@ -236,12 +237,12 @@ export const AtrophyClassificationChip: React.FC<Props> = (p) => {
                   marginBottom: i === result.treatment_options!.length - 1 ? 0 : 10,
                   paddingTop: i === 0 ? 0 : 10,
                   borderTopWidth: i === 0 ? 0 : 1,
-                  borderTopColor: '#E1E7F0',
+                  borderTopColor: THEME.colors.border,
                   // Subtle highlight ring for the recommended card.
                   ...(isRec ? {
-                    backgroundColor: '#F1F8E9',
+                    backgroundColor: THEME.colors.successLight,
                     borderLeftWidth: 3,
-                    borderLeftColor: '#33691E',
+                    borderLeftColor: THEME.colors.success,
                     borderRadius: 6,
                     paddingLeft: 8,
                     paddingRight: 8,
@@ -258,17 +259,17 @@ export const AtrophyClassificationChip: React.FC<Props> = (p) => {
                     {opt.headline}
                   </Text>
                   {isRec ? (
-                    <View style={{ backgroundColor: '#33691E', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 }}>
-                      <Text style={{ fontSize: 12, color: '#FFFFFF', fontWeight: '800' }}>RECOMMENDED FOR THIS PATIENT</Text>
+                    <View style={{ backgroundColor: THEME.colors.success, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 }}>
+                      <Text style={{ fontSize: 12, color: THEME.colors.textInverse, fontWeight: '800' }}>RECOMMENDED FOR THIS PATIENT</Text>
                     </View>
                   ) : null}
                 </View>
                 {isRec && result.recommendation_reason ? (
-                  <Text style={{ fontSize: 12, color: '#33691E', marginTop: 4, fontStyle: 'italic' }} data-testid={`atrophy-recommendation-reason-${p.arch}`}>
+                  <Text style={{ fontSize: 12, color: THEME.colors.success, marginTop: 4, fontStyle: 'italic' }} data-testid={`atrophy-recommendation-reason-${p.arch}`}>
                     Why: {result.recommendation_reason}
                   </Text>
                 ) : null}
-                <Text style={{ fontSize: 12, color: '#37474F', marginTop: 4, lineHeight: 17 }}>
+                <Text style={{ fontSize: 12, color: THEME.colors.textBody, marginTop: 4, lineHeight: 17 }}>
                   {isOpen ? opt.description : shortTxt}
                 </Text>
                 {hasMore ? (
@@ -289,12 +290,12 @@ export const AtrophyClassificationChip: React.FC<Props> = (p) => {
             );
           })}
           {result.loading_recommendation ? (
-            <Text style={{ fontSize: 12, color: '#455A64', marginTop: 10, fontStyle: 'italic' }}>
+            <Text style={{ fontSize: 12, color: THEME.colors.textBody, marginTop: 10, fontStyle: 'italic' }}>
               Loading: {result.loading_recommendation}
             </Text>
           ) : null}
           {result.augmentation_note ? (
-            <Text style={{ fontSize: 12, color: '#455A64', marginTop: 4, fontStyle: 'italic' }}>
+            <Text style={{ fontSize: 12, color: THEME.colors.textBody, marginTop: 4, fontStyle: 'italic' }}>
               Augmentation guidance: {result.augmentation_note}
             </Text>
           ) : null}

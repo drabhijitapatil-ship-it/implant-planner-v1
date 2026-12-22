@@ -9,6 +9,7 @@
  * be edited manually — the "Enter manually" path is the fallback for damaged
  * codes and is also the only path available on web.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
@@ -267,7 +268,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
         onChangeText={v => update({ [k]: v } as any)}
         onBlur={k === 'gtin' ? () => lookupGtin((data.gtin || '').trim()) : undefined}
         placeholder={placeholder}
-        placeholderTextColor="#9AA5B1"
+        placeholderTextColor={THEME.colors.placeholder}
         keyboardType={keyboard}
         autoCapitalize="characters"
         testID={`trace-${k}`}
@@ -285,7 +286,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
               <Text style={st.title}>Implant box code</Text>
               <Text style={st.subtitle}>{positionLabel}</Text>
             </View>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={st.closeBtn} testID="trace-close"><Ionicons name="close" size={22} color="#37474F" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={st.closeBtn} testID="trace-close"><Ionicons name="close" size={22} color={THEME.colors.textBody} /></TouchableOpacity>
           </View>
 
           {mode === 'scan' && canUseCamera ? (
@@ -299,7 +300,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
                 />
               ) : (
                 <View style={st.permBox}>
-                  <Ionicons name="camera-outline" size={36} color="#546E7A" />
+                  <Ionicons name="camera-outline" size={36} color={THEME.colors.textSecondary} />
                   <Text style={st.permText}>Camera access is needed to read the DataMatrix code on the implant box.</Text>
                   <TouchableOpacity accessibilityRole="button" style={st.primaryBtn} onPress={ensurePermission}><Text style={st.primaryBtnText}>Allow camera</Text></TouchableOpacity>
                 </View>
@@ -307,7 +308,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
               <View style={st.reticle} pointerEvents="none" />
               <Text style={st.hint}>Point at the square DataMatrix code on the box label</Text>
               <TouchableOpacity accessibilityRole="button" style={st.linkBtn} onPress={() => setMode('form')} testID="trace-manual">
-                <Ionicons name="create-outline" size={16} color="#1565C0" />
+                <Ionicons name="create-outline" size={16} color={THEME.colors.primary} />
                 <Text style={st.linkText}>Enter manually</Text>
               </TouchableOpacity>
             </View>
@@ -315,13 +316,13 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
             <ScrollView contentContainerStyle={{ paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
               {canUseCamera && (
                 <TouchableOpacity accessibilityRole="button" style={st.scanAgain} onPress={() => { setScanLocked(false); setMode('scan'); }} testID="trace-rescan">
-                  <Ionicons name="scan-outline" size={18} color="#1565C0" />
+                  <Ionicons name="scan-outline" size={18} color={THEME.colors.primary} />
                   <Text style={st.linkText}>{data.raw ? 'Scan again' : 'Scan with camera'}</Text>
                 </TouchableOpacity>
               )}
               {isNative && !canUseCamera && (
                 <View style={st.warnRow} testID="trace-camera-unavailable">
-                  <Ionicons name="information-circle" size={16} color="#E65100" />
+                  <Ionicons name="information-circle" size={16} color={THEME.colors.warning} />
                   <Text style={st.warnText}>Box-code scanning needs the latest app version. Update the app from the store, or enter the details below.</Text>
                 </View>
               )}
@@ -329,7 +330,7 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
                 <View style={st.field}>
                   <Text style={st.label}>Paste code string (optional)</Text>
                   <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <TextInput style={[st.input, { flex: 1 }]} placeholder="(01)0812345678901(10)LOT(21)SERIAL(17)271231" placeholderTextColor="#9AA5B1"
+                    <TextInput style={[st.input, { flex: 1 }]} placeholder="(01)0812345678901(10)LOT(21)SERIAL(17)271231" placeholderTextColor={THEME.colors.placeholder}
                       value={rawText} onChangeText={setRawText} onSubmitEditing={() => rawText && applyRaw(rawText, 'manual')} testID="trace-raw" />
                     <TouchableOpacity accessibilityRole="button" style={st.pickBtn} onPress={() => rawText && applyRaw(rawText, 'manual')} testID="trace-raw-apply">
                       <Text style={st.pickBtnText}>Parse</Text>
@@ -338,14 +339,14 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
                 </View>
               )}
               {data.source === 'scan' && !!data.raw && (
-                <View style={st.badgeRow}><Ionicons name="checkmark-circle" size={16} color="#2E7D32" /><Text style={st.badgeOk}>Scanned from box</Text></View>
+                <View style={st.badgeRow}><Ionicons name="checkmark-circle" size={16} color={THEME.colors.success} /><Text style={st.badgeOk}>Scanned from box</Text></View>
               )}
 
               {renderField('GTIN (01)', 'gtin', '14-digit product code', 'number-pad')}
               <View style={st.modelBox}>
                 <View style={{ flex: 1 }}>
                   <Text style={st.label}>Implant model</Text>
-                  {lookingUp ? <ActivityIndicator size="small" color="#1565C0" /> : (
+                  {lookingUp ? <ActivityIndicator size="small" color={THEME.colors.primary} /> : (
                     <Text style={[st.modelText, !data.model_label && st.modelMissing]} testID="trace-model">
                       {data.model_label || (gtinKnown === false ? 'Unknown product — pick from catalog' : 'Not set')}
                     </Text>
@@ -360,26 +361,26 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
               {renderField('Serial number (21)', 'serial', 'Serial if printed')}
               {renderField('Expiry (17)', 'expiry', 'YYYY-MM-DD')}
               {expired && (
-                <View style={st.warnRow}><Ionicons name="warning" size={16} color="#E65100" /><Text style={st.warnText}>This lot appears to be past its expiry date.</Text></View>
+                <View style={st.warnRow}><Ionicons name="warning" size={16} color={THEME.colors.warning} /><Text style={st.warnText}>This lot appears to be past its expiry date.</Text></View>
               )}
               {renderField('Manufacturing date (11)', 'mfg_date', 'YYYY-MM-DD (optional)')}
 
               <Text style={st.label}>Label photo (evidence)</Text>
               <View style={st.photoRow}>
-                {photoUrl ? <Image source={{ uri: photoUrl }} style={st.thumb} /> : <View style={[st.thumb, st.thumbEmpty]}><Ionicons name="image-outline" size={22} color="#90A4AE" /></View>}
+                {photoUrl ? <Image source={{ uri: photoUrl }} style={st.thumb} /> : <View style={[st.thumb, st.thumbEmpty]}><Ionicons name="image-outline" size={22} color={THEME.colors.iconMuted} /></View>}
                 <TouchableOpacity accessibilityRole="button" style={st.pickBtn} onPress={pickLabelPhoto} disabled={uploading} testID="trace-photo">
-                  {uploading ? <ActivityIndicator size="small" color="#1565C0" /> : <Text style={st.pickBtnText}>{data.label_photo ? 'Replace photo' : 'Add photo'}</Text>}
+                  {uploading ? <ActivityIndicator size="small" color={THEME.colors.primary} /> : <Text style={st.pickBtnText}>{data.label_photo ? 'Replace photo' : 'Add photo'}</Text>}
                 </TouchableOpacity>
                 {!!data.label_photo && (
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => update({ label_photo: undefined, label_photo_name: undefined })} style={st.closeBtn}><Ionicons name="trash-outline" size={18} color="#D32F2F" /></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => update({ label_photo: undefined, label_photo_name: undefined })} style={st.closeBtn}><Ionicons name="trash-outline" size={18} color={THEME.colors.danger} /></TouchableOpacity>
                 )}
               </View>
 
               {emptyWarn && !data.gtin && !data.lot && !data.serial && (
-                <View style={st.warnRow}><Ionicons name="alert-circle" size={16} color="#E65100" /><Text style={st.warnText}>Enter at least a GTIN, Lot or Serial number.</Text></View>
+                <View style={st.warnRow}><Ionicons name="alert-circle" size={16} color={THEME.colors.warning} /><Text style={st.warnText}>Enter at least a GTIN, Lot or Serial number.</Text></View>
               )}
               {gtinWarn && (
-                <View style={st.warnRow} testID="trace-gtin-warn"><Ionicons name="alert-circle" size={16} color="#E65100" />
+                <View style={st.warnRow} testID="trace-gtin-warn"><Ionicons name="alert-circle" size={16} color={THEME.colors.warning} />
                   <Text style={st.warnText}>GTIN check digit does not match — verify the number, or tap Save again to keep it.</Text></View>
               )}
               <TouchableOpacity accessibilityRole="button" style={st.primaryBtn} onPress={save} testID="trace-save">
@@ -395,9 +396,9 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
               <View style={[st.sheet, { maxHeight: '75%' }]} testID="trace-catalog-picker">
                 <View style={st.header}>
                   <Text style={st.title}>Select implant system</Text>
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setPickerOpen(false)} style={st.closeBtn}><Ionicons name="close" size={22} color="#37474F" /></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setPickerOpen(false)} style={st.closeBtn}><Ionicons name="close" size={22} color={THEME.colors.textBody} /></TouchableOpacity>
                 </View>
-                <TextInput accessibilityLabel="Search brand or system" style={st.input} placeholder="Search brand or system" placeholderTextColor="#9AA5B1" value={catalogFilter} onChangeText={setCatalogFilter} testID="trace-catalog-search" />
+                <TextInput accessibilityLabel="Search brand or system" style={st.input} placeholder="Search brand or system" placeholderTextColor={THEME.colors.placeholder} value={catalogFilter} onChangeText={setCatalogFilter} testID="trace-catalog-search" />
                 <ScrollView style={{ marginTop: 8 }}>
                   {filteredCatalog.map(c => (
                     <TouchableOpacity accessibilityRole="button" key={c.key} style={st.catRow} onPress={() => chooseModel(c)} testID={`trace-catalog-${c.key}`}>
@@ -418,39 +419,39 @@ export default function ImplantScanSheet({ visible, onClose, positionLabel, init
 
 const st = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, maxHeight: '92%' },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, maxHeight: '92%' },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-  title: { fontSize: 17, fontWeight: '700', color: '#1A1A2E' },
-  subtitle: { fontSize: 13, color: '#546E7A', marginTop: 2 },
+  title: { fontSize: 17, fontWeight: '700', color: THEME.colors.text },
+  subtitle: { fontSize: 13, color: THEME.colors.textSecondary, marginTop: 2 },
   closeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   cameraWrap: { alignItems: 'center' },
   camera: { width: '100%', height: 320, borderRadius: 16, overflow: 'hidden' },
-  reticle: { position: 'absolute', top: 90, width: 150, height: 150, borderWidth: 2, borderColor: '#FFD54F', borderRadius: 12 },
-  hint: { marginTop: 10, fontSize: 13, color: '#546E7A', textAlign: 'center' },
-  permBox: { width: '100%', height: 320, borderRadius: 16, backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  permText: { fontSize: 14, color: '#546E7A', textAlign: 'center' },
+  reticle: { position: 'absolute', top: 90, width: 150, height: 150, borderWidth: 2, borderColor: THEME.colors.goldBorder, borderRadius: 12 },
+  hint: { marginTop: 10, fontSize: 13, color: THEME.colors.textSecondary, textAlign: 'center' },
+  permBox: { width: '100%', height: 320, borderRadius: 16, backgroundColor: THEME.colors.background, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
+  permText: { fontSize: 14, color: THEME.colors.textSecondary, textAlign: 'center' },
   linkBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 12, minHeight: 44 },
-  linkText: { color: '#1565C0', fontWeight: '600', fontSize: 14 },
+  linkText: { color: THEME.colors.primary, fontWeight: '600', fontSize: 14 },
   scanAgain: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', paddingVertical: 10, minHeight: 44 },
   badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
-  badgeOk: { color: '#2E7D32', fontWeight: '600', fontSize: 13 },
+  badgeOk: { color: THEME.colors.success, fontWeight: '600', fontSize: 13 },
   field: { marginBottom: 12 },
-  label: { fontSize: 13, fontWeight: '600', color: '#37474F', marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#1A1A2E', backgroundColor: '#FAFBFC', minHeight: 44 },
-  modelBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#E3F2FD', borderRadius: 12, padding: 12, marginBottom: 12 },
-  modelText: { fontSize: 15, fontWeight: '600', color: '#0D47A1' },
-  modelMissing: { color: '#E65100', fontWeight: '500' },
-  learned: { fontSize: 12, color: '#2E7D32', marginTop: 2 },
-  pickBtn: { backgroundColor: '#FFF', borderWidth: 1, borderColor: '#1565C0', borderRadius: 10, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
-  pickBtnText: { color: '#1565C0', fontWeight: '600' },
-  warnRow: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF3E0', padding: 10, borderRadius: 10, marginBottom: 12 },
-  warnText: { color: '#E65100', fontSize: 13, flex: 1 },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody, marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: THEME.colors.text, backgroundColor: THEME.colors.surfaceSubtle, minHeight: 44 },
+  modelBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: THEME.colors.primaryLight, borderRadius: 12, padding: 12, marginBottom: 12 },
+  modelText: { fontSize: 15, fontWeight: '600', color: THEME.colors.primaryDark },
+  modelMissing: { color: THEME.colors.warning, fontWeight: '500' },
+  learned: { fontSize: 12, color: THEME.colors.success, marginTop: 2 },
+  pickBtn: { backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.primary, borderRadius: 10, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
+  pickBtnText: { color: THEME.colors.primary, fontWeight: '600' },
+  warnRow: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.warningLight, padding: 10, borderRadius: 10, marginBottom: 12 },
+  warnText: { color: THEME.colors.warning, fontSize: 13, flex: 1 },
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-  thumb: { width: 64, height: 64, borderRadius: 10, backgroundColor: '#ECEFF1' },
+  thumb: { width: 64, height: 64, borderRadius: 10, backgroundColor: THEME.colors.surfaceMuted },
   thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
-  primaryBtn: { backgroundColor: '#1565C0', borderRadius: 12, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  primaryBtnText: { color: '#FFF', fontWeight: '700', fontSize: 15 },
-  catRow: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#ECEFF1', minHeight: 48 },
-  catBrand: { fontSize: 12, color: '#78909C', fontWeight: '600' },
-  catName: { fontSize: 15, color: '#1A1A2E', fontWeight: '600' },
+  primaryBtn: { backgroundColor: THEME.colors.primary, borderRadius: 12, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  primaryBtnText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 15 },
+  catRow: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, minHeight: 48 },
+  catBrand: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600' },
+  catName: { fontSize: 15, color: THEME.colors.text, fontWeight: '600' },
 });

@@ -1,4 +1,5 @@
 /** §6.8 — supervisor release list: every torque warning in a phase with its reason. Faculty only; never blocks approval. */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -27,7 +28,7 @@ export default function TorqueWarningsCard({ procedureId, context, refreshKey, s
   return (
     <View style={[s.wrap, style]} testID={`torque-warnings-${context}`}>
       <View style={s.head}>
-        <Ionicons name="alert-circle-outline" size={18} color="#E65100" />
+        <Ionicons name="alert-circle-outline" size={18} color={THEME.colors.warning} />
         <Text style={s.title}>Screw torque warnings ({data.warnings.length + data.not_recorded.length})</Text>
       </View>
       <Text style={s.sub}>For your review before approval. These never block approval.</Text>
@@ -49,11 +50,11 @@ export default function TorqueWarningsCard({ procedureId, context, refreshKey, s
 }
 
 const s = StyleSheet.create({
-  wrap: { backgroundColor: '#FFF8E1', borderRadius: 12, borderWidth: 1, borderColor: '#FFE0B2', padding: 12, marginHorizontal: 12, marginTop: 8 },
+  wrap: { backgroundColor: THEME.colors.goldLight, borderRadius: 12, borderWidth: 1, borderColor: THEME.colors.warningBorder, padding: 12, marginHorizontal: 12, marginTop: 8 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  title: { fontSize: 14, fontWeight: '700', color: '#BF360C', flex: 1 },
-  sub: { fontSize: 12, color: '#6D4C41', marginTop: 2, marginBottom: 4 },
-  row: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#FFE0B2', paddingVertical: 6 },
-  main: { fontSize: 13, color: '#3E2723', fontWeight: '600' },
-  reason: { fontSize: 12, color: '#5D4037', marginTop: 2 },
+  title: { fontSize: 14, fontWeight: '700', color: THEME.colors.warning, flex: 1 },
+  sub: { fontSize: 12, color: THEME.colors.brown, marginTop: 2, marginBottom: 4 },
+  row: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: THEME.colors.warningBorder, paddingVertical: 6 },
+  main: { fontSize: 13, color: THEME.colors.text, fontWeight: '600' },
+  reason: { fontSize: 12, color: THEME.colors.brown, marginTop: 2 },
 });

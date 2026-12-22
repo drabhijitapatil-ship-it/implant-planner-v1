@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, ActivityIndicator, Alert, Switch } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -138,7 +139,7 @@ export default function CollegeLicencesScreen() {
     return (
       <SafeAreaView style={s.container}>
         <CenteredHeader title="Department Licences" fallback="/admin/organizations" />
-        <ActivityIndicator style={{ marginTop: 40 }} color="#1565C0" />
+        <ActivityIndicator style={{ marginTop: 40 }} color={THEME.colors.primary} />
       </SafeAreaView>
     );
   }
@@ -158,13 +159,13 @@ export default function CollegeLicencesScreen() {
           return (
             <View key={i} style={s.card}>
               <View style={s.row}>
-                <TextInput style={[s.input, { flex: 2 }]} value={l.label} placeholder="e.g. Prosthodontics" placeholderTextColor="#999"
+                <TextInput style={[s.input, { flex: 2 }]} value={l.label} placeholder="e.g. Prosthodontics" placeholderTextColor={THEME.colors.placeholder}
                   onChangeText={(v) => setLine(i, { label: v })} testID={`licence-label-${i}`} />
-                <TextInput accessibilityLabel="PGs" style={[s.input, { flex: 1 }]} value={l.pg_students} placeholder="PGs" placeholderTextColor="#999"
+                <TextInput accessibilityLabel="PGs" style={[s.input, { flex: 1 }]} value={l.pg_students} placeholder="PGs" placeholderTextColor={THEME.colors.placeholder}
                   keyboardType="number-pad" onChangeText={(v) => setLine(i, { pg_students: v.replace(/\D/g, '') })} testID={`licence-pg-${i}`} />
                 {lines.length > 1 && (
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => setLines((ls) => ls.filter((_, j) => j !== i))} style={s.iconBtn}>
-                    <Ionicons name="trash-outline" size={18} color="#D32F2F" />
+                    <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -176,7 +177,7 @@ export default function CollegeLicencesScreen() {
                     <TouchableOpacity accessibilityRole="button" key={t.key} disabled={tooSmall}
                       style={[s.chip, active && s.chipActive, tooSmall && { opacity: 0.35 }]}
                       onPress={() => setLine(i, { tier_key: l.tier_key === t.key ? null : t.key })}>
-                      <Text style={[s.chipText, active && { color: '#FFF' }]}>{t.name} · {inr(t.price)}</Text>
+                      <Text style={[s.chipText, active && { color: THEME.colors.textInverse }]}>{t.name} · {inr(t.price)}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -191,7 +192,7 @@ export default function CollegeLicencesScreen() {
           );
         })}
         <TouchableOpacity accessibilityRole="button" style={s.addBtn} onPress={() => setLines((ls) => [...ls, { label: '', pg_students: '', tier_key: null }])} testID="licence-add">
-          <Ionicons name="add" size={16} color="#1565C0" />
+          <Ionicons name="add" size={16} color={THEME.colors.primary} />
           <Text style={s.addText}>Add licence</Text>
         </TouchableOpacity>
 
@@ -218,13 +219,13 @@ export default function CollegeLicencesScreen() {
           <Text style={[s.label, { flex: 1 }]}>Contract term</Text>
           {([1, 3] as const).map((t) => (
             <TouchableOpacity accessibilityRole="button" key={t} style={[s.chip, termYears === t && s.chipActive]} onPress={() => setTermYears(t)}>
-              <Text style={[s.chipText, termYears === t && { color: '#FFF' }]}>{t === 1 ? '1 year' : '3 years prepaid'}</Text>
+              <Text style={[s.chipText, termYears === t && { color: THEME.colors.textInverse }]}>{t === 1 ? '1 year' : '3 years prepaid'}</Text>
             </TouchableOpacity>
           ))}
         </View>
         <View style={[s.row, { alignItems: 'center', marginTop: 8 }]}>
           <Text style={[s.label, { flex: 1 }]}>Extra negotiated discount (%)</Text>
-          <TextInput accessibilityLabel="Extra negotiated discount (%)" style={[s.input, { width: 80 }]} value={negotiated} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#999"
+          <TextInput accessibilityLabel="Extra negotiated discount (%)" style={[s.input, { width: 80 }]} value={negotiated} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={THEME.colors.placeholder}
             onChangeText={setNegotiated} />
         </View>
 
@@ -265,7 +266,7 @@ export default function CollegeLicencesScreen() {
         )}
 
         <TouchableOpacity accessibilityRole="button" style={[s.saveBtn, (saving || !quote) && { opacity: 0.6 }]} disabled={saving || !quote} onPress={save} testID="licence-save">
-          {saving ? <ActivityIndicator color="#FFF" /> : <Text style={s.saveText}>Apply Licences to College</Text>}
+          {saving ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={s.saveText}>Apply Licences to College</Text>}
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
@@ -276,7 +277,7 @@ function Num({ label, value, onChange }: { label: string; value: string; onChang
   return (
     <View style={{ flex: 1 }}>
       <Text style={s.label}>{label}</Text>
-      <TextInput style={s.input} value={value} keyboardType="number-pad" placeholder="0" placeholderTextColor="#999"
+      <TextInput style={s.input} value={value} keyboardType="number-pad" placeholder="0" placeholderTextColor={THEME.colors.placeholder}
         onChangeText={(v) => onChange(v.replace(/\D/g, ''))} />
     </View>
   );
@@ -294,36 +295,36 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
 function QRow({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
   return (
     <View style={s.qRow}>
-      <Text style={[s.qLabel, bold && { fontWeight: '800', color: '#0D2B4E' }]}>{label}</Text>
+      <Text style={[s.qLabel, bold && { fontWeight: '800', color: THEME.colors.text }]}>{label}</Text>
       <Text style={[s.qValue, bold && { fontWeight: '800' }]}>{value}</Text>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   scroll: { padding: 16, paddingBottom: 60 },
-  hint: { fontSize: 13, color: '#64748B', lineHeight: 19, marginBottom: 8 },
-  group: { fontSize: 13, fontWeight: '800', color: '#0D47A1', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 18, marginBottom: 8 },
-  card: { backgroundColor: '#FFF', borderRadius: 12, padding: 12, marginBottom: 10, borderWidth: 1, borderColor: '#E3E8EE' },
+  hint: { fontSize: 13, color: THEME.colors.textMuted, lineHeight: 19, marginBottom: 8 },
+  group: { fontSize: 13, fontWeight: '800', color: THEME.colors.primaryDark, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 18, marginBottom: 8 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 12, marginBottom: 10, borderWidth: 1, borderColor: THEME.colors.border },
   row: { flexDirection: 'row', gap: 8 },
-  input: { backgroundColor: '#FFF', borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 9, fontSize: 14, color: '#1A1A1A' },
-  label: { fontSize: 12, fontWeight: '600', color: '#37474F', marginBottom: 4 },
+  input: { backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 9, fontSize: 14, color: THEME.colors.text },
+  label: { fontSize: 12, fontWeight: '600', color: THEME.colors.textBody, marginBottom: 4 },
   iconBtn: { justifyContent: 'center', paddingHorizontal: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
-  chip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: '#BBDEFB', backgroundColor: '#FFF' },
-  chipActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  chipText: { fontSize: 12, fontWeight: '600', color: '#1565C0' },
-  lineMeta: { fontSize: 12, color: '#546E7A', marginTop: 8 },
-  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, backgroundColor: '#E3F2FD' },
-  addText: { color: '#1565C0', fontWeight: '700', fontSize: 13 },
+  chip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: THEME.colors.primaryBorder, backgroundColor: THEME.colors.surface },
+  chipActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  chipText: { fontSize: 12, fontWeight: '600', color: THEME.colors.primary },
+  lineMeta: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 8 },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, backgroundColor: THEME.colors.primaryLight },
+  addText: { color: THEME.colors.primary, fontWeight: '700', fontSize: 13 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6 },
-  quote: { backgroundColor: '#FFF', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#E3E8EE' },
-  qRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: '#F1F4F7' },
-  qLabel: { flex: 1, fontSize: 13, color: '#455A64' },
-  qValue: { fontSize: 13, color: '#263238', fontWeight: '600' },
-  capsText: { fontSize: 12, color: '#2E7D32', marginTop: 10, lineHeight: 17 },
-  error: { color: '#C62828', fontSize: 13, marginBottom: 6 },
-  saveBtn: { backgroundColor: '#1565C0', borderRadius: 14, paddingVertical: 15, alignItems: 'center', marginTop: 20 },
-  saveText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  quote: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: THEME.colors.border },
+  qRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  qLabel: { flex: 1, fontSize: 13, color: THEME.colors.textBody },
+  qValue: { fontSize: 13, color: THEME.colors.text, fontWeight: '600' },
+  capsText: { fontSize: 12, color: THEME.colors.success, marginTop: 10, lineHeight: 17 },
+  error: { color: THEME.colors.danger, fontSize: 13, marginBottom: 6 },
+  saveBtn: { backgroundColor: THEME.colors.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center', marginTop: 20 },
+  saveText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: '700' },
 });

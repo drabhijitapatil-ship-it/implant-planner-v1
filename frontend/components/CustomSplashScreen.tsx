@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
 import ImplantIcon from './ImplantIcon';
@@ -79,7 +80,7 @@ export default function CustomSplashScreen({ visible }: { visible: boolean }) {
           }}
         >
           <View style={styles.logoCircle}>
-            <ImplantIcon size={48} color="#1E88E5" />
+            <ImplantIcon size={48} color={THEME.colors.primary} />
           </View>
         </Animated.View>
       </View>
@@ -94,7 +95,7 @@ export default function CustomSplashScreen({ visible }: { visible: boolean }) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: THEME.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 999,
@@ -112,26 +113,26 @@ const styles = StyleSheet.create({
     height: 96,
     borderRadius: 48,
     borderWidth: 2,
-    borderColor: '#1E88E5',
+    borderColor: THEME.colors.primary,
   },
   logoCircle: {
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: '#E3F2FD',
+    backgroundColor: THEME.colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
     fontSize: 26,
     fontWeight: '800',
-    color: '#1A2332',
+    color: THEME.colors.text,
     letterSpacing: 0.4,
   },
   tagline: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#78909C',
+    color: THEME.colors.textMuted,
     marginTop: 6,
     letterSpacing: 0.2,
   },

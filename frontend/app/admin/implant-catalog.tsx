@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import {
   View,
@@ -367,7 +368,7 @@ export default function ImplantCatalogAdmin() {
   if (loading) {
     return (
       <SafeAreaView style={s.container}>
-        <View style={s.center}><ActivityIndicator size="large" color="#0277BD" /></View>
+        <View style={s.center}><ActivityIndicator size="large" color={THEME.colors.primary} /></View>
       </SafeAreaView>
     );
   }
@@ -438,7 +439,7 @@ export default function ImplantCatalogAdmin() {
                 </Text>
               </View>
             )}
-            <Ionicons name="chevron-down" size={18} color="#0277BD" />
+            <Ionicons name="chevron-down" size={18} color={THEME.colors.primary} />
           </TouchableOpacity>
         </View>
 
@@ -453,7 +454,7 @@ export default function ImplantCatalogAdmin() {
               <Text style={[s.dropdownValue, !selectedFamily && s.dropdownPlaceholder]}>
                 {selectedFamily || `Select an implant system (${familiesForBrand.length} available)`}
               </Text>
-              <Ionicons name="chevron-down" size={18} color="#0277BD" />
+              <Ionicons name="chevron-down" size={18} color={THEME.colors.primary} />
             </TouchableOpacity>
 
             {/* iter-206: inline system chips so a multi-system brand (Alpha Bio
@@ -509,7 +510,7 @@ export default function ImplantCatalogAdmin() {
                   ? (variantLabel(selectedFamily, selected?.name || '') || selected?.name)
                   : 'Select a variant'}
               </Text>
-              <Ionicons name="chevron-down" size={18} color="#0277BD" />
+              <Ionicons name="chevron-down" size={18} color={THEME.colors.primary} />
             </TouchableOpacity>
           </View>
         )}
@@ -529,7 +530,7 @@ export default function ImplantCatalogAdmin() {
               <Text style={[s.dropdownValue, !selectedBltPlatformOpt && s.dropdownPlaceholder]}>
                 {selectedBltPlatformOpt || 'Select a platform (SC / NC / RC)'}
               </Text>
-              <Ionicons name="chevron-down" size={18} color="#0277BD" />
+              <Ionicons name="chevron-down" size={18} color={THEME.colors.primary} />
             </TouchableOpacity>
           </View>
         )}
@@ -552,7 +553,7 @@ export default function ImplantCatalogAdmin() {
                     onPress={() => router.push({ pathname: '/admin/implant-catalog-edit', params: { key: selected.key } })}
                     data-testid="catalog-edit-btn"
                   >
-                    <Ionicons name="create-outline" size={16} color="#0277BD" />
+                    <Ionicons name="create-outline" size={16} color={THEME.colors.primary} />
                     <Text style={s.editBtnText}>Edit</Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button"
@@ -560,7 +561,7 @@ export default function ImplantCatalogAdmin() {
                     onPress={() => deleteSelectedSystem()}
                     data-testid="catalog-delete-system-btn"
                   >
-                    <Ionicons name="trash-outline" size={16} color="#D32F2F" />
+                    <Ionicons name="trash-outline" size={16} color={THEME.colors.danger} />
                     <Text style={s.deleteSysBtnText}>Delete</Text>
                   </TouchableOpacity>
                 </View>
@@ -604,7 +605,7 @@ export default function ImplantCatalogAdmin() {
               requiresBltPlatformPick && !activeBltPlatformCode ? (
                 <SectionBlock title="Components">
                   <View style={s.platformHintBox} testID="catalog-blt-platform-hint">
-                    <Ionicons name="information-circle-outline" size={18} color="#0277BD" />
+                    <Ionicons name="information-circle-outline" size={18} color={THEME.colors.primary} />
                     <Text style={s.platformHintText}>
                       Select a platform {isTablet ? 'on the left' : 'above'} (SC 2.9 / NC 3.3 / RC 4.1 / RC 4.8) to view the matching prosthetic components.
                     </Text>
@@ -626,7 +627,7 @@ export default function ImplantCatalogAdmin() {
               ) : requiresBltPlatformPick && activeBltPlatformCode ? (
                 <SectionBlock title={`Components — ${selectedBltPlatformOpt}`}>
                   <View style={s.platformHintBox} testID="catalog-blt-platform-empty">
-                    <Ionicons name="cube-outline" size={18} color="#90A4AE" />
+                    <Ionicons name="cube-outline" size={18} color={THEME.colors.iconMuted} />
                     <Text style={s.platformHintText}>
                       Prosthetic components for {selectedBltPlatformOpt} haven't been added yet. They will appear here once the {activeBltPlatformCode} catalog is seeded.
                     </Text>
@@ -644,7 +645,7 @@ export default function ImplantCatalogAdmin() {
             {/* Ask Implanr AI panel */}
             <View style={s.aiPanel}>
               <View style={s.aiHeader}>
-                <Ionicons name="sparkles" size={18} color="#0277BD" />
+                <Ionicons name="sparkles" size={18} color={THEME.colors.primary} />
                 <Text style={s.aiTitle}>Ask Implanr AI · {selected.brand} {selected.name}</Text>
               </View>
               <TextInput
@@ -653,7 +654,7 @@ export default function ImplantCatalogAdmin() {
                 value={question}
                 onChangeText={setQuestion}
                 multiline
-                placeholderTextColor="#aaa"
+                placeholderTextColor={THEME.colors.placeholder}
                 data-testid="implanr-ai-question"
               />
               <TouchableOpacity accessibilityRole="button"
@@ -663,8 +664,8 @@ export default function ImplantCatalogAdmin() {
                 data-testid="implanr-ai-ask"
               >
                 {aiLoading
-                  ? <ActivityIndicator size="small" color="#FFF" />
-                  : <><Ionicons name="send" size={14} color="#FFF" /><Text style={s.aiButtonText}>Ask</Text></>}
+                  ? <ActivityIndicator size="small" color={THEME.colors.textInverse} />
+                  : <><Ionicons name="send" size={14} color={THEME.colors.textInverse} /><Text style={s.aiButtonText}>Ask</Text></>}
               </TouchableOpacity>
               {aiAnswer && (
                 <View style={s.aiAnswerBox} data-testid="implanr-ai-answer">
@@ -675,7 +676,7 @@ export default function ImplantCatalogAdmin() {
           </View>
         ) : (
           <View style={s.placeholderCard}>
-            <Ionicons name="library-outline" size={36} color="#B3E5FC" />
+            <Ionicons name="library-outline" size={36} color={THEME.colors.primaryBorder} />
             <Text style={s.placeholderText}>
               {!selectedBrand
                 ? `Select an implant company ${isTablet ? 'on the left' : 'above'} to begin.`
@@ -694,7 +695,7 @@ export default function ImplantCatalogAdmin() {
           onPress={() => setGridOpen(o => !o)}
           data-testid="catalog-grid-toggle"
         >
-          <Ionicons name={gridOpen ? 'chevron-down-circle' : 'chevron-forward-circle'} size={18} color="#0277BD" />
+          <Ionicons name={gridOpen ? 'chevron-down-circle' : 'chevron-forward-circle'} size={18} color={THEME.colors.primary} />
           <Text style={s.gridToggleText}>
             {gridOpen ? 'Hide system grid' : `Browse all ${systems.length} systems visually`}
           </Text>
@@ -716,9 +717,9 @@ export default function ImplantCatalogAdmin() {
                   }}
                   data-testid={`catalog-grid-${sys.key}`}
                 >
-                  <Text style={[s.gridCardBrand, active ? { color: '#FFF' } : null]}>{sys.brand}</Text>
-                  <Text style={[s.gridCardName, active ? { color: '#FFF' } : null]} numberOfLines={2}>{sys.name}</Text>
-                  <Text style={[s.gridCardCount, active ? { color: '#E1F5FE' } : null]}>{sys.components?.length || 0} components</Text>
+                  <Text style={[s.gridCardBrand, active ? { color: THEME.colors.textInverse } : null]}>{sys.brand}</Text>
+                  <Text style={[s.gridCardName, active ? { color: THEME.colors.textInverse } : null]} numberOfLines={2}>{sys.name}</Text>
+                  <Text style={[s.gridCardCount, active ? { color: THEME.colors.primaryLight } : null]}>{sys.components?.length || 0} components</Text>
                 </TouchableOpacity>
               );
             })}
@@ -747,7 +748,7 @@ export default function ImplantCatalogAdmin() {
               accessibilityLabel="Add Implant System"
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Ionicons name="add" size={26} color="#FFF" />
+              <Ionicons name="add" size={26} color={THEME.colors.textInverse} />
             </TouchableOpacity>
           ) : (
             <View style={{ width: 44, height: 44 }} />
@@ -761,7 +762,7 @@ export default function ImplantCatalogAdmin() {
             testID="catalog-open-ask-ai"
             data-testid="catalog-open-ask-ai"
           >
-            <Ionicons name="sparkles" size={16} color="#0277BD" />
+            <Ionicons name="sparkles" size={16} color={THEME.colors.primary} />
             <Text style={s.tabPillTextAi}>Ask Implanr AI</Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
@@ -770,7 +771,7 @@ export default function ImplantCatalogAdmin() {
             testID="catalog-open-compare"
             data-testid="catalog-open-compare"
           >
-            <Ionicons name="git-compare-outline" size={16} color="#00695C" />
+            <Ionicons name="git-compare-outline" size={16} color={THEME.colors.teal} />
             <Text style={s.tabPillTextCompare}>Compare</Text>
           </TouchableOpacity>
           {(user?.role === 'administrator' || user?.role === 'super_admin') && (
@@ -780,7 +781,7 @@ export default function ImplantCatalogAdmin() {
               testID="catalog-open-library"
               data-testid="catalog-open-library"
             >
-              <Ionicons name="add-circle-outline" size={16} color="#E65100" />
+              <Ionicons name="add-circle-outline" size={16} color={THEME.colors.warning} />
               <Text style={s.tabPillTextLibrary}>Library</Text>
             </TouchableOpacity>
           )}
@@ -842,7 +843,7 @@ export default function ImplantCatalogAdmin() {
             <View style={s.modalHeader}>
               <Text accessibilityRole="header" style={s.modalTitle}>{pickerTitle}</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setPickerKind(null)} data-testid="catalog-picker-close">
-                <Ionicons name="close" size={22} color="#607D8B" />
+                <Ionicons name="close" size={22} color={THEME.colors.textMuted} />
               </TouchableOpacity>
             </View>
             <FlatList
@@ -872,7 +873,7 @@ export default function ImplantCatalogAdmin() {
                         <Text style={[s.pickerLabel, active && s.pickerLabelActive]}>{item.label}</Text>
                         {!!item.sub && <Text style={[s.pickerSub, active && s.pickerSubActive]}>{item.sub}</Text>}
                       </View>
-                      {active && <Ionicons name="checkmark-circle" size={20} color="#0277BD" />}
+                      {active && <Ionicons name="checkmark-circle" size={20} color={THEME.colors.primary} />}
                     </TouchableOpacity>
                     {/* iter-165: brand-level delete (trash icon) — admin / in-charge only.
                         Only shown in the brand picker; family/variant deletes happen
@@ -883,7 +884,7 @@ export default function ImplantCatalogAdmin() {
                         style={s.pickerTrashBtn}
                         data-testid={`catalog-picker-delete-brand-${item.value}`}
                       >
-                        <Ionicons name="trash-outline" size={18} color="#D32F2F" />
+                        <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -944,45 +945,45 @@ const ComponentCard: React.FC<{ c: Component; tablet?: boolean }> = ({ c, tablet
 };
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  headerBar: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
+  headerBar: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
   headerTopRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   headerTitleBlock: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { fontSize: 20, fontWeight: '800', color: '#01579B', lineHeight: 24, textAlign: 'center' },
-  headerSub: { fontSize: 12, color: '#607D8B', marginTop: 1, lineHeight: 14, textAlign: 'center' },
+  headerTitle: { fontSize: 20, fontWeight: '800', color: THEME.colors.primaryDark, lineHeight: 24, textAlign: 'center' },
+  headerSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1, lineHeight: 14, textAlign: 'center' },
   tabRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12, justifyContent: 'center', alignItems: 'center' },
-  tabPill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: '#0277BD', backgroundColor: '#E1F5FE', flex: 1, maxWidth: 180 },
-  tabPillTextAi: { color: '#0277BD', fontSize: 14, fontWeight: '700' },
-  tabPillCompare: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: '#00695C', backgroundColor: '#E0F2F1', flex: 1, maxWidth: 180 },
-  tabPillTextCompare: { color: '#00695C', fontSize: 14, fontWeight: '700' },
-  tabPillLibrary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: '#E65100', backgroundColor: '#FFF3E0', flex: 1, maxWidth: 180 },
-  tabPillTextLibrary: { color: '#E65100', fontSize: 14, fontWeight: '700' },
-  addCircleBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#0277BD', alignItems: 'center', justifyContent: 'center' },
-  editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: '#0277BD', backgroundColor: '#E1F5FE' },
-  editBtnText: { color: '#0277BD', fontSize: 13, fontWeight: '700' },
+  tabPill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight, flex: 1, maxWidth: 180 },
+  tabPillTextAi: { color: THEME.colors.primary, fontSize: 14, fontWeight: '700' },
+  tabPillCompare: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: THEME.colors.teal, backgroundColor: THEME.colors.tealLight, flex: 1, maxWidth: 180 },
+  tabPillTextCompare: { color: THEME.colors.teal, fontSize: 14, fontWeight: '700' },
+  tabPillLibrary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: THEME.colors.warning, backgroundColor: THEME.colors.warningLight, flex: 1, maxWidth: 180 },
+  tabPillTextLibrary: { color: THEME.colors.warning, fontSize: 14, fontWeight: '700' },
+  addCircleBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: THEME.colors.primary, alignItems: 'center', justifyContent: 'center' },
+  editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  editBtnText: { color: THEME.colors.primary, fontSize: 13, fontWeight: '700' },
   // iter-165
-  deleteSysBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: '#D32F2F', backgroundColor: '#FFEBEE' },
-  deleteSysBtnText: { color: '#D32F2F', fontSize: 13, fontWeight: '700' },
-  pickerTrashBtn: { width: 36, height: 36, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFEBEE', marginLeft: 8 },
-  askAiBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1.5, borderColor: '#0277BD', backgroundColor: '#E1F5FE' },
-  askAiBtnText: { color: '#0277BD', fontSize: 12, fontWeight: '700' },
+  deleteSysBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.danger, backgroundColor: THEME.colors.dangerLight },
+  deleteSysBtnText: { color: THEME.colors.danger, fontSize: 13, fontWeight: '700' },
+  pickerTrashBtn: { width: 36, height: 36, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.dangerLight, marginLeft: 8 },
+  askAiBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1.5, borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  askAiBtnText: { color: THEME.colors.primary, fontSize: 12, fontWeight: '700' },
   // Dropdowns
   dropdownGroup: { marginBottom: 12 },
-  dropdownLabel: { fontSize: 12, fontWeight: '700', color: '#0277BD', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 },
-  dropdown: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#FFF', borderRadius: 12, borderWidth: 1.5, borderColor: '#B3E5FC', paddingHorizontal: 14, paddingVertical: 12 },
-  dropdownValue: { fontSize: 15, fontWeight: '600', color: '#01579B', flex: 1 },
+  dropdownLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 },
+  dropdown: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: THEME.colors.surface, borderRadius: 12, borderWidth: 1.5, borderColor: THEME.colors.primaryBorder, paddingHorizontal: 14, paddingVertical: 12 },
+  dropdownValue: { fontSize: 15, fontWeight: '600', color: THEME.colors.primaryDark, flex: 1 },
   brandCountChip: {
-    backgroundColor: '#E1F5FE',
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 3,
     marginRight: 8,
     borderWidth: 1,
-    borderColor: '#81D4FA',
+    borderColor: THEME.colors.primaryBorder,
   },
-  brandCountChipText: { fontSize: 11, fontWeight: '700', color: '#0277BD', letterSpacing: 0.3 },
-  dropdownPlaceholder: { color: '#90A4AE', fontWeight: '500' },
+  brandCountChipText: { fontSize: 11, fontWeight: '700', color: THEME.colors.primary, letterSpacing: 0.3 },
+  dropdownPlaceholder: { color: THEME.colors.textMuted, fontWeight: '500' },
   // iter-206: inline system chips strip below the family dropdown so every
   // system in a multi-system brand is visible at a glance.
   systemChipsRow: {
@@ -996,75 +997,75 @@ const s = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: '#B3E5FC',
-    backgroundColor: '#FFF',
+    borderColor: THEME.colors.primaryBorder,
+    backgroundColor: THEME.colors.surface,
     maxWidth: 220,
   },
   systemChipActive: {
-    backgroundColor: '#0277BD',
-    borderColor: '#0277BD',
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.primary,
   },
   systemChipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#01579B',
+    color: THEME.colors.primaryDark,
   },
   systemChipTextActive: {
-    color: '#FFF',
+    color: THEME.colors.textInverse,
     fontWeight: '700',
   },
   // Detail card
-  detailCard: { backgroundColor: '#FFF', borderRadius: 14, borderWidth: 1, borderColor: '#ECEFF1', padding: 16, marginTop: 8, marginBottom: 12 },
-  detailBrand: { fontSize: 12, fontWeight: '700', color: '#607D8B', textTransform: 'uppercase', letterSpacing: 0.5 },
-  detailName: { fontSize: 22, fontWeight: '700', color: '#01579B', marginTop: 4, marginBottom: 12 },
-  placeholderCard: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF', borderRadius: 14, borderWidth: 1, borderColor: '#ECEFF1', padding: 32, marginTop: 8, marginBottom: 12 },
-  placeholderText: { fontSize: 14, color: '#90A4AE', marginTop: 12, textAlign: 'center' },
+  detailCard: { backgroundColor: THEME.colors.surface, borderRadius: 14, borderWidth: 1, borderColor: THEME.colors.borderLight, padding: 16, marginTop: 8, marginBottom: 12 },
+  detailBrand: { fontSize: 12, fontWeight: '700', color: THEME.colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  detailName: { fontSize: 22, fontWeight: '700', color: THEME.colors.primaryDark, marginTop: 4, marginBottom: 12 },
+  placeholderCard: { alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.surface, borderRadius: 14, borderWidth: 1, borderColor: THEME.colors.borderLight, padding: 32, marginTop: 8, marginBottom: 12 },
+  placeholderText: { fontSize: 14, color: THEME.colors.textMuted, marginTop: 12, textAlign: 'center' },
   // Sections + rows
-  section: { marginBottom: 14, backgroundColor: '#FAFCFE', borderRadius: 10, borderWidth: 1, borderColor: '#ECEFF1', padding: 12 },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: '#01579B', marginBottom: 8, letterSpacing: 0.3 },
+  section: { marginBottom: 14, backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.borderLight, padding: 12 },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.primaryDark, marginBottom: 8, letterSpacing: 0.3 },
   row: { flexDirection: 'row', paddingVertical: 4, flexWrap: 'wrap' },
-  rowLabel: { width: 140, fontSize: 13, color: '#607D8B', fontWeight: '600' },
-  rowValue: { flex: 1, minWidth: 180, fontSize: 13, color: '#263238' },
+  rowLabel: { width: 140, fontSize: 13, color: THEME.colors.textMuted, fontWeight: '600' },
+  rowValue: { flex: 1, minWidth: 180, fontSize: 13, color: THEME.colors.text },
   bullet: { flexDirection: 'row', gap: 8, paddingVertical: 3 },
-  bulletDot: { color: '#0277BD', fontWeight: '700' },
-  bulletText: { flex: 1, fontSize: 13, color: '#263238', lineHeight: 19 },
-  compCard: { backgroundColor: '#F5FBFF', borderColor: '#B3E5FC', borderWidth: 1, borderRadius: 10, padding: 12, marginBottom: 10 },
-  compTitle: { fontSize: 13, fontWeight: '700', color: '#01579B', marginBottom: 6, textTransform: 'capitalize' },
-  compNotes: { fontSize: 12, color: '#546E7A', fontStyle: 'italic', marginTop: 6 },
-  notesText: { fontSize: 13, color: '#263238', lineHeight: 19 },
+  bulletDot: { color: THEME.colors.primary, fontWeight: '700' },
+  bulletText: { flex: 1, fontSize: 13, color: THEME.colors.text, lineHeight: 19 },
+  compCard: { backgroundColor: THEME.colors.surfaceSubtle, borderColor: THEME.colors.primaryBorder, borderWidth: 1, borderRadius: 10, padding: 12, marginBottom: 10 },
+  compTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.primaryDark, marginBottom: 6, textTransform: 'capitalize' },
+  compNotes: { fontSize: 12, color: THEME.colors.textSecondary, fontStyle: 'italic', marginTop: 6 },
+  notesText: { fontSize: 13, color: THEME.colors.text, lineHeight: 19 },
   // iter-302 — BLT platform hint / empty-state
-  platformHintBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#E1F5FE', borderRadius: 10, borderWidth: 1, borderColor: '#B3E5FC', padding: 12 },
-  platformHintText: { flex: 1, fontSize: 13, color: '#01579B', lineHeight: 19 },
+  platformHintBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: THEME.colors.primaryLight, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.primaryBorder, padding: 12 },
+  platformHintText: { flex: 1, fontSize: 13, color: THEME.colors.primaryDark, lineHeight: 19 },
   // Ask Implanr AI panel
-  aiPanel: { backgroundColor: '#E1F5FE', borderColor: '#0277BD', borderWidth: 1.5, borderRadius: 14, padding: 14, marginTop: 8 },
+  aiPanel: { backgroundColor: THEME.colors.primaryLight, borderColor: THEME.colors.primary, borderWidth: 1.5, borderRadius: 14, padding: 14, marginTop: 8 },
   aiHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
-  aiTitle: { flex: 1, fontSize: 13, fontWeight: '700', color: '#0277BD' },
-  aiInput: { backgroundColor: '#FFF', borderColor: '#81D4FA', borderWidth: 1, borderRadius: 10, padding: 10, fontSize: 13, minHeight: 70, color: '#01579B' },
-  aiButton: { marginTop: 8, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#0277BD', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999 },
-  aiButtonText: { color: '#FFF', fontSize: 13, fontWeight: '700' },
-  aiAnswerBox: { marginTop: 12, backgroundColor: '#FFF', borderColor: '#B3E5FC', borderWidth: 1, borderRadius: 10, padding: 12 },
-  aiAnswerText: { fontSize: 13, color: '#263238', lineHeight: 20 },
+  aiTitle: { flex: 1, fontSize: 13, fontWeight: '700', color: THEME.colors.primary },
+  aiInput: { backgroundColor: THEME.colors.surface, borderColor: THEME.colors.primaryBorder, borderWidth: 1, borderRadius: 10, padding: 10, fontSize: 13, minHeight: 70, color: THEME.colors.primaryDark },
+  aiButton: { marginTop: 8, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999 },
+  aiButtonText: { color: THEME.colors.textInverse, fontSize: 13, fontWeight: '700' },
+  aiAnswerBox: { marginTop: 12, backgroundColor: THEME.colors.surface, borderColor: THEME.colors.primaryBorder, borderWidth: 1, borderRadius: 10, padding: 12 },
+  aiAnswerText: { fontSize: 13, color: THEME.colors.text, lineHeight: 20 },
   // Grid
   gridToggle: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12 },
-  gridToggleText: { fontSize: 13, fontWeight: '700', color: '#0277BD' },
+  gridToggleText: { fontSize: 13, fontWeight: '700', color: THEME.colors.primary },
   gridWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  gridCard: { width: '48%', backgroundColor: '#FFF', borderColor: '#B3E5FC', borderWidth: 1, borderRadius: 10, padding: 12, minHeight: 90, justifyContent: 'space-between' },
-  gridCardActive: { backgroundColor: '#0277BD', borderColor: '#0277BD' },
-  gridCardBrand: { fontSize: 12, fontWeight: '700', color: '#607D8B', textTransform: 'uppercase', letterSpacing: 0.4 },
-  gridCardName: { fontSize: 13, fontWeight: '700', color: '#01579B', marginTop: 2 },
-  gridCardCount: { fontSize: 11, color: '#0277BD', fontWeight: '600', marginTop: 6 },
+  gridCard: { width: '48%', backgroundColor: THEME.colors.surface, borderColor: THEME.colors.primaryBorder, borderWidth: 1, borderRadius: 10, padding: 12, minHeight: 90, justifyContent: 'space-between' },
+  gridCardActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  gridCardBrand: { fontSize: 12, fontWeight: '700', color: THEME.colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.4 },
+  gridCardName: { fontSize: 13, fontWeight: '700', color: THEME.colors.primaryDark, marginTop: 2 },
+  gridCardCount: { fontSize: 11, color: THEME.colors.primary, fontWeight: '600', marginTop: 6 },
   // Picker modal
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  modalCard: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '75%', paddingBottom: 12 },
-  modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  modalTitle: { fontSize: 16, fontWeight: '700', color: '#01579B' },
+  modalCard: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '75%', paddingBottom: 12 },
+  modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  modalTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.primaryDark },
   pickerRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14 },
-  pickerRowActive: { backgroundColor: '#E1F5FE' },
-  pickerLabel: { fontSize: 15, fontWeight: '600', color: '#263238' },
-  pickerLabelActive: { color: '#0277BD', fontWeight: '700' },
-  pickerSub: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
-  pickerSubActive: { color: '#0277BD' },
-  pickerSep: { height: 1, backgroundColor: '#F0F4F8' },
+  pickerRowActive: { backgroundColor: THEME.colors.primaryLight },
+  pickerLabel: { fontSize: 15, fontWeight: '600', color: THEME.colors.text },
+  pickerLabelActive: { color: THEME.colors.primary, fontWeight: '700' },
+  pickerSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  pickerSubActive: { color: THEME.colors.primary },
+  pickerSep: { height: 1, backgroundColor: THEME.colors.background },
   // iPad two-pane layout (width >= 768). Phone styles above are untouched.
   scrollTablet: { padding: 20, paddingBottom: 64 },
   tabletBody: { flexDirection: 'row', gap: 20, alignItems: 'flex-start' },

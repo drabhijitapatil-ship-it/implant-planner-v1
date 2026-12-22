@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, StyleSheet, Switch, TextInput, Alert, ScrollView } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -55,7 +56,7 @@ export default function PhotoConsentModal({ visible, procedureId, consent, canEd
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]} testID="photo-consent-modal">
           <View style={styles.headRow}>
             <Text style={styles.title}>Photography consent</Text>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}><Ionicons name="close" size={22} color="#546E7A" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}><Ionicons name="close" size={22} color={THEME.colors.textSecondary} /></TouchableOpacity>
           </View>
           <ScrollView showsVerticalScrollIndicator={false}>
             <Text style={styles.sub}>The patient's photographs may be exported only for the uses ticked below. Clinical record use is always permitted.</Text>
@@ -82,7 +83,7 @@ export default function PhotoConsentModal({ visible, procedureId, consent, canEd
               ))}
             </View>
             <Text style={styles.sectionLabel}>Note (optional)</Text>
-            <TextInput accessibilityLabel="Note (optional)" value={form.note} onChangeText={(t) => setForm({ ...form, note: t })} placeholder="e.g. Form in Marathi, countersigned by relative" placeholderTextColor="#90A4AE" style={styles.input} maxLength={300} editable={canEdit} />
+            <TextInput accessibilityLabel="Note (optional)" value={form.note} onChangeText={(t) => setForm({ ...form, note: t })} placeholder="e.g. Form in Marathi, countersigned by relative" placeholderTextColor={THEME.colors.placeholder} style={styles.input} maxLength={300} editable={canEdit} />
             {consent?.captured_by_name && <Text style={styles.meta}>Last recorded by {consent.captured_by_name}</Text>}
           </ScrollView>
           {canEdit && (
@@ -105,24 +106,24 @@ export default function PhotoConsentModal({ visible, procedureId, consent, canEd
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, maxHeight: '88%' },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, maxHeight: '88%' },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontSize: 17, fontWeight: '700', color: '#263238' },
+  title: { fontSize: 17, fontWeight: '700', color: THEME.colors.text },
   closeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  sub: { fontSize: 12, color: '#607D8B', marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F1F3F5' },
-  label: { fontSize: 14, fontWeight: '600', color: '#263238' },
-  hint: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
-  sectionLabel: { fontSize: 12, fontWeight: '700', color: '#546E7A', marginTop: 14, marginBottom: 6 },
+  sub: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  label: { fontSize: 14, fontWeight: '600', color: THEME.colors.text },
+  hint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  sectionLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary, marginTop: 14, marginBottom: 6 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: '#F1F3F5', minHeight: 36, justifyContent: 'center' },
-  chipActive: { backgroundColor: '#0D47A1' },
-  chipText: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
-  chipTextActive: { color: '#FFF' },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#263238', minHeight: 44 },
-  meta: { fontSize: 12, color: '#90A4AE', marginTop: 8 },
-  primaryBtn: { backgroundColor: '#0D47A1', borderRadius: 12, paddingVertical: 14, alignItems: 'center', minHeight: 48 },
-  primaryText: { color: '#FFF', fontWeight: '700', fontSize: 15 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: THEME.colors.background, minHeight: 36, justifyContent: 'center' },
+  chipActive: { backgroundColor: THEME.colors.primaryDark },
+  chipText: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '600' },
+  chipTextActive: { color: THEME.colors.textInverse },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: THEME.colors.text, minHeight: 44 },
+  meta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 8 },
+  primaryBtn: { backgroundColor: THEME.colors.primaryDark, borderRadius: 12, paddingVertical: 14, alignItems: 'center', minHeight: 48 },
+  primaryText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 15 },
   withdraw: { alignItems: 'center', paddingVertical: 10, minHeight: 44, justifyContent: 'center' },
-  withdrawText: { color: '#C62828', fontWeight: '600', fontSize: 13 },
+  withdrawText: { color: THEME.colors.danger, fontWeight: '600', fontSize: 13 },
 });

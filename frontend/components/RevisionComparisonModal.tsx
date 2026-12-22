@@ -8,6 +8,7 @@
  * Fields that differ between the two revisions are highlighted with a subtle
  * amber accent so the change is immediately visible.
  */
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, StyleSheet, Modal, Pressable, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -132,7 +133,7 @@ export default function RevisionComparisonModal({ visible, onClose, historical, 
               testID="revision-compare-close"
               data-testid="revision-compare-close"
             >
-              <Ionicons name="close" size={22} color="#37474F" />
+              <Ionicons name="close" size={22} color={THEME.colors.textBody} />
             </TouchableOpacity>
           </View>
 
@@ -145,7 +146,7 @@ export default function RevisionComparisonModal({ visible, onClose, historical, 
 
             <View style={styles.insightsCard}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                <Ionicons name="sparkles" size={14} color="#EF6C00" />
+                <Ionicons name="sparkles" size={14} color={THEME.colors.warning} />
                 <Text style={styles.insightsTitle}>What changed</Text>
               </View>
               {insights.map((ins, i) => (
@@ -175,23 +176,23 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', padding: 12,
   },
   sheet: {
-    width: '100%', maxWidth: 720, backgroundColor: '#FFF',
+    width: '100%', maxWidth: 720, backgroundColor: THEME.colors.surface,
     borderRadius: 16, padding: 14,
-    shadowColor: '#000', shadowOpacity: 0.28, shadowRadius: 22, elevation: 12,
+    shadowColor: THEME.colors.black, shadowOpacity: 0.28, shadowRadius: 22, elevation: 12,
     maxHeight: '92%',
   },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 10, paddingBottom: 8,
-    borderBottomWidth: 1, borderBottomColor: '#ECEFF1',
+    borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight,
   },
   siteBadge: {
-    width: 36, height: 36, borderRadius: 10, backgroundColor: '#0D47A1',
+    width: 36, height: 36, borderRadius: 10, backgroundColor: THEME.colors.primaryDark,
     alignItems: 'center', justifyContent: 'center',
   },
-  siteBadgeText: { color: '#FFF', fontWeight: '900', fontSize: 14, letterSpacing: 0.4 },
-  title: { fontSize: 15, fontWeight: '900', color: '#0D47A1', letterSpacing: 0.3 },
-  subtitle: { fontSize: 12, color: '#546E7A', marginTop: 1 },
+  siteBadgeText: { color: THEME.colors.textInverse, fontWeight: '900', fontSize: 14, letterSpacing: 0.4 },
+  title: { fontSize: 15, fontWeight: '900', color: THEME.colors.primaryDark, letterSpacing: 0.3 },
+  subtitle: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 1 },
 
   columnsWrap: { flexDirection: 'row', alignItems: 'stretch', gap: 0 },
   col: { flex: 1, padding: 4 },
@@ -202,42 +203,42 @@ const styles = StyleSheet.create({
     paddingVertical: 8, paddingHorizontal: 6, marginBottom: 4,
     borderRadius: 8,
   },
-  colHeaderLeft: { backgroundColor: '#ECEFF1' },
-  colHeaderRight: { backgroundColor: '#E8F5E9' },
-  colTitle: { fontSize: 12, fontWeight: '800', color: '#37474F', textTransform: 'uppercase', letterSpacing: 0.5 },
+  colHeaderLeft: { backgroundColor: THEME.colors.surfaceMuted },
+  colHeaderRight: { backgroundColor: THEME.colors.successLight },
+  colTitle: { fontSize: 12, fontWeight: '800', color: THEME.colors.textBody, textTransform: 'uppercase', letterSpacing: 0.5 },
   revBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  revBadgeActive: { backgroundColor: '#2E7D32' },
-  revBadgeInactive: { backgroundColor: '#90A4AE' },
-  revBadgeText: { color: '#FFF', fontWeight: '800', fontSize: 11, letterSpacing: 0.5 },
-  divider: { width: 1, backgroundColor: '#ECEFF1', marginHorizontal: 6 },
+  revBadgeActive: { backgroundColor: THEME.colors.success },
+  revBadgeInactive: { backgroundColor: THEME.colors.iconMuted },
+  revBadgeText: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 11, letterSpacing: 0.5 },
+  divider: { width: 1, backgroundColor: THEME.colors.surfaceMuted, marginHorizontal: 6 },
 
   row: {
     paddingHorizontal: 6, paddingVertical: 7,
-    borderBottomWidth: 1, borderBottomColor: '#F5F7FA',
+    borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight,
   },
   rowHighlight: {
-    backgroundColor: '#FFF8E1',
-    borderLeftWidth: 3, borderLeftColor: '#F57C00',
+    backgroundColor: THEME.colors.goldLight,
+    borderLeftWidth: 3, borderLeftColor: THEME.colors.warningBorder,
     borderRadius: 4,
   },
-  rowKey: { fontSize: 12, color: '#78909C', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 2 },
-  rowVal: { fontSize: 12.5, color: '#263238', fontWeight: '600' },
-  rowValHighlight: { color: '#E65100', fontWeight: '800' },
+  rowKey: { fontSize: 12, color: THEME.colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 2 },
+  rowVal: { fontSize: 12.5, color: THEME.colors.text, fontWeight: '600' },
+  rowValHighlight: { color: THEME.colors.warning, fontWeight: '800' },
 
   failBox: {
     marginTop: 6, padding: 8, borderRadius: 8,
-    backgroundColor: '#FFEBEE', borderLeftWidth: 3, borderLeftColor: '#C62828',
+    backgroundColor: THEME.colors.dangerLight, borderLeftWidth: 3, borderLeftColor: THEME.colors.danger,
   },
-  failLabel: { fontSize: 12, color: '#B71C1C', fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.5 },
-  failReason: { fontSize: 12, color: '#B71C1C', fontWeight: '700', marginTop: 2 },
-  failDate: { fontSize: 12, color: '#8E1B1B', fontStyle: 'italic', marginTop: 2 },
+  failLabel: { fontSize: 12, color: THEME.colors.dangerDark, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.5 },
+  failReason: { fontSize: 12, color: THEME.colors.dangerDark, fontWeight: '700', marginTop: 2 },
+  failDate: { fontSize: 12, color: THEME.colors.dangerDark, fontStyle: 'italic', marginTop: 2 },
 
   insightsCard: {
     marginTop: 12, padding: 10, borderRadius: 10,
-    backgroundColor: '#FFF3E0', borderLeftWidth: 3, borderLeftColor: '#EF6C00',
+    backgroundColor: THEME.colors.warningLight, borderLeftWidth: 3, borderLeftColor: THEME.colors.warning,
   },
-  insightsTitle: { fontSize: 12, color: '#E65100', fontWeight: '900', letterSpacing: 0.6, textTransform: 'uppercase' },
+  insightsTitle: { fontSize: 12, color: THEME.colors.warning, fontWeight: '900', letterSpacing: 0.6, textTransform: 'uppercase' },
   insightRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, paddingVertical: 3 },
-  insightDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#EF6C00', marginTop: 6 },
-  insightText: { flex: 1, fontSize: 12, color: '#3E2723', lineHeight: 17, fontWeight: '600' },
+  insightDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: THEME.colors.warning, marginTop: 6 },
+  insightText: { flex: 1, fontSize: 12, color: THEME.colors.text, lineHeight: 17, fontWeight: '600' },
 });

@@ -12,6 +12,7 @@
  *    mandatory reason; every correction is kept on the case (site_corrections
  *    + edit log).
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, TextInput, Modal, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -61,7 +62,7 @@ export function Phase2GraftBySite({ procedure }: { procedure: any }) {
       <Text style={s.boxTitle}>Bone & Soft Tissue Augmentation — by site</Text>
       {teeth.map((t) => (
         <View key={t} style={s.row}>
-          <View style={[s.badge, { backgroundColor: '#6D4C41' }]}><Text style={s.badgeText}>{t}</Text></View>
+          <View style={[s.badge, { backgroundColor: THEME.colors.brown }]}><Text style={s.badgeText}>{t}</Text></View>
           <Text style={s.rowText}>
             {bySite[t]?.implant_site === false ? '(no implant) ' : ''}{graftLine(bySite[t])}
           </Text>
@@ -96,7 +97,7 @@ export default function SiteDetailsCard({ procedure, canCorrect, onUpdated }: {
         <Text style={s.boxTitle}>Site Plan</Text>
         {canCorrect && (
           <TouchableOpacity accessibilityRole="button" style={s.fixBtn} onPress={() => setEditing(true)} testID="correct-site-details-btn">
-            <Ionicons name="create-outline" size={14} color="#FFF" />
+            <Ionicons name="create-outline" size={14} color={THEME.colors.textInverse} />
             <Text style={s.fixText}>Correct site details</Text>
           </TouchableOpacity>
         )}
@@ -121,7 +122,7 @@ export default function SiteDetailsCard({ procedure, canCorrect, onUpdated }: {
         if (e.sinus_lift === 'direct' || e.sinus_lift === 'indirect') bits.push(`${e.sinus_lift === 'direct' ? 'Direct' : 'Indirect'} sinus lift`);
         return (
           <View key={t} style={s.toothRow} testID={`site-detail-${t}`}>
-            <View style={[s.badge, { backgroundColor: st ? SITE_TYPE_COLORS[st] : '#90A4AE' }]}><Text style={s.badgeText}>{t}</Text></View>
+            <View style={[s.badge, { backgroundColor: st ? SITE_TYPE_COLORS[st] : THEME.colors.iconMuted }]}><Text style={s.badgeText}>{t}</Text></View>
             <View style={{ flex: 1 }}>
               <Text style={s.rowTitle}>{st ? SITE_TYPE_LABELS[st] : '—'}</Text>
               {bits.length > 0 && <Text style={s.rowText}>{bits.join(' · ')}</Text>}
@@ -190,7 +191,7 @@ function SiteCorrectionModal({ procedure, onClose, onSaved }: { procedure: any; 
     <Modal visible animationType="slide" onRequestClose={onClose}>
 <ToastHost />
       <View style={s.modalHead}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} testID="site-correction-close"><Ionicons name="close" size={24} color="#37474F" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} testID="site-correction-close"><Ionicons name="close" size={24} color={THEME.colors.textBody} /></TouchableOpacity>
         <Text accessibilityRole="header" style={s.modalTitle}>Correct site details</Text>
         <View style={{ width: 24 }} />
       </View>
@@ -207,7 +208,7 @@ function SiteCorrectionModal({ procedure, onClose, onSaved }: { procedure: any; 
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
                 {[true, false].map((v) => (
                   <TouchableOpacity accessibilityRole="button" key={String(v)} style={[s.yn, graftUsed === v && s.ynOn]} onPress={() => setGraftUsed(v)} testID={`correct-graft-${v ? 'yes' : 'no'}`}>
-                    <Text style={[s.ynText, graftUsed === v && { color: '#FFF' }]}>{v ? 'Yes' : 'No'}</Text>
+                    <Text style={[s.ynText, graftUsed === v && { color: THEME.colors.textInverse }]}>{v ? 'Yes' : 'No'}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -220,11 +221,11 @@ function SiteCorrectionModal({ procedure, onClose, onSaved }: { procedure: any; 
             </View>
           </>
         )}
-        <Text style={s.label}>Reason for the correction <Text style={{ color: '#DC3545' }}>*</Text></Text>
+        <Text style={s.label}>Reason for the correction <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
         <TextInput accessibilityLabel="Reason for the correction" style={s.input} value={reason} onChangeText={(v) => setReason(v.slice(0, 500))} multiline
           placeholder="e.g. 46 was a root stump extracted at surgery; graft was placed only at 46" testID="site-correction-reason" />
         <TouchableOpacity accessibilityRole="button" style={[s.saveBtn, saving && { opacity: 0.6 }]} onPress={save} disabled={saving} testID="site-correction-save">
-          {saving ? <ActivityIndicator color="#FFF" /> : <Text style={s.saveText}>Save correction</Text>}
+          {saving ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={s.saveText}>Save correction</Text>}
         </TouchableOpacity>
       </ScrollView>
     </Modal>
@@ -232,27 +233,27 @@ function SiteCorrectionModal({ procedure, onClose, onSaved }: { procedure: any; 
 }
 
 const s = StyleSheet.create({
-  box: { backgroundColor: '#FFF', borderRadius: 10, padding: 10, marginVertical: 8, borderWidth: 1, borderColor: '#E3F2FD' },
+  box: { backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 10, marginVertical: 8, borderWidth: 1, borderColor: THEME.colors.borderLight },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
-  boxTitle: { fontSize: 14, fontWeight: '800', color: '#1565C0' },
-  note: { fontSize: 12, color: '#78909C', marginBottom: 6 },
-  warn: { fontSize: 12, color: '#B71C1C', marginTop: 6 },
-  toothRow: { flexDirection: 'row', gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: '#F1F3F4' },
+  boxTitle: { fontSize: 14, fontWeight: '800', color: THEME.colors.primary },
+  note: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 6 },
+  warn: { fontSize: 12, color: THEME.colors.dangerDark, marginTop: 6 },
+  toothRow: { flexDirection: 'row', gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
   row: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingVertical: 4 },
   badge: { borderRadius: 4, paddingHorizontal: 7, paddingVertical: 2, alignSelf: 'flex-start' },
-  badgeText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
-  rowTitle: { fontSize: 13, fontWeight: '700', color: '#263238' },
-  rowText: { fontSize: 12, color: '#455A64', flex: 1 },
-  deviation: { fontSize: 12, color: '#E65100', fontWeight: '600' },
-  fixBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#5E35B1', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14 },
-  fixText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
-  modalHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, paddingTop: 50, borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  modalTitle: { fontSize: 16, fontWeight: '800', color: '#1A1A2E' },
-  label: { fontSize: 12, fontWeight: '700', color: '#37474F', marginTop: 12, marginBottom: 4 },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, padding: 10, minHeight: 70, textAlignVertical: 'top', fontSize: 14 },
-  saveBtn: { marginTop: 16, backgroundColor: '#5E35B1', borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
-  saveText: { color: '#FFF', fontWeight: '800', fontSize: 14 },
-  yn: { borderWidth: 1, borderColor: '#B0BEC5', borderRadius: 16, paddingHorizontal: 16, paddingVertical: 6 },
-  ynOn: { backgroundColor: '#6D4C41', borderColor: '#6D4C41' },
-  ynText: { fontSize: 13, color: '#37474F', fontWeight: '700' },
+  badgeText: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 12 },
+  rowTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.text },
+  rowText: { fontSize: 12, color: THEME.colors.textBody, flex: 1 },
+  deviation: { fontSize: 12, color: THEME.colors.warning, fontWeight: '600' },
+  fixBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: THEME.colors.purple, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14 },
+  fixText: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: '800' },
+  modalHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, paddingTop: 50, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  modalTitle: { fontSize: 16, fontWeight: '800', color: THEME.colors.text },
+  label: { fontSize: 12, fontWeight: '700', color: THEME.colors.textBody, marginTop: 12, marginBottom: 4 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, padding: 10, minHeight: 70, textAlignVertical: 'top', fontSize: 14 },
+  saveBtn: { marginTop: 16, backgroundColor: THEME.colors.purple, borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
+  saveText: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 14 },
+  yn: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 6 },
+  ynOn: { backgroundColor: THEME.colors.brown, borderColor: THEME.colors.brown },
+  ynText: { fontSize: 13, color: THEME.colors.textBody, fontWeight: '700' },
 });

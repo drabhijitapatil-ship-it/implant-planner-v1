@@ -11,6 +11,7 @@
  *   …in your screen JSX:
  *   <AskImplanrAIFab />
  */
+import { THEME } from '@/constants/theme';
 import React, { useState, useRef } from 'react';
 import { View, Text, Modal, TextInput, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -87,7 +88,7 @@ export default function AskImplanrAIFab() {
           accessibilityRole="button"
           accessibilityLabel="Ask Implanr AI"
         >
-          <Ionicons name="sparkles" size={24} color="#FFFFFF" />
+          <Ionicons name="sparkles" size={24} color={THEME.colors.textInverse} />
         </TouchableOpacity>
       </View>
 
@@ -108,7 +109,7 @@ export default function AskImplanrAIFab() {
             <View style={styles.header}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <View style={styles.headerIcon}>
-                  <Ionicons name="sparkles" size={18} color="#1565C0" />
+                  <Ionicons name="sparkles" size={18} color={THEME.colors.primary} />
                 </View>
                 <View>
                   <Text accessibilityRole="header" style={styles.headerTitle}>Ask Implanr AI</Text>
@@ -116,7 +117,7 @@ export default function AskImplanrAIFab() {
                 </View>
               </View>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setOpen(false)} testID="ask-implanr-close" hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}>
-                <Ionicons name="close" size={24} color="#37474F" />
+                <Ionicons name="close" size={24} color={THEME.colors.textBody} />
               </TouchableOpacity>
             </View>
 
@@ -124,14 +125,14 @@ export default function AskImplanrAIFab() {
               {msgs.map((m, i) => (
                 <View key={i} style={[styles.msgRow, m.role === 'user' && { justifyContent: 'flex-end' }]}>
                   <View style={[styles.bubble, m.role === 'user' ? styles.bubbleUser : styles.bubbleAi]}>
-                    <Text style={[styles.bubbleText, m.role === 'user' && { color: '#FFFFFF' }]}>{m.content}</Text>
+                    <Text style={[styles.bubbleText, m.role === 'user' && { color: THEME.colors.textInverse }]}>{m.content}</Text>
                   </View>
                 </View>
               ))}
               {busy && (
                 <View style={styles.msgRow}>
                   <View style={[styles.bubble, styles.bubbleAi, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
-                    <ActivityIndicator size="small" color="#1565C0" />
+                    <ActivityIndicator size="small" color={THEME.colors.primary} />
                     <Text style={styles.bubbleText}>Thinking…</Text>
                   </View>
                 </View>
@@ -147,7 +148,7 @@ export default function AskImplanrAIFab() {
                       testID={`ask-implanr-chip-${i}`}
                       accessibilityRole="button"
                     >
-                      <Ionicons name="sparkles-outline" size={13} color="#1565C0" />
+                      <Ionicons name="sparkles-outline" size={13} color={THEME.colors.primary} />
                       <Text style={styles.chipText}>{s}</Text>
                     </TouchableOpacity>
                   ))}
@@ -161,7 +162,7 @@ export default function AskImplanrAIFab() {
                 value={input}
                 onChangeText={setInput}
                 placeholder="Ask anything about the app, your cases, or implants…"
-                placeholderTextColor="#90A4AE"
+                placeholderTextColor={THEME.colors.placeholder}
                 multiline
                 onSubmitEditing={send}
                 testID="ask-implanr-input"
@@ -172,7 +173,7 @@ export default function AskImplanrAIFab() {
                 disabled={!input.trim() || busy}
                 testID="ask-implanr-send"
               >
-                <Ionicons name="arrow-up-circle" size={32} color="#1565C0" />
+                <Ionicons name="arrow-up-circle" size={32} color={THEME.colors.primary} />
               </TouchableOpacity>
             </View>
           </View>
@@ -189,28 +190,28 @@ const styles = StyleSheet.create({
   // (which floats above its own bottom export bar). Pulse removed for
   // a calmer, stable presentation.
   fab: { position: 'absolute', bottom: 24, right: 18, zIndex: 9999 },
-  fabBtn: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#1565C0', justifyContent: 'center', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 6 },
+  fabBtn: { width: 56, height: 56, borderRadius: 28, backgroundColor: THEME.colors.primary, justifyContent: 'center', alignItems: 'center', shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 6 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   // iter-244: flex:1 wrapper so the inner sheet's 85% height resolves
   // against the available screen height. Without this the sheet was
   // collapsing on some platforms and the input row at the bottom got
   // pushed below the visible area before the keyboard even opened.
   sheetOuter: { flex: 1, justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, height: '85%', overflow: 'hidden' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#E3F2FD' },
-  headerIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#E3F2FD', justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: '#0F2740' },
-  headerSub: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, height: '85%', overflow: 'hidden' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  headerIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: THEME.colors.primaryLight, justifyContent: 'center', alignItems: 'center' },
+  headerTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.text },
+  headerSub: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
   messages: { flex: 1, paddingHorizontal: 14 },
   msgRow: { flexDirection: 'row', marginVertical: 5 },
   bubble: { maxWidth: '85%', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14 },
-  bubbleAi: { backgroundColor: '#F1F5F9', borderTopLeftRadius: 4 },
-  bubbleUser: { backgroundColor: '#1565C0', borderTopRightRadius: 4 },
-  bubbleText: { fontSize: 14, color: '#1A1A2E', lineHeight: 20 },
-  inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 10, borderTopWidth: 1, borderTopColor: '#E3F2FD', backgroundColor: '#FAFAFA' },
-  input: { flex: 1, minHeight: 40, maxHeight: 120, backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#CFD8DC', paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, color: '#1A1A2E' },
+  bubbleAi: { backgroundColor: THEME.colors.background, borderTopLeftRadius: 4 },
+  bubbleUser: { backgroundColor: THEME.colors.primary, borderTopRightRadius: 4 },
+  bubbleText: { fontSize: 14, color: THEME.colors.text, lineHeight: 20 },
+  inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 10, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight, backgroundColor: THEME.colors.surfaceSubtle },
+  input: { flex: 1, minHeight: 40, maxHeight: 120, backgroundColor: THEME.colors.surface, borderRadius: 12, borderWidth: 1, borderColor: THEME.colors.borderStrong, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, color: THEME.colors.text },
   sendBtn: { padding: 4 },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 4, paddingTop: 8, paddingBottom: 4 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: '#BBDEFB', backgroundColor: '#F5FAFF' },
-  chipText: { fontSize: 13, color: '#1565C0', fontWeight: '600' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: THEME.colors.primaryBorder, backgroundColor: THEME.colors.primarySubtle },
+  chipText: { fontSize: 13, color: THEME.colors.primary, fontWeight: '600' },
 });

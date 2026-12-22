@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Switch, TextInput, Platform, Share, Modal, Image, useWindowDimensions } from 'react-native';
@@ -20,8 +21,10 @@ import ToastHost from '../../../components/ToastHost';
 
 interface Album { id: string; name: string; layout: string; format: string; backdrop: string; options: Record<string, any>; slot_overrides: Record<string, string>; version: number; step: 'match_photos' | 'layout' | 'album'; cover: { title?: string; summary?: string; show_details?: boolean }; status: 'draft' | 'submitted' | 'approved' | 'returned'; approval: { submitted_by?: string; submitted_by_name?: string; submitted_at?: string; approved_by_name?: string; approved_at?: string; approved_hash?: string; approved_version?: number; approved_file?: string; returned_by_name?: string; return_note?: string | null; approval_stage?: 'supervisor' | 'incharge' | null; supervisor_approved_by_name?: string | null }; }
 const STATUS_TEXT: Record<string, string> = { draft: 'Draft — not yet submitted', submitted: 'Awaiting faculty approval', approved: 'Approved', returned: 'Returned for changes' };
-const STATUS_TINT: Record<string, string> = { draft: '#78909C', submitted: '#F57C00', approved: '#2E7D32', returned: '#C62828' };
+const STATUS_TINT: Record<string, string> = { draft: THEME.colors.iconMuted, submitted: THEME.colors.warning, approved: THEME.colors.success, returned: THEME.colors.danger };
 interface Meta { albums: Album[]; unlocked: boolean; can_edit: boolean; layouts: { key: string; label: string }[]; formats: { key: string; label: string }[]; backdrops: string[]; views: Record<string, string>; }
+// Used until the server sends the album's own backdrop.
+const ALBUM_FALLBACK_COLORS: Theme = { bg: '#0B0B0D', fg: '#F5F5F5', muted: '#9AA0A6', panel: '#1A1B1F', accent: '#5AB0FF' };
 interface Pages { pages: AlbumPageModel[]; missing: any[]; page_count: number; theme: Record<string, Theme>; options: Record<string, any>; consent: any; allowed_uses: string[]; cover_defaults: { title: string; summary: string }; }
 interface ReqData { requirements: Requirement[]; others: Record<string, CasePhoto[]>; required_total: number; ready: number; complete: boolean; tabs: { key: string; name: string }[]; reasons: string[]; }
 
@@ -29,7 +32,7 @@ const USE_LABELS: Record<string, string> = { clinical_record: 'Clinical record',
 const TAB_LABELS: Record<string, string> = { occ: 'Occlusal', lat: 'Lateral/Frontal', eo: 'Face', rad: 'Radiographs' };
 const STEPS: { key: Album['step']; label: string }[] = [{ key: 'match_photos', label: 'Match photos' }, { key: 'layout', label: 'Layout & design' }, { key: 'album', label: 'Album' }];
 const STATUS_LABEL: Record<string, string> = { matched: 'Matched by label', chosen: 'Chosen by you', missing: 'Missing', not_available: 'Not available', optional: 'Optional', excluded: 'Left out' };
-const STATUS_COLOR: Record<string, string> = { matched: '#2E7D32', chosen: '#1565C0', missing: '#C62828', not_available: '#6D4C41', optional: '#78909C', excluded: '#90A4AE' };
+const STATUS_COLOR: Record<string, string> = { matched: THEME.colors.success, chosen: THEME.colors.primary, missing: THEME.colors.danger, not_available: THEME.colors.brown, optional: THEME.colors.iconMuted, excluded: THEME.colors.iconMuted };
 
 /** S7a–S7c — Case album: match photos → layout & design → album (cover + pages + export). */
 export default function AlbumBuilderScreen() {
@@ -180,8 +183,8 @@ export default function AlbumBuilderScreen() {
     setSlotCell(cell);
   };
 
-  if (loading) return <SafeAreaView style={styles.root}><ActivityIndicator color="#AD1457" style={{ marginTop: 40 }} /></SafeAreaView>;
-  const theme: Theme = pages?.theme?.[album?.backdrop || 'black'] || { bg: '#0B0B0D', fg: '#F5F5F5', muted: '#9AA0A6', panel: '#1A1B1F', accent: '#5AB0FF' };
+  if (loading) return <SafeAreaView style={styles.root}><ActivityIndicator color={THEME.colors.pink} style={{ marginTop: 40 }} /></SafeAreaView>;
+  const theme: Theme = pages?.theme?.[album?.backdrop || 'black'] || ALBUM_FALLBACK_COLORS;
   const pageW = Math.min(width, 760) - 32;
   const canEdit = !!meta?.can_edit;
   const opts = album?.options || {};
@@ -199,27 +202,27 @@ export default function AlbumBuilderScreen() {
       {r.photo ? <Image source={{ uri: photoFileUrl(r.photo, procedureId, 'thumb', token) }} style={styles.reqThumb} resizeMode="cover" />
         : <View style={[styles.reqThumb, styles.reqMissing]}><Ionicons name={r.status === 'not_available' ? 'remove-circle-outline' : 'image-outline'} size={20} color={STATUS_COLOR[r.status]} /></View>}
       <View style={{ flex: 1 }}>
-        <Text style={styles.reqLabel} numberOfLines={2}>{r.label} <Text style={{ color: r.required ? '#C62828' : '#90A4AE', fontWeight: '800' }}>{r.required ? 'R' : 'O'}</Text></Text>
+        <Text style={styles.reqLabel} numberOfLines={2}>{r.label} <Text style={{ color: r.required ? THEME.colors.danger : THEME.colors.textMuted, fontWeight: '800' }}>{r.required ? 'R' : 'O'}</Text></Text>
         <Text style={[styles.reqStatus, { color: STATUS_COLOR[r.status] }]}>{STATUS_LABEL[r.status]}{r.reason ? ` · ${r.reason}` : ''}</Text>
         {!!r.module && <Text style={styles.reqModule}>{r.module}</Text>}
       </View>
-      {busy === r.key ? <ActivityIndicator size="small" color="#AD1457" /> : <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />}
+      {busy === r.key ? <ActivityIndicator size="small" color={THEME.colors.pink} /> : <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />}
     </TouchableOpacity>
   );
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.header}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.backBtn} testID="album-back"><Ionicons name="arrow-back" size={24} color="#263238" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.backBtn} testID="album-back"><Ionicons name="arrow-back" size={24} color={THEME.colors.text} /></TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerKicker}>Phase 4 · Patient Photograph</Text>
           <Text accessibilityRole="header" style={styles.headerTitle}>{album?.name || 'Case album'}</Text>
         </View>
-        {busy && <ActivityIndicator color="#AD1457" />}
+        {busy && <ActivityIndicator color={THEME.colors.pink} />}
       </View>
 
       {!meta?.unlocked ? (
-        <View style={styles.lockedBox}><Ionicons name="lock-closed-outline" size={28} color="#78909C" /><Text style={styles.lockedText}>The case album unlocks once Phase 4 is signed off.</Text></View>
+        <View style={styles.lockedBox}><Ionicons name="lock-closed-outline" size={28} color={THEME.colors.textMuted} /><Text style={styles.lockedText}>The case album unlocks once Phase 4 is signed off.</Text></View>
       ) : !album || !req ? (
         <View style={styles.lockedBox}><Text style={styles.lockedText}>No album yet.</Text></View>
       ) : (
@@ -228,14 +231,14 @@ export default function AlbumBuilderScreen() {
             {STEPS.map((s, i) => (
               <TouchableOpacity accessibilityRole="button" key={s.key} style={styles.stepItem} disabled={!canEdit || (i > 0 && !req.complete)} onPress={() => goStep(s.key)} testID={`step-${s.key}`}>
                 <View style={[styles.stepDot, i <= stepIdx && styles.stepDotOn, i > 0 && !req.complete && styles.stepDotLocked]}><Text style={styles.stepNum}>{i + 1}</Text></View>
-                <Text style={[styles.stepLabel, i === stepIdx && { color: '#AD1457', fontWeight: '700' }]}>{s.label}</Text>
+                <Text style={[styles.stepLabel, i === stepIdx && { color: THEME.colors.pink, fontWeight: '700' }]}>{s.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
           <Animated.ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
             {step !== 'match_photos' && !req.complete && (
               <TouchableOpacity accessibilityRole="button" style={styles.warnBox} onPress={() => goStep('match_photos')} testID="incomplete-banner">
-                <Ionicons name="alert-circle-outline" size={18} color="#E65100" />
+                <Ionicons name="alert-circle-outline" size={18} color={THEME.colors.warning} />
                 <Text style={styles.warnText}>{req.required_total - req.ready} required photo(s) are missing since this album was set up — tap to match them.</Text>
               </TouchableOpacity>
             )}
@@ -264,7 +267,7 @@ export default function AlbumBuilderScreen() {
                           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 6 }}>
                             {others.map((p) => (
                               <TouchableOpacity accessibilityRole="button" key={p.id} style={{ width: 104 }} onPress={() => canEdit && setUseFor(p)} testID={`other-photo-${p.id}`}>
-                                <Image source={{ uri: photoFileUrl(p, procedureId, 'thumb', token) }} style={{ width: 104, height: 78, borderRadius: 8, backgroundColor: '#ECEFF1' }} resizeMode="cover" />
+                                <Image source={{ uri: photoFileUrl(p, procedureId, 'thumb', token) }} style={{ width: 104, height: 78, borderRadius: 8, backgroundColor: THEME.colors.surfaceMuted }} resizeMode="cover" />
                                 <Text style={styles.otherLabel} numberOfLines={2}>{p.label_text || 'Unlabelled'}</Text>
                                 <Text style={styles.useFor}>Use for…</Text>
                               </TouchableOpacity>
@@ -285,7 +288,7 @@ export default function AlbumBuilderScreen() {
                           <Text style={[styles.chipText, album.layout === l.key && styles.chipTextActive]}>{l.label}</Text>
                         </TouchableOpacity>
                       ))}
-                      {busy === 'layout' && <ActivityIndicator size="small" color="#AD1457" />}
+                      {busy === 'layout' && <ActivityIndicator size="small" color={THEME.colors.pink} />}
                     </ScrollView>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingBottom: 4 }}>
                       {pages.pages.map((p) => (
@@ -327,7 +330,7 @@ export default function AlbumBuilderScreen() {
                 <Text style={styles.groupLabel}>Format</Text>
                 <View style={styles.chipWrap}>{meta.formats.map((f) => <TouchableOpacity accessibilityRole="button" key={f.key} style={[styles.chipSm, album.format === f.key && styles.chipActive]} onPress={() => canEdit && patch({ format: f.key })} testID={`format-${f.key}`}><Text style={[styles.chipText, album.format === f.key && styles.chipTextActive]}>{f.label}</Text></TouchableOpacity>)}</View>
                 <Text style={styles.groupLabel}>Backdrop</Text>
-                <View style={styles.chipWrap}>{meta.backdrops.map((b) => <TouchableOpacity accessibilityRole="button" key={b} style={[styles.chipSm, album.backdrop === b && styles.chipActive]} onPress={() => canEdit && patch({ backdrop: b })} testID={`backdrop-${b}`}><View style={[styles.swatch, { backgroundColor: pages?.theme?.[b]?.bg || '#000' }]} /><Text style={[styles.chipText, album.backdrop === b && styles.chipTextActive]}>{b[0].toUpperCase() + b.slice(1)}</Text></TouchableOpacity>)}</View>
+                <View style={styles.chipWrap}>{meta.backdrops.map((b) => <TouchableOpacity accessibilityRole="button" key={b} style={[styles.chipSm, album.backdrop === b && styles.chipActive]} onPress={() => canEdit && patch({ backdrop: b })} testID={`backdrop-${b}`}><View style={[styles.swatch, { backgroundColor: pages?.theme?.[b]?.bg || THEME.colors.black }]} /><Text style={[styles.chipText, album.backdrop === b && styles.chipTextActive]}>{b[0].toUpperCase() + b.slice(1)}</Text></TouchableOpacity>)}</View>
                 <Text style={styles.groupLabel}>Options</Text>
                 <View style={styles.optionsBox}>
                   {([['captions', 'Labels'], ['dates', 'Dates'], ['footer', 'Department footer']] as const).map(([k, l]) => (
@@ -392,16 +395,16 @@ export default function AlbumBuilderScreen() {
                     <View style={{ gap: 8, marginTop: 8 }}>
                       {returning ? (
                         <View style={{ gap: 8 }}>
-                          <TextInput accessibilityLabel="What should change? (required)" value={returnNote} onChangeText={setReturnNote} placeholder="What should change? (required)" placeholderTextColor="#90A4AE" style={styles.input} maxLength={600} testID="return-note-input" />
+                          <TextInput accessibilityLabel="What should change? (required)" value={returnNote} onChangeText={setReturnNote} placeholder="What should change? (required)" placeholderTextColor={THEME.colors.placeholder} style={styles.input} maxLength={600} testID="return-note-input" />
                           <View style={{ flexDirection: 'row', gap: 8 }}>
                             <TouchableOpacity accessibilityRole="button" style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReturning(false)}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-                            <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: '#C62828' }, returnNote.trim().length < 3 && { opacity: 0.5 }]} disabled={returnNote.trim().length < 3 || !!busy} onPress={() => { approvalAction('return', returnNote.trim()); setReturning(false); setReturnNote(''); }} testID="album-return-confirm"><Text style={styles.exportText}>Return</Text></TouchableOpacity>
+                            <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: THEME.colors.danger }, returnNote.trim().length < 3 && { opacity: 0.5 }]} disabled={returnNote.trim().length < 3 || !!busy} onPress={() => { approvalAction('return', returnNote.trim()); setReturning(false); setReturnNote(''); }} testID="album-return-confirm"><Text style={styles.exportText}>Return</Text></TouchableOpacity>
                           </View>
                         </View>
                       ) : (
                         <View style={{ flexDirection: 'row', gap: 8 }}>
-                          <TouchableOpacity accessibilityRole="button" style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReturning(true)} testID="album-return"><Text style={[styles.secondaryText, { color: '#C62828' }]}>Return with note</Text></TouchableOpacity>
-                          <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: '#2E7D32' }, !!busy && { opacity: 0.6 }]} disabled={!!busy} onPress={() => approvalAction('approve')} testID="album-approve"><Text style={styles.exportText}>{stage === 'supervisor' && !isIncharge ? 'Approve (to In-charge)' : 'Approve'}</Text></TouchableOpacity>
+                          <TouchableOpacity accessibilityRole="button" style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReturning(true)} testID="album-return"><Text style={[styles.secondaryText, { color: THEME.colors.danger }]}>Return with note</Text></TouchableOpacity>
+                          <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: THEME.colors.success }, !!busy && { opacity: 0.6 }]} disabled={!!busy} onPress={() => approvalAction('approve')} testID="album-approve"><Text style={styles.exportText}>{stage === 'supervisor' && !isIncharge ? 'Approve (to In-charge)' : 'Approve'}</Text></TouchableOpacity>
                         </View>
                       )}
                     </View>
@@ -414,17 +417,17 @@ export default function AlbumBuilderScreen() {
                     const allowed = pages?.allowed_uses?.includes(k);
                     return (
                       <TouchableOpacity accessibilityRole="button" key={k} style={[styles.chipSm, use === k && styles.chipActive, !allowed && { opacity: 0.45 }]} onPress={() => allowed ? setUse(k) : notify('Not consented', `The patient has not consented to ${l.toLowerCase()} use.`)} testID={`use-${k}`}>
-                        <Ionicons name={allowed ? 'checkmark-circle' : 'close-circle'} size={14} color={use === k ? '#FFF' : allowed ? '#2E7D32' : '#C62828'} /><Text style={[styles.chipText, use === k && styles.chipTextActive]}>{l}</Text>
+                        <Ionicons name={allowed ? 'checkmark-circle' : 'close-circle'} size={14} color={use === k ? THEME.colors.textInverse : allowed ? THEME.colors.success : THEME.colors.danger} /><Text style={[styles.chipText, use === k && styles.chipTextActive]}>{l}</Text>
                       </TouchableOpacity>
                     );
                   })}
                 </View>
                 <View style={styles.exportRow}>
-                  <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('pdf')} disabled={!!busy} testID="export-pdf">{busy === 'pdf' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="document-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PDF</Text></TouchableOpacity>
-                  <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: '#1565C0' }, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('png')} disabled={!!busy} testID="export-png">{busy === 'png' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="image-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PNG{pages && pages.page_count > 1 ? ' (ZIP)' : ''}</Text></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('pdf')} disabled={!!busy} testID="export-pdf">{busy === 'pdf' ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : <Ionicons name="document-outline" size={18} color={THEME.colors.textInverse} />}<Text style={styles.exportText}>Export PDF</Text></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: THEME.colors.primary }, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('png')} disabled={!!busy} testID="export-png">{busy === 'png' ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : <Ionicons name="image-outline" size={18} color={THEME.colors.textInverse} />}<Text style={styles.exportText}>Export PNG{pages && pages.page_count > 1 ? ' (ZIP)' : ''}</Text></TouchableOpacity>
                 </View>
                 <View style={styles.exportRow}>
-                  <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: '#6A1B9A' }, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('pptx')} disabled={!!busy} testID="export-pptx">{busy === 'pptx' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="easel-outline" size={18} color="#FFF" />}<Text style={styles.exportText}>Export PowerPoint (PPTX)</Text></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: THEME.colors.purple }, !!busy && { opacity: 0.5 }]} onPress={() => exportAlbum('pptx')} disabled={!!busy} testID="export-pptx">{busy === 'pptx' ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : <Ionicons name="easel-outline" size={18} color={THEME.colors.textInverse} />}<Text style={styles.exportText}>Export PowerPoint (PPTX)</Text></TouchableOpacity>
                 </View>
                 <Text style={styles.versionText}>Version {album.version}{album.status === 'approved' ? ' · approved' : ''}</Text>
               </View>
@@ -451,7 +454,7 @@ export default function AlbumBuilderScreen() {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 8 }}>
                 {(req.requirements.filter((r) => r.phase === picker.phase && r.photo).map((r) => r.photo!) as CasePhoto[]).concat(req.others[String(picker.phase)] || []).filter((p) => !p.mirror).map((p) => (
                   <TouchableOpacity accessibilityRole="button" key={p.id} style={{ width: 110 }} onPress={() => choose(picker, p.id)} testID={`pick-photo-${p.id}`}>
-                    <Image source={{ uri: photoFileUrl(p, procedureId, 'thumb', token) }} style={{ width: 110, height: 82, borderRadius: 8, backgroundColor: '#ECEFF1', borderWidth: picker.photo?.id === p.id ? 3 : 0, borderColor: '#AD1457' }} resizeMode="cover" />
+                    <Image source={{ uri: photoFileUrl(p, procedureId, 'thumb', token) }} style={{ width: 110, height: 82, borderRadius: 8, backgroundColor: THEME.colors.surfaceMuted, borderWidth: picker.photo?.id === p.id ? 3 : 0, borderColor: THEME.colors.pink }} resizeMode="cover" />
                     <Text style={styles.otherLabel} numberOfLines={2}>{p.label_text || 'Unlabelled'}</Text>
                     {!!p.label_text && p.label_text !== picker.label && <Text style={styles.relabel}>will be relabelled</Text>}
                   </TouchableOpacity>
@@ -462,7 +465,7 @@ export default function AlbumBuilderScreen() {
                   <Text style={styles.tabHead}>Why is this photograph not available?</Text>
                   {req.reasons.map((x) => (
                     <TouchableOpacity accessibilityRole="button" key={x} style={styles.reasonBtn} onPress={() => notAvailable(picker, x)} disabled={!!busy} testID={`reason-${x.replace(/\W+/g, '-').toLowerCase()}`}>
-                      <Ionicons name="radio-button-off" size={16} color="#6D4C41" /><Text style={styles.reasonText}>{x}</Text>
+                      <Ionicons name="radio-button-off" size={16} color={THEME.colors.brown} /><Text style={styles.reasonText}>{x}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -493,7 +496,7 @@ export default function AlbumBuilderScreen() {
                 {req.requirements.filter((r) => r.phase === useFor.phase).sort((a, b) => Number(b.status === 'missing') - Number(a.status === 'missing')).map((r) => (
                   <TouchableOpacity accessibilityRole="button" key={r.key} style={styles.reqRow} onPress={() => choose(r, useFor.id)} testID={`usefor-${r.key}`}>
                     <View style={{ flex: 1 }}><Text style={styles.reqLabel}>{r.label}</Text><Text style={[styles.reqStatus, { color: STATUS_COLOR[r.status] }]}>{STATUS_LABEL[r.status]}</Text></View>
-                    <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
+                    <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
                   </TouchableOpacity>
                 ))}
               </ScrollView>
@@ -511,7 +514,7 @@ export default function AlbumBuilderScreen() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 12 }}>
               {slotPhotos.map((p) => (
                 <TouchableOpacity accessibilityRole="button" key={p.id} onPress={() => { patch({ slot_overrides: { [slotCell!.slot_key]: p.id } }); setSlotCell(null); }} style={{ width: 110 }} testID={`slot-photo-${p.id}`}>
-                  <Image source={{ uri: photoFileUrl(p, procedureId, 'thumb', token) }} style={{ width: 110, height: 82, borderRadius: 8, backgroundColor: '#ECEFF1' }} resizeMode="cover" />
+                  <Image source={{ uri: photoFileUrl(p, procedureId, 'thumb', token) }} style={{ width: 110, height: 82, borderRadius: 8, backgroundColor: THEME.colors.surfaceMuted }} resizeMode="cover" />
                   <Text style={styles.otherLabel} numberOfLines={2}>{p.label_text || 'Unlabelled'}</Text>
                 </TouchableOpacity>
               ))}
@@ -525,75 +528,75 @@ export default function AlbumBuilderScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F6F8FA' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 8, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#E3EAF3' },
+  root: { flex: 1, backgroundColor: THEME.colors.background },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 8, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.border },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerKicker: { fontSize: 12, color: '#AD1457', fontWeight: '700', letterSpacing: 0.4 },
-  headerTitle: { fontSize: 17, fontWeight: '700', color: '#263238' },
+  headerKicker: { fontSize: 12, color: THEME.colors.pink, fontWeight: '700', letterSpacing: 0.4 },
+  headerTitle: { fontSize: 17, fontWeight: '700', color: THEME.colors.text },
   lockedBox: { alignItems: 'center', padding: 32, gap: 10 },
-  lockedText: { color: '#546E7A', fontSize: 14, textAlign: 'center' },
-  stepper: { flexDirection: 'row', backgroundColor: '#FFF', paddingVertical: 10, paddingHorizontal: 8, borderBottomWidth: 1, borderBottomColor: '#E3EAF3' },
+  lockedText: { color: THEME.colors.textSecondary, fontSize: 14, textAlign: 'center' },
+  stepper: { flexDirection: 'row', backgroundColor: THEME.colors.surface, paddingVertical: 10, paddingHorizontal: 8, borderBottomWidth: 1, borderBottomColor: THEME.colors.border },
   stepItem: { flex: 1, alignItems: 'center', gap: 4, minHeight: 48 },
-  stepDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#CFD8DC', alignItems: 'center', justifyContent: 'center' },
-  stepDotOn: { backgroundColor: '#AD1457' },
+  stepDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: THEME.colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  stepDotOn: { backgroundColor: THEME.colors.pink },
   stepDotLocked: { opacity: 0.5 },
-  stepNum: { color: '#FFF', fontWeight: '700', fontSize: 12 },
-  stepLabel: { fontSize: 12, color: '#78909C', fontWeight: '600' },
-  progressBox: { margin: 16, backgroundColor: '#FFF', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#E3EAF3' },
-  progressText: { fontSize: 15, fontWeight: '700', color: '#263238' },
-  progressBar: { height: 8, borderRadius: 4, backgroundColor: '#ECEFF1', marginTop: 8, overflow: 'hidden' },
-  progressFill: { height: 8, backgroundColor: '#AD1457' },
-  progressHint: { fontSize: 12, color: '#78909C', marginTop: 8 },
-  warnBox: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: 16, marginBottom: 0, backgroundColor: '#FFF3E0', borderRadius: 10, padding: 12, minHeight: 44 },
-  warnText: { flex: 1, fontSize: 12, color: '#E65100', fontWeight: '600' },
-  phaseCard: { marginHorizontal: 16, marginBottom: 12, backgroundColor: '#FFF', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#E3EAF3' },
-  phaseTitle: { fontSize: 15, fontWeight: '700', color: '#263238' },
-  phaseMeta: { fontSize: 12, color: '#78909C', fontWeight: '600' },
-  tabHead: { fontSize: 12, fontWeight: '700', color: '#546E7A', marginTop: 10, marginBottom: 4 },
-  reqRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F1F3F5', minHeight: 56 },
-  reqThumb: { width: 56, height: 44, borderRadius: 6, backgroundColor: '#ECEFF1' },
-  reqMissing: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderStyle: 'dashed', borderColor: '#B0BEC5', backgroundColor: '#FAFBFC' },
-  reqLabel: { fontSize: 13, fontWeight: '600', color: '#263238' },
+  stepNum: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 12 },
+  stepLabel: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600' },
+  progressBox: { margin: 16, backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: THEME.colors.border },
+  progressText: { fontSize: 15, fontWeight: '700', color: THEME.colors.text },
+  progressBar: { height: 8, borderRadius: 4, backgroundColor: THEME.colors.surfaceMuted, marginTop: 8, overflow: 'hidden' },
+  progressFill: { height: 8, backgroundColor: THEME.colors.pink },
+  progressHint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 8 },
+  warnBox: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: 16, marginBottom: 0, backgroundColor: THEME.colors.warningLight, borderRadius: 10, padding: 12, minHeight: 44 },
+  warnText: { flex: 1, fontSize: 12, color: THEME.colors.warning, fontWeight: '600' },
+  phaseCard: { marginHorizontal: 16, marginBottom: 12, backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: THEME.colors.border },
+  phaseTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.text },
+  phaseMeta: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600' },
+  tabHead: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary, marginTop: 10, marginBottom: 4 },
+  reqRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, minHeight: 56 },
+  reqThumb: { width: 56, height: 44, borderRadius: 6, backgroundColor: THEME.colors.surfaceMuted },
+  reqMissing: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderStyle: 'dashed', borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle },
+  reqLabel: { fontSize: 13, fontWeight: '600', color: THEME.colors.text },
   reqStatus: { fontSize: 12, fontWeight: '700', marginTop: 2 },
-  reqModule: { fontSize: 12, color: '#90A4AE' },
-  otherLabel: { fontSize: 12, color: '#263238', marginTop: 4 },
-  useFor: { fontSize: 12, color: '#1565C0', fontWeight: '700' },
-  relabel: { fontSize: 12, color: '#E65100', fontWeight: '600' },
-  reasonBox: { backgroundColor: '#FFF8E1', borderRadius: 10, padding: 10, marginBottom: 8 },
+  reqModule: { fontSize: 12, color: THEME.colors.textMuted },
+  otherLabel: { fontSize: 12, color: THEME.colors.text, marginTop: 4 },
+  useFor: { fontSize: 12, color: THEME.colors.primary, fontWeight: '700' },
+  relabel: { fontSize: 12, color: THEME.colors.warning, fontWeight: '600' },
+  reasonBox: { backgroundColor: THEME.colors.goldLight, borderRadius: 10, padding: 10, marginBottom: 8 },
   reasonBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, minHeight: 44 },
-  reasonText: { fontSize: 13, color: '#4E342E', fontWeight: '600' },
-  groupLabel: { fontSize: 12, fontWeight: '700', color: '#546E7A', marginTop: 14, marginBottom: 6, paddingHorizontal: 16, letterSpacing: 0.3 },
+  reasonText: { fontSize: 13, color: THEME.colors.brown, fontWeight: '600' },
+  groupLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary, marginTop: 14, marginBottom: 6, paddingHorizontal: 16, letterSpacing: 0.3 },
   chipRow: { paddingHorizontal: 16, gap: 8 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16 },
-  chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#E3EAF3', minHeight: 44, justifyContent: 'center' },
-  chipSm: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#E3EAF3', minHeight: 36 },
-  chipActive: { backgroundColor: '#AD1457', borderColor: '#AD1457' },
-  chipText: { fontSize: 12, fontWeight: '600', color: '#546E7A' },
-  chipTextActive: { color: '#FFF' },
-  swatch: { width: 14, height: 14, borderRadius: 7, borderWidth: 1, borderColor: '#CFD8DC' },
-  optionsBox: { marginHorizontal: 16, backgroundColor: '#FFF', borderRadius: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: '#E3EAF3' },
+  chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.border, minHeight: 44, justifyContent: 'center' },
+  chipSm: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.border, minHeight: 36 },
+  chipActive: { backgroundColor: THEME.colors.pink, borderColor: THEME.colors.pink },
+  chipText: { fontSize: 12, fontWeight: '600', color: THEME.colors.textSecondary },
+  chipTextActive: { color: THEME.colors.textInverse },
+  swatch: { width: 14, height: 14, borderRadius: 7, borderWidth: 1, borderColor: THEME.colors.borderStrong },
+  optionsBox: { marginHorizontal: 16, backgroundColor: THEME.colors.surface, borderRadius: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: THEME.colors.border },
   optRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, minHeight: 48, gap: 8 },
-  optLabel: { fontSize: 14, color: '#263238', fontWeight: '600' },
-  optHint: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
-  fieldLabel: { fontSize: 12, fontWeight: '700', color: '#546E7A', marginTop: 12, marginBottom: 4 },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#263238', minHeight: 44 },
-  readonly: { fontSize: 13, color: '#78909C' },
-  pageNum: { fontSize: 12, color: '#78909C', fontWeight: '700', marginBottom: 4 },
-  exportHint: { fontSize: 12, color: '#78909C', paddingHorizontal: 16, marginBottom: 8 },
+  optLabel: { fontSize: 14, color: THEME.colors.text, fontWeight: '600' },
+  optHint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  fieldLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary, marginTop: 12, marginBottom: 4 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: THEME.colors.text, minHeight: 44 },
+  readonly: { fontSize: 13, color: THEME.colors.textMuted },
+  pageNum: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '700', marginBottom: 4 },
+  exportHint: { fontSize: 12, color: THEME.colors.textMuted, paddingHorizontal: 16, marginBottom: 8 },
   exportRow: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 12 },
-  exportBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#AD1457', borderRadius: 12, paddingVertical: 14, minHeight: 48 },
-  exportText: { color: '#FFF', fontWeight: '700', fontSize: 14 },
-  primaryBtn: { backgroundColor: '#AD1457', borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 8, marginHorizontal: 16, minHeight: 48, justifyContent: 'center' },
-  primaryText: { color: '#FFF', fontWeight: '700', fontSize: 15 },
-  secondaryBtn: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14, alignItems: 'center', minHeight: 44, justifyContent: 'center', backgroundColor: '#FFF' },
-  secondaryText: { color: '#546E7A', fontWeight: '600' },
-  versionText: { fontSize: 12, color: '#90A4AE', textAlign: 'center', marginTop: 12, paddingHorizontal: 16 },
+  exportBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: THEME.colors.pink, borderRadius: 12, paddingVertical: 14, minHeight: 48 },
+  exportText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 14 },
+  primaryBtn: { backgroundColor: THEME.colors.pink, borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 8, marginHorizontal: 16, minHeight: 48, justifyContent: 'center' },
+  primaryText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 15 },
+  secondaryBtn: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14, alignItems: 'center', minHeight: 44, justifyContent: 'center', backgroundColor: THEME.colors.surface },
+  secondaryText: { color: THEME.colors.textSecondary, fontWeight: '600' },
+  versionText: { fontSize: 12, color: THEME.colors.textMuted, textAlign: 'center', marginTop: 12, paddingHorizontal: 16 },
   statusDot: { width: 10, height: 10, borderRadius: 5 },
   statusText: { fontSize: 14, fontWeight: '700' },
-  returnNote: { fontSize: 13, color: '#B71C1C', marginTop: 6, fontStyle: 'italic' },
+  returnNote: { fontSize: 13, color: THEME.colors.dangerDark, marginTop: 6, fontStyle: 'italic' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, paddingBottom: 28, maxHeight: '85%' },
-  sheetTitle: { fontSize: 16, fontWeight: '700', color: '#263238' },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, paddingBottom: 28, maxHeight: '85%' },
+  sheetTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.text },
   clearBtn: { alignItems: 'center', paddingVertical: 12, minHeight: 44, justifyContent: 'center' },
-  clearText: { color: '#1565C0', fontWeight: '600' },
+  clearText: { color: THEME.colors.primary, fontWeight: '600' },
 });

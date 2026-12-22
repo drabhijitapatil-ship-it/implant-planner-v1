@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
@@ -123,11 +124,11 @@ export default function NurseCasesScreen() {
             <Text style={styles.meta} numberOfLines={1}>{item.implant_procedure_type}</Text>
           ) : null}
           <Text style={styles.metaStudent} numberOfLines={1}>
-            <Ionicons name="person-outline" size={10} color="#546E7A" /> {item.student_name || 'Operator'}
+            <Ionicons name="person-outline" size={10} color={THEME.colors.textSecondary} /> {item.student_name || 'Operator'}
           </Text>
           {item.procedure_date ? (
             <Text style={styles.metaDate} numberOfLines={1}>
-              <Ionicons name="calendar-outline" size={10} color="#1565C0" />{' '}
+              <Ionicons name="calendar-outline" size={10} color={THEME.colors.primary} />{' '}
               {format(new Date(item.procedure_date), 'EEE, MMM dd')}
               {item.procedure_time ? ` · ${fmtTime(item.procedure_time)}` : ''}
             </Text>
@@ -137,7 +138,7 @@ export default function NurseCasesScreen() {
               <Ionicons
                 name={uploaded ? 'checkmark-circle' : 'alert-circle'}
                 size={12}
-                color="#FFF"
+                color={THEME.colors.textInverse}
               />
               <Text style={styles.pillText}>
                 {uploaded ? 'Consent form uploaded' : 'Consent form pending'}
@@ -158,7 +159,7 @@ export default function NurseCasesScreen() {
             />
           </View>
         </View>
-        <Ionicons name="chevron-forward" size={20} color="#B0BEC5" />
+        <Ionicons name="chevron-forward" size={20} color={THEME.colors.iconMuted} />
       </TouchableOpacity>
     );
   };
@@ -193,25 +194,25 @@ export default function NurseCasesScreen() {
 
       {/* Search bar */}
       <View style={styles.searchContainer}>
-        <Ionicons name="search" size={18} color="#90A4AE" />
+        <Ionicons name="search" size={18} color={THEME.colors.iconMuted} />
         <TextInput accessibilityLabel="Search patient / student / procedure"
           style={styles.searchInput}
           placeholder="Search patient / student / procedure"
-          placeholderTextColor="#90A4AE"
+          placeholderTextColor={THEME.colors.placeholder}
           value={searchQuery}
           onChangeText={setSearchQuery}
           testID="nurse-search-input"
         />
         {searchQuery.length > 0 && (
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setSearchQuery('')} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
-            <Ionicons name="close-circle" size={18} color="#90A4AE" />
+            <Ionicons name="close-circle" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
         )}
       </View>
 
       {loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator color="#1565C0" />
+          <ActivityIndicator color={THEME.colors.primary} />
         </View>
       ) : (
         <FlatList
@@ -221,7 +222,7 @@ export default function NurseCasesScreen() {
           contentContainerStyle={{ padding: 16, paddingBottom: 80 }}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Ionicons name="document-text-outline" size={36} color="#B0BEC5" />
+              <Ionicons name="document-text-outline" size={36} color={THEME.colors.iconMuted} />
               <Text style={styles.emptyText}>
                 {filter === 'pending'
                   ? 'No cases pending consent upload'
@@ -247,9 +248,9 @@ export default function NurseCasesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   header: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
-  headerTitle: { fontSize: 22, fontWeight: '700', color: '#0D47A1' },
+  headerTitle: { fontSize: 22, fontWeight: '700', color: THEME.colors.primaryDark },
   chipsRow: {
     flexDirection: 'row',
     paddingHorizontal: 16,
@@ -261,19 +262,19 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     paddingHorizontal: 10,
     borderRadius: 999,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderWidth: 1,
-    borderColor: '#CFD8DC',
+    borderColor: THEME.colors.borderStrong,
     alignItems: 'center',
   },
   chipActive: {
-    backgroundColor: '#1565C0',
-    borderColor: '#1565C0',
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.primary,
   },
-  chipText: { fontSize: 12, fontWeight: '700', color: '#455A64' },
-  chipTextActive: { color: '#FFF' },
-  chipCount: { fontSize: 11, fontWeight: '600', color: '#90A4AE' },
-  chipCountActive: { color: '#FFF' },
+  chipText: { fontSize: 12, fontWeight: '700', color: THEME.colors.textBody },
+  chipTextActive: { color: THEME.colors.textInverse },
+  chipCount: { fontSize: 11, fontWeight: '600', color: THEME.colors.textMuted },
+  chipCountActive: { color: THEME.colors.textInverse },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -281,36 +282,36 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E0E7EC',
+    borderColor: THEME.colors.border,
     marginBottom: 10,
   },
   searchInput: {
     flex: 1,
     fontSize: 13,
-    color: '#263238',
+    color: THEME.colors.text,
     paddingVertical: 0,
   },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     padding: 12,
     marginBottom: 10,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 4,
     elevation: 2,
   },
-  patientName: { fontSize: 15, fontWeight: '700', color: '#0D47A1' },
-  meta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  metaStudent: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  metaDate: { fontSize: 12, color: '#1565C0', marginTop: 2, fontWeight: '600' },
+  patientName: { fontSize: 15, fontWeight: '700', color: THEME.colors.primaryDark },
+  meta: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
+  metaStudent: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
+  metaDate: { fontSize: 12, color: THEME.colors.primary, marginTop: 2, fontWeight: '600' },
   pill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -329,10 +330,10 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 6,
   },
-  pillOk: { backgroundColor: '#2E7D32' },
-  pillWarn: { backgroundColor: '#C62828' },
-  pillText: { color: '#FFF', fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
+  pillOk: { backgroundColor: THEME.colors.success },
+  pillWarn: { backgroundColor: THEME.colors.danger },
+  pillText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', paddingVertical: 48, gap: 8 },
-  emptyText: { fontSize: 13, color: '#78909C' },
+  emptyText: { fontSize: 13, color: THEME.colors.textMuted },
 });

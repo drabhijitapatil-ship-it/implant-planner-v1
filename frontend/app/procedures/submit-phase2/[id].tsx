@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   View,
@@ -918,17 +919,17 @@ export default function Phase2SubmissionScreen() {
   const renderDropdown = (label: string, value: string, options: string[],
     open: boolean, setOpen: (v: boolean) => void, onSelect: (v: string) => void) => (
     <View style={s.field}>
-      <Text style={s.label}>{label} <Text style={{ color: '#DC3545' }}>*</Text></Text>
+      <Text style={s.label}>{label} <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
       <TouchableOpacity accessibilityRole="button" style={s.dropdown} onPress={() => setOpen(!open)}>
-        <Text style={[s.dropdownText, !value && { color: '#999' }]}>{value || `Select ${label}`}</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#666" />
+        <Text style={[s.dropdownText, !value && { color: THEME.colors.textMuted }]}>{value || `Select ${label}`}</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textSecondary} />
       </TouchableOpacity>
       {open && (
         <ScrollView style={s.ddList} nestedScrollEnabled>
           {options.map(opt => (
             <TouchableOpacity accessibilityRole="button" key={opt} style={[s.ddItem, value === opt && s.ddItemActive]}
               onPress={() => { onSelect(opt); setOpen(false); }}>
-              <Text style={[s.ddItemText, value === opt && { color: '#1A73E8', fontWeight: '700' }]}>{opt}</Text>
+              <Text style={[s.ddItemText, value === opt && { color: THEME.colors.primary, fontWeight: '700' }]}>{opt}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
@@ -1137,9 +1138,9 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                     accessibilityLabel={`${locked ? 'Locked — complete Pre-Op first. ' : 'Jump to '}${label}${done ? ', complete' : ''}`}
                   >
                     {locked ? (
-                      <Ionicons name="lock-closed" size={11} color="#B0BEC5" style={{ marginRight: 3 }} />
+                      <Ionicons name="lock-closed" size={11} color={THEME.colors.iconMuted} style={{ marginRight: 3 }} />
                     ) : done ? (
-                      <Ionicons name="checkmark-circle" size={12} color={active ? '#FFF' : '#2E7D32'} style={{ marginRight: 3 }} />
+                      <Ionicons name="checkmark-circle" size={12} color={active ? THEME.colors.textInverse : THEME.colors.success} style={{ marginRight: 3 }} />
                     ) : (
                       <Text style={[s.stepPillNum, active && s.stepPillTextActive]}>{idx + 1}.</Text>
                     )}
@@ -1172,29 +1173,29 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               activeOpacity={isPreopUnlocked ? 0.6 : 1}
               testID="preop-section-toggle"
             >
-              <Ionicons name={isPreopUnlocked ? 'shield-checkmark' : 'clipboard-outline'} size={20} color={isPreopUnlocked ? '#2E7D32' : '#1565C0'} />
+              <Ionicons name={isPreopUnlocked ? 'shield-checkmark' : 'clipboard-outline'} size={20} color={isPreopUnlocked ? THEME.colors.success : THEME.colors.primary} />
               <Text accessibilityRole="header" style={s.sectionTitle}>
-                Pre-Surgical Checklist {!isPreopUnlocked && <Text style={{ color: '#DC3545' }}>*</Text>}
+                Pre-Surgical Checklist {!isPreopUnlocked && <Text style={{ color: THEME.colors.danger }}>*</Text>}
               </Text>
               {isPreopUnlocked && (
                 <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <View style={{ backgroundColor: '#E8F5E9', borderColor: '#66BB6A', borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 }}>
-                    <Text style={{ color: '#2E7D32', fontSize: 12, fontWeight: '700' }}>COMPLETED</Text>
+                  <View style={{ backgroundColor: THEME.colors.successLight, borderColor: THEME.colors.successBorder, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 }}>
+                    <Text style={{ color: THEME.colors.success, fontSize: 12, fontWeight: '700' }}>COMPLETED</Text>
                   </View>
-                  <Ionicons name={preopExpanded ? 'chevron-up' : 'chevron-down'} size={16} color="#78909C" />
+                  <Ionicons name={preopExpanded ? 'chevron-up' : 'chevron-down'} size={16} color={THEME.colors.textMuted} />
                 </View>
               )}
             </TouchableOpacity>
 
             {/* Stamp banner once complete */}
             {isPreopUnlocked && (
-              <View style={{ backgroundColor: '#E8F5E9', borderRadius: 8, padding: 10, marginBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="checkmark-circle" size={18} color="#2E7D32" />
+              <View style={{ backgroundColor: THEME.colors.successLight, borderRadius: 8, padding: 10, marginBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Ionicons name="checkmark-circle" size={18} color={THEME.colors.success} />
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#2E7D32', fontSize: 13, fontWeight: '700' }}>
+                  <Text style={{ color: THEME.colors.success, fontSize: 13, fontWeight: '700' }}>
                     Signed off by {preopCompletedByName || 'you'}
                   </Text>
-                  <Text style={{ color: '#558B2F', fontSize: 12, marginTop: 2 }}>
+                  <Text style={{ color: THEME.colors.success, fontSize: 12, marginTop: 2 }}>
                     {preopCompletedAt ? new Date(preopCompletedAt).toLocaleString() : ''}
                   </Text>
                 </View>
@@ -1204,7 +1205,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
             {/* Sectioned items */}
             {(preopExpanded || !isPreopUnlocked) && (CHECKLIST_DATA.surgical.sections || []).map((sec: any) => (
               <View key={sec.title} style={{ marginBottom: 14 }}>
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#37474F', marginTop: 6, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.4 }}>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: THEME.colors.textBody, marginTop: 6, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.4 }}>
                   {sec.title}
                 </Text>
                 {sec.items.map((item: any) => {
@@ -1218,11 +1219,11 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                         onPress={() => setPreSurgeryChecklist(prev => ({ ...prev, [item.id]: !prev[item.id] }))}
                         testID={`preop-item-${item.id}`}
                       >
-                        <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: checked ? '#2E7D32' : '#B0BEC5', backgroundColor: checked ? '#2E7D32' : '#FFF', alignItems: 'center', justifyContent: 'center', marginRight: 10 }}>
-                          {checked && <Ionicons name="checkmark" size={14} color="#FFF" />}
+                        <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: checked ? THEME.colors.success : THEME.colors.borderStrong, backgroundColor: checked ? THEME.colors.success : THEME.colors.surface, alignItems: 'center', justifyContent: 'center', marginRight: 10 }}>
+                          {checked && <Ionicons name="checkmark" size={14} color={THEME.colors.textInverse} />}
                         </View>
-                        <Text style={[s.checkLabel, { flex: 1, color: isPreopUnlocked ? '#78909C' : '#263238' }]}>
-                          {item.label}{item.mandatory ? <Text style={{ color: '#DC3545', fontWeight: '700' }}> *</Text> : null}
+                        <Text style={[s.checkLabel, { flex: 1, color: isPreopUnlocked ? THEME.colors.textMuted : THEME.colors.text }]}>
+                          {item.label}{item.mandatory ? <Text style={{ color: THEME.colors.danger, fontWeight: '700' }}> *</Text> : null}
                         </Text>
                       </TouchableOpacity>
                       {/* iter-252: ℹ️ tooltip — clinical protocol reminder */}
@@ -1235,7 +1236,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                           accessibilityRole="button"
                           style={{ paddingLeft: 8 }}
                         >
-                          <Ionicons name="information-circle-outline" size={18} color="#1565C0" />
+                          <Ionicons name="information-circle-outline" size={18} color={THEME.colors.primary} />
                         </TouchableOpacity>
                       )}
                     </View>
@@ -1246,20 +1247,20 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
 
             {!isPreopUnlocked && (
               <>
-                <Text style={{ fontSize: 12, color: '#78909C', marginTop: 4, marginBottom: 8 }}>
-                  Tick all applicable items. Items marked <Text style={{ color: '#DC3545', fontWeight: '700' }}>*</Text> are mandatory before unlocking the Surgical Procedure section.
+                <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 4, marginBottom: 8 }}>
+                  Tick all applicable items. Items marked <Text style={{ color: THEME.colors.danger, fontWeight: '700' }}>*</Text> are mandatory before unlocking the Surgical Procedure section.
                 </Text>
                 <TouchableOpacity accessibilityRole="button"
-                  style={[s.submitBtn, { backgroundColor: '#2E7D32', marginTop: 4 }, preopSaving && { opacity: 0.6 }]}
+                  style={[s.submitBtn, { backgroundColor: THEME.colors.success, marginTop: 4 }, preopSaving && { opacity: 0.6 }]}
                   onPress={savePreopChecklist}
                   disabled={preopSaving}
                   testID="preop-save-btn"
                 >
                   {preopSaving ? (
-                    <ActivityIndicator color="#FFF" />
+                    <ActivityIndicator color={THEME.colors.textInverse} />
                   ) : (
                     <>
-                      <Ionicons name="lock-open-outline" size={18} color="#FFF" />
+                      <Ionicons name="lock-open-outline" size={18} color={THEME.colors.textInverse} />
                       <Text style={s.submitText}>Save Pre-Op &amp; Unlock Surgery</Text>
                     </>
                   )}
@@ -1271,15 +1272,15 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
           {/* ── Surgical Procedure (soft-locked until Pre-Op) ── */}
           <View style={[s.section, !isPreopUnlocked && { opacity: 0.55 }]} pointerEvents={isPreopUnlocked ? 'auto' : 'none'} onLayout={onStepLayout(1)}>
             {!isPreopUnlocked && (
-              <View style={{ backgroundColor: '#FFF3E0', borderLeftWidth: 4, borderLeftColor: '#FB8C00', borderRadius: 6, padding: 10, marginBottom: 10, flexDirection: 'row', gap: 8 }} testID="preop-locked-banner">
-                <Ionicons name="lock-closed-outline" size={18} color="#E65100" />
-                <Text style={{ color: '#E65100', fontSize: 12, flex: 1 }}>
+              <View style={{ backgroundColor: THEME.colors.warningLight, borderLeftWidth: 4, borderLeftColor: THEME.colors.warningBorder, borderRadius: 6, padding: 10, marginBottom: 10, flexDirection: 'row', gap: 8 }} testID="preop-locked-banner">
+                <Ionicons name="lock-closed-outline" size={18} color={THEME.colors.warning} />
+                <Text style={{ color: THEME.colors.warning, fontSize: 12, flex: 1 }}>
                   Complete the Pre-Surgical Checklist above before recording the surgical findings.
                 </Text>
               </View>
             )}
             <View style={s.sectionHeader}>
-              <Ionicons name="medkit-outline" size={20} color="#E65100" />
+              <Ionicons name="medkit-outline" size={20} color={THEME.colors.warning} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Surgical Procedure</Text>
             </View>
 
@@ -1335,17 +1336,17 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
 
             {/* iter-391: live plan-vs-actual deviation banner */}
             {protocolChanges.length > 0 && (
-              <View style={{ backgroundColor: '#FFF3E0', borderWidth: 1, borderColor: '#FFB74D', borderRadius: 10, padding: 12, marginBottom: 14 }} testID="protocol-change-banner" /* @ts-ignore */ data-testid="protocol-change-banner">
+              <View style={{ backgroundColor: THEME.colors.warningLight, borderWidth: 1, borderColor: THEME.colors.warningBorder, borderRadius: 10, padding: 12, marginBottom: 14 }} testID="protocol-change-banner" /* @ts-ignore */ data-testid="protocol-change-banner">
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                  <Ionicons name="warning" size={16} color="#E65100" />
-                  <Text style={{ fontSize: 13, fontWeight: '800', color: '#E65100' }}>Protocol changed vs Phase 1 plan</Text>
+                  <Ionicons name="warning" size={16} color={THEME.colors.warning} />
+                  <Text style={{ fontSize: 13, fontWeight: '800', color: THEME.colors.warning }}>Protocol changed vs Phase 1 plan</Text>
                 </View>
                 {protocolChanges.map((c, i) => (
-                  <Text key={i} style={{ fontSize: 12, color: '#5D4037', marginTop: 2 }}>
-                    {c.field}: <Text style={{ fontWeight: '700' }}>{c.planned}</Text> {'→'} <Text style={{ fontWeight: '700', color: '#E65100' }}>{c.actual}</Text>
+                  <Text key={i} style={{ fontSize: 12, color: THEME.colors.brown, marginTop: 2 }}>
+                    {c.field}: <Text style={{ fontWeight: '700' }}>{c.planned}</Text> {'→'} <Text style={{ fontWeight: '700', color: THEME.colors.warning }}>{c.actual}</Text>
                   </Text>
                 ))}
-                <Text style={{ fontSize: 12, color: '#8D6E63', fontStyle: 'italic', marginTop: 6 }}>
+                <Text style={{ fontSize: 12, color: THEME.colors.brown, fontStyle: 'italic', marginTop: 6 }}>
                   This deviation will be visible to the reviewing faculty on the case record.
                 </Text>
               </View>
@@ -1353,11 +1354,11 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
 
             {/* Implant Insertion */}
             <View style={s.field}>
-              <Text style={[s.label, { fontSize: 15, fontWeight: '700', color: '#1A1A2E' }]}>Implant Insertion</Text>
+              <Text style={[s.label, { fontSize: 15, fontWeight: '700', color: THEME.colors.text }]}>Implant Insertion</Text>
               <View style={s.switchRow}>
                 <Text style={s.switchLabel}>Implant Seated Correctly</Text>
                 <Switch value={implantSeated} onValueChange={setImplantSeated}
-                  trackColor={{ false: '#DDD', true: '#81C784' }} thumbColor={implantSeated ? '#4CAF50' : '#f4f3f4'} />
+                  trackColor={{ false: THEME.colors.borderStrong, true: THEME.colors.success }} thumbColor={implantSeated ? THEME.colors.success : THEME.colors.background} />
               </View>
               {!implantSeated && (
                 <TextInput accessibilityLabel="Comment on seating issue" style={s.input} value={implantSeatedComment}
@@ -1398,7 +1399,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 each implant box (GTIN / Lot / Serial / Expiry) or enter manually. */}
             <View style={s.traceSection} testID="implant-traceability-section">
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                <Ionicons name="qr-code-outline" size={18} color="#00695C" />
+                <Ionicons name="qr-code-outline" size={18} color={THEME.colors.teal} />
                 <Text style={s.traceTitle}>Implant Traceability (box code)</Text>
               </View>
               <Text style={s.traceHint}>Scan the DataMatrix on each implant box to record model, lot and serial number.</Text>
@@ -1417,7 +1418,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       ) : <Text style={s.traceMissing}>Not recorded</Text>}
                     </View>
                     <TouchableOpacity accessibilityRole="button" style={[s.traceBtn, t && s.traceBtnDone]} onPress={() => setScanIdx(idx)} testID={`trace-scan-${idx}`}>
-                      <Ionicons name={t ? 'checkmark-circle' : 'scan-outline'} size={16} color={t ? '#2E7D32' : '#FFF'} />
+                      <Ionicons name={t ? 'checkmark-circle' : 'scan-outline'} size={16} color={t ? THEME.colors.success : THEME.colors.textInverse} />
                       <Text style={[s.traceBtnText, t && s.traceBtnTextDone]}>{t ? 'Edit' : 'Scan box'}</Text>
                     </TouchableOpacity>
                   </View>
@@ -1440,7 +1441,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 block for Cuff Height + Angulation, mirroring the Torque
                 Achieved layout. */}
             <View style={s.field}>
-              <Text style={[s.label, { fontSize: 15, fontWeight: '700', color: '#1A1A2E' }]}>Multiunit Abutments (MUA) Placed</Text>
+              <Text style={[s.label, { fontSize: 15, fontWeight: '700', color: THEME.colors.text }]}>Multiunit Abutments (MUA) Placed</Text>
               <View style={{ flexDirection: 'row', gap: 12, marginTop: 8 }}>
                 <TouchableOpacity accessibilityRole="button"
                   style={[s.toggleBtn, muaPlaced === true && s.toggleBtnActive]}
@@ -1505,7 +1506,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                             keyboardType="decimal-pad"
                             maxLength={5}
                             placeholder={isPlaced ? 'mm' : '—'}
-                            placeholderTextColor="#B0BEC5"
+                            placeholderTextColor={THEME.colors.placeholder}
                             testID={`mua-cuff-${key}`}
                           />
                         </View>
@@ -1523,10 +1524,10 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                               keyboardType="decimal-pad"
                               maxLength={5}
                               placeholder={isPlaced ? '' : '—'}
-                              placeholderTextColor="#B0BEC5"
+                              placeholderTextColor={THEME.colors.placeholder}
                               testID={`mua-angulation-${key}`}
                             />
-                            <Text style={[muaStyles.angSuffix, !isPlaced && { color: '#B0BEC5' }]}>°</Text>
+                            <Text style={[muaStyles.angSuffix, !isPlaced && { color: THEME.colors.textMuted }]}>°</Text>
                           </View>
                         </View>
                       </View>
@@ -1582,21 +1583,21 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
             {!!((loadingType && loadingType.length > 0) || phase1ProstheticPlan || phase1StructuredPlan) && (
               <View style={{
                 marginBottom: 10, padding: 10, borderRadius: 8,
-                backgroundColor: '#EDE7F6', borderWidth: 1, borderColor: '#B39DDB',
+                backgroundColor: THEME.colors.purpleLight, borderWidth: 1, borderColor: THEME.colors.purpleBorder,
               }} testID="phase1-treatment-plan-ref">
-                <Text style={{ fontSize: 12, fontWeight: '800', color: '#4527A0', letterSpacing: 0.4, marginBottom: 4 }}>
+                <Text style={{ fontSize: 12, fontWeight: '800', color: THEME.colors.purple, letterSpacing: 0.4, marginBottom: 4 }}>
                   PHASE 1 PROSTHETIC TREATMENT PLAN (REFERENCE)
                 </Text>
                 {loadingType && loadingType.length > 0 && (
                   <>
-                    <Text style={{ fontSize: 12, color: '#4527A0', fontWeight: '700', marginTop: 4, marginBottom: 4 }}>Type of Loading</Text>
+                    <Text style={{ fontSize: 12, color: THEME.colors.purple, fontWeight: '700', marginTop: 4, marginBottom: 4 }}>Type of Loading</Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
                       {loadingType.map((lt: string) => (
                         <View key={lt} style={{
                           paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10,
-                          backgroundColor: '#5E35B1',
+                          backgroundColor: THEME.colors.purple,
                         }}>
-                          <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }}>{lt}</Text>
+                          <Text style={{ color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700' }}>{lt}</Text>
                         </View>
                       ))}
                     </View>
@@ -1606,35 +1607,35 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 {/* Prosthetic Plan row (editable) */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, gap: 6 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 12, color: '#4527A0', fontWeight: '700', marginBottom: 4 }}>Prosthetic Plan</Text>
+                    <Text style={{ fontSize: 12, color: THEME.colors.purple, fontWeight: '700', marginBottom: 4 }}>Prosthetic Plan</Text>
                     {phase1StructuredPlan ? (
-                      <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: '#7E57C2' }} testID="phase1-prosthetic-plan-chip">
-                        <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }}>{phase1StructuredPlan}</Text>
+                      <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: THEME.colors.purple }} testID="phase1-prosthetic-plan-chip">
+                        <Text style={{ color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700' }}>{phase1StructuredPlan}</Text>
                       </View>
                     ) : phase1ProstheticPlan ? (
-                      <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: '#7E57C2' }} testID="phase1-prosthetic-plan-chip">
-                        <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }}>
+                      <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: THEME.colors.purple }} testID="phase1-prosthetic-plan-chip">
+                        <Text style={{ color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700' }}>
                           {phase1ProstheticPlan}
                           {phase1ProstheticPlan === 'Other' && phase1ProstheticPlanOther ? ` — ${phase1ProstheticPlanOther}` : ''}
                         </Text>
                       </View>
                     ) : (
-                      <Text style={{ fontSize: 12, color: '#78909C', fontStyle: 'italic' }}>Not selected in Phase 1</Text>
+                      <Text style={{ fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic' }}>Not selected in Phase 1</Text>
                     )}
                   </View>
                   {!phase1StructuredPlan && ['student', 'supervisor', 'implant_incharge', 'administrator'].includes(String(user?.role || '').toLowerCase()) && (
                     <TouchableOpacity accessibilityRole="button"
                       onPress={() => setProsthPlanPickerOpen(true)}
                       testID="phase2-edit-prosthetic-plan"
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: '#5E35B1' }}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: THEME.colors.purple }}
                     >
-                      <Ionicons name="pencil" size={12} color="#FFF" />
-                      <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }}>Edit</Text>
+                      <Ionicons name="pencil" size={12} color={THEME.colors.textInverse} />
+                      <Text style={{ color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700' }}>Edit</Text>
                     </TouchableOpacity>
                   )}
                 </View>
 
-                <Text style={{ fontSize: 12, color: '#5E35B1', fontStyle: 'italic', marginTop: 6 }}>
+                <Text style={{ fontSize: 12, color: THEME.colors.purple, fontStyle: 'italic', marginTop: 6 }}>
                   {phase1StructuredPlan
                     ? 'Pick your Phase 2 Prosthetic Component below. The plan above was set in Phase 1 and is corrected from the Phase 1 form.'
                     : 'Pick your Phase 2 Prosthetic Component below against the same option set. You can also change the Prosthetic Plan above if it needs correcting; the change will be audit-logged.'}
@@ -1678,10 +1679,10 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 })
             ) : (
               <View style={{ marginTop: 8, marginBottom: 4 }} testID="per-implant-prosthetic-block">
-                <Text style={{ fontSize: 14, fontWeight: '700', color: '#1A2332', marginBottom: 8, letterSpacing: 0.2 }}>
-                  Prosthetic Component <Text style={{ color: '#E53935' }}>*</Text>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: THEME.colors.text, marginBottom: 8, letterSpacing: 0.2 }}>
+                  Prosthetic Component <Text style={{ color: THEME.colors.danger }}>*</Text>
                 </Text>
-                <Text style={{ fontSize: 12, color: '#78909C', fontStyle: 'italic', marginBottom: 10 }}>
+                <Text style={{ fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginBottom: 10 }}>
                   Select per implant — a case can mix Cover Screw, Healing Abutment and Immediate Loading across sites.
                 </Text>
                 {implantPositions.map((pos, idx) => {
@@ -1716,38 +1717,38 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                   };
                   return (
                     <View key={idx} style={{ marginBottom: 10 }} testID={`per-implant-prosthetic-row-${idx}`}>
-                      <Text style={{ fontSize: 13, fontWeight: '700', color: '#37474F', marginBottom: 6 }}>
+                      <Text style={{ fontSize: 13, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 6 }}>
                         Implant {idx + 1}{pos ? ` (#${pos})` : ''}
                       </Text>
                       <TouchableOpacity accessibilityRole="button"
                         style={{
-                          borderWidth: 1, borderColor: '#B3D4FC', borderRadius: 8, paddingVertical: 12, paddingHorizontal: 12,
-                          backgroundColor: '#FFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+                          borderWidth: 1, borderColor: THEME.colors.primaryBorder, borderRadius: 8, paddingVertical: 12, paddingHorizontal: 12,
+                          backgroundColor: THEME.colors.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
                         }}
                         onPress={() => setPerImplantProstheticOpen(isOpen ? null : idx)}
                         testID={`per-implant-prosthetic-picker-${idx}`}
                         /* @ts-ignore */ data-testid={`per-implant-prosthetic-picker-${idx}`}
                       >
-                        <Text style={{ color: val ? '#1A2332' : '#90A4AE', fontSize: 14 }}>
+                        <Text style={{ color: val ? THEME.colors.text : THEME.colors.textMuted, fontSize: 14 }}>
                           {val || 'Select Prosthetic Component'}
                         </Text>
-                        <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color="#546E7A" />
+                        <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textSecondary} />
                       </TouchableOpacity>
                       {isOpen && (
-                        <View style={{ borderWidth: 1, borderColor: '#B3D4FC', borderRadius: 8, marginTop: 6, backgroundColor: '#FFF', overflow: 'hidden' }}>
+                        <View style={{ borderWidth: 1, borderColor: THEME.colors.primaryBorder, borderRadius: 8, marginTop: 6, backgroundColor: THEME.colors.surface, overflow: 'hidden' }}>
                           {PROSTHETIC_COMPONENT_OPTIONS.map(opt => (
                             <TouchableOpacity accessibilityRole="button"
                               key={opt}
                               style={{
                                 paddingVertical: 12, paddingHorizontal: 14,
-                                borderBottomWidth: 1, borderBottomColor: '#ECEFF1',
-                                backgroundColor: val === opt ? '#E3F2FD' : '#FFF',
+                                borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight,
+                                backgroundColor: val === opt ? THEME.colors.primaryLight : THEME.colors.surface,
                               }}
                               onPress={() => handleSelect(opt)}
                               testID={`per-implant-prosthetic-${idx}-option-${opt.replace(/\s+/g, '-')}`}
                               /* @ts-ignore */ data-testid={`per-implant-prosthetic-${idx}-option-${opt.replace(/\s+/g, '-')}`}
                             >
-                              <Text style={{ fontWeight: val === opt ? '700' : '500', color: '#1A2332', fontSize: 14 }}>{opt}</Text>
+                              <Text style={{ fontWeight: val === opt ? '700' : '500', color: THEME.colors.text, fontSize: 14 }}>{opt}</Text>
                             </TouchableOpacity>
                           ))}
                         </View>
@@ -1772,7 +1773,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               <View style={s.torqueSection}>
                 <Text style={s.torqueTitle}>Healing Abutment Cuff Height (mm)</Text>
                 {catalogue && (
-                  <Text style={[s.torqueTitle, { fontSize: 12, fontWeight: '600', color: '#1565C0', marginTop: -4, marginBottom: 8 }]}>
+                  <Text style={[s.torqueTitle, { fontSize: 12, fontWeight: '600', color: THEME.colors.primary, marginTop: -4, marginBottom: 8 }]}>
                     Catalogue: {attachmentType} · {catalogue.length} SKU{catalogue.length === 1 ? '' : 's'}
                   </Text>
                 )}
@@ -1797,16 +1798,16 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                           testID={`healing-abutment-cuff-picker-${idx}`}
                           /* @ts-ignore */ data-testid={`healing-abutment-cuff-picker-${idx}`}
                         >
-                          <Text style={{ color: val ? '#1A2332' : '#999' }}>{val || 'Select mm'}</Text>
-                          <Ionicons name={openCuffPicker === idx ? 'chevron-up' : 'chevron-down'} size={16} color="#666" />
+                          <Text style={{ color: val ? THEME.colors.text : THEME.colors.textMuted }}>{val || 'Select mm'}</Text>
+                          <Ionicons name={openCuffPicker === idx ? 'chevron-up' : 'chevron-down'} size={16} color={THEME.colors.textSecondary} />
                         </TouchableOpacity>
                         {openCuffPicker === idx && (
-                          <View style={{ borderWidth: 1, borderColor: '#B3D4FC', borderRadius: 6, marginTop: 4, backgroundColor: '#FFF', maxHeight: 220 }}>
+                          <View style={{ borderWidth: 1, borderColor: THEME.colors.primaryBorder, borderRadius: 6, marginTop: 4, backgroundColor: THEME.colors.surface, maxHeight: 220 }}>
                             <ScrollView nestedScrollEnabled>
                               {catalogue.map(opt => (
                                 <TouchableOpacity accessibilityRole="button"
                                   key={opt}
-                                  style={{ paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: '#ECEFF1', backgroundColor: val === opt ? '#E3F2FD' : '#FFF' }}
+                                  style={{ paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, backgroundColor: val === opt ? THEME.colors.primaryLight : THEME.colors.surface }}
                                   onPress={() => {
                                     const u = [...healingAbutmentCuffHeight]; u[idx] = opt; setHealingAbutmentCuffHeight(u);
                                     setOpenCuffPicker(null);
@@ -1814,7 +1815,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                                   testID={`healing-abutment-cuff-${idx}-option-${opt}`}
                                   /* @ts-ignore */ data-testid={`healing-abutment-cuff-${idx}-option-${opt}`}
                                 >
-                                  <Text style={{ fontWeight: val === opt ? '700' : '500', color: '#1A2332' }}>{opt} mm</Text>
+                                  <Text style={{ fontWeight: val === opt ? '700' : '500', color: THEME.colors.text }}>{opt} mm</Text>
                                 </TouchableOpacity>
                               ))}
                             </ScrollView>
@@ -1932,18 +1933,18 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                 <View
                   testID="phase2-phase1-provisional-ref"
                   style={{
-                    backgroundColor: '#FFF8E1',
+                    backgroundColor: THEME.colors.goldLight,
                     borderRadius: 10,
                     padding: 12,
                     marginBottom: 12,
                     borderWidth: 1,
-                    borderColor: '#FFE082',
+                    borderColor: THEME.colors.goldBorder,
                   }}>
-                  <Text style={{ fontSize: 12, color: '#8D6E63', fontWeight: '800', letterSpacing: 0.5, marginBottom: 4 }}>
+                  <Text style={{ fontSize: 12, color: THEME.colors.brown, fontWeight: '800', letterSpacing: 0.5, marginBottom: 4 }}>
                     PHASE 1 TYPE OF PROVISIONAL (REFERENCE)
                   </Text>
-                  <Text style={{ fontSize: 13, color: '#3E2723' }}>{phase1ProvisionalRef}</Text>
-                  <Text style={{ fontSize: 12, color: '#8D6E63', marginTop: 6, fontStyle: 'italic' }}>
+                  <Text style={{ fontSize: 13, color: THEME.colors.text }}>{phase1ProvisionalRef}</Text>
+                  <Text style={{ fontSize: 12, color: THEME.colors.brown, marginTop: 6, fontStyle: 'italic' }}>
                     Pre-filled below from Phase 1 — change it if a different provisional was delivered at surgery.
                   </Text>
                 </View>
@@ -2077,8 +2078,8 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                   const selected = accessChannelOpenings[idx] || '';
                   return (
                     <View key={idx} style={{ marginBottom: 12 }}>
-                      <Text style={{ fontSize: 13, fontWeight: '600', color: '#BF360C', marginBottom: 6 }}>
-                        {implantDisplayLabel(pos)} <Text style={{ color: '#DC3545' }}>*</Text>
+                      <Text style={{ fontSize: 13, fontWeight: '600', color: THEME.colors.warning, marginBottom: 6 }}>
+                        {implantDisplayLabel(pos)} <Text style={{ color: THEME.colors.danger }}>*</Text>
                       </Text>
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                         {options.map(opt => (
@@ -2101,16 +2102,16 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
 
             {/* Suturing */}
             <View style={s.field}>
-              <Text style={[s.label, { fontSize: 15, fontWeight: '700', color: '#1A1A2E' }]}>Suturing</Text>
+              <Text style={[s.label, { fontSize: 15, fontWeight: '700', color: THEME.colors.text }]}>Suturing</Text>
               <View style={s.switchRow}>
                 <Text style={s.switchLabel}>Sutures Placed</Text>
                 <Switch value={suturesPlaced} onValueChange={setSuturesPlaced}
-                  trackColor={{ false: '#DDD', true: '#81C784' }} thumbColor={suturesPlaced ? '#4CAF50' : '#f4f3f4'} />
+                  trackColor={{ false: THEME.colors.borderStrong, true: THEME.colors.success }} thumbColor={suturesPlaced ? THEME.colors.success : THEME.colors.background} />
               </View>
               <View style={[s.switchRow, { marginTop: 8 }]}>
                 <Text style={s.switchLabel}>Hemostasis Achieved</Text>
                 <Switch value={hemostasisAchieved} onValueChange={setHemostasisAchieved}
-                  trackColor={{ false: '#DDD', true: '#81C784' }} thumbColor={hemostasisAchieved ? '#4CAF50' : '#f4f3f4'} />
+                  trackColor={{ false: THEME.colors.borderStrong, true: THEME.colors.success }} thumbColor={hemostasisAchieved ? THEME.colors.success : THEME.colors.background} />
               </View>
             </View>
           </View>
@@ -2123,7 +2124,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               Conventional implants, labelled by FDI tooth number). */}
           <View style={s.section} onLayout={onStepLayout(2)}>
             <View style={s.sectionHeader}>
-              <Ionicons name="images-outline" size={20} color="#1565C0" />
+              <Ionicons name="images-outline" size={20} color={THEME.colors.primary} />
               <Text accessibilityRole="header" style={s.sectionTitle}>
                 {needsOpg && !needsIopa
                   ? 'Post Surgical Radiographs - OPG'
@@ -2160,31 +2161,31 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                               resizeMode="cover"
                             />
                           ) : (
-                            <Ionicons name="document-attach" size={24} color="#4CAF50" />
+                            <Ionicons name="document-attach" size={24} color={THEME.colors.success} />
                           )}
                           <TouchableOpacity accessibilityRole="button"
-                            style={{ backgroundColor: '#4CAF50', borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1 }}
+                            style={{ backgroundColor: THEME.colors.success, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1 }}
                             onPress={() => Linking.openURL(`${baseUrl}/uploads/${file.filename}?token=${authToken}`).catch(() => notify('Error', 'Could not open file'))}
                             data-testid={`view-iopa-${idx}`}
                           >
-                            <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>View IOPA</Text>
+                            <Text style={{ color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>View IOPA</Text>
                           </TouchableOpacity>
                           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => { const u = [...iopaFiles]; u[idx] = null; setIopaFiles(u); }} data-testid={`remove-iopa-${idx}`}>
-                            <Ionicons name="close-circle" size={22} color="#E53935" />
+                            <Ionicons name="close-circle" size={22} color={THEME.colors.danger} />
                           </TouchableOpacity>
                         </>
                       ) : (
                         <TouchableOpacity accessibilityRole="button"
-                          style={{ backgroundColor: '#1A73E8', borderRadius: 8, paddingVertical: 8, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1, justifyContent: 'center' }}
+                          style={{ backgroundColor: THEME.colors.primary, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1, justifyContent: 'center' }}
                           onPress={() => pickIopaFile(idx)} disabled={uploadingIdx === idx}
                           data-testid={`upload-iopa-${idx}`}
                         >
                           {uploadingIdx === idx ? (
-                            <ActivityIndicator color="#FFF" size="small" />
+                            <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                           ) : (
                             <>
-                              <Ionicons name="cloud-upload" size={16} color="#FFF" />
-                              <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '600' }}>Upload IOPA</Text>
+                              <Ionicons name="cloud-upload" size={16} color={THEME.colors.textInverse} />
+                              <Text style={{ color: THEME.colors.textInverse, fontSize: 12, fontWeight: '600' }}>Upload IOPA</Text>
                             </>
                           )}
                         </TouchableOpacity>
@@ -2192,7 +2193,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       {/* +/- buttons for extra rows (All on X) */}
                       {isExtra && (
                         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={() => removeExtraIopa(idx)} data-testid={`remove-extra-iopa-${idx}`}>
-                          <Ionicons name="remove-circle" size={26} color="#E53935" />
+                          <Ionicons name="remove-circle" size={26} color={THEME.colors.danger} />
                         </TouchableOpacity>
                       )}
                     </View>
@@ -2203,8 +2204,8 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
               {(procedureType === 'All on X' || procedureType === 'Implant Overdenture') && (
                 <TouchableOpacity accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 }}
                   onPress={addExtraIopa} data-testid="add-extra-iopa-btn">
-                  <Ionicons name="add-circle" size={26} color="#4CAF50" />
-                  <Text style={{ color: '#4CAF50', fontWeight: '700', fontSize: 14 }}>Add IOPA Radiograph</Text>
+                  <Ionicons name="add-circle" size={26} color={THEME.colors.success} />
+                  <Text style={{ color: THEME.colors.success, fontWeight: '700', fontSize: 14 }}>Add IOPA Radiograph</Text>
                 </TouchableOpacity>
               )}
               </View>
@@ -2228,32 +2229,32 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                           resizeMode="cover"
                         />
                       ) : (
-                        <Ionicons name="document-attach" size={28} color="#4CAF50" />
+                        <Ionicons name="document-attach" size={28} color={THEME.colors.success} />
                       )}
                       <TouchableOpacity accessibilityRole="button"
-                        style={{ backgroundColor: '#4CAF50', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center' }}
+                        style={{ backgroundColor: THEME.colors.success, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center' }}
                         onPress={() => Linking.openURL(`${(api.defaults.baseURL || '')}/uploads/${opgFile.filename}?token=${authToken}`).catch(() => notify('Error', 'Could not open file'))}
                         data-testid="view-opg-btn"
                       >
-                        <Ionicons name="document-attach" size={18} color="#FFF" />
-                        <Text style={{ color: '#FFF', fontSize: 14, fontWeight: '700' }}>View OPG</Text>
+                        <Ionicons name="document-attach" size={18} color={THEME.colors.textInverse} />
+                        <Text style={{ color: THEME.colors.textInverse, fontSize: 14, fontWeight: '700' }}>View OPG</Text>
                       </TouchableOpacity>
                       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setOpgFile(null)} data-testid="remove-opg-btn">
-                        <Ionicons name="close-circle" size={24} color="#E53935" />
+                        <Ionicons name="close-circle" size={24} color={THEME.colors.danger} />
                       </TouchableOpacity>
                     </View>
                   ) : (
                     <TouchableOpacity accessibilityRole="button"
-                      style={{ backgroundColor: '#1A73E8', borderRadius: 10, paddingVertical: 12, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+                      style={{ backgroundColor: THEME.colors.primary, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
                       onPress={pickOpgFile} disabled={opgUploading}
                       data-testid="upload-opg-btn"
                     >
                       {opgUploading ? (
-                        <ActivityIndicator color="#FFF" size="small" />
+                        <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                       ) : (
                         <>
-                          <Ionicons name="cloud-upload" size={18} color="#FFF" />
-                          <Text style={{ color: '#FFF', fontSize: 14, fontWeight: '700' }}>Upload OPG</Text>
+                          <Ionicons name="cloud-upload" size={18} color={THEME.colors.textInverse} />
+                          <Text style={{ color: THEME.colors.textInverse, fontSize: 14, fontWeight: '700' }}>Upload OPG</Text>
                         </>
                       )}
                     </TouchableOpacity>
@@ -2266,8 +2267,8 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
           {/* ── Post-Operative Checklist ── */}
           <View style={s.section} onLayout={onStepLayout(3)}>
             <View style={s.sectionHeader}>
-              <Ionicons name="bandage-outline" size={20} color="#7B1FA2" />
-              <Text accessibilityRole="header" style={s.sectionTitle}>Post-Operative Checklist <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Ionicons name="bandage-outline" size={20} color={THEME.colors.purple} />
+              <Text accessibilityRole="header" style={s.sectionTitle}>Post-Operative Checklist <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             </View>
             {[
               { id: 'post_op_radiograph', label: 'Post-operative Radiograph Made' },
@@ -2299,7 +2300,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
           {/* ── Notes ── */}
           <View style={s.section} onLayout={onStepLayout(4)}>
             <View style={s.sectionHeader}>
-              <Ionicons name="document-text-outline" size={20} color="#00695C" />
+              <Ionicons name="document-text-outline" size={20} color={THEME.colors.teal} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Notes</Text>
             </View>
             <View style={s.field}>
@@ -2320,12 +2321,12 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
           {/* ── Submit Button ── */}
           {doneCompleted ? (
             <View style={{ padding: 16, paddingBottom: 32, alignItems: 'center' }} testID="phase2-done-success">
-              <View style={{ paddingHorizontal: 28, paddingVertical: 12, borderRadius: 999, backgroundColor: '#E8F5E9', borderWidth: 1.5, borderColor: '#43A047', flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="checkmark-circle" size={20} color="#1B5E20" />
-                <Text style={{ fontSize: 15, fontWeight: '800', color: '#1B5E20', letterSpacing: 0.5 }}>Approved</Text>
+              <View style={{ paddingHorizontal: 28, paddingVertical: 12, borderRadius: 999, backgroundColor: THEME.colors.successLight, borderWidth: 1.5, borderColor: THEME.colors.success, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Ionicons name="checkmark-circle" size={20} color={THEME.colors.successDark} />
+                <Text style={{ fontSize: 15, fontWeight: '800', color: THEME.colors.successDark, letterSpacing: 0.5 }}>Approved</Text>
               </View>
               <TouchableOpacity accessibilityRole="button" onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="phase2-view-case-link">
-                <Text style={{ color: '#1565C0', fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
+                <Text style={{ color: THEME.colors.primary, fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -2362,20 +2363,20 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                     }))}
                   />
                   <TouchableOpacity accessibilityRole="button"
-                    style={[s.submitBtn, loading && { opacity: 0.6 }, !canSubmit && { backgroundColor: '#B0BEC5' }]}
+                    style={[s.submitBtn, loading && { opacity: 0.6 }, !canSubmit && { backgroundColor: THEME.colors.iconMuted }]}
                     onPress={handleSubmit}
                     disabled={loading}
                     data-testid="phase2-submit-btn"
                   >
-                    {loading ? <ActivityIndicator color="#FFF" /> : (
+                    {loading ? <ActivityIndicator color={THEME.colors.textInverse} /> : (
                       <>
-                        <Ionicons name={canSubmit ? 'checkmark-circle' : 'lock-closed'} size={22} color="#FFF" />
+                        <Ionicons name={canSubmit ? 'checkmark-circle' : 'lock-closed'} size={22} color={THEME.colors.textInverse} />
                         <Text style={s.submitText}>{isInchargeSelf ? 'Done' : 'Submit Phase 2 for Approval'}</Text>
                       </>
                     )}
                   </TouchableOpacity>
                   {!canSubmit && !loading && (
-                    <Text style={{ marginTop: 8, textAlign: 'center', color: '#90A4AE', fontSize: 12, fontWeight: '600' }}>
+                    <Text style={{ marginTop: 8, textAlign: 'center', color: THEME.colors.textMuted, fontSize: 12, fontWeight: '600' }}>
                       {incompleteCount} section{incompleteCount > 1 ? 's' : ''} still incomplete — tap to see what's missing
                     </Text>
                   )}
@@ -2401,24 +2402,24 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
         onPress={() => setActiveTooltip(null)}
       >
         <TouchableOpacity accessible={false} activeOpacity={1} onPress={() => { /* swallow taps */ }}
-          style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, maxWidth: 480, width: '100%' }}
+          style={{ backgroundColor: THEME.colors.surface, borderRadius: 16, padding: 20, maxWidth: 480, width: '100%' }}
           testID="phase2-info-modal"
         >
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 12 }}>
-            <Ionicons name="information-circle" size={22} color="#1565C0" style={{ marginTop: 2 }} />
-            <Text style={{ flex: 1, fontSize: 16, fontWeight: '700', color: '#0D47A1', lineHeight: 22 }}>
+            <Ionicons name="information-circle" size={22} color={THEME.colors.primary} style={{ marginTop: 2 }} />
+            <Text style={{ flex: 1, fontSize: 16, fontWeight: '700', color: THEME.colors.primaryDark, lineHeight: 22 }}>
               {activeTooltip?.label}
             </Text>
           </View>
-          <Text style={{ fontSize: 14, color: '#37474F', lineHeight: 21 }}>
+          <Text style={{ fontSize: 14, color: THEME.colors.textBody, lineHeight: 21 }}>
             {activeTooltip?.tooltip}
           </Text>
           <TouchableOpacity accessibilityRole="button"
             onPress={() => setActiveTooltip(null)}
-            style={{ marginTop: 16, alignSelf: 'flex-end', paddingHorizontal: 18, paddingVertical: 9, backgroundColor: '#1565C0', borderRadius: 8 }}
+            style={{ marginTop: 16, alignSelf: 'flex-end', paddingHorizontal: 18, paddingVertical: 9, backgroundColor: THEME.colors.primary, borderRadius: 8 }}
             testID="phase2-info-close"
           >
-            <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>Got it</Text>
+            <Text style={{ color: THEME.colors.textInverse, fontSize: 14, fontWeight: '700' }}>Got it</Text>
           </TouchableOpacity>
         </TouchableOpacity>
       </TouchableOpacity>
@@ -2437,15 +2438,15 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
     >
 <ToastHost />
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 20 }}>
-        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 14, padding: 16, maxHeight: '85%' }} testID="phase2-prosthetic-plan-modal">
+        <View style={{ backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, maxHeight: '85%' }} testID="phase2-prosthetic-plan-modal">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <Ionicons name="build" size={18} color="#4527A0" />
-            <Text style={{ fontSize: 15, fontWeight: '800', color: '#4527A0', flex: 1 }}>Change Prosthetic Plan</Text>
+            <Ionicons name="build" size={18} color={THEME.colors.purple} />
+            <Text style={{ fontSize: 15, fontWeight: '800', color: THEME.colors.purple, flex: 1 }}>Change Prosthetic Plan</Text>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setProsthPlanPickerOpen(false)} testID="phase2-prosthetic-plan-close">
-              <Ionicons name="close" size={22} color="#78909C" />
+              <Ionicons name="close" size={22} color={THEME.colors.textMuted} />
             </TouchableOpacity>
           </View>
-          <Text style={{ fontSize: 12, color: '#5E35B1', fontStyle: 'italic', marginBottom: 10 }}>
+          <Text style={{ fontSize: 12, color: THEME.colors.purple, fontStyle: 'italic', marginBottom: 10 }}>
             Options auto-derived from the Phase 1 Procedure Type
             {procedureType ? ` (${procedureType})` : ''}
             {loadingType && loadingType.length ? ` + Loading (${loadingType.join(', ')})` : ''}
@@ -2456,7 +2457,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
             {(() => {
               const opts: string[] = getProstheticOptions(procedureType, loadingType || [], phase1NumImplants || '') || [];
               if (opts.length === 0) {
-                return <Text style={{ fontSize: 12, color: '#78909C', fontStyle: 'italic', padding: 12 }}>No options available for the current Phase 1 selections. Please set Procedure Type / Number of Implants in Phase 1 first.</Text>;
+                return <Text style={{ fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', padding: 12 }}>No options available for the current Phase 1 selections. Please set Procedure Type / Number of Implants in Phase 1 first.</Text>;
               }
               return opts.map((opt) => {
                 const isSelected = opt === phase1ProstheticPlan;
@@ -2465,8 +2466,8 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                     key={opt}
                     style={{
                       paddingHorizontal: 12, paddingVertical: 10, borderRadius: 8,
-                      borderWidth: 1, borderColor: isSelected ? '#5E35B1' : '#E1BEE7',
-                      backgroundColor: isSelected ? '#F3E5F5' : '#FFFFFF',
+                      borderWidth: 1, borderColor: isSelected ? THEME.colors.purple : THEME.colors.purpleBorder,
+                      backgroundColor: isSelected ? THEME.colors.purpleLight : THEME.colors.surface,
                       marginBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 8,
                     }}
                     testID={`phase2-prosthetic-plan-option-${opt.replace(/\s+/g, '-').toLowerCase()}`}
@@ -2500,8 +2501,8 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                       );
                     }}
                   >
-                    <Ionicons name={isSelected ? 'radio-button-on' : 'radio-button-off'} size={16} color={isSelected ? '#5E35B1' : '#B39DDB'} />
-                    <Text style={{ flex: 1, fontSize: 13, color: '#37474F', fontWeight: isSelected ? '700' : '500' }}>{opt}</Text>
+                    <Ionicons name={isSelected ? 'radio-button-on' : 'radio-button-off'} size={16} color={isSelected ? THEME.colors.purple : THEME.colors.purple} />
+                    <Text style={{ flex: 1, fontSize: 13, color: THEME.colors.textBody, fontWeight: isSelected ? '700' : '500' }}>{opt}</Text>
                   </TouchableOpacity>
                 );
               });
@@ -2509,8 +2510,8 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
           </ScrollView>
           {prosthPlanSaving && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
-              <ActivityIndicator size="small" color="#5E35B1" />
-              <Text style={{ fontSize: 12, color: '#5E35B1' }}>Saving…</Text>
+              <ActivityIndicator size="small" color={THEME.colors.purple} />
+              <Text style={{ fontSize: 12, color: THEME.colors.purple }}>Saving…</Text>
             </View>
           )}
         </View>
@@ -2521,99 +2522,99 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F0F4F8' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   scroll: { paddingBottom: 32 },
-  pageTitle: { fontSize: 20, fontWeight: '700', color: '#0D47A1', textAlign: 'center', paddingVertical: 16, letterSpacing: 0.3 },
-  section: { backgroundColor: '#FFF', marginHorizontal: 16, marginBottom: 16, borderRadius: 16, padding: 18, borderWidth: 1, borderColor: '#E0E7EE', shadowColor: '#1565C0', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 3 },
+  pageTitle: { fontSize: 20, fontWeight: '700', color: THEME.colors.primaryDark, textAlign: 'center', paddingVertical: 16, letterSpacing: 0.3 },
+  section: { backgroundColor: THEME.colors.surface, marginHorizontal: 16, marginBottom: 16, borderRadius: 16, padding: 18, borderWidth: 1, borderColor: THEME.colors.border, shadowColor: THEME.colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 3 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#1565C0', letterSpacing: 0.3 },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.primary, letterSpacing: 0.3 },
   field: { marginBottom: 14 },
-  label: { fontSize: 13, fontWeight: '600', color: '#1565C0', marginBottom: 6, letterSpacing: 0.2 },
-  input: { borderWidth: 1.5, borderColor: '#D0DCE8', borderRadius: 10, padding: 12, fontSize: 14, backgroundColor: '#F8FAFC', minHeight: 44 },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.primary, marginBottom: 6, letterSpacing: 0.2 },
+  input: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 12, fontSize: 14, backgroundColor: THEME.colors.surfaceSubtle, minHeight: 44 },
   textArea: { minHeight: 100, textAlignVertical: 'top' },
-  helperText: { fontSize: 12, color: '#90A4AE', fontStyle: 'italic', marginTop: 4 },
-  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' },
-  checkLabel: { flex: 1, fontSize: 14, color: '#333', lineHeight: 20 },
+  helperText: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginTop: 4 },
+  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  checkLabel: { flex: 1, fontSize: 14, color: THEME.colors.text, lineHeight: 20 },
   switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 },
-  switchLabel: { fontSize: 14, color: '#333' },
-  chip: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 12, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC' },
-  chipActive: { borderColor: '#1565C0', backgroundColor: '#E3F2FD' },
-  chipText: { fontSize: 14, color: '#666', fontWeight: '600' },
-  chipTextActive: { color: '#1565C0' },
-  dropdown: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1.5, borderColor: '#D0DCE8', borderRadius: 10, padding: 12, backgroundColor: '#F8FAFC' },
-  dropdownText: { fontSize: 14, color: '#333', flex: 1 },
-  ddList: { maxHeight: 200, borderWidth: 1.5, borderColor: '#D0DCE8', borderRadius: 10, marginTop: 4, backgroundColor: '#FFF', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6, elevation: 3 },
-  ddItem: { padding: 12, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' },
-  ddItemActive: { backgroundColor: '#E3F2FD' },
-  ddItemText: { fontSize: 14, color: '#333' },
-  torqueSection: { backgroundColor: '#FFF8E1', borderRadius: 14, padding: 16, marginBottom: 14, borderWidth: 1.5, borderColor: '#FFE082', shadowColor: '#FF8F00', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 4, elevation: 2 },
-  torqueTitle: { fontSize: 15, fontWeight: '700', color: '#E65100', marginBottom: 12, letterSpacing: 0.3 },
+  switchLabel: { fontSize: 14, color: THEME.colors.text },
+  chip: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 12, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle },
+  chipActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  chipText: { fontSize: 14, color: THEME.colors.textSecondary, fontWeight: '600' },
+  chipTextActive: { color: THEME.colors.primary },
+  dropdown: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 12, backgroundColor: THEME.colors.surfaceSubtle },
+  dropdownText: { fontSize: 14, color: THEME.colors.text, flex: 1 },
+  ddList: { maxHeight: 200, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, marginTop: 4, backgroundColor: THEME.colors.surface, shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6, elevation: 3 },
+  ddItem: { padding: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  ddItemActive: { backgroundColor: THEME.colors.primaryLight },
+  ddItemText: { fontSize: 14, color: THEME.colors.text },
+  torqueSection: { backgroundColor: THEME.colors.goldLight, borderRadius: 14, padding: 16, marginBottom: 14, borderWidth: 1.5, borderColor: THEME.colors.goldBorder, shadowColor: THEME.colors.warning, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 4, elevation: 2 },
+  torqueTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.warning, marginBottom: 12, letterSpacing: 0.3 },
   torqueRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
-  traceSection: { backgroundColor: '#E0F2F1', borderRadius: 14, padding: 14, marginBottom: 16 },
-  traceTitle: { fontSize: 15, fontWeight: '700', color: '#00695C' },
-  traceHint: { fontSize: 12, color: '#546E7A', marginBottom: 10 },
-  traceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFF', borderRadius: 10, padding: 10, marginBottom: 8 },
-  traceLabel: { fontSize: 13, fontWeight: '600', color: '#1A1A2E' },
-  traceMeta: { fontSize: 12, color: '#37474F', marginTop: 2 },
-  traceMissing: { fontSize: 12, color: '#9AA5B1', marginTop: 2, fontStyle: 'italic' },
-  traceBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#00897B', borderRadius: 10, paddingHorizontal: 12, minHeight: 40, justifyContent: 'center' },
-  traceBtnDone: { backgroundColor: '#E8F5E9', borderWidth: 1, borderColor: '#A5D6A7' },
-  traceBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
-  traceBtnTextDone: { color: '#2E7D32' },
-  torqueLabel: { flex: 1, backgroundColor: '#FFF3E0', padding: 10, borderRadius: 10 },
-  torqueLabelText: { fontSize: 13, fontWeight: '600', color: '#BF360C' },
-  torqueInput: { width: 80, borderWidth: 2, borderColor: '#FF6D00', borderRadius: 12, padding: 10, fontSize: 18, fontWeight: '700', textAlign: 'center', backgroundColor: '#FFF' },
-  torqueUnit: { fontSize: 13, fontWeight: '600', color: '#888' },
-  uploadSection: { backgroundColor: '#E3F2FD', borderRadius: 14, padding: 16, marginBottom: 14, borderWidth: 1.5, borderColor: '#90CAF9', shadowColor: '#1565C0', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 4, elevation: 2 },
-  uploadTitle: { fontSize: 15, fontWeight: '700', color: '#1565C0', marginBottom: 12, letterSpacing: 0.3 },
-  uploadLabel: { flex: 1, backgroundColor: '#BBDEFB', padding: 10, borderRadius: 10 },
-  uploadLabelText: { fontSize: 13, fontWeight: '600', color: '#0D47A1' },
-  submitBtn: { flexDirection: 'row', backgroundColor: '#43A047', borderRadius: 14, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8, shadowColor: '#43A047', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 5 },
-  submitText: { color: '#FFF', fontSize: 16, fontWeight: '700', letterSpacing: 0.5 },
-  toggleBtn: { paddingHorizontal: 24, paddingVertical: 10, borderRadius: 12, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC' },
-  toggleBtnActive: { borderColor: '#1565C0', backgroundColor: '#E3F2FD' },
-  toggleBtnText: { fontSize: 14, color: '#666', fontWeight: '600' },
-  toggleBtnTextActive: { color: '#1565C0' },
-  ynBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC', minWidth: 50, alignItems: 'center' },
-  ynYes: { borderColor: '#4CAF50', backgroundColor: '#4CAF50' },
-  ynNo: { borderColor: '#F44336', backgroundColor: '#F44336' },
-  ynText: { fontSize: 13, color: '#666', fontWeight: '600' },
-  ynTextActive: { color: '#FFF' },
+  traceSection: { backgroundColor: THEME.colors.tealLight, borderRadius: 14, padding: 14, marginBottom: 16 },
+  traceTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.teal },
+  traceHint: { fontSize: 12, color: THEME.colors.textSecondary, marginBottom: 10 },
+  traceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 10, marginBottom: 8 },
+  traceLabel: { fontSize: 13, fontWeight: '600', color: THEME.colors.text },
+  traceMeta: { fontSize: 12, color: THEME.colors.textBody, marginTop: 2 },
+  traceMissing: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2, fontStyle: 'italic' },
+  traceBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.teal, borderRadius: 10, paddingHorizontal: 12, minHeight: 40, justifyContent: 'center' },
+  traceBtnDone: { backgroundColor: THEME.colors.successLight, borderWidth: 1, borderColor: THEME.colors.successBorder },
+  traceBtnText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 13 },
+  traceBtnTextDone: { color: THEME.colors.success },
+  torqueLabel: { flex: 1, backgroundColor: THEME.colors.warningLight, padding: 10, borderRadius: 10 },
+  torqueLabelText: { fontSize: 13, fontWeight: '600', color: THEME.colors.warning },
+  torqueInput: { width: 80, borderWidth: 2, borderColor: THEME.colors.warning, borderRadius: 12, padding: 10, fontSize: 18, fontWeight: '700', textAlign: 'center', backgroundColor: THEME.colors.surface },
+  torqueUnit: { fontSize: 13, fontWeight: '600', color: THEME.colors.textMuted },
+  uploadSection: { backgroundColor: THEME.colors.primaryLight, borderRadius: 14, padding: 16, marginBottom: 14, borderWidth: 1.5, borderColor: THEME.colors.primaryMuted, shadowColor: THEME.colors.primary, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 4, elevation: 2 },
+  uploadTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.primary, marginBottom: 12, letterSpacing: 0.3 },
+  uploadLabel: { flex: 1, backgroundColor: THEME.colors.primaryBorder, padding: 10, borderRadius: 10 },
+  uploadLabelText: { fontSize: 13, fontWeight: '600', color: THEME.colors.primaryDark },
+  submitBtn: { flexDirection: 'row', backgroundColor: THEME.colors.success, borderRadius: 14, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8, shadowColor: THEME.colors.success, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 5 },
+  submitText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: '700', letterSpacing: 0.5 },
+  toggleBtn: { paddingHorizontal: 24, paddingVertical: 10, borderRadius: 12, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle },
+  toggleBtnActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  toggleBtnText: { fontSize: 14, color: THEME.colors.textSecondary, fontWeight: '600' },
+  toggleBtnTextActive: { color: THEME.colors.primary },
+  ynBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle, minWidth: 50, alignItems: 'center' },
+  ynYes: { borderColor: THEME.colors.success, backgroundColor: THEME.colors.success },
+  ynNo: { borderColor: THEME.colors.danger, backgroundColor: THEME.colors.danger },
+  ynText: { fontSize: 13, color: THEME.colors.textSecondary, fontWeight: '600' },
+  ynTextActive: { color: THEME.colors.textInverse },
   // iter-141: Multi-unit Abutment (blue theme — redesigned for clean alignment)
-  muaSection: { backgroundColor: '#E1F5FE', borderColor: '#B3E5FC', borderWidth: 1.5, borderRadius: 14, padding: 16, marginBottom: 14, shadowColor: '#0277BD', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 4, elevation: 2 },
-  muaTitle: { fontSize: 15, fontWeight: '700', color: '#0277BD', marginBottom: 12, letterSpacing: 0.3 },
-  muaSubTitle: { fontSize: 13, fontWeight: '700', color: '#01579B', marginBottom: 10, letterSpacing: 0.2 },
+  muaSection: { backgroundColor: THEME.colors.primaryLight, borderColor: THEME.colors.primaryBorder, borderWidth: 1.5, borderRadius: 14, padding: 16, marginBottom: 14, shadowColor: THEME.colors.primary, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 4, elevation: 2 },
+  muaTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.primary, marginBottom: 12, letterSpacing: 0.3 },
+  muaSubTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.primaryDark, marginBottom: 10, letterSpacing: 0.2 },
   muaPillRow: { flexDirection: 'row', gap: 10 },
-  muaPill: { flex: 1, paddingVertical: 10, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1.5, borderColor: '#81D4FA', backgroundColor: '#FFF', alignItems: 'center' },
-  muaPillActive: { borderColor: '#0277BD', backgroundColor: '#0277BD' },
-  muaPillText: { fontSize: 14, fontWeight: '700', color: '#0277BD', letterSpacing: 0.3 },
-  muaPillTextActive: { color: '#FFF' },
+  muaPill: { flex: 1, paddingVertical: 10, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1.5, borderColor: THEME.colors.primaryBorder, backgroundColor: THEME.colors.surface, alignItems: 'center' },
+  muaPillActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primary },
+  muaPillText: { fontSize: 14, fontWeight: '700', color: THEME.colors.primary, letterSpacing: 0.3 },
+  muaPillTextActive: { color: THEME.colors.textInverse },
   // Per-tooth card: white card holding "Implant N (#pos)" header + 2 stacked
   // param rows. Mirrors the Torque section structure (label-pill left, input right).
-  muaToothCard: { backgroundColor: '#FFF', borderColor: '#B3E5FC', borderWidth: 1, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12, marginBottom: 10 },
-  muaToothHeader: { fontSize: 14, fontWeight: '700', color: '#01579B', marginBottom: 8, letterSpacing: 0.3 },
+  muaToothCard: { backgroundColor: THEME.colors.surface, borderColor: THEME.colors.primaryBorder, borderWidth: 1, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12, marginBottom: 10 },
+  muaToothHeader: { fontSize: 14, fontWeight: '700', color: THEME.colors.primaryDark, marginBottom: 8, letterSpacing: 0.3 },
   muaParamRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
-  muaParamLabelPill: { flex: 1, backgroundColor: '#E1F5FE', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10 },
-  muaParamLabelText: { fontSize: 13, fontWeight: '600', color: '#01579B' },
-  muaInput: { width: 80, borderWidth: 2, borderColor: '#0277BD', borderRadius: 12, padding: 10, fontSize: 18, fontWeight: '700', textAlign: 'center', backgroundColor: '#FFF', color: '#01579B' },
-  muaUnit: { fontSize: 13, fontWeight: '600', color: '#888', minWidth: 30 },
+  muaParamLabelPill: { flex: 1, backgroundColor: THEME.colors.primaryLight, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10 },
+  muaParamLabelText: { fontSize: 13, fontWeight: '600', color: THEME.colors.primaryDark },
+  muaInput: { width: 80, borderWidth: 2, borderColor: THEME.colors.primary, borderRadius: 12, padding: 10, fontSize: 18, fontWeight: '700', textAlign: 'center', backgroundColor: THEME.colors.surface, color: THEME.colors.primaryDark },
+  muaUnit: { fontSize: 13, fontWeight: '600', color: THEME.colors.textMuted, minWidth: 30 },
   // iter-247: sticky 5-step progress strip styles — mirror the existing
   // Phase 1 strip in (tabs)/new-procedure.tsx for visual consistency.
-  progressBar: { backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingTop: 10, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E3F2FD', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },
-  progressLabel: { fontSize: 12, fontWeight: '700', color: '#1565C0', letterSpacing: 0.3, flex: 1, marginRight: 8 },
-  progressCount: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
-  progressTrack: { height: 4, backgroundColor: '#E3F2FD', borderRadius: 2, marginTop: 6, overflow: 'hidden' },
-  progressFill: { height: 4, backgroundColor: '#1565C0', borderRadius: 2 },
+  progressBar: { backgroundColor: THEME.colors.surface, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },
+  progressLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary, letterSpacing: 0.3, flex: 1, marginRight: 8 },
+  progressCount: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary },
+  progressTrack: { height: 4, backgroundColor: THEME.colors.primaryLight, borderRadius: 2, marginTop: 6, overflow: 'hidden' },
+  progressFill: { height: 4, backgroundColor: THEME.colors.primary, borderRadius: 2 },
   stepPillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 10 },
-  stepPill: { flexGrow: 1, flexBasis: 0, minWidth: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#F8FAFC' },
-  stepPillActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  stepPillDone: { backgroundColor: '#E8F5E9', borderColor: '#A5D6A7' },
-  stepPillLocked: { backgroundColor: '#ECEFF1', borderColor: '#CFD8DC', opacity: 0.55 },
-  stepPillNum: { fontSize: 11, fontWeight: '700', color: '#37474F', marginRight: 4, lineHeight: 13 },
-  stepPillText: { fontSize: 11, fontWeight: '600', color: '#37474F', letterSpacing: 0.1, lineHeight: 13, flexShrink: 1 },
-  stepPillTextActive: { color: '#FFFFFF' },
-  stepPillTextDone: { color: '#2E7D32' },
-  stepPillTextLocked: { color: '#90A4AE' },
+  stepPill: { flexGrow: 1, flexBasis: 0, minWidth: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle },
+  stepPillActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  stepPillDone: { backgroundColor: THEME.colors.successLight, borderColor: THEME.colors.successBorder },
+  stepPillLocked: { backgroundColor: THEME.colors.surfaceMuted, borderColor: THEME.colors.borderStrong, opacity: 0.55 },
+  stepPillNum: { fontSize: 11, fontWeight: '700', color: THEME.colors.textBody, marginRight: 4, lineHeight: 13 },
+  stepPillText: { fontSize: 11, fontWeight: '600', color: THEME.colors.textBody, letterSpacing: 0.1, lineHeight: 13, flexShrink: 1 },
+  stepPillTextActive: { color: THEME.colors.textInverse },
+  stepPillTextDone: { color: THEME.colors.success },
+  stepPillTextLocked: { color: THEME.colors.textMuted },
 });
 
 // iter-Jun-2026 (v11): Multiunit Abutment (MUA) Details — cyan/light-blue
@@ -2624,14 +2625,14 @@ const muaStyles = StyleSheet.create({
     marginTop: 10,
     padding: 10,
     borderRadius: 10,
-    backgroundColor: '#E1F5FE',
+    backgroundColor: THEME.colors.primaryLight,
     borderWidth: 1,
-    borderColor: '#0288D1',
+    borderColor: THEME.colors.primary,
   },
   title: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#01579B',
+    color: THEME.colors.primaryDark,
     marginBottom: 8,
     letterSpacing: 0.3,
   },
@@ -2642,13 +2643,13 @@ const muaStyles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 4,
     borderBottomWidth: 2,
-    borderBottomColor: '#0288D1',
+    borderBottomColor: THEME.colors.primary,
     marginBottom: 4,
   },
   thText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#01579B',
+    color: THEME.colors.primaryDark,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
@@ -2658,7 +2659,7 @@ const muaStyles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 4,
     borderBottomWidth: 1,
-    borderBottomColor: '#B3E5FC',
+    borderBottomColor: THEME.colors.primaryBorder,
     minHeight: 44,
   },
   colImplant: { flex: 1.9, paddingRight: 4, minWidth: 0, overflow: 'hidden' },
@@ -2668,7 +2669,7 @@ const muaStyles = StyleSheet.create({
   rowLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#01579B',
+    color: THEME.colors.primaryDark,
   },
   yesNoRow: { flexDirection: 'row', gap: 3 },
   miniChip: {
@@ -2676,33 +2677,33 @@ const muaStyles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#0288D1',
-    backgroundColor: '#FFF',
+    borderColor: THEME.colors.primary,
+    backgroundColor: THEME.colors.surface,
     minWidth: 26,
     alignItems: 'center',
   },
-  miniChipOn: { backgroundColor: '#0288D1', borderColor: '#0277BD' },
-  miniChipText: { fontSize: 11, fontWeight: '700', color: '#01579B' },
-  miniChipTextOn: { color: '#FFF' },
+  miniChipOn: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  miniChipText: { fontSize: 11, fontWeight: '700', color: THEME.colors.primaryDark },
+  miniChipTextOn: { color: THEME.colors.textInverse },
   cellInput: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#0288D1',
+    borderColor: THEME.colors.primary,
     paddingHorizontal: 4,
     paddingVertical: 6,
     fontSize: 12,
-    color: '#01579B',
+    color: THEME.colors.primaryDark,
     textAlign: 'center',
     flex: 1,
     minWidth: 0,
     width: '100%',
   },
   cellDisabled: {
-    backgroundColor: '#ECEFF1',
-    borderColor: '#CFD8DC',
+    backgroundColor: THEME.colors.surfaceMuted,
+    borderColor: THEME.colors.borderStrong,
   },
   angInputWrap: { flexDirection: 'row', alignItems: 'center', flex: 1, minWidth: 0 },
   angInput: { flex: 1, minWidth: 0 },
-  angSuffix: { fontSize: 12, fontWeight: '700', color: '#01579B', marginLeft: 2 },
+  angSuffix: { fontSize: 12, fontWeight: '700', color: THEME.colors.primaryDark, marginLeft: 2 },
 });

@@ -1,6 +1,7 @@
 /**
  * Research Module — team editor (S8): members + per-study roles.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TextInput, Modal, FlatList } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -95,5 +96,5 @@ export default function TeamEditor() {
 
 const s = StyleSheet.create({
   help: { marginHorizontal: 14, marginTop: 14, fontSize: 12, color: RC.sub, lineHeight: 16 },
-  userRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F3F7', backgroundColor: '#FFF', minHeight: 56 },
+  userRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, backgroundColor: THEME.colors.surface, minHeight: 56 },
 });

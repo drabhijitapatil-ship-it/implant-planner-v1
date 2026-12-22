@@ -3,6 +3,7 @@
  * accessible anytime from Profile → "How it works". Renders a role-specific
  * vertical flowchart of the full case lifecycle.
  */
+import { THEME } from '@/constants/theme';
 import React, { useMemo, useState } from 'react';
 import {
   View,
@@ -134,7 +135,7 @@ export default function HelpWorkflowScreen() {
       <View style={styles.header}>
         {!isFirstRun ? (
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} onPress={close} testID="workflow-close-btn">
-            <Ionicons name="arrow-back" size={24} color="#0F172A" />
+            <Ionicons name="arrow-back" size={24} color={THEME.colors.text} />
           </TouchableOpacity>
         ) : (
           <View style={{ width: 24 }} />
@@ -177,7 +178,7 @@ export default function HelpWorkflowScreen() {
               </View>
               {i < content.steps.length - 1 && (
                 <View style={styles.arrowCol}>
-                  <Ionicons name="chevron-down" size={18} color="#94A3B8" />
+                  <Ionicons name="chevron-down" size={18} color={THEME.colors.iconMuted} />
                 </View>
               )}
             </View>
@@ -212,43 +213,43 @@ export default function HelpWorkflowScreen() {
             <View style={styles.toolsGrid} testID="help-smart-tools">
               <View style={styles.toolsRow}>
                 <FeatureCard
-                  icon="cube-outline" tint="#1D4ED8"
+                  icon="cube-outline" tint={THEME.colors.primary}
                   title="Implant Database"
                   bullets={['30+ implant systems', 'Component comparison', 'Manufacturer datasheets attached']}
                 />
                 <FeatureCard
-                  icon="bulb-outline" tint="#059669"
+                  icon="bulb-outline" tint={THEME.colors.success}
                   title="Smart Selection"
                   bullets={['Suggest Me & Let Me Choose', 'Bone-width / height safety chips', 'Bridge & cantilever auto-detect']}
                 />
               </View>
               <View style={styles.toolsRow}>
                 <FeatureCard
-                  icon="document-text-outline" tint="#D97706"
+                  icon="document-text-outline" tint={THEME.colors.warning}
                   title="Drilling Protocol PDF"
                   bullets={['Auto-generated per case', 'Embedded CBCT QR for chair-side', 'Nurse autoclave stamps']}
                 />
                 <FeatureCard
-                  icon="sparkles-outline" tint="#0369A1"
+                  icon="sparkles-outline" tint={THEME.colors.primary}
                   title="Implanr AI"
                   bullets={['Phase summaries on demand', '"Ask Implanr" assistant', 'Explain Recommendation context']}
                 />
               </View>
               <View style={styles.toolsRow}>
                 <FeatureCard
-                  icon="chatbubbles-outline" tint="#7C3AED"
+                  icon="chatbubbles-outline" tint={THEME.colors.purple}
                   title="Discussion Forum"
                   bullets={['Anonymised case posts', 'Threaded peer replies', 'Bookmarkable threads']}
                 />
                 <FeatureCard
-                  icon="people-circle-outline" tint="#0891B2"
+                  icon="people-circle-outline" tint={THEME.colors.teal}
                   title="Group Chat"
                   bullets={['Direct & group conversations', 'Share images, PDFs, case links', 'Read receipts']}
                 />
               </View>
               <View style={styles.toolsRow}>
                 <FeatureCard
-                  icon="shield-checkmark-outline" tint="#475569"
+                  icon="shield-checkmark-outline" tint={THEME.colors.textBody}
                   title="HIPAA Safeguards"
                   bullets={['Secure sign-in with encrypted session tokens', 'Screen-capture blocking on Android', 'Append-only audit log']}
                 />
@@ -259,7 +260,7 @@ export default function HelpWorkflowScreen() {
         )}
 
         <TouchableOpacity accessibilityRole="button" onPress={replayOnboarding} style={styles.replayBtn} testID="help-replay-onboarding">
-          <Ionicons name="play-circle-outline" size={18} color="#0B1930" />
+          <Ionicons name="play-circle-outline" size={18} color={THEME.colors.text} />
           <Text style={styles.replayText}>Replay the welcome tour</Text>
         </TouchableOpacity>
 
@@ -269,7 +270,7 @@ export default function HelpWorkflowScreen() {
       {isFirstRun && (
         <View style={styles.bottomBar}>
           <TouchableOpacity accessibilityRole="button" style={styles.primary} onPress={gotIt} disabled={busy} testID="workflow-gotit-btn">
-            {busy ? <ActivityIndicator color="#FFF" /> : <Text style={styles.primaryText}>Got it — take me to my dashboard</Text>}
+            {busy ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={styles.primaryText}>Got it — take me to my dashboard</Text>}
           </TouchableOpacity>
         </View>
       )}
@@ -278,16 +279,16 @@ export default function HelpWorkflowScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F8FAFC' },
+  safe: { flex: 1, backgroundColor: THEME.colors.surfaceSubtle },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: THEME.colors.border,
   },
   backBtn: { 
     padding: 4,
@@ -295,13 +296,13 @@ const styles = StyleSheet.create({
   headerTitle: { 
     fontSize: 18, 
     fontWeight: '700', 
-    color: '#0F172A',
+    color: THEME.colors.text,
   },
   scroll: { padding: 16, paddingBottom: 32 },
   greeting: { 
     fontSize: 22, 
     fontWeight: '700', 
-    color: '#0F172A',
+    color: THEME.colors.text,
   },
   roleTagContainer: {
     flexDirection: 'row',
@@ -312,12 +313,12 @@ const styles = StyleSheet.create({
   roleTagLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     letterSpacing: 0.5,
   },
   roleTagValueBadge: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#DBEAFE',
+    backgroundColor: THEME.colors.primarySubtle,
+    borderColor: THEME.colors.primaryBorder,
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 8,
@@ -325,7 +326,7 @@ const styles = StyleSheet.create({
   },
   roleTagStrong: { 
     fontWeight: '600', 
-    color: '#1E3A8A', 
+    color: THEME.colors.primaryDark, 
     textTransform: 'uppercase',
     fontSize: 11,
   },
@@ -333,14 +334,14 @@ const styles = StyleSheet.create({
     marginTop: 14, 
     marginBottom: 20, 
     fontSize: 14, 
-    color: '#475569', 
+    color: THEME.colors.textBody, 
     lineHeight: 21,
   },
   stepCard: { 
     borderRadius: 16, 
     padding: 16, 
     borderLeftWidth: 4,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.02,
     shadowRadius: 4,
@@ -370,7 +371,7 @@ const styles = StyleSheet.create({
   bulletText: { 
     flex: 1, 
     fontSize: 13, 
-    color: '#334155', 
+    color: THEME.colors.textBody, 
     lineHeight: 19,
   },
   arrowCol: { 
@@ -382,17 +383,17 @@ const styles = StyleSheet.create({
     marginBottom: 12, 
     fontSize: 13, 
     fontWeight: '700', 
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   legend: { 
-    backgroundColor: '#FFF', 
+    backgroundColor: THEME.colors.surface, 
     borderRadius: 16, 
     padding: 16, 
     borderWidth: 1, 
-    borderColor: '#E2E8F0',
-    shadowColor: '#000',
+    borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.03,
     shadowRadius: 8,
@@ -406,7 +407,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   legendCodeBadge: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: THEME.colors.background,
     borderRadius: 6,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -415,19 +416,19 @@ const styles = StyleSheet.create({
   legendCode: { 
     fontSize: 12, 
     fontWeight: '600', 
-    color: '#334155', 
+    color: THEME.colors.textBody, 
     fontFamily: 'monospace',
   },
   legendText: { 
     flex: 1, 
     fontSize: 13, 
-    color: '#475569', 
+    color: THEME.colors.textBody, 
     lineHeight: 18,
   },
   footer: { 
     marginTop: 24, 
     fontSize: 12, 
-    color: '#94A3B8', 
+    color: THEME.colors.textMuted, 
     textAlign: 'center', 
     fontStyle: 'italic',
     paddingHorizontal: 24,
@@ -435,28 +436,28 @@ const styles = StyleSheet.create({
   bottomBar: { 
     padding: 16, 
     borderTopWidth: 1, 
-    borderTopColor: '#E2E8F0', 
-    backgroundColor: '#FFF' 
+    borderTopColor: THEME.colors.border, 
+    backgroundColor: THEME.colors.surface 
   },
   primary: { 
-    backgroundColor: '#0B1930', 
+    backgroundColor: THEME.colors.surfaceDark, 
     borderRadius: 12, 
     paddingVertical: 14, 
     alignItems: 'center' 
   },
   primaryText: { 
-    color: '#FFF', 
+    color: THEME.colors.textInverse, 
     fontSize: 15, 
     fontWeight: '600' 
   },
   gatesCard: {
-    backgroundColor: '#FFF', 
+    backgroundColor: THEME.colors.surface, 
     borderRadius: 16, 
     padding: 16,
     borderWidth: 1, 
-    borderColor: '#E2E8F0', 
+    borderColor: THEME.colors.border, 
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.03,
     shadowRadius: 8,
@@ -464,7 +465,7 @@ const styles = StyleSheet.create({
   },
   gatesNote: {
     fontSize: 12, 
-    color: '#64748B', 
+    color: THEME.colors.textMuted, 
     textAlign: 'center', 
     marginTop: 10,
     lineHeight: 18, 
@@ -479,18 +480,18 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 14, 
     marginTop: 20,
-    backgroundColor: '#FFF', 
-    borderColor: '#E2E8F0',
+    backgroundColor: THEME.colors.surface, 
+    borderColor: THEME.colors.border,
     borderWidth: 1,
     borderRadius: 12,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.02,
     shadowRadius: 4,
     elevation: 1,
   },
   replayText: { 
-    color: '#0B1930', 
+    color: THEME.colors.text, 
     fontSize: 14, 
     fontWeight: '600' 
   },

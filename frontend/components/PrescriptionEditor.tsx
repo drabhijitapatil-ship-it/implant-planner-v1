@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -21,9 +22,9 @@ type RxFields = { prescribed_date?: string; diagnosis: string; allergies: string
 const todayIST = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
 
 const STATUS_META: Record<string, { label: string; bg: string; fg: string }> = {
-  draft: { label: 'Draft', bg: '#ECEFF1', fg: '#546E7A' },
-  pending: { label: 'Pending approval', bg: '#FFF3E0', fg: '#E65100' },
-  approved: { label: 'Approved', bg: '#E8F5E9', fg: '#2E7D32' },
+  draft: { label: 'Draft', bg: THEME.colors.surfaceMuted, fg: THEME.colors.textSecondary },
+  pending: { label: 'Pending approval', bg: THEME.colors.warningLight, fg: THEME.colors.warning },
+  approved: { label: 'Approved', bg: THEME.colors.successLight, fg: THEME.colors.success },
 };
 
 /**
@@ -185,14 +186,14 @@ export default function PrescriptionEditor({
   return (
     <View style={s.card} testID={preop ? 'preop-prescription-section' : 'prescription-section'} data-testid={preop ? 'preop-prescription-section' : 'prescription-section'}>
       <TouchableOpacity accessibilityRole="button" style={s.header} onPress={() => setOpen(o => !o)} activeOpacity={0.7} testID="rx-toggle">
-        <Ionicons name="medkit" size={20} color="#00897B" />
+        <Ionicons name="medkit" size={20} color={THEME.colors.teal} />
         <Text style={s.title}>{preop ? 'Pre-operative Prescription' : 'Prescription (Rx)'}</Text>
         {sm && (
           <View style={[s.statusPill, { backgroundColor: sm.bg }]} testID="rx-status-pill">
             <Text style={[s.statusTxt, { color: sm.fg }]}>{sm.label}</Text>
           </View>
         )}
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#64748B" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textMuted} />
       </TouchableOpacity>
 
       {!open ? (
@@ -210,7 +211,7 @@ export default function PrescriptionEditor({
           <Text style={s.fieldLabel}>Date</Text>
           {canEdit ? (
             <TextInput style={s.input} value={rxDate} onChangeText={setRxDate} placeholder="YYYY-MM-DD"
-              placeholderTextColor="#90A4AE" maxLength={10} testID="rx-preop-date" />
+              placeholderTextColor={THEME.colors.placeholder} maxLength={10} testID="rx-preop-date" />
           ) : <Text style={s.roView}>{rxDate}</Text>}
         </View>
       )}
@@ -221,11 +222,11 @@ export default function PrescriptionEditor({
           <Text style={s.emptyHint}>{preop ? 'Add the medication the patient should take before surgery.' : 'Optional — add post-surgical medication for this case.'}</Text>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
             <TouchableOpacity accessibilityRole="button" style={s.primaryBtn} onPress={applyTemplate} testID="rx-use-template-btn">
-              <Ionicons name="flash" size={14} color="#FFF" />
+              <Ionicons name="flash" size={14} color={THEME.colors.textInverse} />
               <Text style={s.primaryBtnTxt}>Use standard template</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={s.secondaryBtn} onPress={addDrug} testID="rx-add-drug-btn">
-              <Ionicons name="add" size={16} color="#00695C" />
+              <Ionicons name="add" size={16} color={THEME.colors.teal} />
               <Text style={s.secondaryBtnTxt}>Add drug</Text>
             </TouchableOpacity>
           </View>
@@ -239,14 +240,14 @@ export default function PrescriptionEditor({
             <Text style={s.fieldLabel}>Diagnosis</Text>
             {canEdit ? (
               <TextInput style={s.input} value={diagnosis} onChangeText={setDiagnosis}
-                placeholder="e.g. Missing 11 — implant placed" placeholderTextColor="#90A4AE" testID="rx-diagnosis" />
+                placeholder="e.g. Missing 11 — implant placed" placeholderTextColor={THEME.colors.placeholder} testID="rx-diagnosis" />
             ) : <Text style={s.roView}>{diagnosis || '—'}</Text>}
           </View>
           <View>
             <Text style={s.fieldLabel}>Known drug allergies</Text>
             {canEdit ? (
               <TextInput style={s.input} value={allergies} onChangeText={setAllergies}
-                placeholder="e.g. Penicillin, Sulfa — or 'None known'" placeholderTextColor="#90A4AE" testID="rx-allergies" />
+                placeholder="e.g. Penicillin, Sulfa — or 'None known'" placeholderTextColor={THEME.colors.placeholder} testID="rx-allergies" />
             ) : <Text style={s.roView}>{allergies || '—'}</Text>}
           </View>
         </View>
@@ -266,11 +267,11 @@ export default function PrescriptionEditor({
             <Text style={s.drugIdx}>{i + 1}</Text>
             {canEdit ? (
               <TextInput accessibilityLabel="Drug name" style={[s.input, { flex: 1 }]} value={d.name} onChangeText={v => updateDrug(i, 'name', v)}
-                placeholder="Drug name" placeholderTextColor="#90A4AE" testID={`rx-drug-name-${i}`} />
+                placeholder="Drug name" placeholderTextColor={THEME.colors.placeholder} testID={`rx-drug-name-${i}`} />
             ) : <Text style={[s.drugName, { flex: 1 }]}>{d.name}</Text>}
             {canEdit && (
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => removeDrug(i)} style={{ padding: 4 }} testID={`rx-remove-drug-${i}`}>
-                <Ionicons name="trash-outline" size={18} color="#C62828" />
+                <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
               </TouchableOpacity>
             )}
           </View>
@@ -280,11 +281,11 @@ export default function PrescriptionEditor({
               <View style={s.twoCol}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.miniLabel}>Strength</Text>
-                  <TextInput accessibilityLabel="Strength" style={s.input} value={d.strength} onChangeText={v => updateDrug(i, 'strength', v)} placeholder="625 mg" placeholderTextColor="#90A4AE" />
+                  <TextInput accessibilityLabel="Strength" style={s.input} value={d.strength} onChangeText={v => updateDrug(i, 'strength', v)} placeholder="625 mg" placeholderTextColor={THEME.colors.placeholder} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.miniLabel}>Dose</Text>
-                  <TextInput accessibilityLabel="Dose" style={s.input} value={d.dosage} onChangeText={v => updateDrug(i, 'dosage', v)} placeholder="1 tab" placeholderTextColor="#90A4AE" />
+                  <TextInput accessibilityLabel="Dose" style={s.input} value={d.dosage} onChangeText={v => updateDrug(i, 'dosage', v)} placeholder="1 tab" placeholderTextColor={THEME.colors.placeholder} />
                 </View>
               </View>
               <Text style={s.miniLabel}>Form</Text>
@@ -298,7 +299,7 @@ export default function PrescriptionEditor({
               <View style={s.twoCol}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.miniLabel}>Duration</Text>
-                  <TextInput accessibilityLabel="Duration" style={s.input} value={d.duration} onChangeText={v => updateDrug(i, 'duration', v)} placeholder="5 days" placeholderTextColor="#90A4AE" />
+                  <TextInput accessibilityLabel="Duration" style={s.input} value={d.duration} onChangeText={v => updateDrug(i, 'duration', v)} placeholder="5 days" placeholderTextColor={THEME.colors.placeholder} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.miniLabel}>Timing</Text>
@@ -308,7 +309,7 @@ export default function PrescriptionEditor({
                 </View>
               </View>
               <Text style={s.miniLabel}>Notes</Text>
-              <TextInput accessibilityLabel="Instructions" style={[s.input, { minHeight: 36 }]} value={d.notes} onChangeText={v => updateDrug(i, 'notes', v)} placeholder="Instructions" placeholderTextColor="#90A4AE" multiline />
+              <TextInput accessibilityLabel="Instructions" style={[s.input, { minHeight: 36 }]} value={d.notes} onChangeText={v => updateDrug(i, 'notes', v)} placeholder="Instructions" placeholderTextColor={THEME.colors.placeholder} multiline />
             </>
           ) : (
             <Text style={s.roDrugMeta}>
@@ -322,11 +323,11 @@ export default function PrescriptionEditor({
       {canEdit && drugs.length > 0 && (
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
           <TouchableOpacity accessibilityRole="button" style={s.secondaryBtn} onPress={addDrug} testID="rx-add-drug-btn-2">
-            <Ionicons name="add" size={16} color="#00695C" />
+            <Ionicons name="add" size={16} color={THEME.colors.teal} />
             <Text style={s.secondaryBtnTxt}>Add drug</Text>
           </TouchableOpacity>
           {!local && <TouchableOpacity accessibilityRole="button" style={s.primaryBtn} onPress={persist} disabled={saving} testID="rx-save-btn">
-            {saving ? <ActivityIndicator size="small" color="#FFF" /> : <Ionicons name="save" size={14} color="#FFF" />}
+            {saving ? <ActivityIndicator size="small" color={THEME.colors.textInverse} /> : <Ionicons name="save" size={14} color={THEME.colors.textInverse} />}
             <Text style={s.primaryBtnTxt}>Save prescription</Text>
           </TouchableOpacity>}
         </View>
@@ -338,7 +339,7 @@ export default function PrescriptionEditor({
           <Text style={s.fieldLabel}>{preop ? 'Pre-operative instructions' : 'Post-operative advice'}</Text>
           {canEdit ? (
             <TextInput style={[s.input, { minHeight: 56 }]} value={advice} onChangeText={setAdvice} multiline
-              placeholder={defaultAdvice} placeholderTextColor="#90A4AE" testID="rx-advice" />
+              placeholder={defaultAdvice} placeholderTextColor={THEME.colors.placeholder} testID="rx-advice" />
           ) : <Text style={s.roView}>{advice || defaultAdvice}</Text>}
         </View>
       )}
@@ -348,13 +349,13 @@ export default function PrescriptionEditor({
         <View style={s.sigSummary}>
           {creatorSig && (
             <View style={s.sigChip} testID="rx-creator-signed">
-              <Ionicons name="checkmark-circle" size={14} color="#2E7D32" />
+              <Ionicons name="checkmark-circle" size={14} color={THEME.colors.success} />
               <Text style={s.sigChipTxt}>Clinician: {creatorSig.signed_by_name}</Text>
             </View>
           )}
           {supervisorSig && (
             <View style={s.sigChip} testID="rx-supervisor-signed">
-              <Ionicons name="checkmark-circle" size={14} color="#2E7D32" />
+              <Ionicons name="checkmark-circle" size={14} color={THEME.colors.success} />
               <Text style={s.sigChipTxt}>Supervisor: {supervisorSig.signed_by_name}</Text>
             </View>
           )}
@@ -366,7 +367,7 @@ export default function PrescriptionEditor({
         <View style={{ marginTop: 10 }}>
           {!showPad ? (
             <TouchableOpacity accessibilityRole="button" style={s.signBtn} onPress={() => setShowPad(true)} testID="rx-open-sign-btn">
-              <Ionicons name="create" size={16} color="#FFF" />
+              <Ionicons name="create" size={16} color={THEME.colors.textInverse} />
               <Text style={s.signBtnTxt}>
                 {(signSlot === 'creator' ? creatorSig : supervisorSig) ? 'Re-sign' : 'Sign'} as {signSlot === 'supervisor' ? 'Supervisor' : 'Treating Clinician'}
               </Text>
@@ -385,7 +386,7 @@ export default function PrescriptionEditor({
                   <Text style={s.secondaryBtnTxt}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button" style={[s.primaryBtn, { flex: 1 }]} onPress={doSign} disabled={saving} testID="rx-confirm-sign-btn">
-                  <Ionicons name="checkmark" size={16} color="#FFF" />
+                  <Ionicons name="checkmark" size={16} color={THEME.colors.textInverse} />
                   <Text style={s.primaryBtnTxt}>Confirm signature</Text>
                 </TouchableOpacity>
               </View>
@@ -402,19 +403,19 @@ export default function PrescriptionEditor({
       {!local && <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
         {isFaculty && !approved && hasNamedDrugs && supervisorSig && (
           <TouchableOpacity accessibilityRole="button" style={s.approveBtn} onPress={doApprove} testID="rx-approve-btn">
-            <Ionicons name="shield-checkmark" size={14} color="#FFF" />
+            <Ionicons name="shield-checkmark" size={14} color={THEME.colors.textInverse} />
             <Text style={s.primaryBtnTxt}>Approve Rx</Text>
           </TouchableOpacity>
         )}
         {canReopenHelper(isFaculty, approved) && (
           <TouchableOpacity accessibilityRole="button" style={s.reopenBtn} onPress={doReopen} testID="rx-reopen-btn">
-            <Ionicons name="lock-open" size={14} color="#E65100" />
+            <Ionicons name="lock-open" size={14} color={THEME.colors.warning} />
             <Text style={s.reopenTxt}>Reopen</Text>
           </TouchableOpacity>
         )}
         {hasNamedDrugs && (
           <TouchableOpacity accessibilityRole="button" style={s.downloadBtn} onPress={() => downloadPrescriptionPdf(procedure.id, kind)} testID="rx-download-btn">
-            <Ionicons name="download" size={14} color="#1565C0" />
+            <Ionicons name="download" size={14} color={THEME.colors.primary} />
             <Text style={s.downloadTxt}>{approved ? 'Download PDF' : 'Preview PDF'}</Text>
           </TouchableOpacity>
         )}
@@ -431,44 +432,44 @@ export default function PrescriptionEditor({
 const canReopenHelper = (isFaculty: boolean, approved: boolean) => isFaculty && approved;
 
 const s = StyleSheet.create({
-  card: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginBottom: 16, borderLeftWidth: 4, borderLeftColor: '#00897B', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 3, elevation: 2 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, marginBottom: 16, borderLeftWidth: 4, borderLeftColor: THEME.colors.teal, shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 3, elevation: 2 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  collapsedLine: { fontSize: 12, color: '#64748B', marginTop: 6 },
-  title: { fontSize: 16, fontWeight: '700', color: '#00695C', flex: 1 },
+  collapsedLine: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 6 },
+  title: { fontSize: 16, fontWeight: '700', color: THEME.colors.teal, flex: 1 },
   statusPill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999 },
   statusTxt: { fontSize: 12, fontWeight: '700' },
-  patientLine: { fontSize: 12, color: '#546E7A', marginTop: 4, fontWeight: '600' },
+  patientLine: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 4, fontWeight: '600' },
   emptyCta: { marginTop: 10, gap: 8 },
-  emptyHint: { fontSize: 13, color: '#607D8B' },
-  fieldLabel: { fontSize: 12, fontWeight: '700', color: '#37474F', marginBottom: 4 },
-  miniLabel: { fontSize: 12, fontWeight: '600', color: '#78909C', marginTop: 6, marginBottom: 3 },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: '#1A1A2E', backgroundColor: '#FAFCFF' },
-  roView: { fontSize: 14, color: '#263238' },
+  emptyHint: { fontSize: 13, color: THEME.colors.textMuted },
+  fieldLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 4 },
+  miniLabel: { fontSize: 12, fontWeight: '600', color: THEME.colors.textMuted, marginTop: 6, marginBottom: 3 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: THEME.colors.text, backgroundColor: THEME.colors.surfaceSubtle },
+  roView: { fontSize: 14, color: THEME.colors.text },
   twoCol: { flexDirection: 'row', gap: 10 },
   chipRow: { flexDirection: 'row', gap: 6, paddingVertical: 2 },
-  chip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: '#B2DFDB', backgroundColor: '#F1F8F7' },
-  chipActive: { backgroundColor: '#00897B', borderColor: '#00897B' },
-  chipTxt: { fontSize: 12, color: '#00695C', fontWeight: '600' },
-  chipTxtActive: { color: '#FFF' },
-  drugCard: { borderWidth: 1, borderColor: '#E0F2F1', borderRadius: 10, padding: 10, marginTop: 8, backgroundColor: '#FBFEFE' },
-  drugIdx: { width: 20, fontSize: 14, fontWeight: '700', color: '#00897B' },
-  drugName: { fontSize: 15, fontWeight: '700', color: '#1A2332' },
-  roDrugMeta: { fontSize: 13, color: '#546E7A', marginTop: 4, marginLeft: 20 },
-  warnBox: { backgroundColor: '#FFF8E1', borderWidth: 1, borderColor: '#FFE082', borderRadius: 10, padding: 10, marginTop: 10, gap: 6 },
-  warnTxt: { fontSize: 12.5, color: '#8D6E00', fontWeight: '600' },
-  primaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#00897B', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center' },
-  primaryBtnTxt: { color: '#FFF', fontSize: 13, fontWeight: '700' },
-  secondaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#E0F2F1', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center' },
-  secondaryBtnTxt: { color: '#00695C', fontSize: 13, fontWeight: '700' },
-  signBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#1565C0', borderRadius: 10, paddingVertical: 11, justifyContent: 'center' },
-  signBtnTxt: { color: '#FFF', fontSize: 14, fontWeight: '700' },
+  chip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.tealBorder, backgroundColor: THEME.colors.background },
+  chipActive: { backgroundColor: THEME.colors.teal, borderColor: THEME.colors.teal },
+  chipTxt: { fontSize: 12, color: THEME.colors.teal, fontWeight: '600' },
+  chipTxtActive: { color: THEME.colors.textInverse },
+  drugCard: { borderWidth: 1, borderColor: THEME.colors.border, borderRadius: 10, padding: 10, marginTop: 8, backgroundColor: THEME.colors.surfaceSubtle },
+  drugIdx: { width: 20, fontSize: 14, fontWeight: '700', color: THEME.colors.teal },
+  drugName: { fontSize: 15, fontWeight: '700', color: THEME.colors.text },
+  roDrugMeta: { fontSize: 13, color: THEME.colors.textSecondary, marginTop: 4, marginLeft: 20 },
+  warnBox: { backgroundColor: THEME.colors.goldLight, borderWidth: 1, borderColor: THEME.colors.goldBorder, borderRadius: 10, padding: 10, marginTop: 10, gap: 6 },
+  warnTxt: { fontSize: 12.5, color: THEME.colors.gold, fontWeight: '600' },
+  primaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.teal, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center' },
+  primaryBtnTxt: { color: THEME.colors.textInverse, fontSize: 13, fontWeight: '700' },
+  secondaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: THEME.colors.tealLight, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center' },
+  secondaryBtnTxt: { color: THEME.colors.teal, fontSize: 13, fontWeight: '700' },
+  signBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.primary, borderRadius: 10, paddingVertical: 11, justifyContent: 'center' },
+  signBtnTxt: { color: THEME.colors.textInverse, fontSize: 14, fontWeight: '700' },
   sigSummary: { flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' },
-  sigChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#E8F5E9', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  sigChipTxt: { fontSize: 11.5, color: '#2E7D32', fontWeight: '700' },
-  approveBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#2E7D32', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
-  reopenBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF3E0', borderWidth: 1, borderColor: '#FFCC80', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
-  reopenTxt: { color: '#E65100', fontSize: 13, fontWeight: '700' },
-  downloadBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E3F2FD', borderWidth: 1, borderColor: '#90CAF9', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
-  downloadTxt: { color: '#1565C0', fontSize: 13, fontWeight: '700' },
-  lockedNote: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginTop: 8 },
+  sigChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: THEME.colors.successLight, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  sigChipTxt: { fontSize: 11.5, color: THEME.colors.success, fontWeight: '700' },
+  approveBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.success, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
+  reopenBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.warningLight, borderWidth: 1, borderColor: THEME.colors.warningBorder, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
+  reopenTxt: { color: THEME.colors.warning, fontSize: 13, fontWeight: '700' },
+  downloadBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.primaryLight, borderWidth: 1, borderColor: THEME.colors.primaryMuted, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
+  downloadTxt: { color: THEME.colors.primary, fontSize: 13, fontWeight: '700' },
+  lockedNote: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginTop: 8 },
 });

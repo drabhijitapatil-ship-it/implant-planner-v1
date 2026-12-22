@@ -4,6 +4,7 @@
  * approval actions (assigned faculty, combined rule when sup == in-charge)
  * and expandable read-only tabs for every appointment.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, Alert, Modal, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -19,10 +20,10 @@ const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seven
 const nextLabel = (n: number) => `${ORDINALS[n - 1] || `${n}th`} Follow up Appointment`;
 
 const STATUS_META: Record<string, { txt: string; bg: string; fg: string }> = {
-  pending_supervisor: { txt: 'Awaiting Supervisor', bg: '#FFF3E0', fg: '#E65100' },
-  pending_incharge: { txt: 'Awaiting In-Charge', bg: '#FFF3E0', fg: '#E65100' },
-  approved: { txt: 'Approved', bg: '#E8F5E9', fg: '#1B5E20' },
-  rejected: { txt: 'Returned for Revision', bg: '#FFEBEE', fg: '#B71C1C' },
+  pending_supervisor: { txt: 'Awaiting Supervisor', bg: THEME.colors.warningLight, fg: THEME.colors.warning },
+  pending_incharge: { txt: 'Awaiting In-Charge', bg: THEME.colors.warningLight, fg: THEME.colors.warning },
+  approved: { txt: 'Approved', bg: THEME.colors.successLight, fg: THEME.colors.successDark },
+  rejected: { txt: 'Returned for Revision', bg: THEME.colors.dangerLight, fg: THEME.colors.dangerDark },
 };
 
 const Row = ({ label, value }: { label: string; value?: any }) => {
@@ -208,7 +209,7 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
   return (
     <View style={st.section} data-testid="followup-section" testID="followup-section">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-        <Ionicons name="repeat" size={20} color="#00695C" />
+        <Ionicons name="repeat" size={20} color={THEME.colors.teal} />
         <Text style={st.title}>Phase 5 — Follow-up &amp; Maintenance</Text>
       </View>
 
@@ -226,15 +227,15 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
               <View style={[st.pill, { backgroundColor: meta.bg }]}>
                 <Text style={[st.pillTxt, { color: meta.fg }]}>{meta.txt}</Text>
               </View>
-              <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#90A4AE" />
+              <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
             {open && <FollowUpDetails fu={fu} procedure={procedure} />}
             {canApprove(fu) && (
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-                <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: '#1B5E20' }]} disabled={acting} onPress={() => doApprove(fu)} testID={`followup-approve-${fu.number}`}>
-                  {acting ? <ActivityIndicator color="#FFF" size="small" /> : <Text style={st.btnTxt}>{samePerson ? 'Approve (Supervisor & In-Charge)' : 'Approve'}</Text>}
+                <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: THEME.colors.successDark }]} disabled={acting} onPress={() => doApprove(fu)} testID={`followup-approve-${fu.number}`}>
+                  {acting ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : <Text style={st.btnTxt}>{samePerson ? 'Approve (Supervisor & In-Charge)' : 'Approve'}</Text>}
                 </TouchableOpacity>
-                <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: '#B71C1C' }]} disabled={acting} onPress={() => setRejectFor(fu.number)} testID={`followup-reject-${fu.number}`}>
+                <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: THEME.colors.dangerDark }]} disabled={acting} onPress={() => setRejectFor(fu.number)} testID={`followup-reject-${fu.number}`}>
                   <Text style={st.btnTxt}>Reject</Text>
                 </TouchableOpacity>
               </View>
@@ -249,7 +250,7 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
           onPress={() => router.push(`/procedures/followup/${procedure.id || procedure._id}?n=${nextNum}`)}
           data-testid="start-followup-btn" testID="start-followup-btn"
         >
-          <Ionicons name={canResubmit ? 'refresh' : 'add-circle'} size={18} color="#FFF" />
+          <Ionicons name={canResubmit ? 'refresh' : 'add-circle'} size={18} color={THEME.colors.textInverse} />
           <Text style={st.btnTxt}>
             {canResubmit ? `Revise & Resubmit ${nextLabel(nextNum)}` : `Start ${nextLabel(nextNum)}`}
           </Text>
@@ -260,15 +261,15 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
 <ToastHost />
         <View style={st.modalOverlay}>
           <View style={st.modalCard}>
-            <Text style={{ fontSize: 15, fontWeight: '800', color: '#1A1A2E', marginBottom: 10 }}>Return Follow-up for Revision</Text>
+            <Text style={{ fontSize: 15, fontWeight: '800', color: THEME.colors.text, marginBottom: 10 }}>Return Follow-up for Revision</Text>
             <TextInput accessibilityLabel="Return Follow-up for Revision" style={st.reasonInput} multiline placeholder="Reason for rejection..."
               value={rejectReason} onChangeText={setRejectReason} testID="followup-reject-reason" />
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-              <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: '#78909C' }]} onPress={() => setRejectFor(null)}>
+              <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: THEME.colors.iconMuted }]} onPress={() => setRejectFor(null)}>
                 <Text style={st.btnTxt}>Back</Text>
               </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: '#B71C1C' }]} disabled={acting} onPress={doReject} testID="followup-reject-confirm">
-                {acting ? <ActivityIndicator color="#FFF" size="small" /> : <Text style={st.btnTxt}>Confirm Reject</Text>}
+              <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: THEME.colors.dangerDark }]} disabled={acting} onPress={doReject} testID="followup-reject-confirm">
+                {acting ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : <Text style={st.btnTxt}>Confirm Reject</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -279,21 +280,21 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
 }
 
 const st = StyleSheet.create({
-  section: { backgroundColor: '#FFF', borderRadius: 12, padding: 16, marginTop: 16, borderWidth: 1, borderColor: '#B2DFDB' },
-  title: { fontSize: 16, fontWeight: '700', color: '#00695C', flex: 1 },
-  emptyTxt: { fontSize: 12.5, color: '#78909C', fontStyle: 'italic', marginBottom: 10 },
-  fuCard: { borderWidth: 1, borderColor: '#E0E7EE', borderRadius: 10, padding: 12, marginBottom: 10, backgroundColor: '#FAFCFD' },
+  section: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 16, marginTop: 16, borderWidth: 1, borderColor: THEME.colors.tealBorder },
+  title: { fontSize: 16, fontWeight: '700', color: THEME.colors.teal, flex: 1 },
+  emptyTxt: { fontSize: 12.5, color: THEME.colors.textMuted, fontStyle: 'italic', marginBottom: 10 },
+  fuCard: { borderWidth: 1, borderColor: THEME.colors.border, borderRadius: 10, padding: 12, marginBottom: 10, backgroundColor: THEME.colors.surfaceSubtle },
   fuHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  fuLabel: { flex: 1, fontSize: 13.5, fontWeight: '700', color: '#263238' },
+  fuLabel: { flex: 1, fontSize: 13.5, fontWeight: '700', color: THEME.colors.text },
   pill: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
   pillTxt: { fontSize: 11, fontWeight: '800' },
-  row: { flexDirection: 'row', paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: '#F0F4F7', gap: 8 },
-  rowLabel: { width: 150, fontSize: 12, color: '#78909C', fontWeight: '600' },
-  rowValue: { flex: 1, fontSize: 12, color: '#263238' },
+  row: { flexDirection: 'row', paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, gap: 8 },
+  rowLabel: { width: 150, fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600' },
+  rowValue: { flex: 1, fontSize: 12, color: THEME.colors.text },
   btn: { flex: 1, borderRadius: 10, paddingVertical: 12, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 },
-  btnTxt: { color: '#FFF', fontSize: 13, fontWeight: '800' },
-  startBtn: { flexDirection: 'row', gap: 8, backgroundColor: '#00695C', borderRadius: 10, paddingVertical: 13, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  btnTxt: { color: THEME.colors.textInverse, fontSize: 13, fontWeight: '800' },
+  startBtn: { flexDirection: 'row', gap: 8, backgroundColor: THEME.colors.teal, borderRadius: 10, paddingVertical: 13, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 24 },
-  modalCard: { backgroundColor: '#FFF', borderRadius: 14, padding: 16 },
-  reasonInput: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, padding: 10, fontSize: 13, color: '#263238', minHeight: 88, textAlignVertical: 'top' },
+  modalCard: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16 },
+  reasonInput: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 10, fontSize: 13, color: THEME.colors.text, minHeight: 88, textAlignVertical: 'top' },
 });

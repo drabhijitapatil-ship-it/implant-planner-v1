@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import { Redirect } from 'expo-router';
 import { HIDE_COMMERCE } from '../../utils/storePolicy';
 import React, { useState, useEffect, useMemo } from 'react';
@@ -226,11 +227,11 @@ function CollegeRegisterScreen() {
 
   if (step === 'departments') {
     return (
-      <LinearGradient colors={['#F4F9FD', '#EBF4FC', '#D6E9FA']} style={{ flex: 1 }}>
+      <LinearGradient colors={THEME.gradients.auth} style={{ flex: 1 }}>
         <SafeAreaView style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
             <View style={s.successIconWrap}>
-              <Ionicons name="checkmark-circle" size={64} color="#1565C0" />
+              <Ionicons name="checkmark-circle" size={64} color={THEME.colors.primary} />
             </View>
             <Text style={s.title}>Workspace Created!</Text>
             <Text style={s.subtitle}>
@@ -251,7 +252,7 @@ function CollegeRegisterScreen() {
                     <Ionicons
                       name={selected ? 'checkbox' : 'square-outline'}
                       size={22}
-                      color={selected ? '#1565C0' : '#90A4AE'}
+                      color={selected ? THEME.colors.primary : THEME.colors.iconMuted}
                     />
                     <Text style={s.deptRowTxt}>{name}</Text>
                   </TouchableOpacity>
@@ -266,7 +267,7 @@ function CollegeRegisterScreen() {
                 <Ionicons
                   name={otherEnabled ? 'checkbox' : 'square-outline'}
                   size={22}
-                  color={otherEnabled ? '#1565C0' : '#90A4AE'}
+                  color={otherEnabled ? THEME.colors.primary : THEME.colors.iconMuted}
                 />
                 <Text style={s.deptRowTxt}>Other</Text>
               </TouchableOpacity>
@@ -288,7 +289,7 @@ function CollegeRegisterScreen() {
                 data-testid="signup-create-departments"
               >
                 {creatingDepts
-                  ? <ActivityIndicator color="#FFF" />
+                  ? <ActivityIndicator color={THEME.colors.textInverse} />
                   : <Text style={s.submitTxt}>Create & Continue</Text>
                 }
               </TouchableOpacity>
@@ -308,7 +309,7 @@ function CollegeRegisterScreen() {
   }
 
   return (
-    <LinearGradient colors={['#F4F9FD', '#EBF4FC', '#D6E9FA']} style={{ flex: 1 }}>
+    <LinearGradient colors={THEME.gradients.auth} style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1 }}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -324,11 +325,11 @@ function CollegeRegisterScreen() {
           >
 
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={s.backBtn} onPress={() => router.back()}>
-              <Ionicons name="arrow-back" size={22} color="#1565C0" />
+              <Ionicons name="arrow-back" size={22} color={THEME.colors.primary} />
             </TouchableOpacity>
 
             <View style={s.headerRow}>
-              <Ionicons name="school" size={30} color="#1565C0" />
+              <Ionicons name="school" size={30} color={THEME.colors.primary} />
               <Text style={s.title}>Set Up College Workspace</Text>
             </View>
             <Text style={s.subtitle}>Create your dental college workspace on Implanr</Text>
@@ -341,7 +342,7 @@ function CollegeRegisterScreen() {
                   {logo ? (
                     <Image source={{ uri: logo }} style={s.logoImage} />
                   ) : (
-                    <Ionicons name="image-outline" size={26} color="#90A4AE" />
+                    <Ionicons name="image-outline" size={26} color={THEME.colors.iconMuted} />
                   )}
                 </TouchableOpacity>
                 <View style={{ flex: 1 }}>
@@ -352,7 +353,7 @@ function CollegeRegisterScreen() {
                 </View>
                 {logo && (
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setLogo(null)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                    <Ionicons name="close-circle" size={22} color="#B0BEC5" />
+                    <Ionicons name="close-circle" size={22} color={THEME.colors.iconMuted} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -372,7 +373,7 @@ function CollegeRegisterScreen() {
                   ) : (
                     <Text style={s.pickerPH}>Search college...</Text>
                   )}
-                  <Ionicons name={selectedCollege ? 'checkmark-circle' : 'search'} size={20} color={selectedCollege ? '#1565C0' : '#94A3B8'} />
+                  <Ionicons name={selectedCollege ? 'checkmark-circle' : 'search'} size={20} color={selectedCollege ? THEME.colors.primary : THEME.colors.iconMuted} />
                 </TouchableOpacity>
               ) : (
                 <View>
@@ -384,7 +385,7 @@ function CollegeRegisterScreen() {
                     autoCapitalize="words"
                   />
                   <TouchableOpacity accessibilityRole="button" style={s.switchBtn} onPress={() => { setUseManual(false); setManualCollegeName(''); }}>
-                    <Ionicons name="search" size={14} color="#1565C0" />
+                    <Ionicons name="search" size={14} color={THEME.colors.primary} />
                     <Text style={s.switchTxt}>Search from list instead</Text>
                   </TouchableOpacity>
                 </View>
@@ -395,14 +396,14 @@ function CollegeRegisterScreen() {
               <Text style={s.label}>State *</Text>
               <View style={[s.lockedRow, errors.state && s.inputErr]}>
                 {!useManual && selectedCollege ? (
-                  <Ionicons name="location" size={16} color="#1565C0" style={{ marginRight: 8 }} />
+                  <Ionicons name="location" size={16} color={THEME.colors.primary} style={{ marginRight: 8 }} />
                 ) : (
-                  <Ionicons name="location-outline" size={16} color="#90A4AE" style={{ marginRight: 8 }} />
+                  <Ionicons name="location-outline" size={16} color={THEME.colors.iconMuted} style={{ marginRight: 8 }} />
                 )}
                 <Text style={[s.lockedTxt, state ? s.lockedTxtFilled : null]}>{state || 'Auto-filled from college selection'}</Text>
                 {state && (
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" onPress={() => setState('')}>
-                    <Ionicons name="pencil-outline" size={16} color="#90A4AE" />
+                    <Ionicons name="pencil-outline" size={16} color={THEME.colors.iconMuted} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -421,13 +422,13 @@ function CollegeRegisterScreen() {
               <View style={s.labelRow}>
                 <Text style={s.label}>Implant Admin Name *</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => setInfoModal('incharge')}>
-                  <Ionicons name="information-circle-outline" size={19} color="#1565C0" />
+                  <Ionicons name="information-circle-outline" size={19} color={THEME.colors.primary} />
                 </TouchableOpacity>
               </View>
               <View style={s.prefixRow}>
                 <TouchableOpacity accessibilityRole="button" style={s.prefixBtn} onPress={() => setShowPrefixPicker(true)}>
                   <Text style={s.prefixTxt}>{prefix}</Text>
-                  <Ionicons name="chevron-down" size={14} color="#666" />
+                  <Ionicons name="chevron-down" size={14} color={THEME.colors.textSecondary} />
                 </TouchableOpacity>
                 <TextInput accessibilityLabel="Full name"
                   style={[s.nameInput, errors.inchargeName && s.inputErr]}
@@ -443,7 +444,7 @@ function CollegeRegisterScreen() {
               <View style={s.labelRow}>
                 <Text style={s.label}>Email *</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => setInfoModal('email')}>
-                  <Ionicons name="information-circle-outline" size={19} color="#1565C0" />
+                  <Ionicons name="information-circle-outline" size={19} color={THEME.colors.primary} />
                 </TouchableOpacity>
               </View>
               <OtpEmailField
@@ -459,7 +460,7 @@ function CollegeRegisterScreen() {
               <View style={s.labelRow}>
                 <Text style={s.label}>Number of People Using the App *</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => setInfoModal('users')}>
-                  <Ionicons name="information-circle-outline" size={19} color="#1565C0" />
+                  <Ionicons name="information-circle-outline" size={19} color={THEME.colors.primary} />
                 </TouchableOpacity>
               </View>
               <TextInput
@@ -483,7 +484,7 @@ function CollegeRegisterScreen() {
                   autoCapitalize="none"
                 />
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} onPress={() => setShowPassword(!showPassword)}>
-                  <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
+                  <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={THEME.colors.iconMuted} />
                 </TouchableOpacity>
               </View>
               {errors.password ? <Text style={s.err}>{errors.password}</Text> : null}
@@ -500,7 +501,7 @@ function CollegeRegisterScreen() {
                   autoCapitalize="none"
                 />
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel={showConfirm ? "Hide password" : "Show password"} onPress={() => setShowConfirm(!showConfirm)}>
-                  <Ionicons name={showConfirm ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
+                  <Ionicons name={showConfirm ? 'eye-off-outline' : 'eye-outline'} size={20} color={THEME.colors.iconMuted} />
                 </TouchableOpacity>
               </View>
               {errors.confirmPassword ? <Text style={s.err}>{errors.confirmPassword}</Text> : null}
@@ -510,7 +511,7 @@ function CollegeRegisterScreen() {
                 <Ionicons
                   name={termsAccepted ? 'checkbox' : 'square-outline'}
                   size={22}
-                  color={termsAccepted ? '#1565C0' : '#90A4AE'}
+                  color={termsAccepted ? THEME.colors.primary : THEME.colors.iconMuted}
                 />
                 <Text style={s.termsTxt}>
                   I agree to the{' '}
@@ -528,7 +529,7 @@ function CollegeRegisterScreen() {
                 disabled={loading}
               >
                 {loading
-                  ? <ActivityIndicator color="#FFF" />
+                  ? <ActivityIndicator color={THEME.colors.textInverse} />
                   : <Text style={s.submitTxt}>Create College Workspace</Text>
                 }
               </TouchableOpacity>
@@ -549,11 +550,11 @@ function CollegeRegisterScreen() {
             <View style={s.sheetHeader}>
               <Text style={s.sheetTitle}>Select Your College</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => { setShowCollegePicker(false); setCollegeSearch(''); }}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={THEME.colors.text} />
               </TouchableOpacity>
             </View>
             <View style={s.searchRow}>
-              <Ionicons name="search-outline" size={18} color="#90A4AE" style={{ marginRight: 8 }} />
+              <Ionicons name="search-outline" size={18} color={THEME.colors.iconMuted} style={{ marginRight: 8 }} />
               <TextInput accessibilityLabel="Type college or state name"
                 style={s.searchInput}
                 placeholder="Type college or state name..."
@@ -580,19 +581,19 @@ function CollegeRegisterScreen() {
                     <Text style={s.collegeMeta}>{item.state} • {item.type}</Text>
                   </View>
                   {selectedCollege?.name === item.name && (
-                    <Ionicons name="checkmark-circle" size={20} color="#1565C0" />
+                    <Ionicons name="checkmark-circle" size={20} color={THEME.colors.primary} />
                   )}
                 </TouchableOpacity>
               )}
               ListEmptyComponent={
                 <View style={s.emptyList}>
-                  <Ionicons name="search-outline" size={32} color="#CFD8DC" />
+                  <Ionicons name="search-outline" size={32} color={THEME.colors.borderStrong} />
                   <Text style={s.emptyTxt}>No colleges found</Text>
                 </View>
               }
               ListFooterComponent={
                 <TouchableOpacity accessibilityRole="button" style={s.manualBtn} onPress={handleManualEntry}>
-                  <Ionicons name="pencil-outline" size={16} color="#1565C0" />
+                  <Ionicons name="pencil-outline" size={16} color={THEME.colors.primary} />
                   <Text style={s.manualTxt}>My college is not in this list</Text>
                 </TouchableOpacity>
               }
@@ -624,7 +625,7 @@ function CollegeRegisterScreen() {
 <ToastHost />
         <Pressable accessible={false} style={s.centeredOverlay} onPress={() => setInfoModal(null)}>
           <View style={s.infoCard}>
-            <Ionicons name="information-circle" size={28} color="#1565C0" style={{ marginBottom: 8 }} />
+            <Ionicons name="information-circle" size={28} color={THEME.colors.primary} style={{ marginBottom: 8 }} />
             {infoModal === 'incharge' ? (
               <>
                 <Text style={s.infoTitle}>About Implant Admin</Text>
@@ -662,72 +663,72 @@ const s = StyleSheet.create({
   scroll: { padding: 20, paddingBottom: 48 },
   backBtn: { marginBottom: 14 },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
-  title: { fontSize: 21, fontWeight: '700', color: '#1A1A2E', flex: 1 },
-  subtitle: { fontSize: 13, color: '#546E7A', marginBottom: 20 },
-  card: { backgroundColor: '#FFF', borderRadius: 16, padding: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
-  label: { fontSize: 13, fontWeight: '600', color: '#37474F', marginBottom: 6, marginTop: 14 },
-  optional: { fontWeight: '400', color: '#90A4AE' },
+  title: { fontSize: 21, fontWeight: '700', color: THEME.colors.text, flex: 1 },
+  subtitle: { fontSize: 13, color: THEME.colors.textSecondary, marginBottom: 20 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 16, padding: 20, shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody, marginBottom: 6, marginTop: 14 },
+  optional: { fontWeight: '400', color: THEME.colors.textMuted },
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  logoCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#F5F5F5', borderWidth: 1.5, borderColor: '#E0E0E0', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
+  logoCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: THEME.colors.background, borderWidth: 1.5, borderColor: THEME.colors.border, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
   logoImage: { width: 56, height: 56, borderRadius: 28 },
-  logoTitle: { fontSize: 13, fontWeight: '600', color: '#37474F' },
-  logoAction: { fontSize: 13, color: '#1565C0', fontWeight: '600', marginTop: 3 },
+  logoTitle: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody },
+  logoAction: { fontSize: 13, color: THEME.colors.primary, fontWeight: '600', marginTop: 3 },
   labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 6 },
-  input: { borderWidth: 1.5, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: '#1A1A2E', backgroundColor: '#FAFAFA' },
-  inputErr: { borderColor: '#FF3B30' },
-  err: { fontSize: 12, color: '#FF3B30', marginTop: 3 },
-  picker: { borderWidth: 1.5, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#FAFAFA', minHeight: 48 },
-  pickerVal: { fontSize: 15, color: '#1A1A2E', flex: 1, marginRight: 8 },
-  pickerSub: { fontSize: 12, color: '#78909C', marginTop: 2 },
-  pickerPH: { fontSize: 15, color: '#94A3B8', flex: 1 },
+  input: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: THEME.colors.text, backgroundColor: THEME.colors.surfaceSubtle },
+  inputErr: { borderColor: THEME.colors.danger },
+  err: { fontSize: 12, color: THEME.colors.danger, marginTop: 3 },
+  picker: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: THEME.colors.surfaceSubtle, minHeight: 48 },
+  pickerVal: { fontSize: 15, color: THEME.colors.text, flex: 1, marginRight: 8 },
+  pickerSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  pickerPH: { fontSize: 15, color: THEME.colors.textMuted, flex: 1 },
   switchBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
-  switchTxt: { fontSize: 13, color: '#1565C0' },
-  lockedRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F5F5F5', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1.5, borderColor: '#E0E0E0' },
-  lockedTxt: { flex: 1, fontSize: 14, color: '#94A3B8' },
-  lockedTxtFilled: { color: '#1A1A2E', fontWeight: '500' },
+  switchTxt: { fontSize: 13, color: THEME.colors.primary },
+  lockedRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.background, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1.5, borderColor: THEME.colors.border },
+  lockedTxt: { flex: 1, fontSize: 14, color: THEME.colors.textMuted },
+  lockedTxtFilled: { color: THEME.colors.text, fontWeight: '500' },
   prefixRow: { flexDirection: 'row', gap: 8 },
-  prefixBtn: { borderWidth: 1.5, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FAFAFA' },
-  prefixTxt: { fontSize: 15, color: '#1A1A2E', fontWeight: '600' },
-  nameInput: { flex: 1, borderWidth: 1.5, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: '#1A1A2E', backgroundColor: '#FAFAFA' },
-  pwRow: { borderWidth: 1.5, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 3, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FAFAFA' },
-  pwInput: { flex: 1, fontSize: 15, color: '#1A1A2E', paddingVertical: 8 },
+  prefixBtn: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: THEME.colors.surfaceSubtle },
+  prefixTxt: { fontSize: 15, color: THEME.colors.text, fontWeight: '600' },
+  nameInput: { flex: 1, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: THEME.colors.text, backgroundColor: THEME.colors.surfaceSubtle },
+  pwRow: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 3, flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.surfaceSubtle },
+  pwInput: { flex: 1, fontSize: 15, color: THEME.colors.text, paddingVertical: 8 },
   termsRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 18 },
-  termsTxt: { flex: 1, fontSize: 13, color: '#546E7A', lineHeight: 20 },
-  link: { color: '#1565C0', fontWeight: '600' },
-  submitBtn: { backgroundColor: '#1565C0', borderRadius: 12, paddingVertical: 15, alignItems: 'center', marginTop: 20 },
+  termsTxt: { flex: 1, fontSize: 13, color: THEME.colors.textSecondary, lineHeight: 20 },
+  link: { color: THEME.colors.primary, fontWeight: '600' },
+  submitBtn: { backgroundColor: THEME.colors.primary, borderRadius: 12, paddingVertical: 15, alignItems: 'center', marginTop: 20 },
   btnDisabled: { opacity: 0.6 },
-  submitTxt: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  submitTxt: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: '700' },
   loginLink: { alignItems: 'center', marginTop: 16 },
-  loginLinkTxt: { color: '#1565C0', fontSize: 14 },
+  loginLinkTxt: { color: THEME.colors.primary, fontSize: 14 },
   sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '90%', minHeight: '60%' },
-  sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
-  sheetTitle: { fontSize: 17, fontWeight: '700', color: '#1A1A2E' },
-  searchRow: { flexDirection: 'row', alignItems: 'center', margin: 12, backgroundColor: '#F5F7FA', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: '#E8ECF0' },
-  searchInput: { flex: 1, fontSize: 15, color: '#1A1A2E' },
-  collegeItem: { paddingHorizontal: 16, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: '#F5F5F5', flexDirection: 'row', alignItems: 'center', gap: 8 },
-  collegeItemSel: { backgroundColor: '#E3F2FD' },
-  collegeName: { fontSize: 14, color: '#1A1A2E', fontWeight: '500', lineHeight: 20 },
-  collegeNameSel: { color: '#1565C0', fontWeight: '700' },
-  collegeMeta: { fontSize: 12, color: '#78909C', marginTop: 2 },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '90%', minHeight: '60%' },
+  sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  sheetTitle: { fontSize: 17, fontWeight: '700', color: THEME.colors.text },
+  searchRow: { flexDirection: 'row', alignItems: 'center', margin: 12, backgroundColor: THEME.colors.background, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: THEME.colors.border },
+  searchInput: { flex: 1, fontSize: 15, color: THEME.colors.text },
+  collegeItem: { paddingHorizontal: 16, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  collegeItemSel: { backgroundColor: THEME.colors.primaryLight },
+  collegeName: { fontSize: 14, color: THEME.colors.text, fontWeight: '500', lineHeight: 20 },
+  collegeNameSel: { color: THEME.colors.primary, fontWeight: '700' },
+  collegeMeta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   emptyList: { alignItems: 'center', paddingVertical: 40 },
-  emptyTxt: { marginTop: 8, fontSize: 14, color: '#90A4AE' },
-  manualBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 16, margin: 12, borderRadius: 10, borderWidth: 1.5, borderColor: '#1565C0', borderStyle: 'dashed', justifyContent: 'center' },
-  manualTxt: { color: '#1565C0', fontSize: 14, fontWeight: '600' },
+  emptyTxt: { marginTop: 8, fontSize: 14, color: THEME.colors.textMuted },
+  manualBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 16, margin: 12, borderRadius: 10, borderWidth: 1.5, borderColor: THEME.colors.primary, borderStyle: 'dashed', justifyContent: 'center' },
+  manualTxt: { color: THEME.colors.primary, fontSize: 14, fontWeight: '600' },
   centeredOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center' },
-  prefixSheet: { backgroundColor: '#FFF', borderRadius: 14, padding: 8, minWidth: 150 },
+  prefixSheet: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 8, minWidth: 150 },
   prefixItem: { paddingHorizontal: 20, paddingVertical: 12, borderRadius: 8 },
-  prefixItemSel: { backgroundColor: '#E3F2FD' },
-  prefixItemTxt: { fontSize: 15, color: '#37474F' },
-  prefixItemTxtSel: { color: '#1565C0', fontWeight: '700' },
-  infoCard: { backgroundColor: '#FFF', borderRadius: 16, margin: 30, padding: 24, alignItems: 'center', maxWidth: 340 },
-  infoTitle: { fontSize: 17, fontWeight: '700', color: '#1A1A2E', marginBottom: 10, textAlign: 'center' },
-  infoBody: { fontSize: 14, color: '#546E7A', textAlign: 'center', lineHeight: 22 },
-  infoCloseBtn: { marginTop: 18, backgroundColor: '#1565C0', borderRadius: 10, paddingHorizontal: 28, paddingVertical: 10 },
-  infoCloseTxt: { color: '#FFF', fontWeight: '700', fontSize: 14 },
-  successIconWrap: { width: 100, height: 100, borderRadius: 50, backgroundColor: '#E3F2FD', justifyContent: 'center', alignItems: 'center', marginBottom: 20, alignSelf: 'center' },
+  prefixItemSel: { backgroundColor: THEME.colors.primaryLight },
+  prefixItemTxt: { fontSize: 15, color: THEME.colors.textBody },
+  prefixItemTxtSel: { color: THEME.colors.primary, fontWeight: '700' },
+  infoCard: { backgroundColor: THEME.colors.surface, borderRadius: 16, margin: 30, padding: 24, alignItems: 'center', maxWidth: 340 },
+  infoTitle: { fontSize: 17, fontWeight: '700', color: THEME.colors.text, marginBottom: 10, textAlign: 'center' },
+  infoBody: { fontSize: 14, color: THEME.colors.textSecondary, textAlign: 'center', lineHeight: 22 },
+  infoCloseBtn: { marginTop: 18, backgroundColor: THEME.colors.primary, borderRadius: 10, paddingHorizontal: 28, paddingVertical: 10 },
+  infoCloseTxt: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 14 },
+  successIconWrap: { width: 100, height: 100, borderRadius: 50, backgroundColor: THEME.colors.primaryLight, justifyContent: 'center', alignItems: 'center', marginBottom: 20, alignSelf: 'center' },
   deptRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
-  deptRowTxt: { fontSize: 15, color: '#1A1A2E' },
+  deptRowTxt: { fontSize: 15, color: THEME.colors.text },
 });
 
 // iOS: no self-service signup / plans in the app (see utils/storePolicy).

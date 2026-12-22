@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -951,16 +952,16 @@ export default function Phase4Step1Screen() {
   ) => (
     <View style={s.field}>
       <Text style={s.label}>
-        {label} {required && <Text style={{ color: "#DC3545" }}>*</Text>}
+        {label} {required && <Text style={{ color: THEME.colors.danger }}>*</Text>}
       </Text>
       <TouchableOpacity accessibilityRole="button" style={s.dropdown} onPress={() => setOpen(!open)}>
-        <Text style={[s.dropdownText, !value && { color: "#999" }]}>
+        <Text style={[s.dropdownText, !value && { color: THEME.colors.textMuted }]}>
           {value || `Select...`}
         </Text>
         <Ionicons
           name={open ? "chevron-up" : "chevron-down"}
           size={18}
-          color="#666"
+          color={THEME.colors.textSecondary}
         />
       </TouchableOpacity>
       {open && (
@@ -977,7 +978,7 @@ export default function Phase4Step1Screen() {
               <Text
                 style={[
                   s.ddItemText,
-                  value === opt && { color: "#1A73E8", fontWeight: "700" },
+                  value === opt && { color: THEME.colors.primary, fontWeight: "700" },
                 ]}
               >
                 {opt}
@@ -1006,26 +1007,26 @@ export default function Phase4Step1Screen() {
           {/* ── Final Prosthesis Selection ── */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="construct-outline" size={20} color="#6A1B9A" />
+              <Ionicons name="construct-outline" size={20} color={THEME.colors.purple} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Final Prosthesis Selection</Text>
             </View>
             {procedure && (
               <View
                 style={{
                   alignItems: "center",
-                  backgroundColor: "#E3F2FD",
+                  backgroundColor: THEME.colors.primaryLight,
                   borderRadius: 10,
                   paddingVertical: 10,
                   paddingHorizontal: 14,
                   marginVertical: 10,
                   borderWidth: 1.5,
-                  borderColor: "#90CAF9",
+                  borderColor: THEME.colors.primaryMuted,
                 }}
               >
                 <Text
                   style={{
                     fontSize: 12,
-                    color: "#1976D2",
+                    color: THEME.colors.primary,
                     fontWeight: "600",
                     letterSpacing: 0.5,
                     marginBottom: 2,
@@ -1036,7 +1037,7 @@ export default function Phase4Step1Screen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: "#0D47A1",
+                    color: THEME.colors.primaryDark,
                     fontWeight: "800",
                     textAlign: "center",
                   }}
@@ -1055,7 +1056,7 @@ export default function Phase4Step1Screen() {
                   style={[
                     s.helperText,
                     {
-                      color: "#1565C0",
+                      color: THEME.colors.primary,
                       fontWeight: "600",
                       fontStyle: "normal",
                       marginBottom: 8,
@@ -1073,19 +1074,19 @@ export default function Phase4Step1Screen() {
                     <View
                       key={idx}
                       style={{
-                        backgroundColor: "#F8F9FE",
+                        backgroundColor: THEME.colors.surfaceSubtle,
                         borderRadius: 10,
                         padding: 12,
                         marginBottom: 12,
                         borderWidth: 1,
-                        borderColor: "#E0E7EE",
+                        borderColor: THEME.colors.border,
                       }}
                     >
                       <Text
                         style={{
                           fontSize: 14,
                           fontWeight: "700",
-                          color: "#6A1B9A",
+                          color: THEME.colors.purple,
                           marginBottom: 8,
                         }}
                       >
@@ -1098,7 +1099,7 @@ export default function Phase4Step1Screen() {
                       <View style={s.field}>
                         <Text style={s.label}>
                           Prosthesis Type{" "}
-                          <Text style={{ color: "#DC3545" }}>*</Text>
+                          <Text style={{ color: THEME.colors.danger }}>*</Text>
                         </Text>
                         <TouchableOpacity accessibilityRole="button"
                           style={s.dropdown}
@@ -1123,7 +1124,7 @@ export default function Phase4Step1Screen() {
                           <Text
                             style={[
                               s.dropdownText,
-                              !plan.prosthesis && { color: "#999" },
+                              !plan.prosthesis && { color: THEME.colors.textMuted },
                             ]}
                           >
                             {plan.prosthesis || "Select..."}
@@ -1135,7 +1136,7 @@ export default function Phase4Step1Screen() {
                                 : "chevron-down"
                             }
                             size={18}
-                            color="#666"
+                            color={THEME.colors.textSecondary}
                           />
                         </TouchableOpacity>
                         {plan.openProsthesis && (
@@ -1166,7 +1167,7 @@ export default function Phase4Step1Screen() {
                                   style={[
                                     s.ddItemText,
                                     plan.prosthesis === opt && {
-                                      color: "#1A73E8",
+                                      color: THEME.colors.primary,
                                       fontWeight: "700",
                                     },
                                   ]}
@@ -1184,7 +1185,7 @@ export default function Phase4Step1Screen() {
                         <View style={s.field}>
                           <Text style={s.label}>
                             Prosthetic Material{" "}
-                            <Text style={{ color: "#DC3545" }}>*</Text>
+                            <Text style={{ color: THEME.colors.danger }}>*</Text>
                           </Text>
                           <TouchableOpacity accessibilityRole="button"
                             style={s.dropdown}
@@ -1209,7 +1210,7 @@ export default function Phase4Step1Screen() {
                             <Text
                               style={[
                                 s.dropdownText,
-                                !plan.material && { color: "#999" },
+                                !plan.material && { color: THEME.colors.textMuted },
                               ]}
                             >
                               {plan.material || "Select..."}
@@ -1221,7 +1222,7 @@ export default function Phase4Step1Screen() {
                                   : "chevron-down"
                               }
                               size={18}
-                              color="#666"
+                              color={THEME.colors.textSecondary}
                             />
                           </TouchableOpacity>
                           {plan.openMaterial && (
@@ -1251,7 +1252,7 @@ export default function Phase4Step1Screen() {
                                     style={[
                                       s.ddItemText,
                                       plan.material === opt && {
-                                        color: "#1A73E8",
+                                        color: THEME.colors.primary,
                                         fontWeight: "700",
                                       },
                                     ]}
@@ -1522,9 +1523,9 @@ export default function Phase4Step1Screen() {
           {/* ── Payment & Components ── */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="card-outline" size={20} color="#1565C0" />
+              <Ionicons name="card-outline" size={20} color={THEME.colors.primary} />
               <Text accessibilityRole="header" style={s.sectionTitle}>
-                Payment & Components <Text style={{ color: "#DC3545" }}>*</Text>
+                Payment & Components <Text style={{ color: THEME.colors.danger }}>*</Text>
               </Text>
             </View>
             <View style={s.checkRow}>
@@ -1541,20 +1542,20 @@ export default function Phase4Step1Screen() {
                         paddingVertical: 8,
                         borderRadius: 8,
                         borderWidth: 1.5,
-                        borderColor: "#D0DCE8",
-                        backgroundColor: "#F8FAFC",
+                        borderColor: THEME.colors.borderStrong,
+                        backgroundColor: THEME.colors.surfaceSubtle,
                         minWidth: 50,
                         alignItems: "center" as const,
                       },
                       paymentComplete === true &&
                         opt === "Yes" && {
-                          borderColor: "#4CAF50",
-                          backgroundColor: "#4CAF50",
+                          borderColor: THEME.colors.success,
+                          backgroundColor: THEME.colors.success,
                         },
                       paymentComplete === false &&
                         opt === "No" && {
-                          borderColor: "#F44336",
-                          backgroundColor: "#F44336",
+                          borderColor: THEME.colors.danger,
+                          backgroundColor: THEME.colors.danger,
                         },
                     ]}
                     onPress={() => setPaymentComplete(opt === "Yes")}
@@ -1563,12 +1564,12 @@ export default function Phase4Step1Screen() {
                       style={[
                         {
                           fontSize: 13,
-                          color: "#666",
+                          color: THEME.colors.textSecondary,
                           fontWeight: "600" as const,
                         },
                         (paymentComplete === true && opt === "Yes") ||
                         (paymentComplete === false && opt === "No")
-                          ? { color: "#FFF" }
+                          ? { color: THEME.colors.textInverse }
                           : {},
                       ]}
                     >
@@ -1592,20 +1593,20 @@ export default function Phase4Step1Screen() {
                         paddingVertical: 8,
                         borderRadius: 8,
                         borderWidth: 1.5,
-                        borderColor: "#D0DCE8",
-                        backgroundColor: "#F8FAFC",
+                        borderColor: THEME.colors.borderStrong,
+                        backgroundColor: THEME.colors.surfaceSubtle,
                         minWidth: 50,
                         alignItems: "center" as const,
                       },
                       componentsAvailable === true &&
                         opt === "Yes" && {
-                          borderColor: "#4CAF50",
-                          backgroundColor: "#4CAF50",
+                          borderColor: THEME.colors.success,
+                          backgroundColor: THEME.colors.success,
                         },
                       componentsAvailable === false &&
                         opt === "No" && {
-                          borderColor: "#F44336",
-                          backgroundColor: "#F44336",
+                          borderColor: THEME.colors.danger,
+                          backgroundColor: THEME.colors.danger,
                         },
                     ]}
                     onPress={() => setComponentsAvailable(opt === "Yes")}
@@ -1614,12 +1615,12 @@ export default function Phase4Step1Screen() {
                       style={[
                         {
                           fontSize: 13,
-                          color: "#666",
+                          color: THEME.colors.textSecondary,
                           fontWeight: "600" as const,
                         },
                         (componentsAvailable === true && opt === "Yes") ||
                         (componentsAvailable === false && opt === "No")
-                          ? { color: "#FFF" }
+                          ? { color: THEME.colors.textInverse }
                           : {},
                       ]}
                     >
@@ -1634,11 +1635,11 @@ export default function Phase4Step1Screen() {
           {/* ── Impressions ── */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="scan-outline" size={20} color="#E65100" />
+              <Ionicons name="scan-outline" size={20} color={THEME.colors.warning} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Impressions</Text>
             </View>
             <Text style={s.label}>
-              Select Impression Type <Text style={{ color: "#DC3545" }}>*</Text>
+              Select Impression Type <Text style={{ color: THEME.colors.danger }}>*</Text>
             </Text>
             <View style={{ gap: 10 }}>
               {[
@@ -1684,13 +1685,13 @@ export default function Phase4Step1Screen() {
                   <Ionicons
                     name={opt.icon as any}
                     size={24}
-                    color={impressionType === opt.id ? "#1A73E8" : "#999"}
+                    color={impressionType === opt.id ? THEME.colors.primary : THEME.colors.textMuted}
                   />
                   <Text
                     style={[
                       s.impressionLabel,
                       impressionType === opt.id && {
-                        color: "#1A73E8",
+                        color: THEME.colors.primary,
                         fontWeight: "700",
                       },
                     ]}
@@ -1701,7 +1702,7 @@ export default function Phase4Step1Screen() {
                     <Ionicons
                       name="checkmark-circle"
                       size={22}
-                      color="#1A73E8"
+                      color={THEME.colors.primary}
                     />
                   )}
                 </TouchableOpacity>
@@ -1714,12 +1715,12 @@ export default function Phase4Step1Screen() {
                     marginTop: 4,
                     paddingLeft: 10,
                     borderLeftWidth: 3,
-                    borderLeftColor: "#FFB74D",
+                    borderLeftColor: THEME.colors.warningBorder,
                   }}
                   testID="conventional-tray-options"
                 >
                   <Text style={[s.label, { marginTop: 8 }]}>
-                    Tray Technique <Text style={{ color: "#DC3545" }}>*</Text>
+                    Tray Technique <Text style={{ color: THEME.colors.danger }}>*</Text>
                   </Text>
                   {[
                     {
@@ -1752,13 +1753,13 @@ export default function Phase4Step1Screen() {
                               : "lock-closed-outline"
                           }
                           size={22}
-                          color={active ? "#1A73E8" : "#999"}
+                          color={active ? THEME.colors.primary : THEME.colors.textMuted}
                         />
                         <View style={{ flex: 1, marginLeft: 10 }}>
                           <Text
                             style={[
                               s.impressionLabel,
-                              active && { color: "#1A73E8", fontWeight: "700" },
+                              active && { color: THEME.colors.primary, fontWeight: "700" },
                               { marginLeft: 0 },
                             ]}
                           >
@@ -1767,7 +1768,7 @@ export default function Phase4Step1Screen() {
                           <Text
                             style={{
                               fontSize: 12,
-                              color: "#78909C",
+                              color: THEME.colors.textMuted,
                               marginTop: 2,
                             }}
                           >
@@ -1778,7 +1779,7 @@ export default function Phase4Step1Screen() {
                           <Ionicons
                             name="checkmark-circle"
                             size={20}
-                            color="#1A73E8"
+                            color={THEME.colors.primary}
                           />
                         )}
                       </TouchableOpacity>
@@ -1793,7 +1794,7 @@ export default function Phase4Step1Screen() {
                     >
                       <Text style={[s.label, { marginTop: 0 }]}>
                         Impression Material Used{" "}
-                        <Text style={{ color: "#DC3545" }}>*</Text>
+                        <Text style={{ color: THEME.colors.danger }}>*</Text>
                       </Text>
                       {IMPRESSION_MATERIAL_GROUPS.map((group) => (
                         <View key={group.family} style={{ marginTop: 8 }}>
@@ -1801,7 +1802,7 @@ export default function Phase4Step1Screen() {
                             style={{
                               fontSize: 12,
                               fontWeight: "700",
-                              color: "#78909C",
+                              color: THEME.colors.textMuted,
                               textTransform: "uppercase",
                               letterSpacing: 0.5,
                               marginBottom: 4,
@@ -1828,14 +1829,14 @@ export default function Phase4Step1Screen() {
                                 <Ionicons
                                   name="flask-outline"
                                   size={18}
-                                  color={active ? "#1A73E8" : "#999"}
+                                  color={active ? THEME.colors.primary : THEME.colors.textMuted}
                                 />
                                 <Text
                                   style={[
                                     s.impressionLabel,
                                     { fontSize: 13 },
                                     active && {
-                                      color: "#1A73E8",
+                                      color: THEME.colors.primary,
                                       fontWeight: "700",
                                     },
                                   ]}
@@ -1846,7 +1847,7 @@ export default function Phase4Step1Screen() {
                                   <Ionicons
                                     name="checkmark-circle"
                                     size={18}
-                                    color="#1A73E8"
+                                    color={THEME.colors.primary}
                                   />
                                 )}
                               </TouchableOpacity>
@@ -1868,7 +1869,7 @@ export default function Phase4Step1Screen() {
                           name="create-outline"
                           size={18}
                           color={
-                            impressionMaterial === "Other" ? "#1A73E8" : "#999"
+                            impressionMaterial === "Other" ? THEME.colors.primary : THEME.colors.textMuted
                           }
                         />
                         <Text
@@ -1876,7 +1877,7 @@ export default function Phase4Step1Screen() {
                             s.impressionLabel,
                             { fontSize: 13 },
                             impressionMaterial === "Other" && {
-                              color: "#1A73E8",
+                              color: THEME.colors.primary,
                               fontWeight: "700",
                             },
                           ]}
@@ -1887,7 +1888,7 @@ export default function Phase4Step1Screen() {
                           <Ionicons
                             name="checkmark-circle"
                             size={18}
-                            color="#1A73E8"
+                            color={THEME.colors.primary}
                           />
                         )}
                       </TouchableOpacity>
@@ -1897,12 +1898,12 @@ export default function Phase4Step1Screen() {
                             s.input,
                             {
                               marginTop: 8,
-                              borderColor: "#FFB74D",
-                              backgroundColor: "#FFF8E1",
+                              borderColor: THEME.colors.warningBorder,
+                              backgroundColor: THEME.colors.goldLight,
                             },
                           ]}
                           placeholder="Describe the impression material"
-                          placeholderTextColor="#999"
+                          placeholderTextColor={THEME.colors.placeholder}
                           value={impressionMaterialOther}
                           onChangeText={setImpressionMaterialOther}
                           testID="impression-material-other-input"
@@ -1920,13 +1921,13 @@ export default function Phase4Step1Screen() {
                     marginTop: 4,
                     paddingLeft: 10,
                     borderLeftWidth: 3,
-                    borderLeftColor: "#4CAF50",
+                    borderLeftColor: THEME.colors.success,
                   }}
                   testID="intraoral-scan-options"
                 >
                   <Text style={[s.label, { marginTop: 8 }]}>
                     Intraoral Scanner Used{" "}
-                    <Text style={{ color: "#DC3545" }}>*</Text>
+                    <Text style={{ color: THEME.colors.danger }}>*</Text>
                   </Text>
                   <ScannerPicker value={scanner} onChange={setScanner} />
 
@@ -1968,11 +1969,11 @@ export default function Phase4Step1Screen() {
                     >
                       <Text style={[s.label, { marginTop: 0 }]}>
                         {group.label}{" "}
-                        <Text style={{ color: "#DC3545" }}>*</Text>{" "}
+                        <Text style={{ color: THEME.colors.danger }}>*</Text>{" "}
                         <Text
                           style={{
                             fontSize: 12,
-                            color: "#78909C",
+                            color: THEME.colors.textMuted,
                             fontWeight: "500",
                           }}
                         >
@@ -2004,8 +2005,8 @@ export default function Phase4Step1Screen() {
                                 borderRadius: 20,
                                 minHeight: 40,
                                 borderWidth: 1.5,
-                                borderColor: active ? "#2E7D32" : "#CFD8DC",
-                                backgroundColor: active ? "#E8F5E9" : "#FFF",
+                                borderColor: active ? THEME.colors.success : THEME.colors.borderStrong,
+                                backgroundColor: active ? THEME.colors.successLight : THEME.colors.surface,
                               }}
                               testID={`intraoral-${group.field}-${opt.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase()}`}
                             >
@@ -2020,12 +2021,12 @@ export default function Phase4Step1Screen() {
                                       : "radio-button-off"
                                 }
                                 size={16}
-                                color={active ? "#2E7D32" : "#78909C"}
+                                color={active ? THEME.colors.success : THEME.colors.textMuted}
                               />
                               <Text
                                 style={{
                                   fontSize: 13,
-                                  color: active ? "#1B5E20" : "#37474F",
+                                  color: active ? THEME.colors.successDark : THEME.colors.textBody,
                                   fontWeight: active ? "700" : "500",
                                 }}
                               >
@@ -2048,7 +2049,7 @@ export default function Phase4Step1Screen() {
           <View
             style={[
               s.section,
-              { borderColor: "#FFE0B2", backgroundColor: "#FFF9F0" },
+              { borderColor: THEME.colors.warningBorder, backgroundColor: THEME.colors.surfaceSubtle },
             ]}
             testID="shade-selection-section"
           >
@@ -2056,13 +2057,13 @@ export default function Phase4Step1Screen() {
               <Ionicons
                 name="color-palette-outline"
                 size={20}
-                color="#E65100"
+                color={THEME.colors.warning}
               />
-              <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#E65100" }]}>
-                Shade Selection <Text style={{ color: "#DC3545" }}>*</Text>
+              <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.warning }]}>
+                Shade Selection <Text style={{ color: THEME.colors.danger }}>*</Text>
               </Text>
             </View>
-            <Text style={{ fontSize: 12, color: "#8D6E63", marginBottom: 12 }}>
+            <Text style={{ fontSize: 12, color: THEME.colors.brown, marginBottom: 12 }}>
               {isFullArch
                 ? "Full-arch case — record one shade for the anterior segment and one for the posterior segment."
                 : "Record one shade per implant. Use the natural standard (Vita Classic / Vita 3D-Master / chairside reference)."}
@@ -2074,13 +2075,13 @@ export default function Phase4Step1Screen() {
                 )
             ).map((label, idx) => (
               <View key={idx} style={s.field}>
-                <Text style={[s.label, { color: "#5D4037" }]}>
-                  {label} Shade <Text style={{ color: "#DC3545" }}>*</Text>
+                <Text style={[s.label, { color: THEME.colors.brown }]}>
+                  {label} Shade <Text style={{ color: THEME.colors.danger }}>*</Text>
                 </Text>
                 <TextInput
                   style={[
                     s.input,
-                    { borderColor: "#FFCC80", backgroundColor: "#FFFFFF" },
+                    { borderColor: THEME.colors.warningBorder, backgroundColor: THEME.colors.surface },
                   ]}
                   value={shadeValues[idx] || ""}
                   onChangeText={(t) => {
@@ -2096,9 +2097,9 @@ export default function Phase4Step1Screen() {
             ))}
 
             <View style={s.field}>
-              <Text style={[s.label, { color: "#5D4037" }]}>
+              <Text style={[s.label, { color: THEME.colors.brown }]}>
                 Shade Selection Note{" "}
-                <Text style={{ fontStyle: "italic", color: "#A1887F" }}>
+                <Text style={{ fontStyle: "italic", color: THEME.colors.warning }}>
                   (optional — for the lab)
                 </Text>
               </Text>
@@ -2106,7 +2107,7 @@ export default function Phase4Step1Screen() {
                 style={[
                   s.input,
                   s.textArea,
-                  { borderColor: "#FFCC80", backgroundColor: "#FFFFFF" },
+                  { borderColor: THEME.colors.warningBorder, backgroundColor: THEME.colors.surface },
                 ]}
                 value={shadeNotes}
                 onChangeText={setShadeNotes}
@@ -2174,7 +2175,7 @@ export default function Phase4Step1Screen() {
                   <Ionicons
                     name="git-compare-outline"
                     size={20}
-                    color="#0277BD"
+                    color={THEME.colors.primary}
                   />
                   <Text accessibilityRole="header" style={s.sectionTitle}>Multi-Unit Abutments</Text>
                 </View>
@@ -2191,7 +2192,7 @@ export default function Phase4Step1Screen() {
                     testID="copy-mua-from-phase2-btn"
                     /* @ts-ignore */ data-testid="copy-mua-from-phase2-btn"
                   >
-                    <Ionicons name="copy-outline" size={16} color="#0277BD" />
+                    <Ionicons name="copy-outline" size={16} color={THEME.colors.primary} />
                     <Text style={s.copyMuaText}>
                       Copy MUA from Phase 2 ({phase2Details.length})
                     </Text>
@@ -2202,7 +2203,7 @@ export default function Phase4Step1Screen() {
                   <View
                     style={{
                       padding: 12,
-                      backgroundColor: "#F5F5F5",
+                      backgroundColor: THEME.colors.background,
                       borderRadius: 8,
                       alignItems: "center",
                     }}
@@ -2210,7 +2211,7 @@ export default function Phase4Step1Screen() {
                     <Text
                       style={{
                         fontSize: 12,
-                        color: "#666",
+                        color: THEME.colors.textSecondary,
                         fontStyle: "italic",
                       }}
                     >
@@ -2225,7 +2226,7 @@ export default function Phase4Step1Screen() {
                       style={[
                         s.muaRow,
                         row.confirmed && {
-                          borderColor: "#2E7D32",
+                          borderColor: THEME.colors.success,
                           borderWidth: 2,
                         },
                       ]}
@@ -2245,7 +2246,7 @@ export default function Phase4Step1Screen() {
                           <Ionicons
                             name="trash-outline"
                             size={18}
-                            color="#C62828"
+                            color={THEME.colors.danger}
                           />
                         </TouchableOpacity>
                       </View>
@@ -2257,7 +2258,7 @@ export default function Phase4Step1Screen() {
                             value={row.tooth}
                             onChangeText={(t) => update(idx, "tooth", t)}
                             placeholder="e.g. 16"
-                            placeholderTextColor="#B0BEC5"
+                            placeholderTextColor={THEME.colors.placeholder}
                             testID={`mua-tooth-${idx}`}
                           />
                         </View>
@@ -2269,7 +2270,7 @@ export default function Phase4Step1Screen() {
                             onChangeText={(t) => update(idx, "angulation", t)}
                             keyboardType="numeric"
                             placeholder="0 / 17 / 30°"
-                            placeholderTextColor="#B0BEC5"
+                            placeholderTextColor={THEME.colors.placeholder}
                             testID={`mua-angulation-${idx}`}
                           />
                         </View>
@@ -2281,7 +2282,7 @@ export default function Phase4Step1Screen() {
                             onChangeText={(t) => update(idx, "cuff_height", t)}
                             keyboardType="numeric"
                             placeholder="e.g. 2.5"
-                            placeholderTextColor="#B0BEC5"
+                            placeholderTextColor={THEME.colors.placeholder}
                             testID={`mua-cuff-${idx}`}
                           />
                         </View>
@@ -2306,13 +2307,13 @@ export default function Phase4Step1Screen() {
                         <Ionicons
                           name={row.confirmed ? "checkbox" : "square-outline"}
                           size={20}
-                          color={row.confirmed ? "#2E7D32" : "#78909C"}
+                          color={row.confirmed ? THEME.colors.success : THEME.colors.textMuted}
                         />
                         <Text
                           style={[
                             s.muaConfirmText,
                             row.confirmed && {
-                              color: "#2E7D32",
+                              color: THEME.colors.success,
                               fontWeight: "700",
                             },
                           ]}
@@ -2334,7 +2335,7 @@ export default function Phase4Step1Screen() {
                   <Ionicons
                     name="add-circle-outline"
                     size={18}
-                    color="#0277BD"
+                    color={THEME.colors.primary}
                   />
                   <Text style={s.muaAddText}>Add MUA</Text>
                 </TouchableOpacity>
@@ -2348,7 +2349,7 @@ export default function Phase4Step1Screen() {
               <Ionicons
                 name="document-text-outline"
                 size={20}
-                color="#00695C"
+                color={THEME.colors.teal}
               />
               <Text accessibilityRole="header" style={s.sectionTitle}>Notes</Text>
             </View>
@@ -2384,20 +2385,20 @@ export default function Phase4Step1Screen() {
                   paddingHorizontal: 28,
                   paddingVertical: 12,
                   borderRadius: 999,
-                  backgroundColor: "#E8F5E9",
+                  backgroundColor: THEME.colors.successLight,
                   borderWidth: 1.5,
-                  borderColor: "#43A047",
+                  borderColor: THEME.colors.success,
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 8,
                 }}
               >
-                <Ionicons name="checkmark-circle" size={20} color="#1B5E20" />
+                <Ionicons name="checkmark-circle" size={20} color={THEME.colors.successDark} />
                 <Text
                   style={{
                     fontSize: 15,
                     fontWeight: "800",
-                    color: "#1B5E20",
+                    color: THEME.colors.successDark,
                     letterSpacing: 0.5,
                   }}
                 >
@@ -2411,7 +2412,7 @@ export default function Phase4Step1Screen() {
               >
                 <Text
                   style={{
-                    color: "#1565C0",
+                    color: THEME.colors.primary,
                     fontWeight: "600",
                     fontSize: 14,
                     textDecorationLine: "underline",
@@ -2438,7 +2439,7 @@ export default function Phase4Step1Screen() {
                       style={{
                         fontSize: 13,
                         fontWeight: "700",
-                        color: "#4A148C",
+                        color: THEME.colors.purple,
                         marginBottom: 4,
                       }}
                     >
@@ -2447,7 +2448,7 @@ export default function Phase4Step1Screen() {
                         style={{
                           fontStyle: "italic",
                           fontWeight: "500",
-                          color: "#7B1FA2",
+                          color: THEME.colors.purple,
                         }}
                       >
                         (optional, up to 150 words — included in the lab slip)
@@ -2471,15 +2472,15 @@ export default function Phase4Step1Screen() {
                         setLabSlipNote(out);
                       }}
                       placeholder="e.g. Try-in next Wednesday; emphasise palatal cusp; deliver in a Glidewell case."
-                      placeholderTextColor="#B39DDB"
+                      placeholderTextColor={THEME.colors.placeholder}
                       style={{
                         borderWidth: 1,
-                        borderColor: overLimit ? "#C62828" : "#CE93D8",
+                        borderColor: overLimit ? THEME.colors.danger : THEME.colors.purpleBorder,
                         borderRadius: 8,
                         padding: 10,
                         minHeight: 90,
-                        backgroundColor: "#FFFFFF",
-                        color: "#1A1A1A",
+                        backgroundColor: THEME.colors.surface,
+                        color: THEME.colors.text,
                         fontSize: 13,
                         textAlignVertical: "top",
                       }}
@@ -2488,7 +2489,7 @@ export default function Phase4Step1Screen() {
                     <Text
                       style={{
                         fontSize: 12,
-                        color: overLimit ? "#C62828" : "#7B1FA2",
+                        color: overLimit ? THEME.colors.danger : THEME.colors.purple,
                         marginTop: 4,
                         textAlign: "right",
                       }}
@@ -2518,10 +2519,10 @@ export default function Phase4Step1Screen() {
                 testID="phase4-step1-generate-lab-slip"
               >
                 {labSlipLoading ? (
-                  <ActivityIndicator color="#6A1B9A" />
+                  <ActivityIndicator color={THEME.colors.purple} />
                 ) : (
                   <>
-                    <Ionicons name="print-outline" size={20} color="#6A1B9A" />
+                    <Ionicons name="print-outline" size={20} color={THEME.colors.purple} />
                     <Text style={s.labSlipText}>Generate Lab Slip</Text>
                   </>
                 )}
@@ -2556,14 +2557,14 @@ export default function Phase4Step1Screen() {
                       style={[
                         s.submitBtn,
                         loading && { opacity: 0.6 },
-                        !canSubmit && { backgroundColor: "#B0BEC5" },
+                        !canSubmit && { backgroundColor: THEME.colors.iconMuted },
                       ]}
                       onPress={handleSubmit}
                       disabled={loading || labSlipLoading}
                       data-testid="phase4-step1-submit"
                     >
                       {loading ? (
-                        <ActivityIndicator color="#FFF" />
+                        <ActivityIndicator color={THEME.colors.textInverse} />
                       ) : (
                         <>
                           <Ionicons
@@ -2571,7 +2572,7 @@ export default function Phase4Step1Screen() {
                               canSubmit ? "checkmark-circle" : "lock-closed"
                             }
                             size={22}
-                            color="#FFF"
+                            color={THEME.colors.textInverse}
                           />
                           <Text style={s.submitText}>
                             {isInchargeSelf
@@ -2586,7 +2587,7 @@ export default function Phase4Step1Screen() {
                         style={{
                           marginTop: 8,
                           textAlign: "center",
-                          color: "#90A4AE",
+                          color: THEME.colors.textMuted,
                           fontSize: 12,
                           fontWeight: "600",
                         }}
@@ -2606,23 +2607,23 @@ export default function Phase4Step1Screen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F5F7FA" },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   scroll: { paddingBottom: 32 },
   pageTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1A1A2E",
+    color: THEME.colors.text,
     textAlign: "center",
     paddingVertical: 16,
   },
   section: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     marginHorizontal: 16,
     marginBottom: 16,
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E8EDF2",
+    borderColor: THEME.colors.border,
   },
   sectionHeader: {
     flexDirection: "row",
@@ -2630,22 +2631,22 @@ const s = StyleSheet.create({
     gap: 8,
     marginBottom: 14,
   },
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#1A1A2E" },
+  sectionTitle: { fontSize: 16, fontWeight: "700", color: THEME.colors.text },
   field: { marginBottom: 14 },
-  label: { fontSize: 13, fontWeight: "600", color: "#555", marginBottom: 6 },
+  label: { fontSize: 13, fontWeight: "600", color: THEME.colors.textBody, marginBottom: 6 },
   input: {
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 8,
     padding: 12,
     fontSize: 14,
-    backgroundColor: "#FAFAFA",
+    backgroundColor: THEME.colors.surfaceSubtle,
     minHeight: 44,
   },
   textArea: { minHeight: 80, textAlignVertical: "top" },
   helperText: {
     fontSize: 12,
-    color: "#999",
+    color: THEME.colors.textMuted,
     fontStyle: "italic",
     marginTop: 4,
   },
@@ -2654,69 +2655,69 @@ const s = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 8,
     padding: 12,
-    backgroundColor: "#FAFAFA",
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
-  dropdownText: { fontSize: 14, color: "#333", flex: 1 },
+  dropdownText: { fontSize: 14, color: THEME.colors.text, flex: 1 },
   ddList: {
     maxHeight: 250,
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 8,
     marginTop: 4,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
-  ddItem: { padding: 12, borderBottomWidth: 1, borderBottomColor: "#F0F0F0" },
-  ddItemActive: { backgroundColor: "#E8F0FE" },
-  ddItemText: { fontSize: 14, color: "#333" },
+  ddItem: { padding: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  ddItemActive: { backgroundColor: THEME.colors.primaryLight },
+  ddItemText: { fontSize: 14, color: THEME.colors.text },
   checkRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
+    borderBottomColor: THEME.colors.borderLight,
   },
-  checkLabel: { flex: 1, fontSize: 14, color: "#333" },
+  checkLabel: { flex: 1, fontSize: 14, color: THEME.colors.text },
   impressionCard: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     padding: 14,
     borderWidth: 1.5,
-    borderColor: "#DDD",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
-    backgroundColor: "#FAFAFA",
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
-  impressionCardActive: { borderColor: "#1A73E8", backgroundColor: "#E8F0FE" },
-  impressionLabel: { flex: 1, fontSize: 14, color: "#555" },
+  impressionCardActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  impressionLabel: { flex: 1, fontSize: 14, color: THEME.colors.textBody },
   submitBtn: {
     flexDirection: "row",
-    backgroundColor: "#6A1B9A",
+    backgroundColor: THEME.colors.purple,
     borderRadius: 12,
     padding: 16,
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
   },
-  submitText: { color: "#FFF", fontSize: 16, fontWeight: "700" },
+  submitText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: "700" },
   // iter-194: Lab-slip button — outlined version of the submit button so it
   // reads as a secondary action sitting above the primary Submit.
   labSlipBtn: {
     flexDirection: "row",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     padding: 14,
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     borderWidth: 1.5,
-    borderColor: "#6A1B9A",
+    borderColor: THEME.colors.purple,
   },
   labSlipText: {
-    color: "#6A1B9A",
+    color: THEME.colors.purple,
     fontSize: 15,
     fontWeight: "700",
     letterSpacing: 0.3,
@@ -2727,8 +2728,8 @@ const s = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     alignSelf: "flex-start",
-    backgroundColor: "#E1F5FE",
-    borderColor: "#B3E5FC",
+    backgroundColor: THEME.colors.primaryLight,
+    borderColor: THEME.colors.primaryBorder,
     borderWidth: 1.5,
     borderRadius: 999,
     paddingHorizontal: 12,
@@ -2738,15 +2739,15 @@ const s = StyleSheet.create({
   copyMuaText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#0277BD",
+    color: THEME.colors.primary,
     letterSpacing: 0.2,
   },
   // iter-210: structured MUA editor cells.
   muaRow: {
-    backgroundColor: "#F8FBFF",
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#BBDEFB",
+    borderColor: THEME.colors.primaryBorder,
     padding: 10,
     marginBottom: 10,
   },
@@ -2759,7 +2760,7 @@ const s = StyleSheet.create({
   muaRowTitle: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#01579B",
+    color: THEME.colors.primaryDark,
   },
   muaInputsRow: {
     flexDirection: "row",
@@ -2773,18 +2774,18 @@ const s = StyleSheet.create({
   muaInputLabel: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#0277BD",
+    color: THEME.colors.primary,
     marginBottom: 4,
   },
   muaInput: {
     borderWidth: 1,
-    borderColor: "#B3E5FC",
+    borderColor: THEME.colors.primaryBorder,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
     fontSize: 13,
-    color: "#1A1A1A",
-    backgroundColor: "#FFFFFF",
+    color: THEME.colors.text,
+    backgroundColor: THEME.colors.surface,
   },
   muaAddBtn: {
     flexDirection: "row",
@@ -2795,14 +2796,14 @@ const s = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: "#B3E5FC",
-    backgroundColor: "#FFFFFF",
+    borderColor: THEME.colors.primaryBorder,
+    backgroundColor: THEME.colors.surface,
     marginTop: 6,
   },
   muaAddText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#0277BD",
+    color: THEME.colors.primary,
     letterSpacing: 0.2,
   },
   // iter-Jun-2026 (v13, Chunk G, Ask 1): per-row Confirm checkbox.
@@ -2813,11 +2814,11 @@ const s = StyleSheet.create({
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#ECEFF1",
+    borderTopColor: THEME.colors.borderLight,
   },
   muaConfirmText: {
     fontSize: 12,
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     fontWeight: "600",
     flex: 1,
   },
@@ -2840,18 +2841,18 @@ function Phase1PlanReferenceBanner({
   return (
     <View
       style={{
-        backgroundColor: "#FFF8E1",
+        backgroundColor: THEME.colors.goldLight,
         borderRadius: 10,
         padding: 12,
         marginBottom: 12,
         borderWidth: 1,
-        borderColor: "#FFE082",
+        borderColor: THEME.colors.goldBorder,
       }}
     >
       <Text
         style={{
           fontSize: 12,
-          color: "#8D6E63",
+          color: THEME.colors.brown,
           fontWeight: "800",
           letterSpacing: 0.5,
           marginBottom: 4,
@@ -2862,7 +2863,7 @@ function Phase1PlanReferenceBanner({
       {visible.map(([label, val]) => (
         <Text
           key={label}
-          style={{ fontSize: 13, color: "#3E2723", marginTop: 2 }}
+          style={{ fontSize: 13, color: THEME.colors.text, marginTop: 2 }}
         >
           <Text style={{ fontWeight: "700" }}>{label}: </Text>
           {val}
@@ -2871,7 +2872,7 @@ function Phase1PlanReferenceBanner({
       <Text
         style={{
           fontSize: 12,
-          color: "#8D6E63",
+          color: THEME.colors.brown,
           marginTop: 6,
           fontStyle: "italic",
         }}
@@ -2919,13 +2920,13 @@ function SCPickerRow({
         <TextInput accessibilityLabel={`Describe the ${label.replace(/^\d+\.\s*/, "").toLowerCase()}…`}
           style={{
             borderWidth: 1,
-            borderColor: "#CFD8DC",
+            borderColor: THEME.colors.borderStrong,
             borderRadius: 10,
             padding: 12,
             fontSize: 14,
             minHeight: 68,
             textAlignVertical: "top",
-            backgroundColor: "#FFF",
+            backgroundColor: THEME.colors.surface,
             marginBottom: 12,
           }}
           value={other}

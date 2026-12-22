@@ -1,4 +1,5 @@
 // Draggable / resizable crop box for the photo viewer (normalised 0–1 coords of the displayed image).
+import { THEME } from '@/constants/theme';
 import React, { useRef } from 'react';
 import { View, StyleSheet, PanResponder } from 'react-native';
 
@@ -69,6 +70,6 @@ export function toOriginalCrop(d: CropRect, es: { rotation?: number; mirror?: bo
 
 const styles = StyleSheet.create({
   shade: { position: 'absolute', backgroundColor: 'rgba(0,0,0,0.55)' },
-  box: { position: 'absolute', borderWidth: 2, borderColor: '#FFC107' },
-  handle: { position: 'absolute', width: 28, height: 28, borderRadius: 14, backgroundColor: '#FFC107', borderWidth: 2, borderColor: '#FFF' },
+  box: { position: 'absolute', borderWidth: 2, borderColor: THEME.colors.goldBorder },
+  handle: { position: 'absolute', width: 28, height: 28, borderRadius: 14, backgroundColor: THEME.colors.goldBright, borderWidth: 2, borderColor: THEME.colors.surface },
 });

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
@@ -145,7 +146,7 @@ export default function SupervisorDrillDown() {
   if (loading) {
     return (
       <SafeAreaView style={s.safe}>
-        <View style={s.loadingWrap}><ActivityIndicator size="large" color="#6A1B9A" /></View>
+        <View style={s.loadingWrap}><ActivityIndicator size="large" color={THEME.colors.purple} /></View>
       </SafeAreaView>
     );
   }
@@ -196,7 +197,7 @@ export default function SupervisorDrillDown() {
           </View>
         </View>
         <TouchableOpacity accessibilityRole="button" onPress={() => setNudgeOpen(true)} style={s.nudgeBtn} data-testid="open-supervisor-nudge-btn" activeOpacity={0.85}>
-          <Ionicons name="megaphone-outline" size={14} color="#FFF" />
+          <Ionicons name="megaphone-outline" size={14} color={THEME.colors.textInverse} />
           <Text style={s.nudgeBtnText}>Nudge</Text>
         </TouchableOpacity>
       </View>
@@ -205,7 +206,7 @@ export default function SupervisorDrillDown() {
         {/* Stale-review red flag banner */}
         {k.stale_count > 0 && (
           <View style={s.staleBanner} data-testid="supervisor-stale-banner">
-            <Ionicons name="warning" size={16} color="#B71C1C" />
+            <Ionicons name="warning" size={16} color={THEME.colors.dangerDark} />
             <Text style={s.staleText}>
               <Text style={{ fontWeight: '800' }}>{k.stale_count}</Text> case{k.stale_count === 1 ? '' : 's'} have been pending review for more than 48 hours.
             </Text>
@@ -214,28 +215,28 @@ export default function SupervisorDrillDown() {
 
         {/* KPI tiles */}
         <View style={s.kpiGrid} data-testid="supervisor-kpis">
-          <KpiTile label="Cases Supervised" value={k.total} color="#1A73E8" icon="folder-open-outline" />
-          <KpiTile label="Approved" value={k.approved} color="#4CAF50" icon="checkmark-done-outline" />
-          <KpiTile label="Pending Review" value={k.pending} color="#FF9800" icon="hourglass-outline" />
-          <KpiTile label="Rejected" value={k.rejected} color="#F44336" icon="close-circle-outline" />
-          <KpiTile label="Stale > 48h" value={k.stale_count} color="#B71C1C" icon="alert-circle-outline" />
-          <KpiTile label="Avg Review Time" value={k.avg_review_hours == null ? '—' : `${k.avg_review_hours}h`} color="#26A69A" icon="time-outline" />
-          <KpiTile label="Approval Rate" value={k.approval_rate == null ? '—' : `${k.approval_rate}%`} color="#6A1B9A" icon="trending-up-outline" />
-          <KpiTile label="Rejection Rate" value={k.rejection_rate == null ? '—' : `${k.rejection_rate}%`} color="#7E57C2" icon="thumbs-down-outline" />
+          <KpiTile label="Cases Supervised" value={k.total} color={THEME.colors.primary} icon="folder-open-outline" />
+          <KpiTile label="Approved" value={k.approved} color={THEME.colors.success} icon="checkmark-done-outline" />
+          <KpiTile label="Pending Review" value={k.pending} color={THEME.colors.warning} icon="hourglass-outline" />
+          <KpiTile label="Rejected" value={k.rejected} color={THEME.colors.danger} icon="close-circle-outline" />
+          <KpiTile label="Stale > 48h" value={k.stale_count} color={THEME.colors.dangerDark} icon="alert-circle-outline" />
+          <KpiTile label="Avg Review Time" value={k.avg_review_hours == null ? '—' : `${k.avg_review_hours}h`} color={THEME.colors.teal} icon="time-outline" />
+          <KpiTile label="Approval Rate" value={k.approval_rate == null ? '—' : `${k.approval_rate}%`} color={THEME.colors.purple} icon="trending-up-outline" />
+          <KpiTile label="Rejection Rate" value={k.rejection_rate == null ? '—' : `${k.rejection_rate}%`} color={THEME.colors.purple} icon="thumbs-down-outline" />
         </View>
 
         {/* Peer Comparison */}
         {(pc.peer_count_review_time >= 2 || pc.peer_count_rejection_rate >= 2) && (
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="people-outline" size={16} color="#6A1B9A" />
+              <Ionicons name="people-outline" size={16} color={THEME.colors.purple} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Performance vs. Peers</Text>
             </View>
             <View style={s.peerRow}>
               {pc.review_time_percentile !== null && (
                 <View style={[s.peerCard, pc.review_time_percentile >= 50 ? s.peerCardGood : s.peerCardWarn]}>
-                  <Ionicons name={pc.review_time_percentile >= 50 ? 'rocket-outline' : 'snail-outline' as any} size={18} color={pc.review_time_percentile >= 50 ? '#1B5E20' : '#E65100'} />
-                  <Text style={[s.peerHeadline, { color: pc.review_time_percentile >= 50 ? '#1B5E20' : '#E65100' }]}>
+                  <Ionicons name={pc.review_time_percentile >= 50 ? 'rocket-outline' : 'snail-outline' as any} size={18} color={pc.review_time_percentile >= 50 ? THEME.colors.successDark : THEME.colors.warning} />
+                  <Text style={[s.peerHeadline, { color: pc.review_time_percentile >= 50 ? THEME.colors.successDark : THEME.colors.warning }]}>
                     Faster than {pc.review_time_percentile}% of supervisors
                   </Text>
                   <Text style={s.peerSub}>Peer median: {pc.peer_median_review_hours != null ? `${pc.peer_median_review_hours}h` : '—'} · n={pc.peer_count_review_time}</Text>
@@ -243,8 +244,8 @@ export default function SupervisorDrillDown() {
               )}
               {pc.rejection_rate_percentile !== null && (
                 <View style={[s.peerCard, pc.rejection_rate_percentile <= 50 ? s.peerCardGood : s.peerCardWarn]}>
-                  <Ionicons name="git-compare-outline" size={18} color={pc.rejection_rate_percentile <= 50 ? '#1B5E20' : '#E65100'} />
-                  <Text style={[s.peerHeadline, { color: pc.rejection_rate_percentile <= 50 ? '#1B5E20' : '#E65100' }]}>
+                  <Ionicons name="git-compare-outline" size={18} color={pc.rejection_rate_percentile <= 50 ? THEME.colors.successDark : THEME.colors.warning} />
+                  <Text style={[s.peerHeadline, { color: pc.rejection_rate_percentile <= 50 ? THEME.colors.successDark : THEME.colors.warning }]}>
                     {pc.rejection_rate_percentile <= 50 ? `Rejection rate near peer median` : `Higher rejection rate than peer median`}
                   </Text>
                   <Text style={s.peerSub}>Peer median: {pc.peer_median_rejection_rate != null ? `${pc.peer_median_rejection_rate}%` : '—'} · n={pc.peer_count_rejection_rate}</Text>
@@ -257,21 +258,21 @@ export default function SupervisorDrillDown() {
         {/* Per-Phase Approval Distribution */}
         <View style={s.section}>
           <View style={s.sectionHeader}>
-            <Ionicons name="bar-chart-outline" size={16} color="#6A1B9A" />
+            <Ionicons name="bar-chart-outline" size={16} color={THEME.colors.purple} />
             <Text accessibilityRole="header" style={s.sectionTitle}>Per-Phase Approval Distribution</Text>
           </View>
           <View style={s.pipelineRow}>
-            <PhaseBar label="P1" value={pa.phase1} max={Math.max(1, pa.phase1, pa.phase2, pa.phase3, pa.phase4)} color="#90CAF9" />
-            <PhaseBar label="P2" value={pa.phase2} max={Math.max(1, pa.phase1, pa.phase2, pa.phase3, pa.phase4)} color="#42A5F5" />
-            <PhaseBar label="P3" value={pa.phase3} max={Math.max(1, pa.phase1, pa.phase2, pa.phase3, pa.phase4)} color="#FFB74D" />
-            <PhaseBar label="P4" value={pa.phase4} max={Math.max(1, pa.phase1, pa.phase2, pa.phase3, pa.phase4)} color="#AB47BC" />
+            <PhaseBar label="P1" value={pa.phase1} max={Math.max(1, pa.phase1, pa.phase2, pa.phase3, pa.phase4)} color={THEME.colors.primaryMuted} />
+            <PhaseBar label="P2" value={pa.phase2} max={Math.max(1, pa.phase1, pa.phase2, pa.phase3, pa.phase4)} color={THEME.colors.primary} />
+            <PhaseBar label="P3" value={pa.phase3} max={Math.max(1, pa.phase1, pa.phase2, pa.phase3, pa.phase4)} color={THEME.colors.warningBorder} />
+            <PhaseBar label="P4" value={pa.phase4} max={Math.max(1, pa.phase1, pa.phase2, pa.phase3, pa.phase4)} color={THEME.colors.purple} />
           </View>
         </View>
 
         {/* Monthly decisions sparkline (paired bars: approvals + rejections) */}
         <View style={s.section}>
           <View style={s.sectionHeader}>
-            <Ionicons name="stats-chart-outline" size={16} color="#6A1B9A" />
+            <Ionicons name="stats-chart-outline" size={16} color={THEME.colors.purple} />
             <Text accessibilityRole="header" style={s.sectionTitle}>Last 6 Months — Review Decisions</Text>
           </View>
           <View style={s.sparkRow}>
@@ -291,8 +292,8 @@ export default function SupervisorDrillDown() {
             ))}
           </View>
           <View style={s.legendRow}>
-            <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: '#4CAF50' }]} /><Text style={s.legendText}>Approved</Text></View>
-            <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: '#F44336' }]} /><Text style={s.legendText}>Rejected</Text></View>
+            <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: THEME.colors.success }]} /><Text style={s.legendText}>Approved</Text></View>
+            <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: THEME.colors.danger }]} /><Text style={s.legendText}>Rejected</Text></View>
           </View>
         </View>
 
@@ -300,7 +301,7 @@ export default function SupervisorDrillDown() {
         {ss.length > 0 && (
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="school-outline" size={16} color="#6A1B9A" />
+              <Ionicons name="school-outline" size={16} color={THEME.colors.purple} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Top Students Under Supervision</Text>
             </View>
             {ss.map((st, i) => (
@@ -315,12 +316,12 @@ export default function SupervisorDrillDown() {
                 <View style={{ flex: 1 }}>
                   <Text style={s.studentMiniName} numberOfLines={1}>{st.student_name}</Text>
                   <View style={s.perfStats}>
-                    <View style={s.perfChip}><Text style={[s.perfChipText, { color: '#1A73E8' }]}>{st.total} cases</Text></View>
-                    <View style={s.perfChip}><Text style={[s.perfChipText, { color: '#4CAF50' }]}>{st.completed} done</Text></View>
-                    <View style={s.perfChip}><Text style={[s.perfChipText, { color: '#FF9800' }]}>{st.active} active</Text></View>
+                    <View style={s.perfChip}><Text style={[s.perfChipText, { color: THEME.colors.primary }]}>{st.total} cases</Text></View>
+                    <View style={s.perfChip}><Text style={[s.perfChipText, { color: THEME.colors.success }]}>{st.completed} done</Text></View>
+                    <View style={s.perfChip}><Text style={[s.perfChipText, { color: THEME.colors.warning }]}>{st.active} active</Text></View>
                   </View>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
+                <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
               </TouchableOpacity>
             ))}
           </View>
@@ -329,7 +330,7 @@ export default function SupervisorDrillDown() {
         {/* Cases under this supervisor */}
         <View style={s.section}>
           <View style={s.sectionHeader}>
-            <Ionicons name="folder-open-outline" size={16} color="#6A1B9A" />
+            <Ionicons name="folder-open-outline" size={16} color={THEME.colors.purple} />
             <Text accessibilityRole="header" style={s.sectionTitle}>Cases ({filtered.length})</Text>
           </View>
 
@@ -349,12 +350,12 @@ export default function SupervisorDrillDown() {
           </View>
 
           <View style={s.searchWrap}>
-            <Ionicons name="search-outline" size={16} color="#90A4AE" />
+            <Ionicons name="search-outline" size={16} color={THEME.colors.iconMuted} />
             <TextInput accessibilityLabel="Search by patient, reg #, procedure type"
               value={search}
               onChangeText={setSearch}
               placeholder="Search by patient, reg #, procedure type"
-              placeholderTextColor="#B0BEC5"
+              placeholderTextColor={THEME.colors.placeholder}
               style={s.searchInput}
               data-testid="supervisor-cases-search"
             />
@@ -362,12 +363,12 @@ export default function SupervisorDrillDown() {
 
           {filtered.length === 0 ? (
             <View style={s.empty}>
-              <Ionicons name="file-tray-outline" size={28} color="#CFD8DC" />
+              <Ionicons name="file-tray-outline" size={28} color={THEME.colors.borderStrong} />
               <Text style={s.emptyText}>No cases match this filter.</Text>
             </View>
           ) : (
             filtered.map((p) => {
-              const themeColor = STATUS_COLORS[p.status] || '#90A4AE';
+              const themeColor = STATUS_COLORS[p.status] || THEME.colors.iconMuted;
               return (
                 <TouchableOpacity accessibilityRole="button"
                   key={p.id}
@@ -382,12 +383,12 @@ export default function SupervisorDrillDown() {
                       width: 44,
                       height: 44,
                       borderRadius: 22,
-                      backgroundColor: '#E3F2FD',
+                      backgroundColor: THEME.colors.primaryLight,
                       alignItems: 'center',
                       justifyContent: 'center',
                       marginRight: 12,
                     }}>
-                      <Text style={{ fontSize: 15, fontWeight: '800', color: '#0D47A1' }}>
+                      <Text style={{ fontSize: 15, fontWeight: '800', color: THEME.colors.primaryDark }}>
                         {p.patient_name
                           ?.split(" ")
                           .map((n: string) => n[0])
@@ -402,16 +403,16 @@ export default function SupervisorDrillDown() {
                       <Text style={s.caseMeta} numberOfLines={1}>{p.implant_procedure_type || 'Procedure'}{p.registration_number ? ` · ${p.registration_number}` : ''}</Text>
                       
                       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 6 }}>
-                        <Ionicons name="calendar-outline" size={12} color="#1565C0" />
-                        <Text style={{ fontSize: 12, color: "#546E7A", marginLeft: 4 }}>
+                        <Ionicons name="calendar-outline" size={12} color={THEME.colors.primary} />
+                        <Text style={{ fontSize: 12, color: THEME.colors.textSecondary, marginLeft: 4 }}>
                           {p.procedure_date
                             ? (() => { try { return format(new Date(p.procedure_date), 'MMM dd, yyyy'); } catch { return p.procedure_date; } })()
                             : 'N/A'
                           }
                         </Text>
-                        <Text style={{ marginHorizontal: 6, color: "#CFD8DC" }}>|</Text>
-                        <Ionicons name="time-outline" size={12} color="#1565C0" />
-                        <Text style={{ fontSize: 12, color: "#546E7A", marginLeft: 4 }}>
+                        <Text style={{ marginHorizontal: 6, color: THEME.colors.borderStrong }}>|</Text>
+                        <Ionicons name="time-outline" size={12} color={THEME.colors.primary} />
+                        <Text style={{ fontSize: 12, color: THEME.colors.textSecondary, marginLeft: 4 }}>
                           {p.procedure_time || "N/A"}
                         </Text>
                       </View>
@@ -422,16 +423,16 @@ export default function SupervisorDrillDown() {
                       width: 32,
                       height: 32,
                       borderRadius: 16,
-                      backgroundColor: '#F0F4F8',
+                      backgroundColor: THEME.colors.background,
                       alignItems: 'center',
                       justifyContent: 'center',
                       marginLeft: 8,
                     }}>
-                      <Ionicons name="chevron-forward" size={16} color="#1565C0" />
+                      <Ionicons name="chevron-forward" size={16} color={THEME.colors.primary} />
                     </View>
                   </View>
 
-                  <View style={{ height: 1, backgroundColor: '#E2E8F0', marginVertical: 12 }} />
+                  <View style={{ height: 1, backgroundColor: THEME.colors.surfaceMuted, marginVertical: 12 }} />
 
                   {(() => {
                     const statusLabel = STATUS_LABELS[p.status] || p.status;
@@ -447,7 +448,7 @@ export default function SupervisorDrillDown() {
                           alignItems: 'center',
                           justifyContent: 'center',
                         }}>
-                          <Ionicons name={iconInfo.name} size={10} color="#FFF" />
+                          <Ionicons name={iconInfo.name} size={10} color={THEME.colors.textInverse} />
                         </View>
                         <Text style={[s.caseStatusText, { color: themeColor }]}>
                           {parsed.main}
@@ -469,7 +470,7 @@ export default function SupervisorDrillDown() {
         {/* Recent review actions timeline */}
         <View style={s.section}>
           <View style={s.sectionHeader}>
-            <Ionicons name="time-outline" size={16} color="#6A1B9A" />
+            <Ionicons name="time-outline" size={16} color={THEME.colors.purple} />
             <Text accessibilityRole="header" style={s.sectionTitle}>Recent Review Actions</Text>
           </View>
           {ra.length === 0 ? (
@@ -485,12 +486,12 @@ export default function SupervisorDrillDown() {
               >
                 <View style={s.actionDot} />
                 <View style={{ flex: 1 }}>
-                  <Text style={s.actionField} numberOfLines={1}>{r.field || 'edit'}: <Text style={{ color: '#37474F', fontWeight: '700' }}>{r.new_value || '—'}</Text></Text>
+                  <Text style={s.actionField} numberOfLines={1}>{r.field || 'edit'}: <Text style={{ color: THEME.colors.textBody, fontWeight: '700' }}>{r.new_value || '—'}</Text></Text>
                   <Text style={s.actionMeta} numberOfLines={1}>
                     {r.patient_name}{r.edited_at ? ` · ${(() => { try { return format(new Date(r.edited_at), 'MMM dd, HH:mm'); } catch { return r.edited_at; } })()}` : ''}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color="#B0BEC5" />
+                <Ionicons name="chevron-forward" size={16} color={THEME.colors.iconMuted} />
               </TouchableOpacity>
             ))
           )}
@@ -532,12 +533,12 @@ function PhaseBar({ label, value, max, color }: { label: string; value: number; 
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F0F4F8' },
+  safe: { flex: 1, backgroundColor: THEME.colors.background },
   loadingWrap: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingHorizontal: 12, paddingVertical: 10,
-    backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#E0E0E0',
+    backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.border,
   },
   backBtn: { padding: 6 },
   // Purple-tinted identity chip for supervisor drilldown — uses the same
@@ -548,126 +549,126 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#F3E5F5',
+    backgroundColor: THEME.colors.purpleLight,
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: 14,
   },
   identityAvatar: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: '#6A1B9A',
+    backgroundColor: THEME.colors.purple,
     alignItems: 'center', justifyContent: 'center',
   },
   identityAvatarImg: {
     width: 36, height: 36, borderRadius: 18,
-    borderWidth: 2, borderColor: '#6A1B9A',
+    borderWidth: 2, borderColor: THEME.colors.purple,
   },
-  identityAvatarTxt: { fontSize: 15, fontWeight: '800', color: '#FFF' },
-  headerTitle: { fontSize: 16, fontWeight: '800', color: '#4A148C' },
-  headerSubtitle: { fontSize: 12, color: '#6A1B9A', marginTop: 2 },
+  identityAvatarTxt: { fontSize: 15, fontWeight: '800', color: THEME.colors.textInverse },
+  headerTitle: { fontSize: 16, fontWeight: '800', color: THEME.colors.purple },
+  headerSubtitle: { fontSize: 12, color: THEME.colors.purple, marginTop: 2 },
   headerDeptRow: {
     flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, alignSelf: 'flex-start',
     paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999,
   },
-  headerDeptText: { fontSize: 12, color: '#37474F', fontWeight: '600' },
+  headerDeptText: { fontSize: 12, color: THEME.colors.textBody, fontWeight: '600' },
   nudgeBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999,
-    backgroundColor: '#6A1B9A',
+    backgroundColor: THEME.colors.purple,
   },
-  nudgeBtnText: { fontSize: 12, fontWeight: '800', color: '#FFF', letterSpacing: 0.3 },
+  nudgeBtnText: { fontSize: 12, fontWeight: '800', color: THEME.colors.textInverse, letterSpacing: 0.3 },
 
   staleBanner: {
     marginHorizontal: 16, marginTop: 14, padding: 12,
-    backgroundColor: '#FFEBEE', borderColor: '#FFCDD2', borderWidth: 1, borderRadius: 12,
+    backgroundColor: THEME.colors.dangerLight, borderColor: THEME.colors.dangerBorder, borderWidth: 1, borderRadius: 12,
     flexDirection: 'row', alignItems: 'center', gap: 8,
   },
-  staleText: { fontSize: 12, color: '#B71C1C', flex: 1 },
+  staleText: { fontSize: 12, color: THEME.colors.dangerDark, flex: 1 },
 
   kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingTop: 16 },
   kpiTile: {
     flexBasis: '48%', flexGrow: 1,
-    backgroundColor: '#FFF', borderRadius: 12, padding: 12,
+    backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 12,
     borderLeftWidth: 4, gap: 4,
   },
   kpiValue: { fontSize: 22, fontWeight: '800' },
-  kpiLabel: { fontSize: 12, color: '#546E7A', fontWeight: '600', letterSpacing: 0.3 },
+  kpiLabel: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '600', letterSpacing: 0.3 },
 
   section: { paddingHorizontal: 16, marginTop: 18 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#6A1B9A' },
+  sectionTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.purple },
 
   peerRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   peerCard: {
     flexBasis: '48%', flexGrow: 1, padding: 12, borderRadius: 12, borderWidth: 1, gap: 4,
   },
-  peerCardGood: { backgroundColor: '#E8F5E9', borderColor: '#A5D6A7' },
-  peerCardWarn: { backgroundColor: '#FFF3E0', borderColor: '#FFCC80' },
+  peerCardGood: { backgroundColor: THEME.colors.successLight, borderColor: THEME.colors.successBorder },
+  peerCardWarn: { backgroundColor: THEME.colors.warningLight, borderColor: THEME.colors.warningBorder },
   peerHeadline: { fontSize: 12, fontWeight: '800', letterSpacing: 0.2 },
-  peerSub: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
+  peerSub: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '600' },
 
   pipelineRow: {
     flexDirection: 'row', justifyContent: 'space-between',
-    backgroundColor: '#FFF', borderRadius: 14, padding: 16, gap: 8,
+    backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, gap: 8,
   },
   phaseCol: { flex: 1, alignItems: 'center', gap: 4 },
-  phaseBarOuter: { width: 22, height: 80, backgroundColor: '#ECEFF1', borderRadius: 6, justifyContent: 'flex-end', overflow: 'hidden' },
+  phaseBarOuter: { width: 22, height: 80, backgroundColor: THEME.colors.surfaceMuted, borderRadius: 6, justifyContent: 'flex-end', overflow: 'hidden' },
   phaseBarInner: { width: '100%' },
   phaseVal: { fontSize: 14, fontWeight: '800' },
-  phaseLbl: { fontSize: 12, color: '#90A4AE', fontWeight: '600' },
+  phaseLbl: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600' },
 
   sparkRow: {
     flexDirection: 'row', justifyContent: 'space-between',
-    backgroundColor: '#FFF', borderRadius: 14, padding: 16, gap: 6,
+    backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, gap: 6,
   },
   sparkCol: { flex: 1, alignItems: 'center', gap: 3 },
   dualBarsRow: { flexDirection: 'row', gap: 2 },
-  sparkBarOuter: { width: 9, height: 60, backgroundColor: '#F3E5F5', borderRadius: 3, justifyContent: 'flex-end', overflow: 'hidden' },
-  sparkBarApproved: { width: '100%', backgroundColor: '#4CAF50', borderTopLeftRadius: 3, borderTopRightRadius: 3 },
-  sparkBarRejected: { width: '100%', backgroundColor: '#F44336', borderTopLeftRadius: 3, borderTopRightRadius: 3 },
-  sparkVal: { fontSize: 12, fontWeight: '700', color: '#4A148C' },
-  sparkLbl: { fontSize: 12, color: '#90A4AE', fontWeight: '600' },
+  sparkBarOuter: { width: 9, height: 60, backgroundColor: THEME.colors.purpleLight, borderRadius: 3, justifyContent: 'flex-end', overflow: 'hidden' },
+  sparkBarApproved: { width: '100%', backgroundColor: THEME.colors.success, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
+  sparkBarRejected: { width: '100%', backgroundColor: THEME.colors.danger, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
+  sparkVal: { fontSize: 12, fontWeight: '700', color: THEME.colors.purple },
+  sparkLbl: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600' },
   legendRow: { flexDirection: 'row', justifyContent: 'center', gap: 16, marginTop: 8 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
+  legendText: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '600' },
 
   studentMiniCard: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: '#FFF', borderRadius: 12, padding: 12, marginBottom: 8,
+    backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 12, marginBottom: 8,
   },
-  studentMiniRank: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#E3F2FD', justifyContent: 'center', alignItems: 'center' },
-  studentMiniRankText: { fontSize: 12, fontWeight: '800', color: '#1565C0' },
-  studentMiniName: { fontSize: 14, fontWeight: '700', color: '#0D47A1' },
+  studentMiniRank: { width: 32, height: 32, borderRadius: 16, backgroundColor: THEME.colors.primaryLight, justifyContent: 'center', alignItems: 'center' },
+  studentMiniRankText: { fontSize: 12, fontWeight: '800', color: THEME.colors.primary },
+  studentMiniName: { fontSize: 14, fontWeight: '700', color: THEME.colors.primaryDark },
   perfStats: { flexDirection: 'row', gap: 6, marginTop: 4, flexWrap: 'wrap' },
-  perfChip: { backgroundColor: '#F5F7FA', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
+  perfChip: { backgroundColor: THEME.colors.background, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
   perfChipText: { fontSize: 11, fontWeight: '600' },
 
   filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 },
-  filterPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FFF' },
-  filterPillActive: { backgroundColor: '#6A1B9A', borderColor: '#6A1B9A' },
-  filterPillText: { fontSize: 11, fontWeight: '700', color: '#546E7A', letterSpacing: 0.2 },
-  filterPillTextActive: { color: '#FFF' },
+  filterPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface },
+  filterPillActive: { backgroundColor: THEME.colors.purple, borderColor: THEME.colors.purple },
+  filterPillText: { fontSize: 11, fontWeight: '700', color: THEME.colors.textSecondary, letterSpacing: 0.2 },
+  filterPillTextActive: { color: THEME.colors.textInverse },
 
   searchWrap: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingHorizontal: 10, paddingVertical: 6, marginBottom: 10,
-    borderRadius: 10, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#E0E0E0',
+    borderRadius: 10, backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.border,
   },
-  searchInput: { flex: 1, fontSize: 13, color: '#37474F', paddingVertical: 4 } as any,
+  searchInput: { flex: 1, fontSize: 13, color: THEME.colors.textBody, paddingVertical: 4 } as any,
 
   empty: { alignItems: 'center', paddingVertical: 28, gap: 6 },
-  emptyText: { fontSize: 12, color: '#90A4AE', fontWeight: '600' },
+  emptyText: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600' },
 
   caseCard: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     borderLeftWidth: 4,
-    shadowColor: '#0F172A',
+    shadowColor: THEME.colors.surfaceDark,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.03,
     shadowRadius: 8,
@@ -684,15 +685,15 @@ const s = StyleSheet.create({
     gap: 6,
   },
   caseStatusText: { fontSize: 12, fontWeight: '700' },
-  caseTitle: { fontSize: 16, fontWeight: '700', color: '#4A148C' },
-  caseMeta: { fontSize: 13, color: '#546E7A', marginTop: 2 },
-  caseMetaSub: { fontSize: 12, color: '#90A4AE', marginTop: 1 },
+  caseTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.purple },
+  caseMeta: { fontSize: 13, color: THEME.colors.textSecondary, marginTop: 2 },
+  caseMetaSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
 
   actionRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: '#FFF', borderRadius: 10, padding: 12, marginBottom: 6,
+    backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 12, marginBottom: 6,
   },
-  actionDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#6A1B9A' },
-  actionField: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
-  actionMeta: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
+  actionDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: THEME.colors.purple },
+  actionField: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '600' },
+  actionMeta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
 });

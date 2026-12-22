@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -376,12 +377,12 @@ export default function Phase4Step2Screen() {
       <SafeAreaView style={s.container} edges={['top', 'bottom']}>
         <PhaseHeader title="Phase 4 - Prosthetic Rehabilitation" subtitle="Step 2 of 2: Final Restoration" />
         <View style={s.successWrap}>
-          <View style={{ paddingHorizontal: 28, paddingVertical: 12, borderRadius: 999, backgroundColor: '#E8F5E9', borderWidth: 1.5, borderColor: '#43A047', flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Ionicons name="checkmark-circle" size={20} color="#1B5E20" />
-            <Text style={{ fontSize: 15, fontWeight: '800', color: '#1B5E20', letterSpacing: 0.5 }}>Approved</Text>
+          <View style={{ paddingHorizontal: 28, paddingVertical: 12, borderRadius: 999, backgroundColor: THEME.colors.successLight, borderWidth: 1.5, borderColor: THEME.colors.success, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Ionicons name="checkmark-circle" size={20} color={THEME.colors.successDark} />
+            <Text style={{ fontSize: 15, fontWeight: '800', color: THEME.colors.successDark, letterSpacing: 0.5 }}>Approved</Text>
           </View>
           <TouchableOpacity accessibilityRole="button" onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="phase4-step2-view-case-link">
-            <Text style={{ color: '#1565C0', fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
+            <Text style={{ color: THEME.colors.primary, fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -392,7 +393,7 @@ export default function Phase4Step2Screen() {
     return (
       <SafeAreaView style={s.container}>
         <PhaseHeader title="Phase 4 - Prosthetic Rehabilitation" subtitle="Step 2 of 2: Final Restoration" />
-        <View style={s.successWrap}><ActivityIndicator size="large" color="#1565C0" /></View>
+        <View style={s.successWrap}><ActivityIndicator size="large" color={THEME.colors.primary} /></View>
       </SafeAreaView>
     );
   }
@@ -421,7 +422,7 @@ export default function Phase4Step2Screen() {
           )}
 
           <View style={s.infoBox}>
-            <Ionicons name="star" size={22} color="#FF6F00" />
+            <Ionicons name="star" size={22} color={THEME.colors.warning} />
             <Text style={s.infoText}>
               This is the final step. Complete the trial and delivery checklist, attach the post-delivery imaging and final prosthesis photos to finalize the treatment.
             </Text>
@@ -430,8 +431,8 @@ export default function Phase4Step2Screen() {
           {/* ── Trial Checklist ── */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="flask-outline" size={20} color="#D84315" />
-              <Text accessibilityRole="header" style={s.sectionTitle}>Trial and Delivery Checklist <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Ionicons name="flask-outline" size={20} color={THEME.colors.warning} />
+              <Text accessibilityRole="header" style={s.sectionTitle}>Trial and Delivery Checklist <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             </View>
             {TRIAL_ITEMS.map(item => (
               <View key={item.id} style={s.checkRow}>
@@ -439,12 +440,12 @@ export default function Phase4Step2Screen() {
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   {['Yes', 'No'].map(opt => (
                     <TouchableOpacity accessibilityRole="button" key={opt}
-                      style={[{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC', minWidth: 50, alignItems: 'center' as const },
-                        trialChecklist[item.id] === true && opt === 'Yes' && { borderColor: '#4CAF50', backgroundColor: '#4CAF50' },
-                        trialChecklist[item.id] === false && opt === 'No' && { borderColor: '#F44336', backgroundColor: '#F44336' }]}
+                      style={[{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle, minWidth: 50, alignItems: 'center' as const },
+                        trialChecklist[item.id] === true && opt === 'Yes' && { borderColor: THEME.colors.success, backgroundColor: THEME.colors.success },
+                        trialChecklist[item.id] === false && opt === 'No' && { borderColor: THEME.colors.danger, backgroundColor: THEME.colors.danger }]}
                       onPress={() => setTrialChecklist(prev => ({ ...prev, [item.id]: opt === 'Yes' }))}>
-                      <Text style={[{ fontSize: 13, color: '#666', fontWeight: '600' as const },
-                        (trialChecklist[item.id] === true && opt === 'Yes') || (trialChecklist[item.id] === false && opt === 'No') ? { color: '#FFF' } : {}]}>{opt}</Text>
+                      <Text style={[{ fontSize: 13, color: THEME.colors.textSecondary, fontWeight: '600' as const },
+                        (trialChecklist[item.id] === true && opt === 'Yes') || (trialChecklist[item.id] === false && opt === 'No') ? { color: THEME.colors.textInverse } : {}]}>{opt}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -459,10 +460,10 @@ export default function Phase4Step2Screen() {
           {needsOpg && (
             <View style={s.section} testID="phase4-step2-opg-section">
               <View style={s.sectionHeader}>
-                <Ionicons name="images-outline" size={20} color="#0D47A1" />
+                <Ionicons name="images-outline" size={20} color={THEME.colors.primaryDark} />
                 <Text accessibilityRole="header" style={[s.sectionTitle, { flex: 1, flexShrink: 1, flexWrap: 'wrap' }]}>
                   Post-Delivery OPG{zygPtrImplantPositions.length > 0 ? ' (Zygoma / Pterygoid)' : ''}
-                  <Text style={{ color: '#DC3545' }}> *</Text>
+                  <Text style={{ color: THEME.colors.danger }}> *</Text>
                 </Text>
               </View>
               <View style={s.uploadRow}>
@@ -474,18 +475,18 @@ export default function Phase4Step2Screen() {
                         if (Platform.OS === 'web') window.open(url, '_blank');
                       }}
                       testID="opg-view-btn">
-                      <Ionicons name="document-text" size={16} color="#0D47A1" />
+                      <Ionicons name="document-text" size={16} color={THEME.colors.primaryDark} />
                       <Text style={s.viewBtnText} numberOfLines={1}>{opgUpload.original_name}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setOpgUpload(null)} testID="opg-remove-btn">
-                      <Ionicons name="close-circle" size={24} color="#D32F2F" />
+                      <Ionicons name="close-circle" size={24} color={THEME.colors.danger} />
                     </TouchableOpacity>
                   </>
                 ) : (
                   <TouchableOpacity accessibilityRole="button" style={s.uploadBtn} onPress={pickOpg} disabled={opgUploading} testID="opg-upload-btn">
-                    {opgUploading ? <ActivityIndicator color="#0D47A1" /> : (
+                    {opgUploading ? <ActivityIndicator color={THEME.colors.primaryDark} /> : (
                       <>
-                        <Ionicons name="cloud-upload-outline" size={18} color="#0D47A1" />
+                        <Ionicons name="cloud-upload-outline" size={18} color={THEME.colors.primaryDark} />
                         <Text style={s.uploadBtnText}>Upload OPG</Text>
                       </>
                     )}
@@ -498,10 +499,10 @@ export default function Phase4Step2Screen() {
           {needsIopa && (
             <View style={s.section} testID="phase4-step2-iopa-section">
               <View style={s.sectionHeader}>
-                <Ionicons name="images-outline" size={20} color="#0D47A1" />
+                <Ionicons name="images-outline" size={20} color={THEME.colors.primaryDark} />
                 <Text accessibilityRole="header" style={[s.sectionTitle, { flex: 1, flexShrink: 1, flexWrap: 'wrap' }]}>
                   Post-Delivery IOPA (per implant){zygPtrImplantPositions.length > 0 ? ' — Conventional Implants' : ''}
-                  <Text style={{ color: '#DC3545' }}> *</Text>
+                  <Text style={{ color: THEME.colors.danger }}> *</Text>
                 </Text>
               </View>
               {iopaImplantPositions.length === 0 && (
@@ -530,11 +531,11 @@ export default function Phase4Step2Screen() {
                             }}
                             testID={`iopa-view-${pos}`}
                           >
-                            <Ionicons name="document-attach" size={16} color="#FFF" />
+                            <Ionicons name="document-attach" size={16} color={THEME.colors.textInverse} />
                             <Text style={s.iopaViewBtnText} numberOfLines={1}>View IOPA</Text>
                           </TouchableOpacity>
                           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setIopaUploads(prev => { const c = { ...prev }; delete c[pos]; return c; })} testID={`iopa-remove-${pos}`}>
-                            <Ionicons name="close-circle" size={22} color="#E53935" />
+                            <Ionicons name="close-circle" size={22} color={THEME.colors.danger} />
                           </TouchableOpacity>
                         </>
                       ) : (
@@ -545,10 +546,10 @@ export default function Phase4Step2Screen() {
                           testID={`iopa-upload-${pos}`}
                         >
                           {iopaUploadingFor === pos ? (
-                            <ActivityIndicator color="#FFF" size="small" />
+                            <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                           ) : (
                             <>
-                              <Ionicons name="cloud-upload" size={16} color="#FFF" />
+                              <Ionicons name="cloud-upload" size={16} color={THEME.colors.textInverse} />
                               <Text style={s.iopaUploadBtnText}>Upload IOPA</Text>
                             </>
                           )}
@@ -564,7 +565,7 @@ export default function Phase4Step2Screen() {
           {/* ── Notes ── */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="document-text-outline" size={20} color="#00695C" />
+              <Ionicons name="document-text-outline" size={20} color={THEME.colors.teal} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Notes</Text>
             </View>
             <View style={s.field}>
@@ -585,23 +586,23 @@ export default function Phase4Step2Screen() {
           {/* ── Confirmation Statement ── */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="shield-checkmark-outline" size={20} color="#1B5E20" />
+              <Ionicons name="shield-checkmark-outline" size={20} color={THEME.colors.successDark} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Confirmation</Text>
             </View>
             <Text style={[s.confirmText, { marginBottom: 12 }]}>
               I hereby confirm that the prosthesis has been delivered to the patient, all trial procedures have been completed satisfactorily, and the treatment is ready for final sign-off.
             </Text>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              <Text style={{ fontSize: 14, fontWeight: '600', color: '#333', flex: 1 }}>Treatment Confirmed Complete</Text>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: THEME.colors.text, flex: 1 }}>Treatment Confirmed Complete</Text>
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 {['Yes', 'No'].map(opt => (
                   <TouchableOpacity accessibilityRole="button" key={opt}
-                    style={[{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC', minWidth: 50, alignItems: 'center' as const },
-                      confirmed === true && opt === 'Yes' && { borderColor: '#4CAF50', backgroundColor: '#4CAF50' },
-                      confirmed === false && opt === 'No' && { borderColor: '#F44336', backgroundColor: '#F44336' }]}
+                    style={[{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle, minWidth: 50, alignItems: 'center' as const },
+                      confirmed === true && opt === 'Yes' && { borderColor: THEME.colors.success, backgroundColor: THEME.colors.success },
+                      confirmed === false && opt === 'No' && { borderColor: THEME.colors.danger, backgroundColor: THEME.colors.danger }]}
                     onPress={() => setConfirmed(opt === 'Yes')}>
-                    <Text style={[{ fontSize: 13, color: '#666', fontWeight: '600' as const },
-                      (confirmed === true && opt === 'Yes') || (confirmed === false && opt === 'No') ? { color: '#FFF' } : {}]}>{opt}</Text>
+                    <Text style={[{ fontSize: 13, color: THEME.colors.textSecondary, fontWeight: '600' as const },
+                      (confirmed === true && opt === 'Yes') || (confirmed === false && opt === 'No') ? { color: THEME.colors.textInverse } : {}]}>{opt}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -616,7 +617,7 @@ export default function Phase4Step2Screen() {
                 in a flexible container so it wraps to a second line and
                 stays inside the card. */}
             <View style={[s.sectionHeader, { alignItems: 'flex-start' }]}>
-              <Ionicons name="analytics-outline" size={20} color="#0D47A1" style={{ marginTop: 2 }} />
+              <Ionicons name="analytics-outline" size={20} color={THEME.colors.primaryDark} style={{ marginTop: 2 }} />
               <Text accessibilityRole="header" style={[s.sectionTitle, { flex: 1, flexShrink: 1, flexWrap: 'wrap' }]}>
                 Baseline Probing Depth of Peri-implant Soft Tissue
               </Text>
@@ -628,7 +629,7 @@ export default function Phase4Step2Screen() {
                 testID="baseline-probing-info-btn"
                 style={{ marginTop: 2 }}
               >
-                <Ionicons name="information-circle-outline" size={20} color="#1565C0" />
+                <Ionicons name="information-circle-outline" size={20} color={THEME.colors.primary} />
               </TouchableOpacity>
             </View>
             {(implantPositions.length > 0 ? implantPositions : ['']).map(pos => (
@@ -636,7 +637,7 @@ export default function Phase4Step2Screen() {
                 {pos ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                     <View style={s.toothBadge}><Text style={s.toothBadgeText}>{pos}</Text></View>
-                    <Text style={{ fontSize: 13, fontWeight: '700', color: '#37474F' }}>Implant site {pos}</Text>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: THEME.colors.textBody }}>Implant site {pos}</Text>
                   </View>
                 ) : null}
                 {[
@@ -647,7 +648,7 @@ export default function Phase4Step2Screen() {
                   ['lingual', 'Lingual/Palatal probing depth'],
                 ].map(([key, label]) => (
                   <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                    <Text style={{ flex: 1, fontSize: 13, color: '#555' }}>{label}</Text>
+                    <Text style={{ flex: 1, fontSize: 13, color: THEME.colors.textBody }}>{label}</Text>
                     <TextInput
                       style={[s.input, { width: 84, textAlign: 'center' }]}
                       value={baselineProbing[pos || 'case']?.[key] || ''}
@@ -659,7 +660,7 @@ export default function Phase4Step2Screen() {
                       placeholder="mm"
                       testID={`baseline-probing-${pos || 'case'}-${key}`}
                     />
-                    <Text style={{ fontSize: 12, color: '#90A4AE' }}>mm</Text>
+                    <Text style={{ fontSize: 12, color: THEME.colors.textMuted }}>mm</Text>
                   </View>
                 ))}
               </View>
@@ -672,8 +673,8 @@ export default function Phase4Step2Screen() {
             {/* ── Prosthesis Photos — close the phase form, just above the date ── */}
             <View style={[s.section, { marginHorizontal: 0 }]} testID="phase4-step2-photos-section">
               <View style={s.sectionHeader}>
-                <Ionicons name="camera-outline" size={20} color="#6A1B9A" />
-                <Text accessibilityRole="header" style={s.sectionTitle}>Upload Prosthesis Photos <Text style={{ color: '#DC3545' }}>*</Text></Text>
+                <Ionicons name="camera-outline" size={20} color={THEME.colors.purple} />
+                <Text accessibilityRole="header" style={s.sectionTitle}>Upload Prosthesis Photos <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
               </View>
               <Text style={s.helperText}>Minimum 2 intraoral photos of the completed final prosthesis. Tap "+" to add more views.</Text>
               {prosthesisPhotos.map((p, idx) => (
@@ -693,18 +694,18 @@ export default function Phase4Step2Screen() {
                           if (Platform.OS === 'web') window.open(url, '_blank');
                         }}
                         testID={`photo-view-${idx}`}>
-                        <Ionicons name="image" size={14} color="#0D47A1" />
+                        <Ionicons name="image" size={14} color={THEME.colors.primaryDark} />
                         <Text style={s.viewBtnText} numberOfLines={1}>{p.original_name}</Text>
                       </TouchableOpacity>
                       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setProsthesisPhotos(prev => prev.map((x, i) => (i === idx ? null : x)))} testID={`photo-clear-${idx}`}>
-                        <Ionicons name="close-circle" size={20} color="#D32F2F" />
+                        <Ionicons name="close-circle" size={20} color={THEME.colors.danger} />
                       </TouchableOpacity>
                     </>
                   ) : (
                     <TouchableOpacity accessibilityRole="button" style={s.uploadBtn} onPress={() => pickPhoto(idx)} disabled={photoUploadingIdx === idx} testID={`photo-upload-${idx}`}>
-                      {photoUploadingIdx === idx ? <ActivityIndicator color="#0D47A1" size="small" /> : (
+                      {photoUploadingIdx === idx ? <ActivityIndicator color={THEME.colors.primaryDark} size="small" /> : (
                         <>
-                          <Ionicons name="cloud-upload-outline" size={14} color="#0D47A1" />
+                          <Ionicons name="cloud-upload-outline" size={14} color={THEME.colors.primaryDark} />
                           <Text style={s.uploadBtnText}>Upload</Text>
                         </>
                       )}
@@ -712,14 +713,14 @@ export default function Phase4Step2Screen() {
                   )}
                   {idx >= 2 && (
                     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => removePhotoSlot(idx)} testID={`photo-remove-slot-${idx}`} style={{ marginLeft: 6 }}>
-                      <Ionicons name="trash-outline" size={18} color="#D32F2F" />
+                      <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
                     </TouchableOpacity>
                   )}
                 </View>
               ))}
               <TouchableOpacity accessibilityRole="button" style={s.addPhotoBtn} onPress={addPhotoSlot} testID="photo-add-slot-btn">
-                <Ionicons name="add-circle" size={18} color="#6A1B9A" />
-                <Text style={{ color: '#6A1B9A', fontWeight: '700' }}>Add another photo</Text>
+                <Ionicons name="add-circle" size={18} color={THEME.colors.purple} />
+                <Text style={{ color: THEME.colors.purple, fontWeight: '700' }}>Add another photo</Text>
               </TouchableOpacity>
             </View>
             <PatientPhotographSection procedureId={String(id)} phase={4} embedded initiallyOpen />
@@ -768,18 +769,18 @@ export default function Phase4Step2Screen() {
                     ]}
                   />
                   <TouchableOpacity accessibilityRole="button"
-                    style={[s.submitBtn, loading && { opacity: 0.6 }, !canSubmit && { backgroundColor: '#B0BEC5' }]}
+                    style={[s.submitBtn, loading && { opacity: 0.6 }, !canSubmit && { backgroundColor: THEME.colors.iconMuted }]}
                     onPress={handleSubmit}
                     disabled={loading}
                     testID="phase4-step2-submit"
                   >
-                    {loading ? <ActivityIndicator color="#FFF" /> : (
-                      <><Ionicons name={!canSubmit ? 'lock-closed' : (isInchargeSelfCreated ? 'checkmark-circle' : 'trophy')} size={22} color="#FFF" />
+                    {loading ? <ActivityIndicator color={THEME.colors.textInverse} /> : (
+                      <><Ionicons name={!canSubmit ? 'lock-closed' : (isInchargeSelfCreated ? 'checkmark-circle' : 'trophy')} size={22} color={THEME.colors.textInverse} />
                       <Text style={s.submitText}>{submitLabel}</Text></>
                     )}
                   </TouchableOpacity>
                   {!canSubmit && !loading && (
-                    <Text style={{ marginTop: 8, textAlign: 'center', color: '#90A4AE', fontSize: 12, fontWeight: '600' }}>
+                    <Text style={{ marginTop: 8, textAlign: 'center', color: THEME.colors.textMuted, fontSize: 12, fontWeight: '600' }}>
                       Missing: {missingHints.join(', ')} — tap to see what's missing
                     </Text>
                   )}
@@ -794,32 +795,32 @@ export default function Phase4Step2Screen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   scroll: { paddingBottom: 32 },
-  pageTitle: { fontSize: 18, fontWeight: '700', color: '#1A1A2E', textAlign: 'center', paddingVertical: 16 },
-  infoBox: { flexDirection: 'row', backgroundColor: '#FFF3E0', margin: 16, padding: 14, borderRadius: 12, gap: 10, borderWidth: 1, borderColor: '#FFE0B2' },
-  infoText: { flex: 1, fontSize: 13, color: '#E65100', lineHeight: 20 },
-  section: { backgroundColor: '#FFF', marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: '#E8EDF2' },
+  pageTitle: { fontSize: 18, fontWeight: '700', color: THEME.colors.text, textAlign: 'center', paddingVertical: 16 },
+  infoBox: { flexDirection: 'row', backgroundColor: THEME.colors.warningLight, margin: 16, padding: 14, borderRadius: 12, gap: 10, borderWidth: 1, borderColor: THEME.colors.warningBorder },
+  infoText: { flex: 1, fontSize: 13, color: THEME.colors.warning, lineHeight: 20 },
+  section: { backgroundColor: THEME.colors.surface, marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: THEME.colors.border },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#1A1A2E' },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.text },
   field: { marginBottom: 14 },
-  label: { fontSize: 13, fontWeight: '600', color: '#555', marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: '#DDD', borderRadius: 8, padding: 10, fontSize: 13, backgroundColor: '#FAFAFA', minHeight: 40 },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody, marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, padding: 10, fontSize: 13, backgroundColor: THEME.colors.surfaceSubtle, minHeight: 40 },
   textArea: { minHeight: 100, textAlignVertical: 'top' },
-  helperText: { fontSize: 12, color: '#999', fontStyle: 'italic', marginTop: 4, marginBottom: 8 },
-  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
-  checkLabel: { flex: 1, fontSize: 14, color: '#333', lineHeight: 20 },
+  helperText: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginTop: 4, marginBottom: 8 },
+  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  checkLabel: { flex: 1, fontSize: 14, color: THEME.colors.text, lineHeight: 20 },
   confirmRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 8 },
-  confirmText: { flex: 1, fontSize: 13, color: '#333', lineHeight: 20 },
-  submitBtn: { flexDirection: 'row', backgroundColor: '#1B5E20', borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  submitText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  confirmText: { flex: 1, fontSize: 13, color: THEME.colors.text, lineHeight: 20 },
+  submitBtn: { flexDirection: 'row', backgroundColor: THEME.colors.successDark, borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  submitText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: '700' },
   uploadRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  uploadBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E3F2FD', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: '#90CAF9' },
-  uploadBtnText: { fontSize: 12, fontWeight: '700', color: '#0D47A1' },
-  viewBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFFFFF', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: '#90CAF9' },
-  viewBtnText: { fontSize: 12, fontWeight: '600', color: '#0D47A1' },
-  toothBadge: { backgroundColor: '#0D47A1', borderRadius: 6, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  toothBadgeText: { color: '#FFF', fontWeight: '800', fontSize: 13 },
+  uploadBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.primaryLight, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: THEME.colors.primaryMuted },
+  uploadBtnText: { fontSize: 12, fontWeight: '700', color: THEME.colors.primaryDark },
+  viewBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.surface, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: THEME.colors.primaryMuted },
+  viewBtnText: { fontSize: 12, fontWeight: '600', color: THEME.colors.primaryDark },
+  toothBadge: { backgroundColor: THEME.colors.primaryDark, borderRadius: 6, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  toothBadgeText: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 13 },
   // iter-Jun-2026 (v13, Chunk I, Ask 2): Phase-2 mirrored IOPA row style.
   iopaRow: {
     flexDirection: 'row',
@@ -828,17 +829,17 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     marginBottom: 8,
     borderRadius: 8,
-    backgroundColor: '#F5F9FF',
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderWidth: 1,
-    borderColor: '#E3F2FD',
+    borderColor: THEME.colors.borderLight,
     gap: 10,
   },
   iopaLabelWrap: { flex: 1.5, justifyContent: 'center' },
-  iopaLabelText: { fontSize: 14, fontWeight: '700', color: '#0D47A1' },
+  iopaLabelText: { fontSize: 14, fontWeight: '700', color: THEME.colors.primaryDark },
   iopaActionWrap: { flex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 },
   iopaUploadBtn: {
     flex: 1,
-    backgroundColor: '#1A73E8',
+    backgroundColor: THEME.colors.primary,
     borderRadius: 8,
     paddingVertical: 9,
     paddingHorizontal: 12,
@@ -847,10 +848,10 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
   },
-  iopaUploadBtnText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
+  iopaUploadBtnText: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700' },
   iopaViewBtn: {
     flex: 1,
-    backgroundColor: '#4CAF50',
+    backgroundColor: THEME.colors.success,
     borderRadius: 8,
     paddingVertical: 9,
     paddingHorizontal: 12,
@@ -859,11 +860,11 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
   },
-  iopaViewBtnText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
+  iopaViewBtnText: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700' },
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-  addPhotoBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center', paddingVertical: 10, borderRadius: 8, backgroundColor: '#F3E5F5', borderWidth: 1, borderColor: '#CE93D8', marginTop: 4 },
+  addPhotoBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center', paddingVertical: 10, borderRadius: 8, backgroundColor: THEME.colors.purpleLight, borderWidth: 1, borderColor: THEME.colors.purpleBorder, marginTop: 4 },
   successWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
-  successIcon: { width: 120, height: 120, borderRadius: 60, backgroundColor: '#E8F5E9', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  successTitle: { fontSize: 22, fontWeight: '800', color: '#1B5E20', textAlign: 'center', marginBottom: 12 },
-  successMsg: { fontSize: 14, color: '#37474F', textAlign: 'center', lineHeight: 22 },
+  successIcon: { width: 120, height: 120, borderRadius: 60, backgroundColor: THEME.colors.successLight, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  successTitle: { fontSize: 22, fontWeight: '800', color: THEME.colors.successDark, textAlign: 'center', marginBottom: 12 },
+  successMsg: { fontSize: 14, color: THEME.colors.textBody, textAlign: 'center', lineHeight: 22 },
 });

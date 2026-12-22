@@ -4,6 +4,7 @@
  * anytime from Profile → "What's new" (uses ?mode=history to show the full
  * role-matched changelog instead of just the unseen diff).
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -50,7 +51,7 @@ export default function WhatsNewScreen() {
   if (entries === null) {
     return (
       <SafeAreaView style={[styles.safe, styles.center]}>
-        <ActivityIndicator size="large" color="#007AFF" />
+        <ActivityIndicator size="large" color={THEME.colors.primary} />
       </SafeAreaView>
     );
   }
@@ -68,7 +69,7 @@ export default function WhatsNewScreen() {
       <View style={styles.headerContainer}>
         {isHistory ? (
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backButton} onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={24} color="#0F172A" />
+            <Ionicons name="arrow-back" size={24} color={THEME.colors.text} />
           </TouchableOpacity>
         ) : (
           <View style={{ width: 24 }} />
@@ -81,7 +82,7 @@ export default function WhatsNewScreen() {
         {/* Hero Row Section */}
         <View style={styles.heroRow}>
           <View style={styles.heroIcon}>
-            <Ionicons name="sparkles" size={24} color="#FF9800" />
+            <Ionicons name="sparkles" size={24} color={THEME.colors.warning} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.hero}>
@@ -106,7 +107,7 @@ export default function WhatsNewScreen() {
             
             {e.items.map((item, j) => (
               <View key={j} style={styles.bulletRow}>
-                <Ionicons name="checkmark-circle" size={16} color="#059669" style={{ marginTop: 2 }} />
+                <Ionicons name="checkmark-circle" size={16} color={THEME.colors.success} style={{ marginTop: 2 }} />
                 <Text style={styles.bulletText}>{item}</Text>
               </View>
             ))}
@@ -119,7 +120,7 @@ export default function WhatsNewScreen() {
       {!isHistory && (
         <View style={styles.bottomBar}>
           <TouchableOpacity accessibilityRole="button" style={styles.primary} onPress={gotIt} disabled={busy} testID="whatsnew-gotit-btn">
-            {busy ? <ActivityIndicator color="#FFF" /> : <Text style={styles.primaryText}>Got it — take me to my dashboard</Text>}
+            {busy ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={styles.primaryText}>Got it — take me to my dashboard</Text>}
           </TouchableOpacity>
         </View>
       )}
@@ -128,7 +129,7 @@ export default function WhatsNewScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F8FAFC' },
+  safe: { flex: 1, backgroundColor: THEME.colors.surfaceSubtle },
   center: { alignItems: 'center', justifyContent: 'center' },
   headerContainer: {
     flexDirection: 'row',
@@ -136,9 +137,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: THEME.colors.border,
   },
   backButton: {
     padding: 4,
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: THEME.colors.text,
   },
   scroll: { padding: 16, paddingBottom: 32 },
   heroRow: { 
@@ -154,8 +155,8 @@ const styles = StyleSheet.create({
     gap: 12, 
     alignItems: 'center', 
     marginBottom: 20,
-    backgroundColor: '#EFF6FF',
-    borderColor: '#DBEAFE',
+    backgroundColor: THEME.colors.primarySubtle,
+    borderColor: THEME.colors.primaryBorder,
     borderWidth: 1,
     padding: 16,
     borderRadius: 16,
@@ -164,29 +165,29 @@ const styles = StyleSheet.create({
     width: 48, 
     height: 48, 
     borderRadius: 24, 
-    backgroundColor: '#DBEAFE',
+    backgroundColor: THEME.colors.primaryLight,
     alignItems: 'center', 
     justifyContent: 'center',
   },
   hero: { 
     fontSize: 16, 
     fontWeight: '700', 
-    color: '#1E3A8A' 
+    color: THEME.colors.primaryDark 
   },
   heroSub: { 
     marginTop: 2, 
     fontSize: 13, 
-    color: '#1D4ED8',
+    color: THEME.colors.primary,
     lineHeight: 18,
   },
   entryCard: {
-    backgroundColor: '#FFF', 
+    backgroundColor: THEME.colors.surface, 
     borderRadius: 16, 
     padding: 16, 
     marginBottom: 12,
     borderWidth: 1, 
-    borderColor: '#E2E8F0',
-    shadowColor: '#000',
+    borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.03,
     shadowRadius: 8,
@@ -202,16 +203,16 @@ const styles = StyleSheet.create({
     flex: 1, 
     fontSize: 16, 
     fontWeight: '700', 
-    color: '#0F172A' 
+    color: THEME.colors.text 
   },
   versionChip: { 
-    backgroundColor: '#E0F2FE', 
+    backgroundColor: THEME.colors.primaryLight, 
     paddingHorizontal: 8, 
     paddingVertical: 4, 
     borderRadius: 8 
   },
   versionChipText: { 
-    color: '#0369A1', 
+    color: THEME.colors.primary, 
     fontWeight: '700', 
     fontSize: 12 
   },
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
     marginTop: 4, 
     marginBottom: 12, 
     fontSize: 12, 
-    color: '#64748B' 
+    color: THEME.colors.textMuted 
   },
   bulletRow: { 
     flexDirection: 'row', 
@@ -230,13 +231,13 @@ const styles = StyleSheet.create({
   bulletText: { 
     flex: 1, 
     fontSize: 14, 
-    color: '#334155', 
+    color: THEME.colors.textBody, 
     lineHeight: 20 
   },
   footer: { 
     marginTop: 24, 
     fontSize: 12, 
-    color: '#94A3B8', 
+    color: THEME.colors.textMuted, 
     textAlign: 'center', 
     fontStyle: 'italic',
     paddingHorizontal: 24,
@@ -244,17 +245,17 @@ const styles = StyleSheet.create({
   bottomBar: { 
     padding: 16, 
     borderTopWidth: 1, 
-    borderTopColor: '#E2E8F0', 
-    backgroundColor: '#FFF' 
+    borderTopColor: THEME.colors.border, 
+    backgroundColor: THEME.colors.surface 
   },
   primary: { 
-    backgroundColor: '#0B1930', 
+    backgroundColor: THEME.colors.surfaceDark, 
     borderRadius: 12, 
     paddingVertical: 14, 
     alignItems: 'center' 
   },
   primaryText: { 
-    color: '#FFF', 
+    color: THEME.colors.textInverse, 
     fontSize: 15, 
     fontWeight: '600' 
   },

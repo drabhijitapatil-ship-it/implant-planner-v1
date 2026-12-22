@@ -3,6 +3,7 @@
  * Augmentation forms. Multi-select (checkboxes) or single-select (radios).
  * Closed state shows the selection summary; open state expands in place.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -38,7 +39,7 @@ export default function AugDropdown({ options, selected, onChange, multi = true,
         <Text style={[s.triggerText, !summary && s.placeholderText]} numberOfLines={2}>
           {summary || placeholder}
         </Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={17} color="#1565C0" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={17} color={THEME.colors.primary} />
       </TouchableOpacity>
       {open && (
         <View style={s.panel}>
@@ -48,7 +49,7 @@ export default function AugDropdown({ options, selected, onChange, multi = true,
               <TouchableOpacity accessibilityRole="button" key={opt} style={s.optionRow} onPress={() => toggle(opt)} testID={`${testPrefix}-${slug(opt)}`}>
                 {multi ? (
                   <View style={[s.checkbox, on && s.checkboxOn]}>
-                    {on && <Ionicons name="checkmark" size={13} color="#FFF" />}
+                    {on && <Ionicons name="checkmark" size={13} color={THEME.colors.textInverse} />}
                   </View>
                 ) : (
                   <View style={[s.radio, on && s.radioOn]}>
@@ -61,7 +62,7 @@ export default function AugDropdown({ options, selected, onChange, multi = true,
           })}
           {multi && (
             <TouchableOpacity accessibilityRole="button" style={s.doneBtn} onPress={() => setOpen(false)} testID={`${testPrefix}-done`}>
-              <Ionicons name="checkmark-circle" size={15} color="#FFF" />
+              <Ionicons name="checkmark-circle" size={15} color={THEME.colors.textInverse} />
               <Text style={s.doneText}>Done</Text>
             </TouchableOpacity>
           )}
@@ -72,20 +73,20 @@ export default function AugDropdown({ options, selected, onChange, multi = true,
 }
 
 const s = StyleSheet.create({
-  wrap: { borderWidth: 1.5, borderColor: '#D0DCE8', borderRadius: 10, backgroundColor: '#F8FAFC', overflow: 'hidden' },
-  wrapOpen: { borderColor: '#1565C0', backgroundColor: '#FFF' },
+  wrap: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, backgroundColor: THEME.colors.surfaceSubtle, overflow: 'hidden' },
+  wrapOpen: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.surface },
   trigger: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 11, gap: 8 },
-  triggerText: { flex: 1, fontSize: 13, color: '#263238', fontWeight: '600' },
-  placeholderText: { color: '#90A4AE', fontWeight: '400' },
-  panel: { borderTopWidth: 1, borderTopColor: '#E3EAF2', paddingVertical: 4, backgroundColor: '#FFF' },
+  triggerText: { flex: 1, fontSize: 13, color: THEME.colors.text, fontWeight: '600' },
+  placeholderText: { color: THEME.colors.textMuted, fontWeight: '400' },
+  panel: { borderTopWidth: 1, borderTopColor: THEME.colors.border, paddingVertical: 4, backgroundColor: THEME.colors.surface },
   optionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10 },
-  checkbox: { width: 19, height: 19, borderRadius: 5, borderWidth: 1.8, borderColor: '#B0BEC5', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF' },
-  checkboxOn: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  radio: { width: 19, height: 19, borderRadius: 10, borderWidth: 1.8, borderColor: '#B0BEC5', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF' },
-  radioOn: { borderColor: '#1565C0' },
-  radioDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#1565C0' },
-  optionText: { fontSize: 13, color: '#455A64', flex: 1 },
-  optionTextOn: { color: '#1565C0', fontWeight: '700' },
-  doneBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#1565C0', marginHorizontal: 10, marginVertical: 8, borderRadius: 8, paddingVertical: 9 },
-  doneText: { color: '#FFF', fontSize: 12.5, fontWeight: '800' },
+  checkbox: { width: 19, height: 19, borderRadius: 5, borderWidth: 1.8, borderColor: THEME.colors.borderStrong, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.surface },
+  checkboxOn: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  radio: { width: 19, height: 19, borderRadius: 10, borderWidth: 1.8, borderColor: THEME.colors.borderStrong, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.surface },
+  radioOn: { borderColor: THEME.colors.primary },
+  radioDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: THEME.colors.primary },
+  optionText: { fontSize: 13, color: THEME.colors.textBody, flex: 1 },
+  optionTextOn: { color: THEME.colors.primary, fontWeight: '700' },
+  doneBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: THEME.colors.primary, marginHorizontal: 10, marginVertical: 8, borderRadius: 8, paddingVertical: 9 },
+  doneText: { color: THEME.colors.textInverse, fontSize: 12.5, fontWeight: '800' },
 });

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import { Redirect } from 'expo-router';
 import { HIDE_COMMERCE } from '../utils/storePolicy';
 import React, { useCallback, useState } from 'react';
@@ -76,9 +77,9 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
 function barColor(used: number, max: number): string {
   const pct = max > 0 ? used / max : 0;
-  if (pct >= 1) return '#DC2626';
-  if (pct >= 0.8) return '#EA580C';
-  return '#16A34A';
+  if (pct >= 1) return THEME.colors.danger;
+  if (pct >= 0.8) return THEME.colors.warning;
+  return THEME.colors.success;
 }
 
 function statusConfig(status: string) {
@@ -86,41 +87,41 @@ function statusConfig(status: string) {
     case 'active':
       return {
         label: 'ACTIVE',
-        color: '#059669',
-        bg: '#ECFDF5',
-        border: '#A7F3D0',
+        color: THEME.colors.success,
+        bg: THEME.colors.tealLight,
+        border: THEME.colors.successBorder,
         icon: 'checkmark-circle-outline' as const,
       };
     case 'trial':
       return {
         label: 'FREE TRIAL',
-        color: '#D97706',
-        bg: '#FFFBEB',
-        border: '#FDE68A',
+        color: THEME.colors.warning,
+        bg: THEME.colors.goldLight,
+        border: THEME.colors.goldBorder,
         icon: 'time-outline' as const,
       };
     case 'expired':
       return {
         label: 'EXPIRED',
-        color: '#DC2626',
-        bg: '#FEF2F2',
-        border: '#FECACA',
+        color: THEME.colors.danger,
+        bg: THEME.colors.dangerLight,
+        border: THEME.colors.dangerBorder,
         icon: 'alert-circle-outline' as const,
       };
     case 'cancelled':
       return {
         label: 'CANCELLED',
-        color: '#64748B',
-        bg: '#F1F5F9',
-        border: '#CBD5E1',
+        color: THEME.colors.textMuted,
+        bg: THEME.colors.background,
+        border: THEME.colors.borderStrong,
         icon: 'close-circle-outline' as const,
       };
     default:
       return {
         label: 'INACTIVE',
-        color: '#64748B',
-        bg: '#F1F5F9',
-        border: '#E2E8F0',
+        color: THEME.colors.textMuted,
+        bg: THEME.colors.background,
+        border: THEME.colors.border,
         icon: 'help-circle-outline' as const,
       };
   }
@@ -217,10 +218,10 @@ function SubscriptionScreen() {
   const trialPct = trialDaysLeft != null ? Math.max(0, Math.min(1, trialDaysLeft / trialTotalDays)) : 0;
   const trialBarColor =
     trialDaysLeft != null && trialDaysLeft <= 3
-      ? '#DC2626'
+      ? THEME.colors.danger
       : trialDaysLeft != null && trialDaysLeft <= 7
-      ? '#EA580C'
-      : '#0D9488';
+      ? THEME.colors.warning
+      : THEME.colors.teal;
 
   const caps = data
     ? [
@@ -230,19 +231,19 @@ function SubscriptionScreen() {
           used: data.usage.users,
           max: data.max_users,
           icon: 'people-outline' as const,
-          color: '#2563EB',
-          bg: '#EFF6FF',
+          color: THEME.colors.primary,
+          bg: THEME.colors.primarySubtle,
         },
         ...(data.role_caps
           ? [
               { key: 'r_student', label: 'Students (PG, fellows, interns)', used: data.usage.by_role?.student ?? data.usage.students,
-                max: data.role_caps.student ?? null, icon: 'school-outline' as const, color: '#4F46E5', bg: '#EEF2FF' },
+                max: data.role_caps.student ?? null, icon: 'school-outline' as const, color: THEME.colors.primary, bg: THEME.colors.primaryLight },
               { key: 'r_supervisor', label: 'Supervisors / Guides', used: data.usage.by_role?.supervisor ?? 0,
-                max: data.role_caps.supervisor ?? null, icon: 'person-outline' as const, color: '#0369A1', bg: '#F0F9FF' },
+                max: data.role_caps.supervisor ?? null, icon: 'person-outline' as const, color: THEME.colors.primary, bg: THEME.colors.background },
               { key: 'r_admin', label: 'College Admins', used: data.usage.by_role?.administrator ?? 0,
-                max: data.role_caps.administrator ?? null, icon: 'shield-checkmark-outline' as const, color: '#9333EA', bg: '#FAF5FF' },
+                max: data.role_caps.administrator ?? null, icon: 'shield-checkmark-outline' as const, color: THEME.colors.purple, bg: THEME.colors.purpleLight },
               { key: 'department', label: 'Licensed Departments', used: data.usage.department, max: data.max_department,
-                icon: 'business-outline' as const, color: '#7C3AED', bg: '#F5F3FF' },
+                icon: 'business-outline' as const, color: THEME.colors.purple, bg: THEME.colors.purpleLight },
             ]
           : data.org_type === 'college'
           ? [
@@ -252,8 +253,8 @@ function SubscriptionScreen() {
                 used: data.usage.students,
                 max: data.max_students,
                 icon: 'school-outline' as const,
-                color: '#4F46E5',
-                bg: '#EEF2FF',
+                color: THEME.colors.primary,
+                bg: THEME.colors.primaryLight,
               },
               {
                 key: 'department',
@@ -261,8 +262,8 @@ function SubscriptionScreen() {
                 used: data.usage.department,
                 max: data.max_department,
                 icon: 'business-outline' as const,
-                color: '#7C3AED',
-                bg: '#F5F3FF',
+                color: THEME.colors.purple,
+                bg: THEME.colors.purpleLight,
               },
             ]
           : []),
@@ -272,8 +273,8 @@ function SubscriptionScreen() {
           used: data.usage.implant_incharges,
           max: data.max_implant_incharges,
           icon: 'medkit-outline' as const,
-          color: '#0D9488',
-          bg: '#F0FDF4',
+          color: THEME.colors.teal,
+          bg: THEME.colors.successLight,
         },
         {
           key: 'cases',
@@ -281,8 +282,8 @@ function SubscriptionScreen() {
           used: data.usage.cases_this_month ?? 0,
           max: data.max_cases_per_month ?? null,
           icon: 'folder-open-outline' as const,
-          color: '#B45309',
-          bg: '#FFFBEB',
+          color: THEME.colors.warning,
+          bg: THEME.colors.goldLight,
         },
       ].filter((c) => c.max != null)
     : [];
@@ -295,7 +296,7 @@ function SubscriptionScreen() {
 
       {loading ? (
         <View style={s.center}>
-          <ActivityIndicator size="large" color="#1565C0" />
+          <ActivityIndicator size="large" color={THEME.colors.primary} />
           <Text style={s.loadingText}>Loading subscription details...</Text>
         </View>
       ) : (
@@ -309,14 +310,14 @@ function SubscriptionScreen() {
                 setRefreshing(true);
                 load();
               }}
-              tintColor="#1565C0"
+              tintColor={THEME.colors.primary}
             />
           }
         >
           {error ? (
             <View style={s.errorBox}>
               <View style={s.errorIconWrap}>
-                <Ionicons name="alert-circle" size={32} color="#DC2626" />
+                <Ionicons name="alert-circle" size={32} color={THEME.colors.danger} />
               </View>
               <Text style={s.errorTitle}>Could Not Load Subscription</Text>
               <Text style={s.errorText}>{error}</Text>
@@ -324,7 +325,7 @@ function SubscriptionScreen() {
           ) : !data || data.status === 'none' ? (
             <View style={s.emptyBox} data-testid="subscription-none">
               <View style={s.emptyIconWrap}>
-                <Ionicons name="card-outline" size={36} color="#94A3B8" />
+                <Ionicons name="card-outline" size={36} color={THEME.colors.iconMuted} />
               </View>
               <Text style={s.emptyText}>No Active Subscription Plan</Text>
               <Text style={s.emptySub}>
@@ -355,7 +356,7 @@ function SubscriptionScreen() {
                       <Text style={s.pricePeriod}> / {data.billing_cycle === 'yearly' ? 'year' : 'month'}</Text>
                     </View>
                     <View style={s.lockBadge}>
-                      <Ionicons name="lock-closed" size={11} color="#059669" />
+                      <Ionicons name="lock-closed" size={11} color={THEME.colors.success} />
                       <Text style={s.lockBadgeText}>Price Rate Locked-in</Text>
                     </View>
                   </View>
@@ -366,7 +367,7 @@ function SubscriptionScreen() {
                   <Ionicons
                     name={data.org_type === 'clinic' ? 'medical-outline' : 'school-outline'}
                     size={14}
-                    color="#475569"
+                    color={THEME.colors.textBody}
                   />
                   <Text style={s.orgTypeTagText}>
                     {data.org_type === 'clinic' ? 'Dental Clinic Workspace' : 'Dental College Institution'}
@@ -379,7 +380,7 @@ function SubscriptionScreen() {
                 <View style={s.trialCard} data-testid="subscription-trial-progress">
                   <View style={s.cardHeaderRow}>
                     <View style={s.cardHeaderIconWrap}>
-                      <Ionicons name="time" size={16} color="#D97706" />
+                      <Ionicons name="time" size={16} color={THEME.colors.warning} />
                     </View>
                     <View style={s.cardHeaderTextGroup}>
                       <Text accessibilityRole="header" style={s.cardTitle}>Free Trial Period</Text>
@@ -415,7 +416,7 @@ function SubscriptionScreen() {
                 <View style={s.sectionCard} data-testid="subscription-usage-card">
                   <View style={s.sectionHeaderRow}>
                     <View style={s.sectionHeaderIconWrap}>
-                      <Ionicons name="speedometer-outline" size={18} color="#1565C0" />
+                      <Ionicons name="speedometer-outline" size={18} color={THEME.colors.primary} />
                     </View>
                     <View>
                       <Text accessibilityRole="header" style={s.sectionTitle}>Seat Capacity &amp; Usage</Text>
@@ -458,9 +459,9 @@ function SubscriptionScreen() {
                           <View style={s.capBottomRow}>
                             <Text style={s.capPctText}>{pctInt}% Allocated</Text>
                             {pct >= 1 ? (
-                              <Text style={[s.capStatusWarning, { color: '#DC2626' }]}>Capacity Full</Text>
+                              <Text style={[s.capStatusWarning, { color: THEME.colors.danger }]}>Capacity Full</Text>
                             ) : pct >= 0.8 ? (
-                              <Text style={[s.capStatusWarning, { color: '#EA580C' }]}>Near Capacity</Text>
+                              <Text style={[s.capStatusWarning, { color: THEME.colors.warning }]}>Near Capacity</Text>
                             ) : (
                               <Text style={s.capStatusNormal}>Available</Text>
                             )}
@@ -476,7 +477,7 @@ function SubscriptionScreen() {
               {data.requested_plan_key ? (
                 <View style={s.requestCard} data-testid="my-upgrade-request-card">
                   <View style={s.requestHeaderRow}>
-                    <Ionicons name="arrow-up-circle" size={18} color="#B7791F" />
+                    <Ionicons name="arrow-up-circle" size={18} color={THEME.colors.gold} />
                     <Text style={s.requestTitle}>Upgrade Requested</Text>
                   </View>
                   <Text style={s.requestBody}>
@@ -488,7 +489,7 @@ function SubscriptionScreen() {
                     disabled={cancellingRequest}
                     data-testid="cancel-upgrade-request-btn"
                   >
-                    {cancellingRequest ? <ActivityIndicator size="small" color="#B7791F" /> : <Text style={s.requestCancelBtnText}>Cancel Request</Text>}
+                    {cancellingRequest ? <ActivityIndicator size="small" color={THEME.colors.gold} /> : <Text style={s.requestCancelBtnText}>Cancel Request</Text>}
                   </TouchableOpacity>
                 </View>
               ) : data?.plan_key === 'college_licence' ? (
@@ -506,14 +507,14 @@ function SubscriptionScreen() {
                 </View>
               ) : (
                 <TouchableOpacity accessibilityRole="button" style={s.upgradeBtn} onPress={openUpgradeModal} data-testid="request-upgrade-btn">
-                  <Ionicons name="arrow-up-circle-outline" size={18} color="#FFF" />
+                  <Ionicons name="arrow-up-circle-outline" size={18} color={THEME.colors.textInverse} />
                   <Text style={s.upgradeBtnText}>Request Upgrade</Text>
                 </TouchableOpacity>
               )}
 
               {/* Information Notice Footer */}
               <View style={s.noticeCard}>
-                <Ionicons name="information-circle-outline" size={20} color="#64748B" />
+                <Ionicons name="information-circle-outline" size={20} color={THEME.colors.textMuted} />
                 <View style={s.noticeTextWrap}>
                   <Text style={s.noticeTitle}>Managing Your Subscription</Text>
                   <Text style={s.noticeSub}>
@@ -534,7 +535,7 @@ function SubscriptionScreen() {
               <View style={s.modalHeader}>
                 <Text accessibilityRole="header" style={s.modalTitle}>Request an Upgrade</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowUpgradeModal(false)}>
-                  <Ionicons name="close" size={24} color="#666" />
+                  <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
                 </TouchableOpacity>
               </View>
 
@@ -548,7 +549,7 @@ function SubscriptionScreen() {
                     onPress={() => setSelectedPlanKey(p.key)}
                     data-testid={`request-plan-${p.key}`}
                   >
-                    <Ionicons name={selectedPlanKey === p.key ? 'radio-button-on' : 'radio-button-off'} size={18} color={selectedPlanKey === p.key ? '#1565C0' : '#94A3B8'} />
+                    <Ionicons name={selectedPlanKey === p.key ? 'radio-button-on' : 'radio-button-off'} size={18} color={selectedPlanKey === p.key ? THEME.colors.primary : THEME.colors.iconMuted} />
                     <View style={{ flex: 1 }}>
                       <Text style={s.planOptName}>{p.name}</Text>
                       {!!p.tagline && <Text style={s.planOptPrice}>{p.tagline}</Text>}
@@ -564,7 +565,7 @@ function SubscriptionScreen() {
                         {p.extra_user_price_monthly != null ? ` · extra user ${inr(p.extra_user_price_monthly)}/mo` : ''}
                       </Text>
                       {Object.keys(MISSING_FEATURE_LABELS).some((k) => p.features?.[k] === false) && (
-                        <Text style={[s.planOptPrice, { color: '#B45309' }]}>
+                        <Text style={[s.planOptPrice, { color: THEME.colors.warning }]}>
                           Not included: {Object.keys(MISSING_FEATURE_LABELS).filter((k) => p.features?.[k] === false).map((k) => MISSING_FEATURE_LABELS[k]).join(', ')}
                         </Text>
                       )}
@@ -594,7 +595,7 @@ function SubscriptionScreen() {
                 disabled={submittingRequest || !selectedPlanKey}
                 data-testid="submit-upgrade-request"
               >
-                {submittingRequest ? <ActivityIndicator color="#FFF" /> : <Text style={s.submitRequestBtnText}>Send Request</Text>}
+                {submittingRequest ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={s.submitRequestBtnText}>Send Request</Text>}
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -607,7 +608,7 @@ function SubscriptionScreen() {
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   center: {
     flex: 1,
@@ -618,7 +619,7 @@ const s = StyleSheet.create({
   loadingText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#64748B',
+    color: THEME.colors.textMuted,
   },
   scroll: {
     padding: 16,
@@ -634,16 +635,16 @@ const s = StyleSheet.create({
 
   /* Error State */
   errorBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 20,
     padding: 24,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: THEME.colors.dangerBorder,
     marginTop: 20,
     ...Platform.select({
-      ios: { shadowColor: '#0F172A', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 },
+      ios: { shadowColor: THEME.colors.surfaceDark, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 },
       android: { elevation: 2 },
     }),
   },
@@ -651,7 +652,7 @@ const s = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: THEME.colors.dangerLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -659,28 +660,28 @@ const s = StyleSheet.create({
   errorTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0F172A',
+    color: THEME.colors.text,
     marginBottom: 4,
   },
   errorText: {
     fontSize: 13,
-    color: '#DC2626',
+    color: THEME.colors.danger,
     textAlign: 'center',
     lineHeight: 18,
   },
 
   /* Empty State */
   emptyBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 20,
     padding: 32,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     marginTop: 20,
     ...Platform.select({
-      ios: { shadowColor: '#0F172A', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 },
+      ios: { shadowColor: THEME.colors.surfaceDark, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 },
       android: { elevation: 2 },
     }),
   },
@@ -688,7 +689,7 @@ const s = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: THEME.colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -696,26 +697,26 @@ const s = StyleSheet.create({
   emptyText: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#0F172A',
+    color: THEME.colors.text,
     marginBottom: 6,
   },
   emptySub: {
     fontSize: 13,
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     textAlign: 'center',
     lineHeight: 19,
   },
 
   /* Plan Hero Card */
   planHeroCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 20,
     padding: 20,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     ...Platform.select({
-      ios: { shadowColor: '#0F172A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 10 },
+      ios: { shadowColor: THEME.colors.surfaceDark, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 10 },
       android: { elevation: 3 },
     }),
   },
@@ -731,14 +732,14 @@ const s = StyleSheet.create({
   orgNameText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   planName: {
     fontSize: 22,
     fontWeight: '900',
-    color: '#0F172A',
+    color: THEME.colors.text,
     marginTop: 2,
     letterSpacing: -0.3,
   },
@@ -762,12 +763,12 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 14,
     padding: 12,
     marginTop: 16,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: THEME.colors.borderLight,
   },
   priceRow: {
     flexDirection: 'row',
@@ -776,19 +777,19 @@ const s = StyleSheet.create({
   priceAmount: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#059669',
+    color: THEME.colors.success,
   },
   pricePeriod: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#64748B',
+    color: THEME.colors.textMuted,
   },
   lockBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#ECFDF5',
-    borderColor: '#A7F3D0',
+    backgroundColor: THEME.colors.tealLight,
+    borderColor: THEME.colors.successBorder,
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -797,7 +798,7 @@ const s = StyleSheet.create({
   lockBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#047857',
+    color: THEME.colors.teal,
   },
 
   /* Org type tag */
@@ -808,24 +809,24 @@ const s = StyleSheet.create({
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: THEME.colors.borderLight,
   },
   orgTypeTagText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#475569',
+    color: THEME.colors.textBody,
   },
 
   /* Trial Banner */
   trialCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 20,
     padding: 18,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: THEME.colors.goldBorder,
     ...Platform.select({
-      ios: { shadowColor: '#D97706', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 8 },
+      ios: { shadowColor: THEME.colors.warning, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 8 },
       android: { elevation: 2 },
     }),
   },
@@ -839,7 +840,7 @@ const s = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: THEME.colors.goldLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -849,18 +850,18 @@ const s = StyleSheet.create({
   cardTitle: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#0F172A',
+    color: THEME.colors.text,
   },
   cardSubtitle: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#D97706',
+    color: THEME.colors.warning,
     marginTop: 1,
   },
   progressTrack: {
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: THEME.colors.background,
     overflow: 'hidden',
   },
   progressFill: {
@@ -877,14 +878,14 @@ const s = StyleSheet.create({
 
   /* Section Card */
   sectionCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 20,
     padding: 18,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     ...Platform.select({
-      ios: { shadowColor: '#0F172A', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 },
+      ios: { shadowColor: THEME.colors.surfaceDark, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 },
       android: { elevation: 2 },
     }),
   },
@@ -895,24 +896,24 @@ const s = StyleSheet.create({
     marginBottom: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: THEME.colors.borderLight,
   },
   sectionHeaderIconWrap: {
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: THEME.colors.primarySubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sectionTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#0F172A',
+    color: THEME.colors.text,
   },
   sectionSub: {
     fontSize: 12,
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     marginTop: 1,
   },
 
@@ -921,11 +922,11 @@ const s = StyleSheet.create({
     gap: 14,
   },
   capCard: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: THEME.colors.borderLight,
   },
   capTopRow: {
     flexDirection: 'row',
@@ -949,7 +950,7 @@ const s = StyleSheet.create({
   capLabel: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0F172A',
+    color: THEME.colors.text,
     flex: 1,
   },
   capCountBadge: {
@@ -963,7 +964,7 @@ const s = StyleSheet.create({
   capCountMax: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#64748B',
+    color: THEME.colors.textMuted,
   },
   capBottomRow: {
     flexDirection: 'row',
@@ -974,12 +975,12 @@ const s = StyleSheet.create({
   capPctText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#64748B',
+    color: THEME.colors.textMuted,
   },
   capStatusNormal: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#16A34A',
+    color: THEME.colors.success,
   },
   capStatusWarning: {
     fontSize: 12,
@@ -991,7 +992,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: THEME.colors.background,
     borderRadius: 14,
     padding: 14,
     marginTop: 4,
@@ -1002,12 +1003,12 @@ const s = StyleSheet.create({
   noticeTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#475569',
+    color: THEME.colors.textBody,
     marginBottom: 2,
   },
   noticeSub: {
     fontSize: 12,
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     lineHeight: 16,
   },
 
@@ -1017,23 +1018,23 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#1565C0',
+    backgroundColor: THEME.colors.primary,
     borderRadius: 14,
     paddingVertical: 14,
     marginBottom: 16,
   },
-  upgradeBtnText: { color: '#FFF', fontSize: 14, fontWeight: '800' },
+  upgradeBtnText: { color: THEME.colors.textInverse, fontSize: 14, fontWeight: '800' },
   requestCard: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: THEME.colors.goldLight,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: THEME.colors.goldBorder,
   },
   requestHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
-  requestTitle: { fontSize: 14, fontWeight: '800', color: '#B7791F' },
-  requestBody: { fontSize: 12.5, color: '#78350F', lineHeight: 18 },
+  requestTitle: { fontSize: 14, fontWeight: '800', color: THEME.colors.gold },
+  requestBody: { fontSize: 12.5, color: THEME.colors.warning, lineHeight: 18 },
   requestCancelBtn: {
     marginTop: 10,
     alignSelf: 'flex-start',
@@ -1041,15 +1042,15 @@ const s = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: THEME.colors.goldBorder,
   },
-  requestCancelBtnText: { color: '#B7791F', fontSize: 12.5, fontWeight: '700' },
+  requestCancelBtnText: { color: THEME.colors.gold, fontSize: 12.5, fontWeight: '700' },
 
   /* Upgrade request modal */
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 32, maxHeight: '85%' },
+  modalContent: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 32, maxHeight: '85%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#1A202C', flex: 1, marginRight: 8 },
+  modalTitle: { fontSize: 18, fontWeight: '700', color: THEME.colors.text, flex: 1, marginRight: 8 },
   planOptRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1058,19 +1059,19 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     marginBottom: 8,
   },
-  planOptRowActive: { borderColor: '#1565C0', backgroundColor: '#EFF6FF' },
-  planOptName: { fontSize: 14, fontWeight: '700', color: '#1A202C' },
-  planOptPrice: { fontSize: 12, color: '#607D8B', marginTop: 2 },
+  planOptRowActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primarySubtle },
+  planOptName: { fontSize: 14, fontWeight: '700', color: THEME.colors.text },
+  planOptPrice: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   segmentRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  segmentBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E2E8F0', alignItems: 'center' },
-  segmentBtnActive: { borderColor: '#1565C0', backgroundColor: '#EFF6FF' },
-  segmentBtnText: { fontSize: 13, fontWeight: '600', color: '#64748B' },
-  segmentBtnTextActive: { color: '#1565C0' },
-  submitRequestBtn: { backgroundColor: '#1565C0', borderRadius: 10, padding: 14, alignItems: 'center', marginTop: 20 },
-  submitRequestBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  segmentBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.border, alignItems: 'center' },
+  segmentBtnActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primarySubtle },
+  segmentBtnText: { fontSize: 13, fontWeight: '600', color: THEME.colors.textMuted },
+  segmentBtnTextActive: { color: THEME.colors.primary },
+  submitRequestBtn: { backgroundColor: THEME.colors.primary, borderRadius: 10, padding: 14, alignItems: 'center', marginTop: 20 },
+  submitRequestBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
 });
 
 // iOS: no self-service signup / plans in the app (see utils/storePolicy).

@@ -19,6 +19,7 @@
  * 7+ → All on X). A soft warning is shown when the brand + system differs
  * from the implants already placed.
  */
+import { THEME } from '@/constants/theme';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, Modal, Pressable, Platform, ActivityIndicator, Linking } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -137,8 +138,8 @@ function Dropdown({ value, options, placeholder, onChange, testID }: {
   return (
     <>
       <TouchableOpacity accessibilityRole="button" style={s.select} onPress={() => setOpen(true)} data-testid={testID} testID={testID}>
-        <Text style={[s.selectT, !value && { color: '#90A4AE' }]} numberOfLines={1}>{value || placeholder}</Text>
-        <Ionicons name="chevron-down" size={16} color="#546E7A" />
+        <Text style={[s.selectT, !value && { color: THEME.colors.textMuted }]} numberOfLines={1}>{value || placeholder}</Text>
+        <Ionicons name="chevron-down" size={16} color={THEME.colors.textSecondary} />
       </TouchableOpacity>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
 <ToastHost />
@@ -151,8 +152,8 @@ function Dropdown({ value, options, placeholder, onChange, testID }: {
                   onPress={() => { onChange(opt); setOpen(false); }}
                   data-testid={testID ? `${testID}-opt-${opt.replace(/\s+/g, '-')}` : undefined}
                   testID={testID ? `${testID}-opt-${opt.replace(/\s+/g, '-')}` : undefined}>
-                  <Text style={[s.mItemT, value === opt && { color: '#1565C0', fontWeight: '800' }]}>{opt}</Text>
-                  {value === opt && <Ionicons name="checkmark" size={16} color="#1565C0" />}
+                  <Text style={[s.mItemT, value === opt && { color: THEME.colors.primary, fontWeight: '800' }]}>{opt}</Text>
+                  {value === opt && <Ionicons name="checkmark" size={16} color={THEME.colors.primary} />}
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -164,10 +165,10 @@ function Dropdown({ value, options, placeholder, onChange, testID }: {
 }
 
 const STATUS_CHIP: Record<string, { bg: string; fg: string; label: string }> = {
-  pending_supervisor: { bg: '#FFF3E0', fg: '#E65100', label: 'Awaiting supervisor' },
-  pending_incharge: { bg: '#FFF3E0', fg: '#E65100', label: 'Awaiting in-charge' },
-  approved: { bg: '#E8F5E9', fg: '#2E7D32', label: 'Approved — added to case' },
-  declined: { bg: '#FFEBEE', fg: '#C62828', label: 'Declined' },
+  pending_supervisor: { bg: THEME.colors.warningLight, fg: THEME.colors.warning, label: 'Awaiting supervisor' },
+  pending_incharge: { bg: THEME.colors.warningLight, fg: THEME.colors.warning, label: 'Awaiting in-charge' },
+  approved: { bg: THEME.colors.successLight, fg: THEME.colors.success, label: 'Approved — added to case' },
+  declined: { bg: THEME.colors.dangerLight, fg: THEME.colors.danger, label: 'Declined' },
 };
 
 const emptyForm = () => ({
@@ -468,7 +469,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
     <View style={s.card} testID="add-implant-section" data-testid="add-implant-section">
       <View style={s.head}>
         <View style={s.iconBox}>
-          <Ionicons name="add-circle-outline" size={18} color="#2563EB" />
+          <Ionicons name="add-circle-outline" size={18} color={THEME.colors.primary} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={s.title}>Mid-Treatment Implant Addition</Text>
@@ -477,7 +478,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
             Only the new implant&apos;s details are entered — they join the existing Phase 2 record.
           </Text>
           {!!procedure?.implant_procedure_type_original && procedure.implant_procedure_type_original !== ptype && (
-            <Text style={[s.sub, { color: '#1565C0', fontWeight: '700' }]} testID="add-implant-type-changed">
+            <Text style={[s.sub, { color: THEME.colors.primary, fontWeight: '700' }]} testID="add-implant-type-changed">
               Originally planned as {procedure.implant_procedure_type_original} — now {ptype} after implant addition.
             </Text>
           )}
@@ -501,7 +502,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               {!!r.reason && <Text style={s.reqSub}>Reason: {r.reason}</Text>}
               {!!r.system_mismatch && (
                 <View style={s.warnInline} testID={`implant-addition-mismatch-${r.id}`}>
-                  <Ionicons name="warning-outline" size={13} color="#B45309" />
+                  <Ionicons name="warning-outline" size={13} color={THEME.colors.warning} />
                   <Text style={s.warnInlineT}>
                     Different implant system — case uses {(r.system_mismatch.existing_systems || []).join(', ')}
                   </Text>
@@ -510,12 +511,12 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               {!!r.consent_form?.filename && (
                 <TouchableOpacity accessibilityRole="button" onPress={() => openStoredFile(r.consent_form.filename)} style={s.linkRow}
                   testID={`implant-addition-consent-${r.id}`}>
-                  <Ionicons name="document-text-outline" size={13} color="#1565C0" />
+                  <Ionicons name="document-text-outline" size={13} color={THEME.colors.primary} />
                   <Text style={s.linkT}>View consent{r.consent_form.esigned ? ' (e-signed)' : ''}</Text>
                 </TouchableOpacity>
               )}
               {!!r.type_change && (
-                <Text style={[s.reqSub, { color: '#1565C0', fontWeight: '700' }]}>
+                <Text style={[s.reqSub, { color: THEME.colors.primary, fontWeight: '700' }]}>
                   Case type changed: {r.type_change.from} → {r.type_change.to}
                 </Text>
               )}
@@ -543,7 +544,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
 
       {canAdd && (
         <TouchableOpacity accessibilityRole="button" style={s.addBtn} onPress={openModal} testID="add-implant-btn" data-testid="add-implant-btn" activeOpacity={0.7}>
-          <Ionicons name="add" size={16} color="#2563EB" />
+          <Ionicons name="add" size={16} color={THEME.colors.primary} />
           <Text style={s.addBtnT}>Add implant to this treatment</Text>
         </TouchableOpacity>
       )}
@@ -555,12 +556,12 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
             <View style={s.formHead}>
               <Text style={s.formTitle}>Add Implant — {phaseText}</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setModalOpen(false)} testID="add-implant-close" data-testid="add-implant-close">
-                <Ionicons name="close" size={22} color="#546E7A" />
+                <Ionicons name="close" size={22} color={THEME.colors.textSecondary} />
               </TouchableOpacity>
             </View>
             <ScrollView style={{ maxHeight: 560 }} keyboardShouldPersistTaps="handled" scrollEnabled={!signing}>
               <View style={s.infoBox}>
-                <Ionicons name="information-circle-outline" size={15} color="#1565C0" />
+                <Ionicons name="information-circle-outline" size={15} color={THEME.colors.primary} />
                 <Text style={s.infoT}>
                   Enter details for the NEW implant only. The {activeCount || 'existing'} implant{activeCount === 1 ? '' : 's'} already placed keep their approved Phase 2 record.
                 </Text>
@@ -584,7 +585,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               {systemMismatch && (
                 <View style={s.warnBox} testID="add-implant-system-warning" data-testid="add-implant-system-warning">
                   <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
-                    <Ionicons name="warning-outline" size={16} color="#B45309" />
+                    <Ionicons name="warning-outline" size={16} color={THEME.colors.warning} />
                     <Text style={s.warnT}>
                       Different implant system. This case already uses {existingSystems.join(', ')}. Check prosthetic
                       component, driver and MUA compatibility before continuing.
@@ -593,7 +594,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                   <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(form.system_mismatch_ack) }} style={s.checkRow} onPress={() => patch({ system_mismatch_ack: !form.system_mismatch_ack })}
                     testID="add-implant-system-ack" data-testid="add-implant-system-ack">
                     <Ionicons name={form.system_mismatch_ack ? 'checkbox' : 'square-outline'} size={19}
-                      color={form.system_mismatch_ack ? '#B45309' : '#A1887F'} />
+                      color={form.system_mismatch_ack ? THEME.colors.warning : THEME.colors.warning} />
                     <Text style={s.checkT}>I understand — continue with a different system</Text>
                   </TouchableOpacity>
                 </View>
@@ -648,11 +649,11 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               <Text style={s.lbl}>Post-operative radiograph (IOPA / OPG) *</Text>
               <TouchableOpacity accessibilityRole="button" style={[s.iopaBtn, !!form.iopa_url && s.iopaBtnDone]} onPress={handleIopa}
                 disabled={form.iopa_uploading} testID="add-implant-iopa-btn" data-testid="add-implant-iopa-btn">
-                {form.iopa_uploading ? <ActivityIndicator size="small" color="#1565C0" /> : (
+                {form.iopa_uploading ? <ActivityIndicator size="small" color={THEME.colors.primary} /> : (
                   <>
                     <Ionicons name={form.iopa_url ? 'checkmark-circle' : 'cloud-upload-outline'} size={16}
-                      color={form.iopa_url ? '#2E7D32' : '#1565C0'} />
-                    <Text style={[s.iopaT, !!form.iopa_url && { color: '#2E7D32' }]}>
+                      color={form.iopa_url ? THEME.colors.success : THEME.colors.primary} />
+                    <Text style={[s.iopaT, !!form.iopa_url && { color: THEME.colors.success }]}>
                       {form.iopa_url ? 'Radiograph uploaded' : 'Upload radiograph (mandatory)'}
                     </Text>
                   </>
@@ -748,7 +749,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
               </Text>
               {form.consent ? (
                 <View style={s.consentDone} testID="add-implant-consent-attached" data-testid="add-implant-consent-attached">
-                  <Ionicons name="checkmark-circle" size={17} color="#2E7D32" />
+                  <Ionicons name="checkmark-circle" size={17} color={THEME.colors.success} />
                   <TouchableOpacity accessibilityRole="button" style={{ flex: 1 }} onPress={() => openStoredFile(form.consent!.filename)}>
                     <Text style={s.consentDoneT} numberOfLines={1}>
                       {form.consent.esigned ? 'E-signed consent addendum' : (form.consent.original_name || 'Signed consent uploaded')}
@@ -756,37 +757,37 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                     <Text style={s.linkT}>View</Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button" onPress={() => patch({ consent: null })} testID="add-implant-consent-remove">
-                    <Text style={[s.linkT, { color: '#C62828' }]}>Replace</Text>
+                    <Text style={[s.linkT, { color: THEME.colors.danger }]}>Replace</Text>
                   </TouchableOpacity>
                 </View>
               ) : !consentReady ? (
-                <Text style={[s.hint, { color: '#B45309' }]}>Select the site, system, diameter and length first — the addendum names the implant.</Text>
+                <Text style={[s.hint, { color: THEME.colors.warning }]}>Select the site, system, diameter and length first — the addendum names the implant.</Text>
               ) : (
                 <>
                   <View style={s.chipWrap}>
                     <TouchableOpacity accessibilityRole="button" style={s.consentBtn} onPress={() => openAdditionConsentTemplate(String(procedureId), consentParams, 'open')}
                       testID="add-implant-consent-view" data-testid="add-implant-consent-view">
-                      <Ionicons name="document-text-outline" size={15} color="#1565C0" />
+                      <Ionicons name="document-text-outline" size={15} color={THEME.colors.primary} />
                       <Text style={s.consentBtnT}>View / Share addendum</Text>
                     </TouchableOpacity>
                     <TouchableOpacity accessibilityRole="button" style={s.consentBtn} onPress={() => openAdditionConsentTemplate(String(procedureId), consentParams, 'print')}
                       testID="add-implant-consent-print" data-testid="add-implant-consent-print">
-                      <Ionicons name="print-outline" size={15} color="#1565C0" />
+                      <Ionicons name="print-outline" size={15} color={THEME.colors.primary} />
                       <Text style={s.consentBtnT}>Print</Text>
                     </TouchableOpacity>
                     <TouchableOpacity accessibilityRole="button" style={s.consentBtn} onPress={handleConsentUpload} disabled={form.consent_uploading}
                       testID="add-implant-consent-upload" data-testid="add-implant-consent-upload">
-                      {form.consent_uploading ? <ActivityIndicator size="small" color="#1565C0" /> : (
+                      {form.consent_uploading ? <ActivityIndicator size="small" color={THEME.colors.primary} /> : (
                         <>
-                          <Ionicons name="cloud-upload-outline" size={15} color="#1565C0" />
+                          <Ionicons name="cloud-upload-outline" size={15} color={THEME.colors.primary} />
                           <Text style={s.consentBtnT}>Upload signed consent</Text>
                         </>
                       )}
                     </TouchableOpacity>
-                    <TouchableOpacity accessibilityRole="button" style={[s.consentBtn, { borderColor: '#00897B' }]} onPress={() => setEsignOpen(o => !o)}
+                    <TouchableOpacity accessibilityRole="button" style={[s.consentBtn, { borderColor: THEME.colors.teal }]} onPress={() => setEsignOpen(o => !o)}
                       testID="add-implant-consent-esign" data-testid="add-implant-consent-esign">
-                      <Ionicons name="finger-print" size={15} color="#00897B" />
-                      <Text style={[s.consentBtnT, { color: '#00897B' }]}>{esignOpen ? 'Close e-sign' : 'E-sign now'}</Text>
+                      <Ionicons name="finger-print" size={15} color={THEME.colors.teal} />
+                      <Text style={[s.consentBtnT, { color: THEME.colors.teal }]}>{esignOpen ? 'Close e-sign' : 'E-sign now'}</Text>
                     </TouchableOpacity>
                   </View>
                   {esignOpen && (
@@ -805,20 +806,20 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
                         <Text style={[s.esignText, { fontWeight: '700' }]}>With this implant the treatment changes from {ptype} to {typeAfter}.</Text>
                       )}
                       <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(confirmed) }} style={s.checkRow} onPress={() => setConfirmed(c => !c)} testID="add-implant-consent-confirm">
-                        <Ionicons name={confirmed ? 'checkbox' : 'square-outline'} size={19} color={confirmed ? '#1565C0' : '#90A4AE'} />
+                        <Ionicons name={confirmed ? 'checkbox' : 'square-outline'} size={19} color={confirmed ? THEME.colors.primary : THEME.colors.iconMuted} />
                         <Text style={s.checkT}>The additional implant, its risks and alternatives were explained to the patient in the selected language, and the patient agreed to sign.</Text>
                       </TouchableOpacity>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
                         <Text style={s.lbl}>Patient signature</Text>
                         <TouchableOpacity accessibilityRole="button" onPress={() => setStrokes([])} disabled={!strokes.length}>
-                          <Text style={[s.linkT, { color: '#C62828', opacity: strokes.length ? 1 : 0.4 }]}>Clear</Text>
+                          <Text style={[s.linkT, { color: THEME.colors.danger, opacity: strokes.length ? 1 : 0.4 }]}>Clear</Text>
                         </TouchableOpacity>
                       </View>
                       <View onLayout={e => setPadW(e.nativeEvent.layout.width)} style={{ marginTop: 4 }}>
                         <SignaturePad strokes={strokes} onChange={setStrokes} height={160}
                           testID="add-implant-signature-pad" onSigningChange={setSigning} />
                       </View>
-                      <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, { backgroundColor: '#00897B' }, esignSaving && { opacity: 0.6 }]}
+                      <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, { backgroundColor: THEME.colors.teal }, esignSaving && { opacity: 0.6 }]}
                         onPress={saveEsign} disabled={esignSaving} testID="add-implant-esign-save" data-testid="add-implant-esign-save">
                         <Text style={s.submitT}>{esignSaving ? 'Saving...' : 'Save e-signed consent'}</Text>
                       </TouchableOpacity>
@@ -829,7 +830,7 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
 
               {ctx && FULL_ARCH_TYPES.includes(ptype) && typeAfter !== ptype && (
                 <View style={s.infoBox} testID="add-implant-type-preview" data-testid="add-implant-type-preview">
-                  <Ionicons name="swap-horizontal" size={15} color="#1565C0" />
+                  <Ionicons name="swap-horizontal" size={15} color={THEME.colors.primary} />
                   <Text style={s.infoT}>
                     On final approval this case changes from {ptype} to {typeAfter} ({activeCount + 1} active implants).
                   </Text>
@@ -850,14 +851,14 @@ export default function AddImplantSection({ procedure, onChanged }: { procedure:
 
 const s = StyleSheet.create({
   card: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     padding: 16,
     marginHorizontal: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#000',
+    borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 3,
@@ -868,92 +869,92 @@ const s = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 8,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: THEME.colors.primarySubtle,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
-  title: { fontSize: 15, fontWeight: '700', color: '#0F172A', letterSpacing: 0.2 },
-  sub: { fontSize: 12.5, color: '#64748B', marginTop: 4, lineHeight: 18 },
+  title: { fontSize: 15, fontWeight: '700', color: THEME.colors.text, letterSpacing: 0.2 },
+  sub: { fontSize: 12.5, color: THEME.colors.textMuted, marginTop: 4, lineHeight: 18 },
   reqRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 10,
     padding: 12,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
   },
-  reqTitle: { fontSize: 13, fontWeight: '700', color: '#1E293B' },
-  reqSub: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  reqTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.text },
+  reqSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   chip: { alignSelf: 'flex-start', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6 },
   chipT: { fontSize: 11, fontWeight: '700' },
-  approveBtn: { backgroundColor: '#16A34A', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
-  approveT: { color: '#FFF', fontSize: 12, fontWeight: '700' },
+  approveBtn: { backgroundColor: THEME.colors.success, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
+  approveT: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700' },
   declineBtn: {
     borderWidth: 1,
-    borderColor: '#FECACA',
-    backgroundColor: '#FEF2F2',
+    borderColor: THEME.colors.dangerBorder,
+    backgroundColor: THEME.colors.dangerLight,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
-  declineT: { color: '#DC2626', fontSize: 12, fontWeight: '700' },
+  declineT: { color: THEME.colors.danger, fontSize: 12, fontWeight: '700' },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: THEME.colors.primarySubtle,
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: THEME.colors.primaryBorder,
     borderRadius: 10,
     paddingVertical: 10,
     marginTop: 12,
   },
-  addBtnT: { color: '#2563EB', fontSize: 13.5, fontWeight: '600' },
+  addBtnT: { color: THEME.colors.primary, fontSize: 13.5, fontWeight: '600' },
   mBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 18 },
-  mSheet: { backgroundColor: '#FFF', borderRadius: 14, padding: 14, maxHeight: 500 },
-  mTitle: { fontSize: 14, fontWeight: '800', color: '#37474F', marginBottom: 8 },
-  mItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, paddingHorizontal: 8, borderBottomWidth: 1, borderBottomColor: '#F0F3F7' },
-  mItemOn: { backgroundColor: '#E8F1FC', borderRadius: 8 },
-  mItemT: { fontSize: 13.5, color: '#455A64' },
-  formSheet: { backgroundColor: '#FFF', borderRadius: 14, padding: 16 },
+  mSheet: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 14, maxHeight: 500 },
+  mTitle: { fontSize: 14, fontWeight: '800', color: THEME.colors.textBody, marginBottom: 8 },
+  mItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, paddingHorizontal: 8, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  mItemOn: { backgroundColor: THEME.colors.primaryLight, borderRadius: 8 },
+  mItemT: { fontSize: 13.5, color: THEME.colors.textBody },
+  formSheet: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16 },
   formHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  formTitle: { fontSize: 16, fontWeight: '800', color: '#1565C0' },
-  lbl: { fontSize: 12.5, fontWeight: '700', color: '#546E7A', marginTop: 10 },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 9, paddingHorizontal: 11, paddingVertical: 9, fontSize: 13.5, color: '#37474F', marginTop: 5, backgroundColor: '#FFF' },
-  select: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 9, paddingHorizontal: 11, paddingVertical: 10, marginTop: 5, backgroundColor: '#FFF' },
-  selectT: { fontSize: 13.5, color: '#37474F', flex: 1 },
-  iopaBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderWidth: 1.5, borderColor: '#1565C0', borderStyle: 'dashed', borderRadius: 9, paddingVertical: 11, marginTop: 5 },
-  iopaBtnDone: { borderColor: '#2E7D32', borderStyle: 'solid', backgroundColor: '#F1F8E9' },
-  iopaT: { fontSize: 12.5, fontWeight: '700', color: '#1565C0' },
-  pill: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 7 },
-  pillOn: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  pillT: { fontSize: 12.5, fontWeight: '700', color: '#546E7A' },
-  pillTOn: { color: '#FFF' },
-  submitBtn: { backgroundColor: '#2E7D32', borderRadius: 999, paddingVertical: 12, alignItems: 'center', marginTop: 16, marginBottom: 6 },
-  submitT: { color: '#FFF', fontSize: 14, fontWeight: '800' },
-  sectionH: { fontSize: 13.5, fontWeight: '800', color: '#0F172A', marginTop: 18, borderTopWidth: 1, borderTopColor: '#ECEFF1', paddingTop: 12 },
-  hint: { fontSize: 12, color: '#78909C', marginTop: 4, lineHeight: 16 },
-  infoBox: { flexDirection: 'row', gap: 7, alignItems: 'flex-start', backgroundColor: '#E3F2FD', borderRadius: 9, padding: 10, marginTop: 10 },
-  infoT: { flex: 1, fontSize: 12, color: '#0D47A1', lineHeight: 17 },
-  warnBox: { backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FCD34D', borderRadius: 9, padding: 10, marginTop: 8 },
-  warnT: { flex: 1, fontSize: 12, color: '#92400E', lineHeight: 17 },
+  formTitle: { fontSize: 16, fontWeight: '800', color: THEME.colors.primary },
+  lbl: { fontSize: 12.5, fontWeight: '700', color: THEME.colors.textSecondary, marginTop: 10 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 9, paddingHorizontal: 11, paddingVertical: 9, fontSize: 13.5, color: THEME.colors.textBody, marginTop: 5, backgroundColor: THEME.colors.surface },
+  select: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 9, paddingHorizontal: 11, paddingVertical: 10, marginTop: 5, backgroundColor: THEME.colors.surface },
+  selectT: { fontSize: 13.5, color: THEME.colors.textBody, flex: 1 },
+  iopaBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderWidth: 1.5, borderColor: THEME.colors.primary, borderStyle: 'dashed', borderRadius: 9, paddingVertical: 11, marginTop: 5 },
+  iopaBtnDone: { borderColor: THEME.colors.success, borderStyle: 'solid', backgroundColor: THEME.colors.successLight },
+  iopaT: { fontSize: 12.5, fontWeight: '700', color: THEME.colors.primary },
+  pill: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 7 },
+  pillOn: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  pillT: { fontSize: 12.5, fontWeight: '700', color: THEME.colors.textSecondary },
+  pillTOn: { color: THEME.colors.textInverse },
+  submitBtn: { backgroundColor: THEME.colors.success, borderRadius: 999, paddingVertical: 12, alignItems: 'center', marginTop: 16, marginBottom: 6 },
+  submitT: { color: THEME.colors.textInverse, fontSize: 14, fontWeight: '800' },
+  sectionH: { fontSize: 13.5, fontWeight: '800', color: THEME.colors.text, marginTop: 18, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight, paddingTop: 12 },
+  hint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4, lineHeight: 16 },
+  infoBox: { flexDirection: 'row', gap: 7, alignItems: 'flex-start', backgroundColor: THEME.colors.primaryLight, borderRadius: 9, padding: 10, marginTop: 10 },
+  infoT: { flex: 1, fontSize: 12, color: THEME.colors.primaryDark, lineHeight: 17 },
+  warnBox: { backgroundColor: THEME.colors.goldLight, borderWidth: 1, borderColor: THEME.colors.goldBorder, borderRadius: 9, padding: 10, marginTop: 8 },
+  warnT: { flex: 1, fontSize: 12, color: THEME.colors.warning, lineHeight: 17 },
   warnInline: { flexDirection: 'row', gap: 5, alignItems: 'center', marginTop: 4 },
-  warnInlineT: { flex: 1, fontSize: 12, color: '#B45309', fontWeight: '600' },
+  warnInlineT: { flex: 1, fontSize: 12, color: THEME.colors.warning, fontWeight: '600' },
   checkRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 8 },
-  checkT: { flex: 1, fontSize: 12, color: '#455A64', lineHeight: 17 },
+  checkT: { flex: 1, fontSize: 12, color: THEME.colors.textBody, lineHeight: 17 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  linkT: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
-  consentBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: '#90CAF9', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
-  consentBtnT: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
-  consentDone: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F1F8E9', borderWidth: 1, borderColor: '#C5E1A5', borderRadius: 9, padding: 10, marginTop: 8 },
-  consentDoneT: { fontSize: 12.5, fontWeight: '700', color: '#2E7D32' },
-  esignBox: { borderWidth: 1, borderColor: '#B2DFDB', backgroundColor: '#F4FBFA', borderRadius: 10, padding: 10, marginTop: 10 },
-  esignH: { fontSize: 12.5, fontWeight: '800', color: '#00695C' },
-  esignText: { fontSize: 12.5, color: '#263238', lineHeight: 19, marginTop: 8 },
+  linkT: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary },
+  consentBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: THEME.colors.primaryMuted, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  consentBtnT: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary },
+  consentDone: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: THEME.colors.successLight, borderWidth: 1, borderColor: THEME.colors.successBorder, borderRadius: 9, padding: 10, marginTop: 8 },
+  consentDoneT: { fontSize: 12.5, fontWeight: '700', color: THEME.colors.success },
+  esignBox: { borderWidth: 1, borderColor: THEME.colors.tealBorder, backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 10, padding: 10, marginTop: 10 },
+  esignH: { fontSize: 12.5, fontWeight: '800', color: THEME.colors.teal },
+  esignText: { fontSize: 12.5, color: THEME.colors.text, lineHeight: 19, marginTop: 8 },
 });

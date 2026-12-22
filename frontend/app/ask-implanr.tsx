@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TextInput, ActivityIndicator, KeyboardAvoidingView, Platform, FlatList, Modal } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -105,9 +106,9 @@ export default function AskImplanrAI() {
         testID="ai-scope-selector"
         data-testid="ai-scope-selector"
       >
-        <Ionicons name="filter" size={14} color="#0277BD" />
+        <Ionicons name="filter" size={14} color={THEME.colors.primary} />
         <Text style={s.scopeText}>Scope: <Text style={s.scopeValue}>{scopeLabel}</Text></Text>
-        <Ionicons name="chevron-down" size={14} color="#0277BD" />
+        <Ionicons name="chevron-down" size={14} color={THEME.colors.primary} />
       </TouchableOpacity>
 
       <KeyboardAvoidingView
@@ -123,7 +124,7 @@ export default function AskImplanrAI() {
         >
           {messages.length === 0 ? (
             <View style={s.welcomeCard}>
-              <Ionicons name="sparkles" size={28} color="#0277BD" />
+              <Ionicons name="sparkles" size={28} color={THEME.colors.primary} />
               <Text style={s.welcomeTitle}>Ask anything about your implant catalog</Text>
               <Text style={s.welcomeSub}>
                 Catalog-grounded answers — Implanr AI quotes only values from the {systems.length} populated systems.
@@ -137,7 +138,7 @@ export default function AskImplanrAI() {
                   testID={`ai-suggestion-${i}`}
                   data-testid={`ai-suggestion-${i}`}
                 >
-                  <Ionicons name="bulb-outline" size={14} color="#0277BD" />
+                  <Ionicons name="bulb-outline" size={14} color={THEME.colors.primary} />
                   <Text style={s.suggestedText}>{q}</Text>
                 </TouchableOpacity>
               ))}
@@ -151,7 +152,7 @@ export default function AskImplanrAI() {
           )}
           {loading && (
             <View style={[s.bubble, s.bubbleAi]}>
-              <ActivityIndicator size="small" color="#0277BD" />
+              <ActivityIndicator size="small" color={THEME.colors.primary} />
             </View>
           )}
         </ScrollView>
@@ -162,7 +163,7 @@ export default function AskImplanrAI() {
             value={input}
             onChangeText={setInput}
             placeholder="Ask about components, angulations, SKUs…"
-            placeholderTextColor="#aaa"
+            placeholderTextColor={THEME.colors.placeholder}
             multiline
             testID="ai-input"
             data-testid="ai-input"
@@ -174,7 +175,7 @@ export default function AskImplanrAI() {
             testID="ai-send"
             data-testid="ai-send"
           >
-            <Ionicons name="send" size={18} color="#FFF" />
+            <Ionicons name="send" size={18} color={THEME.colors.textInverse} />
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
@@ -187,7 +188,7 @@ export default function AskImplanrAI() {
             <View style={s.modalHeader}>
               <Text accessibilityRole="header" style={s.modalTitle}>Select Scope</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setScopeOpen(false)}>
-                <Ionicons name="close" size={22} color="#607D8B" />
+                <Ionicons name="close" size={22} color={THEME.colors.textMuted} />
               </TouchableOpacity>
             </View>
             <FlatList
@@ -207,7 +208,7 @@ export default function AskImplanrAI() {
                       <Text style={[s.scopeRowText, scopeKey === sys.key && s.scopeRowTextActive]}>
                         {sys.name}
                       </Text>
-                      {scopeKey === sys.key && <Ionicons name="checkmark-circle" size={18} color="#0277BD" />}
+                      {scopeKey === sys.key && <Ionicons name="checkmark-circle" size={18} color={THEME.colors.primary} />}
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -221,36 +222,36 @@ export default function AskImplanrAI() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
-  headerBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#01579B' },
-  headerSub: { fontSize: 12, color: '#607D8B', marginTop: 2 },
-  scopeBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: '#E1F5FE', borderBottomWidth: 1, borderBottomColor: '#B3E5FC' },
-  scopeText: { flex: 1, fontSize: 13, color: '#01579B' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
+  headerBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 12, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: THEME.colors.primaryDark },
+  headerSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  scopeBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: THEME.colors.primaryLight, borderBottomWidth: 1, borderBottomColor: THEME.colors.primaryBorder },
+  scopeText: { flex: 1, fontSize: 13, color: THEME.colors.primaryDark },
   scopeValue: { fontWeight: '700' },
   chatBody: { padding: 16, gap: 10 },
   welcomeCard: { alignItems: 'center', paddingVertical: 24 },
-  welcomeTitle: { fontSize: 18, fontWeight: '700', color: '#01579B', marginTop: 12, textAlign: 'center' },
-  welcomeSub: { fontSize: 13, color: '#607D8B', marginTop: 6, textAlign: 'center', maxWidth: 320 },
-  suggestedHeader: { fontSize: 12, fontWeight: '700', color: '#0277BD', marginTop: 24, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
-  suggestedChip: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFF', borderColor: '#B3E5FC', borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 8, alignSelf: 'stretch' },
-  suggestedText: { flex: 1, fontSize: 13, color: '#01579B', fontWeight: '500' },
+  welcomeTitle: { fontSize: 18, fontWeight: '700', color: THEME.colors.primaryDark, marginTop: 12, textAlign: 'center' },
+  welcomeSub: { fontSize: 13, color: THEME.colors.textMuted, marginTop: 6, textAlign: 'center', maxWidth: 320 },
+  suggestedHeader: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary, marginTop: 24, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
+  suggestedChip: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: THEME.colors.surface, borderColor: THEME.colors.primaryBorder, borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 8, alignSelf: 'stretch' },
+  suggestedText: { flex: 1, fontSize: 13, color: THEME.colors.primaryDark, fontWeight: '500' },
   bubble: { maxWidth: '88%', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14 },
-  bubbleUser: { alignSelf: 'flex-end', backgroundColor: '#0277BD' },
-  bubbleAi: { alignSelf: 'flex-start', backgroundColor: '#FFF', borderColor: '#ECEFF1', borderWidth: 1 },
-  bubbleText: { fontSize: 14, color: '#263238', lineHeight: 20 },
-  bubbleTextUser: { color: '#FFF' },
-  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#FFF', borderTopWidth: 1, borderTopColor: '#ECEFF1' },
-  input: { flex: 1, backgroundColor: '#F5F7FA', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, color: '#263238', maxHeight: 100 },
-  sendBtn: { backgroundColor: '#0277BD', width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  bubbleUser: { alignSelf: 'flex-end', backgroundColor: THEME.colors.primary },
+  bubbleAi: { alignSelf: 'flex-start', backgroundColor: THEME.colors.surface, borderColor: THEME.colors.borderLight, borderWidth: 1 },
+  bubbleText: { fontSize: 14, color: THEME.colors.text, lineHeight: 20 },
+  bubbleTextUser: { color: THEME.colors.textInverse },
+  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: THEME.colors.surface, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
+  input: { flex: 1, backgroundColor: THEME.colors.background, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, color: THEME.colors.text, maxHeight: 100 },
+  sendBtn: { backgroundColor: THEME.colors.primary, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   // Scope modal
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  modalCard: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '70%', paddingBottom: 12 },
-  modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  modalTitle: { fontSize: 16, fontWeight: '700', color: '#01579B' },
-  scopeBrandHeader: { fontSize: 12, fontWeight: '700', color: '#607D8B', textTransform: 'uppercase', letterSpacing: 0.5, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
-  scopeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' },
-  scopeRowActive: { backgroundColor: '#E1F5FE' },
-  scopeRowText: { fontSize: 14, color: '#263238' },
-  scopeRowTextActive: { color: '#0277BD', fontWeight: '700' },
+  modalCard: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '70%', paddingBottom: 12 },
+  modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  modalTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.primaryDark },
+  scopeBrandHeader: { fontSize: 12, fontWeight: '700', color: THEME.colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
+  scopeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  scopeRowActive: { backgroundColor: THEME.colors.primaryLight },
+  scopeRowText: { fontSize: 14, color: THEME.colors.text },
+  scopeRowTextActive: { color: THEME.colors.primary, fontWeight: '700' },
 });

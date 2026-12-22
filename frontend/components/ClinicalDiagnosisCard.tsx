@@ -1,6 +1,7 @@
 // iter-455: Phase 1 Clinical Diagnosis card. Shows the Atlas-derived findings
 // (grouped, colour-coded) and the fully editable narrative. Used in Phase 1
 // Step 2 (above "Submit for Approval") and in Case Details.
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, ActivityIndicator, Alert, StyleSheet, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -19,15 +20,15 @@ export interface Phase1Diagnosis {
 }
 
 const BAND = {
-  favourable: { color: '#2E7D32', bg: '#E8F5E9', label: 'Favourable' },
-  modify: { color: '#EF6C00', bg: '#FFF3E0', label: 'Modify plan' },
-  high: { color: '#C62828', bg: '#FFEBEE', label: 'High risk' },
+  favourable: { color: THEME.colors.success, bg: THEME.colors.successLight, label: 'Favourable' },
+  modify: { color: THEME.colors.warning, bg: THEME.colors.warningLight, label: 'Modify plan' },
+  high: { color: THEME.colors.danger, bg: THEME.colors.dangerLight, label: 'High risk' },
 };
 const VERDICT = {
-  Proceed: { color: '#2E7D32', bg: '#E8F5E9', icon: 'checkmark-circle' as const },
-  'Modify plan': { color: '#EF6C00', bg: '#FFF3E0', icon: 'alert-circle' as const },
-  Defer: { color: '#C62828', bg: '#FFEBEE', icon: 'close-circle' as const },
-  Incomplete: { color: '#546E7A', bg: '#ECEFF1', icon: 'help-circle' as const },
+  Proceed: { color: THEME.colors.success, bg: THEME.colors.successLight, icon: 'checkmark-circle' as const },
+  'Modify plan': { color: THEME.colors.warning, bg: THEME.colors.warningLight, icon: 'alert-circle' as const },
+  Defer: { color: THEME.colors.danger, bg: THEME.colors.dangerLight, icon: 'close-circle' as const },
+  Incomplete: { color: THEME.colors.textSecondary, bg: THEME.colors.surfaceMuted, icon: 'help-circle' as const },
 };
 
 interface Props {
@@ -111,14 +112,14 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
       <View style={styles.header}>
         <TouchableOpacity onPress={() => setOpen(o => !o)} style={styles.titleTap} activeOpacity={0.7}
           accessibilityRole="button" testID="dx-collapse-toggle" data-testid="dx-collapse-toggle">
-          <Ionicons name="medkit" size={20} color="#1565C0" />
+          <Ionicons name="medkit" size={20} color={THEME.colors.primary} />
           <Text style={styles.title}>Clinical Diagnosis</Text>
-          <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#64748B" />
+          <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textMuted} />
         </TouchableOpacity>
         {open && !readOnly && (
           <TouchableOpacity onPress={regenerate} disabled={loading} style={styles.iconBtn} accessibilityRole="button"
             testID="dx-regenerate-btn" data-testid="dx-regenerate-btn">
-            {loading ? <ActivityIndicator size="small" color="#1565C0" /> : <Ionicons name="refresh" size={18} color="#1565C0" />}
+            {loading ? <ActivityIndicator size="small" color={THEME.colors.primary} /> : <Ionicons name="refresh" size={18} color={THEME.colors.primary} />}
             <Text style={styles.iconBtnText}>{dx ? 'Regenerate' : 'Generate'}</Text>
           </TouchableOpacity>
         )}
@@ -130,7 +131,7 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
       ) : (<>
       <Text style={styles.sub}>Generated from the Phase 1 record against the department&apos;s diagnostic criteria. Review and edit before submission.</Text>
 
-      {!dx && loading && <ActivityIndicator style={{ marginVertical: 16 }} color="#1565C0" />}
+      {!dx && loading && <ActivityIndicator style={{ marginVertical: 16 }} color={THEME.colors.primary} />}
 
       {dx && (
         <>
@@ -154,7 +155,7 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
           <TouchableOpacity onPress={() => setShowFindings(s => !s)} style={styles.toggle} accessibilityRole="button"
             testID="dx-toggle-findings" data-testid="dx-toggle-findings">
             <Text style={styles.toggleText}>{showFindings ? 'Hide' : 'Show'} findings ({dx.findings.length})</Text>
-            <Ionicons name={showFindings ? 'chevron-up' : 'chevron-down'} size={16} color="#1565C0" />
+            <Ionicons name={showFindings ? 'chevron-up' : 'chevron-down'} size={16} color={THEME.colors.primary} />
           </TouchableOpacity>
 
           {showFindings && sections.map(sec => (
@@ -208,7 +209,7 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
             <View style={styles.actions}>
               {compact && !editing ? (
                 <TouchableOpacity accessibilityRole="button" onPress={() => setEditing(true)} style={styles.secondaryBtn} testID="dx-edit-btn" data-testid="dx-edit-btn">
-                  <Ionicons name="pencil" size={14} color="#1565C0" /><Text style={styles.secondaryText}>Edit</Text>
+                  <Ionicons name="pencil" size={14} color={THEME.colors.primary} /><Text style={styles.secondaryText}>Edit</Text>
                 </TouchableOpacity>
               ) : (
                 <>
@@ -218,7 +219,7 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
                     </TouchableOpacity>
                   )}
                   <TouchableOpacity accessibilityRole="button" onPress={save} disabled={saving} style={styles.primaryBtn} testID="dx-save-btn" data-testid="dx-save-btn">
-                    {saving ? <ActivityIndicator size="small" color="#FFF" /> : <Ionicons name="save" size={14} color="#FFF" />}
+                    {saving ? <ActivityIndicator size="small" color={THEME.colors.textInverse} /> : <Ionicons name="save" size={14} color={THEME.colors.textInverse} />}
                     <Text style={styles.primaryText}>Save diagnosis</Text>
                   </TouchableOpacity>
                 </>
@@ -233,36 +234,36 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 12, padding: 16, marginHorizontal: 16, marginTop: 12, borderWidth: 1, borderColor: '#E3EAF2', ...Platform.select({ web: { boxShadow: '0 1px 3px rgba(0,0,0,0.06)' } as any, default: { elevation: 1 } }) },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 16, marginHorizontal: 16, marginTop: 12, borderWidth: 1, borderColor: THEME.colors.border, ...Platform.select({ web: { boxShadow: '0 1px 3px rgba(0,0,0,0.06)' } as any, default: { elevation: 1 } }) },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   titleTap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { flex: 1, fontSize: 16, fontWeight: '700', color: '#1E3A5F' },
-  collapsedLine: { fontSize: 12, color: '#64748B', marginTop: 6 },
-  iconBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8, backgroundColor: '#E3F2FD', minHeight: 36 },
-  iconBtnText: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
-  sub: { fontSize: 12, color: '#78909C', marginTop: 4, marginBottom: 12, lineHeight: 17 },
+  title: { flex: 1, fontSize: 16, fontWeight: '700', color: THEME.colors.primaryDark },
+  collapsedLine: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 6 },
+  iconBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8, backgroundColor: THEME.colors.primaryLight, minHeight: 36 },
+  iconBtnText: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary },
+  sub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4, marginBottom: 12, lineHeight: 17 },
   verdict: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 10, padding: 12 },
   verdictTitle: { fontSize: 14, fontWeight: '800' },
-  verdictSub: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  verdictSub: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
   countRow: { flexDirection: 'row', gap: 4 },
   countPill: { minWidth: 26, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   countText: { fontSize: 12, fontWeight: '800' },
   toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 10, minHeight: 44 },
-  toggleText: { fontSize: 13, fontWeight: '600', color: '#1565C0' },
+  toggleText: { fontSize: 13, fontWeight: '600', color: THEME.colors.primary },
   section: { marginBottom: 10 },
-  sectionTitle: { fontSize: 12, fontWeight: '700', color: '#546E7A', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 6 },
+  sectionTitle: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 6 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6, maxWidth: '100%' },
   dot: { width: 8, height: 8, borderRadius: 4 },
   chipText: { fontSize: 12, fontWeight: '600', flexShrink: 1 },
-  gapText: { fontSize: 12, color: '#78909C', lineHeight: 17 },
+  gapText: { fontSize: 12, color: THEME.colors.textMuted, lineHeight: 17 },
   textHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 },
-  editedTag: { fontSize: 11, color: '#EF6C00', fontWeight: '600' },
-  input: { borderWidth: 1, borderColor: '#B0BEC5', borderRadius: 10, padding: 12, minHeight: 220, maxHeight: 320, fontSize: 13, lineHeight: 19, color: '#263238', backgroundColor: '#FAFBFD' },
-  readText: { fontSize: 13, lineHeight: 19, color: '#263238', backgroundColor: '#FAFBFD', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: '#ECEFF1' },
+  editedTag: { fontSize: 11, color: THEME.colors.warning, fontWeight: '600' },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 12, minHeight: 220, maxHeight: 320, fontSize: 13, lineHeight: 19, color: THEME.colors.text, backgroundColor: THEME.colors.surfaceSubtle },
+  readText: { fontSize: 13, lineHeight: 19, color: THEME.colors.text, backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 10, padding: 12, borderWidth: 1, borderColor: THEME.colors.borderLight },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 10 },
-  primaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#1565C0', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10, minHeight: 44 },
-  primaryText: { color: '#FFF', fontSize: 13, fontWeight: '700' },
-  secondaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E3F2FD', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10, minHeight: 44 },
-  secondaryText: { color: '#1565C0', fontSize: 13, fontWeight: '700' },
+  primaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.primary, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10, minHeight: 44 },
+  primaryText: { color: THEME.colors.textInverse, fontSize: 13, fontWeight: '700' },
+  secondaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.primaryLight, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10, minHeight: 44 },
+  secondaryText: { color: THEME.colors.primary, fontSize: 13, fontWeight: '700' },
 });

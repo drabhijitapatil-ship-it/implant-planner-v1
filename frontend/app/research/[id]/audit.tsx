@@ -3,6 +3,7 @@
  * Every change made by any user (protocol, team & approvals, data, queries, exports)
  * newest first, with before→after values where recorded. CSV download for IEC records.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, RefreshControl } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -76,11 +77,11 @@ export default function AuditTrail() {
         ListHeaderComponent={(
           <View style={s.filters}>
             <TouchableOpacity accessibilityRole="button" onPress={() => setGroup(null)} style={[u.pill, !group && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID="audit-filter-all">
-              <Text style={[u.pillTxt, !group && { color: '#FFF' }]}>All ({total})</Text>
+              <Text style={[u.pillTxt, !group && { color: THEME.colors.textInverse }]}>All ({total})</Text>
             </TouchableOpacity>
             {GROUPS.map(g => (
               <TouchableOpacity accessibilityRole="button" key={g.key} onPress={() => setGroup(group === g.key ? null : g.key)} style={[u.pill, group === g.key && { backgroundColor: g.color, borderColor: g.color }]} testID={`audit-filter-${g.key}`}>
-                <Text style={[u.pillTxt, group === g.key && { color: '#FFF' }]}>{g.label} ({data.counts[g.key] || 0})</Text>
+                <Text style={[u.pillTxt, group === g.key && { color: THEME.colors.textInverse }]}>{g.label} ({data.counts[g.key] || 0})</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -123,7 +124,7 @@ export default function AuditTrail() {
 
 const s = StyleSheet.create({
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginHorizontal: 14, marginTop: 12 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '#FFF', marginHorizontal: 14, marginTop: 8, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: RC.border },
+  row: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: THEME.colors.surface, marginHorizontal: 14, marginTop: 8, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: RC.border },
   iconWrap: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
   when: { fontSize: 12, color: RC.muted, fontWeight: '600' },
   changes: { marginTop: 8, backgroundColor: RC.bg, borderRadius: 8, padding: 8 },

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -63,7 +64,7 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
     catch { notify('Label', 'Could not open the label sheet'); }
   };
 
-  if (!data) return <ActivityIndicator color="#AD1457" style={{ marginVertical: 16 }} />;
+  if (!data) return <ActivityIndicator color={THEME.colors.pink} style={{ marginVertical: 16 }} />;
   return (
     <View testID="album-photo-select">
       <View style={styles.head}>
@@ -71,7 +72,7 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
           <Text style={styles.title}>Select photos for album</Text>
           <Text style={styles.hint}>{data.selected} of {data.total} ticked · only ticked photos are used, in this order. Press and hold a photo to drag it, or use ← → (one place) and ↑ ↓ (one row).</Text>
         </View>
-        {saving && <ActivityIndicator size="small" color="#AD1457" />}
+        {saving && <ActivityIndicator size="small" color={THEME.colors.pink} />}
       </View>
       {canEdit && (
         <View style={styles.bulkRow}>
@@ -81,7 +82,7 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
       )}
       {data.unlabelled_selected > 0 && (
         <View style={styles.warn} testID="unlabelled-warning">
-          <Ionicons name="pricetag-outline" size={16} color="#E65100" />
+          <Ionicons name="pricetag-outline" size={16} color={THEME.colors.warning} />
           <Text style={styles.warnText}>{data.unlabelled_selected} ticked photo(s) need a label before the album can be made — tap “Add label” or untick them.</Text>
         </View>
       )}
@@ -113,8 +114,8 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
                     renderItem={({ item: p, index: i }) => (
                   <View style={[styles.tile, !p.selected && { opacity: 0.45 }]} testID={`sel-photo-${p.id}`}>
                     <Sortable.Touchable onTap={() => canEdit && update(g.key, t.key, (l) => l.map((x) => x.id === p.id ? { ...x, selected: !x.selected } : x))} testID={`sel-tick-${p.id}`}>
-                      <Image source={{ uri: photoFileUrl(p, procedureId, 'thumb', token) }} style={{ width: tile, height: tile * 0.75, borderRadius: 8, backgroundColor: '#ECEFF1' }} resizeMode="cover" />
-                      <View style={[styles.check, p.selected && styles.checkOn]}>{p.selected && <Ionicons name="checkmark" size={16} color="#FFF" />}</View>
+                      <Image source={{ uri: photoFileUrl(p, procedureId, 'thumb', token) }} style={{ width: tile, height: tile * 0.75, borderRadius: 8, backgroundColor: THEME.colors.surfaceMuted }} resizeMode="cover" />
+                      <View style={[styles.check, p.selected && styles.checkOn]}>{p.selected && <Ionicons name="checkmark" size={16} color={THEME.colors.textInverse} />}</View>
                       <Text style={styles.order}>{i + 1}</Text>
                     </Sortable.Touchable>
                     {p.needs_label ? (
@@ -126,7 +127,7 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
                           const off = i + d < 0 || i + d >= t.photos.length;
                           return (
                             <Sortable.Touchable key={ic} onTap={() => { if (!off) move(g.key, t.key, i, d); }} style={[styles.arrowBtn, off && { opacity: 0.35 }]} testID={`sel-${ic}-${p.id}`}>
-                              <Ionicons name={ic} size={16} color="#546E7A" />
+                              <Ionicons name={ic} size={16} color={THEME.colors.textSecondary} />
                             </Sortable.Touchable>
                           );
                         })}
@@ -157,25 +158,25 @@ export default function AlbumPhotoSelect({ procedureId, albumId, token, canEdit,
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 4, marginBottom: 8 },
-  title: { fontSize: 16, fontWeight: '700', color: '#263238' },
-  hint: { fontSize: 12, color: '#78909C', marginTop: 2 },
+  title: { fontSize: 16, fontWeight: '700', color: THEME.colors.text },
+  hint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   bulkRow: { flexDirection: 'row', gap: 8, marginHorizontal: 16, marginBottom: 8 },
-  bulkBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: '#E3EAF3', backgroundColor: '#FFF', minHeight: 36, justifyContent: 'center' },
-  bulkText: { fontSize: 12, fontWeight: '700', color: '#AD1457' },
-  warn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginBottom: 8, backgroundColor: '#FFF3E0', borderRadius: 10, padding: 10 },
-  warnText: { flex: 1, fontSize: 12, color: '#E65100', fontWeight: '600' },
-  card: { marginHorizontal: 16, marginBottom: 12, backgroundColor: '#FFF', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#E3EAF3' },
+  bulkBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: THEME.colors.border, backgroundColor: THEME.colors.surface, minHeight: 36, justifyContent: 'center' },
+  bulkText: { fontSize: 12, fontWeight: '700', color: THEME.colors.pink },
+  warn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginBottom: 8, backgroundColor: THEME.colors.warningLight, borderRadius: 10, padding: 10 },
+  warnText: { flex: 1, fontSize: 12, color: THEME.colors.warning, fontWeight: '600' },
+  card: { marginHorizontal: 16, marginBottom: 12, backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: THEME.colors.border },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  groupTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: '#263238' },
+  groupTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: THEME.colors.text },
   groupToggle: { paddingHorizontal: 8, minHeight: 36, justifyContent: 'center' },
-  tabHead: { fontSize: 12, fontWeight: '700', color: '#546E7A', marginTop: 10, marginBottom: 6 },
+  tabHead: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary, marginTop: 10, marginBottom: 6 },
   tile: { marginBottom: 6 },
-  check: { position: 'absolute', top: 6, left: 6, width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: '#FFF', backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
-  checkOn: { backgroundColor: '#AD1457', borderColor: '#AD1457' },
-  order: { position: 'absolute', top: 6, right: 6, minWidth: 20, paddingHorizontal: 4, borderRadius: 10, backgroundColor: 'rgba(0,0,0,0.55)', color: '#FFF', fontSize: 12, fontWeight: '700', textAlign: 'center' },
-  label: { fontSize: 12, color: '#263238', marginTop: 4, minHeight: 28 },
-  addLabel: { marginTop: 4, paddingVertical: 6, borderRadius: 8, backgroundColor: '#FFF3E0', alignItems: 'center', minHeight: 28 },
-  addLabelText: { fontSize: 12, fontWeight: '700', color: '#E65100' },
+  check: { position: 'absolute', top: 6, left: 6, width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: THEME.colors.surface, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
+  checkOn: { backgroundColor: THEME.colors.pink, borderColor: THEME.colors.pink },
+  order: { position: 'absolute', top: 6, right: 6, minWidth: 20, paddingHorizontal: 4, borderRadius: 10, backgroundColor: 'rgba(0,0,0,0.55)', color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700', textAlign: 'center' },
+  label: { fontSize: 12, color: THEME.colors.text, marginTop: 4, minHeight: 28 },
+  addLabel: { marginTop: 4, paddingVertical: 6, borderRadius: 8, backgroundColor: THEME.colors.warningLight, alignItems: 'center', minHeight: 28 },
+  addLabelText: { fontSize: 12, fontWeight: '700', color: THEME.colors.warning },
   arrows: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 },
-  arrowBtn: { flexBasis: '47%', flexGrow: 1, height: 36, borderRadius: 8, backgroundColor: '#ECEFF1', alignItems: 'center', justifyContent: 'center' },
+  arrowBtn: { flexBasis: '47%', flexGrow: 1, height: 36, borderRadius: 8, backgroundColor: THEME.colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
 });

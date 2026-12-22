@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -68,7 +69,7 @@ export default function InchargeDrillDown() {
   if (loading) {
     return (
       <SafeAreaView style={s.safe}>
-        <View style={s.loadingWrap}><ActivityIndicator size="large" color="#00695C" /></View>
+        <View style={s.loadingWrap}><ActivityIndicator size="large" color={THEME.colors.teal} /></View>
       </SafeAreaView>
     );
   }
@@ -102,7 +103,7 @@ export default function InchargeDrillDown() {
               <Text accessibilityRole="header" style={s.headerTitle} numberOfLines={1}>{inchargeName}</Text>
               {profile?.is_admin && (
                 <View style={s.adminBadge}>
-                  <Ionicons name="star" size={9} color="#B8860B" />
+                  <Ionicons name="star" size={9} color={THEME.colors.gold} />
                   <Text style={s.adminBadgeText}>ORG ADMIN</Text>
                 </View>
               )}
@@ -113,8 +114,8 @@ export default function InchargeDrillDown() {
             {departments.length > 0 && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
                 {departments.map((d, idx) => (
-                  <View key={d.department_id || idx} style={[s.headerDeptRow, { backgroundColor: d.department_color || '#BBDEFB' }]}>
-                    <Ionicons name="business-outline" size={11} color="#37474F" />
+                  <View key={d.department_id || idx} style={[s.headerDeptRow, { backgroundColor: d.department_color || THEME.colors.primaryBorder }]}>
+                    <Ionicons name="business-outline" size={11} color={THEME.colors.textBody} />
                     <Text style={s.headerDeptText} numberOfLines={1}>{d.department_name}</Text>
                   </View>
                 ))}
@@ -131,34 +132,34 @@ export default function InchargeDrillDown() {
       >
         {/* KPI tiles */}
         <View style={s.kpiGrid} data-testid="incharge-kpis">
-          <KpiTile label="Total Cases" value={k.total} color="#1A73E8" icon="documents-outline" />
-          <KpiTile label="Completed" value={k.completed} color="#4CAF50" icon="checkmark-done-outline" />
-          <KpiTile label="Pending" value={k.pending} color="#FF9800" icon="time-outline" />
-          <KpiTile label="Rejected" value={k.rejected} color="#F44336" icon="close-circle-outline" />
-          <KpiTile label="Completion Rate" value={k.approval_rate == null ? '—' : `${k.approval_rate}%`} color="#26A69A" icon="trending-up-outline" />
-          <KpiTile label="Students" value={k.students_count} color="#00695C" icon="school-outline" />
-          <KpiTile label="Supervisors" value={k.supervisors_count} color="#6A1B9A" icon="people-outline" />
+          <KpiTile label="Total Cases" value={k.total} color={THEME.colors.primary} icon="documents-outline" />
+          <KpiTile label="Completed" value={k.completed} color={THEME.colors.success} icon="checkmark-done-outline" />
+          <KpiTile label="Pending" value={k.pending} color={THEME.colors.warning} icon="time-outline" />
+          <KpiTile label="Rejected" value={k.rejected} color={THEME.colors.danger} icon="close-circle-outline" />
+          <KpiTile label="Completion Rate" value={k.approval_rate == null ? '—' : `${k.approval_rate}%`} color={THEME.colors.teal} icon="trending-up-outline" />
+          <KpiTile label="Students" value={k.students_count} color={THEME.colors.teal} icon="school-outline" />
+          <KpiTile label="Supervisors" value={k.supervisors_count} color={THEME.colors.purple} icon="people-outline" />
         </View>
 
         {/* Phase Pipeline */}
         <View style={s.section}>
           <View style={s.sectionHeader}>
-            <Ionicons name="git-branch-outline" size={16} color="#00695C" />
+            <Ionicons name="git-branch-outline" size={16} color={THEME.colors.teal} />
             <Text accessibilityRole="header" style={s.sectionTitle}>Department Case Pipeline</Text>
           </View>
           <View style={s.pipelineRow}>
-            <PhaseBar label="P1" value={pp.phase1} max={Math.max(1, pp.phase1, pp.phase2, pp.phase3, pp.phase4, pp.complete)} color="#90CAF9" />
-            <PhaseBar label="P2" value={pp.phase2} max={Math.max(1, pp.phase1, pp.phase2, pp.phase3, pp.phase4, pp.complete)} color="#42A5F5" />
-            <PhaseBar label="P3" value={pp.phase3} max={Math.max(1, pp.phase1, pp.phase2, pp.phase3, pp.phase4, pp.complete)} color="#FFB74D" />
-            <PhaseBar label="P4" value={pp.phase4} max={Math.max(1, pp.phase1, pp.phase2, pp.phase3, pp.phase4, pp.complete)} color="#AB47BC" />
-            <PhaseBar label="Done" value={pp.complete} max={Math.max(1, pp.phase1, pp.phase2, pp.phase3, pp.phase4, pp.complete)} color="#66BB6A" />
+            <PhaseBar label="P1" value={pp.phase1} max={Math.max(1, pp.phase1, pp.phase2, pp.phase3, pp.phase4, pp.complete)} color={THEME.colors.primaryMuted} />
+            <PhaseBar label="P2" value={pp.phase2} max={Math.max(1, pp.phase1, pp.phase2, pp.phase3, pp.phase4, pp.complete)} color={THEME.colors.primary} />
+            <PhaseBar label="P3" value={pp.phase3} max={Math.max(1, pp.phase1, pp.phase2, pp.phase3, pp.phase4, pp.complete)} color={THEME.colors.warningBorder} />
+            <PhaseBar label="P4" value={pp.phase4} max={Math.max(1, pp.phase1, pp.phase2, pp.phase3, pp.phase4, pp.complete)} color={THEME.colors.purple} />
+            <PhaseBar label="Done" value={pp.complete} max={Math.max(1, pp.phase1, pp.phase2, pp.phase3, pp.phase4, pp.complete)} color={THEME.colors.success} />
           </View>
         </View>
 
         {/* Monthly throughput sparkline */}
         <View style={s.section}>
           <View style={s.sectionHeader}>
-            <Ionicons name="bar-chart-outline" size={16} color="#00695C" />
+            <Ionicons name="bar-chart-outline" size={16} color={THEME.colors.teal} />
             <Text accessibilityRole="header" style={s.sectionTitle}>Last 6 Months — Cases Completed</Text>
           </View>
           <View style={s.sparkRow}>
@@ -201,80 +202,80 @@ function PhaseBar({ label, value, max, color }: { label: string; value: number; 
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F0F4F8' },
+  safe: { flex: 1, backgroundColor: THEME.colors.background },
   loadingWrap: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingHorizontal: 12, paddingVertical: 10,
-    backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#E0E0E0',
+    backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.border,
   },
   identityChip: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#E0F2F1',
+    backgroundColor: THEME.colors.tealLight,
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: 14,
   },
   identityAvatar: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: '#00695C',
+    backgroundColor: THEME.colors.teal,
     alignItems: 'center', justifyContent: 'center',
   },
   identityAvatarImg: {
     width: 36, height: 36, borderRadius: 18,
-    borderWidth: 2, borderColor: '#00695C',
+    borderWidth: 2, borderColor: THEME.colors.teal,
   },
-  identityAvatarTxt: { fontSize: 15, fontWeight: '800', color: '#FFF' },
-  headerTitle: { fontSize: 16, fontWeight: '800', color: '#00695C' },
-  headerSubtitle: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  identityAvatarTxt: { fontSize: 15, fontWeight: '800', color: THEME.colors.textInverse },
+  headerTitle: { fontSize: 16, fontWeight: '800', color: THEME.colors.teal },
+  headerSubtitle: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
   headerDeptRow: {
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
     paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999,
   },
-  headerDeptText: { fontSize: 12, color: '#37474F', fontWeight: '600' },
+  headerDeptText: { fontSize: 12, color: THEME.colors.textBody, fontWeight: '600' },
   adminBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
-    backgroundColor: '#FFF8E1', borderWidth: 1, borderColor: '#FFECB3',
+    backgroundColor: THEME.colors.goldLight, borderWidth: 1, borderColor: THEME.colors.goldBorder,
     paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999,
   },
-  adminBadgeText: { fontSize: 11, fontWeight: '800', color: '#B8860B', letterSpacing: 0.2 },
+  adminBadgeText: { fontSize: 11, fontWeight: '800', color: THEME.colors.gold, letterSpacing: 0.2 },
 
   kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingTop: 16 },
   kpiTile: {
     flexBasis: '48%', flexGrow: 1,
-    backgroundColor: '#FFF', borderRadius: 12, padding: 12,
+    backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 12,
     borderLeftWidth: 4, gap: 4,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 3, elevation: 1,
+    shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 3, elevation: 1,
   },
   kpiValue: { fontSize: 22, fontWeight: '800' },
-  kpiLabel: { fontSize: 12, color: '#546E7A', fontWeight: '600', letterSpacing: 0.3 },
+  kpiLabel: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '600', letterSpacing: 0.3 },
 
   section: { paddingHorizontal: 16, marginTop: 18 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#00695C' },
+  sectionTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.teal },
 
   pipelineRow: {
     flexDirection: 'row', justifyContent: 'space-between',
-    backgroundColor: '#FFF', borderRadius: 14, padding: 16, gap: 8,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 1,
+    backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, gap: 8,
+    shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 1,
   },
   phaseCol: { flex: 1, alignItems: 'center', gap: 4 },
-  phaseBarOuter: { width: 22, height: 80, backgroundColor: '#ECEFF1', borderRadius: 6, justifyContent: 'flex-end', overflow: 'hidden' },
+  phaseBarOuter: { width: 22, height: 80, backgroundColor: THEME.colors.surfaceMuted, borderRadius: 6, justifyContent: 'flex-end', overflow: 'hidden' },
   phaseBarInner: { width: '100%' },
   phaseVal: { fontSize: 14, fontWeight: '800' },
-  phaseLbl: { fontSize: 12, color: '#90A4AE', fontWeight: '600' },
+  phaseLbl: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600' },
 
   sparkRow: {
     flexDirection: 'row', justifyContent: 'space-between',
-    backgroundColor: '#FFF', borderRadius: 14, padding: 16, gap: 6,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 1,
+    backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, gap: 6,
+    shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 1,
   },
   sparkCol: { flex: 1, alignItems: 'center', gap: 3 },
-  sparkBarOuter: { width: 18, height: 60, backgroundColor: '#E0F2F1', borderRadius: 4, justifyContent: 'flex-end', overflow: 'hidden' },
-  sparkBarInner: { width: '100%', backgroundColor: '#00695C', borderTopLeftRadius: 4, borderTopRightRadius: 4 },
-  sparkVal: { fontSize: 12, fontWeight: '700', color: '#00695C' },
-  sparkLbl: { fontSize: 12, color: '#90A4AE', fontWeight: '600' },
+  sparkBarOuter: { width: 18, height: 60, backgroundColor: THEME.colors.tealLight, borderRadius: 4, justifyContent: 'flex-end', overflow: 'hidden' },
+  sparkBarInner: { width: '100%', backgroundColor: THEME.colors.teal, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+  sparkVal: { fontSize: 12, fontWeight: '700', color: THEME.colors.teal },
+  sparkLbl: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600' },
 });

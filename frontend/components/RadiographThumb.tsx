@@ -7,6 +7,7 @@
  * Linking on native.
  */
 
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, Platform, Image } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -42,24 +43,24 @@ export default function RadiographThumb({ filename, testID, label }: Props) {
     <TouchableOpacity accessibilityRole="button"
       onPress={open}
       activeOpacity={0.8}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, padding: 10, backgroundColor: '#F1F8E9', borderRadius: 10, borderWidth: 1, borderColor: '#C5E1A5' }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, padding: 10, backgroundColor: THEME.colors.successLight, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.successBorder }}
       testID={testID}
       /* @ts-ignore */ data-testid={testID}
     >
       {isPdf || !uri ? (
-        <View style={{ width: 56, height: 56, borderRadius: 8, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#A5D6A7', alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={isPdf ? 'document-text' : 'image-outline'} size={28} color="#2E7D32" />
+        <View style={{ width: 56, height: 56, borderRadius: 8, backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.successBorder, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={isPdf ? 'document-text' : 'image-outline'} size={28} color={THEME.colors.success} />
         </View>
       ) : (
-        <Image source={{ uri }} style={{ width: 56, height: 56, borderRadius: 8, backgroundColor: '#FFF' }} />
+        <Image source={{ uri }} style={{ width: 56, height: 56, borderRadius: 8, backgroundColor: THEME.colors.surface }} />
       )}
       <View style={{ flex: 1 }}>
-        {label ? <Text style={{ fontSize: 12, fontWeight: '800', color: '#33691E', letterSpacing: 0.3, marginBottom: 1 }} numberOfLines={1}>{label}</Text> : null}
-        <Text style={{ fontSize: 12, fontWeight: '700', color: '#1B5E20' }} numberOfLines={1}><Ionicons name="checkmark-circle" size={13} color="#1B5E20" /> Uploaded</Text>
-        <Text style={{ fontSize: 12, color: '#558B2F' }} numberOfLines={1}>{filename}</Text>
-        <Text style={{ fontSize: 12, color: '#1565C0', fontWeight: '700', marginTop: 2 }}>Tap to view</Text>
+        {label ? <Text style={{ fontSize: 12, fontWeight: '800', color: THEME.colors.success, letterSpacing: 0.3, marginBottom: 1 }} numberOfLines={1}>{label}</Text> : null}
+        <Text style={{ fontSize: 12, fontWeight: '700', color: THEME.colors.successDark }} numberOfLines={1}><Ionicons name="checkmark-circle" size={13} color={THEME.colors.successDark} /> Uploaded</Text>
+        <Text style={{ fontSize: 12, color: THEME.colors.success }} numberOfLines={1}>{filename}</Text>
+        <Text style={{ fontSize: 12, color: THEME.colors.primary, fontWeight: '700', marginTop: 2 }}>Tap to view</Text>
       </View>
-      <Ionicons name="open-outline" size={20} color="#1565C0" />
+      <Ionicons name="open-outline" size={20} color={THEME.colors.primary} />
     </TouchableOpacity>
   );
 }

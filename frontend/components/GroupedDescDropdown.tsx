@@ -11,6 +11,7 @@
  * The list is capped in height and scrolls internally so the parent
  * form does not visually explode when the picker is expanded.
  */
+import { THEME } from '@/constants/theme';
 import React, { useMemo, useState } from 'react';
 import {
   View,
@@ -71,7 +72,7 @@ export default function GroupedDescDropdown({
       {!!label && (
         <Text style={styles.label}>
           {label}
-          {required ? <Text style={{ color: '#DC3545' }}> *</Text> : null}
+          {required ? <Text style={{ color: THEME.colors.danger }}> *</Text> : null}
         </Text>
       )}
 
@@ -82,12 +83,12 @@ export default function GroupedDescDropdown({
         testID={testID ? `${testID}-trigger` : undefined}
       >
         <Text
-          style={[styles.triggerText, !value && { color: '#9AA5B2' }]}
+          style={[styles.triggerText, !value && { color: THEME.colors.textMuted }]}
           numberOfLines={2}
         >
           {value || placeholder}
         </Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#5F6B7A" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textSecondary} />
       </TouchableOpacity>
 
       {!!activeDescription && !open && (
@@ -151,7 +152,7 @@ function OptionRow({
         )}
       </View>
       {selected && (
-        <Ionicons name="checkmark-circle" size={20} color="#1A73E8" style={{ marginLeft: 8 }} />
+        <Ionicons name="checkmark-circle" size={20} color={THEME.colors.primary} style={{ marginLeft: 8 }} />
       )}
     </TouchableOpacity>
   );
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#37474F',
+    color: THEME.colors.textBody,
     marginBottom: 6,
   },
   trigger: {
@@ -170,9 +171,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: '#CFD8DC',
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: THEME.colors.surface,
     paddingVertical: 10,
     paddingHorizontal: 12,
     minHeight: 44,
@@ -180,35 +181,35 @@ const styles = StyleSheet.create({
   triggerText: {
     flex: 1,
     fontSize: 14,
-    color: '#263238',
+    color: THEME.colors.text,
     marginRight: 8,
   },
   activeDesc: {
     marginTop: 6,
     fontSize: 12,
-    color: '#546E7A',
+    color: THEME.colors.textSecondary,
     fontStyle: 'italic',
     lineHeight: 16,
   },
   listBox: {
     marginTop: 6,
     borderWidth: 1,
-    borderColor: '#CFD8DC',
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: THEME.colors.surface,
     overflow: 'hidden',
   },
   groupHeader: {
-    backgroundColor: '#ECEFF1',
+    backgroundColor: THEME.colors.surfaceMuted,
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#CFD8DC',
+    borderBottomColor: THEME.colors.borderStrong,
   },
   groupHeaderText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#37474F',
+    color: THEME.colors.textBody,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
   },
@@ -218,23 +219,23 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E4E9EE',
+    borderBottomColor: THEME.colors.border,
   },
   optionRowActive: {
-    backgroundColor: '#E8F0FE',
+    backgroundColor: THEME.colors.primaryLight,
   },
   optionLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#263238',
+    color: THEME.colors.text,
   },
   optionLabelActive: {
-    color: '#1A73E8',
+    color: THEME.colors.primary,
   },
   optionDesc: {
     marginTop: 3,
     fontSize: 12,
-    color: '#607D8B',
+    color: THEME.colors.textMuted,
     lineHeight: 16,
   },
 });

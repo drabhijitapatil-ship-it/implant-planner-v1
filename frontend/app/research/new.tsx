@@ -2,6 +2,7 @@
  * Research Module — new study (S2/S3): start from template / blank / clone,
  * then identity fields. Protocol details are edited inside the study screen.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, Switch, KeyboardAvoidingView, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -106,7 +107,7 @@ export default function NewStudy() {
 }
 
 const s = StyleSheet.create({
-  tpl: { flexDirection: 'row', alignItems: 'flex-start', padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: RC.border, marginBottom: 8, backgroundColor: '#FAFBFD' },
+  tpl: { flexDirection: 'row', alignItems: 'flex-start', padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: RC.border, marginBottom: 8, backgroundColor: THEME.colors.surfaceSubtle },
   tplOn: { borderColor: RC.primary, backgroundColor: RC.primarySoft },
   tplName: { fontSize: 14, fontWeight: '700', color: RC.text },
   tplDesc: { fontSize: 12, color: RC.sub, marginTop: 2, lineHeight: 17 },

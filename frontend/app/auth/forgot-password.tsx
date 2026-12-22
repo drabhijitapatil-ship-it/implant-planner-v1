@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -103,19 +104,19 @@ export default function ForgotPasswordScreen() {
   };
 
   return (
-    <LinearGradient colors={['#F4F9FD', '#EBF4FC', '#D6E9FA']} style={{ flex: 1 }}>
+    <LinearGradient colors={THEME.gradients.auth} style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1 }}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
 
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={s.backBtn} onPress={() => router.back()} data-testid="forgot-password-back">
-              <Ionicons name="arrow-back" size={22} color="#1565C0" />
+              <Ionicons name="arrow-back" size={22} color={THEME.colors.primary} />
             </TouchableOpacity>
 
             {stage === 'done' ? (
               <View style={s.doneWrap}>
                 <View style={s.doneIconWrap}>
-                  <Ionicons name="checkmark-circle" size={72} color="#1565C0" />
+                  <Ionicons name="checkmark-circle" size={72} color={THEME.colors.primary} />
                 </View>
                 <Text style={[s.title, { textAlign: 'center', marginVertical: 12 }]}>Password Reset</Text>
                 <Text style={[s.subtitle, { textAlign: 'center', paddingHorizontal: 20 }]}>
@@ -128,7 +129,7 @@ export default function ForgotPasswordScreen() {
             ) : (
               <>
                 <View style={s.header}>
-                  <Ionicons name="lock-open-outline" size={30} color="#1565C0" />
+                  <Ionicons name="lock-open-outline" size={30} color={THEME.colors.primary} />
                   <Text style={s.title}>Reset Password</Text>
                 </View>
                 <Text style={s.subtitle}>
@@ -159,7 +160,7 @@ export default function ForgotPasswordScreen() {
                         disabled={sending}
                         data-testid="forgot-password-send"
                       >
-                        {sending ? <ActivityIndicator color="#FFF" /> : <Text style={s.submitTxt}>Send Reset Code</Text>}
+                        {sending ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={s.submitTxt}>Send Reset Code</Text>}
                       </TouchableOpacity>
                     </>
                   ) : (
@@ -194,7 +195,7 @@ export default function ForgotPasswordScreen() {
                           data-testid="forgot-password-new-password"
                         />
                         <TouchableOpacity accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} onPress={() => setShowPassword(!showPassword)}>
-                          <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
+                          <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={THEME.colors.iconMuted} />
                         </TouchableOpacity>
                       </View>
                       {errors.newPassword ? <Text style={s.err}>{errors.newPassword}</Text> : null}
@@ -212,7 +213,7 @@ export default function ForgotPasswordScreen() {
                           data-testid="forgot-password-confirm-password"
                         />
                         <TouchableOpacity accessibilityRole="button" accessibilityLabel={showConfirm ? "Hide password" : "Show password"} onPress={() => setShowConfirm(!showConfirm)}>
-                          <Ionicons name={showConfirm ? 'eye-off-outline' : 'eye-outline'} size={20} color="#94A3B8" />
+                          <Ionicons name={showConfirm ? 'eye-off-outline' : 'eye-outline'} size={20} color={THEME.colors.iconMuted} />
                         </TouchableOpacity>
                       </View>
                       {errors.confirmPassword ? <Text style={s.err}>{errors.confirmPassword}</Text> : null}
@@ -223,7 +224,7 @@ export default function ForgotPasswordScreen() {
                         disabled={resetting}
                         data-testid="forgot-password-submit"
                       >
-                        {resetting ? <ActivityIndicator color="#FFF" /> : <Text style={s.submitTxt}>Reset Password</Text>}
+                        {resetting ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={s.submitTxt}>Reset Password</Text>}
                       </TouchableOpacity>
 
                       <TouchableOpacity accessibilityRole="button" style={s.changeEmailBtn} onPress={() => { setStage('email'); setOtp(''); setErrors({}); }}>
@@ -249,26 +250,26 @@ const s = StyleSheet.create({
   scroll: { padding: 20, paddingBottom: 48, flexGrow: 1 },
   backBtn: { marginBottom: 14 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
-  title: { fontSize: 21, fontWeight: '700', color: '#1A1A2E', flex: 1 },
-  subtitle: { fontSize: 13, color: '#546E7A', marginBottom: 20, lineHeight: 19 },
-  card: { backgroundColor: '#FFF', borderRadius: 16, padding: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
-  label: { fontSize: 13, fontWeight: '600', color: '#37474F', marginBottom: 6, marginTop: 14 },
-  input: { borderWidth: 1.5, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: '#1A1A2E', backgroundColor: '#FAFAFA' },
+  title: { fontSize: 21, fontWeight: '700', color: THEME.colors.text, flex: 1 },
+  subtitle: { fontSize: 13, color: THEME.colors.textSecondary, marginBottom: 20, lineHeight: 19 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 16, padding: 20, shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody, marginBottom: 6, marginTop: 14 },
+  input: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: THEME.colors.text, backgroundColor: THEME.colors.surfaceSubtle },
   otpInput: { fontSize: 20, letterSpacing: 8, fontFamily: 'monospace', textAlign: 'center' },
-  inputErr: { borderColor: '#FF3B30' },
-  err: { fontSize: 12, color: '#FF3B30', marginTop: 3 },
-  pwRow: { borderWidth: 1.5, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 3, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FAFAFA' },
-  pwInput: { flex: 1, fontSize: 15, color: '#1A1A2E', paddingVertical: 8 },
+  inputErr: { borderColor: THEME.colors.danger },
+  err: { fontSize: 12, color: THEME.colors.danger, marginTop: 3 },
+  pwRow: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 3, flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.surfaceSubtle },
+  pwInput: { flex: 1, fontSize: 15, color: THEME.colors.text, paddingVertical: 8 },
   resendRow: { marginTop: 8, alignItems: 'flex-end' },
-  resendTxt: { fontSize: 13, color: '#1565C0', fontWeight: '600' },
-  resendTxtDisabled: { color: '#90A4AE' },
-  submitBtn: { backgroundColor: '#1565C0', borderRadius: 12, paddingVertical: 15, alignItems: 'center', marginTop: 20, alignSelf: 'stretch' },
+  resendTxt: { fontSize: 13, color: THEME.colors.primary, fontWeight: '600' },
+  resendTxtDisabled: { color: THEME.colors.textMuted },
+  submitBtn: { backgroundColor: THEME.colors.primary, borderRadius: 12, paddingVertical: 15, alignItems: 'center', marginTop: 20, alignSelf: 'stretch' },
   btnDisabled: { opacity: 0.6 },
-  submitTxt: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  submitTxt: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: '700' },
   changeEmailBtn: { alignItems: 'center', marginTop: 14 },
-  changeEmailTxt: { color: '#78909C', fontSize: 13 },
+  changeEmailTxt: { color: THEME.colors.textMuted, fontSize: 13 },
   loginLink: { alignItems: 'center', marginTop: 16 },
-  loginLinkTxt: { color: '#1565C0', fontSize: 14 },
+  loginLinkTxt: { color: THEME.colors.primary, fontSize: 14 },
   doneWrap: { alignItems: 'center', paddingTop: 40 },
-  doneIconWrap: { width: 100, height: 100, borderRadius: 50, backgroundColor: '#E3F2FD', justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
+  doneIconWrap: { width: 100, height: 100, borderRadius: 50, backgroundColor: THEME.colors.primaryLight, justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
 });

@@ -8,6 +8,7 @@
  * tappable inline calendar grid on native (iOS/Android) — no typing
  * required on either platform.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { Platform, View, Text, TextInput, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -95,7 +96,7 @@ export default function DoneDatePicker({
     <View style={styles.box} data-testid={`${testID}-wrap`}>
       <Text style={styles.label}>
         {label}
-        {required ? <Text style={{ color: '#DC3545' }}> *</Text> : null}
+        {required ? <Text style={{ color: THEME.colors.danger }}> *</Text> : null}
       </Text>
       {Platform.OS === 'web' ? (
         // @ts-ignore — RN-Web passes <input> attrs through TextInput.
@@ -116,18 +117,18 @@ export default function DoneDatePicker({
             testID={testID}
             data-testid={testID}
           >
-            <Text style={{ fontSize: 14, color: '#1e2a44' }}>{value || today}</Text>
-            <Ionicons name="calendar-outline" size={18} color="#666" />
+            <Text style={{ fontSize: 14, color: THEME.colors.text }}>{value || today}</Text>
+            <Ionicons name="calendar-outline" size={18} color={THEME.colors.textSecondary} />
           </TouchableOpacity>
           {open && (
             <View style={calStyles.container}>
               <View style={calStyles.header}>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={prevMonth} style={calStyles.navBtn} data-testid={`${testID}-prev-month`}>
-                  <Ionicons name="chevron-back" size={20} color="#1A73E8" />
+                  <Ionicons name="chevron-back" size={20} color={THEME.colors.primary} />
                 </TouchableOpacity>
                 <Text style={calStyles.monthYear}>{monthNames[viewMonth]} {viewYear}</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open" onPress={nextMonth} style={calStyles.navBtn} data-testid={`${testID}-next-month`}>
-                  <Ionicons name="chevron-forward" size={20} color="#1A73E8" />
+                  <Ionicons name="chevron-forward" size={20} color={THEME.colors.primary} />
                 </TouchableOpacity>
               </View>
               <View style={calStyles.dayNamesRow}>
@@ -173,29 +174,29 @@ export default function DoneDatePicker({
 
 const styles = StyleSheet.create({
   box: { marginVertical: 10 },
-  label: { fontSize: 13, fontWeight: '700', color: '#1e2a44', marginBottom: 6 },
+  label: { fontSize: 13, fontWeight: '700', color: THEME.colors.text, marginBottom: 6 },
   input: {
-    borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8,
-    paddingVertical: 9, paddingHorizontal: 12, fontSize: 14, color: '#1e2a44',
-    backgroundColor: '#FFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8,
+    paddingVertical: 9, paddingHorizontal: 12, fontSize: 14, color: THEME.colors.text,
+    backgroundColor: THEME.colors.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
-  helper: { fontSize: 12, color: '#78909C', marginTop: 4 },
+  helper: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4 },
 });
 
 const calStyles = StyleSheet.create({
-  container: { borderWidth: 1, borderColor: '#DDD', borderRadius: 10, marginTop: 4, backgroundColor: '#FFF', paddingHorizontal: 8, paddingTop: 10, paddingBottom: 6 },
+  container: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, marginTop: 4, backgroundColor: THEME.colors.surface, paddingHorizontal: 8, paddingTop: 10, paddingBottom: 6 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   navBtn: { padding: 6 },
-  monthYear: { fontSize: 15, fontWeight: '700', color: '#1A1A2E' },
+  monthYear: { fontSize: 15, fontWeight: '700', color: THEME.colors.text },
   dayNamesRow: { flexDirection: 'row', marginBottom: 2 },
-  dayName: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '600', color: '#999' },
+  dayName: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '600', color: THEME.colors.textMuted },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 7}%`, height: 38, justifyContent: 'center', alignItems: 'center' },
   cellInner: { width: 30, height: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center' },
-  cellText: { fontSize: 14, color: '#333', textAlign: 'center', lineHeight: 30 },
-  cellDisabled: { color: '#CCC' },
-  cellSelected: { backgroundColor: '#1A73E8' },
-  cellSelectedText: { color: '#FFF', fontWeight: '700' },
-  cellToday: { borderWidth: 1.5, borderColor: '#1A73E8' },
-  cellTodayText: { color: '#1A73E8', fontWeight: '600' },
+  cellText: { fontSize: 14, color: THEME.colors.text, textAlign: 'center', lineHeight: 30 },
+  cellDisabled: { color: THEME.colors.textMuted },
+  cellSelected: { backgroundColor: THEME.colors.primary },
+  cellSelectedText: { color: THEME.colors.textInverse, fontWeight: '700' },
+  cellToday: { borderWidth: 1.5, borderColor: THEME.colors.primary },
+  cellTodayText: { color: THEME.colors.primary, fontWeight: '600' },
 });

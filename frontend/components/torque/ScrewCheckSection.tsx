@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TextInput, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -51,9 +52,9 @@ export default function ScrewCheckSection({ procedureId, visits }: { procedureId
   return (
     <View style={styles.wrap} testID="screw-check-section">
       <TouchableOpacity accessibilityRole="button" style={styles.head} onPress={() => setOpen(!open)} testID="screw-check-toggle">
-        <Ionicons name="build-outline" size={20} color="#4527A0" />
+        <Ionicons name="build-outline" size={20} color={THEME.colors.purple} />
         <Text style={styles.title}>Screw check (recall)</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#546E7A" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={THEME.colors.textSecondary} />
       </TouchableOpacity>
       {open && (<>
         <View style={styles.chips}>{visits.map((v) => <TouchableOpacity accessibilityRole="button" key={v.number} style={[styles.chip, visit === String(v.number) && styles.chipOn]} onPress={() => setVisit(String(v.number))}><Text style={[styles.chipText, visit === String(v.number) && styles.chipTextOn]}>{v.label || `Follow-up ${v.number}`}</Text></TouchableOpacity>)}</View>
@@ -78,7 +79,7 @@ export default function ScrewCheckSection({ procedureId, visits }: { procedureId
                         <Text style={styles.unit}>Ncm</Text>
                       </View>)}
                     {f?.tightened && j.new_screw_offered && v.finding !== 'loose_screw_replaced' && (
-                      <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(v.new_screw) }} style={styles.tick} onPress={() => setEv((s) => ({ ...s, [key]: { ...v, new_screw: !v.new_screw } }))}><Ionicons name={v.new_screw ? 'checkbox' : 'square-outline'} size={20} color="#4527A0" /><Text style={styles.small}>New screw used</Text></TouchableOpacity>)}
+                      <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(v.new_screw) }} style={styles.tick} onPress={() => setEv((s) => ({ ...s, [key]: { ...v, new_screw: !v.new_screw } }))}><Ionicons name={v.new_screw ? 'checkbox' : 'square-outline'} size={20} color={THEME.colors.purple} /><Text style={styles.small}>New screw used</Text></TouchableOpacity>)}
                     {!!v.finding && <TextInput accessibilityLabel="Note (optional)" style={styles.input} placeholder="Note (optional)" value={v.note || ''} onChangeText={(x) => setEv((s) => ({ ...s, [key]: { ...v, note: x.slice(0, 300) } }))} />}
                   </View>);
               })}

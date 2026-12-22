@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -46,7 +47,7 @@ export default function AssistingTodayStrip() {
   return (
     <View style={styles.wrap} testID="assisting-strip" data-testid="assisting-strip">
       <View style={styles.header}>
-        <Ionicons name="people" size={18} color="#4527A0" />
+        <Ionicons name="people" size={18} color={THEME.colors.purple} />
         <Text style={styles.title}>Assisting soon</Text>
         <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/(tabs)/procedures?filter=assisted')} testID="assisting-see-all">
           <Text style={styles.link}>See all</Text>
@@ -63,7 +64,7 @@ export default function AssistingTodayStrip() {
             data-testid={`assisting-row-${p.id}`}
           >
             <View style={[styles.dateChip, isToday && styles.dateChipToday]}>
-              <Text style={[styles.dateTxt, isToday && { color: '#FFF' }]}>
+              <Text style={[styles.dateTxt, isToday && { color: THEME.colors.textInverse }]}>
                 {isToday ? 'Today' : format(new Date(`${p.procedure_date}T00:00:00`), 'EEE d MMM')}
               </Text>
             </View>
@@ -73,7 +74,7 @@ export default function AssistingTodayStrip() {
                 {p.procedure_time || '—'} · {p.implant_procedure_type || 'Implant case'} · with {p.student_name || p.created_by_name || 'colleague'}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#9E9E9E" />
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
         );
       })}
@@ -84,18 +85,18 @@ export default function AssistingTodayStrip() {
 const styles = StyleSheet.create({
   wrap: {
     marginHorizontal: 16, marginTop: 12, borderRadius: 14, padding: 14,
-    backgroundColor: '#EDE7F6', borderWidth: 1, borderColor: '#D1C4E9',
+    backgroundColor: THEME.colors.purpleLight, borderWidth: 1, borderColor: THEME.colors.purpleBorder,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  title: { flex: 1, fontSize: 15, fontWeight: '700', color: '#4527A0' },
-  link: { fontSize: 13, fontWeight: '600', color: '#5E35B1' },
+  title: { flex: 1, fontSize: 15, fontWeight: '700', color: THEME.colors.purple },
+  link: { fontSize: 13, fontWeight: '600', color: THEME.colors.purple },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: '#FFF', borderRadius: 10, padding: 10, marginTop: 6, minHeight: 52,
+    backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 10, marginTop: 6, minHeight: 52,
   },
-  dateChip: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: '#F3E5F5', minWidth: 62, alignItems: 'center' },
-  dateChipToday: { backgroundColor: '#5E35B1' },
-  dateTxt: { fontSize: 12, fontWeight: '700', color: '#4527A0' },
-  patient: { fontSize: 14, fontWeight: '600', color: '#222' },
-  meta: { fontSize: 12, color: '#666', marginTop: 2 },
+  dateChip: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: THEME.colors.purpleLight, minWidth: 62, alignItems: 'center' },
+  dateChipToday: { backgroundColor: THEME.colors.purple },
+  dateTxt: { fontSize: 12, fontWeight: '700', color: THEME.colors.purple },
+  patient: { fontSize: 14, fontWeight: '600', color: THEME.colors.text },
+  meta: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
 });

@@ -10,6 +10,7 @@
  * procedure date. Web falls back to the same react-native-calendars grid so
  * the picker looks identical across platforms.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Modal, Pressable } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -59,9 +60,9 @@ export default function PlacementDatePicker({
         // @ts-ignore — RN-Web forwards data-* attrs.
         data-testid={testID}
       >
-        <Ionicons name="calendar-outline" size={18} color={value ? '#0D47A1' : '#78909C'} />
+        <Ionicons name="calendar-outline" size={18} color={value ? THEME.colors.primaryDark : THEME.colors.textMuted} />
         <Text style={[styles.triggerText, !value && styles.triggerPlaceholder]}>{displayLabel}</Text>
-        <Ionicons name="chevron-down" size={16} color="#78909C" />
+        <Ionicons name="chevron-down" size={16} color={THEME.colors.textMuted} />
       </TouchableOpacity>
 
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
@@ -71,14 +72,14 @@ export default function PlacementDatePicker({
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>Select placement date</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setOpen(false)} testID={`${testID}-close`}>
-                <Ionicons name="close" size={22} color="#37474F" />
+                <Ionicons name="close" size={22} color={THEME.colors.textBody} />
               </TouchableOpacity>
             </View>
             <Calendar
               current={value || undefined}
               minDate={minDate}
               maxDate={maxDate}
-              markedDates={value ? { [value]: { selected: true, selectedColor: '#0D47A1' } } : {}}
+              markedDates={value ? { [value]: { selected: true, selectedColor: THEME.colors.primaryDark } } : {}}
               onDayPress={(day: any) => {
                 onChange(day.dateString);
                 setOpen(false);
@@ -98,9 +99,9 @@ export default function PlacementDatePicker({
                   >
                     <Text style={[
                       styles.dayText,
-                      disabled && { color: '#CFD8DC' },
-                      state === 'today' && !selected && { color: '#1565C0', fontWeight: '800' },
-                      selected && { color: '#FFF' },
+                      disabled && { color: THEME.colors.borderStrong },
+                      state === 'today' && !selected && { color: THEME.colors.primary, fontWeight: '800' },
+                      selected && { color: THEME.colors.textInverse },
                     ]}>
                       {date?.day}
                     </Text>
@@ -108,14 +109,14 @@ export default function PlacementDatePicker({
                 );
               }}
               theme={{
-                todayTextColor: '#1565C0',
-                arrowColor: '#0D47A1',
-                monthTextColor: '#0D47A1',
+                todayTextColor: THEME.colors.primary,
+                arrowColor: THEME.colors.primaryDark,
+                monthTextColor: THEME.colors.primaryDark,
                 textMonthFontWeight: '800',
                 textDayFontWeight: '600',
                 textDayHeaderFontWeight: '700',
-                selectedDayBackgroundColor: '#0D47A1',
-                selectedDayTextColor: '#FFF',
+                selectedDayBackgroundColor: THEME.colors.primaryDark,
+                selectedDayTextColor: THEME.colors.surface,
               }}
             />
           </Pressable>
@@ -128,28 +129,28 @@ export default function PlacementDatePicker({
 const styles = StyleSheet.create({
   trigger: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    borderWidth: 1.5, borderColor: '#CFD8DC', borderRadius: 10,
-    paddingHorizontal: 12, paddingVertical: 12, backgroundColor: '#FFF',
+    borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10,
+    paddingHorizontal: 12, paddingVertical: 12, backgroundColor: THEME.colors.surface,
   },
-  triggerFilled: { borderColor: '#90CAF9', backgroundColor: '#F5FAFF' },
-  triggerInvalid: { borderColor: '#EF9A9A', backgroundColor: '#FFF5F5' },
-  triggerText: { flex: 1, fontSize: 14, color: '#1e2a44', fontWeight: '600' },
-  triggerPlaceholder: { color: '#78909C', fontWeight: '400' },
+  triggerFilled: { borderColor: THEME.colors.primaryMuted, backgroundColor: THEME.colors.primarySubtle },
+  triggerInvalid: { borderColor: THEME.colors.dangerBorder, backgroundColor: THEME.colors.background },
+  triggerText: { flex: 1, fontSize: 14, color: THEME.colors.text, fontWeight: '600' },
+  triggerPlaceholder: { color: THEME.colors.textMuted, fontWeight: '400' },
   backdrop: {
     flex: 1, backgroundColor: 'rgba(0,0,0,0.35)',
     alignItems: 'center', justifyContent: 'center', padding: 16,
   },
   sheet: {
-    width: '100%', maxWidth: 380, backgroundColor: '#FFF',
-    borderRadius: 16, padding: 12, shadowColor: '#000',
+    width: '100%', maxWidth: 380, backgroundColor: THEME.colors.surface,
+    borderRadius: 16, padding: 12, shadowColor: THEME.colors.black,
     shadowOpacity: 0.2, shadowRadius: 20, elevation: 12,
   },
   sheetHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 6, paddingVertical: 6, marginBottom: 4,
   },
-  sheetTitle: { fontSize: 14, fontWeight: '800', color: '#0D47A1', letterSpacing: 0.3 },
+  sheetTitle: { fontSize: 14, fontWeight: '800', color: THEME.colors.primaryDark, letterSpacing: 0.3 },
   dayCell: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  dayCellSel: { backgroundColor: '#0D47A1' },
-  dayText: { fontSize: 14, fontWeight: '600', color: '#1e2a44' },
+  dayCellSel: { backgroundColor: THEME.colors.primaryDark },
+  dayText: { fontSize: 14, fontWeight: '600', color: THEME.colors.text },
 });

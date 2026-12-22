@@ -1,6 +1,7 @@
 /**
  * Systematic Review & Meta-analysis — my reviews.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -70,7 +71,7 @@ export default function ReviewList() {
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: '#FFF', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border, marginHorizontal: 14, marginTop: 12 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border, marginHorizontal: 14, marginTop: 12 },
   code: { fontSize: 12, fontWeight: '800', color: RC.primary, letterSpacing: 0.5 },
   title: { fontSize: 15, fontWeight: '700', color: RC.text, marginTop: 6 },
 });

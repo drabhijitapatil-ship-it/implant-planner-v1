@@ -3,6 +3,7 @@
  * Fires when the typed registration number matches prior case(s). Lets the
  * clinician auto-fill demographics/medical history and jump to prior cases.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -27,7 +28,7 @@ export default function ExistingPatientBanner({ lookup, autofilled, onAutofill, 
   return (
     <View style={s.card} testID="existing-patient-banner" data-testid="existing-patient-banner">
       <View style={s.head}>
-        <Ionicons name="person-circle-outline" size={22} color="#0D47A1" />
+        <Ionicons name="person-circle-outline" size={22} color={THEME.colors.primaryDark} />
         <View style={{ flex: 1 }}>
           <Text style={s.title}>Existing Patient Detected</Text>
           <Text style={s.sub}>
@@ -38,7 +39,7 @@ export default function ExistingPatientBanner({ lookup, autofilled, onAutofill, 
         </View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onDismiss} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           testID="existing-patient-dismiss-btn" data-testid="existing-patient-dismiss-btn">
-          <Ionicons name="close" size={18} color="#78909C" />
+          <Ionicons name="close" size={18} color={THEME.colors.textMuted} />
         </TouchableOpacity>
       </View>
 
@@ -54,13 +55,13 @@ export default function ExistingPatientBanner({ lookup, autofilled, onAutofill, 
           testID="existing-patient-autofill-btn"
           data-testid="existing-patient-autofill-btn"
         >
-          <Ionicons name={autofilled ? 'checkmark-circle' : 'flash-outline'} size={15} color="#FFF" />
+          <Ionicons name={autofilled ? 'checkmark-circle' : 'flash-outline'} size={15} color={THEME.colors.textInverse} />
           <Text style={s.fillBtnTxt}>{autofilled ? 'Details auto-filled' : 'Auto-fill patient details'}</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" style={s.casesBtn} onPress={() => setShowCases(!showCases)}
           testID="existing-patient-toggle-cases" data-testid="existing-patient-toggle-cases">
           <Text style={s.casesBtnTxt}>{showCases ? 'Hide cases' : 'View cases'}</Text>
-          <Ionicons name={showCases ? 'chevron-up' : 'chevron-down'} size={14} color="#0D47A1" />
+          <Ionicons name={showCases ? 'chevron-up' : 'chevron-down'} size={14} color={THEME.colors.primaryDark} />
         </TouchableOpacity>
       </View>
 
@@ -87,7 +88,7 @@ export default function ExistingPatientBanner({ lookup, autofilled, onAutofill, 
               {c.procedure_date || 'Not scheduled'} · {(STATUS_LABELS as any)[c.status] || c.status}
             </Text>
           </View>
-          <Ionicons name={locked ? 'lock-closed' : 'chevron-forward'} size={15} color="#90A4AE" />
+          <Ionicons name={locked ? 'lock-closed' : 'chevron-forward'} size={15} color={THEME.colors.iconMuted} />
         </TouchableOpacity>
         {locked && lockedNoteFor === c.id && (
           <View style={s.lockedNote} testID={`existing-patient-locked-note-${c.id}`}>
@@ -101,22 +102,22 @@ export default function ExistingPatientBanner({ lookup, autofilled, onAutofill, 
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: '#E8F1FC', borderRadius: 12, padding: 13, marginTop: 4, marginBottom: 14, borderWidth: 1, borderColor: '#BBDEFB' },
+  card: { backgroundColor: THEME.colors.primaryLight, borderRadius: 12, padding: 13, marginTop: 4, marginBottom: 14, borderWidth: 1, borderColor: THEME.colors.primaryBorder },
   head: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  title: { fontSize: 14, fontWeight: '800', color: '#0D47A1' },
-  sub: { fontSize: 12, color: '#37474F', marginTop: 1.5 },
-  note: { fontSize: 12, color: '#546E7A', marginTop: 8, lineHeight: 16 },
+  title: { fontSize: 14, fontWeight: '800', color: THEME.colors.primaryDark },
+  sub: { fontSize: 12, color: THEME.colors.textBody, marginTop: 1.5 },
+  note: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 8, lineHeight: 16 },
   btnRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
-  fillBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#1565C0', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  fillBtnDone: { backgroundColor: '#2E7D32' },
-  fillBtnTxt: { color: '#FFF', fontSize: 12.5, fontWeight: '700' },
+  fillBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.primary, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  fillBtnDone: { backgroundColor: THEME.colors.success },
+  fillBtnTxt: { color: THEME.colors.textInverse, fontSize: 12.5, fontWeight: '700' },
   casesBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 8 },
-  casesBtnTxt: { color: '#0D47A1', fontSize: 12.5, fontWeight: '700' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFF', borderRadius: 10, padding: 10, marginTop: 8, borderWidth: 1, borderColor: '#DBE9F9' },
-  numBubble: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#1565C0', alignItems: 'center', justifyContent: 'center' },
-  numTxt: { color: '#FFF', fontSize: 12, fontWeight: '800' },
-  rowTitle: { fontSize: 12.5, fontWeight: '700', color: '#37474F' },
-  rowSub: { fontSize: 12, color: '#78909C', marginTop: 2 },
-  lockedNote: { backgroundColor: '#FFF7E8', borderRadius: 8, padding: 9, marginTop: 5, borderWidth: 1, borderColor: '#FFE0A3' },
-  lockedNoteTxt: { fontSize: 12, color: '#795548', lineHeight: 16 },
+  casesBtnTxt: { color: THEME.colors.primaryDark, fontSize: 12.5, fontWeight: '700' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 10, marginTop: 8, borderWidth: 1, borderColor: THEME.colors.border },
+  numBubble: { width: 22, height: 22, borderRadius: 11, backgroundColor: THEME.colors.primary, alignItems: 'center', justifyContent: 'center' },
+  numTxt: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: '800' },
+  rowTitle: { fontSize: 12.5, fontWeight: '700', color: THEME.colors.textBody },
+  rowSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  lockedNote: { backgroundColor: THEME.colors.goldLight, borderRadius: 8, padding: 9, marginTop: 5, borderWidth: 1, borderColor: THEME.colors.goldBorder },
+  lockedNoteTxt: { fontSize: 12, color: THEME.colors.brown, lineHeight: 16 },
 });

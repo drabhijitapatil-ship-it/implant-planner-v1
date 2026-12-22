@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -175,7 +176,7 @@ export default function TermsScreen() {
         </View>
 
         <TouchableOpacity accessibilityRole="button" onPress={() => router.back()} style={styles.closeButton} data-testid="terms-close-btn">
-          <Ionicons name="checkmark" size={18} color="#FFF" />
+          <Ionicons name="checkmark" size={18} color={THEME.colors.textInverse} />
           <Text style={styles.closeButtonText}>I Agree</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -193,32 +194,32 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFF' },
+  container: { flex: 1, backgroundColor: THEME.colors.surface },
   pageHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#FFF',
-    borderBottomWidth: 1, borderBottomColor: '#ECEFF1',
+    paddingHorizontal: 12, paddingVertical: 10, backgroundColor: THEME.colors.surface,
+    borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight,
   },
   pageHeaderTitle: {
-    flex: 1, textAlign: 'center', fontSize: 16, fontWeight: '800', color: '#0D47A1',
+    flex: 1, textAlign: 'center', fontSize: 16, fontWeight: '800', color: THEME.colors.primaryDark,
   },
   content: { padding: 20, paddingBottom: 40 },
-  h1: { fontSize: 24, fontWeight: '800', color: '#0D47A1', marginBottom: 4 },
-  updated: { fontSize: 12, color: '#78909C', marginBottom: 20 },
+  h1: { fontSize: 24, fontWeight: '800', color: THEME.colors.primaryDark, marginBottom: 4 },
+  updated: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 20 },
   section: { marginBottom: 18 },
-  h2: { fontSize: 15, fontWeight: '700', color: '#1565C0', marginBottom: 6 },
-  body: { fontSize: 13, color: '#37474F', lineHeight: 20 },
+  h2: { fontSize: 15, fontWeight: '700', color: THEME.colors.primary, marginBottom: 6 },
+  body: { fontSize: 13, color: THEME.colors.textBody, lineHeight: 20 },
   linkRow: { marginTop: 8, marginBottom: 4, gap: 10 },
-  crossLink: { color: '#1565C0', fontSize: 13, fontWeight: '700' },
+  crossLink: { color: THEME.colors.primary, fontSize: 13, fontWeight: '700' },
   closeButton: {
     marginTop: 24,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#1565C0',
+    backgroundColor: THEME.colors.primary,
     borderRadius: 10,
     paddingVertical: 14,
   },
-  closeButtonText: { color: '#FFF', fontSize: 14, fontWeight: '700' },
+  closeButtonText: { color: THEME.colors.textInverse, fontSize: 14, fontWeight: '700' },
 });

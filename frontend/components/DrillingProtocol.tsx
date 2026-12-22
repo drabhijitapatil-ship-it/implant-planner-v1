@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Platform, Linking } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -40,12 +41,12 @@ const DRILL_COLORS: Record<string, string> = {
 };
 
 const DRILL_BG: Record<string, string> = {
-  'Pilot Drill': '#E3F2FD',
-  'Short Pilot Drill': '#E3F2FD',
-  'Dense Bone Drill': '#ECEFF1',
-  'Soft Bone Drill': '#E8F5E9',
-  'Crestal Bone Drill': '#FFF8E1',
-  'Implant Placement': '#FFF3E0',
+  'Pilot Drill': THEME.colors.primaryLight,
+  'Short Pilot Drill': THEME.colors.primaryLight,
+  'Dense Bone Drill': THEME.colors.surfaceMuted,
+  'Soft Bone Drill': THEME.colors.successLight,
+  'Crestal Bone Drill': THEME.colors.goldLight,
+  'Implant Placement': THEME.colors.warningLight,
 };
 
 export default function DrillingProtocolScreen({
@@ -92,7 +93,7 @@ export default function DrillingProtocolScreen({
   const buildDrillingHtml = (): string => {
     if (!protocol) return '';
     const stepsHtml = protocol.steps.map((s, i) => `
-      <tr style="background:${i % 2 === 0 ? '#F8FBFF' : '#FFF'}">
+      <tr style="background:${i % 2 === 0 ? THEME.colors.surfaceSubtle : THEME.colors.surface}">
         <td style="padding:8px;text-align:center;font-weight:700;color:#1565C0">${s.step}</td>
         <td style="padding:8px;font-weight:600">${s.drill_type}</td>
         <td style="padding:8px;text-align:center">${s.diameter} mm</td>
@@ -200,7 +201,7 @@ export default function DrillingProtocolScreen({
       } else {
         // Mobile: generate PDF locally using expo-print + expo-sharing
         const stepsHtml = protocol.steps.map((s, i) => `
-          <tr style="background:${i % 2 === 0 ? '#F8FBFF' : '#FFF'}">
+          <tr style="background:${i % 2 === 0 ? THEME.colors.surfaceSubtle : THEME.colors.surface}">
             <td style="padding:8px;text-align:center;font-weight:700;color:#1565C0">${s.step}</td>
             <td style="padding:8px;font-weight:600">${s.drill_type}</td>
             <td style="padding:8px;text-align:center">${s.diameter} mm</td>
@@ -297,7 +298,7 @@ export default function DrillingProtocolScreen({
 
         {/* Implant Info Card */}
         <View style={p.infoCard}>
-          <Ionicons name="medical" size={22} color="#FFF" />
+          <Ionicons name="medical" size={22} color={THEME.colors.textInverse} />
           <View style={{ flex: 1 }}>
             <Text style={p.infoSystem}>{implant.brand} – {implant.system}</Text>
             <Text style={p.infoSize}>Implant: {implant.diameter} x {implant.length} mm</Text>
@@ -315,7 +316,7 @@ export default function DrillingProtocolScreen({
                 onPress={() => { setBoneType(bt); setProtocol(null); }}
                 data-testid={`protocol-bone-${bt}`}>
                 <Text style={[p.boneBtnText, boneType === bt && p.boneBtnTextActive]}>{bt}</Text>
-                <Text style={[p.boneBtnSub, boneType === bt && { color: '#FFF' }]}>
+                <Text style={[p.boneBtnSub, boneType === bt && { color: THEME.colors.textInverse }]}>
                   {bt === 'D1' ? 'Dense' : bt === 'D2' ? 'Thick' : bt === 'D3' ? 'Porous' : 'Soft'}
                 </Text>
               </TouchableOpacity>
@@ -323,15 +324,15 @@ export default function DrillingProtocolScreen({
           </View>
           {boneType === 'D4' && (
             <View style={p.noteBox}>
-              <Ionicons name="information-circle" size={14} color="#E65100" />
+              <Ionicons name="information-circle" size={14} color={THEME.colors.warning} />
               <Text style={p.noteText}>D4: Reduced drilling protocol will be generated</Text>
             </View>
           )}
           <TouchableOpacity accessibilityRole="button" style={[p.genBtn, !boneType && p.btnOff]}
             onPress={handleGenerate} disabled={!boneType || loading}
             data-testid="generate-protocol-btn">
-            {loading ? <ActivityIndicator color="#FFF" size="small" /> : (
-              <><Ionicons name="construct" size={18} color="#FFF" /><Text style={p.genBtnText}>Generate Protocol</Text></>
+            {loading ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : (
+              <><Ionicons name="construct" size={18} color={THEME.colors.textInverse} /><Text style={p.genBtnText}>Generate Protocol</Text></>
             )}
           </TouchableOpacity>
         </View>
@@ -340,8 +341,8 @@ export default function DrillingProtocolScreen({
         {protocol && step && (
           <>
             {/* Protocol Type Badge */}
-            <View style={[p.typeBadge, boneType === 'D4' ? { backgroundColor: '#FFF3E0' } : {}]}>
-              <Text style={[p.typeText, boneType === 'D4' ? { color: '#E65100' } : {}]}>
+            <View style={[p.typeBadge, boneType === 'D4' ? { backgroundColor: THEME.colors.warningLight } : {}]}>
+              <Text style={[p.typeText, boneType === 'D4' ? { color: THEME.colors.warning } : {}]}>
                 {protocol.protocol_type} | {protocol.total_steps} Steps | Bone {boneType}
               </Text>
             </View>
@@ -354,19 +355,19 @@ export default function DrillingProtocolScreen({
                     const isActive = i === currentStep;
                     const isDone = i < currentStep;
                     const isImplant = s.drill_type === 'Implant Placement';
-                    const color = DRILL_COLORS[s.drill_type] || '#546E7A';
+                    const color = DRILL_COLORS[s.drill_type] || THEME.colors.textSecondary;
                     return (
                       <React.Fragment key={i}>
-                        {i > 0 && <View style={[p.tlLine, isDone && { backgroundColor: '#4CAF50' }]} />}
+                        {i > 0 && <View style={[p.tlLine, isDone && { backgroundColor: THEME.colors.success }]} />}
                         <TouchableOpacity accessibilityRole="button" style={[
                           p.tlNode,
-                          isDone && { backgroundColor: '#4CAF50', borderColor: '#4CAF50' },
+                          isDone && { backgroundColor: THEME.colors.success, borderColor: THEME.colors.success },
                           isActive && { backgroundColor: color, borderColor: color, transform: [{ scale: 1.2 }] },
-                          !isDone && !isActive && { borderColor: '#B0BEC5' },
+                          !isDone && !isActive && { borderColor: THEME.colors.borderStrong },
                         ]} onPress={() => setCurrentStep(i)}>
-                          {isDone ? <Ionicons name="checkmark" size={10} color="#FFF" /> :
-                           isImplant ? <Ionicons name="star" size={10} color={isActive ? '#FFF' : '#B0BEC5'} /> :
-                           <Text style={[p.tlNum, isActive && { color: '#FFF' }]}>{s.step}</Text>}
+                          {isDone ? <Ionicons name="checkmark" size={10} color={THEME.colors.textInverse} /> :
+                           isImplant ? <Ionicons name="star" size={10} color={isActive ? THEME.colors.textInverse : THEME.colors.iconMuted} /> :
+                           <Text style={[p.tlNum, isActive && { color: THEME.colors.textInverse }]}>{s.step}</Text>}
                         </TouchableOpacity>
                       </React.Fragment>
                     );
@@ -381,11 +382,11 @@ export default function DrillingProtocolScreen({
             </View>
 
             {/* Active Drill Card */}
-            <View style={[p.drillCard, { borderLeftColor: DRILL_COLORS[step.drill_type] || '#546E7A' }]}>
+            <View style={[p.drillCard, { borderLeftColor: DRILL_COLORS[step.drill_type] || THEME.colors.textMuted }]}>
               <View style={p.drillHeader}>
                 <Text style={p.drillStep}>Step {step.step} of {protocol.total_steps}</Text>
-                <View style={[p.drillTypeBadge, { backgroundColor: DRILL_BG[step.drill_type] || '#F5F5F5' }]}>
-                  <Text style={[p.drillTypeText, { color: DRILL_COLORS[step.drill_type] || '#546E7A' }]}>
+                <View style={[p.drillTypeBadge, { backgroundColor: DRILL_BG[step.drill_type] || THEME.colors.background }]}>
+                  <Text style={[p.drillTypeText, { color: DRILL_COLORS[step.drill_type] || THEME.colors.textSecondary }]}>
                     {step.drill_type}
                   </Text>
                 </View>
@@ -399,7 +400,7 @@ export default function DrillingProtocolScreen({
                       <>
                         <Text style={p.drillVal}>{step.cortical_depth_mm ?? step.depth} mm</Text>
                         <View style={p.cortBadge} data-testid={`cortical-badge-${step.step}`}>
-                          <Ionicons name="warning" size={11} color="#E65100" />
+                          <Ionicons name="warning" size={11} color={THEME.colors.warning} />
                           <Text style={p.cortBadgeTxt}>Cortical only · {step.cortical_depth_mm ?? step.depth} mm</Text>
                         </View>
                       </>
@@ -410,7 +411,7 @@ export default function DrillingProtocolScreen({
                 </View>
                 <View style={p.drillRow}><Text style={p.drillLabel}>Drill Code</Text><Text style={p.drillVal}>{step.code}</Text></View>
                 <View style={p.drillRow}><Text style={p.drillLabel}>Speed</Text><Text style={p.drillVal}>{step.rpm} RPM</Text></View>
-                <View style={p.drillRow}><Text style={p.drillLabel}>Irrigation</Text><Text style={[p.drillVal, { color: step.irrigation ? '#43A047' : '#E65100' }]}>{step.irrigation ? 'YES' : 'NO'}</Text></View>
+                <View style={p.drillRow}><Text style={p.drillLabel}>Irrigation</Text><Text style={[p.drillVal, { color: step.irrigation ? THEME.colors.success : THEME.colors.warning }]}>{step.irrigation ? 'YES' : 'NO'}</Text></View>
               </View>
             </View>
 
@@ -427,15 +428,15 @@ export default function DrillingProtocolScreen({
               <TouchableOpacity accessibilityRole="button" style={[p.navBtn, currentStep === 0 && p.navBtnOff]}
                 onPress={() => setCurrentStep(Math.max(0, currentStep - 1))}
                 disabled={currentStep === 0} data-testid="protocol-prev-btn">
-                <Ionicons name="chevron-back" size={20} color={currentStep === 0 ? '#B0BEC5' : '#1E88E5'} />
-                <Text style={[p.navBtnText, currentStep === 0 && { color: '#B0BEC5' }]}>Previous</Text>
+                <Ionicons name="chevron-back" size={20} color={currentStep === 0 ? THEME.colors.iconMuted : THEME.colors.primary} />
+                <Text style={[p.navBtnText, currentStep === 0 && { color: THEME.colors.textMuted }]}>Previous</Text>
               </TouchableOpacity>
               <Text style={p.navCount}>{currentStep + 1} / {protocol.total_steps}</Text>
               <TouchableOpacity accessibilityRole="button" style={[p.navBtn, currentStep >= protocol.total_steps - 1 && p.navBtnOff]}
                 onPress={() => setCurrentStep(Math.min(protocol.total_steps - 1, currentStep + 1))}
                 disabled={currentStep >= protocol.total_steps - 1} data-testid="protocol-next-btn">
-                <Text style={[p.navBtnText, currentStep >= protocol.total_steps - 1 && { color: '#B0BEC5' }]}>Next</Text>
-                <Ionicons name="chevron-forward" size={20} color={currentStep >= protocol.total_steps - 1 ? '#B0BEC5' : '#1E88E5'} />
+                <Text style={[p.navBtnText, currentStep >= protocol.total_steps - 1 && { color: THEME.colors.textMuted }]}>Next</Text>
+                <Ionicons name="chevron-forward" size={20} color={currentStep >= protocol.total_steps - 1 ? THEME.colors.iconMuted : THEME.colors.primary} />
               </TouchableOpacity>
             </View>
 
@@ -443,8 +444,8 @@ export default function DrillingProtocolScreen({
             <View style={p.card}>
               <Text accessibilityRole="header" style={p.cardTitle}>Quick Reference</Text>
               {protocol.steps.map((s, i) => (
-                <View key={i} style={[p.qrRow, i === currentStep && { backgroundColor: DRILL_BG[s.drill_type] || '#F5F5F5' }]}>
-                  <View style={[p.qrDot, { backgroundColor: DRILL_COLORS[s.drill_type] || '#546E7A' }]} />
+                <View key={i} style={[p.qrRow, i === currentStep && { backgroundColor: DRILL_BG[s.drill_type] || THEME.colors.background }]}>
+                  <View style={[p.qrDot, { backgroundColor: DRILL_COLORS[s.drill_type] || THEME.colors.textMuted }]} />
                   <Text style={[p.qrText, i === currentStep && { fontWeight: '700' }]}>
                     {s.drill_type} {s.diameter} mm → {s.cortical_only ? `cortical ${s.cortical_depth_mm ?? s.depth} mm` : (typeof s.depth === 'number' ? `${s.depth} mm` : s.depth)}
                   </Text>
@@ -456,7 +457,7 @@ export default function DrillingProtocolScreen({
             {/* Export / Print consolidated menu */}
             <ExportPrintMenu
               label="Export / Print protocol"
-              buttonStyle={[p.exportBtn, { backgroundColor: '#1565C0' }]}
+              buttonStyle={[p.exportBtn, { backgroundColor: THEME.colors.primary }]}
               textStyle={p.exportBtnText}
               triggerIcon="share-outline"
               triggerIconSize={18}
@@ -479,71 +480,71 @@ export default function DrillingProtocolScreen({
 }
 
 const p = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5FAFF' },
+  container: { flex: 1, backgroundColor: THEME.colors.primarySubtle },
   scroll: { padding: 16, paddingBottom: 40 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: '#263238' },
-  infoCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#1565C0', borderRadius: 14, padding: 16, marginBottom: 14 },
-  infoSystem: { fontSize: 14, fontWeight: '700', color: '#FFF' },
-  infoSize: { fontSize: 13, color: '#BBDEFB', marginTop: 2 },
-  infoTooth: { fontSize: 12, color: '#90CAF9', marginTop: 1 },
-  card: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginBottom: 14, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 3 },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: '#263238', marginBottom: 12 },
+  headerTitle: { fontSize: 20, fontWeight: '700', color: THEME.colors.text },
+  infoCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: THEME.colors.primary, borderRadius: 14, padding: 16, marginBottom: 14 },
+  infoSystem: { fontSize: 14, fontWeight: '700', color: THEME.colors.textInverse },
+  infoSize: { fontSize: 13, color: THEME.colors.primaryBorder, marginTop: 2 },
+  infoTooth: { fontSize: 12, color: THEME.colors.primaryMuted, marginTop: 1 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, marginBottom: 14, shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 3 },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.text, marginBottom: 12 },
   boneRow: { flexDirection: 'row', gap: 8 },
-  boneBtn: { flex: 1, paddingVertical: 12, borderRadius: 10, borderWidth: 1.5, borderColor: '#D0D7DE', alignItems: 'center', backgroundColor: '#FAFAFA' },
-  boneBtnActive: { borderColor: '#1E88E5', backgroundColor: '#1E88E5' },
-  boneBtnText: { fontSize: 16, fontWeight: '700', color: '#90A4AE' },
-  boneBtnTextActive: { color: '#FFF' },
-  boneBtnSub: { fontSize: 12, color: '#B0BEC5', marginTop: 2 },
-  noteBox: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, backgroundColor: '#FFF3E0', borderRadius: 8, padding: 8 },
-  noteText: { fontSize: 12, color: '#E65100', flex: 1 },
-  genBtn: { flexDirection: 'row', backgroundColor: '#1565C0', borderRadius: 12, padding: 14, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14 },
+  boneBtn: { flex: 1, paddingVertical: 12, borderRadius: 10, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, alignItems: 'center', backgroundColor: THEME.colors.surfaceSubtle },
+  boneBtnActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primary },
+  boneBtnText: { fontSize: 16, fontWeight: '700', color: THEME.colors.textMuted },
+  boneBtnTextActive: { color: THEME.colors.textInverse },
+  boneBtnSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  noteBox: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, backgroundColor: THEME.colors.warningLight, borderRadius: 8, padding: 8 },
+  noteText: { fontSize: 12, color: THEME.colors.warning, flex: 1 },
+  genBtn: { flexDirection: 'row', backgroundColor: THEME.colors.primary, borderRadius: 12, padding: 14, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14 },
   btnOff: { opacity: 0.4 },
-  genBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
-  typeBadge: { backgroundColor: '#E3F2FD', borderRadius: 8, padding: 10, alignItems: 'center', marginBottom: 14 },
-  typeText: { fontSize: 13, fontWeight: '600', color: '#1565C0' },
+  genBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
+  typeBadge: { backgroundColor: THEME.colors.primaryLight, borderRadius: 8, padding: 10, alignItems: 'center', marginBottom: 14 },
+  typeText: { fontSize: 13, fontWeight: '600', color: THEME.colors.primary },
   // Timeline
   timeline: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4 },
-  tlLine: { width: 20, height: 2, backgroundColor: '#E0E0E0' },
-  tlNode: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: '#E0E0E0', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF' },
-  tlNum: { fontSize: 12, fontWeight: '700', color: '#90A4AE' },
+  tlLine: { width: 20, height: 2, backgroundColor: THEME.colors.borderStrong },
+  tlNode: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: THEME.colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.surface },
+  tlNum: { fontSize: 12, fontWeight: '700', color: THEME.colors.textMuted },
   tlLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
-  tlLabelDone: { fontSize: 12, color: '#4CAF50' },
-  tlLabelCur: { fontSize: 12, color: '#1E88E5', fontWeight: '600' },
-  tlLabelNext: { fontSize: 12, color: '#B0BEC5' },
+  tlLabelDone: { fontSize: 12, color: THEME.colors.success },
+  tlLabelCur: { fontSize: 12, color: THEME.colors.primary, fontWeight: '600' },
+  tlLabelNext: { fontSize: 12, color: THEME.colors.textMuted },
   // Drill card
-  drillCard: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginBottom: 14, borderLeftWidth: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 4 },
+  drillCard: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, marginBottom: 14, borderLeftWidth: 4, shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 4 },
   drillHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  drillStep: { fontSize: 13, fontWeight: '600', color: '#78909C' },
+  drillStep: { fontSize: 13, fontWeight: '600', color: THEME.colors.textMuted },
   drillTypeBadge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
   drillTypeText: { fontSize: 12, fontWeight: '700' },
   drillBody: { gap: 8 },
   drillRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  drillLabel: { fontSize: 14, color: '#546E7A' },
-  drillVal: { fontSize: 14, fontWeight: '700', color: '#263238' },
+  drillLabel: { fontSize: 14, color: THEME.colors.textSecondary },
+  drillVal: { fontSize: 14, fontWeight: '700', color: THEME.colors.text },
   cortBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: '#FFF3E0',
-    borderWidth: 1, borderColor: '#FFB74D',
+    backgroundColor: THEME.colors.warningLight,
+    borderWidth: 1, borderColor: THEME.colors.warningBorder,
     paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8,
   },
-  cortBadgeTxt: { fontSize: 11, fontWeight: '700', color: '#E65100', letterSpacing: 0.2 },
+  cortBadgeTxt: { fontSize: 11, fontWeight: '700', color: THEME.colors.warning, letterSpacing: 0.2 },
   // Next
-  nextCard: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#ECEFF1', borderRadius: 10, padding: 12, marginBottom: 14 },
-  nextLabel: { fontSize: 12, color: '#78909C', fontWeight: '600' },
-  nextVal: { fontSize: 13, fontWeight: '600', color: '#37474F' },
+  nextCard: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: THEME.colors.surfaceMuted, borderRadius: 10, padding: 12, marginBottom: 14 },
+  nextLabel: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '600' },
+  nextVal: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody },
   // Nav
   navRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  navBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: '#1E88E5' },
-  navBtnOff: { borderColor: '#E0E0E0' },
-  navBtnText: { fontSize: 14, fontWeight: '600', color: '#1E88E5' },
-  navCount: { fontSize: 14, fontWeight: '700', color: '#263238' },
+  navBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.primary },
+  navBtnOff: { borderColor: THEME.colors.border },
+  navBtnText: { fontSize: 14, fontWeight: '600', color: THEME.colors.primary },
+  navCount: { fontSize: 14, fontWeight: '700', color: THEME.colors.text },
   // Quick ref
   qrRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 8, borderRadius: 6, marginBottom: 2 },
   qrDot: { width: 8, height: 8, borderRadius: 4 },
-  qrText: { flex: 1, fontSize: 13, color: '#37474F' },
-  qrRpm: { fontSize: 12, color: '#90A4AE', fontWeight: '500' },
+  qrText: { flex: 1, fontSize: 13, color: THEME.colors.textBody },
+  qrRpm: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '500' },
   // Export
-  exportBtn: { flexDirection: 'row', backgroundColor: '#43A047', borderRadius: 12, padding: 14, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 4 },
-  exportBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  exportBtn: { flexDirection: 'row', backgroundColor: THEME.colors.success, borderRadius: 12, padding: 14, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 4 },
+  exportBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
 });

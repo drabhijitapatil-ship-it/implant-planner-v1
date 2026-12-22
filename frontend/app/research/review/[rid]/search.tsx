@@ -2,6 +2,7 @@
  * Systematic review — search: concept blocks → per-source strings, live runs, guided searches with
  * file import, citation chasing, PRESS checks and the PRISMA-S search log.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, Alert, TextInput, Linking, KeyboardAvoidingView, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -166,7 +167,7 @@ export default function SearchScreen() {
                   {!!r.why && <Text style={[u.kv, { color: RC.amber }]}>{r.why}</Text>}
                   {isOpen && tr && (
                     <View style={{ marginTop: 8 }}>
-                      <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, color: RC.text, backgroundColor: '#F5F7FA', padding: 8, borderRadius: 8 }}>{tr.query || '(build the strategy first)'}</Text>
+                      <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, color: RC.text, backgroundColor: THEME.colors.background, padding: 8, borderRadius: 8 }}>{tr.query || '(build the strategy first)'}</Text>
                       {tr.warnings.map((w: string, i: number) => <Text key={i} style={[u.kv, { color: RC.amber }]}><Ionicons name="warning" size={13} color={RC.amber} /> {w}</Text>)}
                       <View style={[u.row, { flexWrap: 'wrap' }]}>
                         <SmallBtn label="Copy" icon="copy-outline" onPress={() => copy(tr.query)} />
@@ -185,7 +186,7 @@ export default function SearchScreen() {
             <Card testID="sr-guided-card">
               <SectionTitle title={`Guided: ${guided.label}`} icon="open-outline" />
               {guided.steps.map((s: string, i: number) => <Text key={i} style={[u.kv, { marginBottom: 4 }]}>{i + 1}. {s}</Text>)}
-              <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, backgroundColor: '#F5F7FA', padding: 8, borderRadius: 8, marginTop: 6 }}>{guided.query}</Text>
+              <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, backgroundColor: THEME.colors.background, padding: 8, borderRadius: 8, marginTop: 6 }}>{guided.query}</Text>
               {guided.warnings.map((w: string, i: number) => <Text key={i} style={[u.kv, { color: RC.amber }]}><Ionicons name="warning" size={13} color={RC.amber} /> {w}</Text>)}
               <View style={[u.row, { flexWrap: 'wrap' }]}>
                 <SmallBtn label="Copy string" icon="copy-outline" onPress={() => copy(guided.query)} />

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -24,12 +25,12 @@ function FactorDropdown({ factor, value, onChange, required, tid }: { factor: Er
   return (
     <View style={styles.field}>
       <View style={styles.labelRow}>
-        <Text style={styles.label}>{factor.label}{required && <Text style={{ color: '#DC3545' }}> *</Text>}</Text>
+        <Text style={styles.label}>{factor.label}{required && <Text style={{ color: THEME.colors.danger }}> *</Text>}</Text>
         <RiskPill level={risk} testID={`${tid}-pill`} />
       </View>
       <TouchableOpacity accessibilityRole="button" style={styles.dropdown} onPress={() => setOpen(!open)} testID={tid} data-testid={tid}>
-        <Text style={[styles.dropdownText, !value && { color: '#999' }]}>{value || `Select ${factor.label}`}</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#666" />
+        <Text style={[styles.dropdownText, !value && { color: THEME.colors.textMuted }]}>{value || `Select ${factor.label}`}</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textSecondary} />
       </TouchableOpacity>
       {open && (
         <ScrollView style={styles.list} nestedScrollEnabled>
@@ -75,7 +76,7 @@ export default function AestheticRiskSection({ values, anterior, onChange }: Pro
       <View key={site.leader} style={[styles.siteCard, multi && styles.siteCardMulti]} testID={sid} data-testid={sid}>
         {multi && (
           <View style={styles.siteHead}>
-            <Ionicons name="location" size={14} color="#AD1457" />
+            <Ionicons name="location" size={14} color={THEME.colors.pink} />
             <Text style={styles.siteTitle}>Area {idx + 1} — {site.label}</Text>
             <RiskPill level={site.overall} testID={`${sid}-pill`} />
           </View>
@@ -91,10 +92,10 @@ export default function AestheticRiskSection({ values, anterior, onChange }: Pro
                   <RiskPill level={row.risk} testID={`${tid}-pill`} />
                 </View>
                 <View style={[styles.dropdown, styles.readonly]}>
-                  <Text style={[styles.dropdownText, !row.value && { color: '#999' }]}>
+                  <Text style={[styles.dropdownText, !row.value && { color: THEME.colors.textMuted }]}>
                     {row.value || (site.positions.length >= 2 ? 'Two or more teeth' : 'Awaiting Mesiodistal Space (mm) from Clinical Examination')}
                   </Text>
-                  <Ionicons name="lock-closed-outline" size={16} color="#90A4AE" />
+                  <Ionicons name="lock-closed-outline" size={16} color={THEME.colors.iconMuted} />
                 </View>
                 <Text style={styles.derivedNote}>
                   {site.positions.length >= 2
@@ -124,7 +125,7 @@ export default function AestheticRiskSection({ values, anterior, onChange }: Pro
       <Text style={styles.title}>Aesthetic Risk Assessment</Text>
       {anterior && (
         <View style={styles.hint} testID="era-anterior-hint" data-testid="era-anterior-hint">
-          <Ionicons name="sparkles" size={14} color="#AD1457" />
+          <Ionicons name="sparkles" size={14} color={THEME.colors.pink} />
           <Text style={styles.hintText}>
             Anterior maxilla selected — complete all factors. Each factor is graded Low / Medium / High; the overall risk follows the highest grade.
             {multi ? ` ${summary.sites.length} separate anterior edentulous areas detected — site factors are assessed per area.` : ''}
@@ -155,29 +156,29 @@ export default function AestheticRiskSection({ values, anterior, onChange }: Pro
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 14, fontWeight: '700', color: '#1565C0', marginTop: 14, marginBottom: 10, paddingBottom: 8, borderBottomWidth: 1.5, borderBottomColor: '#E3F2FD' },
-  hint: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: '#FCE4EC', borderRadius: 10, padding: 10, marginBottom: 12, borderWidth: 1, borderColor: '#F8BBD0' },
-  hintText: { flex: 1, fontSize: 12, color: '#880E4F', lineHeight: 17 },
+  title: { fontSize: 14, fontWeight: '700', color: THEME.colors.primary, marginTop: 14, marginBottom: 10, paddingBottom: 8, borderBottomWidth: 1.5, borderBottomColor: THEME.colors.borderLight },
+  hint: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: THEME.colors.pinkLight, borderRadius: 10, padding: 10, marginBottom: 12, borderWidth: 1, borderColor: THEME.colors.pinkBorder },
+  hintText: { flex: 1, fontSize: 12, color: THEME.colors.pink, lineHeight: 17 },
   field: { marginBottom: 14 },
   labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 },
-  label: { flex: 1, fontSize: 13, fontWeight: '600', color: '#1565C0', letterSpacing: 0.2 },
-  dropdown: { borderWidth: 1.5, borderColor: '#D0DCE8', borderRadius: 10, padding: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#F8FAFC' },
-  readonly: { backgroundColor: '#F1F3F5', borderStyle: 'dashed' },
-  dropdownText: { fontSize: 14, color: '#1A1A2E', flex: 1 },
-  list: { maxHeight: 220, borderWidth: 1, borderColor: '#DDD', borderRadius: 10, marginTop: 4, backgroundColor: '#FFF' },
-  item: { paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#F0F0F0', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  itemActive: { backgroundColor: '#E3F2FD' },
-  itemText: { fontSize: 14, color: '#333', flex: 1 },
-  itemTextActive: { color: '#1A73E8', fontWeight: '600' },
+  label: { flex: 1, fontSize: 13, fontWeight: '600', color: THEME.colors.primary, letterSpacing: 0.2 },
+  dropdown: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: THEME.colors.surfaceSubtle },
+  readonly: { backgroundColor: THEME.colors.background, borderStyle: 'dashed' },
+  dropdownText: { fontSize: 14, color: THEME.colors.text, flex: 1 },
+  list: { maxHeight: 220, borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, marginTop: 4, backgroundColor: THEME.colors.surface },
+  item: { paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  itemActive: { backgroundColor: THEME.colors.primaryLight },
+  itemText: { fontSize: 14, color: THEME.colors.text, flex: 1 },
+  itemTextActive: { color: THEME.colors.primary, fontWeight: '600' },
   miniDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 8 },
-  derivedNote: { fontSize: 12, color: '#78909C', marginTop: 4 },
+  derivedNote: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4 },
   siteCard: { marginBottom: 4 },
-  siteCardMulti: { borderWidth: 1.5, borderColor: '#F8BBD0', borderRadius: 14, padding: 12, marginBottom: 14, backgroundColor: '#FFFBFC' },
+  siteCardMulti: { borderWidth: 1.5, borderColor: THEME.colors.pinkBorder, borderRadius: 14, padding: 12, marginBottom: 14, backgroundColor: THEME.colors.surfaceSubtle },
   siteHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
-  siteTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: '#880E4F' },
-  overall: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderColor: '#D0DCE8', borderRadius: 14, padding: 14, marginTop: 4, backgroundColor: '#F8FAFC' },
-  overallTitle: { fontSize: 15, fontWeight: '700', color: '#1A1A2E' },
-  overallMeta: { fontSize: 12, color: '#546E7A', marginTop: 3 },
-  pending: { fontSize: 13, fontWeight: '600', color: '#90A4AE' },
-  incomplete: { fontSize: 12, color: '#C62828', marginTop: 8, fontWeight: '600' },
+  siteTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: THEME.colors.pink },
+  overall: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 14, padding: 14, marginTop: 4, backgroundColor: THEME.colors.surfaceSubtle },
+  overallTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.text },
+  overallMeta: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 3 },
+  pending: { fontSize: 13, fontWeight: '600', color: THEME.colors.textMuted },
+  incomplete: { fontSize: 12, color: THEME.colors.danger, marginTop: 8, fontWeight: '600' },
 });

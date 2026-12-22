@@ -1,6 +1,7 @@
 /**
  * Research Module — data query thread (S17). Reused in form entry and the study queries screen.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -60,9 +61,9 @@ export function QueryThread({ q, canClose, canReopen, onChanged, compact }: { q:
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: '#FFF', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: RC.border, marginTop: 8 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: RC.border, marginTop: 8 },
   title: { fontSize: 13, fontWeight: '700', color: RC.text, flexShrink: 1 },
-  msg: { backgroundColor: '#F7F9FC', borderRadius: 8, padding: 8, marginTop: 6 },
+  msg: { backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 8, padding: 8, marginTop: 6 },
   msgBy: { fontSize: 12, color: RC.sub, fontWeight: '700' },
   msgTxt: { fontSize: 13, color: RC.text, marginTop: 2, lineHeight: 18 },
 });

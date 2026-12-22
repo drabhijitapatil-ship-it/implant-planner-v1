@@ -3,6 +3,7 @@
  * (the user's own role) gets a soft pulsing glow ring. Reused inside the
  * help-workflow screen to keep onboarding and help in visual sync.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Animated, {
@@ -14,9 +15,9 @@ import PulsingDoubleArrow from './PulsingDoubleArrow';
 type Active = 'student' | 'supervisor' | 'incharge' | 'none';
 
 const TILES: { key: Active; icon: keyof typeof Ionicons.glyphMap; label: string; tint: string }[] = [
-  { key: 'student',    icon: 'person-outline',           label: 'Student',          tint: '#1565C0' },
-  { key: 'supervisor', icon: 'people-outline',           label: 'Supervisor',       tint: '#EF6C00' },
-  { key: 'incharge',   icon: 'shield-checkmark-outline', label: 'Implant\nIn-Charge', tint: '#2E7D32' },
+  { key: 'student',    icon: 'person-outline',           label: 'Student',          tint: THEME.colors.primary },
+  { key: 'supervisor', icon: 'people-outline',           label: 'Supervisor',       tint: THEME.colors.warning },
+  { key: 'incharge',   icon: 'shield-checkmark-outline', label: 'Implant\nIn-Charge', tint: THEME.colors.success },
 ];
 
 export default function ApprovalGateDiagram({ active }: { active: Active }) {
@@ -61,7 +62,7 @@ export default function ApprovalGateDiagram({ active }: { active: Active }) {
               </View>
               {i < TILES.length - 1 && (
                 <PulsingDoubleArrow
-                  color="#90A4AE"
+                  color={THEME.colors.textMuted}
                   size={16}
                   delayMs={300 + i * 220}
                   style={styles.arrowGap}
@@ -72,7 +73,7 @@ export default function ApprovalGateDiagram({ active }: { active: Active }) {
         })}
       </View>
       <View style={styles.checkLine}>
-        <Ionicons name="checkmark-circle" size={18} color="#2E7D32" />
+        <Ionicons name="checkmark-circle" size={18} color={THEME.colors.success} />
         <Text style={styles.checkText}>Phase approved</Text>
       </View>
     </View>
@@ -88,14 +89,14 @@ const styles = StyleSheet.create({
   tileCol: { alignItems: 'center', width: 84 },
   tileWrap: { width: 72, height: 72, alignItems: 'center', justifyContent: 'center' },
   tile: {
-    width: 64, height: 64, borderRadius: 18, borderWidth: 2, backgroundColor: '#FFF',
+    width: 64, height: 64, borderRadius: 18, borderWidth: 2, backgroundColor: THEME.colors.surface,
     alignItems: 'center', justifyContent: 'center',
   },
   glowRing: {
     position: 'absolute', width: 76, height: 76, borderRadius: 22, borderWidth: 3,
   },
-  tileLabel: { marginTop: 10, fontSize: 12, color: '#455A64', textAlign: 'center', lineHeight: 15, fontWeight: '600' },
-  youAre: { marginTop: 2, fontSize: 12, color: '#1565C0', fontWeight: '700' },
+  tileLabel: { marginTop: 10, fontSize: 12, color: THEME.colors.textBody, textAlign: 'center', lineHeight: 15, fontWeight: '600' },
+  youAre: { marginTop: 2, fontSize: 12, color: THEME.colors.primary, fontWeight: '700' },
   arrowGap: {
     flex: 1,
     justifyContent: 'center',
@@ -103,5 +104,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   checkLine: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 22 },
-  checkText: { fontSize: 13, color: '#1B5E20', fontWeight: '700' },
+  checkText: { fontSize: 13, color: THEME.colors.successDark, fontWeight: '700' },
 });

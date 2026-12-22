@@ -9,6 +9,7 @@
  * request is retried automatically. Nothing is sent before the user allows.
  * The choice can be changed anytime in Profile → Privacy → AI features.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -76,7 +77,7 @@ export default function AiConsentGate() {
         <View style={st.sheet} testID="ai-consent-sheet">
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={st.iconWrap}>
-              <Ionicons name="sparkles" size={26} color="#1565C0" />
+              <Ionicons name="sparkles" size={26} color={THEME.colors.primary} />
             </View>
             <Text style={st.title}>Allow AI features?</Text>
             <Text style={st.lead}>
@@ -90,18 +91,18 @@ export default function AiConsentGate() {
               'Clinical details of the case you are viewing (procedure, teeth, measurements, risk factors, phase notes)',
               'Radiograph images — only when you use radiograph comparison',
             ].map((t) => (
-              <View key={t} style={st.row}><Ionicons name="arrow-forward-circle" size={16} color="#1565C0" /><Text style={st.rowText}>{t}</Text></View>
+              <View key={t} style={st.row}><Ionicons name="arrow-forward-circle" size={16} color={THEME.colors.primary} /><Text style={st.rowText}>{t}</Text></View>
             ))}
             <View style={[st.row, st.good]}>
-              <Ionicons name="shield-checkmark" size={16} color="#2E7D32" />
-              <Text style={[st.rowText, { color: '#1B5E20' }]}>
+              <Ionicons name="shield-checkmark" size={16} color={THEME.colors.success} />
+              <Text style={[st.rowText, { color: THEME.colors.successDark }]}>
                 Patient identifiers (name, phone, email, date of birth, address) are removed before sending.
               </Text>
             </View>
 
             <Text style={st.h}>Who receives it</Text>
             {AI_PROVIDERS_TEXT.split('\n').map((t) => (
-              <View key={t} style={st.row}><Ionicons name="business-outline" size={16} color="#455A64" /><Text style={st.rowText}>{t}</Text></View>
+              <View key={t} style={st.row}><Ionicons name="business-outline" size={16} color={THEME.colors.textBody} /><Text style={st.rowText}>{t}</Text></View>
             ))}
             <Text style={st.small}>
               They process the data only to return the AI response and do not use it to train their models.
@@ -120,7 +121,7 @@ export default function AiConsentGate() {
           </ScrollView>
 
           <TouchableOpacity accessibilityRole="button" style={st.allow} onPress={() => finish(true)} disabled={saving} testID="ai-consent-allow">
-            {saving ? <ActivityIndicator color="#FFF" /> : <Text style={st.allowText}>Allow</Text>}
+            {saving ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={st.allowText}>Allow</Text>}
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" style={st.deny} onPress={() => finish(false)} disabled={saving} testID="ai-consent-deny">
             <Text style={st.denyText}>Don't Allow</Text>
@@ -133,17 +134,17 @@ export default function AiConsentGate() {
 
 const st = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 28, maxHeight: '90%' },
-  iconWrap: { alignSelf: 'center', width: 52, height: 52, borderRadius: 26, backgroundColor: '#E3F2FD', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  title: { fontSize: 19, fontWeight: '800', color: '#0F172A', textAlign: 'center' },
-  lead: { fontSize: 14, color: '#475569', textAlign: 'center', marginTop: 6, lineHeight: 20 },
-  h: { fontSize: 14, fontWeight: '800', color: '#0D47A1', marginTop: 16, marginBottom: 8 },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 28, maxHeight: '90%' },
+  iconWrap: { alignSelf: 'center', width: 52, height: 52, borderRadius: 26, backgroundColor: THEME.colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  title: { fontSize: 19, fontWeight: '800', color: THEME.colors.text, textAlign: 'center' },
+  lead: { fontSize: 14, color: THEME.colors.textBody, textAlign: 'center', marginTop: 6, lineHeight: 20 },
+  h: { fontSize: 14, fontWeight: '800', color: THEME.colors.primaryDark, marginTop: 16, marginBottom: 8 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginBottom: 6 },
-  rowText: { flex: 1, fontSize: 13, color: '#334155', lineHeight: 19 },
-  good: { backgroundColor: '#E8F5E9', borderRadius: 10, padding: 8, marginTop: 4 },
-  small: { fontSize: 12, color: '#64748B', lineHeight: 18 },
-  allow: { backgroundColor: '#1565C0', borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 16 },
-  allowText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  rowText: { flex: 1, fontSize: 13, color: THEME.colors.textBody, lineHeight: 19 },
+  good: { backgroundColor: THEME.colors.successLight, borderRadius: 10, padding: 8, marginTop: 4 },
+  small: { fontSize: 12, color: THEME.colors.textMuted, lineHeight: 18 },
+  allow: { backgroundColor: THEME.colors.primary, borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 16 },
+  allowText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: '700' },
   deny: { paddingVertical: 12, alignItems: 'center' },
-  denyText: { color: '#475569', fontSize: 15, fontWeight: '600' },
+  denyText: { color: THEME.colors.textBody, fontSize: 15, fontWeight: '600' },
 });

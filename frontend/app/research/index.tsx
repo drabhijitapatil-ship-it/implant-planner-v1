@@ -1,6 +1,7 @@
 /**
  * Research Module — home (S1): my studies, due forms, new study.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -50,7 +51,7 @@ export default function ResearchHome() {
   if (!user || user.role === 'nurse') {
     return (
       <SafeAreaView style={u.center}>
-        <Ionicons name="lock-closed" size={44} color="#B0BEC5" />
+        <Ionicons name="lock-closed" size={44} color={THEME.colors.iconMuted} />
         <Text style={{ marginTop: 12, color: RC.sub }}>Research module is not available for your role.</Text>
       </SafeAreaView>
     );
@@ -94,7 +95,7 @@ export default function ResearchHome() {
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/dashboard'))}
         right={(
           <TouchableOpacity accessibilityRole="button" style={s.newBtn} onPress={() => router.push('/research/new')} testID="new-study-btn">
-            <Ionicons name="add" size={18} color="#FFF" />
+            <Ionicons name="add" size={18} color={THEME.colors.textInverse} />
             <Text style={s.newBtnTxt}>New study</Text>
           </TouchableOpacity>
         )}
@@ -123,7 +124,7 @@ export default function ResearchHome() {
             <Ionicons name="chevron-forward" size={18} color={RC.muted} />
           </TouchableOpacity>
         {requests.incoming.length > 0 && (
-          <View style={[s.taskStrip, { borderColor: '#E1BEE7', backgroundColor: RC.purpleSoft }]} testID="inclusion-strip">
+          <View style={[s.taskStrip, { borderColor: THEME.colors.purpleBorder, backgroundColor: RC.purpleSoft }]} testID="inclusion-strip">
             <View style={u.row}>
               <Ionicons name="paper-plane" size={16} color={RC.purple} />
               <Text style={[s.taskTitle, { color: RC.purple }]}>  {requests.incoming.length} case inclusion request{requests.incoming.length === 1 ? '' : 's'} for you to answer</Text>
@@ -137,7 +138,7 @@ export default function ResearchHome() {
           </View>
         )}
         {(() => { const approvals = studies.filter(st => st.awaiting_my_approval); return approvals.length > 0 ? (
-          <View style={[s.taskStrip, { borderColor: '#E1BEE7', backgroundColor: RC.purpleSoft }]} testID="guide-approvals-strip">
+          <View style={[s.taskStrip, { borderColor: THEME.colors.purpleBorder, backgroundColor: RC.purpleSoft }]} testID="guide-approvals-strip">
             <View style={u.row}>
               <Ionicons name="ribbon" size={16} color={RC.purple} />
               <Text style={[s.taskTitle, { color: RC.purple }]}>  {approvals.length} protocol{approvals.length === 1 ? '' : 's'} awaiting your approval as guide</Text>
@@ -175,21 +176,21 @@ export default function ResearchHome() {
 }
 
 const s = StyleSheet.create({
-  guideCard: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 14, marginTop: 12, backgroundColor: RC.primarySoft, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#BBDEFB', minHeight: 64 },
-  guideIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#FFF', alignItems: 'center', justifyContent: 'center', marginRight: 10 },
+  guideCard: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 14, marginTop: 12, backgroundColor: RC.primarySoft, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: THEME.colors.primaryBorder, minHeight: 64 },
+  guideIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: THEME.colors.surface, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
   guideTitle: { fontSize: 14, fontWeight: '800', color: RC.text },
   guideSub: { fontSize: 12, color: RC.sub, marginTop: 2, lineHeight: 15 },
   newBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: RC.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, minHeight: 36 },
-  newBtnTxt: { color: '#FFF', fontWeight: '700', fontSize: 12, marginLeft: 2 },
-  card: { backgroundColor: '#FFF', marginHorizontal: 14, marginTop: 12, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border },
+  newBtnTxt: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 12, marginLeft: 2 },
+  card: { backgroundColor: THEME.colors.surface, marginHorizontal: 14, marginTop: 12, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border },
   code: { fontSize: 12, fontWeight: '800', color: RC.primary, letterSpacing: 0.6 },
   title: { fontSize: 15, fontWeight: '800', color: RC.text, marginTop: 6 },
   meta: { fontSize: 12, color: RC.sub },
-  progressWrap: { height: 6, backgroundColor: '#E8EDF3', borderRadius: 3, marginTop: 10, overflow: 'hidden' },
+  progressWrap: { height: 6, backgroundColor: THEME.colors.surfaceMuted, borderRadius: 3, marginTop: 10, overflow: 'hidden' },
   progressBar: { height: 6, backgroundColor: RC.primary, borderRadius: 3 },
-  taskStrip: { marginHorizontal: 14, marginTop: 12, backgroundColor: '#FFF', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: RC.border },
+  taskStrip: { marginHorizontal: 14, marginTop: 12, backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: RC.border },
   taskTitle: { fontSize: 13, fontWeight: '800', color: RC.text },
-  taskRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#F0F3F7', marginTop: 6 },
+  taskRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight, marginTop: 6 },
   taskTxt: { flex: 1, fontSize: 12, color: RC.text },
   taskDue: { fontSize: 12, fontWeight: '700', color: RC.primary, marginLeft: 8 },
 });

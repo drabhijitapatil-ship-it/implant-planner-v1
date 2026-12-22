@@ -1,6 +1,7 @@
 /**
  * Research Module — results dashboard (S9 / S15) + export (S16).
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -167,16 +168,16 @@ function ExportRow({ icon, title, sub, onPress, busy, testID }: any) {
 }
 
 const s = StyleSheet.create({
-  progressWrap: { height: 8, backgroundColor: '#E8EDF3', borderRadius: 4, overflow: 'hidden' },
+  progressWrap: { height: 8, backgroundColor: THEME.colors.surfaceMuted, borderRadius: 4, overflow: 'hidden' },
   progressBar: { height: 8, backgroundColor: RC.primary },
   flowRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, gap: 4 },
-  flowBox: { flex: 1, backgroundColor: '#F7F9FC', borderRadius: 10, paddingVertical: 8, alignItems: 'center' },
+  flowBox: { flex: 1, backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 10, paddingVertical: 8, alignItems: 'center' },
   flowN: { fontSize: 16, fontWeight: '800', color: RC.text },
   flowL: { fontSize: 12, color: RC.sub, textTransform: 'uppercase', textAlign: 'center', marginTop: 2 },
   warnBox: { flexDirection: 'row', backgroundColor: RC.amberSoft, borderRadius: 10, padding: 10, marginTop: 10, alignItems: 'flex-start' },
-  warnTxt: { flex: 1, marginLeft: 8, fontSize: 12, color: '#7A4100', lineHeight: 17 },
-  bar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: '#E8EDF3', marginTop: 4 },
-  resBlock: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F0F3F7' },
+  warnTxt: { flex: 1, marginLeft: 8, fontSize: 12, color: THEME.colors.warning, lineHeight: 17 },
+  bar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: THEME.colors.surfaceMuted, marginTop: 4 },
+  resBlock: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
   tpLbl: { fontSize: 12, fontWeight: '700', color: RC.sub },
   stats: { fontSize: 12, color: RC.text, lineHeight: 17 },
   expRow: { flexDirection: 'row', alignItems: 'center', padding: 10, borderRadius: 12, borderWidth: 1, borderColor: RC.border, minHeight: 56 },

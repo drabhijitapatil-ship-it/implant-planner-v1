@@ -80,8 +80,8 @@ const s = StyleSheet.create({
   tabDone: { backgroundColor: THEME.colors.successLight, borderColor: THEME.colors.successBorder },
   tabOff: { backgroundColor: THEME.colors.surfaceSubtle },
   num: { fontSize: 13, fontWeight: '800', color: THEME.colors.textSecondary },
-  numCur: { color: '#FFFFFF' },
+  numCur: { color: THEME.colors.textInverse },
   label: { fontSize: 13, fontWeight: '600', color: THEME.colors.text },
-  labelCur: { color: '#FFFFFF' },
+  labelCur: { color: THEME.colors.textInverse },
   textOff: { color: THEME.colors.textMuted },
 });

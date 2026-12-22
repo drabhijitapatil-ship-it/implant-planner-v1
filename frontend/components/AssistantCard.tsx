@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Modal, Alert, ActivityIndicator, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -70,7 +71,7 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
               testID="assistant-change-btn"
               data-testid="assistant-change-btn"
             >
-              <Ionicons name={hasAssistant ? 'swap-horizontal-outline' : 'person-add-outline'} size={14} color="#1565C0" />
+              <Ionicons name={hasAssistant ? 'swap-horizontal-outline' : 'person-add-outline'} size={14} color={THEME.colors.primary} />
               <Text style={styles.pillTxt}>{hasAssistant ? 'Change' : 'Add'}</Text>
             </TouchableOpacity>
             {hasAssistant ? (
@@ -81,8 +82,8 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
                 testID="assistant-remove-btn"
                 data-testid="assistant-remove-btn"
               >
-                <Ionicons name="person-remove-outline" size={14} color="#C62828" />
-                <Text style={[styles.pillTxt, { color: '#C62828' }]}>Remove</Text>
+                <Ionicons name="person-remove-outline" size={14} color={THEME.colors.danger} />
+                <Text style={[styles.pillTxt, { color: THEME.colors.danger }]}>Remove</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -90,9 +91,9 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
       </View>
 
       <View style={styles.row}>
-        <Ionicons name="people" size={18} color={hasAssistant ? '#1565C0' : '#999'} />
+        <Ionicons name="people" size={18} color={hasAssistant ? THEME.colors.primary : THEME.colors.textMuted} />
         <View style={{ flex: 1 }}>
-          <Text style={[styles.value, !hasAssistant && { color: '#999' }]} testID="assistant-name" data-testid="assistant-name">
+          <Text style={[styles.value, !hasAssistant && { color: THEME.colors.textMuted }]} testID="assistant-name" data-testid="assistant-name">
             {hasAssistant ? procedure.assistant_name : 'No assistant added'}
           </Text>
           {hasAssistant ? (
@@ -112,7 +113,7 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
             <View style={styles.headerRow}>
               <Text style={styles.sheetTitle}>{hasAssistant ? 'Change assistant' : 'Add assistant'}</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setOpen(false)} style={{ padding: 6 }} testID="assistant-modal-close">
-                <Ionicons name="close" size={22} color="#666" />
+                <Ionicons name="close" size={22} color={THEME.colors.textSecondary} />
               </TouchableOpacity>
             </View>
             <AssistantPicker
@@ -129,7 +130,7 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
               testID="assistant-save-btn"
               data-testid="assistant-save-btn"
             >
-              {saving ? <ActivityIndicator color="#FFF" /> : (
+              {saving ? <ActivityIndicator color={THEME.colors.textInverse} /> : (
                 <Text style={styles.saveTxt}>{pickId ? 'Save assistant' : 'Remove assistant'}</Text>
               )}
             </TouchableOpacity>
@@ -142,35 +143,35 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
 
 const styles = StyleSheet.create({
   section: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     marginHorizontal: 16,
     marginTop: 12,
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E8EAF6',
+    borderColor: THEME.colors.primaryLight,
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#1A1A1A' },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.text },
   pill: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 10, minHeight: 32, borderRadius: 16,
-    backgroundColor: '#E3F2FD', borderWidth: 1, borderColor: '#BBDEFB',
+    backgroundColor: THEME.colors.primaryLight, borderWidth: 1, borderColor: THEME.colors.primaryBorder,
   },
-  pillDanger: { backgroundColor: '#FFEBEE', borderColor: '#FFCDD2' },
-  pillTxt: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
+  pillDanger: { backgroundColor: THEME.colors.dangerLight, borderColor: THEME.colors.dangerBorder },
+  pillTxt: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  value: { fontSize: 15, fontWeight: '600', color: '#222' },
-  sub: { fontSize: 12, color: '#777', marginTop: 2 },
+  value: { fontSize: 15, fontWeight: '600', color: THEME.colors.text },
+  sub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20,
+    backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20,
     padding: 20, paddingBottom: 32,
   },
-  sheetTitle: { fontSize: 17, fontWeight: '700', color: '#1A1A1A' },
+  sheetTitle: { fontSize: 17, fontWeight: '700', color: THEME.colors.text },
   saveBtn: {
-    marginTop: 16, backgroundColor: '#1565C0', borderRadius: 12,
+    marginTop: 16, backgroundColor: THEME.colors.primary, borderRadius: 12,
     minHeight: 48, alignItems: 'center', justifyContent: 'center',
   },
-  saveTxt: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  saveTxt: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
 });

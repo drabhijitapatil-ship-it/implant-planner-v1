@@ -15,6 +15,7 @@
  * Backend contract: PATCH /api/procedures/{id}/tabbed-phase-data/{phase}
  * with `{ per_implant: {POS: {...}}, advanced_clinical: {...} }`.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -134,7 +135,7 @@ const ImplantTypeTabs: React.FC<{
             key={t}
             style={[
               styles.tab,
-              { borderColor: c.border, backgroundColor: isActive ? c.bg : '#FFF' },
+              { borderColor: c.border, backgroundColor: isActive ? c.bg : THEME.colors.surface },
               isActive && { borderBottomWidth: 3 },
             ]}
             onPress={() => onSelect(t)}
@@ -184,10 +185,10 @@ const PerImplantPhaseCard: React.FC<{
           </View>
         </View>
         <View style={styles.cardHeaderRight}>
-          <View style={[styles.statusChip, { backgroundColor: complete ? '#2E7D32' : '#FFC107' }]}>
-            {complete ? <Ionicons name="checkmark" size={13} color="#FFF" accessibilityLabel="Complete" /> : <Text style={styles.statusChipText}>…</Text>}
+          <View style={[styles.statusChip, { backgroundColor: complete ? THEME.colors.success : THEME.colors.gold }]}>
+            {complete ? <Ionicons name="checkmark" size={13} color={THEME.colors.textInverse} accessibilityLabel="Complete" /> : <Text style={styles.statusChipText}>…</Text>}
           </View>
-          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color="#5E35B1" />
+          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.purple} />
         </View>
       </TouchableOpacity>
 
@@ -205,7 +206,7 @@ const PerImplantPhaseCard: React.FC<{
                 editable={!readOnly}
                 testID={`torque-${plan.position}`}
                 placeholder="e.g. 35"
-                placeholderTextColor="#B0BEC5"
+                placeholderTextColor={THEME.colors.placeholder}
               />
             </View>
             {showIsq && (
@@ -219,7 +220,7 @@ const PerImplantPhaseCard: React.FC<{
                   editable={!readOnly}
                   testID={`isq-${plan.position}`}
                   placeholder="e.g. 65"
-                  placeholderTextColor="#B0BEC5"
+                  placeholderTextColor={THEME.colors.placeholder}
                 />
               </View>
             )}
@@ -236,7 +237,7 @@ const PerImplantPhaseCard: React.FC<{
                 editable={!readOnly}
                 testID={`insertion-date-${plan.position}`}
                 placeholder="YYYY-MM-DD"
-                placeholderTextColor="#B0BEC5"
+                placeholderTextColor={THEME.colors.placeholder}
               />
             </View>
             <View style={{ flex: 1, marginLeft: 8 }}>
@@ -270,7 +271,7 @@ const PerImplantPhaseCard: React.FC<{
             multiline
             testID={`complications-${plan.position}`}
             placeholder="None / Describe if any"
-            placeholderTextColor="#B0BEC5"
+            placeholderTextColor={THEME.colors.placeholder}
           />
 
           {/* Notes */}
@@ -283,13 +284,13 @@ const PerImplantPhaseCard: React.FC<{
             multiline
             testID={`notes-${plan.position}`}
             placeholder="Additional notes"
-            placeholderTextColor="#B0BEC5"
+            placeholderTextColor={THEME.colors.placeholder}
           />
 
           {/* Copy-across button */}
           {!readOnly && onCopyDown ? (
             <TouchableOpacity accessibilityRole="button" style={styles.copyBtn} onPress={onCopyDown} testID={`copy-down-${plan.position}`}>
-              <Ionicons name="copy-outline" size={14} color="#5E35B1" />
+              <Ionicons name="copy-outline" size={14} color={THEME.colors.purple} />
               <Text style={styles.copyBtnText}>Copy this row&apos;s values to all {TYPE_LABELS[type]} implants in this tab</Text>
             </TouchableOpacity>
           ) : null}
@@ -329,13 +330,13 @@ const ZygomaAdvancedClinicalSection: React.FC<{
   const set = (k: keyof AdvancedClinical, v: any) => onChange({ [k]: v });
   const toggle = (k: keyof AdvancedClinical) => set(k, !state[k]);
 
-  const orisColor = oris.code >= 3 ? '#2E7D32' : oris.code === 2 ? '#F57F17' : '#C62828';
+  const orisColor = oris.code >= 3 ? THEME.colors.success : oris.code === 2 ? THEME.colors.gold : THEME.colors.danger;
 
   return (
     <View style={styles.advSection} testID="zyg-advanced-clinical">
       <TouchableOpacity accessibilityRole="button" style={styles.advHeader} onPress={() => setExpanded(v => !v)}>
         <View style={styles.advHeaderLeft}>
-          <View style={styles.advIcon}><Ionicons name="medkit-outline" size={14} color="#FFF" /></View>
+          <View style={styles.advIcon}><Ionicons name="medkit-outline" size={14} color={THEME.colors.textInverse} /></View>
           <View>
             <Text style={styles.advTitle}>Advanced Clinical (Zygoma)</Text>
             <Text style={styles.advSub}>ZAGA · ORIS · Immediate Loading · Co-sign</Text>
@@ -345,7 +346,7 @@ const ZygomaAdvancedClinicalSection: React.FC<{
           <View style={[styles.orisPill, { backgroundColor: orisColor }]}>
             <Text style={styles.orisPillText}>ORIS {oris.code}/4 · {oris.label}</Text>
           </View>
-          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color="#5E35B1" />
+          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.purple} />
         </View>
       </TouchableOpacity>
 
@@ -357,7 +358,7 @@ const ZygomaAdvancedClinicalSection: React.FC<{
               <Text style={styles.label}>ZAGA Confirmed Right</Text>
               <TextInput accessibilityLabel="ZAGA Confirmed Right" style={styles.input} value={state.zaga_confirmed_right || ''}
                 onChangeText={v => set('zaga_confirmed_right', v)} editable={!readOnly}
-                placeholder="0-4" placeholderTextColor="#B0BEC5"
+                placeholder="0-4" placeholderTextColor={THEME.colors.placeholder}
                 testID="adv-zaga-right"
               />
             </View>
@@ -365,7 +366,7 @@ const ZygomaAdvancedClinicalSection: React.FC<{
               <Text style={styles.label}>ZAGA Confirmed Left</Text>
               <TextInput accessibilityLabel="ZAGA Confirmed Left" style={styles.input} value={state.zaga_confirmed_left || ''}
                 onChangeText={v => set('zaga_confirmed_left', v)} editable={!readOnly}
-                placeholder="0-4" placeholderTextColor="#B0BEC5"
+                placeholder="0-4" placeholderTextColor={THEME.colors.placeholder}
                 testID="adv-zaga-left"
               />
             </View>
@@ -384,7 +385,7 @@ const ZygomaAdvancedClinicalSection: React.FC<{
               onPress={() => !readOnly && toggle(k as keyof AdvancedClinical)}
               testID={`adv-toggle-${k}`}>
               <Ionicons name={(state as any)[k] ? 'checkbox' : 'square-outline'} size={20}
-                color={(state as any)[k] ? '#2E7D32' : '#78909C'} />
+                color={(state as any)[k] ? THEME.colors.success : THEME.colors.textMuted} />
               <Text style={styles.toggleText}>{label}</Text>
             </TouchableOpacity>
           ))}
@@ -400,7 +401,7 @@ const ZygomaAdvancedClinicalSection: React.FC<{
               <Text style={styles.subLabel}>{label}</Text>
               <TextInput style={styles.input} value={(state as any)[k] || ''}
                 onChangeText={v => set(k as keyof AdvancedClinical, v)} editable={!readOnly}
-                placeholder="YYYY-MM-DD" placeholderTextColor="#B0BEC5"
+                placeholder="YYYY-MM-DD" placeholderTextColor={THEME.colors.placeholder}
                 testID={`adv-${k}`}
               />
             </View>
@@ -413,7 +414,7 @@ const ZygomaAdvancedClinicalSection: React.FC<{
             onChangeText={v => set('supervisor_cosign_notes', v)}
             editable={!readOnly} multiline
             placeholder="e.g. Approved with recommendation for CBCT at Day 30"
-            placeholderTextColor="#B0BEC5"
+            placeholderTextColor={THEME.colors.placeholder}
             testID="adv-cosign-notes"
           />
         </View>
@@ -548,9 +549,9 @@ const PhaseStep2TabbedView: React.FC<Props> = ({
 
       {!readOnly ? (
         <TouchableOpacity accessibilityRole="button" style={styles.saveBtn} onPress={save} disabled={saving} testID={`phase${phase}-tabbed-save`}>
-          {saving ? <ActivityIndicator color="#FFF" /> : (
+          {saving ? <ActivityIndicator color={THEME.colors.textInverse} /> : (
             <>
-              <Ionicons name="save-outline" size={16} color="#FFF" />
+              <Ionicons name="save-outline" size={16} color={THEME.colors.textInverse} />
               <Text style={styles.saveBtnText}>Save Phase {phase} — Per-Implant Data</Text>
             </>
           )}
@@ -567,42 +568,42 @@ const styles = StyleSheet.create({
   tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, borderWidth: 1 },
   tabText: { fontSize: 13, fontWeight: '700' },
   tabCount: { minWidth: 30, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, alignItems: 'center' },
-  tabCountText: { color: '#FFF', fontSize: 11, fontWeight: '800' },
-  card: { backgroundColor: '#FFF', borderRadius: 10, borderLeftWidth: 4, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: '#ECEFF1', shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  tabCountText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '800' },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 10, borderLeftWidth: 4, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: THEME.colors.borderLight, shadowColor: THEME.colors.black, shadowOpacity: 0.04, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   cardHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
   cardHeaderRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   badge: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: 12, fontWeight: '800' },
-  cardTitle: { fontSize: 13, fontWeight: '700', color: '#37474F' },
-  cardSub: { fontSize: 12, color: '#78909C', marginTop: 2 },
+  cardTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody },
+  cardSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   statusChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  statusChipText: { fontSize: 11, fontWeight: '900', color: '#FFF' },
+  statusChipText: { fontSize: 11, fontWeight: '900', color: THEME.colors.textInverse },
   cardBody: { marginTop: 10 },
   row2: { flexDirection: 'row', marginBottom: 6 },
-  label: { fontSize: 12, fontWeight: '700', color: '#455A64', marginBottom: 4, marginTop: 6 },
-  subLabel: { fontSize: 12, color: '#546E7A', marginBottom: 3 },
-  input: { backgroundColor: '#F5F7FA', borderRadius: 6, borderWidth: 1, borderColor: '#CFD8DC', paddingHorizontal: 10, paddingVertical: 8, fontSize: 13, color: '#263238' },
+  label: { fontSize: 12, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 4, marginTop: 6 },
+  subLabel: { fontSize: 12, color: THEME.colors.textSecondary, marginBottom: 3 },
+  input: { backgroundColor: THEME.colors.background, borderRadius: 6, borderWidth: 1, borderColor: THEME.colors.borderStrong, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13, color: THEME.colors.text },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  chip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FFF' },
-  chipText: { fontSize: 11, color: '#546E7A' },
-  copyBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 10, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 6, backgroundColor: '#EDE7F6' },
-  copyBtnText: { fontSize: 12, color: '#5E35B1', fontWeight: '600', flexShrink: 1 },
-  emptyHint: { fontSize: 12, color: '#78909C', fontStyle: 'italic', textAlign: 'center', paddingVertical: 20 },
-  advSection: { marginTop: 12, backgroundColor: '#FFF', borderRadius: 10, borderWidth: 1, borderColor: '#D1C4E9', padding: 12 },
+  chip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface },
+  chipText: { fontSize: 11, color: THEME.colors.textSecondary },
+  copyBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 10, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 6, backgroundColor: THEME.colors.purpleLight },
+  copyBtnText: { fontSize: 12, color: THEME.colors.purple, fontWeight: '600', flexShrink: 1 },
+  emptyHint: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', textAlign: 'center', paddingVertical: 20 },
+  advSection: { marginTop: 12, backgroundColor: THEME.colors.surface, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.purpleBorder, padding: 12 },
   advHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   advHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
   advHeaderRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  advIcon: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#5E35B1', alignItems: 'center', justifyContent: 'center' },
-  advTitle: { fontSize: 13, fontWeight: '800', color: '#4527A0' },
-  advSub: { fontSize: 12, color: '#7E57C2', marginTop: 1 },
+  advIcon: { width: 26, height: 26, borderRadius: 13, backgroundColor: THEME.colors.purple, alignItems: 'center', justifyContent: 'center' },
+  advTitle: { fontSize: 13, fontWeight: '800', color: THEME.colors.purple },
+  advSub: { fontSize: 12, color: THEME.colors.purple, marginTop: 1 },
   orisPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
-  orisPillText: { color: '#FFF', fontSize: 11, fontWeight: '900', letterSpacing: 0.3 },
+  orisPillText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '900', letterSpacing: 0.3 },
   advBody: { marginTop: 10 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
-  toggleText: { fontSize: 12, color: '#37474F' },
-  saveBtn: { marginTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#5E35B1', paddingVertical: 12, borderRadius: 8 },
-  saveBtnText: { color: '#FFF', fontWeight: '800', fontSize: 13 },
+  toggleText: { fontSize: 12, color: THEME.colors.textBody },
+  saveBtn: { marginTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: THEME.colors.purple, paddingVertical: 12, borderRadius: 8 },
+  saveBtnText: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 13 },
 });
 
 export default PhaseStep2TabbedView;

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -44,12 +45,12 @@ export default function AssistantLogbookCard() {
       accessibilityRole="button"
     >
       <View style={styles.iconWrap}>
-        <Ionicons name="people" size={22} color="#4527A0" />
+        <Ionicons name="people" size={22} color={THEME.colors.purple} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.title}>Cases assisted</Text>
         {loading ? (
-          <ActivityIndicator size="small" color="#5E35B1" style={{ alignSelf: 'flex-start', marginTop: 4 }} />
+          <ActivityIndicator size="small" color={THEME.colors.purple} style={{ alignSelf: 'flex-start', marginTop: 4 }} />
         ) : (
           <Text style={styles.sub} data-testid="assistant-logbook-summary">
             {total === 0
@@ -61,7 +62,7 @@ export default function AssistantLogbookCard() {
       <View style={styles.countPill}>
         <Text style={styles.countTxt} data-testid="assistant-logbook-count">{loading ? '–' : total}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#999" />
+      <Ionicons name="chevron-forward" size={18} color={THEME.colors.textMuted} />
     </TouchableOpacity>
   );
 }
@@ -73,13 +74,13 @@ const styles = StyleSheet.create({
   },
   iconWrap: {
     width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#EDE7F6',
+    backgroundColor: THEME.colors.purpleLight,
   },
-  title: { fontSize: 15, fontWeight: '600', color: '#222' },
-  sub: { fontSize: 12, color: '#777', marginTop: 2 },
+  title: { fontSize: 15, fontWeight: '600', color: THEME.colors.text },
+  sub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   countPill: {
     minWidth: 36, height: 28, borderRadius: 14, paddingHorizontal: 10,
-    alignItems: 'center', justifyContent: 'center', backgroundColor: '#5E35B1',
+    alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.purple,
   },
-  countTxt: { color: '#FFF', fontWeight: '800', fontSize: 14 },
+  countTxt: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 14 },
 });

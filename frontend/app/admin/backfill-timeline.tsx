@@ -6,6 +6,7 @@
  * them in. The backend endpoint enforces chronological order across
  * phases and rejects future dates; partial updates are allowed.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Platform, TextInput } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -50,18 +51,18 @@ const getInitials = (name?: string) => {
 
 const getStatusColor = (status?: string) => {
   const s = (status || '').toLowerCase();
-  if (s.includes('approved') || s.includes('complete')) return '#E8F5E9';
-  if (s.includes('pending') || s.includes('review') || s.includes('progress')) return '#FFF3E0';
-  if (s.includes('fail') || s.includes('reject') || s.includes('error')) return '#FEF2F2';
-  return '#F8FAFC';
+  if (s.includes('approved') || s.includes('complete')) return THEME.colors.successLight;
+  if (s.includes('pending') || s.includes('review') || s.includes('progress')) return THEME.colors.warningLight;
+  if (s.includes('fail') || s.includes('reject') || s.includes('error')) return THEME.colors.dangerLight;
+  return THEME.colors.surfaceSubtle;
 };
 
 const getStatusTextColor = (status?: string) => {
   const s = (status || '').toLowerCase();
-  if (s.includes('approved') || s.includes('complete')) return '#10B981';
-  if (s.includes('pending') || s.includes('review') || s.includes('progress')) return '#F59E0B';
-  if (s.includes('fail') || s.includes('reject') || s.includes('error')) return '#EF4444';
-  return '#64748B';
+  if (s.includes('approved') || s.includes('complete')) return THEME.colors.success;
+  if (s.includes('pending') || s.includes('review') || s.includes('progress')) return THEME.colors.gold;
+  if (s.includes('fail') || s.includes('reject') || s.includes('error')) return THEME.colors.danger;
+  return THEME.colors.textMuted;
 };
 
 export default function TimelineBackfillScreen() {
@@ -155,7 +156,7 @@ export default function TimelineBackfillScreen() {
           testID="backfill-back-btn"
           accessibilityLabel="Go back"
         >
-          <Ionicons name="chevron-back" size={24} color="#1E1B4B" />
+          <Ionicons name="chevron-back" size={24} color={THEME.colors.text} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text accessibilityRole="header" style={s.headerTitle}>Treatment Timeline — Backfill</Text>
@@ -163,22 +164,22 @@ export default function TimelineBackfillScreen() {
         </View>
       </View>
       {loading ? (
-        <View style={s.center}><ActivityIndicator size="large" color="#1E1B4B" /></View>
+        <View style={s.center}><ActivityIndicator size="large" color={THEME.colors.text} /></View>
       ) : cases.length === 0 ? (
         <View style={s.center}>
-          <Ionicons name="checkmark-done-circle" size={56} color="#10B981" />
+          <Ionicons name="checkmark-done-circle" size={56} color={THEME.colors.success} />
           <Text style={s.emptyText}>All caught up. No legacy cases need backfilling.</Text>
         </View>
       ) : (
         <>
         <View style={s.searchBar}>
-          <Ionicons name="search" size={18} color="#94A3B8" />
+          <Ionicons name="search" size={18} color={THEME.colors.iconMuted} />
           <TextInput accessibilityLabel="Search patient, reg no. or student"
             style={s.searchInput}
             value={search}
             onChangeText={setSearch}
             placeholder="Search patient, reg no. or student"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={THEME.colors.placeholder}
             autoCorrect={false}
             autoCapitalize="none"
             returnKeyType="search"
@@ -187,7 +188,7 @@ export default function TimelineBackfillScreen() {
           />
           {!!search && (
             <TouchableOpacity accessibilityRole="button" onPress={() => setSearch('')} accessibilityLabel="Clear search" testID="backfill-search-clear">
-              <Ionicons name="close-circle" size={18} color="#94A3B8" />
+              <Ionicons name="close-circle" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
           )}
         </View>
@@ -195,7 +196,7 @@ export default function TimelineBackfillScreen() {
           {/* Stats summary banner */}
           <View style={s.statsCard}>
             <View style={s.statsIconContainer}>
-              <Ionicons name="alert-circle" size={20} color="#EA580C" />
+              <Ionicons name="alert-circle" size={20} color={THEME.colors.warning} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.statsTitle}>Backfill Checklist</Text>
@@ -212,7 +213,7 @@ export default function TimelineBackfillScreen() {
 
           {filteredCases.length === 0 && (
             <View style={s.noResults}>
-              <Ionicons name="search-outline" size={36} color="#CBD5E1" />
+              <Ionicons name="search-outline" size={36} color={THEME.colors.borderStrong} />
               <Text style={s.noResultsText}>No patients match &ldquo;{search.trim()}&rdquo;.</Text>
             </View>
           )}
@@ -234,13 +235,13 @@ export default function TimelineBackfillScreen() {
                   <View style={s.metaBadges}>
                     {c.registration_number && (
                       <View style={s.badge}>
-                        <Ionicons name="card-outline" size={12} color="#64748B" />
+                        <Ionicons name="card-outline" size={12} color={THEME.colors.textMuted} />
                         <Text style={s.badgeText}>Reg {c.registration_number}</Text>
                       </View>
                     )}
                     {c.student_name && (
                       <View style={s.badge}>
-                        <Ionicons name="person-outline" size={12} color="#64748B" />
+                        <Ionicons name="person-outline" size={12} color={THEME.colors.textMuted} />
                         <Text style={s.badgeText}>{c.student_name}</Text>
                       </View>
                     )}
@@ -250,8 +251,8 @@ export default function TimelineBackfillScreen() {
 
               {/* Subtitle Chips */}
               <View style={s.chipsRow}>
-                <View style={[s.chip, { backgroundColor: '#EFF6FF' }]}>
-                  <Text style={[s.chipText, { color: '#1D4ED8' }]}>
+                <View style={[s.chip, { backgroundColor: THEME.colors.primarySubtle }]}>
+                  <Text style={[s.chipText, { color: THEME.colors.primary }]}>
                     {c.implant_procedure_type || 'Implant Case'}
                   </Text>
                 </View>
@@ -281,7 +282,7 @@ export default function TimelineBackfillScreen() {
                           hasValue ? s.dotCompleted : s.dotMissing
                         ]}>
                           {hasValue ? (
-                            <Ionicons name="checkmark" size={10} color="#FFF" />
+                            <Ionicons name="checkmark" size={10} color={THEME.colors.textInverse} />
                           ) : (
                             <View style={s.dotInnerMissing} />
                           )}
@@ -290,7 +291,7 @@ export default function TimelineBackfillScreen() {
 
                       {/* Right field label and input */}
                       <View style={s.timelineRight}>
-                        <Text style={[s.fieldLabel, missing && { color: '#EF4444' }]}>
+                        <Text style={[s.fieldLabel, missing && { color: THEME.colors.danger }]}>
                           {f.label}{missing ? ' *' : ''}
                         </Text>
                         <CalendarPicker
@@ -316,9 +317,9 @@ export default function TimelineBackfillScreen() {
                 onPress={() => save(c.id)}
                 data-testid={`backfill-save-${c.id}`}
               >
-                {savingId === c.id ? <ActivityIndicator color="#FFF" /> : (
+                {savingId === c.id ? <ActivityIndicator color={THEME.colors.textInverse} /> : (
                   <>
-                    <Ionicons name="save" size={16} color="#FFF" />
+                    <Ionicons name="save" size={16} color={THEME.colors.textInverse} />
                     <Text style={s.saveText}>Save Timeline</Text>
                   </>
                 )}
@@ -333,89 +334,89 @@ export default function TimelineBackfillScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: THEME.colors.surfaceSubtle },
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: '#F1F5F9', backgroundColor: '#FFF',
+    borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, backgroundColor: THEME.colors.surface,
   },
   backBtn: {
     width: 38, height: 38, borderRadius: 19,
-    backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: THEME.colors.background, alignItems: 'center', justifyContent: 'center',
   },
-  headerTitle: { fontSize: 16, fontWeight: '800', color: '#1E1B4B' },
-  headerSub: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  headerTitle: { fontSize: 16, fontWeight: '800', color: THEME.colors.text },
+  headerSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
-  emptyText: { color: '#475569', fontSize: 14, fontWeight: '600', marginTop: 14, textAlign: 'center' },
+  emptyText: { color: THEME.colors.textBody, fontSize: 14, fontWeight: '600', marginTop: 14, textAlign: 'center' },
   
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     marginHorizontal: 16, marginTop: 12, paddingHorizontal: 12,
-    backgroundColor: '#FFF', borderRadius: 12, borderWidth: 1, borderColor: '#E2E8F0',
+    backgroundColor: THEME.colors.surface, borderRadius: 12, borderWidth: 1, borderColor: THEME.colors.border,
   },
   searchInput: {
-    flex: 1, fontSize: 14, color: '#0F172A',
+    flex: 1, fontSize: 14, color: THEME.colors.text,
     paddingVertical: Platform.OS === 'ios' ? 11 : 8,
   },
   noResults: { alignItems: 'center', paddingVertical: 32 },
-  noResultsText: { color: '#64748B', fontSize: 13, fontWeight: '600', marginTop: 10, textAlign: 'center' },
+  noResultsText: { color: THEME.colors.textMuted, fontSize: 13, fontWeight: '600', marginTop: 10, textAlign: 'center' },
 
   statsCard: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
+    flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.surface,
     borderRadius: 12, padding: 12, marginBottom: 16,
-    borderWidth: 1, borderColor: '#F1F5F9',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    borderWidth: 1, borderColor: THEME.colors.borderLight,
+    shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.03, shadowRadius: 3, elevation: 1,
   },
   statsIconContainer: {
-    width: 36, height: 36, borderRadius: 8, backgroundColor: '#FFEDD5',
+    width: 36, height: 36, borderRadius: 8, backgroundColor: THEME.colors.goldLight,
     alignItems: 'center', justifyContent: 'center', marginRight: 12,
   },
-  statsTitle: { fontSize: 13, fontWeight: '700', color: '#1E1B4B' },
-  statsSub: { fontSize: 12, color: '#64748B', marginTop: 1 },
+  statsTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.text },
+  statsSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
   statsBadge: {
-    backgroundColor: '#EA580C', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12,
+    backgroundColor: THEME.colors.warning, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12,
   },
-  statsBadgeText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
+  statsBadgeText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '700' },
 
   card: {
-    backgroundColor: '#FFF', borderRadius: 16, padding: 16, marginBottom: 16,
-    borderWidth: 1, borderColor: '#F1F5F9',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+    backgroundColor: THEME.colors.surface, borderRadius: 16, padding: 16, marginBottom: 16,
+    borderWidth: 1, borderColor: THEME.colors.borderLight,
+    shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04, shadowRadius: 4, elevation: 2,
   },
   cardHeader: {
     flexDirection: 'row', alignItems: 'center', paddingBottom: 12,
   },
   avatarContainer: {
-    width: 44, height: 44, borderRadius: 22, backgroundColor: '#EEF2F6',
+    width: 44, height: 44, borderRadius: 22, backgroundColor: THEME.colors.surfaceMuted,
     alignItems: 'center', justifyContent: 'center',
   },
-  avatarText: { fontSize: 16, fontWeight: '700', color: '#475569' },
-  patientName: { fontSize: 15, fontWeight: '800', color: '#0F172A' },
+  avatarText: { fontSize: 16, fontWeight: '700', color: THEME.colors.textBody },
+  patientName: { fontSize: 15, fontWeight: '800', color: THEME.colors.text },
   metaBadges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  badgeText: { fontSize: 11, color: '#64748B', fontWeight: '500' },
+  badgeText: { fontSize: 11, color: THEME.colors.textMuted, fontWeight: '500' },
   
-  chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
+  chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
   chip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
   chipText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
 
   timelineContainer: { marginTop: 16, paddingLeft: 4 },
   timelineRow: { flexDirection: 'row', minHeight: 70, marginBottom: 12 },
   timelineLeft: { width: 32, alignItems: 'center', position: 'relative' },
-  timelineLine: { position: 'absolute', top: 22, bottom: -20, left: 15, width: 2, backgroundColor: '#F1F5F9' },
-  timelineDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF', zIndex: 10, top: 2 },
-  dotCompleted: { backgroundColor: '#10B981', borderColor: '#10B981' },
-  dotMissing: { borderColor: '#EF4444' },
-  dotInnerMissing: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#EF4444' },
+  timelineLine: { position: 'absolute', top: 22, bottom: -20, left: 15, width: 2, backgroundColor: THEME.colors.background },
+  timelineDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.surface, zIndex: 10, top: 2 },
+  dotCompleted: { backgroundColor: THEME.colors.success, borderColor: THEME.colors.success },
+  dotMissing: { borderColor: THEME.colors.danger },
+  dotInnerMissing: { width: 6, height: 6, borderRadius: 3, backgroundColor: THEME.colors.danger },
   timelineRight: { flex: 1, paddingLeft: 8 },
 
-  fieldLabel: { fontSize: 12, fontWeight: '700', color: '#334155', marginBottom: 6 },
+  fieldLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 6 },
   saveBtn: {
     marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 6, backgroundColor: '#1E1B4B', borderRadius: 12, paddingVertical: 12,
+    gap: 6, backgroundColor: THEME.colors.surfaceDark, borderRadius: 12, paddingVertical: 12,
   },
-  saveText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
-  errorText: { textAlign: 'center', marginTop: 80, color: '#EF4444', fontWeight: '600' },
+  saveText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 13 },
+  errorText: { textAlign: 'center', marginTop: 80, color: THEME.colors.danger, fontWeight: '600' },
 });

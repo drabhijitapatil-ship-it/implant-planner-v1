@@ -42,7 +42,7 @@ export default function OfflineBanner() {
       // @ts-ignore RNW passes through
       data-testid="offline-banner"
     >
-      <Ionicons name={online ? 'cloud-done-outline' : 'cloud-offline-outline'} size={16} color="#FFFFFF" />
+      <Ionicons name={online ? 'cloud-done-outline' : 'cloud-offline-outline'} size={16} color={THEME.colors.textInverse} />
       <Text style={s.text}>
         {online ? 'Back online' : "You're offline. Entries are kept on this device; submit when you're back online."}
       </Text>
@@ -64,5 +64,5 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     paddingBottom: 6,
   },
-  text: { flex: 1, color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
+  text: { flex: 1, color: THEME.colors.textInverse, fontSize: 13, fontWeight: '600' },
 });

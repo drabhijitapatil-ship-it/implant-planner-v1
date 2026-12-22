@@ -4,6 +4,7 @@
  * template) + language-selectable consent statement (EN/HI/MR, v2.1) +
  * custom SVG signature pad. Scrolling is frozen while the patient signs.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -20,28 +21,28 @@ import { notify } from '../../../utils/toast';
  * a readable message with Retry/Back instead of a blank native screen. */
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#FFF' }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: THEME.colors.surface }} edges={['top']}>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }} testID="consent-sign-error-boundary">
-        <Ionicons name="warning" size={40} color="#E53935" />
-        <Text style={{ fontSize: 16, fontWeight: '700', color: '#37474F', marginTop: 12, textAlign: 'center' }}>
+        <Ionicons name="warning" size={40} color={THEME.colors.danger} />
+        <Text style={{ fontSize: 16, fontWeight: '700', color: THEME.colors.textBody, marginTop: 12, textAlign: 'center' }}>
           The e-signature screen hit an error
         </Text>
-        <Text selectable style={{ fontSize: 12, color: '#78909C', marginTop: 10, textAlign: 'center' }}>
+        <Text selectable style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 10, textAlign: 'center' }}>
           {String(error?.message || error)}
         </Text>
         <TouchableOpacity accessibilityRole="button"
           onPress={() => retry()}
-          style={{ marginTop: 20, backgroundColor: '#1565C0', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 }}
+          style={{ marginTop: 20, backgroundColor: THEME.colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 }}
           testID="consent-sign-retry-btn"
         >
-          <Text style={{ color: '#FFF', fontWeight: '700' }}>Try Again</Text>
+          <Text style={{ color: THEME.colors.textInverse, fontWeight: '700' }}>Try Again</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button"
           onPress={() => globalRouter.back()}
           style={{ marginTop: 10, paddingHorizontal: 24, paddingVertical: 10 }}
           testID="consent-sign-error-back-btn"
         >
-          <Text style={{ color: '#546E7A', fontWeight: '600' }}>Go Back</Text>
+          <Text style={{ color: THEME.colors.textSecondary, fontWeight: '600' }}>Go Back</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -134,7 +135,7 @@ export default function ConsentSignScreen() {
   if (loading) {
     return (
       <SafeAreaView style={s.safe}>
-        <View style={s.center}><ActivityIndicator size="large" color="#1565C0" /></View>
+        <View style={s.center}><ActivityIndicator size="large" color={THEME.colors.primary} /></View>
       </SafeAreaView>
     );
   }
@@ -212,7 +213,7 @@ export default function ConsentSignScreen() {
           <Ionicons
             name={confirmed ? 'checkbox' : 'square-outline'}
             size={22}
-            color={confirmed ? '#1565C0' : '#90A4AE'}
+            color={confirmed ? THEME.colors.primary : THEME.colors.iconMuted}
           />
           <Text style={s.checkText}>
             I confirm the procedure, risks and alternatives were explained to the patient in the selected language, and the patient agreed to sign.
@@ -228,7 +229,7 @@ export default function ConsentSignScreen() {
             style={[s.clearBtn, strokes.length === 0 && { opacity: 0.4 }]}
             testID="signature-clear-btn"
           >
-            <Ionicons name="refresh" size={13} color="#C62828" />
+            <Ionicons name="refresh" size={13} color={THEME.colors.danger} />
             <Text style={s.clearBtnText}>Clear</Text>
           </TouchableOpacity>
         </View>
@@ -245,7 +246,7 @@ export default function ConsentSignScreen() {
 
         {!!error && (
           <View style={s.errorRow} testID="consent-sign-error">
-            <Ionicons name="alert-circle" size={15} color="#C62828" />
+            <Ionicons name="alert-circle" size={15} color={THEME.colors.danger} />
             <Text style={s.errorText}>{error}</Text>
           </View>
         )}
@@ -258,10 +259,10 @@ export default function ConsentSignScreen() {
           testID="consent-esign-submit-btn"
         >
           {submitting ? (
-            <ActivityIndicator size="small" color="#FFF" />
+            <ActivityIndicator size="small" color={THEME.colors.textInverse} />
           ) : (
             <>
-              <Ionicons name="finger-print" size={18} color="#FFF" />
+              <Ionicons name="finger-print" size={18} color={THEME.colors.textInverse} />
               <Text style={s.submitBtnText}>Save e-Signed Consent</Text>
             </>
           )}
@@ -275,48 +276,48 @@ export default function ConsentSignScreen() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F5F7FA' },
+  safe: { flex: 1, backgroundColor: THEME.colors.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   scroll: { padding: 16, paddingBottom: 48 },
-  formTitle: { fontSize: 15, fontWeight: '800', color: '#0D47A1', textAlign: 'center', letterSpacing: 0.3 },
-  formSub: { fontSize: 12, color: '#78909C', textAlign: 'center', marginTop: 4, marginBottom: 14 },
-  sectionLabel: { fontSize: 13, fontWeight: '700', color: '#37474F', marginBottom: 8, marginTop: 6 },
-  infoCard: { backgroundColor: '#FFF', borderRadius: 12, paddingHorizontal: 14, marginBottom: 14 },
+  formTitle: { fontSize: 15, fontWeight: '800', color: THEME.colors.primaryDark, textAlign: 'center', letterSpacing: 0.3 },
+  formSub: { fontSize: 12, color: THEME.colors.textMuted, textAlign: 'center', marginTop: 4, marginBottom: 14 },
+  sectionLabel: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 8, marginTop: 6 },
+  infoCard: { backgroundColor: THEME.colors.surface, borderRadius: 12, paddingHorizontal: 14, marginBottom: 14 },
   infoRow: {
     flexDirection: 'row', paddingVertical: 8, gap: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#ECEFF1',
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: THEME.colors.borderLight,
   },
-  infoLabel: { width: 130, fontSize: 12, fontWeight: '700', color: '#546E7A' },
-  infoValue: { flex: 1, fontSize: 12.5, color: '#263238' },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: '#1565C0', marginTop: 12, marginBottom: 4 },
-  sectionBody: { fontSize: 12.5, lineHeight: 19, color: '#37474F', backgroundColor: '#FFF', borderRadius: 10, padding: 12 },
+  infoLabel: { width: 130, fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary },
+  infoValue: { flex: 1, fontSize: 12.5, color: THEME.colors.text },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.primary, marginTop: 12, marginBottom: 4 },
+  sectionBody: { fontSize: 12.5, lineHeight: 19, color: THEME.colors.textBody, backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 12 },
   langRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   langChip: {
     paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20,
-    backgroundColor: '#FFF', borderWidth: 1, borderColor: '#CFD8DC',
+    backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.borderStrong,
   },
-  langChipActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  langChipText: { fontSize: 13, fontWeight: '600', color: '#546E7A' },
-  langChipTextActive: { color: '#FFF' },
-  textCard: { backgroundColor: '#FFF', borderRadius: 12, padding: 14, marginBottom: 14 },
-  consentText: { fontSize: 13.5, lineHeight: 21, color: '#263238' },
-  versionNote: { fontSize: 12, color: '#90A4AE', marginTop: 8, fontStyle: 'italic' },
+  langChipActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  langChipText: { fontSize: 13, fontWeight: '600', color: THEME.colors.textSecondary },
+  langChipTextActive: { color: THEME.colors.textInverse },
+  textCard: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 14, marginBottom: 14 },
+  consentText: { fontSize: 13.5, lineHeight: 21, color: THEME.colors.text },
+  versionNote: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 8, fontStyle: 'italic' },
   checkRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', marginBottom: 16, paddingRight: 6 },
-  checkText: { flex: 1, fontSize: 12.5, lineHeight: 18, color: '#455A64' },
+  checkText: { flex: 1, fontSize: 12.5, lineHeight: 18, color: THEME.colors.textBody },
   sigHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   clearBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingHorizontal: 10, paddingVertical: 4, borderRadius: 14, backgroundColor: '#FFEBEE',
+    paddingHorizontal: 10, paddingVertical: 4, borderRadius: 14, backgroundColor: THEME.colors.dangerLight,
   },
-  clearBtnText: { fontSize: 12, fontWeight: '700', color: '#C62828' },
-  padHint: { fontSize: 12, color: '#90A4AE', marginTop: 6, fontStyle: 'italic' },
+  clearBtnText: { fontSize: 12, fontWeight: '700', color: THEME.colors.danger },
+  padHint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 6, fontStyle: 'italic' },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
-  errorText: { flex: 1, fontSize: 12.5, color: '#C62828', fontWeight: '600' },
+  errorText: { flex: 1, fontSize: 12.5, color: THEME.colors.danger, fontWeight: '600' },
   submitBtn: {
     marginTop: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: '#00897B', paddingVertical: 14, borderRadius: 10,
+    backgroundColor: THEME.colors.teal, paddingVertical: 14, borderRadius: 10,
   },
   submitBtnDim: { opacity: 0.55 },
-  submitBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
-  footNote: { fontSize: 12, color: '#90A4AE', textAlign: 'center', marginTop: 10, lineHeight: 16 },
+  submitBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
+  footNote: { fontSize: 12, color: THEME.colors.textMuted, textAlign: 'center', marginTop: 10, lineHeight: 16 },
 });

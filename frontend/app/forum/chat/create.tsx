@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, Switch, ActivityIndicator, Modal, Pressable, FlatList, Image, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -171,7 +172,7 @@ export default function CreateGroupScreen() {
     <SafeAreaView style={s.screen} edges={['top', 'bottom']}>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} hitSlop={{top:12,bottom:12,left:12,right:12}}>
-          <Ionicons name="close" size={26} color="#37474F" />
+          <Ionicons name="close" size={26} color={THEME.colors.textBody} />
         </TouchableOpacity>
         <Text accessibilityRole="header" style={s.headerTitle}>Create Group</Text>
         <View style={{ width: 26 }} />
@@ -190,11 +191,11 @@ export default function CreateGroupScreen() {
               data-testid="group-photo-btn"
             >
               {photoUploading ? (
-                <ActivityIndicator size="small" color="#1565C0" />
+                <ActivityIndicator size="small" color={THEME.colors.primary} />
               ) : photoPreview ? (
                 <Image source={{ uri: photoPreview }} style={s.photoImage} />
               ) : (
-                <Ionicons name="camera" size={28} color="#78909C" />
+                <Ionicons name="camera" size={28} color={THEME.colors.textMuted} />
               )}
             </TouchableOpacity>
           </View>
@@ -209,23 +210,23 @@ export default function CreateGroupScreen() {
             <Text style={s.toggleLabel}>Group Type: {isPublic ? 'Public' : 'Private'}</Text>
             <Text style={s.toggleHelp}>{isPublic ? 'Anyone can find and join this group' : 'Only invited members can join'}</Text>
           </View>
-          <Switch value={isPublic} onValueChange={setIsPublic} trackColor={{ false: '#CFD8DC', true: '#90CAF9' }} thumbColor={isPublic ? '#1565C0' : '#ECEFF1'} />
+          <Switch value={isPublic} onValueChange={setIsPublic} trackColor={{ false: THEME.colors.borderStrong, true: THEME.colors.primaryMuted }} thumbColor={isPublic ? THEME.colors.primary : THEME.colors.surfaceMuted} />
         </View>
 
         <Text style={s.label}>Group Description</Text>
         <TextInput accessibilityLabel="Group Description" style={[s.input, { minHeight: 80, textAlignVertical: 'top' }]} value={desc} onChangeText={setDesc} placeholder="What's this group about?" maxLength={300} multiline />
 
         <TouchableOpacity accessibilityRole="button" style={s.addMembersBtn} onPress={() => setShowPicker(true)} testID="add-members-btn" accessibilityLabel="Add members" /* @ts-ignore */ data-testid="add-members-btn">
-          <Ionicons name="person-add" size={18} color="#1565C0" />
+          <Ionicons name="person-add" size={18} color={THEME.colors.primary} />
           <Text style={s.addMembersTxt}>Add Members {Object.keys(selected).length > 0 ? `(${Object.keys(selected).length})` : ''}</Text>
-          <Ionicons name="chevron-forward" size={18} color="#90A4AE" />
+          <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
         </TouchableOpacity>
         {Object.values(selected).length > 0 && (
           <View style={s.selectedRow}>
             {Object.values(selected).map(u => (
               <View key={u.id} style={s.selChip}>
                 <Text style={s.selChipTxt}>{u.name}</Text>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => toggle(u)}><Ionicons name="close" size={14} color="#546E7A" /></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => toggle(u)}><Ionicons name="close" size={14} color={THEME.colors.textSecondary} /></TouchableOpacity>
               </View>
             ))}
           </View>
@@ -234,7 +235,7 @@ export default function CreateGroupScreen() {
 
       <View style={s.footerWrap}>
         <TouchableOpacity accessibilityRole="button" style={[s.createBtn, (!name.trim() || busy) && { opacity: 0.5 }]} onPress={create} disabled={!name.trim() || busy} testID="create-group-submit" accessibilityLabel="Create group" /* @ts-ignore */ data-testid="create-group-submit">
-          {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={s.createBtnTxt}>Create Group</Text>}
+          {busy ? <ActivityIndicator size="small" color={THEME.colors.textInverse} /> : <Text style={s.createBtnTxt}>Create Group</Text>}
         </TouchableOpacity>
       </View>
 
@@ -245,15 +246,15 @@ export default function CreateGroupScreen() {
           <Pressable accessible={false} style={s.sheet} onPress={(e) => e.stopPropagation()}>
             <Text style={s.sheetTitle}>Add group photo</Text>
             <TouchableOpacity accessibilityRole="button" style={s.sheetOption} onPress={pickPhotoFromCamera} testID="photo-camera-btn" /* @ts-ignore */ data-testid="photo-camera-btn">
-              <Ionicons name="camera" size={22} color="#1565C0" />
+              <Ionicons name="camera" size={22} color={THEME.colors.primary} />
               <Text style={s.sheetOptionTxt}>Take Photo</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={s.sheetOption} onPress={pickPhotoFromLibrary} testID="photo-library-btn" /* @ts-ignore */ data-testid="photo-library-btn">
-              <Ionicons name="images" size={22} color="#1565C0" />
+              <Ionicons name="images" size={22} color={THEME.colors.primary} />
               <Text style={s.sheetOptionTxt}>Photo Library</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={s.sheetOption} onPress={pickPhotoFromFiles} testID="photo-files-btn" /* @ts-ignore */ data-testid="photo-files-btn">
-              <Ionicons name="document-attach" size={22} color="#1565C0" />
+              <Ionicons name="document-attach" size={22} color={THEME.colors.primary} />
               <Text style={s.sheetOptionTxt}>Browse Files</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={s.sheetCancel} onPress={() => setShowPhotoSheet(false)}>
@@ -267,18 +268,18 @@ export default function CreateGroupScreen() {
 <ToastHost />
         {/* Explicit safe-area padding ensures the close/Done row sits visibly
             below iOS notch/dynamic island instead of being clipped at the top */}
-        <View style={{ flex: 1, backgroundColor: '#FFF', paddingTop: Math.max(insets.top, Platform.OS === 'ios' ? 44 : 16) }}>
+        <View style={{ flex: 1, backgroundColor: THEME.colors.surface, paddingTop: Math.max(insets.top, Platform.OS === 'ios' ? 44 : 16) }}>
           <View style={s.pickerHeader}>
             <TouchableOpacity accessibilityRole="button" onPress={() => setShowPicker(false)} hitSlop={{top:20,bottom:20,left:20,right:20}} style={s.headerBtn} testID="member-modal-close" accessibilityLabel="Close" /* @ts-ignore */ data-testid="member-modal-close">
-              <Ionicons name="close" size={28} color="#37474F" />
+              <Ionicons name="close" size={28} color={THEME.colors.textBody} />
             </TouchableOpacity>
             <Text accessibilityRole="header" style={s.headerTitle}>Add Members</Text>
             <TouchableOpacity accessibilityRole="button" onPress={() => setShowPicker(false)} hitSlop={{top:20,bottom:20,left:20,right:20}} style={s.headerBtn} testID="member-modal-done" accessibilityLabel="Done" /* @ts-ignore */ data-testid="member-modal-done">
-              <Text style={{ color: '#1565C0', fontWeight: '700', fontSize: 17 }}>Done</Text>
+              <Text style={{ color: THEME.colors.primary, fontWeight: '700', fontSize: 17 }}>Done</Text>
             </TouchableOpacity>
           </View>
           <View style={s.searchBar}>
-            <Ionicons name="search" size={18} color="#90A4AE" />
+            <Ionicons name="search" size={18} color={THEME.colors.iconMuted} />
             <TextInput accessibilityLabel="Search users" style={{ flex: 1, fontSize: 14, outlineWidth: 0 as any }} placeholder="Search users..." value={pickerQ} onChangeText={setPickerQ} />
           </View>
           <View style={s.chipRow}>
@@ -300,7 +301,7 @@ export default function CreateGroupScreen() {
                       // @ts-ignore
                       data-testid={`quickfilter-${ch.role}`}
                     >
-                      <Ionicons name="people" size={14} color="#1565C0" />
+                      <Ionicons name="people" size={14} color={THEME.colors.primary} />
                       <Text style={s.chipTxt}>{ch.label}</Text>
                       <View style={s.chipCount}><Text style={s.chipCountTxt}>{ch.count}</Text></View>
                     </TouchableOpacity>
@@ -314,7 +315,7 @@ export default function CreateGroupScreen() {
                       // @ts-ignore
                       data-testid="quickfilter-clear"
                     >
-                      <Ionicons name="close-circle" size={14} color="#B71C1C" />
+                      <Ionicons name="close-circle" size={14} color={THEME.colors.dangerDark} />
                       <Text style={s.chipClearTxt}>Clear all</Text>
                     </TouchableOpacity>
                   )}
@@ -335,7 +336,7 @@ export default function CreateGroupScreen() {
                     <Text style={s.userName}>{item.name}</Text>
                     <Text style={s.userRole}>{item.role}</Text>
                   </View>
-                  <View style={[s.checkBox, on && s.checkBoxOn]}>{on && <Ionicons name="checkmark" size={16} color="#FFF" />}</View>
+                  <View style={[s.checkBox, on && s.checkBoxOn]}>{on && <Ionicons name="checkmark" size={16} color={THEME.colors.textInverse} />}</View>
                 </TouchableOpacity>
               );
             }}
@@ -347,51 +348,51 @@ export default function CreateGroupScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F5F7FA' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
+  screen: { flex: 1, backgroundColor: THEME.colors.background },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
   // Picker modal header — generous vertical padding + min-height + 44pt iOS
   // tap-target ensures the close ✕ and Done buttons remain comfortably
   // reachable below the device notch / dynamic-island region.
-  pickerHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 14, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#ECEFF1', minHeight: 60 },
+  pickerHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 14, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, minHeight: 60 },
   headerBtn: { padding: 8, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#37474F' },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: THEME.colors.textBody },
   photoRow: { alignItems: 'center', marginBottom: 20 },
-  photoCircle: { width: 100, height: 100, borderRadius: 50, backgroundColor: '#ECEFF1', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#CFD8DC', borderStyle: 'dashed', overflow: 'hidden' },
+  photoCircle: { width: 100, height: 100, borderRadius: 50, backgroundColor: THEME.colors.surfaceMuted, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: THEME.colors.borderStrong, borderStyle: 'dashed', overflow: 'hidden' },
   photoImage: { width: 100, height: 100, borderRadius: 50 },
-  photoHelp: { fontSize: 12, color: '#78909C', marginTop: 8 },
-  label: { fontSize: 13, fontWeight: '700', color: '#37474F', marginBottom: 6, marginTop: 4 },
-  input: { backgroundColor: '#FFF', borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#37474F', marginBottom: 14, outlineWidth: 0 as any },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF', padding: 12, borderRadius: 8, borderWidth: 1, borderColor: '#CFD8DC', marginBottom: 14 },
-  toggleLabel: { fontSize: 14, fontWeight: '700', color: '#37474F' },
-  toggleHelp: { fontSize: 12, color: '#78909C', marginTop: 2 },
-  addMembersBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#E3F2FD', padding: 14, borderRadius: 10, marginTop: 6 },
-  addMembersTxt: { flex: 1, fontSize: 14, fontWeight: '700', color: '#1565C0' },
+  photoHelp: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 8 },
+  label: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 6, marginTop: 4 },
+  input: { backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: THEME.colors.textBody, marginBottom: 14, outlineWidth: 0 as any },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: THEME.colors.surface, padding: 12, borderRadius: 8, borderWidth: 1, borderColor: THEME.colors.borderStrong, marginBottom: 14 },
+  toggleLabel: { fontSize: 14, fontWeight: '700', color: THEME.colors.textBody },
+  toggleHelp: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  addMembersBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: THEME.colors.primaryLight, padding: 14, borderRadius: 10, marginTop: 6 },
+  addMembersTxt: { flex: 1, fontSize: 14, fontWeight: '700', color: THEME.colors.primary },
   selectedRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
-  selChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#ECEFF1', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
-  selChipTxt: { fontSize: 12, color: '#37474F' },
-  footerWrap: { padding: 14, backgroundColor: '#FFF', borderTopWidth: 1, borderTopColor: '#ECEFF1' },
-  createBtn: { backgroundColor: '#1565C0', paddingVertical: 14, borderRadius: 10, alignItems: 'center' },
-  createBtnTxt: { fontSize: 16, fontWeight: '700', color: '#FFF' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: 12, backgroundColor: '#F5F5F5', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  selChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.surfaceMuted, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
+  selChipTxt: { fontSize: 12, color: THEME.colors.textBody },
+  footerWrap: { padding: 14, backgroundColor: THEME.colors.surface, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
+  createBtn: { backgroundColor: THEME.colors.primary, paddingVertical: 14, borderRadius: 10, alignItems: 'center' },
+  createBtnTxt: { fontSize: 16, fontWeight: '700', color: THEME.colors.textInverse },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: 12, backgroundColor: THEME.colors.background, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 12, paddingBottom: 10 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E3F2FD', borderWidth: 1, borderColor: '#BBDEFB', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16 },
-  chipTxt: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
-  chipCount: { backgroundColor: '#1565C0', minWidth: 20, paddingHorizontal: 5, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  chipCountTxt: { fontSize: 11, color: '#FFF', fontWeight: '700' },
-  chipClear: { backgroundColor: '#FFEBEE', borderColor: '#FFCDD2' },
-  chipClearTxt: { fontSize: 12, fontWeight: '700', color: '#B71C1C' },
-  userRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
-  userAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#1565C0', alignItems: 'center', justifyContent: 'center' },
-  userAvatarTxt: { fontSize: 14, fontWeight: '700', color: '#FFF' },
-  userName: { fontSize: 14, fontWeight: '600', color: '#37474F' },
-  userRole: { fontSize: 12, color: '#78909C' },
-  checkBox: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: '#B0BEC5', alignItems: 'center', justifyContent: 'center' },
-  checkBoxOn: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.primaryLight, borderWidth: 1, borderColor: THEME.colors.primaryBorder, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16 },
+  chipTxt: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary },
+  chipCount: { backgroundColor: THEME.colors.primary, minWidth: 20, paddingHorizontal: 5, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  chipCountTxt: { fontSize: 11, color: THEME.colors.textInverse, fontWeight: '700' },
+  chipClear: { backgroundColor: THEME.colors.dangerLight, borderColor: THEME.colors.dangerBorder },
+  chipClearTxt: { fontSize: 12, fontWeight: '700', color: THEME.colors.dangerDark },
+  userRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  userAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: THEME.colors.primary, alignItems: 'center', justifyContent: 'center' },
+  userAvatarTxt: { fontSize: 14, fontWeight: '700', color: THEME.colors.textInverse },
+  userName: { fontSize: 14, fontWeight: '600', color: THEME.colors.textBody },
+  userRole: { fontSize: 12, color: THEME.colors.textMuted },
+  checkBox: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: THEME.colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  checkBoxOn: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
   sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 24, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
-  sheetTitle: { fontSize: 13, fontWeight: '700', color: '#78909C', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12, paddingHorizontal: 4 },
-  sheetOption: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
-  sheetOptionTxt: { fontSize: 16, color: '#37474F', fontWeight: '500' },
+  sheet: { backgroundColor: THEME.colors.surface, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 24, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  sheetTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12, paddingHorizontal: 4 },
+  sheetOption: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  sheetOptionTxt: { fontSize: 16, color: THEME.colors.textBody, fontWeight: '500' },
   sheetCancel: { paddingVertical: 14, alignItems: 'center', marginTop: 6 },
-  sheetCancelTxt: { fontSize: 15, color: '#78909C', fontWeight: '600' },
+  sheetCancelTxt: { fontSize: 15, color: THEME.colors.textMuted, fontWeight: '600' },
 });

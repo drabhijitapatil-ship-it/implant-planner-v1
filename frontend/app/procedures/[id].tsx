@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, {
   useState,
   useEffect,
@@ -771,10 +772,10 @@ export default function ProcedureDetailScreen() {
     const s = status || "";
     if (phaseKey === "p1") {
       if (["draft", "pending_phase1"].includes(s))
-        return { label: "In Progress", color: "#1D4ED8", bg: "#EFF6FF" };
+        return { label: "In Progress", color: THEME.colors.primary, bg: THEME.colors.primarySubtle };
       if (s === "phase1_rejected")
-        return { label: "Rejected", color: "#991B1B", bg: "#FEE2E2" };
-      return { label: "Approved", color: "#166534", bg: "#DCFCE7" };
+        return { label: "Rejected", color: THEME.colors.danger, bg: THEME.colors.dangerLight };
+      return { label: "Approved", color: THEME.colors.success, bg: THEME.colors.successLight };
     }
     if (phaseKey === "p2") {
       if (
@@ -793,12 +794,12 @@ export default function ProcedureDetailScreen() {
           "treatment_ended",
         ].includes(s)
       )
-        return { label: "Not Started", color: "#64748B", bg: "#F1F5F9" };
+        return { label: "Not Started", color: THEME.colors.textMuted, bg: THEME.colors.background };
       if (["phase1_approved", "pending_phase2", "phase2_submitted"].includes(s))
-        return { label: "In Progress", color: "#0F766E", bg: "#F0FDFA" };
+        return { label: "In Progress", color: THEME.colors.teal, bg: THEME.colors.tealLight };
       if (s === "phase2_rejected")
-        return { label: "Rejected", color: "#991B1B", bg: "#FEE2E2" };
-      return { label: "Approved", color: "#166534", bg: "#DCFCE7" };
+        return { label: "Rejected", color: THEME.colors.danger, bg: THEME.colors.dangerLight };
+      return { label: "Approved", color: THEME.colors.success, bg: THEME.colors.successLight };
     }
     if (phaseKey === "p3") {
       if (
@@ -814,14 +815,14 @@ export default function ProcedureDetailScreen() {
         ].includes(s)
       ) {
         if (["phase2_approved", "pending_phase3"].includes(s))
-          return { label: "In Progress", color: "#15803D", bg: "#F0FDF4" };
-        return { label: "Not Started", color: "#64748B", bg: "#F1F5F9" };
+          return { label: "In Progress", color: THEME.colors.success, bg: THEME.colors.successLight };
+        return { label: "Not Started", color: THEME.colors.textMuted, bg: THEME.colors.background };
       }
-      return { label: "Approved", color: "#166534", bg: "#DCFCE7" };
+      return { label: "Approved", color: THEME.colors.success, bg: THEME.colors.successLight };
     }
     // p4
     if (["completed", "treatment_ended"].includes(s))
-      return { label: "Completed", color: "#166534", bg: "#DCFCE7" };
+      return { label: "Completed", color: THEME.colors.success, bg: THEME.colors.successLight };
     if (
       [
         "pending_phase4_step1",
@@ -830,8 +831,8 @@ export default function ProcedureDetailScreen() {
         "phase4_step2_approved",
       ].includes(s)
     )
-      return { label: "In Progress", color: "#C2410C", bg: "#FFF7ED" };
-    return { label: "Not Started", color: "#64748B", bg: "#F1F5F9" };
+      return { label: "In Progress", color: THEME.colors.warning, bg: THEME.colors.warningLight };
+    return { label: "Not Started", color: THEME.colors.textMuted, bg: THEME.colors.background };
   };
   // ────────────────────────────────────────────────────────────────────────────
 
@@ -1557,7 +1558,7 @@ export default function ProcedureDetailScreen() {
               onPress={() => setRejectionType("permanent")}
               data-testid="reject-permanently-btn"
             >
-              <Ionicons name="ban" size={20} color="#FFF" />
+              <Ionicons name="ban" size={20} color={THEME.colors.textInverse} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.rejectTypeBtnText}>
                   Reject Permanently
@@ -1572,7 +1573,7 @@ export default function ProcedureDetailScreen() {
               onPress={() => setRejectionType("reconsider")}
               data-testid="reject-reconsider-btn"
             >
-              <Ionicons name="refresh" size={20} color="#FFF" />
+              <Ionicons name="refresh" size={20} color={THEME.colors.textInverse} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.rejectTypeBtnText}>
                   Reject with Consideration
@@ -1606,7 +1607,7 @@ export default function ProcedureDetailScreen() {
                 name={rejectionType === "permanent" ? "ban" : "refresh"}
                 size={20}
                 color={
-                  rejectionType === "permanent" ? "#D32F2F" : "#F57C00"
+                  rejectionType === "permanent" ? THEME.colors.danger : THEME.colors.warning
                 }
               />
               <Text style={styles.dialogTitle}>
@@ -1618,7 +1619,7 @@ export default function ProcedureDetailScreen() {
             <View
               style={{
                 backgroundColor:
-                  rejectionType === "permanent" ? "#FFEBEE" : "#FFF3E0",
+                  rejectionType === "permanent" ? THEME.colors.dangerLight : THEME.colors.warningLight,
                 padding: 10,
                 borderRadius: 8,
                 marginBottom: 12,
@@ -1629,8 +1630,8 @@ export default function ProcedureDetailScreen() {
                   fontSize: 12,
                   color:
                     rejectionType === "permanent"
-                      ? "#C62828"
-                      : "#E65100",
+                      ? THEME.colors.danger
+                      : THEME.colors.warning,
                 }}
               >
                 {rejectionType === "permanent"
@@ -1675,7 +1676,7 @@ export default function ProcedureDetailScreen() {
                 data-testid="confirm-rejection-btn"
               >
                 {actionLoading ? (
-                  <ActivityIndicator color="#FFF" />
+                  <ActivityIndicator color={THEME.colors.textInverse} />
                 ) : (
                   <Text style={styles.dialogConfirmText}>
                     {rejectionType === "permanent"
@@ -1725,12 +1726,12 @@ export default function ProcedureDetailScreen() {
           marginTop: 12,
           marginBottom: 16,
           marginHorizontal: 12,
-          backgroundColor: "#FFF",
+          backgroundColor: THEME.colors.surface,
           borderRadius: 16,
           padding: 16,
           borderWidth: 1,
-          borderColor: "#E8EDF5",
-          shadowColor: "#1565C0",
+          borderColor: THEME.colors.border,
+          shadowColor: THEME.colors.primary,
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.08,
           shadowRadius: 8,
@@ -1752,34 +1753,34 @@ export default function ProcedureDetailScreen() {
               width: 34,
               height: 34,
               borderRadius: 17,
-              backgroundColor: "#E3F2FD",
+              backgroundColor: THEME.colors.primaryLight,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Ionicons name="checkbox-outline" size={18} color="#1565C0" />
+            <Ionicons name="checkbox-outline" size={18} color={THEME.colors.primary} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 16, fontWeight: "800", color: "#1565C0" }}>
+            <Text style={{ fontSize: 16, fontWeight: "800", color: THEME.colors.primary }}>
               Review this phase
             </Text>
-            <Text style={{ fontSize: 12, color: "#607D8B", marginTop: 2 }}>
+            <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 }}>
               Add remarks if needed, then approve or reject.
             </Text>
           </View>
           {samePersonBothRoles && (
             <View
               style={{
-                backgroundColor: "#E8F1FF",
+                backgroundColor: THEME.colors.primaryLight,
                 borderWidth: 1,
-                borderColor: "#B7C9FF",
+                borderColor: THEME.colors.primaryBorder,
                 paddingHorizontal: 10,
                 paddingVertical: 4,
                 borderRadius: 999,
               }}
             >
               <Text
-                style={{ fontSize: 12, fontWeight: "700", color: "#1A237E" }}
+                style={{ fontSize: 12, fontWeight: "700", color: THEME.colors.primaryDark }}
               >
                 Supervisor + In-Charge
               </Text>
@@ -1790,10 +1791,10 @@ export default function ProcedureDetailScreen() {
         <View
           style={{
             marginTop: 14,
-            backgroundColor: "#F8FBFF",
+            backgroundColor: THEME.colors.surfaceSubtle,
             borderRadius: 12,
             borderWidth: 1,
-            borderColor: "#D7E3F5",
+            borderColor: THEME.colors.border,
             padding: 12,
           }}
           data-testid="approval-comment-box"
@@ -1803,7 +1804,7 @@ export default function ProcedureDetailScreen() {
             style={{
               fontSize: 12,
               fontWeight: "700",
-              color: "#283593",
+              color: THEME.colors.primaryDark,
               marginBottom: 6,
             }}
           >
@@ -1812,11 +1813,11 @@ export default function ProcedureDetailScreen() {
           <TextInput accessibilityLabel="Write your remarks for the postgraduate student"
             style={{
               borderWidth: 1,
-              borderColor: "#C5CAE9",
+              borderColor: THEME.colors.primaryBorder,
               borderRadius: 10,
               padding: 10,
               fontSize: 14,
-              backgroundColor: "#FFF",
+              backgroundColor: THEME.colors.surface,
               minHeight: 64,
               textAlignVertical: "top",
             }}
@@ -1830,7 +1831,7 @@ export default function ProcedureDetailScreen() {
             <Text
               style={{
                 fontSize: 12,
-                color: "#7986CB",
+                color: THEME.colors.primary,
                 marginTop: 6,
                 fontStyle: "italic",
               }}
@@ -1859,10 +1860,10 @@ export default function ProcedureDetailScreen() {
             data-testid="approve-btn"
           >
             {actionLoading ? (
-              <ActivityIndicator color="#FFF" />
+              <ActivityIndicator color={THEME.colors.textInverse} />
             ) : (
               <>
-                <Ionicons name="checkmark-circle" size={20} color="#FFF" />
+                <Ionicons name="checkmark-circle" size={20} color={THEME.colors.textInverse} />
                 <Text style={styles.buttonText}>Approve</Text>
               </>
             )}
@@ -1878,20 +1879,20 @@ export default function ProcedureDetailScreen() {
             disabled={actionLoading}
             data-testid="reject-btn"
           >
-            <Ionicons name="close-circle" size={20} color="#FFF" />
+            <Ionicons name="close-circle" size={20} color={THEME.colors.textInverse} />
             <Text style={styles.buttonText}>Reject</Text>
           </TouchableOpacity>
         </View>
         {!!reviewQueue?.nextId && (
           <TouchableOpacity accessibilityRole="button"
             accessibilityLabel={`Approve and open the next case, ${reviewQueue.waiting} more waiting`}
-            style={[{ marginTop: 10, minHeight: 44, borderRadius: 12, borderWidth: 1.5, borderColor: "#2E7D32", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 12 }, actionLoading && styles.buttonDisabled]}
+            style={[{ marginTop: 10, minHeight: 44, borderRadius: 12, borderWidth: 1.5, borderColor: THEME.colors.success, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 12 }, actionLoading && styles.buttonDisabled]}
             onPress={() => handleApprove(true)}
             disabled={actionLoading}
             testID="approve-next-btn"
           >
-            <Ionicons name="play-skip-forward" size={18} color="#2E7D32" />
-            <Text style={{ color: "#2E7D32", fontWeight: "700", fontSize: 15 }}>
+            <Ionicons name="play-skip-forward" size={18} color={THEME.colors.success} />
+            <Text style={{ color: THEME.colors.success, fontWeight: "700", fontSize: 15 }}>
               Approve & open next ({reviewQueue.waiting} more waiting)
             </Text>
           </TouchableOpacity>
@@ -1961,7 +1962,7 @@ export default function ProcedureDetailScreen() {
               <Ionicons
                 name={item.value ? "checkmark-circle" : "close-circle"}
                 size={20}
-                color={item.value ? "#4CAF50" : "#F44336"}
+                color={item.value ? THEME.colors.success : THEME.colors.danger}
               />
               <Text style={styles.checklistLabel}>
                 {itemDef?.label || item.label || item.id}
@@ -1992,7 +1993,7 @@ export default function ProcedureDetailScreen() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#007AFF" />
+        <ActivityIndicator size="large" color={THEME.colors.primary} />
       </View>
     );
   }
@@ -2053,10 +2054,10 @@ export default function ProcedureDetailScreen() {
               marginTop: 8,
               marginBottom: 4,
               padding: 12,
-              backgroundColor: "#EFF6FF",
+              backgroundColor: THEME.colors.primarySubtle,
               borderRadius: 12,
               borderWidth: 1,
-              borderColor: "#BFDBFE",
+              borderColor: THEME.colors.primaryBorder,
               flexDirection: "row",
               alignItems: "center",
             }}
@@ -2064,16 +2065,16 @@ export default function ProcedureDetailScreen() {
             <Ionicons
               name="swap-horizontal"
               size={22}
-              color="#1D4ED8"
+              color={THEME.colors.primary}
               style={{ marginRight: 10 }}
             />
             <View style={{ flex: 1 }}>
               <Text
-                style={{ fontSize: 13, fontWeight: "700", color: "#1E40AF" }}
+                style={{ fontSize: 13, fontWeight: "700", color: THEME.colors.primaryDark }}
               >
                 Referred Case (Cross-Department)
               </Text>
-              <Text style={{ fontSize: 12, color: "#1E3A8A", marginTop: 2 }}>
+              <Text style={{ fontSize: 12, color: THEME.colors.primaryDark, marginTop: 2 }}>
                 From:{" "}
                 <Text style={{ fontWeight: "600" }}>
                   {(activeReferral || procedure?.active_referral)
@@ -2088,7 +2089,7 @@ export default function ProcedureDetailScreen() {
               </Text>
               {!!(activeReferral || procedure?.active_referral)
                 ?.assigned_phase && (
-                <Text style={{ fontSize: 12, color: "#2563EB", marginTop: 2 }}>
+                <Text style={{ fontSize: 12, color: THEME.colors.primary, marginTop: 2 }}>
                   Assigned Phase:{" "}
                   {
                     (activeReferral || procedure?.active_referral)
@@ -2131,10 +2132,10 @@ export default function ProcedureDetailScreen() {
                 marginTop: 8,
                 marginBottom: 4,
                 padding: 12,
-                backgroundColor: cleared ? "#E8F5E9" : "#FFF3E0",
+                backgroundColor: cleared ? THEME.colors.successLight : THEME.colors.warningLight,
                 borderRadius: 12,
                 borderWidth: 1,
-                borderColor: cleared ? "#A5D6A7" : "#FFCC80",
+                borderColor: cleared ? THEME.colors.successBorder : THEME.colors.warningBorder,
                 flexDirection: "row",
                 alignItems: "center",
               }}
@@ -2143,7 +2144,7 @@ export default function ProcedureDetailScreen() {
               <Ionicons
                 name={cleared ? "checkmark-circle" : "bandage"}
                 size={22}
-                color={cleared ? "#1B5E20" : "#E65100"}
+                color={cleared ? THEME.colors.successDark : THEME.colors.warning}
                 style={{ marginRight: 10 }}
               />
               <View style={{ flex: 1 }}>
@@ -2151,7 +2152,7 @@ export default function ProcedureDetailScreen() {
                   style={{
                     fontSize: 13,
                     fontWeight: "700",
-                    color: cleared ? "#1B5E20" : "#E65100",
+                    color: cleared ? THEME.colors.successDark : THEME.colors.warning,
                   }}
                 >
                   {cleared
@@ -2161,7 +2162,7 @@ export default function ProcedureDetailScreen() {
                 <Text
                   style={{
                     fontSize: 12,
-                    color: cleared ? "#2E7D32" : "#EF6C00",
+                    color: cleared ? THEME.colors.success : THEME.colors.warning,
                     marginTop: 2,
                   }}
                 >
@@ -2217,9 +2218,9 @@ export default function ProcedureDetailScreen() {
             {procedure.viewer_is_assistant && (
               <View
                 style={{
-                  backgroundColor: "#EDE7F6",
+                  backgroundColor: THEME.colors.purpleLight,
                   borderBottomWidth: 2,
-                  borderBottomColor: "#5E35B1",
+                  borderBottomColor: THEME.colors.purple,
                   paddingHorizontal: 16,
                   paddingVertical: 10,
                   flexDirection: "row",
@@ -2229,12 +2230,12 @@ export default function ProcedureDetailScreen() {
                 testID="assistant-readonly-banner"
                 data-testid="assistant-readonly-banner"
               >
-                <Ionicons name="eye-outline" size={20} color="#4527A0" />
+                <Ionicons name="eye-outline" size={20} color={THEME.colors.purple} />
                 <Text
                   style={{
                     fontSize: 13,
                     fontWeight: "700",
-                    color: "#4527A0",
+                    color: THEME.colors.purple,
                     flex: 1,
                   }}
                 >
@@ -2247,9 +2248,9 @@ export default function ProcedureDetailScreen() {
             {isEditMode && (
               <View
                 style={{
-                  backgroundColor: "#E3F2FD",
+                  backgroundColor: THEME.colors.primaryLight,
                   borderBottomWidth: 2,
-                  borderBottomColor: "#1565C0",
+                  borderBottomColor: THEME.colors.primary,
                   paddingHorizontal: 16,
                   paddingVertical: 10,
                   flexDirection: "row",
@@ -2258,12 +2259,12 @@ export default function ProcedureDetailScreen() {
                 }}
                 data-testid="edit-mode-banner"
               >
-                <Ionicons name="create" size={20} color="#1565C0" />
+                <Ionicons name="create" size={20} color={THEME.colors.primary} />
                 <Text
                   style={{
                     fontSize: 14,
                     fontWeight: "700",
-                    color: "#1565C0",
+                    color: THEME.colors.primary,
                     flex: 1,
                   }}
                 >
@@ -2271,7 +2272,7 @@ export default function ProcedureDetailScreen() {
                 </Text>
                 <TouchableOpacity accessibilityRole="button"
                   style={{
-                    backgroundColor: "#F9A825",
+                    backgroundColor: THEME.colors.gold,
                     borderRadius: 8,
                     paddingHorizontal: 14,
                     paddingVertical: 6,
@@ -2280,7 +2281,7 @@ export default function ProcedureDetailScreen() {
                   data-testid="edit-done-btn"
                 >
                   <Text
-                    style={{ color: "#FFF", fontSize: 13, fontWeight: "700" }}
+                    style={{ color: THEME.colors.textInverse, fontSize: 13, fontWeight: "700" }}
                   >
                     Done
                   </Text>
@@ -2454,7 +2455,7 @@ export default function ProcedureDetailScreen() {
                               {i > 0 &&
                                 (i === trail.currentIndex && !isDone ? (
                                   <PulsingDoubleArrow
-                                    color="#1565C0"
+                                    color={THEME.colors.primary}
                                     size={11}
                                     delayMs={120}
                                   />
@@ -2462,7 +2463,7 @@ export default function ProcedureDetailScreen() {
                                   <Ionicons
                                     name="chevron-forward"
                                     size={12}
-                                    color="#90A4AE"
+                                    color={THEME.colors.iconMuted}
                                     style={{ marginHorizontal: 2 }}
                                   />
                                 ))}
@@ -2496,7 +2497,7 @@ export default function ProcedureDetailScreen() {
                                   <Ionicons
                                     name="checkmark-circle"
                                     size={12}
-                                    color="#2E7D32"
+                                    color={THEME.colors.success}
                                     style={{ marginLeft: 3 }}
                                   />
                                 )}
@@ -2539,7 +2540,7 @@ export default function ProcedureDetailScreen() {
                       marginBottom: 4,
                     }}
                   >
-                    <Ionicons name="alert-circle" size={18} color="#B71C1C" />
+                    <Ionicons name="alert-circle" size={18} color={THEME.colors.dangerDark} />
                     <Text style={styles.rejectedTitle}>
                       End treatment rejected
                     </Text>
@@ -2566,7 +2567,7 @@ export default function ProcedureDetailScreen() {
               >
                 <View style={styles.terminationTopRow}>
                   <View style={styles.terminationIconWrap}>
-                    <Ionicons name="close-circle" size={22} color="#FFF" />
+                    <Ionicons name="close-circle" size={22} color={THEME.colors.textInverse} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.terminationTitle}>
@@ -2613,13 +2614,13 @@ export default function ProcedureDetailScreen() {
                     data-testid="termination-download-btn"
                   >
                     {pdfLoading ? (
-                      <ActivityIndicator color="#FFF" size="small" />
+                      <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                     ) : (
                       <>
                         <Ionicons
                           name="download-outline"
                           size={16}
-                          color="#FFF"
+                          color={THEME.colors.textInverse}
                         />
                         <Text style={styles.terminationBtnText}>
                           Download Summary PDF
@@ -2641,9 +2642,9 @@ export default function ProcedureDetailScreen() {
                     testID="termination-print-btn"
                     data-testid="termination-print-btn"
                   >
-                    <Ionicons name="print-outline" size={16} color="#C62828" />
+                    <Ionicons name="print-outline" size={16} color={THEME.colors.danger} />
                     <Text
-                      style={[styles.terminationBtnText, { color: "#C62828" }]}
+                      style={[styles.terminationBtnText, { color: THEME.colors.danger }]}
                     >
                       Print
                     </Text>
@@ -2666,7 +2667,7 @@ export default function ProcedureDetailScreen() {
                       <Ionicons
                         name="sparkles-outline"
                         size={16}
-                        color="#B71C1C"
+                        color={THEME.colors.dangerDark}
                       />
                       <Text style={styles.exitSummaryTitle}>
                         AI Exit Summary
@@ -2697,7 +2698,7 @@ export default function ProcedureDetailScreen() {
                             <Ionicons
                               name="create-outline"
                               size={13}
-                              color="#B71C1C"
+                              color={THEME.colors.dangerDark}
                             />
                             <Text style={styles.exitSummaryActionText}>
                               Edit
@@ -2716,7 +2717,7 @@ export default function ProcedureDetailScreen() {
                             <Ionicons
                               name="refresh"
                               size={13}
-                              color="#B71C1C"
+                              color={THEME.colors.dangerDark}
                             />
                             <Text style={styles.exitSummaryActionText}>
                               Regenerate
@@ -2731,7 +2732,7 @@ export default function ProcedureDetailScreen() {
                       style={styles.exitSummaryLoading}
                       testID="exit-summary-loading"
                     >
-                      <ActivityIndicator size="small" color="#B71C1C" />
+                      <ActivityIndicator size="small" color={THEME.colors.dangerDark} />
                       <Text style={styles.exitSummaryLoadingText}>
                         Drafting clinical recommendations…
                       </Text>
@@ -2745,7 +2746,7 @@ export default function ProcedureDetailScreen() {
                         multiline
                         editable={!savingExitSummary}
                         placeholder="Clinical exit summary..."
-                        placeholderTextColor="#B0BEC5"
+                        placeholderTextColor={THEME.colors.placeholder}
                         testID="exit-summary-input"
                         data-testid="exit-summary-input"
                       />
@@ -2757,14 +2758,14 @@ export default function ProcedureDetailScreen() {
                           }}
                           style={[
                             styles.exitSummaryActionBtn,
-                            { borderColor: "#B0BEC5" },
+                            { borderColor: THEME.colors.borderStrong },
                           ]}
                           disabled={savingExitSummary}
                         >
                           <Text
                             style={[
                               styles.exitSummaryActionText,
-                              { color: "#546E7A" },
+                              { color: THEME.colors.textSecondary },
                             ]}
                           >
                             Cancel
@@ -2782,18 +2783,18 @@ export default function ProcedureDetailScreen() {
                           data-testid="exit-summary-save-btn"
                         >
                           {savingExitSummary ? (
-                            <ActivityIndicator size="small" color="#FFF" />
+                            <ActivityIndicator size="small" color={THEME.colors.textInverse} />
                           ) : (
                             <>
                               <Ionicons
                                 name="checkmark"
                                 size={13}
-                                color="#FFF"
+                                color={THEME.colors.textInverse}
                               />
                               <Text
                                 style={[
                                   styles.exitSummaryActionText,
-                                  { color: "#FFF" },
+                                  { color: THEME.colors.textInverse },
                                 ]}
                               >
                                 Save
@@ -2825,11 +2826,11 @@ export default function ProcedureDetailScreen() {
                           testID="exit-summary-generate-btn"
                           data-testid="exit-summary-generate-btn"
                         >
-                          <Ionicons name="sparkles" size={13} color="#FFF" />
+                          <Ionicons name="sparkles" size={13} color={THEME.colors.textInverse} />
                           <Text
                             style={[
                               styles.exitSummaryActionText,
-                              { color: "#FFF" },
+                              { color: THEME.colors.textInverse },
                             ]}
                           >
                             Generate
@@ -2861,7 +2862,7 @@ export default function ProcedureDetailScreen() {
             {procedure.status === "completed" && (
               <>
                 <View style={styles.completedBanner}>
-                  <Ionicons name="trophy" size={28} color="#4CAF50" />
+                  <Ionicons name="trophy" size={28} color={THEME.colors.success} />
                   <Text style={styles.completedText}>Treatment Complete</Text>
                   <Text style={styles.completedSubtext}>
                     All protocols have been approved successfully
@@ -2934,7 +2935,7 @@ export default function ProcedureDetailScreen() {
                         .filter((f) => f.value)
                         .map((f, i) => (
                           <View key={i} style={styles.completedFactRow}>
-                            <Ionicons name={f.icon} size={14} color="#2E7D32" />
+                            <Ionicons name={f.icon} size={14} color={THEME.colors.success} />
                             <Text style={styles.completedFactLabel}>
                               {f.label}:
                             </Text>
@@ -2954,10 +2955,10 @@ export default function ProcedureDetailScreen() {
                     marginHorizontal: 16,
                     marginTop: 12,
                     marginBottom: 16,
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: THEME.colors.surface,
                     borderRadius: 14,
                     borderWidth: 1.5,
-                    borderColor: "#43A047",
+                    borderColor: THEME.colors.success,
                     padding: 16,
                   }}
                   testID="digital-signoff-card"
@@ -2970,12 +2971,12 @@ export default function ProcedureDetailScreen() {
                       marginBottom: 12,
                     }}
                   >
-                    <Ionicons name="ribbon" size={20} color="#2E7D32" />
+                    <Ionicons name="ribbon" size={20} color={THEME.colors.success} />
                     <Text
                       style={{
                         fontSize: 15,
                         fontWeight: "700",
-                        color: "#2E7D32",
+                        color: THEME.colors.success,
                       }}
                     >
                       Digital Sign-Off
@@ -2983,7 +2984,7 @@ export default function ProcedureDetailScreen() {
                     <View
                       style={{
                         marginLeft: "auto",
-                        backgroundColor: "#E8F5E9",
+                        backgroundColor: THEME.colors.successLight,
                         paddingHorizontal: 8,
                         paddingVertical: 2,
                         borderRadius: 8,
@@ -2993,7 +2994,7 @@ export default function ProcedureDetailScreen() {
                         style={{
                           fontSize: 12,
                           fontWeight: "700",
-                          color: "#2E7D32",
+                          color: THEME.colors.success,
                           letterSpacing: 0.5,
                         }}
                       >
@@ -3034,13 +3035,13 @@ export default function ProcedureDetailScreen() {
                         style={{
                           paddingVertical: 8,
                           borderTopWidth: i === 0 ? 0 : 1,
-                          borderTopColor: "#E8F5E9",
+                          borderTopColor: THEME.colors.borderLight,
                         }}
                       >
                         <Text
                           style={{
                             fontSize: 12,
-                            color: "#2E7D32",
+                            color: THEME.colors.success,
                             fontWeight: "600",
                             textTransform: "uppercase",
                             letterSpacing: 0.5,
@@ -3051,7 +3052,7 @@ export default function ProcedureDetailScreen() {
                         <Text
                           style={{
                             fontSize: 14,
-                            color: "#1B5E20",
+                            color: THEME.colors.successDark,
                             fontWeight: "700",
                             marginTop: 2,
                           }}
@@ -3061,7 +3062,7 @@ export default function ProcedureDetailScreen() {
                         <Text
                           style={{
                             fontSize: 12,
-                            color: "#558B2F",
+                            color: THEME.colors.success,
                             marginTop: 2,
                           }}
                         >
@@ -3071,7 +3072,7 @@ export default function ProcedureDetailScreen() {
                           <Text
                             style={{
                               fontSize: 12,
-                              color: "#37474F",
+                              color: THEME.colors.textBody,
                               marginTop: 4,
                               fontStyle: "italic",
                             }}
@@ -3085,7 +3086,7 @@ export default function ProcedureDetailScreen() {
                   <Text
                     style={{
                       fontSize: 12,
-                      color: "#7CB342",
+                      color: THEME.colors.success,
                       marginTop: 10,
                       fontStyle: "italic",
                     }}
@@ -3108,14 +3109,14 @@ export default function ProcedureDetailScreen() {
             {procedure.case_origin === "existing_implants" && (
               <View
                 style={{
-                  backgroundColor: "#FFF",
+                  backgroundColor: THEME.colors.surface,
                   borderRadius: 12,
                   padding: 14,
                   marginBottom: 12,
                   borderLeftWidth: 4,
-                  borderLeftColor: "#0277BD",
+                  borderLeftColor: THEME.colors.primary,
                   borderWidth: 1,
-                  borderColor: "#ECEFF1",
+                  borderColor: THEME.colors.borderLight,
                 }}
                 testID="existing-implants-block"
               >
@@ -3128,8 +3129,8 @@ export default function ProcedureDetailScreen() {
                       flexDirection: "row",
                       alignItems: "center",
                       gap: 8,
-                      backgroundColor: "#E3F2FD",
-                      borderColor: "#90CAF9",
+                      backgroundColor: THEME.colors.primaryLight,
+                      borderColor: THEME.colors.primaryMuted,
                       borderWidth: 1.5,
                       paddingHorizontal: 16,
                       paddingVertical: 8,
@@ -3139,13 +3140,13 @@ export default function ProcedureDetailScreen() {
                     <Ionicons
                       name="archive-outline"
                       size={18}
-                      color="#0D47A1"
+                      color={THEME.colors.primaryDark}
                     />
                     <Text
                       style={{
                         fontSize: 14,
                         fontWeight: "800",
-                        color: "#0D47A1",
+                        color: THEME.colors.primaryDark,
                         letterSpacing: 0.3,
                       }}
                     >
@@ -3160,10 +3161,10 @@ export default function ProcedureDetailScreen() {
                     <View
                       key={idx}
                       style={{
-                        backgroundColor: "#F8FBFF",
+                        backgroundColor: THEME.colors.surfaceSubtle,
                         borderRadius: 8,
                         borderWidth: 1,
-                        borderColor: "#BBDEFB",
+                        borderColor: THEME.colors.primaryBorder,
                         padding: 10,
                         marginBottom: 8,
                       }}
@@ -3179,7 +3180,7 @@ export default function ProcedureDetailScreen() {
                       >
                         <View
                           style={{
-                            backgroundColor: "#0277BD",
+                            backgroundColor: THEME.colors.primary,
                             paddingHorizontal: 10,
                             paddingVertical: 4,
                             borderRadius: 6,
@@ -3187,7 +3188,7 @@ export default function ProcedureDetailScreen() {
                         >
                           <Text
                             style={{
-                              color: "#FFF",
+                              color: THEME.colors.textInverse,
                               fontWeight: "800",
                               fontSize: 12,
                             }}
@@ -3198,8 +3199,8 @@ export default function ProcedureDetailScreen() {
                         {row.system_unknown ? (
                           <View
                             style={{
-                              backgroundColor: "#FFF8E1",
-                              borderColor: "#FFE082",
+                              backgroundColor: THEME.colors.goldLight,
+                              borderColor: THEME.colors.goldBorder,
                               borderWidth: 1,
                               paddingHorizontal: 8,
                               paddingVertical: 4,
@@ -3209,7 +3210,7 @@ export default function ProcedureDetailScreen() {
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: "#F57C00",
+                                color: THEME.colors.warning,
                                 fontWeight: "700",
                               }}
                             >
@@ -3220,7 +3221,7 @@ export default function ProcedureDetailScreen() {
                           <Text
                             style={{
                               fontSize: 13,
-                              color: "#01579B",
+                              color: THEME.colors.primaryDark,
                               fontWeight: "700",
                               flex: 1,
                             }}
@@ -3242,7 +3243,7 @@ export default function ProcedureDetailScreen() {
                           }}
                         >
                           {row.connection_type && (
-                            <Text style={{ fontSize: 12, color: "#37474F" }}>
+                            <Text style={{ fontSize: 12, color: THEME.colors.textBody }}>
                               Conn:{" "}
                               <Text style={{ fontWeight: "700" }}>
                                 {row.connection_type}
@@ -3250,7 +3251,7 @@ export default function ProcedureDetailScreen() {
                             </Text>
                           )}
                           {row.platform && (
-                            <Text style={{ fontSize: 12, color: "#37474F" }}>
+                            <Text style={{ fontSize: 12, color: THEME.colors.textBody }}>
                               Platform:{" "}
                               <Text style={{ fontWeight: "700" }}>
                                 {row.platform}
@@ -3258,7 +3259,7 @@ export default function ProcedureDetailScreen() {
                             </Text>
                           )}
                           {row.diameter_mm != null && (
-                            <Text style={{ fontSize: 12, color: "#37474F" }}>
+                            <Text style={{ fontSize: 12, color: THEME.colors.textBody }}>
                               Ø:{" "}
                               <Text style={{ fontWeight: "700" }}>
                                 {row.diameter_mm} mm
@@ -3266,7 +3267,7 @@ export default function ProcedureDetailScreen() {
                             </Text>
                           )}
                           {row.length_mm != null && (
-                            <Text style={{ fontSize: 12, color: "#37474F" }}>
+                            <Text style={{ fontSize: 12, color: THEME.colors.textBody }}>
                               L:{" "}
                               <Text style={{ fontWeight: "700" }}>
                                 {row.length_mm} mm
@@ -3274,7 +3275,7 @@ export default function ProcedureDetailScreen() {
                             </Text>
                           )}
                           {row.gingival_height_mm != null && (
-                            <Text style={{ fontSize: 12, color: "#37474F" }}>
+                            <Text style={{ fontSize: 12, color: THEME.colors.textBody }}>
                               GH:{" "}
                               <Text style={{ fontWeight: "700" }}>
                                 {row.gingival_height_mm} mm
@@ -3289,7 +3290,7 @@ export default function ProcedureDetailScreen() {
                         <Text
                           style={{
                             fontSize: 12,
-                            color: "#607D8B",
+                            color: THEME.colors.textMuted,
                             lineHeight: 17,
                           }}
                         >
@@ -3317,7 +3318,7 @@ export default function ProcedureDetailScreen() {
                         <Text
                           style={{
                             fontSize: 12,
-                            color: "#37474F",
+                            color: THEME.colors.textBody,
                             marginTop: 4,
                             fontStyle: "italic",
                           }}
@@ -3347,7 +3348,7 @@ export default function ProcedureDetailScreen() {
                   ))
                 ) : (
                   <Text
-                    style={{ fontSize: 12, color: "#999", fontStyle: "italic" }}
+                    style={{ fontSize: 12, color: THEME.colors.textMuted, fontStyle: "italic" }}
                   >
                     No implants captured.
                   </Text>
@@ -3379,7 +3380,7 @@ export default function ProcedureDetailScreen() {
                         marginTop: 8,
                         paddingTop: 12,
                         borderTopWidth: 1,
-                        borderTopColor: "#ECEFF1",
+                        borderTopColor: THEME.colors.borderLight,
                       }}
                       testID="prosthesis-history-block"
                     >
@@ -3387,7 +3388,7 @@ export default function ProcedureDetailScreen() {
                         style={{
                           fontSize: 13,
                           fontWeight: "800",
-                          color: "#0277BD",
+                          color: THEME.colors.primary,
                           marginBottom: 6,
                         }}
                       >
@@ -3402,7 +3403,7 @@ export default function ProcedureDetailScreen() {
                         }}
                       >
                         {procedure.prosthesis_history.prosthesis_type && (
-                          <Text style={{ fontSize: 12, color: "#37474F" }}>
+                          <Text style={{ fontSize: 12, color: THEME.colors.textBody }}>
                             Type:{" "}
                             <Text style={{ fontWeight: "700" }}>
                               {procedure.prosthesis_history.prosthesis_type}
@@ -3410,7 +3411,7 @@ export default function ProcedureDetailScreen() {
                           </Text>
                         )}
                         {procedure.prosthesis_history.material && (
-                          <Text style={{ fontSize: 12, color: "#37474F" }}>
+                          <Text style={{ fontSize: 12, color: THEME.colors.textBody }}>
                             Material:{" "}
                             <Text style={{ fontWeight: "700" }}>
                               {procedure.prosthesis_history.material}
@@ -3418,7 +3419,7 @@ export default function ProcedureDetailScreen() {
                           </Text>
                         )}
                         {procedure.prosthesis_history.placement_date && (
-                          <Text style={{ fontSize: 12, color: "#37474F" }}>
+                          <Text style={{ fontSize: 12, color: THEME.colors.textBody }}>
                             Placed:{" "}
                             <Text style={{ fontWeight: "700" }}>
                               {procedure.prosthesis_history.placement_date}
@@ -3426,7 +3427,7 @@ export default function ProcedureDetailScreen() {
                           </Text>
                         )}
                         {procedure.prosthesis_history.lab_name && (
-                          <Text style={{ fontSize: 12, color: "#37474F" }}>
+                          <Text style={{ fontSize: 12, color: THEME.colors.textBody }}>
                             Lab:{" "}
                             <Text style={{ fontWeight: "700" }}>
                               {procedure.prosthesis_history.lab_name}
@@ -3438,10 +3439,10 @@ export default function ProcedureDetailScreen() {
                       {procedure.prosthesis_history.failed && (
                         <View
                           style={{
-                            backgroundColor: "#FFF8F8",
+                            backgroundColor: THEME.colors.surfaceSubtle,
                             borderRadius: 8,
                             borderWidth: 1,
-                            borderColor: "#FFCDD2",
+                            borderColor: THEME.colors.dangerBorder,
                             padding: 10,
                           }}
                           testID="failure-analysis-block"
@@ -3457,13 +3458,13 @@ export default function ProcedureDetailScreen() {
                             <Ionicons
                               name="warning"
                               size={16}
-                              color="#C62828"
+                              color={THEME.colors.danger}
                             />
                             <Text
                               style={{
                                 fontSize: 13,
                                 fontWeight: "800",
-                                color: "#C62828",
+                                color: THEME.colors.danger,
                                 letterSpacing: 0.3,
                               }}
                             >
@@ -3488,7 +3489,7 @@ export default function ProcedureDetailScreen() {
                                     <View
                                       key={c}
                                       style={{
-                                        backgroundColor: "#C62828",
+                                        backgroundColor: THEME.colors.danger,
                                         paddingHorizontal: 10,
                                         paddingVertical: 4,
                                         borderRadius: 999,
@@ -3496,7 +3497,7 @@ export default function ProcedureDetailScreen() {
                                     >
                                       <Text
                                         style={{
-                                          color: "#FFF",
+                                          color: THEME.colors.textInverse,
                                           fontSize: 12,
                                           fontWeight: "700",
                                         }}
@@ -3518,7 +3519,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 12,
                                     fontWeight: "700",
-                                    color: "#5D4037",
+                                    color: THEME.colors.brown,
                                     marginBottom: 3,
                                   }}
                                 >
@@ -3536,9 +3537,9 @@ export default function ProcedureDetailScreen() {
                                       <View
                                         key={m}
                                         style={{
-                                          backgroundColor: "#FFE0E0",
+                                          backgroundColor: THEME.colors.dangerLight,
                                           borderWidth: 1,
-                                          borderColor: "#FFCDD2",
+                                          borderColor: THEME.colors.dangerBorder,
                                           paddingHorizontal: 8,
                                           paddingVertical: 3,
                                           borderRadius: 6,
@@ -3546,7 +3547,7 @@ export default function ProcedureDetailScreen() {
                                       >
                                         <Text
                                           style={{
-                                            color: "#B71C1C",
+                                            color: THEME.colors.dangerDark,
                                             fontSize: 12,
                                             fontWeight: "600",
                                           }}
@@ -3569,7 +3570,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 12,
                                     fontWeight: "700",
-                                    color: "#5D4037",
+                                    color: THEME.colors.brown,
                                     marginBottom: 3,
                                   }}
                                 >
@@ -3587,9 +3588,9 @@ export default function ProcedureDetailScreen() {
                                       <View
                                         key={c}
                                         style={{
-                                          backgroundColor: "#FFF3E0",
+                                          backgroundColor: THEME.colors.warningLight,
                                           borderWidth: 1,
-                                          borderColor: "#FFE0B2",
+                                          borderColor: THEME.colors.warningBorder,
                                           paddingHorizontal: 8,
                                           paddingVertical: 3,
                                           borderRadius: 6,
@@ -3597,7 +3598,7 @@ export default function ProcedureDetailScreen() {
                                       >
                                         <Text
                                           style={{
-                                            color: "#E65100",
+                                            color: THEME.colors.warning,
                                             fontSize: 12,
                                             fontWeight: "600",
                                           }}
@@ -3614,7 +3615,7 @@ export default function ProcedureDetailScreen() {
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: "#3E2723",
+                                color: THEME.colors.text,
                                 marginTop: 6,
                                 fontStyle: "italic",
                                 lineHeight: 18,
@@ -3644,7 +3645,7 @@ export default function ProcedureDetailScreen() {
                                         flexDirection: "row",
                                         alignItems: "center",
                                         gap: 4,
-                                        backgroundColor: "#E1F5FE",
+                                        backgroundColor: THEME.colors.primaryLight,
                                         paddingHorizontal: 8,
                                         paddingVertical: 5,
                                         borderRadius: 999,
@@ -3653,12 +3654,12 @@ export default function ProcedureDetailScreen() {
                                       <Ionicons
                                         name="image"
                                         size={12}
-                                        color="#0277BD"
+                                        color={THEME.colors.primary}
                                       />
                                       <Text
                                         style={{
                                           fontSize: 12,
-                                          color: "#0277BD",
+                                          color: THEME.colors.primary,
                                           fontWeight: "700",
                                         }}
                                       >
@@ -3740,7 +3741,7 @@ export default function ProcedureDetailScreen() {
                       testID="treatment-duration-pill"
                       data-testid="treatment-duration-pill"
                     >
-                      <Ionicons name="time-outline" size={12} color="#1565C0" />
+                      <Ionicons name="time-outline" size={12} color={THEME.colors.primary} />
                       <Text style={styles.durationPillText}>
                         Total: {label}
                       </Text>
@@ -3878,7 +3879,7 @@ export default function ProcedureDetailScreen() {
                         ]}
                       >
                         {step.done ? (
-                          <Ionicons name="checkmark" size={14} color="#FFF" />
+                          <Ionicons name="checkmark" size={14} color={THEME.colors.textInverse} />
                         ) : step.active ? (
                           <View style={styles.timelinePulse} />
                         ) : (
@@ -3965,7 +3966,7 @@ export default function ProcedureDetailScreen() {
                   <Ionicons
                     name="hourglass-outline"
                     size={14}
-                    color="#546E7A"
+                    color={THEME.colors.textSecondary}
                   />
                   <Text style={styles.awaitingText}>{msg}</Text>
                 </View>
@@ -3996,8 +3997,8 @@ export default function ProcedureDetailScreen() {
               const m = absMin % 60;
               const remaining = h > 0 ? `${h}h ${m}m` : `${m}m`;
               const urgent = absMin <= 30;
-              const bgColor = urgent ? "#FFEBEE" : "#FFF3E0";
-              const accent = urgent ? "#C62828" : "#E65100";
+              const bgColor = urgent ? THEME.colors.dangerLight : THEME.colors.warningLight;
+              const accent = urgent ? THEME.colors.danger : THEME.colors.warning;
               return (
                 <View
                   style={{
@@ -4064,7 +4065,7 @@ export default function ProcedureDetailScreen() {
                       marginBottom: 6,
                     }}
                   >
-                    <Ionicons name="alert-circle" size={18} color="#E65100" />
+                    <Ionicons name="alert-circle" size={18} color={THEME.colors.warning} />
                     <Text style={styles.phase2EditBannerTitle}>
                       {pending.requested_by_name || "Student"} requested Phase 2
                       edit
@@ -4080,7 +4081,7 @@ export default function ProcedureDetailScreen() {
                     onPress={() => setShowPhase2EditModal(true)}
                     testID="phase2-edit-open-modal-btn"
                   >
-                    <Ionicons name="create-outline" size={16} color="#FFF" />
+                    <Ionicons name="create-outline" size={16} color={THEME.colors.textInverse} />
                     <Text style={styles.phase2EditResolveText}>Edit Now</Text>
                   </TouchableOpacity>
                 </View>
@@ -4162,7 +4163,7 @@ export default function ProcedureDetailScreen() {
                       <Ionicons
                         name="document-text-outline"
                         size={16}
-                        color="#FFF"
+                        color={THEME.colors.textInverse}
                       />
                       <Text style={styles.consentActionBtnTextSecondary}>
                         View Patient Consent Form
@@ -4218,7 +4219,7 @@ export default function ProcedureDetailScreen() {
                       <Ionicons
                         name="hourglass-outline"
                         size={14}
-                        color="#546E7A"
+                        color={THEME.colors.textSecondary}
                       />
                       <Text style={styles.awaitingText}>
                         Awaiting Student/Nurse to upload the patient consent
@@ -4246,7 +4247,7 @@ export default function ProcedureDetailScreen() {
                       testID="consent-upload-btn"
                     >
                       {uploadingConsent ? (
-                        <ActivityIndicator color="#FFF" size="small" />
+                        <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                       ) : (
                         <>
                           <Ionicons
@@ -4256,7 +4257,7 @@ export default function ProcedureDetailScreen() {
                                 : "cloud-upload-outline"
                             }
                             size={16}
-                            color="#FFF"
+                            color={THEME.colors.textInverse}
                           />
                           <Text style={styles.consentActionBtnText}>
                             {consentUploaded
@@ -4279,7 +4280,7 @@ export default function ProcedureDetailScreen() {
                       activeOpacity={0.85}
                       testID="consent-esign-btn"
                     >
-                      <Ionicons name="finger-print" size={16} color="#FFF" />
+                      <Ionicons name="finger-print" size={16} color={THEME.colors.textInverse} />
                       <Text style={styles.consentActionBtnText}>
                         {consentUploaded
                           ? "Re-sign on this device"
@@ -4324,7 +4325,7 @@ export default function ProcedureDetailScreen() {
                       <Ionicons
                         name="document-text-outline"
                         size={16}
-                        color="#FFF"
+                        color={THEME.colors.textInverse}
                       />
                       <Text style={styles.consentActionBtnTextSecondary}>
                         View Patient Consent Form
@@ -4344,7 +4345,7 @@ export default function ProcedureDetailScreen() {
                       activeOpacity={0.85}
                       testID="incharge-edit-consent-btn"
                     >
-                      <Ionicons name="create-outline" size={16} color="#FFF" />
+                      <Ionicons name="create-outline" size={16} color={THEME.colors.textInverse} />
                       <Text style={styles.consentActionBtnText}>
                         Edit Patient Consent Form
                       </Text>
@@ -4362,7 +4363,7 @@ export default function ProcedureDetailScreen() {
                   style={[styles.consentActionRow, { flexDirection: "column", alignItems: "stretch", gap: 6 }]}
                   testID="additional-consents-row"
                 >
-                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#37474F" }}>
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: THEME.colors.textBody }}>
                     Consent for added implant{procedure.additional_consent_forms.length > 1 ? "s" : ""}
                   </Text>
                   {procedure.additional_consent_forms.map((c: any, i: number) => (
@@ -4379,7 +4380,7 @@ export default function ProcedureDetailScreen() {
                       }}
                       testID={`additional-consent-${i}`}
                     >
-                      <Ionicons name="document-text-outline" size={16} color="#FFF" />
+                      <Ionicons name="document-text-outline" size={16} color={THEME.colors.textInverse} />
                       <Text style={styles.consentActionBtnTextSecondary}>
                         Site {c.tooth_number}
                         {c.esigned ? " · e-signed" : ""} · {String(c.uploaded_at || c.attached_at || "").slice(0, 10)}
@@ -4428,8 +4429,8 @@ export default function ProcedureDetailScreen() {
                               ? procedure.supervisor_stage2_surgical_approved
                               : procedure.supervisor_stage2_prosthetic_approved
                       )
-                        ? "#4CAF50"
-                        : "#FFA500"
+                        ? THEME.colors.success
+                        : THEME.colors.gold
                     }
                   />
                   <Text style={styles.approvalText}>
@@ -4473,8 +4474,8 @@ export default function ProcedureDetailScreen() {
                               ? procedure.implant_incharge_stage2_surgical_approved
                               : procedure.implant_incharge_stage2_prosthetic_approved
                       )
-                        ? "#4CAF50"
-                        : "#FFA500"
+                        ? THEME.colors.success
+                        : THEME.colors.gold
                     }
                   />
                   <Text style={styles.approvalText}>
@@ -4508,10 +4509,10 @@ export default function ProcedureDetailScreen() {
                 style={{
                   margin: 16,
                   padding: 16,
-                  backgroundColor: "#FFEBEE",
+                  backgroundColor: THEME.colors.dangerLight,
                   borderRadius: 12,
                   borderWidth: 2,
-                  borderColor: "#D32F2F",
+                  borderColor: THEME.colors.danger,
                 }}
                 data-testid="permanent-rejection-banner"
               >
@@ -4523,19 +4524,19 @@ export default function ProcedureDetailScreen() {
                     marginBottom: 8,
                   }}
                 >
-                  <Ionicons name="ban" size={22} color="#D32F2F" />
+                  <Ionicons name="ban" size={22} color={THEME.colors.danger} />
                   <Text
                     style={{
                       fontSize: 16,
                       fontWeight: "700",
-                      color: "#B71C1C",
+                      color: THEME.colors.dangerDark,
                     }}
                   >
                     Permanently Rejected
                   </Text>
                 </View>
                 <Text
-                  style={{ fontSize: 13, color: "#C62828", marginBottom: 6 }}
+                  style={{ fontSize: 13, color: THEME.colors.danger, marginBottom: 6 }}
                 >
                   Phase {procedure.rejected_phase?.replace("phase", "") || "?"}{" "}
                   was permanently rejected by{" "}
@@ -4548,17 +4549,17 @@ export default function ProcedureDetailScreen() {
                 </Text>
                 <View
                   style={{
-                    backgroundColor: "#FFF",
+                    backgroundColor: THEME.colors.surface,
                     padding: 10,
                     borderRadius: 8,
                   }}
                 >
                   <Text
-                    style={{ fontSize: 12, color: "#666", fontWeight: "600" }}
+                    style={{ fontSize: 12, color: THEME.colors.textSecondary, fontWeight: "600" }}
                   >
                     Reason:
                   </Text>
-                  <Text style={{ fontSize: 13, color: "#333", marginTop: 2 }}>
+                  <Text style={{ fontSize: 13, color: THEME.colors.text, marginTop: 2 }}>
                     {procedure.rejection_reason ||
                       procedure.phase2_rejection_reason ||
                       procedure.stage2_surgical_rejection_reason ||
@@ -4569,7 +4570,7 @@ export default function ProcedureDetailScreen() {
                 <Text
                   style={{
                     fontSize: 12,
-                    color: "#999",
+                    color: THEME.colors.textMuted,
                     marginTop: 8,
                     fontStyle: "italic",
                   }}
@@ -4618,10 +4619,10 @@ export default function ProcedureDetailScreen() {
                     style={{
                       margin: 16,
                       padding: 16,
-                      backgroundColor: "#FFF3E0",
+                      backgroundColor: THEME.colors.warningLight,
                       borderRadius: 12,
                       borderWidth: 2,
-                      borderColor: "#F57C00",
+                      borderColor: THEME.colors.warningBorder,
                     }}
                     data-testid="reconsider-rejection-banner"
                   >
@@ -4633,12 +4634,12 @@ export default function ProcedureDetailScreen() {
                         marginBottom: 8,
                       }}
                     >
-                      <Ionicons name="refresh" size={22} color="#E65100" />
+                      <Ionicons name="refresh" size={22} color={THEME.colors.warning} />
                       <Text
                         style={{
                           fontSize: 16,
                           fontWeight: "700",
-                          color: "#E65100",
+                          color: THEME.colors.warning,
                         }}
                       >
                         Revision Requested
@@ -4647,7 +4648,7 @@ export default function ProcedureDetailScreen() {
                     <Text
                       style={{
                         fontSize: 13,
-                        color: "#BF360C",
+                        color: THEME.colors.warning,
                         marginBottom: 6,
                       }}
                     >
@@ -4656,7 +4657,7 @@ export default function ProcedureDetailScreen() {
                     </Text>
                     <View
                       style={{
-                        backgroundColor: "#FFF",
+                        backgroundColor: THEME.colors.surface,
                         padding: 10,
                         borderRadius: 8,
                       }}
@@ -4664,19 +4665,19 @@ export default function ProcedureDetailScreen() {
                       <Text
                         style={{
                           fontSize: 12,
-                          color: "#666",
+                          color: THEME.colors.textSecondary,
                           fontWeight: "600",
                         }}
                       >
                         Feedback:
                       </Text>
                       <Text
-                        style={{ fontSize: 13, color: "#333", marginTop: 2 }}
+                        style={{ fontSize: 13, color: THEME.colors.text, marginTop: 2 }}
                       >
                         {reason || "No reason provided"}
                       </Text>
                     </View>
-                    <Text style={{ fontSize: 12, color: "#888", marginTop: 8 }}>
+                    <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 8 }}>
                       Please make the required changes and resubmit this phase
                       for approval.
                     </Text>
@@ -4706,7 +4707,7 @@ export default function ProcedureDetailScreen() {
                       <Ionicons
                         name="checkmark-circle"
                         size={24}
-                        color="#FFF"
+                        color={THEME.colors.textInverse}
                       />
                       <View style={styles.phase2ButtonTextContainer}>
                         <Text style={styles.phase2ButtonTitle}>
@@ -4716,7 +4717,7 @@ export default function ProcedureDetailScreen() {
                           Tap to complete Phase 2 - Implant Surgery
                         </Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={24} color="#FFF" />
+                      <Ionicons name="chevron-forward" size={24} color={THEME.colors.textInverse} />
                     </TouchableOpacity>
                     {user?.role !== "nurse" &&
                       procedure.instruments_autoclaved?.marked && (
@@ -4728,7 +4729,7 @@ export default function ProcedureDetailScreen() {
                             <Ionicons
                               name="shield-checkmark"
                               size={16}
-                              color="#FFF"
+                              color={THEME.colors.textInverse}
                             />
                           </View>
                           <View style={styles.autoclaveBadgeTextWrap}>
@@ -4757,8 +4758,8 @@ export default function ProcedureDetailScreen() {
                       styles.phase2Button,
                       {
                         backgroundColor: uploadingConsent
-                          ? "#90CAF9"
-                          : "#1565C0",
+                          ? THEME.colors.primaryMuted
+                          : THEME.colors.primary,
                       },
                     ]}
                     onPress={uploadConsentForProcedure}
@@ -4766,9 +4767,9 @@ export default function ProcedureDetailScreen() {
                     data-testid="upload-consent-phase2-btn"
                   >
                     {uploadingConsent ? (
-                      <ActivityIndicator size="small" color="#FFF" />
+                      <ActivityIndicator size="small" color={THEME.colors.textInverse} />
                     ) : (
-                      <Ionicons name="cloud-upload" size={22} color="#FFF" />
+                      <Ionicons name="cloud-upload" size={22} color={THEME.colors.textInverse} />
                     )}
                     <View style={styles.phase2ButtonTextContainer}>
                       <Text
@@ -4787,7 +4788,7 @@ export default function ProcedureDetailScreen() {
                       </Text>
                     </View>
                     {!uploadingConsent && (
-                      <Ionicons name="chevron-forward" size={22} color="#FFF" />
+                      <Ionicons name="chevron-forward" size={22} color={THEME.colors.textInverse} />
                     )}
                   </TouchableOpacity>
                 )}
@@ -4812,7 +4813,7 @@ export default function ProcedureDetailScreen() {
                     <TouchableOpacity accessibilityRole="button"
                       style={[
                         styles.phase2Button,
-                        { backgroundColor: "#1565C0" },
+                        { backgroundColor: THEME.colors.primary },
                       ]}
                       onPress={() =>
                         router.push(
@@ -4822,7 +4823,7 @@ export default function ProcedureDetailScreen() {
                       data-testid="survival-review-cta"
                       testID="survival-review-cta"
                     >
-                      <Ionicons name="pulse" size={24} color="#FFF" />
+                      <Ionicons name="pulse" size={24} color={THEME.colors.textInverse} />
                       <View style={styles.phase2ButtonTextContainer}>
                         <Text style={styles.phase2ButtonTitle}>
                           IMPLANT SURVIVAL REVIEW
@@ -4833,13 +4834,13 @@ export default function ProcedureDetailScreen() {
                             : "Continue to Phase 3"}
                         </Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={24} color="#FFF" />
+                      <Ionicons name="chevron-forward" size={24} color={THEME.colors.textInverse} />
                     </TouchableOpacity>
                     {!hasImplants && (
                       <TouchableOpacity accessibilityRole="button"
                         style={[
                           styles.phase2Button,
-                          { backgroundColor: "#2196F3", marginTop: 8 },
+                          { backgroundColor: THEME.colors.primary, marginTop: 8 },
                         ]}
                         onPress={() =>
                           router.push(
@@ -4849,7 +4850,7 @@ export default function ProcedureDetailScreen() {
                         data-testid="stage2-surgical-btn"
                         testID="stage2-surgical-btn"
                       >
-                        <Ionicons name="medkit" size={24} color="#FFF" />
+                        <Ionicons name="medkit" size={24} color={THEME.colors.textInverse} />
                         <View style={styles.phase2ButtonTextContainer}>
                           <Text style={styles.phase2ButtonTitle}>
                             {procedure.case_origin === "existing_implants"
@@ -4863,7 +4864,7 @@ export default function ProcedureDetailScreen() {
                         <Ionicons
                           name="chevron-forward"
                           size={24}
-                          color="#FFF"
+                          color={THEME.colors.textInverse}
                         />
                       </TouchableOpacity>
                     )}
@@ -4875,13 +4876,13 @@ export default function ProcedureDetailScreen() {
             {canSubmitStage2Prosthetic() && (
               <View style={styles.phase2ButtonContainer}>
                 <TouchableOpacity accessibilityRole="button"
-                  style={[styles.phase2Button, { backgroundColor: "#6A1B9A" }]}
+                  style={[styles.phase2Button, { backgroundColor: THEME.colors.purple }]}
                   onPress={() =>
                     router.push(`/procedures/submit-stage2-prosthetic/${id}`)
                   }
                   data-testid="stage2-prosthetic-btn"
                 >
-                  <Ionicons name="construct" size={24} color="#FFF" />
+                  <Ionicons name="construct" size={24} color={THEME.colors.textInverse} />
                   <View style={styles.phase2ButtonTextContainer}>
                     {/* iter-229: an existing-implant case can reach this card
                     two ways:
@@ -4912,7 +4913,7 @@ export default function ProcedureDetailScreen() {
                       </>
                     )}
                   </View>
-                  <Ionicons name="chevron-forward" size={24} color="#FFF" />
+                  <Ionicons name="chevron-forward" size={24} color={THEME.colors.textInverse} />
                 </TouchableOpacity>
               </View>
             )}
@@ -4921,13 +4922,13 @@ export default function ProcedureDetailScreen() {
             {canSubmitPhase4Step2() && (
               <View style={styles.phase2ButtonContainer}>
                 <TouchableOpacity accessibilityRole="button"
-                  style={[styles.phase2Button, { backgroundColor: "#1B5E20" }]}
+                  style={[styles.phase2Button, { backgroundColor: THEME.colors.successDark }]}
                   onPress={() =>
                     router.push(`/procedures/submit-phase4-step2/${id}`)
                   }
                   data-testid="phase4-step2-btn"
                 >
-                  <Ionicons name="trophy" size={24} color="#FFF" />
+                  <Ionicons name="trophy" size={24} color={THEME.colors.textInverse} />
                   <View style={styles.phase2ButtonTextContainer}>
                     <Text style={styles.phase2ButtonTitle}>
                       PHASE 4 STEP 1 APPROVED
@@ -4936,7 +4937,7 @@ export default function ProcedureDetailScreen() {
                       Tap to complete Step 2 - Trial & Prosthesis Delivery
                     </Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={24} color="#FFF" />
+                  <Ionicons name="chevron-forward" size={24} color={THEME.colors.textInverse} />
                 </TouchableOpacity>
               </View>
             )}
@@ -4983,7 +4984,7 @@ export default function ProcedureDetailScreen() {
                       style={{
                         fontSize: 12,
                         fontWeight: "700",
-                        color: "#64748B",
+                        color: THEME.colors.textMuted,
                         letterSpacing: 0.6,
                         textTransform: "uppercase",
                       }}
@@ -4992,19 +4993,19 @@ export default function ProcedureDetailScreen() {
                     </Text>
                     <View
                       style={{
-                        backgroundColor: "#F1F5F9",
+                        backgroundColor: THEME.colors.background,
                         paddingHorizontal: 7,
                         paddingVertical: 2,
                         borderRadius: 6,
                         borderWidth: 1,
-                        borderColor: "#E2E8F0",
+                        borderColor: THEME.colors.border,
                       }}
                     >
                       <Text
                         style={{
                           fontSize: 12,
                           fontWeight: "600",
-                          color: "#475569",
+                          color: THEME.colors.textBody,
                         }}
                       >
                         {openCount}/4 Open
@@ -5021,9 +5022,9 @@ export default function ProcedureDetailScreen() {
                       paddingHorizontal: 10,
                       paddingVertical: 5,
                       borderRadius: 8,
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: THEME.colors.surface,
                       borderWidth: 1,
-                      borderColor: "#E2E8F0",
+                      borderColor: THEME.colors.border,
                     }}
                     accessibilityLabel={
                       anyExpanded ? "Collapse all phases" : "Expand all phases"
@@ -5032,13 +5033,13 @@ export default function ProcedureDetailScreen() {
                     <Ionicons
                       name={anyExpanded ? "contract-outline" : "expand-outline"}
                       size={13}
-                      color="#64748B"
+                      color={THEME.colors.textMuted}
                     />
                     <Text
                       style={{
                         fontSize: 12,
                         fontWeight: "600",
-                        color: "#475569",
+                        color: THEME.colors.textBody,
                       }}
                     >
                       {anyExpanded ? "Collapse All" : "Expand All"}
@@ -5061,7 +5062,7 @@ export default function ProcedureDetailScreen() {
                     style={{
                       flexDirection: "row",
                       alignItems: "center",
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: THEME.colors.surface,
                       paddingVertical: 12,
                       paddingHorizontal: 16,
                       marginHorizontal: 12,
@@ -5069,10 +5070,10 @@ export default function ProcedureDetailScreen() {
                       marginBottom: isOpen ? 8 : 10,
                       borderRadius: 14,
                       borderWidth: 1,
-                      borderColor: "#E2E8F0",
+                      borderColor: THEME.colors.border,
                       borderLeftWidth: 4,
-                      borderLeftColor: "#2563EB",
-                      shadowColor: "#000",
+                      borderLeftColor: THEME.colors.primary,
+                      shadowColor: THEME.colors.black,
                       shadowOffset: { width: 0, height: 1 },
                       shadowOpacity: 0.04,
                       shadowRadius: 3,
@@ -5086,7 +5087,7 @@ export default function ProcedureDetailScreen() {
                         width: 34,
                         height: 34,
                         borderRadius: 8,
-                        backgroundColor: "#EFF6FF",
+                        backgroundColor: THEME.colors.primarySubtle,
                         alignItems: "center",
                         justifyContent: "center",
                         marginRight: 12,
@@ -5095,7 +5096,7 @@ export default function ProcedureDetailScreen() {
                       <Ionicons
                         name="document-text-outline"
                         size={18}
-                        color="#2563EB"
+                        color={THEME.colors.primary}
                       />
                     </View>
                     <View style={{ flex: 1 }}>
@@ -5103,7 +5104,7 @@ export default function ProcedureDetailScreen() {
                         style={{
                           fontSize: 14.5,
                           fontWeight: "700",
-                          color: "#0F172A",
+                          color: THEME.colors.text,
                           letterSpacing: 0.2,
                         }}
                         numberOfLines={1}
@@ -5113,7 +5114,7 @@ export default function ProcedureDetailScreen() {
                         Phase 1 — Diagnosis & Planning
                       </Text>
                       <Text
-                        style={{ fontSize: 12, color: "#64748B", marginTop: 2 }}
+                        style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 }}
                         numberOfLines={1}
                       >
                         {procedure.patient_name || "Patient Plan"}
@@ -5144,7 +5145,7 @@ export default function ProcedureDetailScreen() {
                     <Ionicons
                       name={isOpen ? "chevron-up" : "chevron-down"}
                       size={18}
-                      color="#64748B"
+                      color={THEME.colors.textMuted}
                     />
                   </TouchableOpacity>
 
@@ -5253,10 +5254,10 @@ export default function ProcedureDetailScreen() {
                           <>
                             <View
                               style={{
-                                backgroundColor: "#F8FAFC",
+                                backgroundColor: THEME.colors.surfaceSubtle,
                                 borderRadius: 12,
                                 borderWidth: 1,
-                                borderColor: "#E2E8F0",
+                                borderColor: THEME.colors.border,
                                 padding: 12,
                                 marginBottom: 10,
                               }}
@@ -5265,7 +5266,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   fontSize: 12,
                                   fontWeight: "700",
-                                  color: "#334155",
+                                  color: THEME.colors.textBody,
                                   marginBottom: 6,
                                 }}
                               >
@@ -5297,10 +5298,10 @@ export default function ProcedureDetailScreen() {
                             </View>
                             <View
                               style={{
-                                backgroundColor: "#EFF6FF",
+                                backgroundColor: THEME.colors.primarySubtle,
                                 borderRadius: 12,
                                 borderWidth: 1,
-                                borderColor: "#BFDBFE",
+                                borderColor: THEME.colors.primaryBorder,
                                 padding: 12,
                               }}
                             >
@@ -5308,7 +5309,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   fontSize: 12,
                                   fontWeight: "700",
-                                  color: "#1D4ED8",
+                                  color: THEME.colors.primary,
                                   marginBottom: 6,
                                 }}
                               >
@@ -5507,7 +5508,7 @@ export default function ProcedureDetailScreen() {
                                 <Ionicons
                                   name="calendar-outline"
                                   size={14}
-                                  color="#1565C0"
+                                  color={THEME.colors.primary}
                                 />
                                 <Text style={resStyles.rescheduleTxt}>
                                   Reschedule
@@ -5553,7 +5554,7 @@ export default function ProcedureDetailScreen() {
                                   <Ionicons
                                     name="swap-horizontal"
                                     size={14}
-                                    color="#546E7A"
+                                    color={THEME.colors.textSecondary}
                                   />
                                   <View style={{ flex: 1 }}>
                                     <Text style={resStyles.historyLine}>
@@ -5627,7 +5628,7 @@ export default function ProcedureDetailScreen() {
                                     flexDirection: "row",
                                     alignItems: "center",
                                     gap: 6,
-                                    backgroundColor: "#2E7D32",
+                                    backgroundColor: THEME.colors.success,
                                     paddingHorizontal: 12,
                                     paddingVertical: 7,
                                     borderRadius: 18,
@@ -5649,7 +5650,7 @@ export default function ProcedureDetailScreen() {
                                 >
                                   {preopLoading ? (
                                     <ActivityIndicator
-                                      color="#FFF"
+                                      color={THEME.colors.textInverse}
                                       size="small"
                                     />
                                   ) : (
@@ -5657,11 +5658,11 @@ export default function ProcedureDetailScreen() {
                                       <Ionicons
                                         name="document-text"
                                         size={14}
-                                        color="#FFF"
+                                        color={THEME.colors.textInverse}
                                       />
                                       <Text
                                         style={{
-                                          color: "#FFF",
+                                          color: THEME.colors.textInverse,
                                           fontSize: 12,
                                           fontWeight: "800",
                                           letterSpacing: 0.3,
@@ -5973,7 +5974,7 @@ export default function ProcedureDetailScreen() {
                               styles.section,
                               {
                                 borderLeftWidth: 4,
-                                borderLeftColor: "#1E88E5",
+                                borderLeftColor: THEME.colors.primary,
                               },
                             ]}
                             testID="atrophy-treatment-plan-section"
@@ -5989,14 +5990,14 @@ export default function ProcedureDetailScreen() {
                               <Ionicons
                                 name="layers"
                                 size={20}
-                                color="#0D47A1"
+                                color={THEME.colors.primaryDark}
                               />
                               <Text accessibilityRole="header"
                                 style={[
                                   styles.sectionTitle,
                                   {
                                     marginBottom: 0,
-                                    color: "#0D47A1",
+                                    color: THEME.colors.primaryDark,
                                     fontSize: 17,
                                   },
                                 ]}
@@ -6012,29 +6013,29 @@ export default function ProcedureDetailScreen() {
                                 { bg: string; fg: string; border: string }
                               > = {
                                 CCI: {
-                                  bg: "#E8F5E9",
-                                  fg: "#1B5E20",
-                                  border: "#43A047",
+                                  bg: THEME.colors.successLight,
+                                  fg: THEME.colors.successDark,
+                                  border: THEME.colors.success,
                                 },
                                 CCII: {
-                                  bg: "#E3F2FD",
-                                  fg: "#0D47A1",
-                                  border: "#1E88E5",
+                                  bg: THEME.colors.primaryLight,
+                                  fg: THEME.colors.primaryDark,
+                                  border: THEME.colors.primary,
                                 },
                                 CCIII: {
-                                  bg: "#FFF8E1",
-                                  fg: "#E65100",
-                                  border: "#FB8C00",
+                                  bg: THEME.colors.goldLight,
+                                  fg: THEME.colors.warning,
+                                  border: THEME.colors.warningBorder,
                                 },
                                 CCIV: {
-                                  bg: "#FFEBEE",
-                                  fg: "#B71C1C",
-                                  border: "#E53935",
+                                  bg: THEME.colors.dangerLight,
+                                  fg: THEME.colors.dangerDark,
+                                  border: THEME.colors.danger,
                                 },
                                 CCV: {
-                                  bg: "#FCE4EC",
-                                  fg: "#880E4F",
-                                  border: "#C2185B",
+                                  bg: THEME.colors.pinkLight,
+                                  fg: THEME.colors.pink,
+                                  border: THEME.colors.pink,
                                 },
                               };
                               const p = palette[a.class] || palette.CCI;
@@ -6044,7 +6045,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     marginBottom: 14,
                                     padding: 12,
-                                    backgroundColor: "#FAFCFF",
+                                    backgroundColor: THEME.colors.surfaceSubtle,
                                     borderRadius: 10,
                                   }}
                                   data-testid={`atrophy-detail-${arch}`}
@@ -6062,7 +6063,7 @@ export default function ProcedureDetailScreen() {
                                       style={{
                                         fontSize: 13,
                                         fontWeight: "700",
-                                        color: "#0D47A1",
+                                        color: THEME.colors.primaryDark,
                                         textTransform: "capitalize",
                                       }}
                                     >
@@ -6145,7 +6146,7 @@ export default function ProcedureDetailScreen() {
                                   <Text
                                     style={{
                                       fontSize: 12,
-                                      color: "#5C6BC0",
+                                      color: THEME.colors.primary,
                                       marginBottom: 6,
                                     }}
                                   >
@@ -6163,8 +6164,8 @@ export default function ProcedureDetailScreen() {
                                     a.decision_aid.length > 0 && (
                                       <View
                                         style={{
-                                          backgroundColor: "#F1F8E9",
-                                          borderColor: "#7CB342",
+                                          backgroundColor: THEME.colors.successLight,
+                                          borderColor: THEME.colors.successBorder,
                                           borderLeftWidth: 3,
                                           borderRadius: 8,
                                           padding: 10,
@@ -6183,13 +6184,13 @@ export default function ProcedureDetailScreen() {
                                           <Ionicons
                                             name="bulb-outline"
                                             size={14}
-                                            color="#33691E"
+                                            color={THEME.colors.success}
                                           />
                                           <Text
                                             style={{
                                               fontSize: 12,
                                               fontWeight: "700",
-                                              color: "#33691E",
+                                              color: THEME.colors.success,
                                             }}
                                           >
                                             How to choose between these options
@@ -6204,7 +6205,7 @@ export default function ProcedureDetailScreen() {
                                                 key={i}
                                                 style={{
                                                   fontSize: 12,
-                                                  color: "#33691E",
+                                                  color: THEME.colors.success,
                                                   lineHeight: 17,
                                                   marginBottom:
                                                     i ===
@@ -6239,12 +6240,12 @@ export default function ProcedureDetailScreen() {
                                                 : 10,
                                             paddingTop: i === 0 ? 0 : 10,
                                             borderTopWidth: i === 0 ? 0 : 1,
-                                            borderTopColor: "#E1E7F0",
+                                            borderTopColor: THEME.colors.border,
                                             ...(isRec
                                               ? {
-                                                  backgroundColor: "#F1F8E9",
+                                                  backgroundColor: THEME.colors.successLight,
                                                   borderLeftWidth: 3,
-                                                  borderLeftColor: "#33691E",
+                                                  borderLeftColor: THEME.colors.success,
                                                   borderRadius: 6,
                                                   padding: 8,
                                                   marginLeft: -8,
@@ -6274,7 +6275,7 @@ export default function ProcedureDetailScreen() {
                                             {isRec ? (
                                               <View
                                                 style={{
-                                                  backgroundColor: "#33691E",
+                                                  backgroundColor: THEME.colors.success,
                                                   paddingHorizontal: 8,
                                                   paddingVertical: 2,
                                                   borderRadius: 999,
@@ -6283,7 +6284,7 @@ export default function ProcedureDetailScreen() {
                                                 <Text
                                                   style={{
                                                     fontSize: 12,
-                                                    color: "#FFFFFF",
+                                                    color: THEME.colors.textInverse,
                                                     fontWeight: "800",
                                                   }}
                                                 >
@@ -6296,7 +6297,7 @@ export default function ProcedureDetailScreen() {
                                             <Text
                                               style={{
                                                 fontSize: 12,
-                                                color: "#33691E",
+                                                color: THEME.colors.success,
                                                 marginTop: 4,
                                                 fontStyle: "italic",
                                               }}
@@ -6307,7 +6308,7 @@ export default function ProcedureDetailScreen() {
                                           <Text
                                             style={{
                                               fontSize: 12,
-                                              color: "#37474F",
+                                              color: THEME.colors.textBody,
                                               marginTop: 4,
                                               lineHeight: 17,
                                             }}
@@ -6324,7 +6325,7 @@ export default function ProcedureDetailScreen() {
                                     <Text
                                       style={{
                                         fontSize: 12,
-                                        color: "#455A64",
+                                        color: THEME.colors.textBody,
                                         marginTop: 10,
                                         fontStyle: "italic",
                                       }}
@@ -6336,7 +6337,7 @@ export default function ProcedureDetailScreen() {
                                     <Text
                                       style={{
                                         fontSize: 12,
-                                        color: "#455A64",
+                                        color: THEME.colors.textBody,
                                         marginTop: 4,
                                         fontStyle: "italic",
                                       }}
@@ -6364,7 +6365,7 @@ export default function ProcedureDetailScreen() {
                         <View
                           style={[
                             styles.section,
-                            { borderLeftWidth: 4, borderLeftColor: "#1E88E5" },
+                            { borderLeftWidth: 4, borderLeftColor: THEME.colors.primary },
                           ]}
                           data-testid="clinical-examination-section"
                         >
@@ -6376,11 +6377,11 @@ export default function ProcedureDetailScreen() {
                               marginBottom: 8,
                             }}
                           >
-                            <Ionicons name="search" size={20} color="#1E88E5" />
+                            <Ionicons name="search" size={20} color={THEME.colors.primary} />
                             <Text accessibilityRole="header"
                               style={[
                                 styles.sectionTitle,
-                                { marginBottom: 0, color: "#1565C0" },
+                                { marginBottom: 0, color: THEME.colors.primary },
                               ]}
                             >
                               Clinical Examination
@@ -6393,7 +6394,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   fontSize: 14,
                                   fontWeight: "700",
-                                  color: "#1565C0",
+                                  color: THEME.colors.primary,
                                   marginBottom: 4,
                                 }}
                               >
@@ -6493,7 +6494,7 @@ export default function ProcedureDetailScreen() {
                         <View
                           style={[
                             styles.section,
-                            { borderLeftWidth: 4, borderLeftColor: "#7B1FA2" },
+                            { borderLeftWidth: 4, borderLeftColor: THEME.colors.purple },
                           ]}
                           data-testid="occlusal-analysis-section"
                         >
@@ -6508,12 +6509,12 @@ export default function ProcedureDetailScreen() {
                             <Ionicons
                               name="fitness"
                               size={20}
-                              color="#7B1FA2"
+                              color={THEME.colors.purple}
                             />
                             <Text accessibilityRole="header"
                               style={[
                                 styles.sectionTitle,
-                                { marginBottom: 0, color: "#6A1B9A" },
+                                { marginBottom: 0, color: THEME.colors.purple },
                               ]}
                             >
                               Occlusal Analysis
@@ -6671,7 +6672,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 14,
                                     fontWeight: "700",
-                                    color: "#1A1A2E",
+                                    color: THEME.colors.text,
                                   }}
                                 >
                                   {title}
@@ -6679,7 +6680,7 @@ export default function ProcedureDetailScreen() {
                                 <Text
                                   style={{
                                     fontSize: 12,
-                                    color: "#546E7A",
+                                    color: THEME.colors.textSecondary,
                                     marginTop: 2,
                                   }}
                                 >
@@ -6698,7 +6699,7 @@ export default function ProcedureDetailScreen() {
                               styles.section,
                               {
                                 borderLeftWidth: 4,
-                                borderLeftColor: "#E91E63",
+                                borderLeftColor: THEME.colors.pink,
                               },
                             ]}
                             data-testid="aesthetic-risk-section"
@@ -6716,14 +6717,14 @@ export default function ProcedureDetailScreen() {
                               <Ionicons
                                 name="happy"
                                 size={20}
-                                color="#E91E63"
+                                color={THEME.colors.pink}
                               />
                               <Text accessibilityRole="header"
                                 style={[
                                   styles.sectionTitle,
                                   {
                                     marginBottom: 0,
-                                    color: "#C2185B",
+                                    color: THEME.colors.pink,
                                     flex: 1,
                                   },
                                 ]}
@@ -6761,11 +6762,11 @@ export default function ProcedureDetailScreen() {
                                     multi
                                       ? {
                                           borderWidth: 1.5,
-                                          borderColor: "#F8BBD0",
+                                          borderColor: THEME.colors.pinkBorder,
                                           borderRadius: 12,
                                           padding: 10,
                                           marginTop: 10,
-                                          backgroundColor: "#FFFBFC",
+                                          backgroundColor: THEME.colors.surfaceSubtle,
                                         }
                                       : undefined
                                   }
@@ -6784,14 +6785,14 @@ export default function ProcedureDetailScreen() {
                                       <Ionicons
                                         name="location"
                                         size={14}
-                                        color="#AD1457"
+                                        color={THEME.colors.pink}
                                       />
                                       <Text
                                         style={{
                                           flex: 1,
                                           fontSize: 13,
                                           fontWeight: "700",
-                                          color: "#880E4F",
+                                          color: THEME.colors.pink,
                                         }}
                                       >
                                         Area {idx + 1} — {site.label}
@@ -6866,7 +6867,7 @@ export default function ProcedureDetailScreen() {
                             }}
                             data-testid="ios-file-download"
                           >
-                            <Ionicons name="camera" size={22} color="#007AFF" />
+                            <Ionicons name="camera" size={22} color={THEME.colors.primary} />
                             <Text style={styles.cbctFileName} numberOfLines={1}>
                               {procedure.ios_original_name ||
                                 "Intra-oral Photo"}
@@ -6874,7 +6875,7 @@ export default function ProcedureDetailScreen() {
                             <Ionicons
                               name="download-outline"
                               size={20}
-                              color="#007AFF"
+                              color={THEME.colors.primary}
                             />
                           </TouchableOpacity>
                         </View>
@@ -6903,7 +6904,7 @@ export default function ProcedureDetailScreen() {
                                     alignItems: "center",
                                     marginBottom: 10,
                                     gap: 10,
-                                    backgroundColor: "#E3F2FD",
+                                    backgroundColor: THEME.colors.primaryLight,
                                     padding: 8,
                                     borderRadius: 10,
                                   }}
@@ -6917,7 +6918,7 @@ export default function ProcedureDetailScreen() {
                                         height: 50,
                                         borderRadius: 8,
                                         borderWidth: 1,
-                                        borderColor: "#90CAF9",
+                                        borderColor: THEME.colors.primaryMuted,
                                       }}
                                       resizeMode="cover"
                                     />
@@ -6927,7 +6928,7 @@ export default function ProcedureDetailScreen() {
                                         width: 50,
                                         height: 50,
                                         borderRadius: 8,
-                                        backgroundColor: "#BBDEFB",
+                                        backgroundColor: THEME.colors.primaryBorder,
                                         alignItems: "center",
                                         justifyContent: "center",
                                       }}
@@ -6935,7 +6936,7 @@ export default function ProcedureDetailScreen() {
                                       <Ionicons
                                         name="document-attach"
                                         size={24}
-                                        color="#1565C0"
+                                        color={THEME.colors.primary}
                                       />
                                     </View>
                                   )}
@@ -6944,13 +6945,13 @@ export default function ProcedureDetailScreen() {
                                       style={{
                                         fontSize: 13,
                                         fontWeight: "700",
-                                        color: "#333",
+                                        color: THEME.colors.text,
                                       }}
                                     >
                                       CBCT Report {idx + 1}
                                     </Text>
                                     <Text
-                                      style={{ fontSize: 12, color: "#888" }}
+                                      style={{ fontSize: 12, color: THEME.colors.textMuted }}
                                       numberOfLines={1}
                                     >
                                       {f.original_name}
@@ -6958,7 +6959,7 @@ export default function ProcedureDetailScreen() {
                                   </View>
                                   <TouchableOpacity accessibilityRole="button"
                                     style={{
-                                      backgroundColor: "#4CAF50",
+                                      backgroundColor: THEME.colors.success,
                                       borderRadius: 8,
                                       paddingVertical: 6,
                                       paddingHorizontal: 12,
@@ -6987,11 +6988,11 @@ export default function ProcedureDetailScreen() {
                                     <Ionicons
                                       name="open-outline"
                                       size={14}
-                                      color="#FFF"
+                                      color={THEME.colors.textInverse}
                                     />
                                     <Text
                                       style={{
-                                        color: "#FFF",
+                                        color: THEME.colors.textInverse,
                                         fontSize: 12,
                                         fontWeight: "700",
                                       }}
@@ -7009,7 +7010,7 @@ export default function ProcedureDetailScreen() {
                                 alignItems: "center",
                                 justifyContent: "center",
                                 gap: 8,
-                                backgroundColor: "#4CAF50",
+                                backgroundColor: THEME.colors.success,
                                 borderRadius: 10,
                                 paddingVertical: 14,
                                 paddingHorizontal: 20,
@@ -7032,11 +7033,11 @@ export default function ProcedureDetailScreen() {
                               <Ionicons
                                 name="document-attach"
                                 size={20}
-                                color="#FFF"
+                                color={THEME.colors.textInverse}
                               />
                               <Text
                                 style={{
-                                  color: "#FFF",
+                                  color: THEME.colors.textInverse,
                                   fontSize: 15,
                                   fontWeight: "700",
                                   flex: 1,
@@ -7047,7 +7048,7 @@ export default function ProcedureDetailScreen() {
                               <Ionicons
                                 name="open-outline"
                                 size={18}
-                                color="#FFF"
+                                color={THEME.colors.textInverse}
                               />
                             </TouchableOpacity>
                           )}
@@ -7080,7 +7081,7 @@ export default function ProcedureDetailScreen() {
                               styles.section,
                               {
                                 borderLeftWidth: 4,
-                                borderLeftColor: "#D32F2F",
+                                borderLeftColor: THEME.colors.danger,
                               },
                             ]}
                             data-testid="medical-assessment-section"
@@ -7098,12 +7099,12 @@ export default function ProcedureDetailScreen() {
                               <Ionicons
                                 name="heart"
                                 size={20}
-                                color="#D32F2F"
+                                color={THEME.colors.danger}
                               />
                               <Text accessibilityRole="header"
                                 style={[
                                   styles.sectionTitle,
-                                  { marginBottom: 0, color: "#B71C1C" },
+                                  { marginBottom: 0, color: THEME.colors.dangerDark },
                                 ]}
                               >
                                 Medical Assessment
@@ -7114,11 +7115,11 @@ export default function ProcedureDetailScreen() {
                                     backgroundColor:
                                       procedure.medical_risk_level ===
                                       "Low Risk"
-                                        ? "#E8F5E9"
+                                        ? THEME.colors.successLight
                                         : procedure.medical_risk_level ===
                                             "Moderate Risk"
-                                          ? "#FFF3E0"
-                                          : "#FFEBEE",
+                                          ? THEME.colors.warningLight
+                                          : THEME.colors.dangerLight,
                                     borderRadius: 8,
                                     paddingHorizontal: 10,
                                     paddingVertical: 4,
@@ -7131,11 +7132,11 @@ export default function ProcedureDetailScreen() {
                                       color:
                                         procedure.medical_risk_level ===
                                         "Low Risk"
-                                          ? "#4CAF50"
+                                          ? THEME.colors.success
                                           : procedure.medical_risk_level ===
                                               "Moderate Risk"
-                                            ? "#FF9800"
-                                            : "#F44336",
+                                            ? THEME.colors.warning
+                                            : THEME.colors.danger,
                                     }}
                                   >
                                     {procedure.medical_risk_level}
@@ -7174,10 +7175,10 @@ export default function ProcedureDetailScreen() {
                                     ? "warning"
                                     : "alert-circle";
                                 const iconColor = isNoRisk
-                                  ? "#4CAF50"
+                                  ? THEME.colors.success
                                   : isHighRisk
-                                    ? "#F44336"
-                                    : "#FF9800";
+                                    ? THEME.colors.danger
+                                    : THEME.colors.warning;
                                 const factor = MEDICAL_RISK_FACTORS.find(
                                   (f) => f.id === key,
                                 );
@@ -7233,7 +7234,7 @@ export default function ProcedureDetailScreen() {
                                     style={{
                                       paddingVertical: 8,
                                       borderBottomWidth: 1,
-                                      borderBottomColor: "#F0F0F0",
+                                      borderBottomColor: THEME.colors.borderLight,
                                     }}
                                   >
                                     <View
@@ -7251,7 +7252,7 @@ export default function ProcedureDetailScreen() {
                                         <Text
                                           style={{
                                             fontSize: 12,
-                                            color: "#666",
+                                            color: THEME.colors.textSecondary,
                                             textTransform: "capitalize",
                                           }}
                                         >
@@ -7260,7 +7261,7 @@ export default function ProcedureDetailScreen() {
                                         <Text
                                           style={{
                                             fontSize: 14,
-                                            color: "#1A1A1A",
+                                            color: THEME.colors.text,
                                             fontWeight: "500",
                                           }}
                                         >
@@ -7271,8 +7272,8 @@ export default function ProcedureDetailScreen() {
                                         <View
                                           style={{
                                             backgroundColor: isHighRisk
-                                              ? "#FFEBEE"
-                                              : "#FFF3E0",
+                                              ? THEME.colors.dangerLight
+                                              : THEME.colors.warningLight,
                                             borderRadius: 6,
                                             paddingHorizontal: 8,
                                             paddingVertical: 2,
@@ -7284,8 +7285,8 @@ export default function ProcedureDetailScreen() {
                                               fontSize: 12,
                                               fontWeight: "600",
                                               color: isHighRisk
-                                                ? "#F44336"
-                                                : "#FF9800",
+                                                ? THEME.colors.danger
+                                                : THEME.colors.warning,
                                             }}
                                           >
                                             {isHighRisk ? "HIGH" : "MODERATE"}
@@ -7303,7 +7304,7 @@ export default function ProcedureDetailScreen() {
                                             <Ionicons
                                               name="pencil"
                                               size={14}
-                                              color="#1565C0"
+                                              color={THEME.colors.primary}
                                             />
                                           </TouchableOpacity>
                                         )}
@@ -7337,11 +7338,11 @@ export default function ProcedureDetailScreen() {
                                                   borderRadius: 16,
                                                   borderWidth: 1,
                                                   borderColor: selected
-                                                    ? "#1565C0"
-                                                    : "#CFD8DC",
+                                                    ? THEME.colors.primary
+                                                    : THEME.colors.borderStrong,
                                                   backgroundColor: selected
-                                                    ? "#1565C0"
-                                                    : "#FFF",
+                                                    ? THEME.colors.primary
+                                                    : THEME.colors.surface,
                                                 }}
                                               >
                                                 <Text
@@ -7349,8 +7350,8 @@ export default function ProcedureDetailScreen() {
                                                     fontSize: 12,
                                                     fontWeight: "600",
                                                     color: selected
-                                                      ? "#FFF"
-                                                      : "#37474F",
+                                                      ? THEME.colors.textInverse
+                                                      : THEME.colors.textBody,
                                                   }}
                                                 >
                                                   {opt}
@@ -7370,7 +7371,7 @@ export default function ProcedureDetailScreen() {
                                             onPress={handleSaveRow}
                                             disabled={saving}
                                             style={{
-                                              backgroundColor: "#4CAF50",
+                                              backgroundColor: THEME.colors.success,
                                               borderRadius: 6,
                                               paddingHorizontal: 10,
                                               paddingVertical: 6,
@@ -7382,18 +7383,18 @@ export default function ProcedureDetailScreen() {
                                             {saving ? (
                                               <ActivityIndicator
                                                 size="small"
-                                                color="#FFF"
+                                                color={THEME.colors.textInverse}
                                               />
                                             ) : (
                                               <Ionicons
                                                 name="checkmark"
                                                 size={14}
-                                                color="#FFF"
+                                                color={THEME.colors.textInverse}
                                               />
                                             )}
                                             <Text
                                               style={{
-                                                color: "#FFF",
+                                                color: THEME.colors.textInverse,
                                                 fontSize: 12,
                                                 fontWeight: "700",
                                               }}
@@ -7404,7 +7405,7 @@ export default function ProcedureDetailScreen() {
                                           <TouchableOpacity accessibilityRole="button"
                                             onPress={cancelEdit}
                                             style={{
-                                              backgroundColor: "#F44336",
+                                              backgroundColor: THEME.colors.danger,
                                               borderRadius: 6,
                                               paddingHorizontal: 10,
                                               paddingVertical: 6,
@@ -7416,11 +7417,11 @@ export default function ProcedureDetailScreen() {
                                             <Ionicons
                                               name="close"
                                               size={14}
-                                              color="#FFF"
+                                              color={THEME.colors.textInverse}
                                             />
                                             <Text
                                               style={{
-                                                color: "#FFF",
+                                                color: THEME.colors.textInverse,
                                                 fontSize: 12,
                                                 fontWeight: "700",
                                               }}
@@ -7486,7 +7487,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     paddingVertical: 8,
                                     borderBottomWidth: 1,
-                                    borderBottomColor: "#F0F0F0",
+                                    borderBottomColor: THEME.colors.borderLight,
                                   }}
                                   testID="asa-readonly"
                                   data-testid="asa-readonly"
@@ -7508,18 +7509,18 @@ export default function ProcedureDetailScreen() {
                                           : "help-circle"
                                       }
                                       size={20}
-                                      color={asaInfo?.color || "#F44336"}
+                                      color={asaInfo?.color || THEME.colors.danger}
                                     />
                                     <View style={{ marginLeft: 12, flex: 1 }}>
                                       <Text
-                                        style={{ fontSize: 12, color: "#666" }}
+                                        style={{ fontSize: 12, color: THEME.colors.textSecondary }}
                                       >
                                         ASA Classification
                                       </Text>
                                       <Text
                                         style={{
                                           fontSize: 14,
-                                          color: "#1A1A1A",
+                                          color: THEME.colors.text,
                                           fontWeight: "500",
                                         }}
                                         data-testid="asa-readonly-value"
@@ -7574,7 +7575,7 @@ export default function ProcedureDetailScreen() {
                                         <Ionicons
                                           name="pencil"
                                           size={14}
-                                          color="#1565C0"
+                                          color={THEME.colors.primary}
                                         />
                                       </TouchableOpacity>
                                     )}
@@ -7608,10 +7609,10 @@ export default function ProcedureDetailScreen() {
                                                 borderWidth: 1,
                                                 borderColor: sel
                                                   ? c.color
-                                                  : "#CFD8DC",
+                                                  : THEME.colors.borderStrong,
                                                 backgroundColor: sel
                                                   ? c.color
-                                                  : "#FFF",
+                                                  : THEME.colors.surface,
                                               }}
                                               testID={`asa-edit-option-${c.cls}`}
                                               data-testid={`asa-edit-option-${c.cls}`}
@@ -7621,8 +7622,8 @@ export default function ProcedureDetailScreen() {
                                                   fontSize: 12,
                                                   fontWeight: "700",
                                                   color: sel
-                                                    ? "#FFF"
-                                                    : "#37474F",
+                                                    ? THEME.colors.textInverse
+                                                    : THEME.colors.textBody,
                                                 }}
                                               >
                                                 {c.cls}
@@ -7642,7 +7643,7 @@ export default function ProcedureDetailScreen() {
                                           onPress={saveAsa}
                                           disabled={saving}
                                           style={{
-                                            backgroundColor: "#4CAF50",
+                                            backgroundColor: THEME.colors.success,
                                             borderRadius: 6,
                                             paddingHorizontal: 10,
                                             paddingVertical: 6,
@@ -7656,18 +7657,18 @@ export default function ProcedureDetailScreen() {
                                           {saving ? (
                                             <ActivityIndicator
                                               size="small"
-                                              color="#FFF"
+                                              color={THEME.colors.textInverse}
                                             />
                                           ) : (
                                             <Ionicons
                                               name="checkmark"
                                               size={14}
-                                              color="#FFF"
+                                              color={THEME.colors.textInverse}
                                             />
                                           )}
                                           <Text
                                             style={{
-                                              color: "#FFF",
+                                              color: THEME.colors.textInverse,
                                               fontSize: 12,
                                               fontWeight: "700",
                                             }}
@@ -7678,7 +7679,7 @@ export default function ProcedureDetailScreen() {
                                         <TouchableOpacity accessibilityRole="button"
                                           onPress={cancelEdit}
                                           style={{
-                                            backgroundColor: "#F44336",
+                                            backgroundColor: THEME.colors.danger,
                                             borderRadius: 6,
                                             paddingHorizontal: 10,
                                             paddingVertical: 6,
@@ -7690,11 +7691,11 @@ export default function ProcedureDetailScreen() {
                                           <Ionicons
                                             name="close"
                                             size={14}
-                                            color="#FFF"
+                                            color={THEME.colors.textInverse}
                                           />
                                           <Text
                                             style={{
-                                              color: "#FFF",
+                                              color: THEME.colors.textInverse,
                                               fontSize: 12,
                                               fontWeight: "700",
                                             }}
@@ -7765,7 +7766,7 @@ export default function ProcedureDetailScreen() {
                                     marginTop: 10,
                                     paddingTop: 10,
                                     borderTopWidth: 1,
-                                    borderTopColor: "#E0E7EE",
+                                    borderTopColor: THEME.colors.border,
                                   }}
                                   testID="haematology-readonly"
                                   data-testid="haematology-readonly"
@@ -7774,7 +7775,7 @@ export default function ProcedureDetailScreen() {
                                     style={{
                                       fontSize: 13,
                                       fontWeight: "700",
-                                      color: "#1E3A5F",
+                                      color: THEME.colors.primaryDark,
                                       marginBottom: 6,
                                     }}
                                   >
@@ -7794,7 +7795,7 @@ export default function ProcedureDetailScreen() {
                                       <Text
                                         style={{
                                           fontSize: 13,
-                                          color: "#37474F",
+                                          color: THEME.colors.textBody,
                                         }}
                                       >
                                         {r.label}
@@ -7802,7 +7803,7 @@ export default function ProcedureDetailScreen() {
                                       <Text
                                         style={{
                                           fontSize: 13,
-                                          color: "#1A1A1A",
+                                          color: THEME.colors.text,
                                           fontWeight: "600",
                                         }}
                                       >
@@ -7875,7 +7876,7 @@ export default function ProcedureDetailScreen() {
                         <View
                           style={[
                             styles.section,
-                            { borderLeftWidth: 4, borderLeftColor: "#FF9800" },
+                            { borderLeftWidth: 4, borderLeftColor: THEME.colors.warningBorder },
                           ]}
                           data-testid="final-prosthetic-plan-section"
                         >
@@ -7890,12 +7891,12 @@ export default function ProcedureDetailScreen() {
                             <Ionicons
                               name="construct"
                               size={20}
-                              color="#FF9800"
+                              color={THEME.colors.warning}
                             />
                             <Text accessibilityRole="header"
                               style={[
                                 styles.sectionTitle,
-                                { marginBottom: 0, color: "#E65100" },
+                                { marginBottom: 0, color: THEME.colors.warning },
                               ]}
                             >
                               Final Prosthetic Plan
@@ -7903,7 +7904,7 @@ export default function ProcedureDetailScreen() {
                           </View>
                           <View
                             style={{
-                              backgroundColor: "#FFF8E1",
+                              backgroundColor: THEME.colors.goldLight,
                               borderRadius: 8,
                               padding: 12,
                             }}
@@ -7912,7 +7913,7 @@ export default function ProcedureDetailScreen() {
                               style={{
                                 fontSize: 15,
                                 fontWeight: "600",
-                                color: "#333",
+                                color: THEME.colors.text,
                               }}
                             >
                               {procedure.final_prosthetic_plan}
@@ -7950,14 +7951,14 @@ export default function ProcedureDetailScreen() {
                                     marginTop: 10,
                                     paddingTop: 10,
                                     borderTopWidth: StyleSheet.hairlineWidth,
-                                    borderTopColor: "#FFE082",
+                                    borderTopColor: THEME.colors.goldBorder,
                                   }}
                                 >
                                   {!!p4.sc_final_abutment_type && (
                                     <Text
                                       style={{
                                         fontSize: 13,
-                                        color: "#4E342E",
+                                        color: THEME.colors.brown,
                                         marginTop: 4,
                                       }}
                                     >
@@ -7974,7 +7975,7 @@ export default function ProcedureDetailScreen() {
                                     <Text
                                       style={{
                                         fontSize: 13,
-                                        color: "#4E342E",
+                                        color: THEME.colors.brown,
                                         marginTop: 4,
                                       }}
                                     >
@@ -7991,7 +7992,7 @@ export default function ProcedureDetailScreen() {
                                     <Text
                                       style={{
                                         fontSize: 13,
-                                        color: "#4E342E",
+                                        color: THEME.colors.brown,
                                         marginTop: 4,
                                       }}
                                     >
@@ -8026,7 +8027,7 @@ export default function ProcedureDetailScreen() {
                                     marginTop: 10,
                                     paddingTop: 10,
                                     borderTopWidth: StyleSheet.hairlineWidth,
-                                    borderTopColor: "#FFE082",
+                                    borderTopColor: THEME.colors.goldBorder,
                                   }}
                                 >
                                   {[
@@ -8079,7 +8080,7 @@ export default function ProcedureDetailScreen() {
                                         key={String(lbl) + String(v)}
                                         style={{
                                           fontSize: 13,
-                                          color: "#4E342E",
+                                          color: THEME.colors.brown,
                                           marginTop: 4,
                                         }}
                                       >
@@ -8104,14 +8105,14 @@ export default function ProcedureDetailScreen() {
                               marginBottom: 12,
                               borderRadius: 16,
                               overflow: "hidden",
-                              backgroundColor: "#FFF",
+                              backgroundColor: THEME.colors.surface,
                               borderWidth: 1,
-                              borderColor: "#E8EDF5",
+                              borderColor: THEME.colors.border,
                             }}
                           >
                             <View
                               style={{
-                                backgroundColor: "#E3F2FD",
+                                backgroundColor: THEME.colors.primaryLight,
                                 paddingVertical: 10,
                                 paddingHorizontal: 12,
                               }}
@@ -8120,7 +8121,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   fontSize: 13,
                                   fontWeight: "700",
-                                  color: "#1565C0",
+                                  color: THEME.colors.primary,
                                   textAlign: "center",
                                 }}
                               >
@@ -8204,7 +8205,7 @@ export default function ProcedureDetailScreen() {
                             <View
                               style={{
                                 marginBottom: 8,
-                                backgroundColor: "#F3E5F5",
+                                backgroundColor: THEME.colors.purpleLight,
                                 borderRadius: 8,
                                 padding: 12,
                               }}
@@ -8214,7 +8215,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   fontSize: 14,
                                   fontWeight: "700",
-                                  color: "#6A1B9A",
+                                  color: THEME.colors.purple,
                                   marginBottom: 8,
                                 }}
                               >
@@ -8223,7 +8224,7 @@ export default function ProcedureDetailScreen() {
                               <Text
                                 style={{
                                   fontSize: 14,
-                                  color: "#333",
+                                  color: THEME.colors.text,
                                   lineHeight: 20,
                                 }}
                               >
@@ -8235,7 +8236,7 @@ export default function ProcedureDetailScreen() {
                             <View
                               style={{
                                 marginBottom: 8,
-                                backgroundColor: "#E8F5E9",
+                                backgroundColor: THEME.colors.successLight,
                                 borderRadius: 8,
                                 padding: 12,
                               }}
@@ -8245,7 +8246,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   fontSize: 14,
                                   fontWeight: "700",
-                                  color: "#2E7D32",
+                                  color: THEME.colors.success,
                                   marginBottom: 8,
                                 }}
                               >
@@ -8254,7 +8255,7 @@ export default function ProcedureDetailScreen() {
                               <Text
                                 style={{
                                   fontSize: 14,
-                                  color: "#333",
+                                  color: THEME.colors.text,
                                   lineHeight: 20,
                                 }}
                               >
@@ -8269,7 +8270,7 @@ export default function ProcedureDetailScreen() {
                       {user?.role !== "nurse" &&
                         !["draft", "pending_phase1", "rejected"].includes(procedure.status) &&
                         procedure.case_origin !== "existing_implants" && (
-                          <CasePresentationSection procedureId={String(id)} kind="pre_surgical" accent="#2563EB" />
+                          <CasePresentationSection procedureId={String(id)} kind="pre_surgical" accent={THEME.colors.primary} />
                         )}
 
                     </>
@@ -8294,7 +8295,7 @@ export default function ProcedureDetailScreen() {
                       style={{
                         flexDirection: "row",
                         alignItems: "center",
-                        backgroundColor: "#FFFFFF",
+                        backgroundColor: THEME.colors.surface,
                         paddingVertical: 12,
                         paddingHorizontal: 16,
                         marginHorizontal: 12,
@@ -8302,10 +8303,10 @@ export default function ProcedureDetailScreen() {
                         marginBottom: isOpen2 ? 8 : 10,
                         borderRadius: 14,
                         borderWidth: 1,
-                        borderColor: "#E2E8F0",
+                        borderColor: THEME.colors.border,
                         borderLeftWidth: 4,
-                        borderLeftColor: "#0D9488",
-                        shadowColor: "#000",
+                        borderLeftColor: THEME.colors.teal,
+                        shadowColor: THEME.colors.black,
                         shadowOffset: { width: 0, height: 1 },
                         shadowOpacity: 0.04,
                         shadowRadius: 3,
@@ -8319,7 +8320,7 @@ export default function ProcedureDetailScreen() {
                           width: 34,
                           height: 34,
                           borderRadius: 8,
-                          backgroundColor: "#F0FDFA",
+                          backgroundColor: THEME.colors.tealLight,
                           alignItems: "center",
                           justifyContent: "center",
                           marginRight: 12,
@@ -8328,7 +8329,7 @@ export default function ProcedureDetailScreen() {
                         <Ionicons
                           name="medkit-outline"
                           size={18}
-                          color="#0D9488"
+                          color={THEME.colors.teal}
                         />
                       </View>
                       <View style={{ flex: 1 }}>
@@ -8336,7 +8337,7 @@ export default function ProcedureDetailScreen() {
                           style={{
                             fontSize: 14.5,
                             fontWeight: "700",
-                            color: "#0F172A",
+                            color: THEME.colors.text,
                             letterSpacing: 0.2,
                           }}
                           numberOfLines={1}
@@ -8348,7 +8349,7 @@ export default function ProcedureDetailScreen() {
                         <Text
                           style={{
                             fontSize: 12,
-                            color: "#64748B",
+                            color: THEME.colors.textMuted,
                             marginTop: 2,
                           }}
                           numberOfLines={1}
@@ -8380,7 +8381,7 @@ export default function ProcedureDetailScreen() {
                       <Ionicons
                         name={isOpen2 ? "chevron-up" : "chevron-down"}
                         size={18}
-                        color="#64748B"
+                        color={THEME.colors.textMuted}
                       />
                     </TouchableOpacity>
 
@@ -8391,11 +8392,11 @@ export default function ProcedureDetailScreen() {
                           styles.section,
                           {
                             borderLeftWidth: 4,
-                            borderLeftColor: "#0D9488",
+                            borderLeftColor: THEME.colors.teal,
                             marginTop: 0,
                             marginBottom: 16,
                             padding: 18,
-                            backgroundColor: "#FFFFFF",
+                            backgroundColor: THEME.colors.surface,
                           },
                         ]}
                         testID="phase2-full-data-section"
@@ -8414,7 +8415,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   fontSize: 14,
                                   fontWeight: "700",
-                                  color: "#1565C0",
+                                  color: THEME.colors.primary,
                                   marginBottom: 8,
                                 }}
                               >
@@ -8430,19 +8431,19 @@ export default function ProcedureDetailScreen() {
                                     alignItems: "center",
                                     paddingVertical: 6,
                                     borderBottomWidth: 1,
-                                    borderBottomColor: "#F5F5F5",
+                                    borderBottomColor: THEME.colors.borderLight,
                                   }}
                                 >
                                   <Ionicons
                                     name={val ? "checkbox" : "square-outline"}
                                     size={20}
-                                    color={val ? "#4CAF50" : "#999"}
+                                    color={val ? THEME.colors.success : THEME.colors.textMuted}
                                   />
                                   <Text
                                     style={{
                                       marginLeft: 10,
                                       fontSize: 13,
-                                      color: "#333",
+                                      color: THEME.colors.text,
                                       textTransform: "capitalize",
                                     }}
                                   >
@@ -8459,7 +8460,7 @@ export default function ProcedureDetailScreen() {
                             style={{
                               fontSize: 14,
                               fontWeight: "700",
-                              color: "#1565C0",
+                              color: THEME.colors.primary,
                               marginBottom: 8,
                             }}
                           >
@@ -8609,10 +8610,10 @@ export default function ProcedureDetailScreen() {
                                     flexDirection: "row",
                                     alignItems: "center",
                                     gap: 6,
-                                    backgroundColor: "#E8F5E9",
+                                    backgroundColor: THEME.colors.successLight,
                                     borderRadius: 8,
                                     borderWidth: 1,
-                                    borderColor: "#A5D6A7",
+                                    borderColor: THEME.colors.successBorder,
                                     padding: 8,
                                     marginVertical: 6,
                                   }}
@@ -8621,13 +8622,13 @@ export default function ProcedureDetailScreen() {
                                   <Ionicons
                                     name="checkmark-circle"
                                     size={16}
-                                    color="#1B5E20"
+                                    color={THEME.colors.successDark}
                                   />
                                   <Text
                                     style={{
                                       fontSize: 12,
                                       fontWeight: "700",
-                                      color: "#1B5E20",
+                                      color: THEME.colors.successDark,
                                       flex: 1,
                                     }}
                                   >
@@ -8639,10 +8640,10 @@ export default function ProcedureDetailScreen() {
                             return (
                               <View
                                 style={{
-                                  backgroundColor: "#FFF3E0",
+                                  backgroundColor: THEME.colors.warningLight,
                                   borderRadius: 8,
                                   borderWidth: 1,
-                                  borderColor: "#FFB74D",
+                                  borderColor: THEME.colors.warningBorder,
                                   padding: 8,
                                   marginVertical: 6,
                                 }}
@@ -8659,13 +8660,13 @@ export default function ProcedureDetailScreen() {
                                   <Ionicons
                                     name="warning"
                                     size={15}
-                                    color="#E65100"
+                                    color={THEME.colors.warning}
                                   />
                                   <Text
                                     style={{
                                       fontSize: 12,
                                       fontWeight: "800",
-                                      color: "#E65100",
+                                      color: THEME.colors.warning,
                                     }}
                                   >
                                     Protocol changed vs Phase 1 plan
@@ -8676,7 +8677,7 @@ export default function ProcedureDetailScreen() {
                                     key={i}
                                     style={{
                                       fontSize: 12,
-                                      color: "#5D4037",
+                                      color: THEME.colors.brown,
                                       marginTop: 1,
                                     }}
                                   >
@@ -8747,12 +8748,12 @@ export default function ProcedureDetailScreen() {
                                 <Ionicons
                                   name="speedometer"
                                   size={20}
-                                  color="#FF6D00"
+                                  color={THEME.colors.warning}
                                 />
                                 <Text accessibilityRole="header"
                                   style={[
                                     styles.sectionTitle,
-                                    { marginBottom: 0, color: "#E65100" },
+                                    { marginBottom: 0, color: THEME.colors.warning },
                                   ]}
                                 >
                                   Torque Values Achieved
@@ -8777,12 +8778,12 @@ export default function ProcedureDetailScreen() {
                                           procedure.torque_values.length - 1
                                             ? 1
                                             : 0,
-                                        borderBottomColor: "#F0F0F0",
+                                        borderBottomColor: THEME.colors.borderLight,
                                       }}
                                     >
                                       <View
                                         style={{
-                                          backgroundColor: "#FFF3E0",
+                                          backgroundColor: THEME.colors.warningLight,
                                           borderRadius: 8,
                                           paddingHorizontal: 10,
                                           paddingVertical: 6,
@@ -8793,7 +8794,7 @@ export default function ProcedureDetailScreen() {
                                           style={{
                                             fontSize: 13,
                                             fontWeight: "600",
-                                            color: "#BF360C",
+                                            color: THEME.colors.warning,
                                           }}
                                         >
                                           {toothLabel}
@@ -8803,7 +8804,7 @@ export default function ProcedureDetailScreen() {
                                         style={{
                                           fontSize: 18,
                                           fontWeight: "700",
-                                          color: "#E65100",
+                                          color: THEME.colors.warning,
                                         }}
                                       >
                                         {tv}
@@ -8811,7 +8812,7 @@ export default function ProcedureDetailScreen() {
                                       <Text
                                         style={{
                                           fontSize: 13,
-                                          color: "#888",
+                                          color: THEME.colors.textMuted,
                                           marginLeft: 4,
                                         }}
                                       >
@@ -9017,12 +9018,12 @@ export default function ProcedureDetailScreen() {
                                 p.implant_type || "",
                               ).toLowerCase();
                               if (t === "zygoma")
-                                return { border: "#F57C00", width: 2 };
+                                return { border: THEME.colors.warningBorder, width: 2 };
                               if (t === "pterygoid")
-                                return { border: "#1565C0", width: 2 };
+                                return { border: THEME.colors.primary, width: 2 };
                               if (t === "conventional")
-                                return { border: "#F9A825", width: 2 };
-                              return { border: "#E0E0E0", width: 1 };
+                                return { border: THEME.colors.goldBorder, width: 2 };
+                              return { border: THEME.colors.border, width: 1 };
                             };
                             const _hasAnyImmediateLoading = Array.isArray(
                               perImplant,
@@ -9042,7 +9043,7 @@ export default function ProcedureDetailScreen() {
                                     style={{
                                       fontSize: 13,
                                       fontWeight: "700",
-                                      color: "#37474F",
+                                      color: THEME.colors.textBody,
                                       marginBottom: 6,
                                       marginLeft: 4,
                                     }}
@@ -9059,8 +9060,8 @@ export default function ProcedureDetailScreen() {
                                     <View
                                       style={{
                                         borderWidth: 1,
-                                        borderColor: "#FFCC80",
-                                        backgroundColor: "#FFF8E1",
+                                        borderColor: THEME.colors.warningBorder,
+                                        backgroundColor: THEME.colors.goldLight,
                                         borderRadius: 8,
                                         padding: 10,
                                         marginBottom: 8,
@@ -9070,16 +9071,16 @@ export default function ProcedureDetailScreen() {
                                       data-testid="phase2-prosthesis-type-summary"
                                     >
                                       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
-                                        <Ionicons name="cube-outline" size={16} color="#E65100" />
-                                        <Text style={{ fontSize: 12, color: "#6D4C41", fontWeight: "700" }}>Final Prosthesis:</Text>
-                                        <Text style={{ fontSize: 12.5, color: "#37474F", fontWeight: "700", flex: 1 }}>
+                                        <Ionicons name="cube-outline" size={16} color={THEME.colors.warning} />
+                                        <Text style={{ fontSize: 12, color: THEME.colors.brown, fontWeight: "700" }}>Final Prosthesis:</Text>
+                                        <Text style={{ fontSize: 12.5, color: THEME.colors.textBody, fontWeight: "700", flex: 1 }}>
                                           {prosthesisType || "— (not recorded)"}
                                         </Text>
                                       </View>
                                       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }} testID="phase2-provisional-summary" data-testid="phase2-provisional-summary">
-                                        <Ionicons name="construct-outline" size={16} color="#E65100" />
-                                        <Text style={{ fontSize: 12, color: "#6D4C41", fontWeight: "700" }}>Provisional Prosthesis:</Text>
-                                        <Text style={{ fontSize: 12.5, color: "#37474F", fontWeight: "700", flex: 1 }}>
+                                        <Ionicons name="construct-outline" size={16} color={THEME.colors.warning} />
+                                        <Text style={{ fontSize: 12, color: THEME.colors.brown, fontWeight: "700" }}>Provisional Prosthesis:</Text>
+                                        <Text style={{ fontSize: 12.5, color: THEME.colors.textBody, fontWeight: "700", flex: 1 }}>
                                           {provisionalLabel || "— (not recorded)"}
                                         </Text>
                                       </View>
@@ -9091,20 +9092,20 @@ export default function ProcedureDetailScreen() {
                                       : null;
                                     const chipColor =
                                       pc === "Cover Screw Placed"
-                                        ? "#6A1B9A"
+                                        ? THEME.colors.purple
                                         : pc === "Healing Abutment Placed"
-                                          ? "#00695C"
+                                          ? THEME.colors.teal
                                           : pc === "Immediate Loading Done"
-                                            ? "#E65100"
-                                            : "#546E7A";
+                                            ? THEME.colors.warning
+                                            : THEME.colors.textMuted;
                                     const chipBg =
                                       pc === "Cover Screw Placed"
-                                        ? "#F3E5F5"
+                                        ? THEME.colors.purpleLight
                                         : pc === "Healing Abutment Placed"
-                                          ? "#E0F2F1"
+                                          ? THEME.colors.tealLight
                                           : pc === "Immediate Loading Done"
-                                            ? "#FFF3E0"
-                                            : "#ECEFF1";
+                                            ? THEME.colors.warningLight
+                                            : THEME.colors.surfaceMuted;
                                     const outline = _outlineFor(idx);
                                     return (
                                       <View
@@ -9113,7 +9114,7 @@ export default function ProcedureDetailScreen() {
                                           borderWidth: outline.width,
                                           borderColor: outline.border,
                                           borderRadius: 8,
-                                          backgroundColor: "#FAFAFA",
+                                          backgroundColor: THEME.colors.surfaceSubtle,
                                           padding: 10,
                                           marginBottom: 8,
                                         }}
@@ -9131,7 +9132,7 @@ export default function ProcedureDetailScreen() {
                                             style={{
                                               fontSize: 13,
                                               fontWeight: "800",
-                                              color: "#1A2332",
+                                              color: THEME.colors.text,
                                             }}
                                           >
                                             {_fdi(idx)}
@@ -9167,14 +9168,14 @@ export default function ProcedureDetailScreen() {
                                               style={{
                                                 marginTop: 4,
                                                 fontSize: 12.5,
-                                                color: "#37474F",
+                                                color: THEME.colors.textBody,
                                               }}
                                             >
                                               Healing abutment cuff height:{" "}
                                               <Text
                                                 style={{
                                                   fontWeight: "700",
-                                                  color: "#00695C",
+                                                  color: THEME.colors.teal,
                                                 }}
                                               >
                                                 {cuff} mm
@@ -9187,14 +9188,14 @@ export default function ProcedureDetailScreen() {
                                               style={{
                                                 marginTop: 4,
                                                 fontSize: 12.5,
-                                                color: "#37474F",
+                                                color: THEME.colors.textBody,
                                               }}
                                             >
                                               Provisional prosthesis:{" "}
                                               <Text
                                                 style={{
                                                   fontWeight: "700",
-                                                  color: "#E65100",
+                                                  color: THEME.colors.warning,
                                                 }}
                                               >
                                                 {provisionalLabel}
@@ -9330,8 +9331,8 @@ export default function ProcedureDetailScreen() {
                               style={{
                                 marginTop: 10,
                                 marginBottom: 10,
-                                backgroundColor: "#E1F5FE",
-                                borderColor: "#B3E5FC",
+                                backgroundColor: THEME.colors.primaryLight,
+                                borderColor: THEME.colors.primaryBorder,
                                 borderWidth: 1.5,
                                 borderRadius: 12,
                                 padding: 12,
@@ -9342,7 +9343,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   fontSize: 13,
                                   fontWeight: "700",
-                                  color: "#0277BD",
+                                  color: THEME.colors.primary,
                                   marginBottom: 6,
                                   letterSpacing: 0.3,
                                 }}
@@ -9379,13 +9380,13 @@ export default function ProcedureDetailScreen() {
                                                 1
                                                 ? 1
                                                 : 0,
-                                            borderBottomColor: "#B3E5FC",
+                                            borderBottomColor: THEME.colors.primaryBorder,
                                           }}
                                           data-testid={`mua-readonly-row-${idx}`}
                                         >
                                           <View
                                             style={{
-                                              backgroundColor: "#B3E5FC",
+                                              backgroundColor: THEME.colors.primaryBorder,
                                               paddingHorizontal: 10,
                                               paddingVertical: 6,
                                               borderRadius: 8,
@@ -9397,7 +9398,7 @@ export default function ProcedureDetailScreen() {
                                               style={{
                                                 fontSize: 12,
                                                 fontWeight: "700",
-                                                color: "#01579B",
+                                                color: THEME.colors.primaryDark,
                                               }}
                                             >
                                               Implant {row?.tooth ?? "—"}
@@ -9414,7 +9415,7 @@ export default function ProcedureDetailScreen() {
                                             <Text
                                               style={{
                                                 fontSize: 13,
-                                                color: "#01579B",
+                                                color: THEME.colors.primaryDark,
                                               }}
                                             >
                                               <Text
@@ -9431,7 +9432,7 @@ export default function ProcedureDetailScreen() {
                                             <Text
                                               style={{
                                                 fontSize: 13,
-                                                color: "#01579B",
+                                                color: THEME.colors.primaryDark,
                                               }}
                                             >
                                               <Text
@@ -9491,7 +9492,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 14,
                                     fontWeight: "700",
-                                    color: "#1565C0",
+                                    color: THEME.colors.primary,
                                     marginBottom: 10,
                                   }}
                                 >
@@ -9514,7 +9515,7 @@ export default function ProcedureDetailScreen() {
                                           alignItems: "center",
                                           marginBottom: 10,
                                           gap: 10,
-                                          backgroundColor: "#E3F2FD",
+                                          backgroundColor: THEME.colors.primaryLight,
                                           padding: 8,
                                           borderRadius: 10,
                                         }}
@@ -9528,7 +9529,7 @@ export default function ProcedureDetailScreen() {
                                               height: 60,
                                               borderRadius: 8,
                                               borderWidth: 1,
-                                              borderColor: "#90CAF9",
+                                              borderColor: THEME.colors.primaryMuted,
                                             }}
                                             resizeMode="cover"
                                           />
@@ -9538,7 +9539,7 @@ export default function ProcedureDetailScreen() {
                                               width: 60,
                                               height: 60,
                                               borderRadius: 8,
-                                              backgroundColor: "#BBDEFB",
+                                              backgroundColor: THEME.colors.primaryBorder,
                                               alignItems: "center",
                                               justifyContent: "center",
                                             }}
@@ -9546,7 +9547,7 @@ export default function ProcedureDetailScreen() {
                                             <Ionicons
                                               name="document-attach"
                                               size={28}
-                                              color="#1565C0"
+                                              color={THEME.colors.primary}
                                             />
                                           </View>
                                         )}
@@ -9555,7 +9556,7 @@ export default function ProcedureDetailScreen() {
                                             style={{
                                               fontSize: 13,
                                               fontWeight: "700",
-                                              color: "#333",
+                                              color: THEME.colors.text,
                                             }}
                                           >
                                             {f.tooth_label
@@ -9569,7 +9570,7 @@ export default function ProcedureDetailScreen() {
                                           <Text
                                             style={{
                                               fontSize: 12,
-                                              color: "#888",
+                                              color: THEME.colors.textMuted,
                                             }}
                                             numberOfLines={1}
                                           >
@@ -9578,7 +9579,7 @@ export default function ProcedureDetailScreen() {
                                         </View>
                                         <TouchableOpacity accessibilityRole="button"
                                           style={{
-                                            backgroundColor: "#4CAF50",
+                                            backgroundColor: THEME.colors.success,
                                             borderRadius: 8,
                                             paddingVertical: 6,
                                             paddingHorizontal: 12,
@@ -9610,11 +9611,11 @@ export default function ProcedureDetailScreen() {
                                           <Ionicons
                                             name="open-outline"
                                             size={14}
-                                            color="#FFF"
+                                            color={THEME.colors.textInverse}
                                           />
                                           <Text
                                             style={{
-                                              color: "#FFF",
+                                              color: THEME.colors.textInverse,
                                               fontSize: 12,
                                               fontWeight: "700",
                                             }}
@@ -9640,7 +9641,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 14,
                                     fontWeight: "700",
-                                    color: "#1565C0",
+                                    color: THEME.colors.primary,
                                     marginBottom: 10,
                                   }}
                                 >
@@ -9659,7 +9660,7 @@ export default function ProcedureDetailScreen() {
                                         flexDirection: "row",
                                         alignItems: "center",
                                         gap: 10,
-                                        backgroundColor: "#E3F2FD",
+                                        backgroundColor: THEME.colors.primaryLight,
                                         padding: 10,
                                         borderRadius: 10,
                                       }}
@@ -9673,7 +9674,7 @@ export default function ProcedureDetailScreen() {
                                             height: 70,
                                             borderRadius: 8,
                                             borderWidth: 1,
-                                            borderColor: "#90CAF9",
+                                            borderColor: THEME.colors.primaryMuted,
                                           }}
                                           resizeMode="cover"
                                         />
@@ -9683,7 +9684,7 @@ export default function ProcedureDetailScreen() {
                                             width: 70,
                                             height: 70,
                                             borderRadius: 8,
-                                            backgroundColor: "#BBDEFB",
+                                            backgroundColor: THEME.colors.primaryBorder,
                                             alignItems: "center",
                                             justifyContent: "center",
                                           }}
@@ -9691,7 +9692,7 @@ export default function ProcedureDetailScreen() {
                                           <Ionicons
                                             name="document-attach"
                                             size={32}
-                                            color="#1565C0"
+                                            color={THEME.colors.primary}
                                           />
                                         </View>
                                       )}
@@ -9700,7 +9701,7 @@ export default function ProcedureDetailScreen() {
                                           style={{
                                             fontSize: 13,
                                             fontWeight: "700",
-                                            color: "#333",
+                                            color: THEME.colors.text,
                                           }}
                                         >
                                           OPG
@@ -9708,7 +9709,7 @@ export default function ProcedureDetailScreen() {
                                         <Text
                                           style={{
                                             fontSize: 12,
-                                            color: "#888",
+                                            color: THEME.colors.textMuted,
                                           }}
                                           numberOfLines={1}
                                         >
@@ -9720,7 +9721,7 @@ export default function ProcedureDetailScreen() {
                                       </View>
                                       <TouchableOpacity accessibilityRole="button"
                                         style={{
-                                          backgroundColor: "#4CAF50",
+                                          backgroundColor: THEME.colors.success,
                                           borderRadius: 8,
                                           paddingVertical: 8,
                                           paddingHorizontal: 14,
@@ -9752,11 +9753,11 @@ export default function ProcedureDetailScreen() {
                                         <Ionicons
                                           name="open-outline"
                                           size={14}
-                                          color="#FFF"
+                                          color={THEME.colors.textInverse}
                                         />
                                         <Text
                                           style={{
-                                            color: "#FFF",
+                                            color: THEME.colors.textInverse,
                                             fontSize: 12,
                                             fontWeight: "700",
                                           }}
@@ -9780,7 +9781,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   fontSize: 14,
                                   fontWeight: "700",
-                                  color: "#1565C0",
+                                  color: THEME.colors.primary,
                                   marginBottom: 8,
                                 }}
                               >
@@ -9796,19 +9797,19 @@ export default function ProcedureDetailScreen() {
                                     alignItems: "center",
                                     paddingVertical: 6,
                                     borderBottomWidth: 1,
-                                    borderBottomColor: "#F5F5F5",
+                                    borderBottomColor: THEME.colors.borderLight,
                                   }}
                                 >
                                   <Ionicons
                                     name={val ? "checkbox" : "square-outline"}
                                     size={20}
-                                    color={val ? "#4CAF50" : "#999"}
+                                    color={val ? THEME.colors.success : THEME.colors.textMuted}
                                   />
                                   <Text
                                     style={{
                                       marginLeft: 10,
                                       fontSize: 13,
-                                      color: "#333",
+                                      color: THEME.colors.text,
                                       textTransform: "capitalize",
                                     }}
                                   >
@@ -9838,7 +9839,7 @@ export default function ProcedureDetailScreen() {
                           <View
                             style={{
                               marginBottom: 8,
-                              backgroundColor: "#F5F9FF",
+                              backgroundColor: THEME.colors.surfaceSubtle,
                               borderRadius: 8,
                               padding: 12,
                             }}
@@ -9847,7 +9848,7 @@ export default function ProcedureDetailScreen() {
                               style={{
                                 fontSize: 14,
                                 fontWeight: "700",
-                                color: "#1565C0",
+                                color: THEME.colors.primary,
                                 marginBottom: 8,
                               }}
                             >
@@ -9858,7 +9859,7 @@ export default function ProcedureDetailScreen() {
                             <Text
                               style={{
                                 fontSize: 14,
-                                color: "#333",
+                                color: THEME.colors.text,
                                 lineHeight: 20,
                               }}
                             >
@@ -9871,7 +9872,7 @@ export default function ProcedureDetailScreen() {
                           <View
                             style={{
                               marginBottom: 8,
-                              backgroundColor: "#F3E5F5",
+                              backgroundColor: THEME.colors.purpleLight,
                               borderRadius: 8,
                               padding: 12,
                             }}
@@ -9880,7 +9881,7 @@ export default function ProcedureDetailScreen() {
                               style={{
                                 fontSize: 14,
                                 fontWeight: "700",
-                                color: "#6A1B9A",
+                                color: THEME.colors.purple,
                                 marginBottom: 8,
                               }}
                             >
@@ -9889,7 +9890,7 @@ export default function ProcedureDetailScreen() {
                             <Text
                               style={{
                                 fontSize: 14,
-                                color: "#333",
+                                color: THEME.colors.text,
                                 lineHeight: 20,
                               }}
                             >
@@ -9901,7 +9902,7 @@ export default function ProcedureDetailScreen() {
                           <View
                             style={{
                               marginBottom: 8,
-                              backgroundColor: "#E8F5E9",
+                              backgroundColor: THEME.colors.successLight,
                               borderRadius: 8,
                               padding: 12,
                             }}
@@ -9910,7 +9911,7 @@ export default function ProcedureDetailScreen() {
                               style={{
                                 fontSize: 14,
                                 fontWeight: "700",
-                                color: "#2E7D32",
+                                color: THEME.colors.success,
                                 marginBottom: 8,
                               }}
                             >
@@ -9919,7 +9920,7 @@ export default function ProcedureDetailScreen() {
                             <Text
                               style={{
                                 fontSize: 14,
-                                color: "#333",
+                                color: THEME.colors.text,
                                 lineHeight: 20,
                               }}
                             >
@@ -9965,11 +9966,11 @@ export default function ProcedureDetailScreen() {
                       marginHorizontal: 12,
                       marginBottom: 12,
                       borderWidth: 1.5,
-                      borderColor: "#3F51B5",
+                      borderColor: THEME.colors.primary,
                       borderRadius: 20,
                       paddingVertical: 8,
                       paddingHorizontal: 14,
-                      backgroundColor: "#FFF",
+                      backgroundColor: THEME.colors.surface,
                       opacity: aiSurgicalLoading ? 0.6 : 1,
                     }}
                     onPress={async () => {
@@ -9980,11 +9981,11 @@ export default function ProcedureDetailScreen() {
                     testID="ai-surgical-generate-btn"
                   >
                     {aiSurgicalLoading ? (
-                      <ActivityIndicator color="#3F51B5" size="small" />
+                      <ActivityIndicator color={THEME.colors.primary} size="small" />
                     ) : (
-                      <Ionicons name="document-text-outline" size={16} color="#3F51B5" />
+                      <Ionicons name="document-text-outline" size={16} color={THEME.colors.primary} />
                     )}
-                    <Text style={{ color: "#3F51B5", fontSize: 13, fontWeight: "700" }}>
+                    <Text style={{ color: THEME.colors.primary, fontSize: 13, fontWeight: "700" }}>
                       {aiSurgicalLoading ? "Generating…" : "Generate Surgical Summary"}
                     </Text>
                   </TouchableOpacity>
@@ -9994,7 +9995,7 @@ export default function ProcedureDetailScreen() {
                 <View
                   style={[
                     styles.section,
-                    { borderLeftWidth: 4, borderLeftColor: "#3F51B5", paddingVertical: 12 },
+                    { borderLeftWidth: 4, borderLeftColor: THEME.colors.primary, paddingVertical: 12 },
                   ]}
                   testID="ai-surgical-summary-section"
                 >
@@ -10004,11 +10005,11 @@ export default function ProcedureDetailScreen() {
                     disabled={editingAiSurgical}
                     testID="ai-surgical-toggle"
                   >
-                    <Ionicons name="document-text-outline" size={18} color="#3F51B5" />
-                    <Text style={{ flex: 1, fontSize: 15, fontWeight: "700", color: "#3F51B5" }}>
+                    <Ionicons name="document-text-outline" size={18} color={THEME.colors.primary} />
+                    <Text style={{ flex: 1, fontSize: 15, fontWeight: "700", color: THEME.colors.primary }}>
                       Surgical Summary
                     </Text>
-                    <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#546E7A" />
+                    <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color={THEME.colors.textSecondary} />
                   </TouchableOpacity>
                   {open && !editingAiSurgical && (
                     <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end", marginTop: 8, marginBottom: 8 }}>
@@ -10017,10 +10018,10 @@ export default function ProcedureDetailScreen() {
                           setAiSurgicalDraft(procedure.ai_surgical_notes || "");
                           setEditingAiSurgical(true);
                         }}
-                        style={{ padding: 6, borderRadius: 8, backgroundColor: "#E8EAF6" }}
+                        style={{ padding: 6, borderRadius: 8, backgroundColor: THEME.colors.primaryLight }}
                         data-testid="ai-surgical-edit-btn"
                       >
-                        <Ionicons name="pencil" size={16} color="#3F51B5" />
+                        <Ionicons name="pencil" size={16} color={THEME.colors.primary} />
                       </TouchableOpacity>
                       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh"
                         onPress={() =>
@@ -10034,13 +10035,13 @@ export default function ProcedureDetailScreen() {
                           )
                         }
                         disabled={aiSurgicalLoading}
-                        style={{ padding: 6, borderRadius: 8, backgroundColor: "#E8EAF6", opacity: aiSurgicalLoading ? 0.5 : 1 }}
+                        style={{ padding: 6, borderRadius: 8, backgroundColor: THEME.colors.primaryLight, opacity: aiSurgicalLoading ? 0.5 : 1 }}
                         testID="ai-surgical-regenerate-btn"
                       >
                         {aiSurgicalLoading ? (
-                          <ActivityIndicator size="small" color="#3F51B5" />
+                          <ActivityIndicator size="small" color={THEME.colors.primary} />
                         ) : (
-                          <Ionicons name="refresh" size={16} color="#3F51B5" />
+                          <Ionicons name="refresh" size={16} color={THEME.colors.primary} />
                         )}
                       </TouchableOpacity>
                     </View>
@@ -10049,7 +10050,7 @@ export default function ProcedureDetailScreen() {
                   {open && !editingAiSurgical && (
                     <View
                       style={{
-                        backgroundColor: "#E8EAF6",
+                        backgroundColor: THEME.colors.primaryLight,
                         borderRadius: 12,
                         padding: 14,
                       }}
@@ -10057,7 +10058,7 @@ export default function ProcedureDetailScreen() {
                       <Text
                         style={{
                           fontSize: 13,
-                          color: "#37474F",
+                          color: THEME.colors.textBody,
                           lineHeight: 20,
                         }}
                       >
@@ -10071,14 +10072,14 @@ export default function ProcedureDetailScreen() {
                       <TextInput
                         style={{
                           borderWidth: 1.5,
-                          borderColor: "#9FA8DA",
+                          borderColor: THEME.colors.primaryBorder,
                           borderRadius: 10,
                           padding: 12,
                           fontSize: 13,
-                          backgroundColor: "#FFF",
+                          backgroundColor: THEME.colors.surface,
                           minHeight: 160,
                           textAlignVertical: "top",
-                          color: "#37474F",
+                          color: THEME.colors.textBody,
                           lineHeight: 20,
                         }}
                         value={aiSurgicalDraft}
@@ -10104,7 +10105,7 @@ export default function ProcedureDetailScreen() {
                             paddingVertical: 10,
                             paddingHorizontal: 16,
                             borderRadius: 8,
-                            backgroundColor: "#ECEFF1",
+                            backgroundColor: THEME.colors.surfaceMuted,
                           }}
                           testID="ai-surgical-cancel-btn"
                         >
@@ -10112,7 +10113,7 @@ export default function ProcedureDetailScreen() {
                             style={{
                               fontSize: 13,
                               fontWeight: "700",
-                              color: "#546E7A",
+                              color: THEME.colors.textSecondary,
                             }}
                           >
                             Cancel
@@ -10127,19 +10128,19 @@ export default function ProcedureDetailScreen() {
                             paddingVertical: 10,
                             paddingHorizontal: 16,
                             borderRadius: 8,
-                            backgroundColor: "#3F51B5",
+                            backgroundColor: THEME.colors.primary,
                             opacity: aiSavingSurgical ? 0.6 : 1,
                           }}
                           testID="ai-surgical-save-btn"
                         >
                           {aiSavingSurgical ? (
-                            <ActivityIndicator color="#FFF" size="small" />
+                            <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                           ) : (
                             <Text
                               style={{
                                 fontSize: 13,
                                 fontWeight: "700",
-                                color: "#FFF",
+                                color: THEME.colors.textInverse,
                               }}
                             >
                               Save
@@ -10180,7 +10181,7 @@ export default function ProcedureDetailScreen() {
                       style={{
                         flexDirection: "row",
                         alignItems: "center",
-                        backgroundColor: "#FFFFFF",
+                        backgroundColor: THEME.colors.surface,
                         paddingVertical: 12,
                         paddingHorizontal: 16,
                         marginHorizontal: 12,
@@ -10188,10 +10189,10 @@ export default function ProcedureDetailScreen() {
                         marginBottom: isOpen3 ? 8 : 10,
                         borderRadius: 14,
                         borderWidth: 1,
-                        borderColor: "#E2E8F0",
+                        borderColor: THEME.colors.border,
                         borderLeftWidth: 4,
-                        borderLeftColor: "#16A34A",
-                        shadowColor: "#000",
+                        borderLeftColor: THEME.colors.success,
+                        shadowColor: THEME.colors.black,
                         shadowOffset: { width: 0, height: 1 },
                         shadowOpacity: 0.04,
                         shadowRadius: 3,
@@ -10205,7 +10206,7 @@ export default function ProcedureDetailScreen() {
                           width: 34,
                           height: 34,
                           borderRadius: 8,
-                          backgroundColor: "#F0FDF4",
+                          backgroundColor: THEME.colors.successLight,
                           alignItems: "center",
                           justifyContent: "center",
                           marginRight: 12,
@@ -10214,7 +10215,7 @@ export default function ProcedureDetailScreen() {
                         <Ionicons
                           name="git-branch-outline"
                           size={18}
-                          color="#16A34A"
+                          color={THEME.colors.success}
                         />
                       </View>
                       <View style={{ flex: 1 }}>
@@ -10222,7 +10223,7 @@ export default function ProcedureDetailScreen() {
                           style={{
                             fontSize: 14.5,
                             fontWeight: "700",
-                            color: "#0F172A",
+                            color: THEME.colors.text,
                             letterSpacing: 0.2,
                           }}
                           numberOfLines={1}
@@ -10234,7 +10235,7 @@ export default function ProcedureDetailScreen() {
                         <Text
                           style={{
                             fontSize: 12,
-                            color: "#64748B",
+                            color: THEME.colors.textMuted,
                             marginTop: 2,
                           }}
                           numberOfLines={1}
@@ -10266,7 +10267,7 @@ export default function ProcedureDetailScreen() {
                       <Ionicons
                         name={isOpen3 ? "chevron-up" : "chevron-down"}
                         size={18}
-                        color="#64748B"
+                        color={THEME.colors.textMuted}
                       />
                     </TouchableOpacity>
 
@@ -10277,11 +10278,11 @@ export default function ProcedureDetailScreen() {
                           styles.section,
                           {
                             borderLeftWidth: 4,
-                            borderLeftColor: "#16A34A",
+                            borderLeftColor: THEME.colors.success,
                             marginTop: 0,
                             marginBottom: 16,
                             padding: 18,
-                            backgroundColor: "#FFFFFF",
+                            backgroundColor: THEME.colors.surface,
                           },
                         ]}
                         testID="phase3-full-data-section"
@@ -10301,14 +10302,14 @@ export default function ProcedureDetailScreen() {
                           <Ionicons
                             name="git-branch"
                             size={22}
-                            color="#2E7D32"
+                            color={THEME.colors.success}
                           />
                           <Text accessibilityRole="header"
                             style={[
                               styles.sectionTitle,
                               {
                                 marginBottom: 0,
-                                color: "#2E7D32",
+                                color: THEME.colors.success,
                                 fontSize: 17,
                                 flex: 1,
                               },
@@ -10334,7 +10335,7 @@ export default function ProcedureDetailScreen() {
                                   flexDirection: "row",
                                   alignItems: "center",
                                   gap: 4,
-                                  backgroundColor: "#00695C",
+                                  backgroundColor: THEME.colors.teal,
                                   paddingHorizontal: 12,
                                   minHeight: 40,
                                   borderRadius: 8,
@@ -10345,11 +10346,11 @@ export default function ProcedureDetailScreen() {
                                 <Ionicons
                                   name="download"
                                   size={13}
-                                  color="#FFF"
+                                  color={THEME.colors.textInverse}
                                 />
                                 <Text
                                   style={{
-                                    color: "#FFF",
+                                    color: THEME.colors.textInverse,
                                     fontSize: 12,
                                     fontWeight: "700",
                                     letterSpacing: 0.3,
@@ -10370,8 +10371,8 @@ export default function ProcedureDetailScreen() {
                                   flexDirection: "row",
                                   alignItems: "center",
                                   gap: 4,
-                                  backgroundColor: "#FFF",
-                                  borderColor: "#00695C",
+                                  backgroundColor: THEME.colors.surface,
+                                  borderColor: THEME.colors.teal,
                                   borderWidth: 1,
                                   paddingHorizontal: 12,
                                   minHeight: 40,
@@ -10383,11 +10384,11 @@ export default function ProcedureDetailScreen() {
                                 <Ionicons
                                   name="print"
                                   size={13}
-                                  color="#00695C"
+                                  color={THEME.colors.teal}
                                 />
                                 <Text
                                   style={{
-                                    color: "#00695C",
+                                    color: THEME.colors.teal,
                                     fontSize: 12,
                                     fontWeight: "700",
                                     letterSpacing: 0.3,
@@ -10409,7 +10410,7 @@ export default function ProcedureDetailScreen() {
                           const done = immediateLoadingDone(procedure);
                           if (!plan && !prov.planned && !prov.delivered && !prov.reevaluated) return null;
                           const Row = ({ label, value, testID }: { label: string; value: string; testID: string }) => (
-                            <Text style={{ marginTop: 3, fontSize: 12.5, color: "#33691E" }} testID={testID}>
+                            <Text style={{ marginTop: 3, fontSize: 12.5, color: THEME.colors.success }} testID={testID}>
                               <Text style={{ fontWeight: "700" }}>{label}:</Text> {value}
                             </Text>
                           );
@@ -10419,19 +10420,19 @@ export default function ProcedureDetailScreen() {
                                 marginBottom: 14,
                                 padding: 10,
                                 borderRadius: 8,
-                                backgroundColor: "#F1F8E9",
+                                backgroundColor: THEME.colors.successLight,
                                 borderLeftWidth: 3,
-                                borderLeftColor: "#2E7D32",
+                                borderLeftColor: THEME.colors.success,
                               }}
                               testID="phase3-immediate-prosthesis-summary"
                               data-testid="phase3-immediate-prosthesis-summary"
                             >
-                              <Text style={{ fontSize: 13, fontWeight: "800", color: "#1B5E20", marginBottom: 2 }}>
+                              <Text style={{ fontSize: 13, fontWeight: "800", color: THEME.colors.successDark, marginBottom: 2 }}>
                                 {done ? "Immediate Prosthesis Done" : "Prosthetic Plan & Provisional"}
                               </Text>
                               <Row label="Final Prosthetic Plan (Phase 1)" value={plan || "— (not recorded)"} testID="p3-sum-final-plan" />
                               {!!(prov.planned || prov.delivered || prov.reevaluated) && (
-                                <Text style={{ marginTop: 8, fontSize: 12, fontWeight: "800", color: "#1B5E20", textTransform: "uppercase", letterSpacing: 0.4 }}>
+                                <Text style={{ marginTop: 8, fontSize: 12, fontWeight: "800", color: THEME.colors.successDark, textTransform: "uppercase", letterSpacing: 0.4 }}>
                                   Provisional Prosthesis
                                 </Text>
                               )}
@@ -10451,7 +10452,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   fontSize: 14,
                                   fontWeight: "700",
-                                  color: "#388E3C",
+                                  color: THEME.colors.success,
                                   marginBottom: 8,
                                 }}
                               >
@@ -10467,19 +10468,19 @@ export default function ProcedureDetailScreen() {
                                     alignItems: "center",
                                     paddingVertical: 6,
                                     borderBottomWidth: 1,
-                                    borderBottomColor: "#F5F5F5",
+                                    borderBottomColor: THEME.colors.borderLight,
                                   }}
                                 >
                                   <Ionicons
                                     name={val ? "checkbox" : "square-outline"}
                                     size={20}
-                                    color={val ? "#4CAF50" : "#999"}
+                                    color={val ? THEME.colors.success : THEME.colors.textMuted}
                                   />
                                   <Text
                                     style={{
                                       marginLeft: 10,
                                       fontSize: 13,
-                                      color: "#333",
+                                      color: THEME.colors.text,
                                       textTransform: "capitalize",
                                     }}
                                   >
@@ -10553,7 +10554,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   fontSize: 14,
                                   fontWeight: "700",
-                                  color: "#388E3C",
+                                  color: THEME.colors.success,
                                   marginBottom: 8,
                                 }}
                               >
@@ -10568,7 +10569,7 @@ export default function ProcedureDetailScreen() {
                                   <Text
                                     style={{
                                       fontSize: 13,
-                                      color: "#999",
+                                      color: THEME.colors.textMuted,
                                       fontStyle: "italic",
                                     }}
                                   >
@@ -10581,19 +10582,19 @@ export default function ProcedureDetailScreen() {
                                 (isArrISQ ? (
                                   <View
                                     style={{
-                                      backgroundColor: "#E8F5E9",
+                                      backgroundColor: THEME.colors.successLight,
                                       borderRadius: 8,
                                       padding: 10,
                                       marginBottom: 8,
                                       borderWidth: 1,
-                                      borderColor: "#A5D6A7",
+                                      borderColor: THEME.colors.successBorder,
                                     }}
                                   >
                                     <Text
                                       style={{
                                         fontSize: 13,
                                         fontWeight: "700",
-                                        color: "#2E7D32",
+                                        color: THEME.colors.success,
                                         marginBottom: 6,
                                       }}
                                     >
@@ -10616,7 +10617,7 @@ export default function ProcedureDetailScreen() {
                                               style={{
                                                 fontSize: 12,
                                                 fontWeight: "600",
-                                                color: "#1B5E20",
+                                                color: THEME.colors.successDark,
                                                 flex: 1,
                                               }}
                                             >
@@ -10626,7 +10627,7 @@ export default function ProcedureDetailScreen() {
                                               style={{
                                                 fontSize: 16,
                                                 fontWeight: "700",
-                                                color: "#2E7D32",
+                                                color: THEME.colors.success,
                                               }}
                                             >
                                               {val}
@@ -10657,7 +10658,7 @@ export default function ProcedureDetailScreen() {
                                     style={{
                                       fontSize: 13,
                                       fontWeight: "700",
-                                      color: "#37474F",
+                                      color: THEME.colors.textBody,
                                       marginBottom: 6,
                                     }}
                                   >
@@ -10679,19 +10680,19 @@ export default function ProcedureDetailScreen() {
                                         String(cfg.cuff_height_mm);
                                     const isCustom = cfg.mode === "customised";
                                     const chipBg = isCustom
-                                      ? "#F3E5F5"
-                                      : "#E0F2F1";
+                                      ? THEME.colors.purpleLight
+                                      : THEME.colors.tealLight;
                                     const chipColor = isCustom
-                                      ? "#6A1B9A"
-                                      : "#00695C";
+                                      ? THEME.colors.purple
+                                      : THEME.colors.teal;
                                     return (
                                       <View
                                         key={idx}
                                         style={{
                                           borderWidth: 1,
-                                          borderColor: "#E0E0E0",
+                                          borderColor: THEME.colors.border,
                                           borderRadius: 8,
-                                          backgroundColor: "#FAFAFA",
+                                          backgroundColor: THEME.colors.surfaceSubtle,
                                           padding: 10,
                                           marginBottom: 8,
                                         }}
@@ -10709,7 +10710,7 @@ export default function ProcedureDetailScreen() {
                                             style={{
                                               fontSize: 13,
                                               fontWeight: "800",
-                                              color: "#1A2332",
+                                              color: THEME.colors.text,
                                             }}
                                           >
                                             {_fdi(idx)}
@@ -10742,7 +10743,7 @@ export default function ProcedureDetailScreen() {
                                             <Text
                                               style={{
                                                 fontSize: 12,
-                                                color: "#78909C",
+                                                color: THEME.colors.textMuted,
                                                 fontStyle: "italic",
                                               }}
                                             >
@@ -10756,14 +10757,14 @@ export default function ProcedureDetailScreen() {
                                               style={{
                                                 marginTop: 4,
                                                 fontSize: 12.5,
-                                                color: "#37474F",
+                                                color: THEME.colors.textBody,
                                               }}
                                             >
                                               Cuff height:{" "}
                                               <Text
                                                 style={{
                                                   fontWeight: "700",
-                                                  color: "#00695C",
+                                                  color: THEME.colors.teal,
                                                 }}
                                               >
                                                 {cfg.cuff_height_mm} mm
@@ -10771,7 +10772,7 @@ export default function ProcedureDetailScreen() {
                                               {changed && (
                                                 <Text
                                                   style={{
-                                                    color: "#E65100",
+                                                    color: THEME.colors.warning,
                                                     fontStyle: "italic",
                                                   }}
                                                 >
@@ -10786,9 +10787,9 @@ export default function ProcedureDetailScreen() {
                                           <View
                                             style={{
                                               marginTop: 6,
-                                              backgroundColor: "#FFF",
+                                              backgroundColor: THEME.colors.surface,
                                               borderLeftWidth: 3,
-                                              borderLeftColor: "#6A1B9A",
+                                              borderLeftColor: THEME.colors.purple,
                                               padding: 8,
                                               borderRadius: 4,
                                             }}
@@ -10797,7 +10798,7 @@ export default function ProcedureDetailScreen() {
                                               style={{
                                                 fontSize: 12,
                                                 fontWeight: "700",
-                                                color: "#6A1B9A",
+                                                color: THEME.colors.purple,
                                                 marginBottom: 2,
                                                 letterSpacing: 0.3,
                                                 textTransform: "uppercase",
@@ -10808,7 +10809,7 @@ export default function ProcedureDetailScreen() {
                                             <Text
                                               style={{
                                                 fontSize: 12.5,
-                                                color: "#263238",
+                                                color: THEME.colors.text,
                                                 lineHeight: 18,
                                               }}
                                             >
@@ -10859,7 +10860,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   fontSize: 14,
                                   fontWeight: "700",
-                                  color: "#1565C0",
+                                  color: THEME.colors.primary,
                                   marginBottom: 10,
                                 }}
                               >
@@ -10879,7 +10880,7 @@ export default function ProcedureDetailScreen() {
                                         alignItems: "center",
                                         marginBottom: 10,
                                         gap: 10,
-                                        backgroundColor: "#E3F2FD",
+                                        backgroundColor: THEME.colors.primaryLight,
                                         padding: 8,
                                         borderRadius: 10,
                                       }}
@@ -10893,7 +10894,7 @@ export default function ProcedureDetailScreen() {
                                             height: 60,
                                             borderRadius: 8,
                                             borderWidth: 1,
-                                            borderColor: "#90CAF9",
+                                            borderColor: THEME.colors.primaryMuted,
                                           }}
                                           resizeMode="cover"
                                         />
@@ -10903,7 +10904,7 @@ export default function ProcedureDetailScreen() {
                                             width: 60,
                                             height: 60,
                                             borderRadius: 8,
-                                            backgroundColor: "#BBDEFB",
+                                            backgroundColor: THEME.colors.primaryBorder,
                                             alignItems: "center",
                                             justifyContent: "center",
                                           }}
@@ -10911,7 +10912,7 @@ export default function ProcedureDetailScreen() {
                                           <Ionicons
                                             name="document-attach"
                                             size={28}
-                                            color="#1565C0"
+                                            color={THEME.colors.primary}
                                           />
                                         </View>
                                       )}
@@ -10920,7 +10921,7 @@ export default function ProcedureDetailScreen() {
                                           style={{
                                             fontSize: 13,
                                             fontWeight: "700",
-                                            color: "#333",
+                                            color: THEME.colors.text,
                                           }}
                                         >
                                           {f.tooth_label
@@ -10934,7 +10935,7 @@ export default function ProcedureDetailScreen() {
                                         <Text
                                           style={{
                                             fontSize: 12,
-                                            color: "#888",
+                                            color: THEME.colors.textMuted,
                                           }}
                                           numberOfLines={1}
                                         >
@@ -10943,7 +10944,7 @@ export default function ProcedureDetailScreen() {
                                       </View>
                                       <TouchableOpacity accessibilityRole="button"
                                         style={{
-                                          backgroundColor: "#4CAF50",
+                                          backgroundColor: THEME.colors.success,
                                           borderRadius: 8,
                                           paddingVertical: 6,
                                           paddingHorizontal: 12,
@@ -10971,11 +10972,11 @@ export default function ProcedureDetailScreen() {
                                         <Ionicons
                                           name="open-outline"
                                           size={14}
-                                          color="#FFF"
+                                          color={THEME.colors.textInverse}
                                         />
                                         <Text
                                           style={{
-                                            color: "#FFF",
+                                            color: THEME.colors.textInverse,
                                             fontSize: 12,
                                             fontWeight: "700",
                                           }}
@@ -11003,7 +11004,7 @@ export default function ProcedureDetailScreen() {
                           <View
                             style={{
                               marginBottom: 8,
-                              backgroundColor: "#F1F8E9",
+                              backgroundColor: THEME.colors.successLight,
                               borderRadius: 8,
                               padding: 12,
                             }}
@@ -11012,7 +11013,7 @@ export default function ProcedureDetailScreen() {
                               style={{
                                 fontSize: 14,
                                 fontWeight: "700",
-                                color: "#33691E",
+                                color: THEME.colors.success,
                                 marginBottom: 8,
                               }}
                             >
@@ -11023,7 +11024,7 @@ export default function ProcedureDetailScreen() {
                             <Text
                               style={{
                                 fontSize: 14,
-                                color: "#333",
+                                color: THEME.colors.text,
                                 lineHeight: 20,
                               }}
                             >
@@ -11036,7 +11037,7 @@ export default function ProcedureDetailScreen() {
                           <View
                             style={{
                               marginBottom: 8,
-                              backgroundColor: "#F3E5F5",
+                              backgroundColor: THEME.colors.purpleLight,
                               borderRadius: 8,
                               padding: 12,
                             }}
@@ -11045,7 +11046,7 @@ export default function ProcedureDetailScreen() {
                               style={{
                                 fontSize: 14,
                                 fontWeight: "700",
-                                color: "#6A1B9A",
+                                color: THEME.colors.purple,
                                 marginBottom: 8,
                               }}
                             >
@@ -11054,7 +11055,7 @@ export default function ProcedureDetailScreen() {
                             <Text
                               style={{
                                 fontSize: 14,
-                                color: "#333",
+                                color: THEME.colors.text,
                                 lineHeight: 20,
                               }}
                             >
@@ -11066,7 +11067,7 @@ export default function ProcedureDetailScreen() {
                           <View
                             style={{
                               marginBottom: 8,
-                              backgroundColor: "#E8F5E9",
+                              backgroundColor: THEME.colors.successLight,
                               borderRadius: 8,
                               padding: 12,
                             }}
@@ -11075,7 +11076,7 @@ export default function ProcedureDetailScreen() {
                               style={{
                                 fontSize: 14,
                                 fontWeight: "700",
-                                color: "#2E7D32",
+                                color: THEME.colors.success,
                                 marginBottom: 8,
                               }}
                             >
@@ -11084,7 +11085,7 @@ export default function ProcedureDetailScreen() {
                             <Text
                               style={{
                                 fontSize: 14,
-                                color: "#333",
+                                color: THEME.colors.text,
                                 lineHeight: 20,
                               }}
                             >
@@ -11108,7 +11109,7 @@ export default function ProcedureDetailScreen() {
                       <View
                         style={[
                           styles.section,
-                          { borderLeftWidth: 4, borderLeftColor: "#0D47A1" },
+                          { borderLeftWidth: 4, borderLeftColor: THEME.colors.primary },
                         ]}
                         data-testid="smart-planner-section"
                       >
@@ -11133,19 +11134,19 @@ export default function ProcedureDetailScreen() {
                               width: 40,
                               height: 40,
                               borderRadius: 20,
-                              backgroundColor: "#E3F2FD",
+                              backgroundColor: THEME.colors.primaryLight,
                               alignItems: "center",
                               justifyContent: "center",
                             }}
                           >
-                            <Ionicons name="bulb" size={22} color="#0D47A1" />
+                            <Ionicons name="bulb" size={22} color={THEME.colors.primaryDark} />
                           </View>
                           <View style={{ flex: 1 }}>
                             <Text
                               style={{
                                 fontSize: 16,
                                 fontWeight: "700",
-                                color: "#0D47A1",
+                                color: THEME.colors.primaryDark,
                                 letterSpacing: 0.3,
                               }}
                             >
@@ -11154,7 +11155,7 @@ export default function ProcedureDetailScreen() {
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: "#5C6BC0",
+                                color: THEME.colors.primary,
                                 marginTop: 2,
                               }}
                             >
@@ -11162,14 +11163,14 @@ export default function ProcedureDetailScreen() {
                             </Text>
                           </View>
                           {smartPlannerLoading ? (
-                            <ActivityIndicator size="small" color="#1565C0" />
+                            <ActivityIndicator size="small" color={THEME.colors.primary} />
                           ) : (
                             <Ionicons
                               name={
                                 showSmartPlanner ? "chevron-up" : "chevron-down"
                               }
                               size={22}
-                              color="#1565C0"
+                              color={THEME.colors.primary}
                             />
                           )}
                         </TouchableOpacity>
@@ -11187,7 +11188,7 @@ export default function ProcedureDetailScreen() {
                             >
                               <View
                                 style={{
-                                  backgroundColor: "#E3F2FD",
+                                  backgroundColor: THEME.colors.primaryLight,
                                   paddingHorizontal: 12,
                                   paddingVertical: 6,
                                   borderRadius: 16,
@@ -11197,7 +11198,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 12,
                                     fontWeight: "700",
-                                    color: "#1565C0",
+                                    color: THEME.colors.primary,
                                   }}
                                 >
                                   {smartPlannerReport.case_type === "full_arch"
@@ -11206,7 +11207,7 @@ export default function ProcedureDetailScreen() {
                                   Case
                                 </Text>
                               </View>
-                              <Text style={{ fontSize: 12, color: "#90A4AE" }}>
+                              <Text style={{ fontSize: 12, color: THEME.colors.textMuted }}>
                                 {new Date(
                                   smartPlannerReport.generated_at,
                                 ).toLocaleDateString()}
@@ -11220,11 +11221,11 @@ export default function ProcedureDetailScreen() {
                                   key={mod.id || idx}
                                   style={{
                                     marginBottom: 14,
-                                    backgroundColor: "#F8FAFC",
+                                    backgroundColor: THEME.colors.surfaceSubtle,
                                     borderRadius: 14,
                                     padding: 14,
                                     borderWidth: 1,
-                                    borderColor: "#E0E7EE",
+                                    borderColor: THEME.colors.border,
                                   }}
                                 >
                                   <View
@@ -11238,13 +11239,13 @@ export default function ProcedureDetailScreen() {
                                     <Ionicons
                                       name={mod.icon || "information-circle"}
                                       size={18}
-                                      color="#1565C0"
+                                      color={THEME.colors.primary}
                                     />
                                     <Text
                                       style={{
                                         fontSize: 14,
                                         fontWeight: "700",
-                                        color: "#0D47A1",
+                                        color: THEME.colors.primaryDark,
                                       }}
                                     >
                                       {mod.title}
@@ -11276,10 +11277,10 @@ export default function ProcedureDetailScreen() {
                                             size={16}
                                             color={
                                               f.status === "CRITICAL"
-                                                ? "#D32F2F"
+                                                ? THEME.colors.danger
                                                 : f.status === "WARNING"
-                                                  ? "#F57C00"
-                                                  : "#388E3C"
+                                                  ? THEME.colors.warning
+                                                  : THEME.colors.success
                                             }
                                             style={{ marginTop: 2 }}
                                           />
@@ -11288,7 +11289,7 @@ export default function ProcedureDetailScreen() {
                                               style={{
                                                 fontSize: 13,
                                                 fontWeight: "600",
-                                                color: "#333",
+                                                color: THEME.colors.text,
                                               }}
                                             >
                                               {f.param}: {f.value}
@@ -11296,7 +11297,7 @@ export default function ProcedureDetailScreen() {
                                             <Text
                                               style={{
                                                 fontSize: 12,
-                                                color: "#666",
+                                                color: THEME.colors.textSecondary,
                                                 marginTop: 2,
                                                 lineHeight: 18,
                                               }}
@@ -11325,10 +11326,10 @@ export default function ProcedureDetailScreen() {
                                             fontWeight: "700",
                                             color:
                                               mod.severity === "SEVERE"
-                                                ? "#D32F2F"
+                                                ? THEME.colors.danger
                                                 : mod.severity === "MODERATE"
-                                                  ? "#F57C00"
-                                                  : "#388E3C",
+                                                  ? THEME.colors.warning
+                                                  : THEME.colors.success,
                                           }}
                                         >
                                           {mod.data.space_mm} mm
@@ -11337,10 +11338,10 @@ export default function ProcedureDetailScreen() {
                                           style={{
                                             backgroundColor:
                                               mod.severity === "SEVERE"
-                                                ? "#FFEBEE"
+                                                ? THEME.colors.dangerLight
                                                 : mod.severity === "MODERATE"
-                                                  ? "#FFF3E0"
-                                                  : "#E8F5E9",
+                                                  ? THEME.colors.warningLight
+                                                  : THEME.colors.successLight,
                                             paddingHorizontal: 10,
                                             paddingVertical: 4,
                                             borderRadius: 12,
@@ -11352,10 +11353,10 @@ export default function ProcedureDetailScreen() {
                                               fontWeight: "700",
                                               color:
                                                 mod.severity === "SEVERE"
-                                                  ? "#D32F2F"
+                                                  ? THEME.colors.danger
                                                   : mod.severity === "MODERATE"
-                                                    ? "#F57C00"
-                                                    : "#388E3C",
+                                                    ? THEME.colors.warning
+                                                    : THEME.colors.success,
                                             }}
                                           >
                                             {mod.severity}
@@ -11365,7 +11366,7 @@ export default function ProcedureDetailScreen() {
                                       <Text
                                         style={{
                                           fontSize: 13,
-                                          color: "#555",
+                                          color: THEME.colors.textBody,
                                           marginBottom: 6,
                                         }}
                                       >
@@ -11385,7 +11386,7 @@ export default function ProcedureDetailScreen() {
                                             <Text
                                               style={{
                                                 fontSize: 12,
-                                                color: "#1565C0",
+                                                color: THEME.colors.primary,
                                                 marginTop: 1,
                                               }}
                                             >
@@ -11394,7 +11395,7 @@ export default function ProcedureDetailScreen() {
                                             <Text
                                               style={{
                                                 fontSize: 12,
-                                                color: "#555",
+                                                color: THEME.colors.textBody,
                                                 flex: 1,
                                                 lineHeight: 18,
                                               }}
@@ -11416,7 +11417,7 @@ export default function ProcedureDetailScreen() {
                                             style={{
                                               fontSize: 12,
                                               fontWeight: "700",
-                                              color: "#388E3C",
+                                              color: THEME.colors.success,
                                               marginBottom: 4,
                                             }}
                                           >
@@ -11436,12 +11437,12 @@ export default function ProcedureDetailScreen() {
                                                 <Ionicons
                                                   name="checkmark-circle"
                                                   size={14}
-                                                  color="#388E3C"
+                                                  color={THEME.colors.success}
                                                 />
                                                 <Text
                                                   style={{
                                                     fontSize: 12,
-                                                    color: "#555",
+                                                    color: THEME.colors.textBody,
                                                   }}
                                                 >
                                                   {s}
@@ -11457,7 +11458,7 @@ export default function ProcedureDetailScreen() {
                                             style={{
                                               fontSize: 12,
                                               fontWeight: "700",
-                                              color: "#F57C00",
+                                              color: THEME.colors.warning,
                                               marginBottom: 4,
                                             }}
                                           >
@@ -11477,12 +11478,12 @@ export default function ProcedureDetailScreen() {
                                                 <Ionicons
                                                   name="warning"
                                                   size={14}
-                                                  color="#F57C00"
+                                                  color={THEME.colors.warning}
                                                 />
                                                 <Text
                                                   style={{
                                                     fontSize: 12,
-                                                    color: "#555",
+                                                    color: THEME.colors.textBody,
                                                   }}
                                                 >
                                                   {l}
@@ -11498,7 +11499,7 @@ export default function ProcedureDetailScreen() {
                                             style={{
                                               fontSize: 12,
                                               fontWeight: "700",
-                                              color: "#D32F2F",
+                                              color: THEME.colors.danger,
                                               marginBottom: 4,
                                             }}
                                           >
@@ -11518,12 +11519,12 @@ export default function ProcedureDetailScreen() {
                                                 <Ionicons
                                                   name="close-circle"
                                                   size={14}
-                                                  color="#D32F2F"
+                                                  color={THEME.colors.danger}
                                                 />
                                                 <Text
                                                   style={{
                                                     fontSize: 12,
-                                                    color: "#555",
+                                                    color: THEME.colors.textBody,
                                                   }}
                                                 >
                                                   {n}
@@ -11542,7 +11543,7 @@ export default function ProcedureDetailScreen() {
                                       <Text
                                         style={{
                                           fontSize: 12,
-                                          color: "#1565C0",
+                                          color: THEME.colors.primary,
                                           marginBottom: 6,
                                         }}
                                       >
@@ -11562,13 +11563,13 @@ export default function ProcedureDetailScreen() {
                                             <Ionicons
                                               name="flower"
                                               size={13}
-                                              color="#AD1457"
+                                              color={THEME.colors.pink}
                                               style={{ marginTop: 2 }}
                                             />
                                             <Text
                                               style={{
                                                 fontSize: 12,
-                                                color: "#555",
+                                                color: THEME.colors.textBody,
                                                 flex: 1,
                                                 lineHeight: 18,
                                               }}
@@ -11586,7 +11587,7 @@ export default function ProcedureDetailScreen() {
                                     <View>
                                       <View
                                         style={{
-                                          backgroundColor: "#E8F5E9",
+                                          backgroundColor: THEME.colors.successLight,
                                           borderRadius: 10,
                                           padding: 10,
                                           marginBottom: 8,
@@ -11596,7 +11597,7 @@ export default function ProcedureDetailScreen() {
                                           style={{
                                             fontSize: 12,
                                             fontWeight: "700",
-                                            color: "#2E7D32",
+                                            color: THEME.colors.success,
                                             marginBottom: 2,
                                           }}
                                         >
@@ -11605,7 +11606,7 @@ export default function ProcedureDetailScreen() {
                                         <Text
                                           style={{
                                             fontSize: 12,
-                                            color: "#555",
+                                            color: THEME.colors.textBody,
                                           }}
                                         >
                                           {mod.data.preferred}
@@ -11613,7 +11614,7 @@ export default function ProcedureDetailScreen() {
                                       </View>
                                       <View
                                         style={{
-                                          backgroundColor: "#FFF3E0",
+                                          backgroundColor: THEME.colors.warningLight,
                                           borderRadius: 10,
                                           padding: 10,
                                           marginBottom: 8,
@@ -11623,7 +11624,7 @@ export default function ProcedureDetailScreen() {
                                           style={{
                                             fontSize: 12,
                                             fontWeight: "700",
-                                            color: "#E65100",
+                                            color: THEME.colors.warning,
                                             marginBottom: 2,
                                           }}
                                         >
@@ -11632,7 +11633,7 @@ export default function ProcedureDetailScreen() {
                                         <Text
                                           style={{
                                             fontSize: 12,
-                                            color: "#555",
+                                            color: THEME.colors.textBody,
                                           }}
                                         >
                                           {mod.data.alternative}
@@ -11643,7 +11644,7 @@ export default function ProcedureDetailScreen() {
                                           flexDirection: "row",
                                           alignItems: "flex-start",
                                           gap: 6,
-                                          backgroundColor: "#FFFDE7",
+                                          backgroundColor: THEME.colors.goldLight,
                                           borderRadius: 10,
                                           padding: 10,
                                         }}
@@ -11651,13 +11652,13 @@ export default function ProcedureDetailScreen() {
                                         <Ionicons
                                           name="information-circle"
                                           size={16}
-                                          color="#F57F17"
+                                          color={THEME.colors.gold}
                                           style={{ marginTop: 1 }}
                                         />
                                         <Text
                                           style={{
                                             fontSize: 12,
-                                            color: "#555",
+                                            color: THEME.colors.textBody,
                                             flex: 1,
                                             lineHeight: 18,
                                           }}
@@ -11690,7 +11691,7 @@ export default function ProcedureDetailScreen() {
                                           <Text
                                             style={{
                                               fontSize: 12,
-                                              color: "#1565C0",
+                                              color: THEME.colors.primary,
                                               marginTop: 1,
                                             }}
                                           >
@@ -11699,7 +11700,7 @@ export default function ProcedureDetailScreen() {
                                           <Text
                                             style={{
                                               fontSize: 12,
-                                              color: "#555",
+                                              color: THEME.colors.textBody,
                                               flex: 1,
                                               lineHeight: 18,
                                             }}
@@ -11716,7 +11717,7 @@ export default function ProcedureDetailScreen() {
                                     <View>
                                       <View
                                         style={{
-                                          backgroundColor: "#E3F2FD",
+                                          backgroundColor: THEME.colors.primaryLight,
                                           borderRadius: 10,
                                           padding: 10,
                                           marginBottom: 8,
@@ -11726,7 +11727,7 @@ export default function ProcedureDetailScreen() {
                                           style={{
                                             fontSize: 13,
                                             fontWeight: "700",
-                                            color: "#1565C0",
+                                            color: THEME.colors.primary,
                                           }}
                                         >
                                           {mod.data.opposing_type}
@@ -11746,7 +11747,7 @@ export default function ProcedureDetailScreen() {
                                             <Text
                                               style={{
                                                 fontSize: 12,
-                                                color: "#1565C0",
+                                                color: THEME.colors.primary,
                                                 marginTop: 1,
                                               }}
                                             >
@@ -11755,7 +11756,7 @@ export default function ProcedureDetailScreen() {
                                             <Text
                                               style={{
                                                 fontSize: 12,
-                                                color: "#555",
+                                                color: THEME.colors.textBody,
                                                 flex: 1,
                                                 lineHeight: 18,
                                               }}
@@ -11785,12 +11786,12 @@ export default function ProcedureDetailScreen() {
                                             <Ionicons
                                               name="alert-circle"
                                               size={14}
-                                              color="#D32F2F"
+                                              color={THEME.colors.danger}
                                             />
                                             <Text
                                               style={{
                                                 fontSize: 12,
-                                                color: "#D32F2F",
+                                                color: THEME.colors.danger,
                                                 fontWeight: "600",
                                               }}
                                             >
@@ -11803,7 +11804,7 @@ export default function ProcedureDetailScreen() {
                                       <Text
                                         style={{
                                           fontSize: 12,
-                                          color: "#555",
+                                          color: THEME.colors.textBody,
                                           marginTop: 4,
                                           lineHeight: 18,
                                         }}
@@ -11820,11 +11821,11 @@ export default function ProcedureDetailScreen() {
                             {smartPlannerReport.alerts?.length > 0 && (
                               <View
                                 style={{
-                                  backgroundColor: "#FFF3E0",
+                                  backgroundColor: THEME.colors.warningLight,
                                   borderRadius: 14,
                                   padding: 14,
                                   borderWidth: 1.5,
-                                  borderColor: "#FFE082",
+                                  borderColor: THEME.colors.goldBorder,
                                 }}
                               >
                                 <View
@@ -11838,13 +11839,13 @@ export default function ProcedureDetailScreen() {
                                   <Ionicons
                                     name="warning"
                                     size={16}
-                                    color="#E65100"
+                                    color={THEME.colors.warning}
                                   />
                                   <Text
                                     style={{
                                       fontSize: 13,
                                       fontWeight: "700",
-                                      color: "#E65100",
+                                      color: THEME.colors.warning,
                                     }}
                                   >
                                     Clinical Alerts
@@ -11864,7 +11865,7 @@ export default function ProcedureDetailScreen() {
                                       <Text
                                         style={{
                                           fontSize: 12,
-                                          color: "#E65100",
+                                          color: THEME.colors.warning,
                                           marginTop: 1,
                                         }}
                                       >
@@ -11873,7 +11874,7 @@ export default function ProcedureDetailScreen() {
                                       <Text
                                         style={{
                                           fontSize: 12,
-                                          color: "#BF360C",
+                                          color: THEME.colors.warning,
                                           flex: 1,
                                           lineHeight: 18,
                                         }}
@@ -11897,7 +11898,7 @@ export default function ProcedureDetailScreen() {
                                 gap: 6,
                                 marginTop: 14,
                                 paddingVertical: 10,
-                                backgroundColor: "#E3F2FD",
+                                backgroundColor: THEME.colors.primaryLight,
                                 borderRadius: 12,
                               }}
                               data-testid="smart-planner-regenerate"
@@ -11905,13 +11906,13 @@ export default function ProcedureDetailScreen() {
                               <Ionicons
                                 name="refresh"
                                 size={16}
-                                color="#1565C0"
+                                color={THEME.colors.primary}
                               />
                               <Text
                                 style={{
                                   fontSize: 13,
                                   fontWeight: "600",
-                                  color: "#1565C0",
+                                  color: THEME.colors.primary,
                                 }}
                               >
                                 Regenerate Report
@@ -11958,7 +11959,7 @@ export default function ProcedureDetailScreen() {
                       style={{
                         flexDirection: "row",
                         alignItems: "center",
-                        backgroundColor: "#FFFFFF",
+                        backgroundColor: THEME.colors.surface,
                         paddingVertical: 12,
                         paddingHorizontal: 16,
                         marginHorizontal: 12,
@@ -11966,10 +11967,10 @@ export default function ProcedureDetailScreen() {
                         marginBottom: isOpen4 ? 8 : 10,
                         borderRadius: 14,
                         borderWidth: 1,
-                        borderColor: "#E2E8F0",
+                        borderColor: THEME.colors.border,
                         borderLeftWidth: 4,
-                        borderLeftColor: "#EA580C",
-                        shadowColor: "#000",
+                        borderLeftColor: THEME.colors.warning,
+                        shadowColor: THEME.colors.black,
                         shadowOffset: { width: 0, height: 1 },
                         shadowOpacity: 0.04,
                         shadowRadius: 3,
@@ -11986,7 +11987,7 @@ export default function ProcedureDetailScreen() {
                           width: 34,
                           height: 34,
                           borderRadius: 8,
-                          backgroundColor: "#FFF7ED",
+                          backgroundColor: THEME.colors.warningLight,
                           alignItems: "center",
                           justifyContent: "center",
                           marginRight: 12,
@@ -11995,7 +11996,7 @@ export default function ProcedureDetailScreen() {
                         <Ionicons
                           name="construct-outline"
                           size={18}
-                          color="#EA580C"
+                          color={THEME.colors.warning}
                         />
                       </View>
                       <View style={{ flex: 1 }}>
@@ -12003,7 +12004,7 @@ export default function ProcedureDetailScreen() {
                           style={{
                             fontSize: 14.5,
                             fontWeight: "700",
-                            color: "#0F172A",
+                            color: THEME.colors.text,
                             letterSpacing: 0.2,
                           }}
                           numberOfLines={1}
@@ -12015,7 +12016,7 @@ export default function ProcedureDetailScreen() {
                         <Text
                           style={{
                             fontSize: 12,
-                            color: "#64748B",
+                            color: THEME.colors.textMuted,
                             marginTop: 2,
                           }}
                           numberOfLines={1}
@@ -12047,7 +12048,7 @@ export default function ProcedureDetailScreen() {
                       <Ionicons
                         name={isOpen4 ? "chevron-up" : "chevron-down"}
                         size={18}
-                        color="#64748B"
+                        color={THEME.colors.textMuted}
                       />
                     </TouchableOpacity>
 
@@ -12063,7 +12064,7 @@ export default function ProcedureDetailScreen() {
                               styles.section,
                               {
                                 borderLeftWidth: 4,
-                                borderLeftColor: "#FF6F00",
+                                borderLeftColor: THEME.colors.warningBorder,
                               },
                             ]}
                             testID="phase4-step1-full-data-section"
@@ -12084,14 +12085,14 @@ export default function ProcedureDetailScreen() {
                               <Ionicons
                                 name="construct"
                                 size={22}
-                                color="#FF6F00"
+                                color={THEME.colors.warning}
                               />
                               <Text accessibilityRole="header"
                                 style={[
                                   styles.sectionTitle,
                                   {
                                     marginBottom: 0,
-                                    color: "#E65100",
+                                    color: THEME.colors.warning,
                                     fontSize: 17,
                                   },
                                 ]}
@@ -12108,7 +12109,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 14,
                                     fontWeight: "700",
-                                    color: "#EF6C00",
+                                    color: THEME.colors.warning,
                                     marginBottom: 8,
                                   }}
                                 >
@@ -12216,7 +12217,7 @@ export default function ProcedureDetailScreen() {
                               <View
                                 style={{
                                   marginBottom: 8,
-                                  backgroundColor: "#FFF8E1",
+                                  backgroundColor: THEME.colors.goldLight,
                                   borderRadius: 8,
                                   padding: 12,
                                 }}
@@ -12225,7 +12226,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 14,
                                     fontWeight: "700",
-                                    color: "#E65100",
+                                    color: THEME.colors.warning,
                                     marginBottom: 8,
                                   }}
                                 >
@@ -12236,7 +12237,7 @@ export default function ProcedureDetailScreen() {
                                 <Text
                                   style={{
                                     fontSize: 14,
-                                    color: "#333",
+                                    color: THEME.colors.text,
                                     lineHeight: 20,
                                   }}
                                 >
@@ -12250,7 +12251,7 @@ export default function ProcedureDetailScreen() {
                               <View
                                 style={{
                                   marginBottom: 8,
-                                  backgroundColor: "#F3E5F5",
+                                  backgroundColor: THEME.colors.purpleLight,
                                   borderRadius: 8,
                                   padding: 12,
                                 }}
@@ -12259,7 +12260,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 14,
                                     fontWeight: "700",
-                                    color: "#6A1B9A",
+                                    color: THEME.colors.purple,
                                     marginBottom: 8,
                                   }}
                                 >
@@ -12268,7 +12269,7 @@ export default function ProcedureDetailScreen() {
                                 <Text
                                   style={{
                                     fontSize: 14,
-                                    color: "#333",
+                                    color: THEME.colors.text,
                                     lineHeight: 20,
                                   }}
                                 >
@@ -12282,7 +12283,7 @@ export default function ProcedureDetailScreen() {
                               <View
                                 style={{
                                   marginBottom: 8,
-                                  backgroundColor: "#E8F5E9",
+                                  backgroundColor: THEME.colors.successLight,
                                   borderRadius: 8,
                                   padding: 12,
                                 }}
@@ -12291,7 +12292,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 14,
                                     fontWeight: "700",
-                                    color: "#2E7D32",
+                                    color: THEME.colors.success,
                                     marginBottom: 8,
                                   }}
                                 >
@@ -12300,7 +12301,7 @@ export default function ProcedureDetailScreen() {
                                 <Text
                                   style={{
                                     fontSize: 14,
-                                    color: "#333",
+                                    color: THEME.colors.text,
                                     lineHeight: 20,
                                   }}
                                 >
@@ -12347,8 +12348,8 @@ export default function ProcedureDetailScreen() {
                                 styles.section,
                                 {
                                   borderLeftWidth: 4,
-                                  borderLeftColor: "#6A1B9A",
-                                  backgroundColor: "#F3E5F5",
+                                  borderLeftColor: THEME.colors.purple,
+                                  backgroundColor: THEME.colors.purpleLight,
                                 },
                               ]}
                               testID="lab-slip-card"
@@ -12364,14 +12365,14 @@ export default function ProcedureDetailScreen() {
                                 <Ionicons
                                   name="document-text"
                                   size={20}
-                                  color="#6A1B9A"
+                                  color={THEME.colors.purple}
                                 />
                                 <Text accessibilityRole="header"
                                   style={[
                                     styles.sectionTitle,
                                     {
                                       marginBottom: 0,
-                                      color: "#6A1B9A",
+                                      color: THEME.colors.purple,
                                       fontSize: 16,
                                     },
                                   ]}
@@ -12400,7 +12401,7 @@ export default function ProcedureDetailScreen() {
                                   <Ionicons
                                     name="information-circle-outline"
                                     size={20}
-                                    color="#6A1B9A"
+                                    color={THEME.colors.purple}
                                   />
                                 </TouchableOpacity>
                               </View>
@@ -12420,7 +12421,7 @@ export default function ProcedureDetailScreen() {
                                       style={{
                                         fontSize: 13,
                                         fontWeight: "700",
-                                        color: "#4A148C",
+                                        color: THEME.colors.purple,
                                         marginBottom: 4,
                                       }}
                                     >
@@ -12429,7 +12430,7 @@ export default function ProcedureDetailScreen() {
                                         style={{
                                           fontStyle: "italic",
                                           fontWeight: "500",
-                                          color: "#7B1FA2",
+                                          color: THEME.colors.purple,
                                         }}
                                       >
                                         (optional, up to 150 words)
@@ -12456,17 +12457,17 @@ export default function ProcedureDetailScreen() {
                                         setLabSlipNote(out);
                                       }}
                                       placeholder="e.g. Try-in next Wednesday; emphasise palatal cusp for occlusal balance; deliver in a Glidewell case."
-                                      placeholderTextColor="#B39DDB"
+                                      placeholderTextColor={THEME.colors.placeholder}
                                       style={{
                                         borderWidth: 1,
                                         borderColor: overLimit
-                                          ? "#C62828"
-                                          : "#CE93D8",
+                                          ? THEME.colors.danger
+                                          : THEME.colors.purpleBorder,
                                         borderRadius: 8,
                                         padding: 10,
                                         minHeight: 90,
-                                        backgroundColor: "#FFFFFF",
-                                        color: "#1A1A1A",
+                                        backgroundColor: THEME.colors.surface,
+                                        color: THEME.colors.text,
                                         fontSize: 13,
                                         textAlignVertical: "top",
                                       }}
@@ -12476,8 +12477,8 @@ export default function ProcedureDetailScreen() {
                                       style={{
                                         fontSize: 12,
                                         color: overLimit
-                                          ? "#C62828"
-                                          : "#7B1FA2",
+                                          ? THEME.colors.danger
+                                          : THEME.colors.purple,
                                         marginTop: 4,
                                         textAlign: "right",
                                       }}
@@ -12509,7 +12510,7 @@ export default function ProcedureDetailScreen() {
 
                               <TouchableOpacity accessibilityRole="button"
                                 style={{
-                                  backgroundColor: "#6A1B9A",
+                                  backgroundColor: THEME.colors.purple,
                                   paddingVertical: 12,
                                   paddingHorizontal: 18,
                                   borderRadius: 8,
@@ -12549,11 +12550,11 @@ export default function ProcedureDetailScreen() {
                                 <Ionicons
                                   name="print-outline"
                                   size={18}
-                                  color="#FFF"
+                                  color={THEME.colors.textInverse}
                                 />
                                 <Text
                                   style={{
-                                    color: "#FFF",
+                                    color: THEME.colors.textInverse,
                                     fontSize: 14,
                                     fontWeight: "700",
                                     letterSpacing: 0.4,
@@ -12573,7 +12574,7 @@ export default function ProcedureDetailScreen() {
                               styles.section,
                               {
                                 borderLeftWidth: 4,
-                                borderLeftColor: "#AD1457",
+                                borderLeftColor: THEME.colors.pink,
                               },
                             ]}
                             data-testid="phase4-step2-full-data-section"
@@ -12589,14 +12590,14 @@ export default function ProcedureDetailScreen() {
                               <Ionicons
                                 name="ribbon"
                                 size={22}
-                                color="#AD1457"
+                                color={THEME.colors.pink}
                               />
                               <Text accessibilityRole="header"
                                 style={[
                                   styles.sectionTitle,
                                   {
                                     marginBottom: 0,
-                                    color: "#AD1457",
+                                    color: THEME.colors.pink,
                                     fontSize: 17,
                                   },
                                 ]}
@@ -12615,7 +12616,7 @@ export default function ProcedureDetailScreen() {
                                     style={{
                                       fontSize: 14,
                                       fontWeight: "700",
-                                      color: "#C2185B",
+                                      color: THEME.colors.pink,
                                       marginBottom: 8,
                                     }}
                                   >
@@ -12631,7 +12632,7 @@ export default function ProcedureDetailScreen() {
                                         alignItems: "center",
                                         paddingVertical: 6,
                                         borderBottomWidth: 1,
-                                        borderBottomColor: "#F5F5F5",
+                                        borderBottomColor: THEME.colors.borderLight,
                                       }}
                                     >
                                       <Ionicons
@@ -12639,13 +12640,13 @@ export default function ProcedureDetailScreen() {
                                           val ? "checkbox" : "square-outline"
                                         }
                                         size={20}
-                                        color={val ? "#4CAF50" : "#999"}
+                                        color={val ? THEME.colors.success : THEME.colors.textMuted}
                                       />
                                       <Text
                                         style={{
                                           marginLeft: 10,
                                           fontSize: 13,
-                                          color: "#333",
+                                          color: THEME.colors.text,
                                           textTransform: "capitalize",
                                         }}
                                       >
@@ -12661,7 +12662,7 @@ export default function ProcedureDetailScreen() {
                               <View
                                 style={{
                                   marginBottom: 8,
-                                  backgroundColor: "#FCE4EC",
+                                  backgroundColor: THEME.colors.pinkLight,
                                   borderRadius: 8,
                                   padding: 12,
                                 }}
@@ -12670,7 +12671,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 14,
                                     fontWeight: "700",
-                                    color: "#880E4F",
+                                    color: THEME.colors.pink,
                                     marginBottom: 8,
                                   }}
                                 >
@@ -12681,7 +12682,7 @@ export default function ProcedureDetailScreen() {
                                 <Text
                                   style={{
                                     fontSize: 14,
-                                    color: "#333",
+                                    color: THEME.colors.text,
                                     lineHeight: 20,
                                   }}
                                 >
@@ -12693,7 +12694,7 @@ export default function ProcedureDetailScreen() {
                               <View
                                 style={{
                                   marginBottom: 8,
-                                  backgroundColor: "#F3E5F5",
+                                  backgroundColor: THEME.colors.purpleLight,
                                   borderRadius: 8,
                                   padding: 12,
                                 }}
@@ -12702,7 +12703,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 14,
                                     fontWeight: "700",
-                                    color: "#6A1B9A",
+                                    color: THEME.colors.purple,
                                     marginBottom: 8,
                                   }}
                                 >
@@ -12711,7 +12712,7 @@ export default function ProcedureDetailScreen() {
                                 <Text
                                   style={{
                                     fontSize: 14,
-                                    color: "#333",
+                                    color: THEME.colors.text,
                                     lineHeight: 20,
                                   }}
                                 >
@@ -12723,7 +12724,7 @@ export default function ProcedureDetailScreen() {
                               <View
                                 style={{
                                   marginBottom: 8,
-                                  backgroundColor: "#E8F5E9",
+                                  backgroundColor: THEME.colors.successLight,
                                   borderRadius: 8,
                                   padding: 12,
                                 }}
@@ -12732,7 +12733,7 @@ export default function ProcedureDetailScreen() {
                                   style={{
                                     fontSize: 14,
                                     fontWeight: "700",
-                                    color: "#2E7D32",
+                                    color: THEME.colors.success,
                                     marginBottom: 8,
                                   }}
                                 >
@@ -12741,7 +12742,7 @@ export default function ProcedureDetailScreen() {
                                 <Text
                                   style={{
                                     fontSize: 14,
-                                    color: "#333",
+                                    color: THEME.colors.text,
                                     lineHeight: 20,
                                   }}
                                 >
@@ -12761,8 +12762,8 @@ export default function ProcedureDetailScreen() {
                                   padding: 10,
                                   backgroundColor: procedure.phase4_step2_data
                                     .confirmation_statement
-                                    ? "#E8F5E9"
-                                    : "#FFEBEE",
+                                    ? THEME.colors.successLight
+                                    : THEME.colors.dangerLight,
                                   borderRadius: 8,
                                   flexWrap: "wrap",
                                 }}
@@ -12778,8 +12779,8 @@ export default function ProcedureDetailScreen() {
                                   color={
                                     procedure.phase4_step2_data
                                       .confirmation_statement
-                                      ? "#4CAF50"
-                                      : "#F44336"
+                                      ? THEME.colors.success
+                                      : THEME.colors.danger
                                   }
                                 />
                                 <Text
@@ -12787,7 +12788,7 @@ export default function ProcedureDetailScreen() {
                                     marginLeft: 10,
                                     fontSize: 14,
                                     fontWeight: "600",
-                                    color: "#333",
+                                    color: THEME.colors.text,
                                     flexShrink: 1,
                                   }}
                                 >
@@ -12805,7 +12806,7 @@ export default function ProcedureDetailScreen() {
                         {/* Dec 2026: Case Presentation — the whole case, available once Phase 4 is complete */}
                         {(["completed", "pending_end_treatment_supervisor", "pending_end_treatment_incharge"].includes(procedure.status) ||
                           !!procedure.treatment_completed_at) && (
-                          <CasePresentationSection procedureId={String(id)} kind="case" accent="#EA580C" />
+                          <CasePresentationSection procedureId={String(id)} kind="case" accent={THEME.colors.warning} />
                         )}
                       </>
                     )}
@@ -12967,7 +12968,7 @@ export default function ProcedureDetailScreen() {
                       <Ionicons
                         name="checkmark-circle"
                         size={24}
-                        color="#FFF"
+                        color={THEME.colors.textInverse}
                       />
                       <View style={styles.phase2ButtonTextContainer}>
                         <Text style={styles.phase2ButtonTitle}>
@@ -12978,7 +12979,7 @@ export default function ProcedureDetailScreen() {
                           2 - Implant Surgery
                         </Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={24} color="#FFF" />
+                      <Ionicons name="chevron-forward" size={24} color={THEME.colors.textInverse} />
                     </TouchableOpacity>
                     {user?.role !== "nurse" &&
                       procedure.instruments_autoclaved?.marked && (
@@ -12990,7 +12991,7 @@ export default function ProcedureDetailScreen() {
                             <Ionicons
                               name="shield-checkmark"
                               size={16}
-                              color="#FFF"
+                              color={THEME.colors.textInverse}
                             />
                           </View>
                           <View style={styles.autoclaveBadgeTextWrap}>
@@ -13019,8 +13020,8 @@ export default function ProcedureDetailScreen() {
                       styles.phase2Button,
                       {
                         backgroundColor: uploadingConsent
-                          ? "#90CAF9"
-                          : "#1565C0",
+                          ? THEME.colors.primaryMuted
+                          : THEME.colors.primary,
                       },
                     ]}
                     onPress={uploadConsentForProcedure}
@@ -13028,9 +13029,9 @@ export default function ProcedureDetailScreen() {
                     data-testid="aug-upload-consent-phase2-btn"
                   >
                     {uploadingConsent ? (
-                      <ActivityIndicator size="small" color="#FFF" />
+                      <ActivityIndicator size="small" color={THEME.colors.textInverse} />
                     ) : (
-                      <Ionicons name="cloud-upload" size={22} color="#FFF" />
+                      <Ionicons name="cloud-upload" size={22} color={THEME.colors.textInverse} />
                     )}
                     <View style={styles.phase2ButtonTextContainer}>
                       <Text
@@ -13049,7 +13050,7 @@ export default function ProcedureDetailScreen() {
                       </Text>
                     </View>
                     {!uploadingConsent && (
-                      <Ionicons name="chevron-forward" size={22} color="#FFF" />
+                      <Ionicons name="chevron-forward" size={22} color={THEME.colors.textInverse} />
                     )}
                   </TouchableOpacity>
                 )}
@@ -13114,7 +13115,7 @@ export default function ProcedureDetailScreen() {
                     <Ionicons
                       name="git-commit-outline"
                       size={16}
-                      color="#1565C0"
+                      color={THEME.colors.primary}
                     />
                     <Text style={resStyles.editHistoryTitle}>
                       Implant edit history
@@ -13205,11 +13206,11 @@ export default function ProcedureDetailScreen() {
                 style={{
                   marginHorizontal: 16,
                   marginBottom: 16,
-                  backgroundColor: "#E8EAF6",
+                  backgroundColor: THEME.colors.primaryLight,
                   borderRadius: 14,
                   padding: 16,
                   borderLeftWidth: 4,
-                  borderLeftColor: "#3F51B5",
+                  borderLeftColor: THEME.colors.primary,
                 }}
                 testID="ai-summary-card"
               >
@@ -13228,12 +13229,12 @@ export default function ProcedureDetailScreen() {
                       gap: 8,
                     }}
                   >
-                    <Ionicons name="sparkles" size={16} color="#3F51B5" />
+                    <Ionicons name="sparkles" size={16} color={THEME.colors.primary} />
                     <Text
                       style={{
                         fontSize: 14,
                         fontWeight: "700",
-                        color: "#3F51B5",
+                        color: THEME.colors.primary,
                       }}
                     >
                       AI Clinical Summary
@@ -13249,13 +13250,13 @@ export default function ProcedureDetailScreen() {
                         style={{ padding: 4 }}
                         testID="ai-clinical-edit-btn"
                       >
-                        <Ionicons name="pencil" size={18} color="#3F51B5" />
+                        <Ionicons name="pencil" size={18} color={THEME.colors.primary} />
                       </TouchableOpacity>
                     </View>
                   )}
                 </View>
                 <Text
-                  style={{ fontSize: 13, color: "#37474F", lineHeight: 20 }}
+                  style={{ fontSize: 13, color: THEME.colors.textBody, lineHeight: 20 }}
                 >
                   {procedure.ai_case_summary || aiSummary}
                 </Text>
@@ -13268,11 +13269,11 @@ export default function ProcedureDetailScreen() {
                 style={{
                   marginHorizontal: 16,
                   marginBottom: 16,
-                  backgroundColor: "#E8EAF6",
+                  backgroundColor: THEME.colors.primaryLight,
                   borderRadius: 14,
                   padding: 16,
                   borderLeftWidth: 4,
-                  borderLeftColor: "#3F51B5",
+                  borderLeftColor: THEME.colors.primary,
                 }}
                 testID="ai-summary-edit-card"
               >
@@ -13284,12 +13285,12 @@ export default function ProcedureDetailScreen() {
                     marginBottom: 10,
                   }}
                 >
-                  <Ionicons name="sparkles" size={16} color="#3F51B5" />
+                  <Ionicons name="sparkles" size={16} color={THEME.colors.primary} />
                   <Text
                     style={{
                       fontSize: 14,
                       fontWeight: "700",
-                      color: "#3F51B5",
+                      color: THEME.colors.primary,
                     }}
                   >
                     Edit AI Clinical Summary
@@ -13298,14 +13299,14 @@ export default function ProcedureDetailScreen() {
                 <TextInput
                   style={{
                     borderWidth: 1.5,
-                    borderColor: "#9FA8DA",
+                    borderColor: THEME.colors.primaryBorder,
                     borderRadius: 10,
                     padding: 12,
                     fontSize: 13,
-                    backgroundColor: "#FFF",
+                    backgroundColor: THEME.colors.surface,
                     minHeight: 200,
                     textAlignVertical: "top",
-                    color: "#37474F",
+                    color: THEME.colors.textBody,
                     lineHeight: 20,
                   }}
                   value={aiClinicalDraft}
@@ -13331,7 +13332,7 @@ export default function ProcedureDetailScreen() {
                       paddingVertical: 10,
                       paddingHorizontal: 16,
                       borderRadius: 8,
-                      backgroundColor: "#ECEFF1",
+                      backgroundColor: THEME.colors.surfaceMuted,
                     }}
                     testID="ai-clinical-cancel-btn"
                   >
@@ -13339,7 +13340,7 @@ export default function ProcedureDetailScreen() {
                       style={{
                         fontSize: 13,
                         fontWeight: "700",
-                        color: "#546E7A",
+                        color: THEME.colors.textSecondary,
                       }}
                     >
                       Cancel
@@ -13354,19 +13355,19 @@ export default function ProcedureDetailScreen() {
                       paddingVertical: 10,
                       paddingHorizontal: 16,
                       borderRadius: 8,
-                      backgroundColor: "#3F51B5",
+                      backgroundColor: THEME.colors.primary,
                       opacity: aiSavingClinical ? 0.6 : 1,
                     }}
                     testID="ai-clinical-save-btn"
                   >
                     {aiSavingClinical ? (
-                      <ActivityIndicator color="#FFF" size="small" />
+                      <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                     ) : (
                       <Text
                         style={{
                           fontSize: 13,
                           fontWeight: "700",
-                          color: "#FFF",
+                          color: THEME.colors.textInverse,
                         }}
                       >
                         Save
@@ -13385,7 +13386,7 @@ export default function ProcedureDetailScreen() {
                 activeOpacity={0.7}
                 data-testid="edit-history-footer"
               >
-                <Ionicons name="create-outline" size={14} color="#78909C" />
+                <Ionicons name="create-outline" size={14} color={THEME.colors.textMuted} />
                 <Text style={styles.editHistoryText}>
                   Last edited by{" "}
                   <Text style={styles.editHistoryName}>
@@ -13410,7 +13411,7 @@ export default function ProcedureDetailScreen() {
                     <Text
                       style={{
                         fontSize: 12,
-                        color: "#1565C0",
+                        color: THEME.colors.primary,
                         fontWeight: "700",
                       }}
                     >
@@ -13419,7 +13420,7 @@ export default function ProcedureDetailScreen() {
                     <Ionicons
                       name="chevron-forward"
                       size={12}
-                      color="#1565C0"
+                      color={THEME.colors.primary}
                     />
                   </View>
                 )}
@@ -13453,7 +13454,7 @@ export default function ProcedureDetailScreen() {
           >
             <View
               style={{
-                backgroundColor: "#FFF",
+                backgroundColor: THEME.colors.surface,
                 borderTopLeftRadius: 20,
                 borderTopRightRadius: 20,
                 paddingBottom: 24,
@@ -13467,18 +13468,18 @@ export default function ProcedureDetailScreen() {
                   paddingHorizontal: 20,
                   paddingVertical: 16,
                   borderBottomWidth: 1,
-                  borderBottomColor: "#ECEFF1",
+                  borderBottomColor: THEME.colors.borderLight,
                 }}
               >
                 <View
                   style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
                 >
-                  <Ionicons name="create-outline" size={22} color="#1565C0" />
+                  <Ionicons name="create-outline" size={22} color={THEME.colors.primary} />
                   <Text
                     style={{
                       fontSize: 17,
                       fontWeight: "700",
-                      color: "#0D47A1",
+                      color: THEME.colors.primaryDark,
                     }}
                   >
                     Edit Patient Consent Form
@@ -13489,7 +13490,7 @@ export default function ProcedureDetailScreen() {
                   style={{ padding: 4 }}
                   testID="close-incharge-consent-edit"
                 >
-                  <Ionicons name="close-circle" size={28} color="#78909C" />
+                  <Ionicons name="close-circle" size={28} color={THEME.colors.textMuted} />
                 </TouchableOpacity>
               </View>
               <View style={{ padding: 16, gap: 10 }}>
@@ -13505,7 +13506,7 @@ export default function ProcedureDetailScreen() {
                   activeOpacity={0.85}
                   testID="incharge-reprint-consent-btn"
                 >
-                  <Ionicons name="print-outline" size={16} color="#FFF" />
+                  <Ionicons name="print-outline" size={16} color={THEME.colors.textInverse} />
                   <Text style={styles.consentActionBtnTextSecondary}>
                     Reprint Consent Form
                   </Text>
@@ -13525,13 +13526,13 @@ export default function ProcedureDetailScreen() {
                   testID="incharge-upload-consent-btn"
                 >
                   {uploadingConsent ? (
-                    <ActivityIndicator color="#FFF" size="small" />
+                    <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                   ) : (
                     <>
                       <Ionicons
                         name="cloud-upload-outline"
                         size={16}
-                        color="#FFF"
+                        color={THEME.colors.textInverse}
                       />
                       <Text style={styles.consentActionBtnText}>
                         Upload Consent Form
@@ -13542,7 +13543,7 @@ export default function ProcedureDetailScreen() {
                 <Text
                   style={{
                     fontSize: 12,
-                    color: "#78909C",
+                    color: THEME.colors.textMuted,
                     textAlign: "center",
                     marginTop: 4,
                     fontStyle: "italic",
@@ -13573,7 +13574,7 @@ export default function ProcedureDetailScreen() {
           >
             <View
               style={{
-                backgroundColor: "#FFF",
+                backgroundColor: THEME.colors.surface,
                 borderTopLeftRadius: 20,
                 borderTopRightRadius: 20,
                 maxHeight: "85%",
@@ -13589,18 +13590,18 @@ export default function ProcedureDetailScreen() {
                   paddingHorizontal: 20,
                   paddingVertical: 16,
                   borderBottomWidth: 1,
-                  borderBottomColor: "#ECEFF1",
+                  borderBottomColor: THEME.colors.borderLight,
                 }}
               >
                 <View
                   style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
                 >
-                  <Ionicons name="time-outline" size={22} color="#1565C0" />
+                  <Ionicons name="time-outline" size={22} color={THEME.colors.primary} />
                   <Text
                     style={{
                       fontSize: 17,
                       fontWeight: "700",
-                      color: "#0D47A1",
+                      color: THEME.colors.primaryDark,
                     }}
                   >
                     Edit History
@@ -13611,7 +13612,7 @@ export default function ProcedureDetailScreen() {
                   style={{ padding: 4 }}
                   data-testid="close-edit-history"
                 >
-                  <Ionicons name="close-circle" size={28} color="#78909C" />
+                  <Ionicons name="close-circle" size={28} color={THEME.colors.textMuted} />
                 </TouchableOpacity>
               </View>
               {/* Timeline */}
@@ -13621,12 +13622,12 @@ export default function ProcedureDetailScreen() {
                     <Ionicons
                       name="document-outline"
                       size={40}
-                      color="#B0BEC5"
+                      color={THEME.colors.iconMuted}
                     />
                     <Text
                       style={{
                         fontSize: 14,
-                        color: "#78909C",
+                        color: THEME.colors.textMuted,
                         marginTop: 10,
                         textAlign: "center",
                       }}
@@ -13677,7 +13678,7 @@ export default function ProcedureDetailScreen() {
                                 width: 10,
                                 height: 10,
                                 borderRadius: 5,
-                                backgroundColor: "#1565C0",
+                                backgroundColor: THEME.colors.primary,
                                 marginTop: 6,
                               }}
                             />
@@ -13686,7 +13687,7 @@ export default function ProcedureDetailScreen() {
                                 style={{
                                   width: 2,
                                   flex: 1,
-                                  backgroundColor: "#CFD8DC",
+                                  backgroundColor: THEME.colors.borderStrong,
                                   marginTop: 2,
                                 }}
                               />
@@ -13696,18 +13697,18 @@ export default function ProcedureDetailScreen() {
                           <View
                             style={{
                               flex: 1,
-                              backgroundColor: "#F8FAFC",
+                              backgroundColor: THEME.colors.surfaceSubtle,
                               borderRadius: 10,
                               padding: 12,
                               borderLeftWidth: 3,
-                              borderLeftColor: "#1565C0",
+                              borderLeftColor: THEME.colors.primary,
                             }}
                           >
                             <Text
                               style={{
                                 fontSize: 13,
                                 fontWeight: "700",
-                                color: "#0D47A1",
+                                color: THEME.colors.primaryDark,
                                 marginBottom: 4,
                               }}
                             >
@@ -13725,7 +13726,7 @@ export default function ProcedureDetailScreen() {
                               <Text
                                 style={{
                                   fontSize: 12,
-                                  color: "#B0BEC5",
+                                  color: THEME.colors.textMuted,
                                   textDecorationLine: "line-through",
                                   maxWidth: "45%",
                                 }}
@@ -13736,12 +13737,12 @@ export default function ProcedureDetailScreen() {
                               <Ionicons
                                 name="arrow-forward"
                                 size={12}
-                                color="#546E7A"
+                                color={THEME.colors.textSecondary}
                               />
                               <Text
                                 style={{
                                   fontSize: 12,
-                                  color: "#2E7D32",
+                                  color: THEME.colors.success,
                                   fontWeight: "600",
                                   maxWidth: "45%",
                                 }}
@@ -13760,16 +13761,16 @@ export default function ProcedureDetailScreen() {
                               <Ionicons
                                 name="person-circle-outline"
                                 size={13}
-                                color="#78909C"
+                                color={THEME.colors.textMuted}
                               />
-                              <Text style={{ fontSize: 12, color: "#546E7A" }}>
+                              <Text style={{ fontSize: 12, color: THEME.colors.textSecondary }}>
                                 {entry.edited_by}
                                 {roleLabel ? ` · ${roleLabel}` : ""}
                               </Text>
-                              <Text style={{ fontSize: 12, color: "#90A4AE" }}>
+                              <Text style={{ fontSize: 12, color: THEME.colors.textMuted }}>
                                 ·
                               </Text>
-                              <Text style={{ fontSize: 12, color: "#90A4AE" }}>
+                              <Text style={{ fontSize: 12, color: THEME.colors.textMuted }}>
                                 {entry.edited_at
                                   ? format(
                                       new Date(entry.edited_at),
@@ -13790,7 +13791,7 @@ export default function ProcedureDetailScreen() {
                 style={{
                   marginHorizontal: 20,
                   marginTop: 8,
-                  backgroundColor: "#1565C0",
+                  backgroundColor: THEME.colors.primary,
                   borderRadius: 10,
                   paddingVertical: 12,
                   alignItems: "center",
@@ -13798,7 +13799,7 @@ export default function ProcedureDetailScreen() {
                 data-testid="close-edit-history-btn"
               >
                 <Text
-                  style={{ color: "#FFF", fontSize: 14, fontWeight: "700" }}
+                  style={{ color: THEME.colors.textInverse, fontSize: 14, fontWeight: "700" }}
                 >
                   Close
                 </Text>
@@ -13823,7 +13824,7 @@ export default function ProcedureDetailScreen() {
                   label="EXPORT / PRINT"
                   buttonStyle={[
                     styles.barButtonCompact,
-                    { backgroundColor: "#1565C0", flex: 1 },
+                    { backgroundColor: THEME.colors.primary, flex: 1 },
                   ]}
                   textStyle={styles.barButtonTextCompact}
                   triggerIconSize={14}
@@ -13848,7 +13849,7 @@ export default function ProcedureDetailScreen() {
                 <TouchableOpacity accessibilityRole="button"
                   style={[
                     styles.barButtonCompact,
-                    { backgroundColor: "#0D47A1" },
+                    { backgroundColor: THEME.colors.primaryDark },
                     aiSummaryLoading && styles.buttonDisabled,
                   ]}
                   onPress={async () => {
@@ -13872,10 +13873,10 @@ export default function ProcedureDetailScreen() {
                   data-testid="ai-summary-btn"
                 >
                   {aiSummaryLoading ? (
-                    <ActivityIndicator color="#FFF" size="small" />
+                    <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                   ) : (
                     <>
-                      <Ionicons name="sparkles" size={14} color="#FFF" />
+                      <Ionicons name="sparkles" size={14} color={THEME.colors.textInverse} />
                       <Text style={styles.barButtonTextCompact}>
                         {procedure.ai_case_summary ? "REGEN AI" : "AI SUMMARY"}
                       </Text>
@@ -13896,16 +13897,16 @@ export default function ProcedureDetailScreen() {
           <View style={{ position: "absolute", bottom: 160, right: 18, zIndex: 9999 }} pointerEvents="box-none">
             <TouchableOpacity
               style={{
-                width: 56, height: 56, borderRadius: 28, backgroundColor: "#00796B",
+                width: 56, height: 56, borderRadius: 28, backgroundColor: THEME.colors.teal,
                 justifyContent: "center", alignItems: "center",
-                shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 6,
+                shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 6,
               }}
               onPress={() => router.push(`/tutor/${id}` as any)}
               testID="tutor-fab"
               accessibilityRole="button"
               accessibilityLabel="Open Implanr Tutor for this case"
             >
-              <Ionicons name="school" size={24} color="#FFFFFF" />
+              <Ionicons name="school" size={24} color={THEME.colors.textInverse} />
             </TouchableOpacity>
           </View>
         )}
@@ -13925,10 +13926,10 @@ export default function ProcedureDetailScreen() {
                 width: 56,
                 height: 56,
                 borderRadius: 28,
-                backgroundColor: "#1565C0",
+                backgroundColor: THEME.colors.primary,
                 justifyContent: "center",
                 alignItems: "center",
-                shadowColor: "#000",
+                shadowColor: THEME.colors.black,
                 shadowOffset: { width: 0, height: 4 },
                 shadowOpacity: 0.25,
                 shadowRadius: 8,
@@ -13940,7 +13941,7 @@ export default function ProcedureDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel="Ask Implanr AI"
             >
-              <Ionicons name="sparkles" size={24} color="#FFFFFF" />
+              <Ionicons name="sparkles" size={24} color={THEME.colors.textInverse} />
             </TouchableOpacity>
           </View>
         )}
@@ -13961,7 +13962,7 @@ export default function ProcedureDetailScreen() {
               style={{
                 maxHeight: "85%",
                 minHeight: "60%",
-                backgroundColor: "#FFF",
+                backgroundColor: THEME.colors.surface,
                 borderTopLeftRadius: 20,
                 borderTopRightRadius: 20,
                 overflow: "hidden",
@@ -13975,7 +13976,7 @@ export default function ProcedureDetailScreen() {
                   justifyContent: "space-between",
                   paddingHorizontal: 16,
                   paddingVertical: 14,
-                  backgroundColor: "#0D47A1",
+                  backgroundColor: THEME.colors.primaryDark,
                 }}
               >
                 <View
@@ -13985,9 +13986,9 @@ export default function ProcedureDetailScreen() {
                     gap: 10,
                   }}
                 >
-                  <Ionicons name="sparkles" size={20} color="#FFF" />
+                  <Ionicons name="sparkles" size={20} color={THEME.colors.textInverse} />
                   <Text
-                    style={{ fontSize: 16, fontWeight: "700", color: "#FFF" }}
+                    style={{ fontSize: 16, fontWeight: "700", color: THEME.colors.textInverse }}
                   >
                     Ask Implanr AI
                   </Text>
@@ -13996,7 +13997,7 @@ export default function ProcedureDetailScreen() {
                   onPress={() => setAiChatVisible(false)}
                   data-testid="ai-chat-close"
                 >
-                  <Ionicons name="close" size={24} color="#FFF" />
+                  <Ionicons name="close" size={24} color={THEME.colors.textInverse} />
                 </TouchableOpacity>
               </View>
 
@@ -14015,12 +14016,12 @@ export default function ProcedureDetailScreen() {
                     <Ionicons
                       name="chatbubble-ellipses-outline"
                       size={40}
-                      color="#B0BEC5"
+                      color={THEME.colors.iconMuted}
                     />
                     <Text
                       style={{
                         fontSize: 14,
-                        color: "#78909C",
+                        color: THEME.colors.textMuted,
                         marginTop: 10,
                         textAlign: "center",
                       }}
@@ -14043,7 +14044,7 @@ export default function ProcedureDetailScreen() {
                       style={{
                         maxWidth: "85%",
                         backgroundColor:
-                          msg.role === "user" ? "#1565C0" : "#E8EAF6",
+                          msg.role === "user" ? THEME.colors.primary : THEME.colors.primaryLight,
                         borderRadius: 14,
                         paddingHorizontal: 14,
                         paddingVertical: 10,
@@ -14054,7 +14055,7 @@ export default function ProcedureDetailScreen() {
                       <Text
                         style={{
                           fontSize: 13,
-                          color: msg.role === "user" ? "#FFF" : "#37474F",
+                          color: msg.role === "user" ? THEME.colors.textInverse : THEME.colors.textBody,
                           lineHeight: 19,
                         }}
                       >
@@ -14067,13 +14068,13 @@ export default function ProcedureDetailScreen() {
                   <View style={{ alignItems: "flex-start", marginBottom: 10 }}>
                     <View
                       style={{
-                        backgroundColor: "#E8EAF6",
+                        backgroundColor: THEME.colors.primaryLight,
                         borderRadius: 14,
                         paddingHorizontal: 14,
                         paddingVertical: 10,
                       }}
                     >
-                      <ActivityIndicator color="#3F51B5" size="small" />
+                      <ActivityIndicator color={THEME.colors.primary} size="small" />
                     </View>
                   </View>
                 )}
@@ -14088,26 +14089,26 @@ export default function ProcedureDetailScreen() {
                   paddingVertical: 10,
                   paddingBottom: Platform.OS === "ios" ? 28 : 10,
                   borderTopWidth: 1,
-                  borderTopColor: "#E0E0E0",
-                  backgroundColor: "#FAFAFA",
+                  borderTopColor: THEME.colors.border,
+                  backgroundColor: THEME.colors.surfaceSubtle,
                 }}
               >
                 <TextInput accessibilityLabel="Ask about this case"
                   style={{
                     flex: 1,
-                    backgroundColor: "#FFF",
+                    backgroundColor: THEME.colors.surface,
                     borderRadius: 20,
                     paddingHorizontal: 16,
                     paddingVertical: 10,
                     fontSize: 14,
                     borderWidth: 1,
-                    borderColor: "#E0E0E0",
+                    borderColor: THEME.colors.border,
                     maxHeight: 80,
                   }}
                   value={aiChatInput}
                   onChangeText={setAiChatInput}
                   placeholder="Ask about this case..."
-                  placeholderTextColor="#B0BEC5"
+                  placeholderTextColor={THEME.colors.placeholder}
                   multiline
                   data-testid="ai-chat-input"
                 />
@@ -14119,8 +14120,8 @@ export default function ProcedureDetailScreen() {
                     borderRadius: 21,
                     backgroundColor:
                       aiChatSending || !aiChatInput.trim()
-                        ? "#B0BEC5"
-                        : "#0D47A1",
+                        ? THEME.colors.iconMuted
+                        : THEME.colors.primaryDark,
                     justifyContent: "center",
                     alignItems: "center",
                   }}
@@ -14155,7 +14156,7 @@ export default function ProcedureDetailScreen() {
                   }}
                   data-testid="ai-chat-send"
                 >
-                  <Ionicons name="send" size={18} color="#FFF" />
+                  <Ionicons name="send" size={18} color={THEME.colors.textInverse} />
                 </TouchableOpacity>
               </View>
             </KeyboardAvoidingView>
@@ -14327,7 +14328,7 @@ function InfoRow({
 
   return (
     <View style={styles.infoRow}>
-      <Ionicons name={icon as any} size={20} color="#666" />
+      <Ionicons name={icon as any} size={20} color={THEME.colors.textSecondary} />
       <View
         style={[
           styles.infoContent,
@@ -14369,15 +14370,15 @@ function InfoRow({
                           paddingVertical: 6,
                           borderRadius: 16,
                           borderWidth: 1,
-                          borderColor: selected ? "#1565C0" : "#CFD8DC",
-                          backgroundColor: selected ? "#1565C0" : "#FFF",
+                          borderColor: selected ? THEME.colors.primary : THEME.colors.borderStrong,
+                          backgroundColor: selected ? THEME.colors.primary : THEME.colors.surface,
                         }}
                       >
                         <Text
                           style={{
                             fontSize: 12,
                             fontWeight: "600",
-                            color: selected ? "#FFF" : "#37474F",
+                            color: selected ? THEME.colors.textInverse : THEME.colors.textBody,
                           }}
                         >
                           {opt.label}
@@ -14391,12 +14392,12 @@ function InfoRow({
                     style={{
                       marginTop: 8,
                       borderWidth: 1,
-                      borderColor: "#1565C0",
+                      borderColor: THEME.colors.primary,
                       borderRadius: 8,
                       paddingHorizontal: 10,
                       paddingVertical: 6,
                       fontSize: 13,
-                      backgroundColor: "#F0F7FF",
+                      backgroundColor: THEME.colors.primarySubtle,
                     }}
                     value={String(editCtx?.editValues?.[`${key}::other`] ?? "")}
                     onChangeText={(t) =>
@@ -14406,7 +14407,7 @@ function InfoRow({
                       }))
                     }
                     placeholder="Describe the option"
-                    placeholderTextColor="#999"
+                    placeholderTextColor={THEME.colors.placeholder}
                     multiline
                     testID={`edit-${key}-other-input`}
                   />
@@ -14422,7 +14423,7 @@ function InfoRow({
                   <TouchableOpacity accessibilityRole="button"
                     onPress={handleSave}
                     style={{
-                      backgroundColor: "#4CAF50",
+                      backgroundColor: THEME.colors.success,
                       borderRadius: 6,
                       paddingHorizontal: 10,
                       paddingVertical: 6,
@@ -14433,12 +14434,12 @@ function InfoRow({
                     disabled={!!saving}
                   >
                     {saving ? (
-                      <ActivityIndicator size="small" color="#FFF" />
+                      <ActivityIndicator size="small" color={THEME.colors.textInverse} />
                     ) : (
-                      <Ionicons name="checkmark" size={14} color="#FFF" />
+                      <Ionicons name="checkmark" size={14} color={THEME.colors.textInverse} />
                     )}
                     <Text
-                      style={{ color: "#FFF", fontSize: 12, fontWeight: "700" }}
+                      style={{ color: THEME.colors.textInverse, fontSize: 12, fontWeight: "700" }}
                     >
                       Save
                     </Text>
@@ -14446,7 +14447,7 @@ function InfoRow({
                   <TouchableOpacity accessibilityRole="button"
                     onPress={handleCancel}
                     style={{
-                      backgroundColor: "#F44336",
+                      backgroundColor: THEME.colors.danger,
                       borderRadius: 6,
                       paddingHorizontal: 10,
                       paddingVertical: 6,
@@ -14455,9 +14456,9 @@ function InfoRow({
                       gap: 4,
                     }}
                   >
-                    <Ionicons name="close" size={14} color="#FFF" />
+                    <Ionicons name="close" size={14} color={THEME.colors.textInverse} />
                     <Text
-                      style={{ color: "#FFF", fontSize: 12, fontWeight: "700" }}
+                      style={{ color: THEME.colors.textInverse, fontSize: 12, fontWeight: "700" }}
                     >
                       Cancel
                     </Text>
@@ -14478,12 +14479,12 @@ function InfoRow({
                   style={{
                     flex: 1,
                     borderWidth: 1,
-                    borderColor: "#1565C0",
+                    borderColor: THEME.colors.primary,
                     borderRadius: 8,
                     paddingHorizontal: 10,
                     paddingVertical: 6,
                     fontSize: 13,
-                    backgroundColor: "#F0F7FF",
+                    backgroundColor: THEME.colors.primarySubtle,
                   }}
                   value={String(editValue ?? "")}
                   onChangeText={handleChange}
@@ -14493,27 +14494,27 @@ function InfoRow({
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Save"
                   onPress={handleSave}
                   style={{
-                    backgroundColor: "#4CAF50",
+                    backgroundColor: THEME.colors.success,
                     borderRadius: 6,
                     padding: 6,
                   }}
                   disabled={!!saving}
                 >
                   {saving ? (
-                    <ActivityIndicator size="small" color="#FFF" />
+                    <ActivityIndicator size="small" color={THEME.colors.textInverse} />
                   ) : (
-                    <Ionicons name="checkmark" size={16} color="#FFF" />
+                    <Ionicons name="checkmark" size={16} color={THEME.colors.textInverse} />
                   )}
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                   onPress={handleCancel}
                   style={{
-                    backgroundColor: "#F44336",
+                    backgroundColor: THEME.colors.danger,
                     borderRadius: 6,
                     padding: 6,
                   }}
                 >
-                  <Ionicons name="close" size={16} color="#FFF" />
+                  <Ionicons name="close" size={16} color={THEME.colors.textInverse} />
                 </TouchableOpacity>
               </View>
             )}
@@ -14530,7 +14531,7 @@ function InfoRow({
             style={{ padding: 4 }}
             data-testid={`edit-field-${key}`}
           >
-            <Ionicons name="pencil" size={14} color="#1565C0" />
+            <Ionicons name="pencil" size={14} color={THEME.colors.primary} />
           </TouchableOpacity>
         )}
       </View>
@@ -14554,36 +14555,36 @@ const resStyles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#BBDEFB",
-    backgroundColor: "#E3F2FD",
+    borderColor: THEME.colors.primaryBorder,
+    backgroundColor: THEME.colors.primaryLight,
   },
   rescheduleTxt: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     letterSpacing: 0.2,
   },
   historyWrap: {
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#ECEFF1",
+    borderTopColor: THEME.colors.borderLight,
     gap: 8,
   },
   historyTitle: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     letterSpacing: 0.4,
     textTransform: "uppercase",
     marginBottom: 4,
   },
   historyItem: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  historyLine: { fontSize: 13, color: "#37474F" },
-  historyMeta: { fontSize: 12, color: "#90A4AE", marginTop: 1 },
+  historyLine: { fontSize: 13, color: THEME.colors.textBody },
+  historyMeta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
   historyReason: {
     fontSize: 12,
-    color: "#455A64",
+    color: THEME.colors.textBody,
     marginTop: 3,
     fontStyle: "italic",
   },
@@ -14591,12 +14592,12 @@ const resStyles = StyleSheet.create({
   editHistoryWrap: {
     marginHorizontal: 16,
     marginBottom: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E0E7EE",
-    shadowColor: "#000",
+    borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
@@ -14609,25 +14610,25 @@ const resStyles = StyleSheet.create({
     marginBottom: 10,
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#ECEFF1",
+    borderBottomColor: THEME.colors.borderLight,
   },
   editHistoryTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     flex: 1,
   },
   editHistoryCountChip: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 10,
   },
-  editHistoryCountTxt: { fontSize: 11, fontWeight: "700", color: "#1565C0" },
+  editHistoryCountTxt: { fontSize: 11, fontWeight: "700", color: THEME.colors.primary },
   editHistoryItem: {
     paddingVertical: 8,
     borderTopWidth: 1,
-    borderTopColor: "#F5F7FA",
+    borderTopColor: THEME.colors.borderLight,
   },
   editHistoryItemHeader: {
     flexDirection: "row",
@@ -14638,7 +14639,7 @@ const resStyles = StyleSheet.create({
   editHistoryPosition: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#37474F",
+    color: THEME.colors.textBody,
     flex: 1,
   },
   editHistoryKindChip: {
@@ -14646,26 +14647,26 @@ const resStyles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 10,
   },
-  kindAdded: { backgroundColor: "#E8F5E9" },
-  kindRemoved: { backgroundColor: "#FFEBEE" },
-  kindEdited: { backgroundColor: "#FFF3E0" },
+  kindAdded: { backgroundColor: THEME.colors.successLight },
+  kindRemoved: { backgroundColor: THEME.colors.dangerLight },
+  kindEdited: { backgroundColor: THEME.colors.warningLight },
   editHistoryKindTxt: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#37474F",
+    color: THEME.colors.textBody,
     letterSpacing: 0.4,
   },
   editChangesList: { marginTop: 2, gap: 2 },
-  editChangeLine: { fontSize: 12, color: "#455A64" },
-  editChangeFrom: { color: "#90A4AE", textDecorationLine: "line-through" },
-  editChangeTo: { color: "#1565C0", fontWeight: "700" },
-  editHistoryMeta: { fontSize: 12, color: "#90A4AE", marginTop: 4 },
+  editChangeLine: { fontSize: 12, color: THEME.colors.textBody },
+  editChangeFrom: { color: THEME.colors.textMuted, textDecorationLine: "line-through" },
+  editChangeTo: { color: THEME.colors.primary, fontWeight: "700" },
+  editHistoryMeta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4 },
 });
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F0F4F8",
+    backgroundColor: THEME.colors.background,
   },
   pageHeader: {
     flexDirection: "row",
@@ -14673,16 +14674,16 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: "#ECEFF1",
+    borderBottomColor: THEME.colors.borderLight,
   },
   pageHeaderTitle: {
     flex: 1,
     textAlign: "center",
     fontSize: 16,
     fontWeight: "800",
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
   },
   scrollContent: {
     paddingBottom: 120,
@@ -14699,7 +14700,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 16,
-    color: "#90A4AE",
+    color: THEME.colors.textMuted,
   },
   statusCard: {
     paddingHorizontal: 16,
@@ -14714,19 +14715,19 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 999,
   },
   progressCurrent: {
     fontSize: 12,
     fontWeight: "800",
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     letterSpacing: 0.4,
   },
   progressNext: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     letterSpacing: 0.3,
   },
   progressChip: {
@@ -14744,9 +14745,9 @@ const styles = StyleSheet.create({
     borderColor: "rgba(46, 125, 50, 0.25)",
   },
   progressChipCurrent: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#1565C0",
-    shadowColor: "#1565C0",
+    backgroundColor: THEME.colors.surface,
+    borderColor: THEME.colors.primary,
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.55,
     shadowRadius: 7,
@@ -14755,12 +14756,12 @@ const styles = StyleSheet.create({
   progressChipText: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     letterSpacing: 0.3,
   },
-  progressChipTextCompleted: { color: "#1B5E20", fontWeight: "700" },
+  progressChipTextCompleted: { color: THEME.colors.successDark, fontWeight: "700" },
   progressChipTextCurrent: {
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     fontWeight: "800",
     letterSpacing: 0.4,
   },
@@ -14768,36 +14769,36 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 10,
     borderRadius: 24,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
   },
   statusText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 14,
     fontWeight: "700",
     letterSpacing: 0.5,
   },
   section: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     padding: 18,
     marginHorizontal: 12,
     marginBottom: 12,
     borderRadius: 16,
-    shadowColor: "#1565C0",
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 8,
     elevation: 3,
     borderWidth: 1,
-    borderColor: "#E8EDF5",
+    borderColor: THEME.colors.border,
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginBottom: 12,
     letterSpacing: 0.3,
   },
@@ -14806,7 +14807,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F4F8",
+    borderBottomColor: THEME.colors.borderLight,
   },
   infoContent: {
     marginLeft: 12,
@@ -14814,35 +14815,35 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 12,
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginBottom: 4,
     fontWeight: "500",
     letterSpacing: 0.2,
   },
   infoValue: {
     fontSize: 14,
-    color: "#1A1A2E",
+    color: THEME.colors.text,
     fontWeight: "500",
   },
   specText: {
     fontSize: 14,
-    color: "#1A1A2E",
+    color: THEME.colors.text,
     lineHeight: 20,
   },
   cbctFileRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 12,
     padding: 12,
     gap: 10,
     borderWidth: 1.5,
-    borderColor: "#BBDEFB",
+    borderColor: THEME.colors.primaryBorder,
   },
   cbctFileName: {
     flex: 1,
     fontSize: 14,
-    color: "#1565C0",
+    color: THEME.colors.primary,
     fontWeight: "600",
   },
   detailRow: {
@@ -14852,15 +14853,15 @@ const styles = StyleSheet.create({
   detailLabel: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     width: 80,
   },
   rejectionSection: {
-    backgroundColor: "#FFEBEE",
+    backgroundColor: THEME.colors.dangerLight,
   },
   rejectionText: {
     fontSize: 14,
-    color: "#F44336",
+    color: THEME.colors.danger,
     lineHeight: 20,
   },
   checklistItem: {
@@ -14871,14 +14872,14 @@ const styles = StyleSheet.create({
   },
   checklistLabel: {
     fontSize: 14,
-    color: "#1A1A2E",
+    color: THEME.colors.text,
     flex: 1,
   },
   additionalFields: {
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#F0F4F8",
+    borderTopColor: THEME.colors.borderLight,
   },
   additionalField: {
     marginBottom: 8,
@@ -14886,30 +14887,30 @@ const styles = StyleSheet.create({
   additionalFieldLabel: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginBottom: 4,
   },
   additionalFieldValue: {
     fontSize: 14,
-    color: "#1A1A2E",
+    color: THEME.colors.text,
   },
   approvalSection: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     margin: 16,
     padding: 18,
     borderRadius: 16,
-    shadowColor: "#1565C0",
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 3,
     borderWidth: 1,
-    borderColor: "#E8EDF5",
+    borderColor: THEME.colors.border,
   },
   approvalTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginBottom: 12,
     letterSpacing: 0.3,
   },
@@ -14921,7 +14922,7 @@ const styles = StyleSheet.create({
   },
   approvalText: {
     fontSize: 14,
-    color: "#1A1A1A",
+    color: THEME.colors.text,
     flex: 1,
   },
   phase2ButtonContainer: {
@@ -14930,12 +14931,12 @@ const styles = StyleSheet.create({
   },
   phase2Button: {
     flexDirection: "row",
-    backgroundColor: "#43A047",
+    backgroundColor: THEME.colors.success,
     borderRadius: 16,
     padding: 18,
     alignItems: "center",
     gap: 12,
-    shadowColor: "#43A047",
+    shadowColor: THEME.colors.success,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -14945,7 +14946,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   phase2ButtonTitle: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 16,
     fontWeight: "700",
     letterSpacing: 0.5,
@@ -14960,9 +14961,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 10,
     paddingVertical: 8,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderTopWidth: 1,
-    borderTopColor: "#E0E7EE",
+    borderTopColor: THEME.colors.border,
     gap: 6,
   },
   editHistoryFooter: {
@@ -14974,26 +14975,26 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     marginHorizontal: 16,
     marginTop: 8,
-    backgroundColor: "#ECEFF1",
+    backgroundColor: THEME.colors.surfaceMuted,
     borderRadius: 8,
     borderLeftWidth: 3,
-    borderLeftColor: "#78909C",
+    borderLeftColor: THEME.colors.textMuted,
   },
   editHistoryText: {
     fontSize: 12,
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     fontStyle: "italic",
     flexShrink: 1,
     textAlign: "center",
   },
   editHistoryName: {
     fontWeight: "700",
-    color: "#37474F",
+    color: THEME.colors.textBody,
     fontStyle: "normal",
   },
   editHistoryDate: {
     fontWeight: "600",
-    color: "#455A64",
+    color: THEME.colors.textBody,
     fontStyle: "normal",
   },
   bottomBarRow: {
@@ -15010,7 +15011,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 4,
@@ -15018,7 +15019,7 @@ const styles = StyleSheet.create({
     minWidth: 140,
   },
   barButtonText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 12,
     fontWeight: "700",
     letterSpacing: 0.3,
@@ -15031,28 +15032,28 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 5,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 4,
     elevation: 2,
   },
   barButtonTextCompact: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 12,
     fontWeight: "700",
     letterSpacing: 0.3,
   },
   pdfButton: {
     flexDirection: "row",
-    backgroundColor: "#DC3545",
+    backgroundColor: THEME.colors.danger,
     borderRadius: 24,
     paddingVertical: 10,
     paddingHorizontal: 14,
     alignItems: "center",
     justifyContent: "center",
     gap: 4,
-    shadowColor: "#DC3545",
+    shadowColor: THEME.colors.danger,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
@@ -15060,7 +15061,7 @@ const styles = StyleSheet.create({
   },
   deleteButton: {
     flexDirection: "row",
-    backgroundColor: "#F44336",
+    backgroundColor: THEME.colors.danger,
     borderRadius: 20,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -15069,7 +15070,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   pdfButtonText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 12,
     fontWeight: "700",
     letterSpacing: 0.3,
@@ -15082,14 +15083,14 @@ const styles = StyleSheet.create({
   approveButton: {
     flex: 1,
     flexDirection: "row",
-    backgroundColor: "#4CAF50",
+    backgroundColor: THEME.colors.success,
     borderRadius: 14,
     paddingVertical: 15,
     paddingHorizontal: 14,
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    shadowColor: "#4CAF50",
+    shadowColor: THEME.colors.success,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
@@ -15098,14 +15099,14 @@ const styles = StyleSheet.create({
   rejectButton: {
     flex: 1,
     flexDirection: "row",
-    backgroundColor: "#F44336",
+    backgroundColor: THEME.colors.danger,
     borderRadius: 14,
     paddingVertical: 15,
     paddingHorizontal: 14,
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    shadowColor: "#F44336",
+    shadowColor: THEME.colors.danger,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
@@ -15121,16 +15122,16 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   buttonText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 16,
     fontWeight: "600",
   },
   rejectDialog: {
     margin: 16,
     padding: 16,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
@@ -15139,12 +15140,12 @@ const styles = StyleSheet.create({
   dialogTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#1A1A1A",
+    color: THEME.colors.text,
     marginBottom: 12,
   },
   dialogInput: {
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 8,
     padding: 12,
     fontSize: 14,
@@ -15161,11 +15162,11 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: THEME.colors.borderStrong,
     alignItems: "center",
   },
   dialogCancelText: {
-    color: "#666",
+    color: THEME.colors.textSecondary,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -15173,18 +15174,18 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 12,
     borderRadius: 8,
-    backgroundColor: "#D32F2F",
+    backgroundColor: THEME.colors.danger,
     alignItems: "center",
   },
   dialogReconsiderConfirmBtn: {
     flex: 1,
     padding: 12,
     borderRadius: 8,
-    backgroundColor: "#F57C00",
+    backgroundColor: THEME.colors.warning,
     alignItems: "center",
   },
   rejectPermanentBtn: {
-    backgroundColor: "#D32F2F",
+    backgroundColor: THEME.colors.danger,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
@@ -15193,7 +15194,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   rejectReconsiderBtn: {
-    backgroundColor: "#F57C00",
+    backgroundColor: THEME.colors.warning,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
@@ -15202,7 +15203,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   rejectTypeBtnText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 15,
     fontWeight: "700",
   },
@@ -15212,7 +15213,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   dialogConfirmText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -15221,10 +15222,10 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 16,
     padding: 16,
-    backgroundColor: "#FFEBEE",
+    backgroundColor: THEME.colors.dangerLight,
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: "#C62828",
+    borderColor: THEME.colors.danger,
     gap: 12,
   },
   terminationTopRow: { flexDirection: "row", alignItems: "center", gap: 12 },
@@ -15232,35 +15233,35 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#C62828",
+    backgroundColor: THEME.colors.danger,
     alignItems: "center",
     justifyContent: "center",
   },
   terminationTitle: {
     fontSize: 16,
     fontWeight: "800",
-    color: "#B71C1C",
+    color: THEME.colors.dangerDark,
     letterSpacing: 0.3,
   },
-  terminationSubtitle: { fontSize: 12, color: "#8E1B1B", marginTop: 2 },
+  terminationSubtitle: { fontSize: 12, color: THEME.colors.dangerDark, marginTop: 2 },
   terminationReasonBox: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderLeftWidth: 3,
-    borderLeftColor: "#C62828",
+    borderLeftColor: THEME.colors.danger,
     padding: 10,
     borderRadius: 6,
     gap: 4,
   },
   terminationReasonLabel: {
     fontSize: 12,
-    color: "#B71C1C",
+    color: THEME.colors.dangerDark,
     fontWeight: "800",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },
   terminationReasonText: {
     fontSize: 13,
-    color: "#37474F",
+    color: THEME.colors.textBody,
     fontStyle: "italic",
     lineHeight: 18,
   },
@@ -15274,30 +15275,30 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 10,
   },
-  terminationBtnPrimary: { backgroundColor: "#C62828" },
+  terminationBtnPrimary: { backgroundColor: THEME.colors.danger },
   terminationBtnGhost: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderWidth: 1.5,
-    borderColor: "#C62828",
+    borderColor: THEME.colors.danger,
   },
   terminationBtnText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 13,
     fontWeight: "800",
     letterSpacing: 0.4,
   },
   terminationFoot: {
     fontSize: 12,
-    color: "#8E1B1B",
+    color: THEME.colors.dangerDark,
     fontStyle: "italic",
     textAlign: "center",
   },
   // AI Exit Summary card (embedded in the termination banner)
   exitSummaryCard: {
     marginTop: 12,
-    backgroundColor: "#FFF5F5",
+    backgroundColor: THEME.colors.background,
     borderWidth: 1,
-    borderColor: "#FFCDD2",
+    borderColor: THEME.colors.dangerBorder,
     borderRadius: 10,
     padding: 12,
     gap: 8,
@@ -15317,13 +15318,13 @@ const styles = StyleSheet.create({
   exitSummaryTitle: {
     fontSize: 12,
     fontWeight: "800",
-    color: "#B71C1C",
+    color: THEME.colors.dangerDark,
     letterSpacing: 0.4,
     textTransform: "uppercase",
   },
   exitSummaryEditedPill: {
-    backgroundColor: "#FFF",
-    borderColor: "#F48FB1",
+    backgroundColor: THEME.colors.surface,
+    borderColor: THEME.colors.pinkBorder,
     borderWidth: 1,
     borderRadius: 999,
     paddingHorizontal: 6,
@@ -15332,11 +15333,11 @@ const styles = StyleSheet.create({
   exitSummaryEditedText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#AD1457",
+    color: THEME.colors.pink,
     letterSpacing: 0.3,
     textTransform: "uppercase",
   },
-  exitSummaryBody: { fontSize: 12.5, lineHeight: 19, color: "#37474F" },
+  exitSummaryBody: { fontSize: 12.5, lineHeight: 19, color: THEME.colors.textBody },
   exitSummaryLoading: {
     flexDirection: "row",
     alignItems: "center",
@@ -15345,7 +15346,7 @@ const styles = StyleSheet.create({
   },
   exitSummaryLoadingText: {
     fontSize: 12,
-    color: "#B71C1C",
+    color: THEME.colors.dangerDark,
     fontStyle: "italic",
   },
   exitSummaryEmpty: {
@@ -15357,18 +15358,18 @@ const styles = StyleSheet.create({
   },
   exitSummaryEmptyText: {
     fontSize: 12,
-    color: "#78909C",
+    color: THEME.colors.textMuted,
     fontStyle: "italic",
     flex: 1,
   },
   exitSummaryInput: {
-    backgroundColor: "#FFF",
-    borderColor: "#F8BBD0",
+    backgroundColor: THEME.colors.surface,
+    borderColor: THEME.colors.pinkBorder,
     borderWidth: 1,
     borderRadius: 8,
     padding: 10,
     fontSize: 12.5,
-    color: "#263238",
+    color: THEME.colors.text,
     minHeight: 120,
     textAlignVertical: "top",
   },
@@ -15382,26 +15383,26 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderWidth: 1,
-    borderColor: "#F8BBD0",
+    borderColor: THEME.colors.pinkBorder,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 6,
   },
   exitSummaryActionBtnPrimary: {
-    backgroundColor: "#C62828",
-    borderColor: "#C62828",
+    backgroundColor: THEME.colors.danger,
+    borderColor: THEME.colors.danger,
   },
   exitSummaryActionText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#B71C1C",
+    color: THEME.colors.dangerDark,
     letterSpacing: 0.2,
   },
   exitSummaryDisclaimer: {
     fontSize: 12,
-    color: "#B71C1C",
+    color: THEME.colors.dangerDark,
     fontStyle: "italic",
     opacity: 0.75,
   },
@@ -15412,49 +15413,49 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: "#FFEBEE",
+    backgroundColor: THEME.colors.dangerLight,
     borderLeftWidth: 4,
-    borderLeftColor: "#C62828",
+    borderLeftColor: THEME.colors.danger,
     gap: 4,
   },
   rejectedTitle: {
     fontSize: 13,
     fontWeight: "800",
-    color: "#B71C1C",
+    color: THEME.colors.dangerDark,
     letterSpacing: 0.3,
   },
-  rejectedBody: { fontSize: 12, color: "#8E1B1B", fontWeight: "600" },
+  rejectedBody: { fontSize: 12, color: THEME.colors.dangerDark, fontWeight: "600" },
   rejectedReason: {
     fontSize: 12.5,
-    color: "#3E2723",
+    color: THEME.colors.text,
     fontStyle: "italic",
     marginTop: 2,
   },
   completedBanner: {
     margin: 16,
     padding: 20,
-    backgroundColor: "#E8F5E9",
+    backgroundColor: THEME.colors.successLight,
     borderRadius: 16,
     alignItems: "center",
     gap: 8,
     borderWidth: 2,
-    borderColor: "#4CAF50",
+    borderColor: THEME.colors.success,
   },
   completedText: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#2E7D32",
+    color: THEME.colors.success,
   },
   completedSubtext: {
     fontSize: 14,
-    color: "#388E3C",
+    color: THEME.colors.success,
     textAlign: "center",
   },
   // iter-209: case summary facts merged into the green Treatment Complete banner.
   completedCaseId: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#1B5E20",
+    color: THEME.colors.successDark,
     marginTop: 4,
     letterSpacing: 0.4,
   },
@@ -15463,7 +15464,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#A5D6A7",
+    borderTopColor: THEME.colors.successBorder,
     gap: 6,
   },
   completedFactRow: {
@@ -15473,13 +15474,13 @@ const styles = StyleSheet.create({
   },
   completedFactLabel: {
     fontSize: 12,
-    color: "#558B2F",
+    color: THEME.colors.success,
     fontWeight: "600",
     width: 100,
   },
   completedFactValue: {
     fontSize: 13,
-    color: "#1B5E20",
+    color: THEME.colors.successDark,
     fontWeight: "700",
     flex: 1,
   },
@@ -15492,10 +15493,10 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    backgroundColor: "#E8F5E9",
+    backgroundColor: THEME.colors.successLight,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#81C784",
+    borderColor: THEME.colors.successBorder,
   },
   autoclaveBadgeTextWrap: {
     flexShrink: 1,
@@ -15504,18 +15505,18 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 8,
-    backgroundColor: "#2E7D32",
+    backgroundColor: THEME.colors.success,
     alignItems: "center",
     justifyContent: "center",
   },
   autoclaveBadgeTitle: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#1B5E20",
+    color: THEME.colors.successDark,
   },
   autoclaveBadgeSub: {
     fontSize: 11,
-    color: "#388E3C",
+    color: THEME.colors.success,
     marginTop: 1,
   },
   consentActionRow: {
@@ -15538,24 +15539,24 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     minHeight: 44,
   },
-  consentActionBtnPrimary: { backgroundColor: "#1565C0" },
-  consentActionBtnSecondary: { backgroundColor: "#37474F" },
-  consentActionBtnEsign: { backgroundColor: "#00897B" },
+  consentActionBtnPrimary: { backgroundColor: THEME.colors.primary },
+  consentActionBtnSecondary: { backgroundColor: THEME.colors.textBody },
+  consentActionBtnEsign: { backgroundColor: THEME.colors.teal },
   consentActionBtnText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 13,
     fontWeight: "700",
     letterSpacing: 0.3,
   },
   consentActionBtnTextSecondary: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 13,
     fontWeight: "700",
     letterSpacing: 0.3,
   },
   consentActionHint: {
     fontSize: 12,
-    color: "#78909C",
+    color: THEME.colors.textMuted,
     textAlign: "center",
     marginTop: 4,
     fontStyle: "italic",
@@ -15571,14 +15572,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     paddingVertical: 6,
     paddingHorizontal: 12,
-    backgroundColor: "#ECEFF1",
+    backgroundColor: THEME.colors.surfaceMuted,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#CFD8DC",
+    borderColor: THEME.colors.borderStrong,
   },
   awaitingText: {
     fontSize: 12,
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     fontWeight: "600",
     flexShrink: 1,
   },
@@ -15587,22 +15588,22 @@ const styles = StyleSheet.create({
     marginTop: 2,
     marginBottom: 10,
     padding: 12,
-    backgroundColor: "#FFF3E0",
+    backgroundColor: THEME.colors.warningLight,
     borderRadius: 12,
     borderLeftWidth: 4,
-    borderLeftColor: "#F9A825",
+    borderLeftColor: THEME.colors.goldBorder,
     borderWidth: 1,
-    borderColor: "#FFE0B2",
+    borderColor: THEME.colors.warningBorder,
   },
   phase2EditBannerTitle: {
     fontSize: 13.5,
-    color: "#E65100",
+    color: THEME.colors.warning,
     fontWeight: "800",
     flex: 1,
   },
   phase2EditBannerNote: {
     fontSize: 12.5,
-    color: "#6D4C41",
+    color: THEME.colors.brown,
     fontStyle: "italic",
     marginBottom: 8,
     lineHeight: 17,
@@ -15615,22 +15616,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: "#E65100",
+    backgroundColor: THEME.colors.warning,
   },
   phase2EditResolveText: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     letterSpacing: 0.2,
   },
 
   timelineContainer: {
     margin: 16,
     marginTop: 0,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     padding: 16,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
     shadowRadius: 4,
@@ -15639,7 +15640,7 @@ const styles = StyleSheet.create({
   timelineTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1A1A1A",
+    color: THEME.colors.text,
     marginBottom: 16,
   },
   timelineSteps: {},
@@ -15655,41 +15656,41 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#E0E0E0",
+    backgroundColor: THEME.colors.borderStrong,
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 2,
-    borderColor: "#E0E0E0",
+    borderColor: THEME.colors.border,
   },
   timelineNodeDone: {
-    backgroundColor: "#4CAF50",
-    borderColor: "#4CAF50",
+    backgroundColor: THEME.colors.success,
+    borderColor: THEME.colors.success,
   },
   timelineNodeActive: {
-    backgroundColor: "#FFF",
-    borderColor: "#007AFF",
+    backgroundColor: THEME.colors.surface,
+    borderColor: THEME.colors.primary,
     borderWidth: 3,
   },
   timelinePulse: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#007AFF",
+    backgroundColor: THEME.colors.primary,
   },
   timelineDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#CCC",
+    backgroundColor: THEME.colors.borderStrong,
   },
   timelineLine: {
     width: 2,
     flex: 1,
-    backgroundColor: "#E0E0E0",
+    backgroundColor: THEME.colors.borderStrong,
     marginVertical: 2,
   },
   timelineLineDone: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: THEME.colors.success,
   },
   timelineLabelCol: {
     flex: 1,
@@ -15699,28 +15700,28 @@ const styles = StyleSheet.create({
   timelineLabel: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#999",
+    color: THEME.colors.textMuted,
   },
   timelineLabelDone: {
-    color: "#2E7D32",
+    color: THEME.colors.success,
   },
   timelineLabelActive: {
-    color: "#007AFF",
+    color: THEME.colors.primary,
   },
   timelineSubtitle: {
     fontSize: 12,
-    color: "#AAA",
+    color: THEME.colors.textMuted,
     marginTop: 1,
   },
   timelineTimestamp: {
     fontSize: 12,
-    color: "#4CAF50",
+    color: THEME.colors.success,
     marginTop: 2,
     fontWeight: "500",
   },
   timelineApprover: {
     fontSize: 12,
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginTop: 3,
     fontWeight: "600",
     letterSpacing: 0.1,
@@ -15732,14 +15733,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderWidth: 1,
-    borderColor: "#90CAF9",
+    borderColor: THEME.colors.primaryMuted,
   },
   durationPillText: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     letterSpacing: 0.2,
   },
 });

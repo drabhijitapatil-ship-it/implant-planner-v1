@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View, ActivityIndicator, ViewStyle, TextStyle } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -95,10 +96,10 @@ export default function ExportPrintMenu({
         accessibilityLabel={effectiveLabel}
       >
         {loading ? (
-          <ActivityIndicator color="#FFF" size="small" />
+          <ActivityIndicator color={THEME.colors.textInverse} size="small" />
         ) : (
           <>
-            <Ionicons name={triggerIcon} size={triggerIconSize} color="#FFF" />
+            <Ionicons name={triggerIcon} size={triggerIconSize} color={THEME.colors.textInverse} />
             <Text style={[styles.triggerText, textStyle]} numberOfLines={1}>
               {effectiveLabel}
             </Text>
@@ -122,7 +123,7 @@ export default function ExportPrintMenu({
         >
           <Pressable accessible={false} style={styles.popover} onPress={() => {}}>
             <View style={styles.popoverHeader}>
-              <Ionicons name="document-text-outline" size={18} color="#1565C0" />
+              <Ionicons name="document-text-outline" size={18} color={THEME.colors.primary} />
               <Text style={styles.popoverTitle}>{popoverTitle}</Text>
             </View>
             <Text style={styles.popoverHint}>Choose how you want to output this document.</Text>
@@ -135,18 +136,18 @@ export default function ExportPrintMenu({
               // @ts-ignore
               data-testid={printTestID}
             >
-              <View style={[styles.optionIcon, { backgroundColor: '#37474F' }]}>
+              <View style={[styles.optionIcon, { backgroundColor: THEME.colors.textBody }]}>
                 {busy === 'print' ? (
-                  <ActivityIndicator color="#FFF" size="small" />
+                  <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                 ) : (
-                  <Ionicons name="print" size={18} color="#FFF" />
+                  <Ionicons name="print" size={18} color={THEME.colors.textInverse} />
                 )}
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.optionTitle}>{printLabel}</Text>
                 <Text style={styles.optionSub}>Open system print dialog</Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color="#90A4AE" />
+              <Ionicons name="chevron-forward" size={16} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
 
             <TouchableOpacity accessibilityRole="button"
@@ -157,18 +158,18 @@ export default function ExportPrintMenu({
               // @ts-ignore
               data-testid={exportTestID}
             >
-              <View style={[styles.optionIcon, { backgroundColor: '#1565C0' }]}>
+              <View style={[styles.optionIcon, { backgroundColor: THEME.colors.primary }]}>
                 {busy === 'export' ? (
-                  <ActivityIndicator color="#FFF" size="small" />
+                  <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                 ) : (
-                  <Ionicons name="download-outline" size={18} color="#FFF" />
+                  <Ionicons name="download-outline" size={18} color={THEME.colors.textInverse} />
                 )}
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.optionTitle}>{exportLabel}</Text>
                 <Text style={styles.optionSub}>Download / share as PDF file</Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color="#90A4AE" />
+              <Ionicons name="chevron-forward" size={16} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
 
             <TouchableOpacity accessibilityRole="button"
@@ -194,14 +195,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#1565C0',
+    backgroundColor: THEME.colors.primary,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
   },
   triggerDisabled: { opacity: 0.6 },
   triggerText: {
-    color: '#FFF',
+    color: THEME.colors.textInverse,
     fontSize: 13,
     fontWeight: '700',
     letterSpacing: 0.3,
@@ -216,12 +217,12 @@ const styles = StyleSheet.create({
   popover: {
     width: '100%',
     maxWidth: 380,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: '#1565C0',
+    borderColor: THEME.colors.primary,
     padding: 16,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.2,
     shadowRadius: 24,
@@ -236,11 +237,11 @@ const styles = StyleSheet.create({
   popoverTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0D47A1',
+    color: THEME.colors.primaryDark,
   },
   popoverHint: {
     fontSize: 12,
-    color: '#607D8B',
+    color: THEME.colors.textMuted,
     marginBottom: 14,
   },
   option: {
@@ -249,11 +250,11 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 12,
     paddingHorizontal: 12,
-    backgroundColor: '#F5FAFF',
+    backgroundColor: THEME.colors.primarySubtle,
     borderRadius: 12,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#BBDEFB',
+    borderColor: THEME.colors.primaryBorder,
   },
   optionDim: { opacity: 0.5 },
   optionIcon: {
@@ -266,11 +267,11 @@ const styles = StyleSheet.create({
   optionTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#263238',
+    color: THEME.colors.text,
   },
   optionSub: {
     fontSize: 12,
-    color: '#78909C',
+    color: THEME.colors.textMuted,
     marginTop: 1,
   },
   cancel: {
@@ -281,6 +282,6 @@ const styles = StyleSheet.create({
   cancelText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#546E7A',
+    color: THEME.colors.textSecondary,
   },
 });

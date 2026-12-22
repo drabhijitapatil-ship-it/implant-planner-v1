@@ -2,6 +2,7 @@
  * Research Module — case screen study card (S12): studies this case is in,
  * forms due, and active studies the case is eligible for.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Modal, ScrollView } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -123,16 +124,16 @@ export default function CaseResearchCard({ procedureId, role }: { procedureId: s
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: '#FFF', borderRadius: 14, padding: 14, marginHorizontal: 16, marginTop: 12, borderWidth: 1, borderColor: '#E1BEE7' },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 14, marginHorizontal: 16, marginTop: 12, borderWidth: 1, borderColor: THEME.colors.purpleBorder },
   hdr: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
   title: { marginLeft: 6, fontSize: 13, fontWeight: '800', color: RC.purple, letterSpacing: 0.4, textTransform: 'uppercase' },
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#F3E5F5', minHeight: 48 },
-  eligible: { backgroundColor: '#FAF5FC', borderRadius: 10, paddingHorizontal: 8, borderTopWidth: 0, marginTop: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: THEME.colors.border, minHeight: 48 },
+  eligible: { backgroundColor: THEME.colors.background, borderRadius: 10, paddingHorizontal: 8, borderTopWidth: 0, marginTop: 6 },
   code: { fontSize: 13, fontWeight: '700', color: RC.text },
   sub: { fontSize: 12, color: RC.sub, marginTop: 1 },
   add: { fontSize: 12, fontWeight: '700', color: RC.purple, marginLeft: 6 },
   overlay: { flex: 1, backgroundColor: 'rgba(15,25,40,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, paddingBottom: 30 },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, paddingBottom: 30 },
   sheetTitle: { fontSize: 17, fontWeight: '800', color: RC.text },
   tickRow: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 8, minHeight: 44 },
   tickTxt: { flex: 1, marginLeft: 10, fontSize: 13, color: RC.text, lineHeight: 18 },

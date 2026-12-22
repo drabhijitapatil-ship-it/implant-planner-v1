@@ -104,10 +104,10 @@ export default function CoachMarkTour({ userId, enabled = true }: { userId?: str
 
 const s_ = StyleSheet.create({
   dim: { position: 'absolute' },
-  ring: { position: 'absolute', borderWidth: 3, borderColor: '#F59E0B' },
+  ring: { position: 'absolute', borderWidth: 3, borderColor: THEME.colors.goldBorder },
   card: { position: 'absolute', maxWidth: 440, alignSelf: 'center', backgroundColor: THEME.colors.surface, borderRadius: THEME.radii.lg, padding: 18, ...THEME.shadows.lg },
   illustration: { alignItems: 'flex-start', marginBottom: 10 },
-  chip: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: THEME.colors.border, ...THEME.shadows.sm },
+  chip: { width: 44, height: 44, borderRadius: 22, backgroundColor: THEME.colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: THEME.colors.border, ...THEME.shadows.sm },
   counter: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary, letterSpacing: 0.3 },
   title: { fontSize: 18, fontWeight: '800', color: THEME.colors.text, marginTop: 4 },
   body: { fontSize: 15, color: THEME.colors.textSecondary, marginTop: 6, lineHeight: 21 },
@@ -117,5 +117,5 @@ const s_ = StyleSheet.create({
   back: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14 },
   backText: { fontSize: 15, color: THEME.colors.primary, fontWeight: '700' },
   next: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 22, borderRadius: THEME.radii.full, backgroundColor: THEME.colors.primary },
-  nextText: { fontSize: 15, color: '#FFFFFF', fontWeight: '700' },
+  nextText: { fontSize: 15, color: THEME.colors.textInverse, fontWeight: '700' },
 });

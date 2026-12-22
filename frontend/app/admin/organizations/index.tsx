@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList, ActivityIndicator, RefreshControl, Image,
@@ -124,18 +125,18 @@ export default function OrganizationsScreen() {
         {item.logo ? (
           <Image source={{ uri: item.logo }} style={s.typeIconWrap} />
         ) : (
-          <View style={[s.typeIconWrap, { backgroundColor: item.org_type === 'clinic' ? '#E8F5E9' : '#E3F2FD' }]}>
+          <View style={[s.typeIconWrap, { backgroundColor: item.org_type === 'clinic' ? THEME.colors.successLight : THEME.colors.primaryLight }]}>
             <Ionicons
               name={item.org_type === 'clinic' ? 'medkit' : 'school'}
               size={20}
-              color={item.org_type === 'clinic' ? '#2E7D32' : '#1565C0'}
+              color={item.org_type === 'clinic' ? THEME.colors.success : THEME.colors.primary}
             />
           </View>
         )}
         <View style={{ flex: 1 }}>
           <Text style={s.orgName} numberOfLines={2}>{item.name}</Text>
-          <View style={[s.typeTag, { backgroundColor: item.org_type === 'clinic' ? '#E8F5E9' : '#E3F2FD' }]}>
-            <Text style={[s.typeTagText, { color: item.org_type === 'clinic' ? '#2E7D32' : '#1565C0' }]}>
+          <View style={[s.typeTag, { backgroundColor: item.org_type === 'clinic' ? THEME.colors.successLight : THEME.colors.primaryLight }]}>
+            <Text style={[s.typeTagText, { color: item.org_type === 'clinic' ? THEME.colors.success : THEME.colors.primary }]}>
               {item.org_type === 'clinic' ? 'Dental Clinic' : 'Dental College'}
             </Text>
           </View>
@@ -169,8 +170,8 @@ export default function OrganizationsScreen() {
       {Object.keys(item.role_breakdown).length > 0 && (
         <View style={s.roleChipsRow}>
           {Object.entries(item.role_breakdown).map(([role, count]) => (
-            <View key={role} style={[s.roleChip, { backgroundColor: (ROLE_COLORS[role] || '#757575') + '15' }]}>
-              <Text style={[s.roleChipText, { color: ROLE_COLORS[role] || '#757575' }]}>
+            <View key={role} style={[s.roleChip, { backgroundColor: (ROLE_COLORS[role] || THEME.colors.textMuted) + '15' }]}>
+              <Text style={[s.roleChipText, { color: ROLE_COLORS[role] || THEME.colors.textMuted }]}>
                 {ROLE_LABELS[role] || role}: {count}
               </Text>
             </View>
@@ -180,7 +181,7 @@ export default function OrganizationsScreen() {
 
       <View style={s.viewMoreRow}>
         <Text style={s.viewMoreText}>View full details</Text>
-        <Ionicons name="chevron-forward" size={14} color="#1565C0" />
+        <Ionicons name="chevron-forward" size={14} color={THEME.colors.primary} />
       </View>
     </TouchableOpacity>
   );
@@ -203,7 +204,7 @@ export default function OrganizationsScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           onEndReached={onEndReached}
           onEndReachedThreshold={0.4}
-          ListFooterComponent={loadingMore ? <ActivityIndicator color="#1565C0" style={{ marginVertical: 16 }} /> : null}
+          ListFooterComponent={loadingMore ? <ActivityIndicator color={THEME.colors.primary} style={{ marginVertical: 16 }} /> : null}
           ListEmptyComponent={
             loadError
               ? <ErrorState message={loadError} onRetry={() => { setLoading(true); load(0, true); }} />
@@ -218,7 +219,7 @@ export default function OrganizationsScreen() {
 function DetailRow({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string }) {
   return (
     <View style={s.detailRow}>
-      <Ionicons name={icon} size={14} color="#78909C" style={{ marginRight: 6 }} />
+      <Ionicons name={icon} size={14} color={THEME.colors.textMuted} style={{ marginRight: 6 }} />
       <Text style={s.detailLabel}>{label}:</Text>
       <Text style={s.detailValue} numberOfLines={1}>{value}</Text>
     </View>
@@ -226,19 +227,19 @@ function DetailRow({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMa
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F8FC' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   listContent: { padding: 16, paddingBottom: 40 },
   emptyState: { alignItems: 'center', paddingVertical: 60, gap: 10 },
-  emptyText: { fontSize: 14, color: '#90A4AE', fontWeight: '600' },
+  emptyText: { fontSize: 14, color: THEME.colors.textMuted, fontWeight: '600' },
   card: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#E8EEF5',
-    shadowColor: '#0A2540',
+    borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.surfaceDark,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.03,
     shadowRadius: 10,
@@ -246,25 +247,25 @@ const s = StyleSheet.create({
   },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 12 },
   typeIconWrap: { width: 44, height: 44, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
-  orgName: { fontSize: 17, fontWeight: '800', color: '#0D47A1', marginBottom: 6 },
+  orgName: { fontSize: 17, fontWeight: '800', color: THEME.colors.primaryDark, marginBottom: 6 },
   typeTag: { alignSelf: 'flex-start', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 3 },
   typeTagText: { fontSize: 11, fontWeight: '700' },
   detailsGrid: { gap: 6, marginBottom: 12, paddingLeft: 2 },
   detailRow: { flexDirection: 'row', alignItems: 'center' },
-  detailLabel: { fontSize: 12, color: '#78909C', marginRight: 4 },
-  detailValue: { fontSize: 12, color: '#37474F', fontWeight: '600', flexShrink: 1 },
+  detailLabel: { fontSize: 12, color: THEME.colors.textMuted, marginRight: 4 },
+  detailValue: { fontSize: 12, color: THEME.colors.textBody, fontWeight: '600', flexShrink: 1 },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
   statBox: {
     flex: 1,
-    backgroundColor: '#F5F8FC',
+    backgroundColor: THEME.colors.background,
     borderRadius: 10,
     paddingVertical: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E8EEF5',
+    borderColor: THEME.colors.border,
   },
-  statValue: { fontSize: 20, fontWeight: '800', color: '#0D47A1' },
-  statLabel: { fontSize: 12, color: '#78909C', marginTop: 2 },
+  statValue: { fontSize: 20, fontWeight: '800', color: THEME.colors.primaryDark },
+  statLabel: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   roleChipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   roleChip: { borderRadius: 12, paddingHorizontal: 9, paddingVertical: 4 },
   roleChipText: { fontSize: 11, fontWeight: '700' },
@@ -276,7 +277,7 @@ const s = StyleSheet.create({
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F0F4F8',
+    borderTopColor: THEME.colors.borderLight,
   },
-  viewMoreText: { fontSize: 12, color: '#1565C0', fontWeight: '700' },
+  viewMoreText: { fontSize: 12, color: THEME.colors.primary, fontWeight: '700' },
 });

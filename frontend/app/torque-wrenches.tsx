@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TextInput, ScrollView, Switch } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -38,9 +39,9 @@ export default function TorqueWrenches() {
     } catch (e: any) { notify('Could not save', e?.response?.data?.detail || 'Try again'); }
   };
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F5F6FA' }} testID="torque-wrenches-screen">
+    <SafeAreaView style={{ flex: 1, backgroundColor: THEME.colors.background }} testID="torque-wrenches-screen">
       <View style={[styles.head, { paddingHorizontal: 12 }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="wrenches-back"><Ionicons name="arrow-back" size={22} color="#263238" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} testID="wrenches-back"><Ionicons name="arrow-back" size={22} color={THEME.colors.text} /></TouchableOpacity>
         <Text style={styles.title}>Torque wrench list</Text>
         {data?.can_edit && !form && <TouchableOpacity accessibilityRole="button" onPress={() => setForm({ ...EMPTY })} testID="wrench-add"><Text style={styles.linkText}>Add wrench</Text></TouchableOpacity>}
       </View>

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -17,9 +18,9 @@ function GuideCard({ entry, index, open, onToggle }: { entry: GuideEntry; index:
   return (
     <View style={s.card} testID={`guide-card-${entry.key}`} data-testid={`guide-card-${entry.key}`}>
       <TouchableOpacity accessibilityRole="button" style={s.cardHead} onPress={onToggle} activeOpacity={0.7} testID={`guide-toggle-${entry.key}`} data-testid={`guide-toggle-${entry.key}`}>
-        <View style={s.iconWrap}><Ionicons name={entry.icon} size={16} color="#1565C0" /></View>
+        <View style={s.iconWrap}><Ionicons name={entry.icon} size={16} color={THEME.colors.primary} /></View>
         <Text accessibilityRole="header" style={s.cardTitle}>{index}. {entry.title}</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#78909C" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textMuted} />
       </TouchableOpacity>
       {open && (
         <View style={s.cardBody} testID={`guide-body-${entry.key}`} data-testid={`guide-body-${entry.key}`}>
@@ -30,10 +31,10 @@ function GuideCard({ entry, index, open, onToggle }: { entry: GuideEntry; index:
           <Text style={s.h3}>Using it for research</Text>
           <Text style={s.p}>{entry.research}</Text>
           <View style={s.warn}>
-            <Text style={[s.h3, { color: '#8D6E00', marginTop: 0 }]}>Interpretation cautions</Text>
+            <Text style={[s.h3, { color: THEME.colors.gold, marginTop: 0 }]}>Interpretation cautions</Text>
             {entry.cautions.map((c, i) => (
               <View key={i} style={{ flexDirection: 'row', gap: 6, marginBottom: 3 }}>
-                <Text style={{ color: '#8D6E00' }}>•</Text>
+                <Text style={{ color: THEME.colors.gold }}>•</Text>
                 <Text style={[s.p, { flex: 1, marginBottom: 0 }]}>{c}</Text>
               </View>
             ))}
@@ -90,28 +91,28 @@ export default function AnalyticsGuideScreen() {
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={s.headerIcon} testID="guide-back" data-testid="guide-back">
-          <Ionicons name="chevron-back" size={22} color="#1A2332" />
+          <Ionicons name="chevron-back" size={22} color={THEME.colors.text} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text accessibilityRole="header" style={s.headerTitle} testID="guide-title" data-testid="guide-title">Analytics Guide</Text>
           <Text style={s.headerSub}>How to read &amp; use every analytics view</Text>
         </View>
         <TouchableOpacity accessibilityRole="button" onPress={exportPdf} style={s.exportBtn} testID="guide-export-pdf" data-testid="guide-export-pdf">
-          <Ionicons name="download-outline" size={16} color="#FFF" />
+          <Ionicons name="download-outline" size={16} color={THEME.colors.textInverse} />
           <Text style={s.exportTxt}>PDF</Text>
         </TouchableOpacity>
       </View>
 
       <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 14, paddingBottom: 60 }}>
         <View style={s.intro} testID="guide-intro" data-testid="guide-intro">
-          <Ionicons name="information-circle" size={18} color="#1565C0" />
+          <Ionicons name="information-circle" size={18} color={THEME.colors.primary} />
           <Text style={s.introTxt}>{GUIDE_INTRO}</Text>
         </View>
 
         <Text accessibilityRole="header" style={s.sectionTitle}>Research question → where to look</Text>
         <View style={s.table} testID="guide-quick-ref" data-testid="guide-quick-ref">
           {RESEARCH_QUESTIONS.map((q, i) => (
-            <View key={i} style={[s.tr, i % 2 === 1 && { backgroundColor: '#F8FAFC' }]}>
+            <View key={i} style={[s.tr, i % 2 === 1 && { backgroundColor: THEME.colors.surfaceSubtle }]}>
               <Text style={[s.td, { flex: 1.4 }]}>{q.question}</Text>
               <Text style={[s.td, s.tdTabs]}>{q.tabs.join(' · ')}</Text>
             </View>
@@ -131,14 +132,14 @@ export default function AnalyticsGuideScreen() {
         ))}
 
         <TouchableOpacity accessibilityRole="button" style={[s.card, s.cardHead, { marginTop: 8 }]} onPress={() => setShowDict(v => !v)} testID="guide-dict-toggle" data-testid="guide-dict-toggle">
-          <View style={s.iconWrap}><Ionicons name="book-outline" size={16} color="#1565C0" /></View>
+          <View style={s.iconWrap}><Ionicons name="book-outline" size={16} color={THEME.colors.primary} /></View>
           <Text accessibilityRole="header" style={s.cardTitle}>Appendix — Research Export data dictionary</Text>
-          <Ionicons name={showDict ? 'chevron-up' : 'chevron-down'} size={18} color="#78909C" />
+          <Ionicons name={showDict ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textMuted} />
         </TouchableOpacity>
         {showDict && (
           <View style={s.table} testID="guide-dict" data-testid="guide-dict">
             {DATA_DICTIONARY.map((d, i) => (
-              <View key={d.field} style={[s.tr, i % 2 === 1 && { backgroundColor: '#F8FAFC' }]}>
+              <View key={d.field} style={[s.tr, i % 2 === 1 && { backgroundColor: THEME.colors.surfaceSubtle }]}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.code}>{d.field} <Text style={s.type}>{d.type}</Text></Text>
                   <Text style={[s.td, { paddingTop: 2 }]}>{d.desc}</Text>
@@ -153,29 +154,29 @@ export default function AnalyticsGuideScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FB' },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#E1E7EF' },
-  headerIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F0F4F8', alignItems: 'center', justifyContent: 'center', marginRight: 8 },
-  headerTitle: { fontSize: 17, fontWeight: '800', color: '#1A2332' },
-  headerSub: { fontSize: 12, color: '#78909C', marginTop: 2 },
-  exportBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#1565C0', paddingHorizontal: 12, paddingVertical: 9, borderRadius: 10, minHeight: 44 },
-  exportTxt: { color: '#FFF', fontWeight: '700', fontSize: 13 },
-  intro: { flexDirection: 'row', gap: 8, backgroundColor: '#E3F2FD', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#BBDEFB' },
-  introTxt: { flex: 1, fontSize: 12.5, color: '#0D47A1', lineHeight: 18 },
-  sectionTitle: { fontSize: 15, fontWeight: '800', color: '#1A2332', marginTop: 18, marginBottom: 8 },
-  table: { backgroundColor: '#FFF', borderRadius: 12, borderWidth: 1, borderColor: '#E1E7EF', overflow: 'hidden' },
-  tr: { flexDirection: 'row', paddingHorizontal: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F0F4F8', gap: 8 },
-  td: { fontSize: 12, color: '#37474F', lineHeight: 17 },
-  tdTabs: { flex: 1, color: '#1565C0', fontWeight: '600' },
-  link: { color: '#1565C0', fontWeight: '700', fontSize: 13, paddingVertical: 8 },
-  card: { backgroundColor: '#FFF', borderRadius: 12, borderWidth: 1, borderColor: '#E1E7EF', marginBottom: 8, overflow: 'hidden' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.border },
+  headerIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: THEME.colors.background, alignItems: 'center', justifyContent: 'center', marginRight: 8 },
+  headerTitle: { fontSize: 17, fontWeight: '800', color: THEME.colors.text },
+  headerSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  exportBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: THEME.colors.primary, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 10, minHeight: 44 },
+  exportTxt: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 13 },
+  intro: { flexDirection: 'row', gap: 8, backgroundColor: THEME.colors.primaryLight, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: THEME.colors.primaryBorder },
+  introTxt: { flex: 1, fontSize: 12.5, color: THEME.colors.primaryDark, lineHeight: 18 },
+  sectionTitle: { fontSize: 15, fontWeight: '800', color: THEME.colors.text, marginTop: 18, marginBottom: 8 },
+  table: { backgroundColor: THEME.colors.surface, borderRadius: 12, borderWidth: 1, borderColor: THEME.colors.border, overflow: 'hidden' },
+  tr: { flexDirection: 'row', paddingHorizontal: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, gap: 8 },
+  td: { fontSize: 12, color: THEME.colors.textBody, lineHeight: 17 },
+  tdTabs: { flex: 1, color: THEME.colors.primary, fontWeight: '600' },
+  link: { color: THEME.colors.primary, fontWeight: '700', fontSize: 13, paddingVertical: 8 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 12, borderWidth: 1, borderColor: THEME.colors.border, marginBottom: 8, overflow: 'hidden' },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 12, minHeight: 48 },
-  iconWrap: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#E3F2FD', alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: '#1A2332' },
-  cardBody: { paddingHorizontal: 12, paddingBottom: 12, borderTopWidth: 1, borderTopColor: '#F0F4F8' },
-  h3: { fontSize: 12, fontWeight: '800', color: '#546E7A', textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 10, marginBottom: 3 },
-  p: { fontSize: 12.5, color: '#37474F', lineHeight: 18, marginBottom: 4 },
-  warn: { backgroundColor: '#FFF8E1', borderLeftWidth: 3, borderLeftColor: '#FFB300', padding: 10, borderRadius: 8, marginTop: 8 },
-  code: { fontSize: 12, fontWeight: '700', color: '#1565C0', fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }) },
-  type: { fontSize: 12, color: '#78909C', fontWeight: '500' },
+  iconWrap: { width: 30, height: 30, borderRadius: 15, backgroundColor: THEME.colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: THEME.colors.text },
+  cardBody: { paddingHorizontal: 12, paddingBottom: 12, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
+  h3: { fontSize: 12, fontWeight: '800', color: THEME.colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 10, marginBottom: 3 },
+  p: { fontSize: 12.5, color: THEME.colors.textBody, lineHeight: 18, marginBottom: 4 },
+  warn: { backgroundColor: THEME.colors.goldLight, borderLeftWidth: 3, borderLeftColor: THEME.colors.goldBorder, padding: 10, borderRadius: 8, marginTop: 8 },
+  code: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary, fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }) },
+  type: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '500' },
 });

@@ -5,6 +5,7 @@
  * by the backend on Phase 1 save. Visible to all case stakeholders; only
  * Supervisor / Implant In-Charge / Admin can tick items as completed.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -26,11 +27,11 @@ type ChecklistItem = {
 };
 
 const CATEGORY_STYLE: Record<string, { bg: string; border: string; chip: string; icon: keyof typeof Ionicons.glyphMap; label: string }> = {
-  keratinized: { bg: '#FFF3E0', border: '#FFB74D', chip: '#E65100', icon: 'leaf-outline', label: 'Keratinized Mucosa' },
-  biotype: { bg: '#F3E5F5', border: '#BA68C8', chip: '#7B1FA2', icon: 'water-outline', label: 'Biotype' },
-  ridge: { bg: '#FBE9E7', border: '#FF8A65', chip: '#D84315', icon: 'pulse-outline', label: 'Ridge' },
-  soft_tissue: { bg: '#FFF3E0', border: '#FFB74D', chip: '#E65100', icon: 'medkit-outline', label: 'Soft Tissue' },
-  general: { bg: '#ECEFF1', border: '#90A4AE', chip: '#455A64', icon: 'information-circle-outline', label: 'General' },
+  keratinized: { bg: THEME.colors.warningLight, border: THEME.colors.warningBorder, chip: THEME.colors.warning, icon: 'leaf-outline', label: 'Keratinized Mucosa' },
+  biotype: { bg: THEME.colors.purpleLight, border: THEME.colors.purple, chip: THEME.colors.purple, icon: 'water-outline', label: 'Biotype' },
+  ridge: { bg: THEME.colors.dangerLight, border: THEME.colors.warningBorder, chip: THEME.colors.warning, icon: 'pulse-outline', label: 'Ridge' },
+  soft_tissue: { bg: THEME.colors.warningLight, border: THEME.colors.warningBorder, chip: THEME.colors.warning, icon: 'medkit-outline', label: 'Soft Tissue' },
+  general: { bg: THEME.colors.surfaceMuted, border: THEME.colors.borderStrong, chip: THEME.colors.textMuted, icon: 'information-circle-outline', label: 'General' },
 };
 
 export default function AugmentationChecklist({
@@ -93,7 +94,7 @@ export default function AugmentationChecklist({
   if (loading) {
     return (
       <View style={s.section}>
-        <ActivityIndicator color="#1565C0" />
+        <ActivityIndicator color={THEME.colors.primary} />
       </View>
     );
   }
@@ -121,7 +122,7 @@ export default function AugmentationChecklist({
           testID="aug-regenerate-btn"
           /* @ts-ignore */ data-testid="aug-regenerate-btn"
         >
-          <Ionicons name="refresh" size={14} color="#1565C0" />
+          <Ionicons name="refresh" size={14} color={THEME.colors.primary} />
           <Text style={s.regenTxt}>{regenerating ? 'Refreshing…' : 'Regenerate'}</Text>
         </TouchableOpacity>
          )}
@@ -143,10 +144,10 @@ export default function AugmentationChecklist({
           >
             <View style={s.cardHeader}>
               <View style={[s.checkbox, { borderColor: cs.chip }, item.completed && { backgroundColor: cs.chip }]}>
-                {item.completed && <Ionicons name="checkmark" size={14} color="#FFF" />}
+                {item.completed && <Ionicons name="checkmark" size={14} color={THEME.colors.textInverse} />}
               </View>
               <View style={[s.chip, { backgroundColor: cs.chip }]}>
-                <Ionicons name={cs.icon} size={11} color="#FFF" />
+                <Ionicons name={cs.icon} size={11} color={THEME.colors.textInverse} />
                 <Text style={s.chipTxt}>{cs.label}</Text>
               </View>
               <View style={[s.siteChip]}>
@@ -174,23 +175,23 @@ export default function AugmentationChecklist({
 }
 
 const s = StyleSheet.create({
-  section: { paddingHorizontal: 16, paddingVertical: 14, backgroundColor: '#FFF', borderRadius: 12, marginHorizontal: 12, marginVertical: 8, borderWidth: 1, borderColor: '#ECEFF1' },
+  section: { paddingHorizontal: 16, paddingVertical: 14, backgroundColor: THEME.colors.surface, borderRadius: 12, marginHorizontal: 12, marginVertical: 8, borderWidth: 1, borderColor: THEME.colors.borderLight },
   headerRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  title: { fontSize: 15, fontWeight: '800', color: '#0D47A1' },
-  subtitle: { fontSize: 12, color: '#78909C', marginTop: 2 },
-  regenBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: '#1565C0', backgroundColor: '#E3F2FD' },
-  regenTxt: { fontSize: 12, fontWeight: '700', color: '#1565C0' },
+  title: { fontSize: 15, fontWeight: '800', color: THEME.colors.primaryDark },
+  subtitle: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  regenBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  regenTxt: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary },
   card: { padding: 12, borderRadius: 10, borderWidth: 1, marginBottom: 8 },
   cardDone: { opacity: 0.78 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
-  checkbox: { width: 18, height: 18, borderRadius: 4, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF' },
+  checkbox: { width: 18, height: 18, borderRadius: 4, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.surface },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 },
-  chipTxt: { fontSize: 11, fontWeight: '700', color: '#FFF' },
-  siteChip: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, backgroundColor: '#0D47A1' },
-  siteTxt: { fontSize: 12, fontWeight: '700', color: '#FFF' },
-  itemTitle: { fontSize: 13, fontWeight: '700', color: '#1A2332', marginBottom: 4 },
-  itemTitleDone: { textDecorationLine: 'line-through', color: '#546E7A' },
-  rationale: { fontSize: 12, color: '#37474F', lineHeight: 16 },
-  signOff: { fontSize: 12, color: '#2E7D32', marginTop: 6, fontStyle: 'italic' },
-  helper: { fontSize: 12, color: '#90A4AE', textAlign: 'center', marginTop: 4, fontStyle: 'italic' },
+  chipTxt: { fontSize: 11, fontWeight: '700', color: THEME.colors.textInverse },
+  siteChip: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, backgroundColor: THEME.colors.primaryDark },
+  siteTxt: { fontSize: 12, fontWeight: '700', color: THEME.colors.textInverse },
+  itemTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.text, marginBottom: 4 },
+  itemTitleDone: { textDecorationLine: 'line-through', color: THEME.colors.textSecondary },
+  rationale: { fontSize: 12, color: THEME.colors.textBody, lineHeight: 16 },
+  signOff: { fontSize: 12, color: THEME.colors.success, marginTop: 6, fontStyle: 'italic' },
+  helper: { fontSize: 12, color: THEME.colors.textMuted, textAlign: 'center', marginTop: 4, fontStyle: 'italic' },
 });

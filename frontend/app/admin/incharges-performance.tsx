@@ -3,6 +3,7 @@
  * dashboard's "Show more" button under the top-3 preview. College Admin
  * only. An incharge tagged to 2 departments at once shows both.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
@@ -117,7 +118,7 @@ export default function InchargesPerformanceScreen() {
     return (
       <SafeAreaView style={s.c}>
         <View style={s.blockedCard}>
-          <Ionicons name="lock-closed-outline" size={36} color="#C62828" />
+          <Ionicons name="lock-closed-outline" size={36} color={THEME.colors.danger} />
           <Text style={s.blockedTitle}>Access denied</Text>
           <Text style={s.blockedBody}>Only the organization admin can view Implant In-Charge performance.</Text>
           <TouchableOpacity accessibilityRole="button" style={s.blockedBtn} onPress={() => router.back()}><Text style={s.blockedBtnT}>Go back</Text></TouchableOpacity>
@@ -130,7 +131,7 @@ export default function InchargesPerformanceScreen() {
     <SafeAreaView style={s.c} edges={['top', 'bottom']}>
       <View style={s.h}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={{ padding: 8 }} data-testid="incharges-perf-back" testID="incharges-perf-back">
-          <Ionicons name="arrow-back" size={22} color="#00695C" />
+          <Ionicons name="arrow-back" size={22} color={THEME.colors.teal} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 8 }}>
           <Text style={s.title}>Implant In-Charge Performance</Text>
@@ -139,7 +140,7 @@ export default function InchargesPerformanceScreen() {
       </View>
 
       <View style={s.searchBox}>
-        <Ionicons name="search" size={16} color="#78909C" />
+        <Ionicons name="search" size={16} color={THEME.colors.textMuted} />
         <TextInput accessibilityLabel="Search in-charge by name"
           style={s.searchInput}
           placeholder="Search in-charge by name"
@@ -151,7 +152,7 @@ export default function InchargesPerformanceScreen() {
         />
         {query.length > 0 && (
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setQuery('')} data-testid="incharges-perf-search-clear">
-            <Ionicons name="close-circle" size={16} color="#B0BEC5" />
+            <Ionicons name="close-circle" size={16} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
         )}
       </View>
@@ -175,7 +176,7 @@ export default function InchargesPerformanceScreen() {
             {departments.map((dept) => {
               const count = rows.filter((r) => deptsOf(r).some((d) => d.department_name === dept)).length;
               const active = selectedDept === dept;
-              const color = deptColorByName[dept] || '#E1BEE7';
+              const color = deptColorByName[dept] || THEME.colors.purpleBorder;
               return (
                 <TouchableOpacity accessibilityRole="button"
                   key={dept}
@@ -251,17 +252,17 @@ export default function InchargesPerformanceScreen() {
                     </View>
                   )}
                   <View style={s.stats}>
-                    <View style={s.chip}><Text style={[s.chipT, { color: '#1A73E8' }]}>{ic.total} total</Text></View>
-                    <View style={s.chip}><Text style={[s.chipT, { color: '#6A1B9A' }]}>{ic.supervised ?? 0} supervised</Text></View>
-                    <View style={s.chip}><Text style={[s.chipT, { color: '#4CAF50' }]}>{ic.completed} completed</Text></View>
-                    <View style={s.chip}><Text style={[s.chipT, { color: '#FF9800' }]}>{ic.pending} pending</Text></View>
-                    <View style={s.chip}><Text style={[s.chipT, { color: '#00695C' }]}>{ic.students_count || 0} students</Text></View>
+                    <View style={s.chip}><Text style={[s.chipT, { color: THEME.colors.primary }]}>{ic.total} total</Text></View>
+                    <View style={s.chip}><Text style={[s.chipT, { color: THEME.colors.purple }]}>{ic.supervised ?? 0} supervised</Text></View>
+                    <View style={s.chip}><Text style={[s.chipT, { color: THEME.colors.success }]}>{ic.completed} completed</Text></View>
+                    <View style={s.chip}><Text style={[s.chipT, { color: THEME.colors.warning }]}>{ic.pending} pending</Text></View>
+                    <View style={s.chip}><Text style={[s.chipT, { color: THEME.colors.teal }]}>{ic.students_count || 0} students</Text></View>
                     {completionRate !== null && (
-                      <View style={s.chip}><Text style={[s.chipT, { color: '#6A1B9A' }]}>{completionRate}% completion</Text></View>
+                      <View style={s.chip}><Text style={[s.chipT, { color: THEME.colors.purple }]}>{completionRate}% completion</Text></View>
                     )}
                   </View>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
+                <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
               </TouchableOpacity>
             );
           })
@@ -272,14 +273,14 @@ export default function InchargesPerformanceScreen() {
 }
 
 const s = StyleSheet.create({
-  c: { flex: 1, backgroundColor: '#F5F7FA' },
-  h: { flexDirection: 'row', alignItems: 'center', padding: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#E0E6EF' },
-  title: { fontSize: 16, fontWeight: '800', color: '#00695C' },
-  sub: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  c: { flex: 1, backgroundColor: THEME.colors.background },
+  h: { flexDirection: 'row', alignItems: 'center', padding: 12, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.border },
+  title: { fontSize: 16, fontWeight: '800', color: THEME.colors.teal },
+  sub: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
   searchBox: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFF',
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: THEME.colors.surface,
     marginHorizontal: 16, marginTop: 12, marginBottom: 8, paddingHorizontal: 12, paddingVertical: 10,
-    borderRadius: 10, borderWidth: 1, borderColor: '#CFD8DC',
+    borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.borderStrong,
   },
   deptFilterBar: {
     paddingHorizontal: 16,
@@ -294,36 +295,36 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: THEME.colors.surface,
     borderWidth: 1,
-    borderColor: '#CFD8DC',
+    borderColor: THEME.colors.borderStrong,
   },
   deptChipDot: { width: 7, height: 7, borderRadius: 3.5 },
   deptChipActive: {
-    backgroundColor: '#00695C',
-    borderColor: '#00695C',
+    backgroundColor: THEME.colors.teal,
+    borderColor: THEME.colors.teal,
   },
   deptChipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#455A64',
+    color: THEME.colors.textBody,
   },
   deptChipTextActive: {
-    color: '#FFFFFF',
+    color: THEME.colors.textInverse,
   },
   deptChipTextActiveDark: {
-    color: '#37474F',
+    color: THEME.colors.textBody,
   },
-  searchInput: { flex: 1, fontSize: 14, color: '#1e2a44' },
-  empty: { fontSize: 13, color: '#78909C', textAlign: 'center', marginTop: 40 },
+  searchInput: { flex: 1, fontSize: 14, color: THEME.colors.text },
+  empty: { fontSize: 13, color: THEME.colors.textMuted, textAlign: 'center', marginTop: 40 },
   card: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', borderRadius: 14,
-    padding: 10, paddingRight: 8, marginBottom: 8, gap: 8, borderWidth: 1, borderColor: '#E2E8F0',
-    shadowColor: '#0F172A', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
+    flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.surface, borderRadius: 14,
+    padding: 10, paddingRight: 8, marginBottom: 8, gap: 8, borderWidth: 1, borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.surfaceDark, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
   },
-  rank: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#E0F2F1', justifyContent: 'center', alignItems: 'center' },
-  rankT: { fontSize: 12, fontWeight: '800', color: '#00695C' },
-  name: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
+  rank: { width: 32, height: 32, borderRadius: 16, backgroundColor: THEME.colors.tealLight, justifyContent: 'center', alignItems: 'center' },
+  rankT: { fontSize: 12, fontWeight: '800', color: THEME.colors.teal },
+  name: { fontSize: 14, fontWeight: '700', color: THEME.colors.text },
   deptTag: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 7, paddingVertical: 2, borderRadius: 12, alignSelf: 'flex-start',
@@ -331,11 +332,11 @@ const s = StyleSheet.create({
   },
   deptText: { fontSize: 12, fontWeight: '700' },
   stats: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 2 },
-  chip: { backgroundColor: '#F1F5F9', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2.5, marginRight: 4, marginBottom: 4 },
+  chip: { backgroundColor: THEME.colors.background, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2.5, marginRight: 4, marginBottom: 4 },
   chipT: { fontSize: 11, fontWeight: '700' },
-  blockedCard: { margin: 24, backgroundColor: '#FFF', borderRadius: 14, padding: 24, alignItems: 'center', gap: 10 },
-  blockedTitle: { fontSize: 16, fontWeight: '800', color: '#C62828' },
-  blockedBody: { fontSize: 13, color: '#546E7A', textAlign: 'center' },
-  blockedBtn: { marginTop: 8, backgroundColor: '#1565C0', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 20 },
-  blockedBtnT: { color: '#FFF', fontWeight: '700', fontSize: 13 },
+  blockedCard: { margin: 24, backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 24, alignItems: 'center', gap: 10 },
+  blockedTitle: { fontSize: 16, fontWeight: '800', color: THEME.colors.danger },
+  blockedBody: { fontSize: 13, color: THEME.colors.textSecondary, textAlign: 'center' },
+  blockedBtn: { marginTop: 8, backgroundColor: THEME.colors.primary, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 20 },
+  blockedBtnT: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 13 },
 });

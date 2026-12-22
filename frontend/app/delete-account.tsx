@@ -6,6 +6,7 @@
  * type DELETE → POST /auth/delete-account → signed out → confirmation alert →
  * login screen.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -56,14 +57,14 @@ export default function DeleteAccountScreen() {
     <SafeAreaView style={s.safe} edges={['top']}>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={s.backBtn} testID="delete-account-back">
-          <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
+          <Ionicons name="arrow-back" size={22} color={THEME.colors.text} />
         </TouchableOpacity>
         <Text style={s.title}>Delete Account</Text>
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <View style={s.warnCard}>
-          <Ionicons name="warning" size={22} color="#C62828" />
+          <Ionicons name="warning" size={22} color={THEME.colors.danger} />
           <Text style={s.warnText}>
             Deleting your account is permanent and cannot be undone.
             {user?.email ? `\nAccount: ${user.email}` : ''}
@@ -79,7 +80,7 @@ export default function DeleteAccountScreen() {
             'Your name on forum and chat messages (shown as "Deleted user")',
           ].map((t) => (
             <View key={t} style={s.row}>
-              <Ionicons name="trash-outline" size={16} color="#C62828" />
+              <Ionicons name="trash-outline" size={16} color={THEME.colors.danger} />
               <Text style={s.rowText}>{t}</Text>
             </View>
           ))}
@@ -88,7 +89,7 @@ export default function DeleteAccountScreen() {
         <View style={s.card}>
           <Text accessibilityRole="header" style={s.cardTitle}>What your institution keeps</Text>
           <View style={s.row}>
-            <Ionicons name="document-text-outline" size={16} color="#455A64" />
+            <Ionicons name="document-text-outline" size={16} color={THEME.colors.textBody} />
             <Text style={s.rowText}>
               Patient case records you worked on belong to your college / clinic and are kept as
               required by medical-record retention laws. They are not deleted with your account.
@@ -108,7 +109,7 @@ export default function DeleteAccountScreen() {
             textContentType="password"
             autoComplete="password"
             placeholder="Password"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={THEME.colors.placeholder}
             testID="delete-account-password"
           />
           <Text style={[s.label, { marginTop: 14 }]}>Type DELETE to confirm</Text>
@@ -119,7 +120,7 @@ export default function DeleteAccountScreen() {
             autoCapitalize="characters"
             autoCorrect={false}
             placeholder="DELETE"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={THEME.colors.placeholder}
             testID="delete-account-confirm"
           />
         </View>
@@ -132,10 +133,10 @@ export default function DeleteAccountScreen() {
           accessibilityRole="button"
         >
           {busy ? (
-            <ActivityIndicator color="#FFF" />
+            <ActivityIndicator color={THEME.colors.textInverse} />
           ) : (
             <>
-              <Ionicons name="trash" size={18} color="#FFF" />
+              <Ionicons name="trash" size={18} color={THEME.colors.textInverse} />
               <Text style={s.deleteText}>Delete my account permanently</Text>
             </>
           )}
@@ -149,21 +150,21 @@ export default function DeleteAccountScreen() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F5F5F7' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#E5E5EA' },
+  safe: { flex: 1, backgroundColor: THEME.colors.background },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.border },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 18, fontWeight: '700', color: '#1A1A1A' },
-  warnCard: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: '#FFEBEE', borderColor: '#FFCDD2', borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 12 },
-  warnText: { flex: 1, color: '#B71C1C', fontSize: 14, fontWeight: '600', lineHeight: 20 },
-  card: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#E8EDF5' },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: '#1A2332', marginBottom: 10 },
+  title: { fontSize: 18, fontWeight: '700', color: THEME.colors.text },
+  warnCard: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: THEME.colors.dangerLight, borderColor: THEME.colors.dangerBorder, borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 12 },
+  warnText: { flex: 1, color: THEME.colors.dangerDark, fontSize: 14, fontWeight: '600', lineHeight: 20 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: THEME.colors.border },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.text, marginBottom: 10 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginBottom: 8 },
-  rowText: { flex: 1, fontSize: 13, color: '#37474F', lineHeight: 19 },
-  label: { fontSize: 13, fontWeight: '600', color: '#37474F', marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#1A1A1A', backgroundColor: '#FAFAFA' },
-  deleteBtn: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: '#D32F2F', borderRadius: 14, paddingVertical: 15, marginTop: 4 },
-  deleteBtnDisabled: { backgroundColor: '#EF9A9A' },
-  deleteText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  rowText: { flex: 1, fontSize: 13, color: THEME.colors.textBody, lineHeight: 19 },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody, marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: THEME.colors.text, backgroundColor: THEME.colors.surfaceSubtle },
+  deleteBtn: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.danger, borderRadius: 14, paddingVertical: 15, marginTop: 4 },
+  deleteBtnDisabled: { backgroundColor: THEME.colors.dangerBorder },
+  deleteText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
   cancelBtn: { alignItems: 'center', paddingVertical: 14 },
-  cancelText: { color: '#546E7A', fontSize: 14, fontWeight: '600' },
+  cancelText: { color: THEME.colors.textSecondary, fontSize: 14, fontWeight: '600' },
 });

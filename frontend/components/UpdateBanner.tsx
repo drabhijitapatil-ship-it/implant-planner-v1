@@ -4,6 +4,7 @@
  * away instead of waiting for the next cold start. Also checks again when the
  * app comes back to the foreground (expo-updates only checks on launch).
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef } from 'react';
 import { ActivityIndicator, AppState, StyleSheet, Text, View } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -42,10 +43,10 @@ export default function UpdateBanner() {
     try {
       await Updates.reloadAsync({
         reloadScreenOptions: {
-          backgroundColor: '#FFFFFF',
+          backgroundColor: THEME.colors.surface,
           image: require('../assets/images/splash-icon.png'),
           imageResizeMode: 'contain',
-          spinner: { enabled: true, color: '#1565C0' },
+          spinner: { enabled: true, color: THEME.colors.primary },
           fade: true,
         },
       });
@@ -63,7 +64,7 @@ export default function UpdateBanner() {
       <View style={styles.banner} testID="ota-update-banner">
         {isUpdatePending ? (
           <>
-            <Ionicons name="cloud-done-outline" size={18} color="#FFF" />
+            <Ionicons name="cloud-done-outline" size={18} color={THEME.colors.textInverse} />
             <Text style={styles.text}>Update ready</Text>
             <TouchableOpacity accessibilityRole="button"
               style={styles.btn}
@@ -71,12 +72,12 @@ export default function UpdateBanner() {
               disabled={isRestarting}
               testID="ota-restart-btn"
             >
-              {isRestarting ? <ActivityIndicator size="small" color="#1565C0" /> : <Text style={styles.btnText}>Restart</Text>}
+              {isRestarting ? <ActivityIndicator size="small" color={THEME.colors.primary} /> : <Text style={styles.btnText}>Restart</Text>}
             </TouchableOpacity>
           </>
         ) : (
           <>
-            <ActivityIndicator size="small" color="#FFF" />
+            <ActivityIndicator size="small" color={THEME.colors.textInverse} />
             <Text style={styles.text}>Updating Implanr…{pct}</Text>
           </>
         )}
@@ -89,10 +90,10 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 16, right: 16, alignItems: 'center', zIndex: 1000, elevation: 20 },
   banner: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: '#1565C0', borderRadius: 24, paddingVertical: 10, paddingLeft: 16, paddingRight: 10,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 6,
+    backgroundColor: THEME.colors.primary, borderRadius: 24, paddingVertical: 10, paddingLeft: 16, paddingRight: 10,
+    shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 6,
   },
-  text: { color: '#FFF', fontSize: 13, fontWeight: '700' },
-  btn: { backgroundColor: '#FFF', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 6, minWidth: 72, alignItems: 'center' },
-  btnText: { color: '#1565C0', fontSize: 13, fontWeight: '800' },
+  text: { color: THEME.colors.textInverse, fontSize: 13, fontWeight: '700' },
+  btn: { backgroundColor: THEME.colors.surface, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 6, minWidth: 72, alignItems: 'center' },
+  btnText: { color: THEME.colors.primary, fontSize: 13, fontWeight: '800' },
 });

@@ -13,10 +13,10 @@ import { subscribeToasts, dismissToast, ToastItem } from '../utils/toast';
 import { THEME } from '../constants/theme';
 
 const STYLE = {
-  success: { bg: '#065F46', icon: 'checkmark-circle' },
+  success: { bg: THEME.colors.teal, icon: 'checkmark-circle' },
   error: { bg: THEME.colors.dangerDark, icon: 'alert-circle' },
-  warning: { bg: '#92400E', icon: 'warning' },
-  info: { bg: '#1E293B', icon: 'information-circle' },
+  warning: { bg: THEME.colors.warning, icon: 'warning' },
+  info: { bg: THEME.colors.surfaceDark, icon: 'information-circle' },
 } as const;
 
 function Toast({ item }: { item: ToastItem }) {
@@ -40,7 +40,7 @@ function Toast({ item }: { item: ToastItem }) {
         // @ts-ignore RNW passes through
         data-testid={`toast-${item.kind}`}
       >
-        <Ionicons name={st.icon as any} size={20} color="#FFFFFF" style={{ marginTop: 1 }} />
+        <Ionicons name={st.icon as any} size={20} color={THEME.colors.textInverse} style={{ marginTop: 1 }} />
         <View style={{ flex: 1 }}>
           {!!item.title && <Text style={s.title}>{item.title}</Text>}
           {!!item.message && <Text style={s.message}>{item.message}</Text>}
@@ -71,6 +71,6 @@ const s = StyleSheet.create({
     maxWidth: 560, alignSelf: 'center', width: '100%',
     ...THEME.shadows.lg,
   },
-  title: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
-  message: { color: '#F1F5F9', fontSize: 14, marginTop: 2, lineHeight: 19 },
+  title: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
+  message: { color: THEME.colors.borderStrong, fontSize: 14, marginTop: 2, lineHeight: 19 },
 });

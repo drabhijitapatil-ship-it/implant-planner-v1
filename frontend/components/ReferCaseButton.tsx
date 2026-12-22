@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, Modal, TextInput, ActivityIndicator, StyleSheet, Platform, KeyboardAvoidingView } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -162,7 +163,7 @@ export default function ReferCaseButton({
             data-testid="refer-case-btn"
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons name="share-social-outline" size={20} color="#1565C0" />
+            <Ionicons name="share-social-outline" size={20} color={THEME.colors.primary} />
           </TouchableOpacity>
         )}
       </View>
@@ -178,7 +179,7 @@ export default function ReferCaseButton({
               <View style={styles.header}>
                 <Text style={styles.title}>Refer Case</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowModal(false)}>
-                  <Ionicons name="close" size={24} color="#666" />
+                  <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
                 </TouchableOpacity>
               </View>
 
@@ -193,7 +194,7 @@ export default function ReferCaseButton({
                   <Ionicons
                     name={selectedDeptId === d.id ? 'radio-button-on' : 'radio-button-off'}
                     size={18}
-                    color={selectedDeptId === d.id ? '#1A73E8' : '#94A3B8'}
+                    color={selectedDeptId === d.id ? THEME.colors.primary : THEME.colors.iconMuted}
                   />
                   <Text style={styles.optRowText}>{d.name}</Text>
                 </TouchableOpacity>
@@ -203,7 +204,7 @@ export default function ReferCaseButton({
               <TextInput accessibilityLabel="Reason"
                 style={styles.input}
                 placeholder="e.g. Implant Prosthesis"
-                placeholderTextColor="#999"
+                placeholderTextColor={THEME.colors.placeholder}
                 value={reason}
                 onChangeText={setReason}
                 data-testid="refer-reason-input"
@@ -254,7 +255,7 @@ export default function ReferCaseButton({
               <TextInput accessibilityLabel="Referral Notes"
                 style={styles.input}
                 placeholder="What work needs to be done"
-                placeholderTextColor="#999"
+                placeholderTextColor={THEME.colors.placeholder}
                 value={notes}
                 onChangeText={setNotes}
                 multiline
@@ -269,7 +270,7 @@ export default function ReferCaseButton({
                 data-testid="submit-refer-case"
               >
                 {submitting ? (
-                  <ActivityIndicator color="#FFF" />
+                  <ActivityIndicator color={THEME.colors.textInverse} />
                 ) : (
                   <Text style={styles.submitBtnText}>Send Referral</Text>
                 )}
@@ -291,7 +292,7 @@ const styles = StyleSheet.create({
   },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
@@ -299,8 +300,8 @@ const styles = StyleSheet.create({
     maxHeight: '88%',
   },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  title: { fontSize: 18, fontWeight: '700', color: '#1A202C' },
-  label: { fontSize: 13, fontWeight: '600', color: '#546E7A', marginBottom: 8, marginTop: 14 },
+  title: { fontSize: 18, fontWeight: '700', color: THEME.colors.text },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.textSecondary, marginBottom: 8, marginTop: 14 },
   optRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -309,41 +310,41 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     marginBottom: 8,
   },
-  optRowActive: { borderColor: '#1A73E8', backgroundColor: '#E3F2FD' },
-  optRowText: { fontSize: 14, fontWeight: '600', color: '#1A202C' },
+  optRowActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  optRowText: { fontSize: 14, fontWeight: '600', color: THEME.colors.text },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999,
-    borderWidth: 1, borderColor: '#E2E8F0', backgroundColor: '#FAFAFA',
+    borderWidth: 1, borderColor: THEME.colors.border, backgroundColor: THEME.colors.surfaceSubtle,
   },
-  chipActive: { borderColor: '#1A73E8', backgroundColor: '#E3F2FD' },
-  chipText: { fontSize: 13, fontWeight: '600', color: '#64748B' },
-  chipTextActive: { color: '#1A73E8' },
+  chipActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  chipText: { fontSize: 13, fontWeight: '600', color: THEME.colors.textMuted },
+  chipTextActive: { color: THEME.colors.primary },
   permRow: { flexDirection: 'row', gap: 8 },
   permBtn: {
     flex: 1,
     paddingVertical: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     alignItems: 'center',
   },
-  permBtnActive: { borderColor: '#1A73E8', backgroundColor: '#E3F2FD' },
-  permBtnText: { fontSize: 13, fontWeight: '600', color: '#64748B' },
-  permBtnTextActive: { color: '#1A73E8' },
+  permBtnActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  permBtnText: { fontSize: 13, fontWeight: '600', color: THEME.colors.textMuted },
+  permBtnTextActive: { color: THEME.colors.primary },
   input: {
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     borderRadius: 10,
     padding: 12,
     fontSize: 14,
-    color: '#1A202C',
+    color: THEME.colors.text,
     textAlignVertical: 'top',
   },
-  submitBtn: { backgroundColor: '#1A73E8', borderRadius: 10, padding: 14, alignItems: 'center', marginTop: 20 },
-  submitBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  submitBtn: { backgroundColor: THEME.colors.primary, borderRadius: 10, padding: 14, alignItems: 'center', marginTop: 20 },
+  submitBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
   btnDisabled: { opacity: 0.6 },
 });

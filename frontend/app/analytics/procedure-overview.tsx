@@ -17,6 +17,7 @@
  *   • implant_incharge / administrator → institution-wide (optional student filter)
  *   • nurse → blocked
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   View,
@@ -133,13 +134,13 @@ export default function ProcedureOverviewScreen() {
   };
 
   if (authLoading) {
-    return <SafeAreaView style={s.center}><ActivityIndicator size="large" color="#1E88E5" /></SafeAreaView>;
+    return <SafeAreaView style={s.center}><ActivityIndicator size="large" color={THEME.colors.primary} /></SafeAreaView>;
   }
   if (!canAccess) {
     return (
       <SafeAreaView style={s.center}>
-        <Ionicons name="lock-closed" size={44} color="#B0BEC5" />
-        <Text style={{ marginTop: 12, color: '#546E7A' }}>Analytics is not available for your role.</Text>
+        <Ionicons name="lock-closed" size={44} color={THEME.colors.iconMuted} />
+        <Text style={{ marginTop: 12, color: THEME.colors.textSecondary }}>Analytics is not available for your role.</Text>
       </SafeAreaView>
     );
   }
@@ -161,7 +162,7 @@ export default function ProcedureOverviewScreen() {
           testID="analytics-back"
           /* @ts-ignore */ data-testid="analytics-back"
         >
-          <Ionicons name="chevron-back" size={22} color="#1A2332" />
+          <Ionicons name="chevron-back" size={22} color={THEME.colors.text} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text accessibilityRole="header" style={s.headerTitle} numberOfLines={1} data-testid="analytics-title">Procedure Analytics</Text>
@@ -174,7 +175,7 @@ export default function ProcedureOverviewScreen() {
           /* @ts-ignore */ data-testid="analytics-guide-link"
           accessibilityLabel="How to read this view"
         >
-          <Ionicons name="help-circle-outline" size={18} color="#1E88E5" />
+          <Ionicons name="help-circle-outline" size={18} color={THEME.colors.primary} />
         </TouchableOpacity>
       </View>
       {/* Actions on their own row — beside the title they didn't fit on phones. */}
@@ -185,17 +186,17 @@ export default function ProcedureOverviewScreen() {
           testID="analytics-export"
           /* @ts-ignore */ data-testid="analytics-export"
         >
-          <Ionicons name="download-outline" size={16} color="#1E88E5" />
+          <Ionicons name="download-outline" size={16} color={THEME.colors.primary} />
           <Text style={s.exportBtnTxt}>CSV</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button"
           onPress={() => router.push('/analytics/advanced')}
-          style={[s.exportBtn, { borderColor: '#2E7D32' }]}
+          style={[s.exportBtn, { borderColor: THEME.colors.success }]}
           testID="analytics-advanced-link"
           /* @ts-ignore */ data-testid="analytics-advanced-link"
         >
-          <Ionicons name="analytics-outline" size={16} color="#2E7D32" />
-          <Text style={[s.exportBtnTxt, { color: '#2E7D32' }]}>Advanced</Text>
+          <Ionicons name="analytics-outline" size={16} color={THEME.colors.success} />
+          <Text style={[s.exportBtnTxt, { color: THEME.colors.success }]}>Advanced</Text>
         </TouchableOpacity>
       </View>
 
@@ -204,14 +205,14 @@ export default function ProcedureOverviewScreen() {
         <View style={s.filterCard} testID="analytics-filters">
           <View style={s.filterRow}>
             <View style={{ flex: 1, marginRight: 6 }}>
-              <Text style={[s.filterLabel, { color: '#1565C0' }]}>From</Text>
+              <Text style={[s.filterLabel, { color: THEME.colors.primary }]}>From</Text>
               <CalendarPicker
                 value={fromDate} onChange={setFromDate}
                 placeholder="Select date" allowPast compact testID="analytics-from-date"
               />
             </View>
             <View style={{ flex: 1, marginLeft: 6 }}>
-              <Text style={[s.filterLabel, { color: '#1565C0' }]}>To</Text>
+              <Text style={[s.filterLabel, { color: THEME.colors.primary }]}>To</Text>
               <CalendarPicker
                 value={toDate} onChange={setToDate}
                 placeholder="Select date" allowPast compact testID="analytics-to-date"
@@ -250,7 +251,7 @@ export default function ProcedureOverviewScreen() {
               <Text style={s.filterLabel}>
                 Procedure Types {selectedTypes.length > 0 ? `(${selectedTypes.length})` : '· All'}
               </Text>
-              <Ionicons name={typeFilterOpen ? 'chevron-up' : 'chevron-down'} size={16} color="#546E7A" />
+              <Ionicons name={typeFilterOpen ? 'chevron-up' : 'chevron-down'} size={16} color={THEME.colors.textSecondary} />
             </TouchableOpacity>
             {typeFilterOpen && (
               <View style={s.typeChipsWrap}>
@@ -277,7 +278,7 @@ export default function ProcedureOverviewScreen() {
                     style={[s.typeChip, s.clearChip]}
                     testID="analytics-type-clear"
                   >
-                    <Text style={[s.typeChipTxt, { color: '#B71C1C' }]}>Clear</Text>
+                    <Text style={[s.typeChipTxt, { color: THEME.colors.dangerDark }]}>Clear</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -290,20 +291,20 @@ export default function ProcedureOverviewScreen() {
             testID="analytics-apply"
             /* @ts-ignore */ data-testid="analytics-apply"
           >
-            <Ionicons name="funnel-outline" size={14} color="#FFF" />
+            <Ionicons name="funnel-outline" size={14} color={THEME.colors.textInverse} />
             <Text style={s.applyBtnTxt}>Apply Filters</Text>
           </TouchableOpacity>
         </View>
 
         {loading && (
           <View style={{ paddingVertical: 40, alignItems: 'center' }} testID="analytics-loading">
-            <ActivityIndicator size="large" color="#1E88E5" />
+            <ActivityIndicator size="large" color={THEME.colors.primary} />
           </View>
         )}
         {error && (
           <View style={s.errorCard} testID="analytics-error">
-            <Ionicons name="alert-circle" size={20} color="#C62828" />
-            <Text style={{ color: '#C62828', marginLeft: 8, flex: 1 }}>{error}</Text>
+            <Ionicons name="alert-circle" size={20} color={THEME.colors.danger} />
+            <Text style={{ color: THEME.colors.danger, marginLeft: 8, flex: 1 }}>{error}</Text>
           </View>
         )}
 
@@ -311,19 +312,19 @@ export default function ProcedureOverviewScreen() {
           <>
             {/* KPI Cards */}
             <View style={s.kpiGrid} testID="analytics-kpi-grid">
-              <KpiCard label="Total Cases" value={String(data.kpis.total_cases)} accent="#1565C0" testID="kpi-total" />
-              <KpiCard label="Completed" value={String(data.kpis.completed)} accent="#2E7D32" testID="kpi-completed" />
-              <KpiCard label="Terminated" value={String(data.kpis.terminated)} accent="#C62828" testID="kpi-terminated" />
-              <KpiCard label="In Progress" value={String(data.kpis.in_progress)} accent="#EF6C00" testID="kpi-in-progress" />
-              <KpiCard label="Success Rate" value={FMT(data.kpis.success_rate, '%')} accent="#00695C" testID="kpi-success-rate" />
-              <KpiCard label="Median Days" value={FMT(data.kpis.median_lifecycle_days, ' d')} accent="#6A1B9A" testID="kpi-median-days" />
+              <KpiCard label="Total Cases" value={String(data.kpis.total_cases)} accent={THEME.colors.primary} testID="kpi-total" />
+              <KpiCard label="Completed" value={String(data.kpis.completed)} accent={THEME.colors.success} testID="kpi-completed" />
+              <KpiCard label="Terminated" value={String(data.kpis.terminated)} accent={THEME.colors.danger} testID="kpi-terminated" />
+              <KpiCard label="In Progress" value={String(data.kpis.in_progress)} accent={THEME.colors.warning} testID="kpi-in-progress" />
+              <KpiCard label="Success Rate" value={FMT(data.kpis.success_rate, '%')} accent={THEME.colors.teal} testID="kpi-success-rate" />
+              <KpiCard label="Median Days" value={FMT(data.kpis.median_lifecycle_days, ' d')} accent={THEME.colors.purple} testID="kpi-median-days" />
             </View>
 
             {/* Cohort compare (student only) */}
             {data.cohort && (
               <View style={s.cohortCard} testID="analytics-cohort">
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                  <Ionicons name="people-outline" size={16} color="#0277BD" />
+                  <Ionicons name="people-outline" size={16} color={THEME.colors.primary} />
                   <Text style={s.cohortHeader}>
                     Anonymised cohort ({data.cohort.student_count} students)
                   </Text>
@@ -386,14 +387,14 @@ export default function ProcedureOverviewScreen() {
                       <View style={s.clinicalMetrics}>
                         {r.avg_torque_ncm !== null && (
                           <Text style={s.clinicalMetric}>
-                            <Text style={{ color: '#78909C' }}>Torque </Text>
-                            <Text style={{ fontWeight: '700', color: '#E65100' }}>{r.avg_torque_ncm} Ncm</Text>
+                            <Text style={{ color: THEME.colors.textMuted }}>Torque </Text>
+                            <Text style={{ fontWeight: '700', color: THEME.colors.warning }}>{r.avg_torque_ncm} Ncm</Text>
                           </Text>
                         )}
                         {r.avg_isq !== null && (
                           <Text style={s.clinicalMetric}>
-                            <Text style={{ color: '#78909C' }}>ISQ </Text>
-                            <Text style={{ fontWeight: '700', color: '#0D47A1' }}>{r.avg_isq}</Text>
+                            <Text style={{ color: THEME.colors.textMuted }}>ISQ </Text>
+                            <Text style={{ fontWeight: '700', color: THEME.colors.primaryDark }}>{r.avg_isq}</Text>
                           </Text>
                         )}
                       </View>
@@ -416,7 +417,7 @@ export default function ProcedureOverviewScreen() {
                       <View style={s.mixBar}>
                         {pm.prostheses.map((p, idx) => {
                           const w = (p.count / total) * 100;
-                          const colors = ['#1E88E5', '#43A047', '#FB8C00', '#8E24AA', '#00838F', '#6D4C41'];
+                          const colors = [THEME.colors.primary, THEME.colors.success, THEME.colors.warning, THEME.colors.purple, THEME.colors.teal, THEME.colors.brown];
                           return (
                             <View
                               key={p.label}
@@ -433,7 +434,7 @@ export default function ProcedureOverviewScreen() {
                       </View>
                       <View style={s.mixLegend}>
                         {pm.prostheses.slice(0, 3).map((p, idx) => {
-                          const colors = ['#1E88E5', '#43A047', '#FB8C00', '#8E24AA', '#00838F', '#6D4C41'];
+                          const colors = [THEME.colors.primary, THEME.colors.success, THEME.colors.warning, THEME.colors.purple, THEME.colors.teal, THEME.colors.brown];
                           return (
                             <View key={p.label} style={s.mixLegendItem}>
                               <View style={[s.mixLegendDot, { backgroundColor: colors[idx % colors.length] }]} />
@@ -444,7 +445,7 @@ export default function ProcedureOverviewScreen() {
                           );
                         })}
                         {pm.prostheses.length > 3 && (
-                          <Text style={[s.mixLegendTxt, { color: '#78909C', fontStyle: 'italic' }]}>
+                          <Text style={[s.mixLegendTxt, { color: THEME.colors.textMuted, fontStyle: 'italic' }]}>
                             +{pm.prostheses.length - 3} more
                           </Text>
                         )}
@@ -471,8 +472,8 @@ export default function ProcedureOverviewScreen() {
                   <View key={r.period} style={s.trendRow}>
                     <Text style={s.trendCol}>{r.period}</Text>
                     <Text style={s.trendCol}>{r.total}</Text>
-                    <Text style={[s.trendCol, { color: '#2E7D32', fontWeight: '700' }]}>{r.completed}</Text>
-                    <Text style={[s.trendCol, { color: '#C62828', fontWeight: '700' }]}>{r.terminated}</Text>
+                    <Text style={[s.trendCol, { color: THEME.colors.success, fontWeight: '700' }]}>{r.completed}</Text>
+                    <Text style={[s.trendCol, { color: THEME.colors.danger, fontWeight: '700' }]}>{r.terminated}</Text>
                   </View>
                 ))}
               </View>
@@ -520,22 +521,22 @@ function ProcedureRow({
     <>
       <TouchableOpacity accessibilityRole="button"
         onPress={toggle}
-        style={[s.tRow, striped && { backgroundColor: '#FAFCFF' }]}
+        style={[s.tRow, striped && { backgroundColor: THEME.colors.surfaceSubtle }]}
         testID={`by-type-row-${row.procedure_type.replace(/\s+/g, '-').toLowerCase()}`}
       >
         <View style={{ flex: 0.4 }}>
-          <Ionicons name={open ? 'chevron-down' : 'chevron-forward'} size={14} color="#546E7A" />
+          <Ionicons name={open ? 'chevron-down' : 'chevron-forward'} size={14} color={THEME.colors.textSecondary} />
         </View>
         <Text style={[s.tCell, s.tCellType]} numberOfLines={2}>{row.procedure_type}</Text>
         <Text style={[s.tCell, s.tCellNum]}>{row.total}</Text>
-        <Text style={[s.tCell, s.tCellNum, { color: '#2E7D32', fontWeight: '700' }]}>{row.completed}</Text>
-        <Text style={[s.tCell, s.tCellNum, { color: '#C62828', fontWeight: '700' }]}>{row.terminated}</Text>
+        <Text style={[s.tCell, s.tCellNum, { color: THEME.colors.success, fontWeight: '700' }]}>{row.completed}</Text>
+        <Text style={[s.tCell, s.tCellNum, { color: THEME.colors.danger, fontWeight: '700' }]}>{row.terminated}</Text>
         <Text style={[s.tCell, s.tCellNum]}>{FMT(row.success_rate, '%')}</Text>
         <Text style={[s.tCell, s.tCellNum]}>{FMT(row.mean_days)}</Text>
       </TouchableOpacity>
       {open && (
         <View style={s.drillWrap} testID={`drill-${row.procedure_type.replace(/\s+/g, '-').toLowerCase()}`}>
-          {loading ? <ActivityIndicator size="small" color="#1E88E5" style={{ padding: 12 }} />
+          {loading ? <ActivityIndicator size="small" color={THEME.colors.primary} style={{ padding: 12 }} />
           : !drill ? <Text style={s.drillEmpty}>No drill data.</Text>
           : (
             <>
@@ -589,7 +590,7 @@ function ProcedureRow({
                       </View>
                       {drill.retention_material_grid.grid.map((r: any) => (
                         <View key={r.retention} style={{ flexDirection: 'row' }}>
-                          <View style={[s.gridCell, { width: 130, backgroundColor: '#F5F7FB' }]}><Text style={s.gridRowLbl}>{r.retention}</Text></View>
+                          <View style={[s.gridCell, { width: 130, backgroundColor: THEME.colors.background }]}><Text style={s.gridRowLbl}>{r.retention}</Text></View>
                           {r.cells.map((c: any, ci: number) => (
                             <View key={ci} style={s.gridCell}>
                               <Text style={s.gridVal}>{c.survival === null ? '—' : `${c.survival}%`}</Text>
@@ -654,14 +655,14 @@ function CohortStat({
   youValue: number | null; peerValue: number | null;
 }) {
   let delta: string = '';
-  let color = '#78909C';
+  let color: string = THEME.colors.textMuted;
   if (youValue !== null && peerValue !== null) {
     const diff = youValue - peerValue;
     const better = positiveIfHigher ? diff > 0 : diff < 0;
     const worse = positiveIfHigher ? diff < 0 : diff > 0;
-    if (Math.abs(diff) < 0.05) { delta = 'on par'; color = '#78909C'; }
-    else if (better) { delta = `▲ better`; color = '#2E7D32'; }
-    else if (worse)  { delta = `▼ below`; color = '#C62828'; }
+    if (Math.abs(diff) < 0.05) { delta = 'on par'; color = THEME.colors.iconMuted; }
+    else if (better) { delta = `▲ better`; color = THEME.colors.success; }
+    else if (worse)  { delta = `▼ below`; color = THEME.colors.danger; }
   }
   return (
     <View style={s.cohortStat}>
@@ -679,7 +680,7 @@ function CohortStat({
 function SectionHeader({ icon, title }: { icon: keyof typeof Ionicons.glyphMap; title: string }) {
   return (
     <View style={s.sectionHeader}>
-      <Ionicons name={icon} size={16} color="#1565C0" />
+      <Ionicons name={icon} size={16} color={THEME.colors.primary} />
       <Text accessibilityRole="header" style={s.sectionTitle}>{title}</Text>
     </View>
   );
@@ -688,51 +689,51 @@ function SectionHeader({ icon, title }: { icon: keyof typeof Ionicons.glyphMap; 
 function EmptyRow() {
   return (
     <View style={s.emptyRow}>
-      <Text style={{ color: '#B0BEC5', fontStyle: 'italic' }}>No data for the current filters.</Text>
+      <Text style={{ color: THEME.colors.textMuted, fontStyle: 'italic' }}>No data for the current filters.</Text>
     </View>
   );
 }
 
 // ── Styles ─────────────────────────────────────────────────
 const s = StyleSheet.create({
-  headerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#EEF2F6' },
-  container: { flex: 1, backgroundColor: '#F5F7FB' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F5F7FB' },
+  headerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.background },
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 14, paddingVertical: 12,
-    backgroundColor: '#FFF',
-    borderBottomWidth: 1, borderBottomColor: '#E1E7EF',
+    backgroundColor: THEME.colors.surface,
+    borderBottomWidth: 1, borderBottomColor: THEME.colors.border,
   },
-  headerIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F0F4F8', alignItems: 'center', justifyContent: 'center', marginRight: 8 },
-  headerTitle: { fontSize: 17, fontWeight: '800', color: '#1A2332', letterSpacing: 0.2 },
-  headerSub: { fontSize: 12, color: '#78909C', marginTop: 2 },
+  headerIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: THEME.colors.background, alignItems: 'center', justifyContent: 'center', marginRight: 8 },
+  headerTitle: { fontSize: 17, fontWeight: '800', color: THEME.colors.text, letterSpacing: 0.2 },
+  headerSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   exportBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: '#1E88E5',
+    borderWidth: 1.5, borderColor: THEME.colors.primary,
     paddingHorizontal: 12, paddingVertical: 7,
     borderRadius: 999,
   },
-  exportBtnTxt: { color: '#1E88E5', fontWeight: '700', fontSize: 12 },
+  exportBtnTxt: { color: THEME.colors.primary, fontWeight: '700', fontSize: 12 },
 
   filterCard: {
     marginHorizontal: 14, marginTop: 14,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 14, padding: 14,
-    borderWidth: 1, borderColor: '#E1E7EF',
+    borderWidth: 1, borderColor: THEME.colors.border,
   },
   filterRow: { flexDirection: 'row' },
-  filterLabel: { fontSize: 12, fontWeight: '700', color: '#546E7A', letterSpacing: 0.4, marginBottom: 4, textTransform: 'uppercase' },
+  filterLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary, letterSpacing: 0.4, marginBottom: 4, textTransform: 'uppercase' },
   filterInput: {
-    borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10,
+    borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10,
     paddingHorizontal: 12, paddingVertical: 10,
-    fontSize: 13, color: '#1A2332', backgroundColor: '#FAFCFF',
+    fontSize: 13, color: THEME.colors.text, backgroundColor: THEME.colors.surfaceSubtle,
   },
   pillRow: { flexDirection: 'row', gap: 8 },
-  pill: { flex: 1, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: '#CFD8DC', alignItems: 'center', backgroundColor: '#FAFCFF' },
-  pillActive: { borderColor: '#1E88E5', backgroundColor: '#E3F2FD' },
-  pillTxt: { fontSize: 12, fontWeight: '700', color: '#546E7A' },
-  pillTxtActive: { color: '#1565C0' },
+  pill: { flex: 1, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, alignItems: 'center', backgroundColor: THEME.colors.surfaceSubtle },
+  pillActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  pillTxt: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary },
+  pillTxtActive: { color: THEME.colors.primary },
   typeFilterHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingVertical: 4,
@@ -740,27 +741,27 @@ const s = StyleSheet.create({
   typeChipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   typeChip: {
     paddingHorizontal: 10, paddingVertical: 6,
-    borderRadius: 999, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FAFCFF',
+    borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle,
   },
-  typeChipActive: { borderColor: '#1E88E5', backgroundColor: '#E3F2FD' },
-  typeChipTxt: { fontSize: 11, color: '#546E7A', fontWeight: '600' },
-  typeChipTxtActive: { color: '#1565C0', fontWeight: '700' },
-  clearChip: { borderColor: '#F8C9C2', backgroundColor: '#FFEBEE' },
+  typeChipActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  typeChipTxt: { fontSize: 11, color: THEME.colors.textSecondary, fontWeight: '600' },
+  typeChipTxtActive: { color: THEME.colors.primary, fontWeight: '700' },
+  clearChip: { borderColor: THEME.colors.dangerBorder, backgroundColor: THEME.colors.dangerLight },
   applyBtn: {
     marginTop: 12, flexDirection: 'row', gap: 6,
     alignSelf: 'flex-start',
     paddingHorizontal: 16, paddingVertical: 9,
-    backgroundColor: '#1E88E5', borderRadius: 999,
+    backgroundColor: THEME.colors.primary, borderRadius: 999,
     alignItems: 'center',
   },
-  applyBtnTxt: { color: '#FFF', fontWeight: '700', fontSize: 12, letterSpacing: 0.3 },
+  applyBtnTxt: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 12, letterSpacing: 0.3 },
 
   errorCard: {
     marginHorizontal: 14, marginTop: 12,
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#FFEBEE',
+    backgroundColor: THEME.colors.dangerLight,
     borderRadius: 10, padding: 12,
-    borderWidth: 1, borderColor: '#F8C9C2',
+    borderWidth: 1, borderColor: THEME.colors.dangerBorder,
   },
 
   kpiGrid: {
@@ -769,105 +770,105 @@ const s = StyleSheet.create({
   },
   kpi: {
     flexGrow: 1, flexBasis: '30%',
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12, padding: 12,
-    borderWidth: 1, borderColor: '#E1E7EF',
+    borderWidth: 1, borderColor: THEME.colors.border,
     borderTopWidth: 3,
     alignItems: 'flex-start',
   },
   kpiVal: { fontSize: 20, fontWeight: '800', letterSpacing: 0.2 },
-  kpiLbl: { fontSize: 12, color: '#78909C', marginTop: 2, letterSpacing: 0.3 },
+  kpiLbl: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2, letterSpacing: 0.3 },
 
   cohortCard: {
     marginTop: 14, marginHorizontal: 14,
-    backgroundColor: '#E1F5FE',
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 14, padding: 14,
-    borderWidth: 1.5, borderColor: '#B3E5FC',
+    borderWidth: 1.5, borderColor: THEME.colors.primaryBorder,
   },
-  cohortHeader: { fontSize: 12, fontWeight: '800', color: '#01579B', letterSpacing: 0.3 },
-  cohortStat: { flexGrow: 1, flexBasis: '46%', backgroundColor: '#FFF', borderRadius: 10, padding: 10 },
-  cohortLbl: { fontSize: 12, color: '#546E7A', letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 4 },
-  cohortYou: { fontSize: 16, fontWeight: '800', color: '#01579B' },
-  cohortVs: { fontSize: 12, color: '#90A4AE' },
-  cohortPeer: { fontSize: 13, fontWeight: '700', color: '#78909C' },
+  cohortHeader: { fontSize: 12, fontWeight: '800', color: THEME.colors.primaryDark, letterSpacing: 0.3 },
+  cohortStat: { flexGrow: 1, flexBasis: '46%', backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 10 },
+  cohortLbl: { fontSize: 12, color: THEME.colors.textSecondary, letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 4 },
+  cohortYou: { fontSize: 16, fontWeight: '800', color: THEME.colors.primaryDark },
+  cohortVs: { fontSize: 12, color: THEME.colors.textMuted },
+  cohortPeer: { fontSize: 13, fontWeight: '700', color: THEME.colors.textMuted },
   cohortDelta: { marginTop: 2, fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
 
   sectionHeader: {
     marginTop: 20, marginHorizontal: 14, marginBottom: 6,
     flexDirection: 'row', alignItems: 'center', gap: 6,
   },
-  sectionTitle: { fontSize: 13, fontWeight: '800', color: '#1A2332', letterSpacing: 0.4, textTransform: 'uppercase' },
+  sectionTitle: { fontSize: 13, fontWeight: '800', color: THEME.colors.text, letterSpacing: 0.4, textTransform: 'uppercase' },
 
   emptyRow: {
-    marginHorizontal: 14, backgroundColor: '#FFF',
+    marginHorizontal: 14, backgroundColor: THEME.colors.surface,
     borderRadius: 10, padding: 16, alignItems: 'center',
-    borderWidth: 1, borderColor: '#E1E7EF',
+    borderWidth: 1, borderColor: THEME.colors.border,
   },
 
   tableCard: {
-    marginHorizontal: 14, backgroundColor: '#FFF',
-    borderRadius: 12, borderWidth: 1, borderColor: '#E1E7EF', overflow: 'hidden',
+    marginHorizontal: 14, backgroundColor: THEME.colors.surface,
+    borderRadius: 12, borderWidth: 1, borderColor: THEME.colors.border, overflow: 'hidden',
   },
-  tRow: { flexDirection: 'row', paddingHorizontal: 10, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' },
-  tHeaderRow: { backgroundColor: '#F5F7FB' },
-  tHeaderTxt: { fontSize: 12, fontWeight: '800', color: '#546E7A', letterSpacing: 0.4, textTransform: 'uppercase' },
-  tCell: { fontSize: 12, color: '#1A2332' },
+  tRow: { flexDirection: 'row', paddingHorizontal: 10, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  tHeaderRow: { backgroundColor: THEME.colors.background },
+  tHeaderTxt: { fontSize: 12, fontWeight: '800', color: THEME.colors.textSecondary, letterSpacing: 0.4, textTransform: 'uppercase' },
+  tCell: { fontSize: 12, color: THEME.colors.text },
   tCellType: { flex: 2.2, paddingRight: 4 },
   tCellNum: { flex: 1, textAlign: 'right' },
 
   clinicalCard: {
     marginHorizontal: 14, marginTop: 10,
-    backgroundColor: '#FFF8E1',
+    backgroundColor: THEME.colors.goldLight,
     borderRadius: 12, padding: 12,
-    borderWidth: 1, borderColor: '#FFE082',
+    borderWidth: 1, borderColor: THEME.colors.goldBorder,
   },
-  clinicalHeader: { fontSize: 12, fontWeight: '800', color: '#E65100', letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 8 },
-  clinicalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#FFECB3' },
-  clinicalType: { fontSize: 12, color: '#5D4037', flex: 1, marginRight: 8, fontWeight: '600' },
+  clinicalHeader: { fontSize: 12, fontWeight: '800', color: THEME.colors.warning, letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 8 },
+  clinicalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: THEME.colors.goldBorder },
+  clinicalType: { fontSize: 12, color: THEME.colors.brown, flex: 1, marginRight: 8, fontWeight: '600' },
   clinicalMetrics: { flexDirection: 'row', gap: 12 },
   clinicalMetric: { fontSize: 12 },
 
   mixWrap: { marginHorizontal: 14 },
   mixRow: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 10, padding: 12, marginBottom: 8,
-    borderWidth: 1, borderColor: '#E1E7EF',
+    borderWidth: 1, borderColor: THEME.colors.border,
   },
-  mixType: { fontSize: 12, fontWeight: '700', color: '#1A2332', marginBottom: 6 },
-  mixBar: { flexDirection: 'row', height: 22, borderRadius: 6, overflow: 'hidden', backgroundColor: '#ECEFF1' },
-  mixSegTxt: { color: '#FFF', fontSize: 12, fontWeight: '700' },
+  mixType: { fontSize: 12, fontWeight: '700', color: THEME.colors.text, marginBottom: 6 },
+  mixBar: { flexDirection: 'row', height: 22, borderRadius: 6, overflow: 'hidden', backgroundColor: THEME.colors.surfaceMuted },
+  mixSegTxt: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700' },
   mixLegend: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
   mixLegendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   mixLegendDot: { width: 8, height: 8, borderRadius: 4 },
-  mixLegendTxt: { fontSize: 12, color: '#546E7A' },
+  mixLegendTxt: { fontSize: 12, color: THEME.colors.textSecondary },
 
   trendCard: {
     marginHorizontal: 14,
-    backgroundColor: '#FFF',
-    borderRadius: 12, borderWidth: 1, borderColor: '#E1E7EF', overflow: 'hidden',
+    backgroundColor: THEME.colors.surface,
+    borderRadius: 12, borderWidth: 1, borderColor: THEME.colors.border, overflow: 'hidden',
   },
-  trendHeader: { flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#F5F7FB' },
-  trendRow: { flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 9, borderTopWidth: 1, borderTopColor: '#F0F4F8' },
-  trendCol: { flex: 1, fontSize: 12, color: '#1A2332', fontWeight: '600', textAlign: 'center' },
+  trendHeader: { flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 8, backgroundColor: THEME.colors.background },
+  trendRow: { flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 9, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
+  trendCol: { flex: 1, fontSize: 12, color: THEME.colors.text, fontWeight: '600', textAlign: 'center' },
 
   footerNote: {
     marginTop: 16, marginHorizontal: 14,
-    fontSize: 12, color: '#90A4AE',
+    fontSize: 12, color: THEME.colors.textMuted,
     fontStyle: 'italic', textAlign: 'center', lineHeight: 15,
   },
 
-  drillWrap: { padding: 12, backgroundColor: '#F5F7FB', borderTopWidth: 1, borderTopColor: '#E1E7EF' },
-  drillEmpty: { color: '#B0BEC5', fontStyle: 'italic', textAlign: 'center', padding: 12 },
-  drillBlock: { backgroundColor: '#FFF', borderRadius: 8, padding: 10, marginBottom: 8, borderWidth: 1, borderColor: '#E1E7EF' },
-  drillHead: { fontSize: 12, fontWeight: '800', color: '#1565C0', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 6 },
-  drillLine: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' },
-  drillLbl: { fontSize: 12, color: '#37474F', flex: 1 },
-  drillVal: { fontSize: 12, color: '#546E7A', fontWeight: '700' },
-  drillLine2: { fontSize: 12, color: '#37474F', marginTop: 3 },
-  gridCell: { width: 90, minHeight: 42, borderWidth: 1, borderColor: '#F0F4F8', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  gridHead: { backgroundColor: '#F5F7FB' },
-  gridHeadTxt: { fontSize: 12, fontWeight: '800', color: '#546E7A', textAlign: 'center' },
-  gridRowLbl: { fontSize: 12, fontWeight: '700', color: '#1A2332', textAlign: 'center' },
-  gridVal: { fontSize: 12, fontWeight: '800', color: '#1A2332' },
-  gridN: { fontSize: 12, color: '#90A4AE' },
+  drillWrap: { padding: 12, backgroundColor: THEME.colors.background, borderTopWidth: 1, borderTopColor: THEME.colors.border },
+  drillEmpty: { color: THEME.colors.textMuted, fontStyle: 'italic', textAlign: 'center', padding: 12 },
+  drillBlock: { backgroundColor: THEME.colors.surface, borderRadius: 8, padding: 10, marginBottom: 8, borderWidth: 1, borderColor: THEME.colors.border },
+  drillHead: { fontSize: 12, fontWeight: '800', color: THEME.colors.primary, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 6 },
+  drillLine: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  drillLbl: { fontSize: 12, color: THEME.colors.textBody, flex: 1 },
+  drillVal: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '700' },
+  drillLine2: { fontSize: 12, color: THEME.colors.textBody, marginTop: 3 },
+  gridCell: { width: 90, minHeight: 42, borderWidth: 1, borderColor: THEME.colors.borderLight, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  gridHead: { backgroundColor: THEME.colors.background },
+  gridHeadTxt: { fontSize: 12, fontWeight: '800', color: THEME.colors.textSecondary, textAlign: 'center' },
+  gridRowLbl: { fontSize: 12, fontWeight: '700', color: THEME.colors.text, textAlign: 'center' },
+  gridVal: { fontSize: 12, fontWeight: '800', color: THEME.colors.text },
+  gridN: { fontSize: 12, color: THEME.colors.textMuted },
 });

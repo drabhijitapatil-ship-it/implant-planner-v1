@@ -2,6 +2,7 @@
  * Chat-style bubble that types out a static message word-by-word.
  * Pre-written sample (no live API call) — fast, deterministic, works offline.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,7 +32,7 @@ export default function TypingBubble() {
       </View>
       <View style={[styles.bubble, styles.aiBubble]}>
         <View style={styles.aiHeader}>
-          <Ionicons name="sparkles" size={12} color="#0D47A1" />
+          <Ionicons name="sparkles" size={12} color={THEME.colors.primaryDark} />
           <Text style={styles.aiLabel}>Implanr AI</Text>
         </View>
         <Text style={styles.aiText}>
@@ -46,14 +47,14 @@ export default function TypingBubble() {
 const styles = StyleSheet.create({
   wrap: { width: '100%', maxWidth: 420, alignSelf: 'center', gap: 8 },
   bubble: { borderRadius: 14, padding: 11, maxWidth: '92%' },
-  userBubble: { backgroundColor: '#1565C0', alignSelf: 'flex-end' },
-  userText: { color: '#FFF', fontSize: 12, lineHeight: 17 },
+  userBubble: { backgroundColor: THEME.colors.primary, alignSelf: 'flex-end' },
+  userText: { color: THEME.colors.textInverse, fontSize: 12, lineHeight: 17 },
   aiBubble: {
-    backgroundColor: '#F1F5FA', alignSelf: 'flex-start',
-    borderLeftWidth: 3, borderLeftColor: '#0D47A1',
+    backgroundColor: THEME.colors.background, alignSelf: 'flex-start',
+    borderLeftWidth: 3, borderLeftColor: THEME.colors.primary,
   },
   aiHeader: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
-  aiLabel: { fontSize: 12, color: '#0D47A1', fontWeight: '800' },
-  aiText: { color: '#263238', fontSize: 12, lineHeight: 18 },
-  cursor: { color: '#0D47A1', fontWeight: '900' },
+  aiLabel: { fontSize: 12, color: THEME.colors.primaryDark, fontWeight: '800' },
+  aiText: { color: THEME.colors.text, fontSize: 12, lineHeight: 18 },
+  cursor: { color: THEME.colors.primaryDark, fontWeight: '900' },
 });

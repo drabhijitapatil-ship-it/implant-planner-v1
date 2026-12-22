@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, Alert, ActivityIndicator, Modal, Linking, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -134,7 +135,7 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
   return (
     <View style={[s.wrap, compact && { marginHorizontal: 0, marginTop: 10 }]} testID="scan-files-section">
       <View style={s.head}>
-        <Ionicons name="cloud-upload-outline" size={18} color="#1565C0" />
+        <Ionicons name="cloud-upload-outline" size={18} color={THEME.colors.primary} />
         <Text style={s.title}>Digital scan files</Text>
         <Text style={s.count}>{files.length}</Text>
       </View>
@@ -142,51 +143,51 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
 
       {files.map((f) => (
         <View key={f.file_id} style={s.fileRow} testID={`scan-file-${f.file_id}`}>
-          <Ionicons name={(EXT_ICON[f.ext] || 'document-outline') as any} size={20} color="#455A64" />
+          <Ionicons name={(EXT_ICON[f.ext] || 'document-outline') as any} size={20} color={THEME.colors.textBody} />
           <TouchableOpacity accessibilityRole="button" style={{ flex: 1 }} onPress={() => openFile(f)}>
             <Text style={s.fileName} numberOfLines={1}>{f.name}</Text>
             <Text style={s.fileMeta}>{fmtBytes(f.size)} · {f.uploaded_by_name || ''} · {String(f.uploaded_at || '').slice(0, 10)}</Text>
           </TouchableOpacity>
           {canEdit ? (
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => remove(f)} style={s.iconBtn} testID={`scan-file-remove-${f.file_id}`}>
-              <Ionicons name="trash-outline" size={18} color="#C62828" />
+              <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
             </TouchableOpacity>
           ) : null}
         </View>
       ))}
       {uploads.map((u) => (
         <View key={u.name} style={s.fileRow} testID={`scan-upload-${u.name}`}>
-          <ActivityIndicator size="small" color="#1565C0" />
+          <ActivityIndicator size="small" color={THEME.colors.primary} />
           <View style={{ flex: 1 }}>
             <Text style={s.fileName} numberOfLines={1}>{u.name}</Text>
-            {u.error ? <Text style={[s.fileMeta, { color: '#C62828' }]}>{u.error}</Text> : (
+            {u.error ? <Text style={[s.fileMeta, { color: THEME.colors.danger }]}>{u.error}</Text> : (
               <View style={s.track}><View style={[s.fill, { width: `${Math.round(u.progress * 100)}%` }]} /></View>
             )}
           </View>
-          {u.error ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setUploads((x) => x.filter((y) => y.name !== u.name))} style={s.iconBtn}><Ionicons name="close" size={18} color="#999" /></TouchableOpacity> : <Text style={s.fileMeta}>{Math.round(u.progress * 100)}%</Text>}
+          {u.error ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setUploads((x) => x.filter((y) => y.name !== u.name))} style={s.iconBtn}><Ionicons name="close" size={18} color={THEME.colors.textMuted} /></TouchableOpacity> : <Text style={s.fileMeta}>{Math.round(u.progress * 100)}%</Text>}
         </View>
       ))}
       {canEdit ? (
         <TouchableOpacity accessibilityRole="button" style={s.attachBtn} onPress={attach} testID="scan-attach-btn">
-          <Ionicons name="attach" size={18} color="#1565C0" />
+          <Ionicons name="attach" size={18} color={THEME.colors.primary} />
           <Text style={s.attachTxt}>Attach scan files</Text>
         </TouchableOpacity>
       ) : null}
 
       {/* Portal link */}
       <View style={s.linkRow}>
-        <Ionicons name="link-outline" size={18} color="#455A64" />
+        <Ionicons name="link-outline" size={18} color={THEME.colors.textBody} />
         {editingLink ? (
           <>
-            <TextInput accessibilityLabel="Medit Link / 3Shape Communicate / iTero / Drive URL" style={s.linkInput} value={link} onChangeText={setLink} placeholder="Medit Link / 3Shape Communicate / iTero / Drive URL" placeholderTextColor="#999" autoCapitalize="none" autoCorrect={false} testID="scan-link-input" />
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Save" onPress={saveLink} style={s.iconBtn} disabled={savingLink} testID="scan-link-save">{savingLink ? <ActivityIndicator size="small" /> : <Ionicons name="checkmark" size={20} color="#2E7D32" />}</TouchableOpacity>
+            <TextInput accessibilityLabel="Medit Link / 3Shape Communicate / iTero / Drive URL" style={s.linkInput} value={link} onChangeText={setLink} placeholder="Medit Link / 3Shape Communicate / iTero / Drive URL" placeholderTextColor={THEME.colors.placeholder} autoCapitalize="none" autoCorrect={false} testID="scan-link-input" />
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Save" onPress={saveLink} style={s.iconBtn} disabled={savingLink} testID="scan-link-save">{savingLink ? <ActivityIndicator size="small" /> : <Ionicons name="checkmark" size={20} color={THEME.colors.success} />}</TouchableOpacity>
           </>
         ) : (
           <>
             <TouchableOpacity accessibilityRole="button" style={{ flex: 1 }} onPress={() => data.scan_portal_link && Linking.openURL(data.scan_portal_link)} disabled={!data.scan_portal_link}>
-              <Text style={[s.fileName, !data.scan_portal_link && { color: '#999', fontWeight: '400' }]} numberOfLines={1}>{data.scan_portal_link || 'No scanner portal link'}</Text>
+              <Text style={[s.fileName, !data.scan_portal_link && { color: THEME.colors.textMuted, fontWeight: '400' }]} numberOfLines={1}>{data.scan_portal_link || 'No scanner portal link'}</Text>
             </TouchableOpacity>
-            {canEdit ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" onPress={() => setEditingLink(true)} style={s.iconBtn} testID="scan-link-edit"><Ionicons name="create-outline" size={18} color="#1565C0" /></TouchableOpacity> : null}
+            {canEdit ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" onPress={() => setEditingLink(true)} style={s.iconBtn} testID="scan-link-edit"><Ionicons name="create-outline" size={18} color={THEME.colors.primary} /></TouchableOpacity> : null}
           </>
         )}
       </View>
@@ -195,8 +196,8 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
       {!compact && (
         <View style={s.shareBox} testID="lab-share-box">
           <View style={s.head}>
-            <Ionicons name="qr-code-outline" size={18} color="#4527A0" />
-            <Text style={[s.title, { color: '#4527A0' }]}>Secure lab link</Text>
+            <Ionicons name="qr-code-outline" size={18} color={THEME.colors.purple} />
+            <Text style={[s.title, { color: THEME.colors.purple }]}>Secure lab link</Text>
           </View>
           {share ? (
             <>
@@ -204,10 +205,10 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
               <Text style={s.hint}>Valid until {String(share.expires_at).slice(0, 10)} · {share.downloads || 0} download(s) · slip {share.has_slip ? 'attached' : 'not attached yet — tap Generate Lab Slip'}</Text>
               {(share.emails_sent || []).length ? <Text style={s.hint}>Emailed to {share.emails_sent.map((e: any) => e.lab_name).join(', ')}</Text> : null}
               <View style={s.btnRow}>
-                <TouchableOpacity accessibilityRole="button" style={s.smallBtn} onPress={copy} testID="lab-share-copy"><Ionicons name="copy-outline" size={15} color="#4527A0" /><Text style={s.smallTxt}>Copy</Text></TouchableOpacity>
-                <TouchableOpacity accessibilityRole="button" style={s.smallBtn} onPress={() => Linking.openURL(share.url)} testID="lab-share-open"><Ionicons name="open-outline" size={15} color="#4527A0" /><Text style={s.smallTxt}>Preview</Text></TouchableOpacity>
-                {canShare ? <TouchableOpacity accessibilityRole="button" style={[s.smallBtn, { backgroundColor: '#4527A0' }]} onPress={openLabs} testID="lab-email-btn"><Ionicons name="mail-outline" size={15} color="#FFF" /><Text style={[s.smallTxt, { color: '#FFF' }]}>Email lab</Text></TouchableOpacity> : null}
-                {canEdit ? <TouchableOpacity accessibilityRole="button" style={[s.smallBtn, { backgroundColor: '#FFEBEE' }]} onPress={revoke} disabled={busy} testID="lab-share-revoke"><Ionicons name="ban-outline" size={15} color="#C62828" /><Text style={[s.smallTxt, { color: '#C62828' }]}>Revoke</Text></TouchableOpacity> : null}
+                <TouchableOpacity accessibilityRole="button" style={s.smallBtn} onPress={copy} testID="lab-share-copy"><Ionicons name="copy-outline" size={15} color={THEME.colors.purple} /><Text style={s.smallTxt}>Copy</Text></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" style={s.smallBtn} onPress={() => Linking.openURL(share.url)} testID="lab-share-open"><Ionicons name="open-outline" size={15} color={THEME.colors.purple} /><Text style={s.smallTxt}>Preview</Text></TouchableOpacity>
+                {canShare ? <TouchableOpacity accessibilityRole="button" style={[s.smallBtn, { backgroundColor: THEME.colors.purple }]} onPress={openLabs} testID="lab-email-btn"><Ionicons name="mail-outline" size={15} color={THEME.colors.textInverse} /><Text style={[s.smallTxt, { color: THEME.colors.textInverse }]}>Email lab</Text></TouchableOpacity> : null}
+                {canEdit ? <TouchableOpacity accessibilityRole="button" style={[s.smallBtn, { backgroundColor: THEME.colors.dangerLight }]} onPress={revoke} disabled={busy} testID="lab-share-revoke"><Ionicons name="ban-outline" size={15} color={THEME.colors.danger} /><Text style={[s.smallTxt, { color: THEME.colors.danger }]}>Revoke</Text></TouchableOpacity> : null}
               </View>
             </>
           ) : (
@@ -215,9 +216,9 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
               <Text style={s.hint}>Generating the Lab Slip creates a 30-day secure link + QR code so the lab can download the slip and scan files without logging in.</Text>
               {canShare ? (
                 <View style={s.btnRow}>
-                  <TouchableOpacity accessibilityRole="button" style={[s.smallBtn, { backgroundColor: '#4527A0' }]} onPress={createLink} disabled={busy} testID="lab-share-create">
-                    {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Ionicons name="link" size={15} color="#FFF" />}
-                    <Text style={[s.smallTxt, { color: '#FFF' }]}>Create lab link</Text>
+                  <TouchableOpacity accessibilityRole="button" style={[s.smallBtn, { backgroundColor: THEME.colors.purple }]} onPress={createLink} disabled={busy} testID="lab-share-create">
+                    {busy ? <ActivityIndicator size="small" color={THEME.colors.textInverse} /> : <Ionicons name="link" size={15} color={THEME.colors.textInverse} />}
+                    <Text style={[s.smallTxt, { color: THEME.colors.textInverse }]}>Create lab link</Text>
                   </TouchableOpacity>
                 </View>
               ) : null}
@@ -233,18 +234,18 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
             <View style={s.head}>
               <Text style={s.title}>Email lab</Text>
               <View style={{ flex: 1 }} />
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setLabsOpen(false)} style={s.iconBtn}><Ionicons name="close" size={22} color="#666" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setLabsOpen(false)} style={s.iconBtn}><Ionicons name="close" size={22} color={THEME.colors.textSecondary} /></TouchableOpacity>
             </View>
             <Text style={s.hint}>The lab receives the secure link (slip + files). Labs are managed by the Implant In-Charge.</Text>
             <ScrollView style={{ maxHeight: 320 }}>
               {labs.length === 0 ? <Text style={[s.hint, { marginTop: 12 }]}>No labs in the directory yet. Ask the Implant In-Charge to add one (Profile → Compliance → Lab directory).</Text> : labs.map((lab) => (
                 <TouchableOpacity accessibilityRole="button" key={lab.id} style={s.labRow} onPress={() => sendEmail(lab)} disabled={!!sending} testID={`lab-pick-${lab.id}`}>
-                  <Ionicons name="business-outline" size={20} color="#4527A0" />
+                  <Ionicons name="business-outline" size={20} color={THEME.colors.purple} />
                   <View style={{ flex: 1 }}>
                     <Text style={s.fileName}>{lab.name}</Text>
                     <Text style={s.fileMeta}>{lab.email}{lab.contact_person ? ` · ${lab.contact_person}` : ''}</Text>
                   </View>
-                  {sending === lab.id ? <ActivityIndicator size="small" color="#4527A0" /> : <Ionicons name="send-outline" size={18} color="#4527A0" />}
+                  {sending === lab.id ? <ActivityIndicator size="small" color={THEME.colors.purple} /> : <Ionicons name="send-outline" size={18} color={THEME.colors.purple} />}
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -256,27 +257,27 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
 }
 
 const s = StyleSheet.create({
-  wrap: { backgroundColor: '#F8FAFF', borderRadius: 12, padding: 14, marginTop: 12, borderWidth: 1, borderColor: '#DCE6F5' },
+  wrap: { backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 12, padding: 14, marginTop: 12, borderWidth: 1, borderColor: THEME.colors.border },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
-  title: { fontSize: 14, fontWeight: '700', color: '#1565C0' },
-  count: { marginLeft: 'auto', fontSize: 12, fontWeight: '700', color: '#1565C0', backgroundColor: '#E3F2FD', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 },
-  hint: { fontSize: 12, color: '#78909C', marginBottom: 8, lineHeight: 15 },
-  fileRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFF', borderRadius: 10, padding: 10, marginBottom: 6, minHeight: 50, borderWidth: 1, borderColor: '#ECEFF1' },
-  fileName: { fontSize: 13, fontWeight: '600', color: '#222' },
-  fileMeta: { fontSize: 12, color: '#78909C', marginTop: 2 },
+  title: { fontSize: 14, fontWeight: '700', color: THEME.colors.primary },
+  count: { marginLeft: 'auto', fontSize: 12, fontWeight: '700', color: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 },
+  hint: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 8, lineHeight: 15 },
+  fileRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 10, marginBottom: 6, minHeight: 50, borderWidth: 1, borderColor: THEME.colors.borderLight },
+  fileName: { fontSize: 13, fontWeight: '600', color: THEME.colors.text },
+  fileMeta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   iconBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  track: { height: 6, backgroundColor: '#E3F2FD', borderRadius: 3, marginTop: 6, overflow: 'hidden' },
-  fill: { height: 6, backgroundColor: '#1565C0' },
-  attachBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, borderRadius: 10, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#1565C0', backgroundColor: '#FFF' },
-  attachTxt: { fontSize: 14, fontWeight: '700', color: '#1565C0' },
-  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, backgroundColor: '#FFF', borderRadius: 10, paddingHorizontal: 10, minHeight: 46, borderWidth: 1, borderColor: '#ECEFF1' },
-  linkInput: { flex: 1, fontSize: 13, color: '#222', paddingVertical: 8 },
-  shareBox: { marginTop: 12, backgroundColor: '#EDE7F6', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: '#D1C4E9' },
-  shareUrl: { fontSize: 12, color: '#4527A0', marginBottom: 6 },
+  track: { height: 6, backgroundColor: THEME.colors.primaryLight, borderRadius: 3, marginTop: 6, overflow: 'hidden' },
+  fill: { height: 6, backgroundColor: THEME.colors.primary },
+  attachBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, borderRadius: 10, borderWidth: 1.5, borderStyle: 'dashed', borderColor: THEME.colors.primary, backgroundColor: THEME.colors.surface },
+  attachTxt: { fontSize: 14, fontWeight: '700', color: THEME.colors.primary },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, backgroundColor: THEME.colors.surface, borderRadius: 10, paddingHorizontal: 10, minHeight: 46, borderWidth: 1, borderColor: THEME.colors.borderLight },
+  linkInput: { flex: 1, fontSize: 13, color: THEME.colors.text, paddingVertical: 8 },
+  shareBox: { marginTop: 12, backgroundColor: THEME.colors.purpleLight, borderRadius: 10, padding: 12, borderWidth: 1, borderColor: THEME.colors.purpleBorder },
+  shareUrl: { fontSize: 12, color: THEME.colors.purple, marginBottom: 6 },
   btnRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  smallBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, minHeight: 36, borderRadius: 18, backgroundColor: '#FFF' },
-  smallTxt: { fontSize: 12, fontWeight: '700', color: '#4527A0' },
+  smallBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, minHeight: 36, borderRadius: 18, backgroundColor: THEME.colors.surface },
+  smallTxt: { fontSize: 12, fontWeight: '700', color: THEME.colors.purple },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 32 },
-  labRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F0F0', minHeight: 56 },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 32 },
+  labRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, minHeight: 56 },
 });

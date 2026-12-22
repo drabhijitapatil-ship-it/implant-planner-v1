@@ -8,6 +8,7 @@
  * recorded — the alternate tooth must sit in the same quadrant per clinical
  * guideline 1c).
  */
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -52,12 +53,12 @@ function Tooth({
         width: w,
         height: h,
         borderRadius: isMolar ? 5 : 9,
-        backgroundColor: isSelected ? '#1E88E5' : (isDisabled ? '#F5F5F7' : '#E8EDF2'),
-        borderColor: isSelected ? '#1565C0' : (isDisabled ? '#E0E0E0' : '#C5CDD5'),
+        backgroundColor: isSelected ? THEME.colors.primary : (isDisabled ? THEME.colors.background : THEME.colors.surfaceMuted),
+        borderColor: isSelected ? THEME.colors.primary : (isDisabled ? THEME.colors.border : THEME.colors.borderStrong),
         opacity: isDisabled ? 0.45 : 1,
       }]}
     >
-      <Text style={[styles.num, { color: isSelected ? '#FFF' : (isDisabled ? '#B0BEC5' : '#37474F') }]}>
+      <Text style={[styles.num, { color: isSelected ? THEME.colors.textInverse : (isDisabled ? THEME.colors.textMuted : THEME.colors.textBody) }]}>
         {tooth}
       </Text>
     </TouchableOpacity>
@@ -135,8 +136,8 @@ const styles = StyleSheet.create({
   jawRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginVertical: 4 },
   quadrant: { flex: 1, alignItems: 'center' },
   teethRow: { flexDirection: 'row', alignItems: 'center' },
-  midline: { width: 2, height: 24, backgroundColor: '#B0BEC5', marginHorizontal: 4 },
-  jawLabel: { fontSize: 12, fontWeight: '700', color: '#546E7A', textAlign: 'center', marginTop: 6 },
-  jawDivider: { height: 1, backgroundColor: '#E0E6EF', marginVertical: 8 },
-  restrictHint: { fontSize: 12, color: '#78909C', textAlign: 'center', marginTop: 8, fontStyle: 'italic' },
+  midline: { width: 2, height: 24, backgroundColor: THEME.colors.iconMuted, marginHorizontal: 4 },
+  jawLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary, textAlign: 'center', marginTop: 6 },
+  jawDivider: { height: 1, backgroundColor: THEME.colors.primaryBorder, marginVertical: 8 },
+  restrictHint: { fontSize: 12, color: THEME.colors.textMuted, textAlign: 'center', marginTop: 8, fontStyle: 'italic' },
 });

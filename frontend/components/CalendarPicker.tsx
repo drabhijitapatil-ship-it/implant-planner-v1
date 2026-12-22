@@ -10,6 +10,7 @@
  *     parent row; opening the picker mounts a centered Modal that
  *     never spills off-screen.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from "react";
 import { View, Text, StyleSheet, Modal, Pressable, Platform } from "react-native";
 import { TouchableOpacity } from "@/components/Touchable";
@@ -181,7 +182,7 @@ export default function CalendarPicker({
           style={cs.navBtn}
           testID="cal-prev"
         >
-          <Ionicons name="chevron-back" size={18} color="#1A73E8" />
+          <Ionicons name="chevron-back" size={18} color={THEME.colors.primary} />
         </TouchableOpacity>
 
         <TouchableOpacity accessibilityRole="button"
@@ -202,7 +203,7 @@ export default function CalendarPicker({
             {view === "year" && `${yearPage} – ${yearPage + 11}`}
           </Text>
           {view !== "year" && (
-            <Ionicons name="chevron-down" size={14} color="#1A73E8" />
+            <Ionicons name="chevron-down" size={14} color={THEME.colors.primary} />
           )}
         </TouchableOpacity>
 
@@ -216,7 +217,7 @@ export default function CalendarPicker({
           style={cs.navBtn}
           testID="cal-next"
         >
-          <Ionicons name="chevron-forward" size={18} color="#1A73E8" />
+          <Ionicons name="chevron-forward" size={18} color={THEME.colors.primary} />
         </TouchableOpacity>
       </View>
 
@@ -254,10 +255,10 @@ export default function CalendarPicker({
                     <Text
                       style={[
                         cs.dayTxt,
-                        disabled && { color: "#CFD8DC" },
-                        selected && { color: "#FFF", fontWeight: "700" },
+                        disabled && { color: THEME.colors.borderStrong },
+                        selected && { color: THEME.colors.textInverse, fontWeight: "700" },
                         !selected &&
-                          todayFlag && { color: "#1A73E8", fontWeight: "700" },
+                          todayFlag && { color: THEME.colors.primary, fontWeight: "700" },
                       ]}
                     >
                       {day}
@@ -296,10 +297,10 @@ export default function CalendarPicker({
                 <Text
                   style={[
                     cs.tileTxt,
-                    disabled && { color: "#CFD8DC" },
-                    selected && { color: "#FFF", fontWeight: "800" },
+                    disabled && { color: THEME.colors.borderStrong },
+                    selected && { color: THEME.colors.textInverse, fontWeight: "800" },
                     !selected &&
-                      isThisMonth && { color: "#1A73E8", fontWeight: "800" },
+                      isThisMonth && { color: THEME.colors.primary, fontWeight: "800" },
                   ]}
                 >
                   {mn.slice(0, 3)}
@@ -335,10 +336,10 @@ export default function CalendarPicker({
                 <Text
                   style={[
                     cs.tileTxt,
-                    disabled && { color: "#CFD8DC" },
-                    selected && { color: "#FFF", fontWeight: "800" },
+                    disabled && { color: THEME.colors.borderStrong },
+                    selected && { color: THEME.colors.textInverse, fontWeight: "800" },
                     !selected &&
-                      isThisYear && { color: "#1A73E8", fontWeight: "800" },
+                      isThisYear && { color: THEME.colors.primary, fontWeight: "800" },
                   ]}
                 >
                   {y}
@@ -356,17 +357,17 @@ export default function CalendarPicker({
             style={cs.footerBtn}
             testID={`${testID || "calendar"}-modal-clear`}
           >
-            <Ionicons name="trash-outline" size={14} color="#78909C" />
+            <Ionicons name="trash-outline" size={14} color={THEME.colors.textMuted} />
             <Text style={cs.footerBtnTxt}>Clear</Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
             onPress={jumpToToday}
-            style={[cs.footerBtn, { backgroundColor: "#E3F2FD" }]}
+            style={[cs.footerBtn, { backgroundColor: THEME.colors.primaryLight }]}
             testID={`${testID || "calendar"}-modal-today`}
           >
-            <Ionicons name="today-outline" size={14} color="#1565C0" />
+            <Ionicons name="today-outline" size={14} color={THEME.colors.primary} />
             <Text
-              style={[cs.footerBtnTxt, { color: "#1565C0", fontWeight: "700" }]}
+              style={[cs.footerBtnTxt, { color: THEME.colors.primary, fontWeight: "700" }]}
             >
               Today
             </Text>
@@ -376,11 +377,11 @@ export default function CalendarPicker({
               setOpen(false);
               setView("day");
             }}
-            style={[cs.footerBtn, { backgroundColor: "#F5F7FB" }]}
+            style={[cs.footerBtn, { backgroundColor: THEME.colors.background }]}
             testID={`${testID || "calendar"}-modal-close`}
           >
             <Text
-              style={[cs.footerBtnTxt, { color: "#1A2332", fontWeight: "700" }]}
+              style={[cs.footerBtnTxt, { color: THEME.colors.text, fontWeight: "700" }]}
             >
               Done
             </Text>
@@ -395,7 +396,7 @@ export default function CalendarPicker({
       {label ? (
         <Text style={cs.label}>
           {label}
-          {required && <Text style={{ color: "#DC3545" }}> *</Text>}
+          {required && <Text style={{ color: THEME.colors.danger }}> *</Text>}
         </Text>
       ) : null}
       <TouchableOpacity accessibilityRole={CARD_ROLE}
@@ -407,7 +408,7 @@ export default function CalendarPicker({
         <Text
           style={[
             compact ? (variant === "standard" ? cs.triggerTxtCompactStandard : cs.triggerTxtCompact) : cs.triggerTxt,
-            !value && { color: "#B0BEC5" },
+            !value && { color: THEME.colors.textMuted },
           ]}
           numberOfLines={1}
         >
@@ -423,10 +424,10 @@ export default function CalendarPicker({
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               testID={`${testID || "calendar"}-clear`}
             >
-              <Ionicons name="close-circle" size={14} color="#90A4AE" />
+              <Ionicons name="close-circle" size={14} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
           ) : null}
-          <Ionicons name="calendar-outline" size={14} color="#546E7A" />
+          <Ionicons name="calendar-outline" size={14} color={THEME.colors.textSecondary} />
         </View>
       </TouchableOpacity>
 
@@ -473,7 +474,7 @@ const cs = StyleSheet.create({
   label: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     letterSpacing: 0.4,
     marginBottom: 4,
     textTransform: "uppercase",
@@ -484,24 +485,24 @@ const cs = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1,
-    borderColor: "#CFD8DC",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 12,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
   triggerCompact: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1.5,
-    borderColor: "#1E88E5",
+    borderColor: THEME.colors.primary,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     minHeight: 42,
-    shadowColor: "#1E88E5",
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
@@ -512,24 +513,24 @@ const cs = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1.5,
-    borderColor: "#E2E8F0",
+    borderColor: THEME.colors.border,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     minHeight: 42,
   },
-  triggerTxt: { fontSize: 13, color: "#1A2332", fontWeight: "600" },
+  triggerTxt: { fontSize: 13, color: THEME.colors.text, fontWeight: "600" },
   triggerTxtCompact: {
     fontSize: 13,
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     fontWeight: "700",
     flex: 1,
     marginRight: 6,
   },
   triggerTxtCompactStandard: {
     fontSize: 13,
-    color: "#1E293B",
+    color: THEME.colors.text,
     fontWeight: "600",
     flex: 1,
     marginRight: 6,
@@ -538,12 +539,12 @@ const cs = StyleSheet.create({
   // Inline calendar body (Phase-1 scheduling form)
   calendar: {
     marginTop: 6,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E1E7EF",
+    borderColor: THEME.colors.border,
     padding: 10,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
@@ -551,11 +552,11 @@ const cs = StyleSheet.create({
   },
   // Compact calendar body (rendered inside centered modal)
   calCompact: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 14,
     padding: 12,
     width: 300,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.15,
     shadowRadius: 16,
@@ -575,13 +576,13 @@ const cs = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: "#F0F4F8",
+    backgroundColor: THEME.colors.background,
   },
-  navBtn: { padding: 6, borderRadius: 8, backgroundColor: "#F0F4F8" },
-  monthYear: { fontSize: 14, fontWeight: "800", color: "#1A2332" },
+  navBtn: { padding: 6, borderRadius: 8, backgroundColor: THEME.colors.background },
+  monthYear: { fontSize: 14, fontWeight: "800", color: THEME.colors.text },
   weekRow: { flexDirection: "row", marginBottom: 4 },
   dayHead: { flex: 1, alignItems: "center" },
-  dayHeadTxt: { fontSize: 12, color: "#78909C", fontWeight: "700" },
+  dayHeadTxt: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: "700" },
   gridWrap: { flexDirection: "row", flexWrap: "wrap" },
   dayCell: {
     width: `${100 / 7}%`,
@@ -598,12 +599,12 @@ const cs = StyleSheet.create({
   },
   dayTxt: {
     fontSize: 13,
-    color: "#37474F",
+    color: THEME.colors.textBody,
     lineHeight: 30,
     textAlign: "center",
   },
-  dayCellSelected: { backgroundColor: "#1E88E5" },
-  dayCellToday: { borderWidth: 1.5, borderColor: "#1A73E8" },
+  dayCellSelected: { backgroundColor: THEME.colors.primary },
+  dayCellToday: { borderWidth: 1.5, borderColor: THEME.colors.primary },
 
   // Month + Year tile grid (4 columns × 3 rows = 12 tiles)
   tileGrid: { flexDirection: "row", flexWrap: "wrap", marginTop: 4 },
@@ -613,9 +614,9 @@ const cs = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  tileSelected: { backgroundColor: "#1E88E5", borderRadius: 12 },
-  tileToday: { borderWidth: 1, borderColor: "#1A73E8", borderRadius: 12 },
-  tileTxt: { fontSize: 13, color: "#37474F", fontWeight: "600" },
+  tileSelected: { backgroundColor: THEME.colors.primary, borderRadius: 12 },
+  tileToday: { borderWidth: 1, borderColor: THEME.colors.primary, borderRadius: 12 },
+  tileTxt: { fontSize: 13, color: THEME.colors.textBody, fontWeight: "600" },
 
   // Modal backdrop + centering
   // The extreme zIndex/elevation values ensure the modal renders on top of
@@ -642,7 +643,7 @@ const cs = StyleSheet.create({
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#F0F4F8",
+    borderTopColor: THEME.colors.borderLight,
   },
   footerBtn: {
     flexDirection: "row",
@@ -652,5 +653,5 @@ const cs = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 999,
   },
-  footerBtnTxt: { fontSize: 12, fontWeight: "600", color: "#78909C" },
+  footerBtnTxt: { fontSize: 12, fontWeight: "600", color: THEME.colors.textMuted },
 });

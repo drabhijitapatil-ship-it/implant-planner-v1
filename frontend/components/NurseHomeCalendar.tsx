@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
@@ -81,11 +82,11 @@ export function NurseHomeCalendar({ router }: { router: any }) {
     const marked: Record<string, any> = {};
     for (const [date, info] of Object.entries(byDate)) {
       const color =
-        info.allUploaded ? '#2E7D32' : info.anyPending && info.any && hasAnyUploaded(cases, date) ? '#F9A825' : '#C62828';
+        info.allUploaded ? THEME.colors.success : info.anyPending && info.any && hasAnyUploaded(cases, date) ? THEME.colors.gold : THEME.colors.danger;
       marked[date] = { marked: true, dotColor: color };
     }
     if (selectedDate) {
-      marked[selectedDate] = { ...(marked[selectedDate] || {}), selected: true, selectedColor: '#1565C0' };
+      marked[selectedDate] = { ...(marked[selectedDate] || {}), selected: true, selectedColor: THEME.colors.primary };
     }
     return marked;
   }, [cases, selectedDate]);
@@ -112,7 +113,7 @@ export function NurseHomeCalendar({ router }: { router: any }) {
           testID="home-tile-completed"
         >
           <View style={styles.tileIcon}>
-            <Ionicons name="checkmark-circle" size={20} color="#FFF" />
+            <Ionicons name="checkmark-circle" size={20} color={THEME.colors.textInverse} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.tileLabel}>Completed</Text>
@@ -127,7 +128,7 @@ export function NurseHomeCalendar({ router }: { router: any }) {
           testID="home-tile-pending"
         >
           <View style={styles.tileIcon}>
-            <Ionicons name="alert-circle" size={20} color="#FFF" />
+            <Ionicons name="alert-circle" size={20} color={THEME.colors.textInverse} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.tileLabel}>Pending</Text>
@@ -141,7 +142,7 @@ export function NurseHomeCalendar({ router }: { router: any }) {
       <View style={styles.calendarWrap} testID="nurse-home-calendar">
         {loading ? (
           <View style={{ padding: 30, alignItems: 'center' }}>
-            <ActivityIndicator color="#1565C0" />
+            <ActivityIndicator color={THEME.colors.primary} />
           </View>
         ) : (
           <Calendar
@@ -150,9 +151,9 @@ export function NurseHomeCalendar({ router }: { router: any }) {
               setSelectedDate((prev) => (prev === day.dateString ? null : day.dateString));
             }}
             theme={{
-              selectedDayBackgroundColor: '#1565C0',
-              todayTextColor: '#1565C0',
-              arrowColor: '#1565C0',
+              selectedDayBackgroundColor: THEME.colors.primary,
+              todayTextColor: THEME.colors.primary,
+              arrowColor: THEME.colors.primary,
               textDayFontWeight: '500',
               textMonthFontWeight: '700',
               textMonthFontSize: 15,
@@ -165,16 +166,16 @@ export function NurseHomeCalendar({ router }: { router: any }) {
 
       {/* Legend */}
       <View style={styles.legendRow}>
-        <LegendDot color="#2E7D32" label="All consents uploaded" />
-        <LegendDot color="#F9A825" label="Mixed" />
-        <LegendDot color="#C62828" label="Pending" />
+        <LegendDot color={THEME.colors.success} label="All consents uploaded" />
+        <LegendDot color={THEME.colors.gold} label="Mixed" />
+        <LegendDot color={THEME.colors.danger} label="Pending" />
       </View>
 
       {/* Date selection reveal */}
       {selectedDate && (
         <View style={styles.selectedBlock} testID={`nurse-home-date-cases-${selectedDate}`}>
           <View style={styles.selectedHeader}>
-            <Ionicons name="calendar" size={14} color="#1565C0" />
+            <Ionicons name="calendar" size={14} color={THEME.colors.primary} />
             <Text style={styles.selectedHeaderText}>
               Cases on {format(new Date(selectedDate + 'T00:00:00'), 'EEE, MMM dd')}
             </Text>
@@ -184,13 +185,13 @@ export function NurseHomeCalendar({ router }: { router: any }) {
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               testID="nurse-home-close-date"
             >
-              <Ionicons name="close" size={16} color="#78909C" />
+              <Ionicons name="close" size={16} color={THEME.colors.textMuted} />
             </TouchableOpacity>
           </View>
 
           {dateCases.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Ionicons name="calendar-outline" size={22} color="#B0BEC5" />
+              <Ionicons name="calendar-outline" size={22} color={THEME.colors.iconMuted} />
               <Text style={styles.emptyText}>No cases scheduled on this date.</Text>
             </View>
           ) : (
@@ -203,7 +204,7 @@ export function NurseHomeCalendar({ router }: { router: any }) {
                 testID={`nurse-home-date-card-${c.id}`}
               >
                 <View style={styles.timePill}>
-                  <Ionicons name="time-outline" size={11} color="#FFF" />
+                  <Ionicons name="time-outline" size={11} color={THEME.colors.textInverse} />
                   <Text style={styles.timePillText}>{fmtTime(c.procedure_time) || '—'}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
@@ -214,14 +215,14 @@ export function NurseHomeCalendar({ router }: { router: any }) {
                     <Text style={styles.meta} numberOfLines={1}>{c.implant_procedure_type}</Text>
                   ) : null}
                   <Text style={styles.metaStudent} numberOfLines={1}>
-                    <Ionicons name="person-outline" size={10} color="#546E7A" /> {c.student_name}
+                    <Ionicons name="person-outline" size={10} color={THEME.colors.textSecondary} /> {c.student_name}
                   </Text>
                   <View style={styles.pillRow}>
                     <View style={[styles.statusPill, c.consent_uploaded ? styles.statusOk : styles.statusWarn]}>
                       <Ionicons
                         name={c.consent_uploaded ? 'checkmark-circle' : 'alert-circle'}
                         size={12}
-                        color="#FFF"
+                        color={THEME.colors.textInverse}
                       />
                       <Text style={styles.statusPillText}>
                         {c.consent_uploaded ? 'Consent form uploaded' : 'Consent form pending'}
@@ -242,7 +243,7 @@ export function NurseHomeCalendar({ router }: { router: any }) {
                     />
                   </View>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color="#B0BEC5" />
+                <Ionicons name="chevron-forward" size={16} color={THEME.colors.iconMuted} />
               </TouchableOpacity>
             ))
           )}
@@ -276,15 +277,15 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 14,
     ...(Platform.OS === 'web' ? { boxShadow: '0 2px 6px rgba(0,0,0,0.1)' } : {
-      shadowColor: '#000',
+      shadowColor: THEME.colors.black,
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.1,
       shadowRadius: 6,
       elevation: 3,
     }),
   },
-  tileCompleted: { backgroundColor: '#2E7D32' },
-  tilePending: { backgroundColor: '#C62828' },
+  tileCompleted: { backgroundColor: THEME.colors.success },
+  tilePending: { backgroundColor: THEME.colors.danger },
   tileIcon: {
     width: 30,
     height: 30,
@@ -294,13 +295,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tileLabel: { color: 'rgba(255,255,255,0.9)', fontSize: 12, fontWeight: '600', letterSpacing: 0.3, textTransform: 'uppercase' },
-  tileCount: { color: '#FFF', fontSize: 22, fontWeight: '800', marginTop: 1 },
+  tileCount: { color: THEME.colors.textInverse, fontSize: 22, fontWeight: '800', marginTop: 1 },
   calendarWrap: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 14,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E0E7EC',
+    borderColor: THEME.colors.border,
   },
   calendar: { paddingBottom: 6 },
   legendRow: {
@@ -312,46 +313,46 @@ const styles = StyleSheet.create({
   },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 12, color: '#78909C' },
+  legendText: { fontSize: 12, color: THEME.colors.textMuted },
   selectedBlock: {
     marginTop: 10,
     marginBottom: 6,
-    backgroundColor: '#F5FAFF',
+    backgroundColor: THEME.colors.primarySubtle,
     borderRadius: 12,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#BBDEFB',
+    borderColor: THEME.colors.primaryBorder,
   },
   selectedHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-  selectedHeaderText: { fontSize: 13, fontWeight: '700', color: '#0D47A1' },
+  selectedHeaderText: { fontSize: 13, fontWeight: '700', color: THEME.colors.primaryDark },
   emptyCard: { alignItems: 'center', paddingVertical: 16, gap: 6 },
-  emptyText: { fontSize: 12, color: '#78909C' },
+  emptyText: { fontSize: 12, color: THEME.colors.textMuted },
   caseCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 10,
     padding: 10,
     marginBottom: 8,
     borderLeftWidth: 3,
-    borderLeftColor: '#1565C0',
+    borderLeftColor: THEME.colors.primary,
   },
   timePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#1565C0',
+    backgroundColor: THEME.colors.primary,
     paddingHorizontal: 7,
     paddingVertical: 4,
     borderRadius: 6,
     minWidth: 72,
     justifyContent: 'center',
   },
-  timePillText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
-  patientName: { fontSize: 13, fontWeight: '700', color: '#0D47A1' },
-  meta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  metaStudent: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  timePillText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '700' },
+  patientName: { fontSize: 13, fontWeight: '700', color: THEME.colors.primaryDark },
+  meta: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
+  metaStudent: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
   statusPill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -370,7 +371,7 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 6,
   },
-  statusOk: { backgroundColor: '#2E7D32' },
-  statusWarn: { backgroundColor: '#C62828' },
-  statusPillText: { color: '#FFF', fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
+  statusOk: { backgroundColor: THEME.colors.success },
+  statusWarn: { backgroundColor: THEME.colors.danger },
+  statusPillText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
 });

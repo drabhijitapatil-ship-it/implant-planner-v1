@@ -4,6 +4,7 @@
  * Phase 2 surgery form for "Bone and Soft Tissue Augmentation". Controlled:
  * parent owns the value object (same schema as AugmentationStep2Submit).
  */
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -50,10 +51,10 @@ export default function AugStep2Form({ value, onChange, testPrefix = 'p2aug' }: 
     <View style={s.wrap} testID={`${testPrefix}-form`}>
       <View style={s.block}>
         <View style={s.blockHead}>
-          <Ionicons name="construct-outline" size={16} color="#1565C0" />
+          <Ionicons name="construct-outline" size={16} color={THEME.colors.primary} />
           <Text style={s.blockTitle}>1. Bone Graft Procedure</Text>
         </View>
-        <Text style={s.label}>Procedure performed <Text style={{ color: '#DC3545' }}>*</Text></Text>
+        <Text style={s.label}>Procedure performed <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
         <AugDropdown options={AUGMENTATION_PROCEDURES} selected={v.procedures_performed} onChange={(x) => set({ procedures_performed: x })} testPrefix={`${testPrefix}-proc`} placeholder="Select procedure(s)…" />
         {v.procedures_performed.includes('Other') && (
           <TextInput accessibilityLabel="Other procedure details" style={[s.input, { marginTop: 8 }]} placeholder="Other procedure details..." value={v.procedure_other_text} onChangeText={(t) => set({ procedure_other_text: t })} testID={`${testPrefix}-proc-other`} />
@@ -62,7 +63,7 @@ export default function AugStep2Form({ value, onChange, testPrefix = 'p2aug' }: 
 
       <View style={s.block}>
         <View style={s.blockHead}>
-          <Ionicons name="flask-outline" size={16} color="#1565C0" />
+          <Ionicons name="flask-outline" size={16} color={THEME.colors.primary} />
           <Text style={s.blockTitle}>2. Graft Material Used</Text>
         </View>
         <Text style={s.label}>Autogenous</Text>
@@ -84,7 +85,7 @@ export default function AugStep2Form({ value, onChange, testPrefix = 'p2aug' }: 
 
       <View style={s.block}>
         <View style={s.blockHead}>
-          <Ionicons name="layers-outline" size={16} color="#1565C0" />
+          <Ionicons name="layers-outline" size={16} color={THEME.colors.primary} />
           <Text style={s.blockTitle}>3. Membrane</Text>
         </View>
         <YesNo value={v.membrane_used} onChange={(x: string) => set({ membrane_used: x, membrane_types: x === 'Yes' ? v.membrane_types : [] })} testPrefix={`${testPrefix}-membrane`} />
@@ -101,7 +102,7 @@ export default function AugStep2Form({ value, onChange, testPrefix = 'p2aug' }: 
 
       <View style={s.block}>
         <View style={s.blockHead}>
-          <Ionicons name="hardware-chip-outline" size={16} color="#1565C0" />
+          <Ionicons name="hardware-chip-outline" size={16} color={THEME.colors.primary} />
           <Text style={s.blockTitle}>4. Fixation</Text>
         </View>
         <AugDropdown options={FIXATION_OPTIONS} selected={v.fixation} onChange={(x) => set({ fixation: x })} testPrefix={`${testPrefix}-fixation`} placeholder="Select fixation…" />
@@ -109,7 +110,7 @@ export default function AugStep2Form({ value, onChange, testPrefix = 'p2aug' }: 
 
       <View style={s.block}>
         <View style={s.blockHead}>
-          <Ionicons name="leaf-outline" size={16} color="#1565C0" />
+          <Ionicons name="leaf-outline" size={16} color={THEME.colors.primary} />
           <Text style={s.blockTitle}>5. Soft Tissue Graft</Text>
         </View>
         <YesNo value={v.soft_tissue_graft} onChange={(x: string) => set({ soft_tissue_graft: x, ...(x === 'No' ? { soft_tissue_types: [], soft_tissue_donor_sites: [], soft_tissue_indications: [] } : {}) })} testPrefix={`${testPrefix}-stt`} />
@@ -128,7 +129,7 @@ export default function AugStep2Form({ value, onChange, testPrefix = 'p2aug' }: 
 
       <View style={s.block}>
         <View style={s.blockHead}>
-          <Ionicons name="hourglass-outline" size={16} color="#1565C0" />
+          <Ionicons name="hourglass-outline" size={16} color={THEME.colors.primary} />
           <Text style={s.blockTitle}>6. Healing Protocol</Text>
         </View>
         <AugDropdown options={HEALING_PROTOCOLS} selected={v.healing_protocol ? [v.healing_protocol] : []} onChange={(x) => set({ healing_protocol: x[0] || '' })} multi={false} testPrefix={`${testPrefix}-healing`} placeholder="Select healing period…" />
@@ -142,13 +143,13 @@ export default function AugStep2Form({ value, onChange, testPrefix = 'p2aug' }: 
 
 const s = StyleSheet.create({
   wrap: { marginTop: 10, gap: 10 },
-  block: { borderWidth: 1, borderColor: '#DCE6F0', borderRadius: 10, padding: 12, backgroundColor: '#FAFCFE' },
+  block: { borderWidth: 1, borderColor: THEME.colors.border, borderRadius: 10, padding: 12, backgroundColor: THEME.colors.surfaceSubtle },
   blockHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
-  blockTitle: { fontSize: 13.5, fontWeight: '800', color: '#1565C0', letterSpacing: 0.2 },
-  label: { fontSize: 12.5, fontWeight: '600', color: '#1565C0', marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: '#DDD', borderRadius: 8, padding: 10, fontSize: 13, backgroundColor: '#FFF', minHeight: 40 },
-  chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC' },
-  chipActive: { borderColor: '#1565C0', backgroundColor: '#1565C0' },
-  chipText: { fontSize: 12.5, color: '#666', fontWeight: '600' },
-  chipTextActive: { color: '#FFF' },
+  blockTitle: { fontSize: 13.5, fontWeight: '800', color: THEME.colors.primary, letterSpacing: 0.2 },
+  label: { fontSize: 12.5, fontWeight: '600', color: THEME.colors.primary, marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, padding: 10, fontSize: 13, backgroundColor: THEME.colors.surface, minHeight: 40 },
+  chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle },
+  chipActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primary },
+  chipText: { fontSize: 12.5, color: THEME.colors.textSecondary, fontWeight: '600' },
+  chipTextActive: { color: THEME.colors.textInverse },
 });

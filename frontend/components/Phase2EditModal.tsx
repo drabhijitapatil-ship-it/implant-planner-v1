@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Modal, TextInput, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -122,13 +123,13 @@ export default function Phase2EditModal({ visible, onClose, procedureId, request
               ) : null}
             </View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} data-testid="phase2-edit-modal-close">
-              <Ionicons name="close" size={22} color="#607D8B" />
+              <Ionicons name="close" size={22} color={THEME.colors.textMuted} />
             </TouchableOpacity>
           </View>
 
           {request?.note ? (
             <View style={s.noteBox}>
-              <Ionicons name="chatbubble-ellipses-outline" size={14} color="#6D4C41" />
+              <Ionicons name="chatbubble-ellipses-outline" size={14} color={THEME.colors.brown} />
               <Text style={s.noteText}>{request.note}</Text>
             </View>
           ) : null}
@@ -144,7 +145,7 @@ export default function Phase2EditModal({ visible, onClose, procedureId, request
                     onPress={() => setProsthesisType(opt)}
                     data-testid={`phase2-edit-prosthesis-${opt.replace(/\s+/g, '-').toLowerCase()}`}
                   >
-                    <Ionicons name={prosthesisType === opt ? 'radio-button-on' : 'radio-button-off'} size={18} color={prosthesisType === opt ? '#1565C0' : '#90A4AE'} />
+                    <Ionicons name={prosthesisType === opt ? 'radio-button-on' : 'radio-button-off'} size={18} color={prosthesisType === opt ? THEME.colors.primary : THEME.colors.iconMuted} />
                     <Text style={s.choiceText}>{opt}</Text>
                   </TouchableOpacity>
                 ))}
@@ -196,7 +197,7 @@ export default function Phase2EditModal({ visible, onClose, procedureId, request
               <Text style={s.btnCancelText}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={[s.btn, s.btnSave, saving && { opacity: 0.6 }]} onPress={save} disabled={saving || (!showProsthesisType && !showCuffs)} data-testid="phase2-edit-save-btn">
-              {saving ? <ActivityIndicator color="#FFF" /> : <Text style={s.btnSaveText}>Save &amp; Resolve</Text>}
+              {saving ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={s.btnSaveText}>Save &amp; Resolve</Text>}
             </TouchableOpacity>
           </View>
         </View>
@@ -207,26 +208,26 @@ export default function Phase2EditModal({ visible, onClose, procedureId, request
 
 const s = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(13,71,161,0.35)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, maxHeight: '90%' },
+  sheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, maxHeight: '90%' },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 8 },
-  title: { fontSize: 17, fontWeight: '800', color: '#0D47A1' },
-  sub: { fontSize: 12, color: '#607D8B', marginTop: 2 },
-  noteBox: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: '#FFFDE7', borderRadius: 10, padding: 10, marginBottom: 10, borderWidth: 1, borderColor: '#FFE082' },
-  noteText: { flex: 1, fontSize: 13, color: '#4E342E', fontStyle: 'italic', lineHeight: 18 },
-  label: { fontSize: 13, fontWeight: '700', color: '#1565C0', marginBottom: 8, letterSpacing: 0.2 },
-  choice: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: '#E0E7EE', marginBottom: 8 },
-  choiceActive: { borderColor: '#1565C0', backgroundColor: '#E3F2FD' },
-  choiceText: { flex: 1, fontSize: 13.5, fontWeight: '600', color: '#37474F' },
-  input: { borderWidth: 1.5, borderColor: '#D0DCE8', borderRadius: 10, padding: 12, fontSize: 14, backgroundColor: '#F8FAFC', minHeight: 60, textAlignVertical: 'top', marginTop: 4 },
+  title: { fontSize: 17, fontWeight: '800', color: THEME.colors.primaryDark },
+  sub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  noteBox: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: THEME.colors.goldLight, borderRadius: 10, padding: 10, marginBottom: 10, borderWidth: 1, borderColor: THEME.colors.goldBorder },
+  noteText: { flex: 1, fontSize: 13, color: THEME.colors.brown, fontStyle: 'italic', lineHeight: 18 },
+  label: { fontSize: 13, fontWeight: '700', color: THEME.colors.primary, marginBottom: 8, letterSpacing: 0.2 },
+  choice: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.border, marginBottom: 8 },
+  choiceActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  choiceText: { flex: 1, fontSize: 13.5, fontWeight: '600', color: THEME.colors.textBody },
+  input: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 12, fontSize: 14, backgroundColor: THEME.colors.surfaceSubtle, minHeight: 60, textAlignVertical: 'top', marginTop: 4 },
   cuffRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
-  cuffLabel: { flex: 1, fontSize: 13.5, fontWeight: '600', color: '#37474F' },
-  cuffInput: { width: 80, borderWidth: 1.5, borderColor: '#1565C0', borderRadius: 10, padding: 8, fontSize: 15, fontWeight: '700', textAlign: 'center', backgroundColor: '#FFF' },
-  cuffUnit: { fontSize: 12, fontWeight: '600', color: '#888' },
-  helper: { fontSize: 13, color: '#607D8B', fontStyle: 'italic', paddingVertical: 16, textAlign: 'center' },
+  cuffLabel: { flex: 1, fontSize: 13.5, fontWeight: '600', color: THEME.colors.textBody },
+  cuffInput: { width: 80, borderWidth: 1.5, borderColor: THEME.colors.primary, borderRadius: 10, padding: 8, fontSize: 15, fontWeight: '700', textAlign: 'center', backgroundColor: THEME.colors.surface },
+  cuffUnit: { fontSize: 12, fontWeight: '600', color: THEME.colors.textMuted },
+  helper: { fontSize: 13, color: THEME.colors.textMuted, fontStyle: 'italic', paddingVertical: 16, textAlign: 'center' },
   footer: { flexDirection: 'row', gap: 10, marginTop: 14 },
   btn: { flex: 1, paddingVertical: 12, borderRadius: 10, alignItems: 'center' },
-  btnCancel: { backgroundColor: '#ECEFF1' },
-  btnCancelText: { fontSize: 14, fontWeight: '700', color: '#546E7A' },
-  btnSave: { backgroundColor: '#1565C0' },
-  btnSaveText: { fontSize: 14, fontWeight: '700', color: '#FFF' },
+  btnCancel: { backgroundColor: THEME.colors.surfaceMuted },
+  btnCancelText: { fontSize: 14, fontWeight: '700', color: THEME.colors.textSecondary },
+  btnSave: { backgroundColor: THEME.colors.primary },
+  btnSaveText: { fontSize: 14, fontWeight: '700', color: THEME.colors.textInverse },
 });

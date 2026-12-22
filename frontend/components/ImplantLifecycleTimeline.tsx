@@ -7,6 +7,7 @@
  * Consumed by /procedures/[id].tsx. Auto-hidden when no survival review
  * has been submitted (nothing new to show beyond the standard timeline).
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -36,11 +37,11 @@ type Position = {
 };
 
 const KIND_META: Record<LifecycleEvent['kind'], { icon: any; color: string; bg: string }> = {
-  placed:   { icon: 'flag',              color: '#1565C0', bg: '#E3F2FD' },
-  failed:   { icon: 'alert-circle',      color: '#C62828', bg: '#FFEBEE' },
-  replaced: { icon: 'refresh-circle',    color: '#EF6C00', bg: '#FFF3E0' },
-  healed:   { icon: 'medkit',            color: '#2E7D32', bg: '#E8F5E9' },
-  loaded:   { icon: 'checkmark-done-circle', color: '#00695C', bg: '#E0F2F1' },
+  placed:   { icon: 'flag',              color: THEME.colors.primary, bg: THEME.colors.primaryLight },
+  failed:   { icon: 'alert-circle',      color: THEME.colors.danger, bg: THEME.colors.dangerLight },
+  replaced: { icon: 'refresh-circle',    color: THEME.colors.warning, bg: THEME.colors.warningLight },
+  healed:   { icon: 'medkit',            color: THEME.colors.success, bg: THEME.colors.successLight },
+  loaded:   { icon: 'checkmark-done-circle', color: THEME.colors.teal, bg: THEME.colors.tealLight },
 };
 
 function fmtDate(d?: string | null) {
@@ -56,10 +57,10 @@ function fmtDate(d?: string | null) {
 
 function statusPillStyle(status: string) {
   switch (status) {
-    case 'Active':   return { bg: '#E8F5E9', color: '#2E7D32', label: 'Active' };
-    case 'Failed':   return { bg: '#FFEBEE', color: '#C62828', label: 'Failed' };
-    case 'Replaced': return { bg: '#FFF3E0', color: '#EF6C00', label: 'Replaced' };
-    default:         return { bg: '#ECEFF1', color: '#546E7A', label: status };
+    case 'Active':   return { bg: THEME.colors.successLight, color: THEME.colors.success, label: 'Active' };
+    case 'Failed':   return { bg: THEME.colors.dangerLight, color: THEME.colors.danger, label: 'Failed' };
+    case 'Replaced': return { bg: THEME.colors.warningLight, color: THEME.colors.warning, label: 'Replaced' };
+    default:         return { bg: THEME.colors.surfaceMuted, color: THEME.colors.textSecondary, label: status };
   }
 }
 
@@ -85,7 +86,7 @@ export function ImplantLifecycleTimeline({ procedureId }: { procedureId: string 
     return () => { alive = false; };
   }, [procedureId]);
 
-  if (loading) return <ActivityIndicator size="small" color="#1565C0" style={{ marginTop: 12 }} />;
+  if (loading) return <ActivityIndicator size="small" color={THEME.colors.primary} style={{ marginTop: 12 }} />;
   if (!reviewSubmitted || positions.length === 0) return null;
   // Hide if every position is still Active with only a Placed event (nothing more to show than the standard timeline)
   const hasRevisions = positions.some(p => p.events.some(e => e.kind !== 'placed' && e.kind !== 'healed' && e.kind !== 'loaded'));
@@ -94,7 +95,7 @@ export function ImplantLifecycleTimeline({ procedureId }: { procedureId: string 
   return (
     <View style={styles.container} data-testid="implant-lifecycle-timeline" testID="implant-lifecycle-timeline">
       <View style={styles.header}>
-        <Ionicons name="git-network-outline" size={18} color="#0D47A1" />
+        <Ionicons name="git-network-outline" size={18} color={THEME.colors.primaryDark} />
         <Text style={styles.title}>Implant Lifecycle</Text>
       </View>
       <Text style={styles.subtitle}>Full revision history for each tooth position</Text>
@@ -157,29 +158,29 @@ export function ImplantLifecycleTimeline({ procedureId }: { procedureId: string 
 }
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: '#FFF', borderRadius: 12, padding: 16, marginTop: 12, marginBottom: 12, borderWidth: 1, borderColor: '#E0E6EF' },
+  container: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 16, marginTop: 12, marginBottom: 12, borderWidth: 1, borderColor: THEME.colors.border },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 15, fontWeight: '800', color: '#0D47A1' },
-  subtitle: { fontSize: 12, color: '#546E7A', marginTop: 4, marginBottom: 12 },
-  positionCard: { borderWidth: 1, borderColor: '#E0E6EF', borderRadius: 10, padding: 12, marginTop: 10, backgroundColor: '#FAFBFD' },
+  title: { fontSize: 15, fontWeight: '800', color: THEME.colors.primaryDark },
+  subtitle: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 4, marginBottom: 12 },
+  positionCard: { borderWidth: 1, borderColor: THEME.colors.border, borderRadius: 10, padding: 12, marginTop: 10, backgroundColor: THEME.colors.surfaceSubtle },
   positionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-  toothBadge: { width: 36, height: 36, borderRadius: 8, backgroundColor: '#1565C0', alignItems: 'center', justifyContent: 'center' },
-  toothBadgeText: { color: '#FFF', fontWeight: '800', fontSize: 13 },
-  positionTitle: { fontSize: 14, fontWeight: '800', color: '#1A237E' },
-  positionSub: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  toothBadge: { width: 36, height: 36, borderRadius: 8, backgroundColor: THEME.colors.primary, alignItems: 'center', justifyContent: 'center' },
+  toothBadgeText: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 13 },
+  positionTitle: { fontSize: 14, fontWeight: '800', color: THEME.colors.primaryDark },
+  positionSub: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
   statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   statusPillText: { fontSize: 11, fontWeight: '800' },
   eventList: { marginTop: 4 },
   eventRow: { flexDirection: 'row', gap: 10 },
   eventGutter: { alignItems: 'center', width: 22 },
   eventDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  eventLine: { width: 2, flex: 1, backgroundColor: '#CFD8DC', marginTop: 2, marginBottom: 2 },
+  eventLine: { width: 2, flex: 1, backgroundColor: THEME.colors.borderStrong, marginTop: 2, marginBottom: 2 },
   eventBody: { flex: 1, paddingBottom: 12 },
   eventLabel: { fontSize: 13, fontWeight: '700' },
-  eventDate: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  eventReason: { fontSize: 12, color: '#546E7A', marginTop: 4, fontStyle: 'italic' },
+  eventDate: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
+  eventReason: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 4, fontStyle: 'italic' },
   eventMeta: { flexDirection: 'row', gap: 6, marginTop: 6, flexWrap: 'wrap' },
-  metaChip: { fontSize: 11, color: '#37474F', backgroundColor: '#ECEFF1', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, fontWeight: '600' },
+  metaChip: { fontSize: 11, color: THEME.colors.textBody, backgroundColor: THEME.colors.surfaceMuted, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, fontWeight: '600' },
 });
 
 export default ImplantLifecycleTimeline;

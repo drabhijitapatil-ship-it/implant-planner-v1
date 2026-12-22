@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, {
   useState,
   useEffect,
@@ -184,13 +185,13 @@ function MultiSelectDropdown({
     <View style={styles.fieldContainer}>
       <Text style={styles.label}>
         {label}
-        {required && <Text style={{ color: "#DC3545" }}> *</Text>}
+        {required && <Text style={{ color: THEME.colors.danger }}> *</Text>}
       </Text>
       <TouchableOpacity accessibilityRole="button" style={styles.dropdown} onPress={() => setOpen(!open)}>
         <Text
           style={[
             styles.dropdownText,
-            values.length === 0 && { color: "#999" },
+            values.length === 0 && { color: THEME.colors.textMuted },
           ]}
           numberOfLines={2}
         >
@@ -201,7 +202,7 @@ function MultiSelectDropdown({
         <Ionicons
           name={open ? "chevron-up" : "chevron-down"}
           size={18}
-          color="#666"
+          color={THEME.colors.textSecondary}
         />
       </TouchableOpacity>
       {open && (
@@ -221,7 +222,7 @@ function MultiSelectDropdown({
                 <Ionicons
                   name={values.includes(opt) ? "checkbox" : "square-outline"}
                   size={20}
-                  color={values.includes(opt) ? "#1A73E8" : "#999"}
+                  color={values.includes(opt) ? THEME.colors.primary : THEME.colors.textMuted}
                 />
                 <Text
                   style={[
@@ -270,7 +271,7 @@ function Dropdown({
     <View style={styles.fieldContainer}>
       <Text style={styles.label}>
         {label}
-        {required && <Text style={{ color: "#DC3545" }}> *</Text>}
+        {required && <Text style={{ color: THEME.colors.danger }}> *</Text>}
       </Text>
       <TouchableOpacity accessibilityRole="button"
         style={styles.dropdown}
@@ -281,13 +282,13 @@ function Dropdown({
         // @ts-ignore RN-Web mapping
         data-testid={triggerTestId}
       >
-        <Text style={[styles.dropdownText, !value && { color: "#999" }]}>
+        <Text style={[styles.dropdownText, !value && { color: THEME.colors.textMuted }]}>
           {value || placeholder || `Select ${label}`}
         </Text>
         <Ionicons
           name={open ? "chevron-up" : "chevron-down"}
           size={18}
-          color="#666"
+          color={THEME.colors.textSecondary}
         />
       </TouchableOpacity>
       {open && (
@@ -414,29 +415,29 @@ function CalendarPicker({
     <View style={styles.fieldContainer}>
       <Text style={styles.label}>
         {label}
-        {required && <Text style={{ color: "#DC3545" }}> *</Text>}
+        {required && <Text style={{ color: THEME.colors.danger }}> *</Text>}
       </Text>
       <TouchableOpacity accessibilityRole="button"
         style={styles.dropdown}
         onPress={() => setOpen(!open)}
         data-testid="calendar-trigger"
       >
-        <Text style={[styles.dropdownText, !value && { color: "#999" }]}>
+        <Text style={[styles.dropdownText, !value && { color: THEME.colors.textMuted }]}>
           {value || "Select Date"}
         </Text>
-        <Ionicons name="calendar-outline" size={18} color="#666" />
+        <Ionicons name="calendar-outline" size={18} color={THEME.colors.textSecondary} />
       </TouchableOpacity>
       {open && (
         <View style={calStyles.container}>
           <View style={calStyles.header}>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={prevMonth} style={calStyles.navBtn}>
-              <Ionicons name="chevron-back" size={20} color="#1A73E8" />
+              <Ionicons name="chevron-back" size={20} color={THEME.colors.primary} />
             </TouchableOpacity>
             <Text style={calStyles.monthYear}>
               {monthNames[viewMonth]} {viewYear}
             </Text>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open" onPress={nextMonth} style={calStyles.navBtn}>
-              <Ionicons name="chevron-forward" size={20} color="#1A73E8" />
+              <Ionicons name="chevron-forward" size={20} color={THEME.colors.primary} />
             </TouchableOpacity>
           </View>
           <View style={calStyles.dayNamesRow}>
@@ -495,10 +496,10 @@ const calStyles = StyleSheet.create({
   // below the last week of days.
   container: {
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
     marginTop: 4,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     paddingHorizontal: 8,
     paddingTop: 10,
     paddingBottom: 6,
@@ -510,14 +511,14 @@ const calStyles = StyleSheet.create({
     marginBottom: 8,
   },
   navBtn: { padding: 6 },
-  monthYear: { fontSize: 15, fontWeight: "700", color: "#1A1A2E" },
+  monthYear: { fontSize: 15, fontWeight: "700", color: THEME.colors.text },
   dayNamesRow: { flexDirection: "row", marginBottom: 2 },
   dayName: {
     flex: 1,
     textAlign: "center",
     fontSize: 12,
     fontWeight: "600",
-    color: "#999",
+    color: THEME.colors.textMuted,
   },
   grid: { flexDirection: "row", flexWrap: "wrap" },
   // iter-241: hard-set cell to a square 38×38 (overrides the aspect-ratio
@@ -538,15 +539,15 @@ const calStyles = StyleSheet.create({
   },
   cellText: {
     fontSize: 14,
-    color: "#333",
+    color: THEME.colors.text,
     textAlign: "center",
     lineHeight: 30,
   },
-  cellDisabled: { color: "#CCC" },
-  cellSelected: { backgroundColor: "#1A73E8" },
-  cellSelectedText: { color: "#FFF", fontWeight: "700" },
-  cellToday: { borderWidth: 1.5, borderColor: "#1A73E8" },
-  cellTodayText: { color: "#1A73E8", fontWeight: "600" },
+  cellDisabled: { color: THEME.colors.textMuted },
+  cellSelected: { backgroundColor: THEME.colors.primary },
+  cellSelectedText: { color: THEME.colors.textInverse, fontWeight: "700" },
+  cellToday: { borderWidth: 1.5, borderColor: THEME.colors.primary },
+  cellTodayText: { color: THEME.colors.primary, fontWeight: "600" },
 });
 
 // ─── Main Component ────────────────────────────────────
@@ -562,7 +563,7 @@ export function ErrorBoundary({
   retry: () => Promise<void>;
 }) {
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#FFF" }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: THEME.colors.surface }} edges={["top"]}>
       <View
         style={{
           flex: 1,
@@ -572,12 +573,12 @@ export function ErrorBoundary({
         }}
         testID="new-procedure-error-boundary"
       >
-        <Ionicons name="warning" size={40} color="#E53935" />
+        <Ionicons name="warning" size={40} color={THEME.colors.danger} />
         <Text
           style={{
             fontSize: 16,
             fontWeight: "700",
-            color: "#37474F",
+            color: THEME.colors.textBody,
             marginTop: 12,
             textAlign: "center",
           }}
@@ -587,7 +588,7 @@ export function ErrorBoundary({
         <Text
           style={{
             fontSize: 13,
-            color: "#546E7A",
+            color: THEME.colors.textSecondary,
             marginTop: 8,
             textAlign: "center",
           }}
@@ -599,7 +600,7 @@ export function ErrorBoundary({
           selectable
           style={{
             fontSize: 12,
-            color: "#78909C",
+            color: THEME.colors.textMuted,
             marginTop: 10,
             textAlign: "center",
           }}
@@ -610,21 +611,21 @@ export function ErrorBoundary({
           onPress={() => retry()}
           style={{
             marginTop: 20,
-            backgroundColor: "#1565C0",
+            backgroundColor: THEME.colors.primary,
             paddingHorizontal: 24,
             paddingVertical: 12,
             borderRadius: 8,
           }}
           testID="new-procedure-retry-btn"
         >
-          <Text style={{ color: "#FFF", fontWeight: "700" }}>Try Again</Text>
+          <Text style={{ color: THEME.colors.textInverse, fontWeight: "700" }}>Try Again</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button"
           onPress={() => globalRouter.replace("/(tabs)/dashboard")}
           style={{ marginTop: 10, paddingHorizontal: 24, paddingVertical: 10 }}
           testID="new-procedure-error-dashboard-btn"
         >
-          <Text style={{ color: "#546E7A", fontWeight: "600" }}>
+          <Text style={{ color: THEME.colors.textSecondary, fontWeight: "600" }}>
             Go to Dashboard
           </Text>
         </TouchableOpacity>
@@ -2119,7 +2120,7 @@ export default function NewProcedureScreen() {
             value={formData.medical_assessment[f.id] || ""}
             onChangeText={(t) => updateMedical(f.id, t)}
             placeholder={f.placeholder}
-            placeholderTextColor="#90A4AE"
+            placeholderTextColor={THEME.colors.placeholder}
             keyboardType="decimal-pad"
             inputMode="decimal"
             testID={`haematology-input-${f.id}-${testidSuffix}`}
@@ -2998,7 +2999,7 @@ export default function NewProcedureScreen() {
   if (step === "implants" && createdProcedureId) {
     return (
       <SafeAreaView
-        style={{ flex: 1, backgroundColor: "#F5F7FA" }}
+        style={{ flex: 1, backgroundColor: THEME.colors.background }}
         data-testid="step2-implant-selection-view"
       >
         <View style={styles.stepHeader}>
@@ -3015,7 +3016,7 @@ export default function NewProcedureScreen() {
               marginLeft: "auto",
               flexDirection: "row",
               alignItems: "center",
-              backgroundColor: "#FFEBEE",
+              backgroundColor: THEME.colors.dangerLight,
               borderRadius: 8,
               paddingHorizontal: 10,
               paddingVertical: 6,
@@ -3050,8 +3051,8 @@ export default function NewProcedureScreen() {
             }}
             data-testid="delete-draft-btn"
           >
-            <Ionicons name="trash-outline" size={16} color="#D32F2F" />
-            <Text style={{ fontSize: 12, fontWeight: "600", color: "#D32F2F" }}>
+            <Ionicons name="trash-outline" size={16} color={THEME.colors.danger} />
+            <Text style={{ fontSize: 12, fontWeight: "600", color: THEME.colors.danger }}>
               Delete
             </Text>
           </TouchableOpacity>
@@ -3114,20 +3115,20 @@ export default function NewProcedureScreen() {
                   paddingHorizontal: 28,
                   paddingVertical: 12,
                   borderRadius: 999,
-                  backgroundColor: "#E8F5E9",
+                  backgroundColor: THEME.colors.successLight,
                   borderWidth: 1.5,
-                  borderColor: "#43A047",
+                  borderColor: THEME.colors.success,
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 8,
                 }}
               >
-                <Ionicons name="checkmark-circle" size={20} color="#1B5E20" />
+                <Ionicons name="checkmark-circle" size={20} color={THEME.colors.successDark} />
                 <Text
                   style={{
                     fontSize: 15,
                     fontWeight: "800",
-                    color: "#1B5E20",
+                    color: THEME.colors.successDark,
                     letterSpacing: 0.5,
                   }}
                 >
@@ -3143,7 +3144,7 @@ export default function NewProcedureScreen() {
               >
                 <Text
                   style={{
-                    color: "#1565C0",
+                    color: THEME.colors.primary,
                     fontWeight: "600",
                     fontSize: 14,
                     textDecorationLine: "underline",
@@ -3159,7 +3160,7 @@ export default function NewProcedureScreen() {
                 style={[
                   styles.submitBtn,
                   !isPlanComplete && {
-                    backgroundColor: "#B0BEC5",
+                    backgroundColor: THEME.colors.iconMuted,
                     opacity: 0.5,
                   },
                 ]}
@@ -3265,7 +3266,7 @@ export default function NewProcedureScreen() {
                 <Ionicons
                   name={isPlanComplete ? "checkmark-circle" : "lock-closed"}
                   size={20}
-                  color="#FFF"
+                  color={THEME.colors.textInverse}
                 />
                 <Text style={styles.submitBtnText}>
                   {user?.role === "implant_incharge"
@@ -3277,7 +3278,7 @@ export default function NewProcedureScreen() {
                 <Text
                   style={{
                     fontSize: 12,
-                    color: "#D32F2F",
+                    color: THEME.colors.danger,
                     textAlign: "center",
                     marginTop: 8,
                     fontWeight: "600",
@@ -3316,13 +3317,13 @@ export default function NewProcedureScreen() {
             style={{
               width: 150,
               fontSize: 12,
-              color: "#78909C",
+              color: THEME.colors.textMuted,
               fontWeight: "600",
             }}
           >
             {label}
           </Text>
-          <Text style={{ flex: 1, fontSize: 13, color: "#263238" }}>
+          <Text style={{ flex: 1, fontSize: 13, color: THEME.colors.text }}>
             {String(value)}
           </Text>
         </View>
@@ -3331,19 +3332,19 @@ export default function NewProcedureScreen() {
     const section = (title: string, children: React.ReactNode) => (
       <View
         style={{
-          backgroundColor: "#FFF",
+          backgroundColor: THEME.colors.surface,
           borderRadius: 10,
           padding: 14,
           marginBottom: 12,
           borderWidth: 1,
-          borderColor: "#E0E0E0",
+          borderColor: THEME.colors.border,
         }}
       >
         <Text
           style={{
             fontSize: 14,
             fontWeight: "700",
-            color: "#1565C0",
+            color: THEME.colors.primary,
             marginBottom: 8,
           }}
         >
@@ -3391,7 +3392,7 @@ export default function NewProcedureScreen() {
 
     return (
       <SafeAreaView
-        style={{ flex: 1, backgroundColor: "#F5F7FA" }}
+        style={{ flex: 1, backgroundColor: THEME.colors.background }}
         data-testid="step-review-view"
       >
         <View style={styles.stepHeader}>
@@ -3407,13 +3408,13 @@ export default function NewProcedureScreen() {
         >
           <View
             style={{
-              backgroundColor: "#E3F2FD",
+              backgroundColor: THEME.colors.primaryLight,
               borderRadius: 8,
               padding: 10,
               marginBottom: 14,
             }}
           >
-            <Text style={{ fontSize: 12, color: "#0D47A1" }}>
+            <Text style={{ fontSize: 12, color: THEME.colors.primaryDark }}>
               {isInchargeSelfApproving
                 ? "Submitting will auto-approve Phase 1 for both Supervisor and Implant In-Charge — check everything below before confirming."
                 : "Your Phase 1 approval is auto-recorded on submit. Check everything below before confirming."}
@@ -3493,7 +3494,7 @@ export default function NewProcedureScreen() {
           {section(
             "Implant Plan",
             reviewPlan.length === 0 ? (
-              <Text style={{ fontSize: 13, color: "#999" }}>
+              <Text style={{ fontSize: 13, color: THEME.colors.textMuted }}>
                 No implants added yet.
               </Text>
             ) : (
@@ -3505,7 +3506,7 @@ export default function NewProcedureScreen() {
                       flexDirection: "row",
                       paddingVertical: 4,
                       borderBottomWidth: idx < reviewPlan.length - 1 ? 1 : 0,
-                      borderBottomColor: "#F0F0F0",
+                      borderBottomColor: THEME.colors.borderLight,
                     }}
                   >
                     <Text
@@ -3513,12 +3514,12 @@ export default function NewProcedureScreen() {
                         width: 60,
                         fontSize: 13,
                         fontWeight: "700",
-                        color: "#1565C0",
+                        color: THEME.colors.primary,
                       }}
                     >
                       #{p.position}
                     </Text>
-                    <Text style={{ flex: 1, fontSize: 13, color: "#263238" }}>
+                    <Text style={{ flex: 1, fontSize: 13, color: THEME.colors.text }}>
                       {p.brand} {p.system} — {p.diameter}×{p.length}mm
                     </Text>
                   </View>
@@ -3537,10 +3538,10 @@ export default function NewProcedureScreen() {
             data-testid="confirm-review-submit-btn"
           >
             {loading ? (
-              <ActivityIndicator color="#FFF" />
+              <ActivityIndicator color={THEME.colors.textInverse} />
             ) : (
               <>
-                <Ionicons name="checkmark-circle" size={20} color="#FFF" />
+                <Ionicons name="checkmark-circle" size={20} color={THEME.colors.textInverse} />
                 <Text style={styles.submitBtnText}>
                   {isInchargeSelfApproving
                     ? "Confirm & Mark Done"
@@ -3923,7 +3924,7 @@ export default function NewProcedureScreen() {
   // "Rendered fewer hooks than expected" → blank white screen.
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#F0F4F8" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: THEME.colors.background }}>
       <ScrollView
         ref={scrollRef}
         style={styles.container}
@@ -4074,7 +4075,7 @@ export default function NewProcedureScreen() {
                         <Ionicons
                           name="checkmark-circle"
                           size={12}
-                          color={active ? "#FFF" : "#2E7D32"}
+                          color={active ? THEME.colors.textInverse : THEME.colors.success}
                           style={{ marginRight: 3 }}
                         />
                       ) : (
@@ -4115,7 +4116,7 @@ export default function NewProcedureScreen() {
           <Text accessibilityRole="header" style={styles.sectionTitle}>Patient Information</Text>
           <View style={styles.fieldContainer}>
             <Text style={styles.label}>
-              Patient Name <Text style={{ color: "#DC3545" }}>*</Text>
+              Patient Name <Text style={{ color: THEME.colors.danger }}>*</Text>
             </Text>
             <TextInput accessibilityLabel="Patient Name"
               style={styles.input}
@@ -4141,7 +4142,7 @@ export default function NewProcedureScreen() {
           <View style={{ flexDirection: "row", gap: 10 }}>
             <View style={[styles.fieldContainer, { flex: 1 }]}>
               <Text style={styles.label}>
-                Age (years) <Text style={{ color: "#DC3545" }}>*</Text>
+                Age (years) <Text style={{ color: THEME.colors.danger }}>*</Text>
               </Text>
               <TextInput accessibilityLabel="Age (years)"
                 style={styles.input}
@@ -4157,7 +4158,7 @@ export default function NewProcedureScreen() {
             </View>
             <View style={[styles.fieldContainer, { flex: 1 }]}>
               <Text style={styles.label}>
-                Sex <Text style={{ color: "#DC3545" }}>*</Text>
+                Sex <Text style={{ color: THEME.colors.danger }}>*</Text>
               </Text>
               <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
                 {["Male", "Female"].map((opt) => (
@@ -4170,7 +4171,7 @@ export default function NewProcedureScreen() {
                         alignItems: "center",
                         paddingVertical: 10,
                         backgroundColor:
-                          formData.sex === opt ? "#1A73E8" : "#FFF",
+                          formData.sex === opt ? THEME.colors.primary : THEME.colors.surface,
                       },
                     ]}
                     onPress={() => updateForm("sex", opt)}
@@ -4178,7 +4179,7 @@ export default function NewProcedureScreen() {
                   >
                     <Text
                       style={{
-                        color: formData.sex === opt ? "#FFF" : "#333",
+                        color: formData.sex === opt ? THEME.colors.textInverse : THEME.colors.text,
                         fontWeight: formData.sex === opt ? "700" : "400",
                         fontSize: 13,
                       }}
@@ -4192,7 +4193,7 @@ export default function NewProcedureScreen() {
           </View>
           <View style={styles.fieldContainer}>
             <Text style={styles.label}>
-              Profession <Text style={{ color: "#DC3545" }}>*</Text>
+              Profession <Text style={{ color: THEME.colors.danger }}>*</Text>
             </Text>
             <TextInput accessibilityLabel="Profession"
               style={styles.input}
@@ -4204,7 +4205,7 @@ export default function NewProcedureScreen() {
           </View>
           <View style={styles.fieldContainer}>
             <Text style={styles.label}>
-              Mobile Number <Text style={{ color: "#DC3545" }}>*</Text>
+              Mobile Number <Text style={{ color: THEME.colors.danger }}>*</Text>
             </Text>
             <TextInput accessibilityLabel="Mobile Number"
               style={styles.input}
@@ -4232,7 +4233,7 @@ export default function NewProcedureScreen() {
           </View>
           <View style={styles.fieldContainer}>
             <Text style={styles.label}>
-              Registration Number <Text style={{ color: "#DC3545" }}>*</Text>
+              Registration Number <Text style={{ color: THEME.colors.danger }}>*</Text>
             </Text>
             <TextInput accessibilityLabel="Registration Number"
               style={styles.input}
@@ -4255,7 +4256,7 @@ export default function NewProcedureScreen() {
             <View style={styles.fieldContainer}>
               <Text style={styles.label}>Name of Postgraduate Student</Text>
               <TextInput accessibilityLabel="Name of Postgraduate Student"
-                style={[styles.input, { backgroundColor: "#F0F0F0" }]}
+                style={[styles.input, { backgroundColor: THEME.colors.surfaceMuted }]}
                 value={formData.student_name}
                 editable={false}
               />
@@ -4268,7 +4269,7 @@ export default function NewProcedureScreen() {
           <Text accessibilityRole="header" style={styles.sectionTitle}>Chief Complaint</Text>
           <View style={styles.fieldContainer}>
             <Text style={styles.label}>
-              Chief Complaint <Text style={{ color: "#DC3545" }}>*</Text>
+              Chief Complaint <Text style={{ color: THEME.colors.danger }}>*</Text>
             </Text>
             <TextInput accessibilityLabel="Chief Complaint"
               style={[
@@ -4289,7 +4290,7 @@ export default function NewProcedureScreen() {
             <Text
               style={{
                 fontSize: 12,
-                color: "#999",
+                color: THEME.colors.textMuted,
                 marginTop: 4,
                 textAlign: "right",
               }}
@@ -4311,7 +4312,7 @@ export default function NewProcedureScreen() {
               <View style={styles.fieldContainer}>
                 <Text style={styles.label}>
                   Supervising Faculty{" "}
-                  <Text style={{ color: "#DC3545" }}>*</Text>
+                  <Text style={{ color: THEME.colors.danger }}>*</Text>
                 </Text>
                 <TouchableOpacity accessibilityRole="button"
                   style={styles.dropdown}
@@ -4320,7 +4321,7 @@ export default function NewProcedureScreen() {
                   <Text
                     style={[
                       styles.dropdownText,
-                      !formData.supervisor_name && { color: "#999" },
+                      !formData.supervisor_name && { color: THEME.colors.textMuted },
                     ]}
                   >
                     {formData.supervisor_name || "Select Supervisor"}
@@ -4328,7 +4329,7 @@ export default function NewProcedureScreen() {
                   <Ionicons
                     name={showSupervisorPicker ? "chevron-up" : "chevron-down"}
                     size={18}
-                    color="#666"
+                    color={THEME.colors.textSecondary}
                   />
                 </TouchableOpacity>
                 {showSupervisorPicker && (
@@ -4337,7 +4338,7 @@ export default function NewProcedureScreen() {
                     nestedScrollEnabled={true}
                   >
                     {supervisors.length === 0 && (
-                      <Text style={{ padding: 12, fontSize: 13, color: "#78909C" }}>
+                      <Text style={{ padding: 12, fontSize: 13, color: THEME.colors.textMuted }}>
                         No supervisors found for your department. Please ask your Implant In-Charge or admin to add one.
                       </Text>
                     )}
@@ -4360,7 +4361,7 @@ export default function NewProcedureScreen() {
             )}
             <View style={styles.fieldContainer}>
               <Text style={styles.label}>
-                Implant In-Charge <Text style={{ color: "#DC3545" }}>*</Text>
+                Implant In-Charge <Text style={{ color: THEME.colors.danger }}>*</Text>
               </Text>
               <TouchableOpacity accessibilityRole="button"
                 style={styles.dropdown}
@@ -4369,7 +4370,7 @@ export default function NewProcedureScreen() {
                 <Text
                   style={[
                     styles.dropdownText,
-                    !formData.implant_incharge_name && { color: "#999" },
+                    !formData.implant_incharge_name && { color: THEME.colors.textMuted },
                   ]}
                 >
                   {formData.implant_incharge_name || "Select Implant In-Charge"}
@@ -4377,7 +4378,7 @@ export default function NewProcedureScreen() {
                 <Ionicons
                   name={showInchargePicker ? "chevron-up" : "chevron-down"}
                   size={18}
-                  color="#666"
+                  color={THEME.colors.textSecondary}
                 />
               </TouchableOpacity>
               {showInchargePicker && (
@@ -4386,7 +4387,7 @@ export default function NewProcedureScreen() {
                   nestedScrollEnabled={true}
                 >
                   {incharges.length === 0 && (
-                    <Text style={{ padding: 12, fontSize: 13, color: "#78909C" }}>
+                    <Text style={{ padding: 12, fontSize: 13, color: THEME.colors.textMuted }}>
                       No Implant In-Charges found for your department. Please ask your Implant In-Charge or admin to add one.
                     </Text>
                   )}
@@ -4414,7 +4415,7 @@ export default function NewProcedureScreen() {
           <Text accessibilityRole="header" style={styles.sectionTitle}>Payment Details</Text>
           <View style={styles.fieldContainer}>
             <Text style={styles.label}>
-              Receipt Number <Text style={{ color: "#DC3545" }}>*</Text>
+              Receipt Number <Text style={{ color: THEME.colors.danger }}>*</Text>
             </Text>
             <TextInput accessibilityLabel="Receipt Number"
               style={styles.input}
@@ -4425,7 +4426,7 @@ export default function NewProcedureScreen() {
           </View>
           <View style={styles.fieldContainer}>
             <Text style={styles.label}>
-              Amount Paid <Text style={{ color: "#DC3545" }}>*</Text>
+              Amount Paid <Text style={{ color: THEME.colors.danger }}>*</Text>
             </Text>
             <TextInput accessibilityLabel="Amount Paid"
               style={styles.input}
@@ -4524,8 +4525,8 @@ export default function NewProcedureScreen() {
             style={[
               styles.section,
               {
-                backgroundColor: "#F1F8F2",
-                borderColor: "#A5D6A7",
+                backgroundColor: THEME.colors.background,
+                borderColor: THEME.colors.successBorder,
                 borderWidth: 1,
               },
             ]}
@@ -4540,17 +4541,17 @@ export default function NewProcedureScreen() {
                   width: 42,
                   height: 42,
                   borderRadius: 21,
-                  backgroundColor: "#1B5E20",
+                  backgroundColor: THEME.colors.successDark,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Ionicons name="checkmark-done" size={21} color="#FFF" />
+                <Ionicons name="checkmark-done" size={21} color={THEME.colors.textInverse} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text
                   style={{
-                    color: "#1B5E20",
+                    color: THEME.colors.successDark,
                     fontWeight: "800",
                     fontSize: 14.5,
                   }}
@@ -4559,7 +4560,7 @@ export default function NewProcedureScreen() {
                 </Text>
                 <Text
                   style={{
-                    color: "#33691E",
+                    color: THEME.colors.success,
                     fontSize: 12.5,
                     marginTop: 3,
                     lineHeight: 18,
@@ -4580,7 +4581,7 @@ export default function NewProcedureScreen() {
           >
             <Text accessibilityRole="header" style={styles.sectionTitle}>
               Is Bone Augmentation Required Before Implant Placement?{" "}
-              <Text style={{ color: "#DC3545" }}>*</Text>
+              <Text style={{ color: THEME.colors.danger }}>*</Text>
             </Text>
             <View style={styles.chipRow}>
               {["Yes", "No"].map((o) => (
@@ -4609,10 +4610,10 @@ export default function NewProcedureScreen() {
               <View
                 style={[
                   styles.riskBadge,
-                  { backgroundColor: "#EFEBE9", marginTop: 10 },
+                  { backgroundColor: THEME.colors.surfaceMuted, marginTop: 10 },
                 ]}
               >
-                <Text style={{ color: "#5D4037", fontSize: 12.5 }}>
+                <Text style={{ color: THEME.colors.brown, fontSize: 12.5 }}>
                   Bone grafting will be completed and reviewed first. The
                   implant-specific sections (Procedure Type, CBCT, Implant
                   Selection…) are deferred until the graft heals and is approved
@@ -4651,12 +4652,12 @@ export default function NewProcedureScreen() {
                       <View
                         style={[
                           styles.riskBadge,
-                          { backgroundColor: "#FFF3E0" },
+                          { backgroundColor: THEME.colors.warningLight },
                         ]}
                       >
                         <Text
                           style={{
-                            color: "#E65100",
+                            color: THEME.colors.warning,
                             fontWeight: "600",
                             fontSize: 13,
                           }}
@@ -4692,8 +4693,8 @@ export default function NewProcedureScreen() {
                         : PROCEDURE_TIME_SLOTS.filter((sl) => sl.days.includes(dayName));
                   if (availableSlots.length === 0) {
                     return (
-                      <View style={[styles.riskBadge, { backgroundColor: "#FFF3E0" }]}>
-                        <Text style={{ color: "#E65100", fontWeight: "600", fontSize: 13 }}>
+                      <View style={[styles.riskBadge, { backgroundColor: THEME.colors.warningLight }]}>
+                        <Text style={{ color: THEME.colors.warning, fontWeight: "600", fontSize: 13 }}>
                           No procedure slots are configured for this day.
                         </Text>
                       </View>
@@ -4702,7 +4703,7 @@ export default function NewProcedureScreen() {
                   return (
                     <View style={styles.fieldContainer}>
                       <Text style={styles.label}>
-                        Time Slot <Text style={{ color: "#DC3545" }}>*</Text>
+                        Time Slot <Text style={{ color: THEME.colors.danger }}>*</Text>
                       </Text>
                       <View style={styles.chipRow}>
                         {availableSlots.map((slot) => {
@@ -4739,7 +4740,7 @@ export default function NewProcedureScreen() {
                                   <Ionicons
                                     name="lock-closed"
                                     size={12}
-                                    color="#999"
+                                    color={THEME.colors.textMuted}
                                     style={{ marginLeft: 4 }}
                                   />
                                 )}
@@ -4785,10 +4786,10 @@ export default function NewProcedureScreen() {
                 data-testid="aug-create-case-btn"
               >
                 {submittingAug ? (
-                  <ActivityIndicator color="#FFF" />
+                  <ActivityIndicator color={THEME.colors.textInverse} />
                 ) : (
                   <>
-                    <Ionicons name="bandage" size={18} color="#FFF" />
+                    <Ionicons name="bandage" size={18} color={THEME.colors.textInverse} />
                     <Text style={styles.submitBtnText}>
                       Create Case — Pre-Implant Augmentation
                     </Text>
@@ -4832,12 +4833,12 @@ export default function NewProcedureScreen() {
                       <View
                         style={[
                           styles.riskBadge,
-                          { backgroundColor: "#FFF3E0" },
+                          { backgroundColor: THEME.colors.warningLight },
                         ]}
                       >
                         <Text
                           style={{
-                            color: "#E65100",
+                            color: THEME.colors.warning,
                             fontWeight: "600",
                             fontSize: 13,
                           }}
@@ -4863,7 +4864,7 @@ export default function NewProcedureScreen() {
                   return (
                     <View style={styles.fieldContainer}>
                       <Text style={styles.label}>
-                        Time Slot <Text style={{ color: "#DC3545" }}>*</Text>
+                        Time Slot <Text style={{ color: THEME.colors.danger }}>*</Text>
                       </Text>
                       <View style={styles.chipRow}>
                         {availableSlots.map((slot) => {
@@ -4899,7 +4900,7 @@ export default function NewProcedureScreen() {
                                   <Ionicons
                                     name="lock-closed"
                                     size={12}
-                                    color="#999"
+                                    color={THEME.colors.textMuted}
                                     style={{ marginLeft: 4 }}
                                   />
                                 )}
@@ -4933,11 +4934,11 @@ export default function NewProcedureScreen() {
                 schedMode === "custom" &&
                 (daySlots.length === 0 ? (
                   <View
-                    style={[styles.riskBadge, { backgroundColor: "#FFF3E0" }]}
+                    style={[styles.riskBadge, { backgroundColor: THEME.colors.warningLight }]}
                   >
                     <Text
                       style={{
-                        color: "#E65100",
+                        color: THEME.colors.warning,
                         fontWeight: "600",
                         fontSize: 13,
                       }}
@@ -4948,7 +4949,7 @@ export default function NewProcedureScreen() {
                 ) : (
                   <View style={styles.fieldContainer}>
                     <Text style={styles.label}>
-                      Time Slot <Text style={{ color: "#DC3545" }}>*</Text>
+                      Time Slot <Text style={{ color: THEME.colors.danger }}>*</Text>
                     </Text>
                     <View style={styles.chipRow}>
                       {daySlots.map((slot) => {
@@ -5001,7 +5002,7 @@ export default function NewProcedureScreen() {
                                 <Ionicons
                                   name="lock-closed"
                                   size={12}
-                                  color="#999"
+                                  color={THEME.colors.textMuted}
                                   style={{ marginLeft: 4 }}
                                 />
                               )}
@@ -5077,7 +5078,7 @@ export default function NewProcedureScreen() {
                   return (
                     <View style={styles.fieldContainer}>
                       <Text style={styles.label}>
-                        Time Slot <Text style={{ color: "#DC3545" }}>*</Text>
+                        Time Slot <Text style={{ color: THEME.colors.danger }}>*</Text>
                       </Text>
 
                       <TouchableOpacity accessibilityRole="button"
@@ -5088,7 +5089,7 @@ export default function NewProcedureScreen() {
                         <Text
                           style={[
                             styles.dropdownText,
-                            openHour == null && { color: "#90A4AE" },
+                            openHour == null && { color: THEME.colors.textMuted },
                           ]}
                         >
                           {openHour != null
@@ -5098,7 +5099,7 @@ export default function NewProcedureScreen() {
                         <Ionicons
                           name="time-outline"
                           size={20}
-                          color="#1565C0"
+                          color={THEME.colors.primary}
                         />
                       </TouchableOpacity>
 
@@ -5146,7 +5147,7 @@ export default function NewProcedureScreen() {
                                     keyboardType="number-pad"
                                     maxLength={2}
                                     placeholder="00"
-                                    placeholderTextColor="#90A4AE"
+                                    placeholderTextColor={THEME.colors.placeholder}
                                     onFocus={() => setActiveInput("hour")}
                                     selectTextOnFocus={true}
                                   />
@@ -5179,7 +5180,7 @@ export default function NewProcedureScreen() {
                                     keyboardType="number-pad"
                                     maxLength={2}
                                     placeholder="00"
-                                    placeholderTextColor="#90A4AE"
+                                    placeholderTextColor={THEME.colors.placeholder}
                                     onFocus={() => setActiveInput("minute")}
                                     selectTextOnFocus={true}
                                   />
@@ -5198,7 +5199,7 @@ export default function NewProcedureScreen() {
                                       styles.timeModalMeridiemBtnActive,
                                     {
                                       borderBottomWidth: 0.5,
-                                      borderBottomColor: "#CFD8DC",
+                                      borderBottomColor: THEME.colors.borderStrong,
                                     },
                                   ]}
                                   onPress={() => setTempMeridiem("AM")}
@@ -5220,7 +5221,7 @@ export default function NewProcedureScreen() {
                                       styles.timeModalMeridiemBtnActive,
                                     {
                                       borderTopWidth: 0.5,
-                                      borderTopColor: "#CFD8DC",
+                                      borderTopColor: THEME.colors.borderStrong,
                                     },
                                   ]}
                                   onPress={() => setTempMeridiem("PM")}
@@ -5273,7 +5274,7 @@ export default function NewProcedureScreen() {
                                         y1={center}
                                         x2={targetX}
                                         y2={targetY}
-                                        stroke="#1565C0"
+                                        stroke={THEME.colors.primary}
                                         strokeWidth="2.5"
                                       />
                                       {/* Inner circle pivot */}
@@ -5281,7 +5282,7 @@ export default function NewProcedureScreen() {
                                         cx={center}
                                         cy={center}
                                         r="4"
-                                        fill="#1565C0"
+                                        fill={THEME.colors.primary}
                                       />
                                     </Svg>
 
@@ -5398,7 +5399,7 @@ export default function NewProcedureScreen() {
                                       : "clock-outline"
                                   }
                                   size={24}
-                                  color="#546E7A"
+                                  color={THEME.colors.textSecondary}
                                 />
                               </TouchableOpacity>
                               <View style={{ flexDirection: "row", gap: 20 }}>
@@ -5465,7 +5466,7 @@ export default function NewProcedureScreen() {
                             style={{
                               fontSize: 12,
                               fontWeight: "700",
-                              color: "#78909C",
+                              color: THEME.colors.textMuted,
                               marginBottom: 4,
                             }}
                           >
@@ -5710,7 +5711,7 @@ export default function NewProcedureScreen() {
                 <View style={styles.fieldContainer}>
                   <Text style={styles.label}>
                     Details of Bone Graft Material{" "}
-                    <Text style={{ color: "#DC3545" }}>*</Text>
+                    <Text style={{ color: THEME.colors.danger }}>*</Text>
                   </Text>
                   <TextInput accessibilityLabel="Details of Bone Graft Material"
                     style={[
@@ -5730,7 +5731,7 @@ export default function NewProcedureScreen() {
                   <Text
                     style={{
                       fontSize: 12,
-                      color: "#78909C",
+                      color: THEME.colors.textMuted,
                       marginTop: 4,
                       textAlign: "right",
                     }}
@@ -5778,13 +5779,13 @@ export default function NewProcedureScreen() {
                   // the Mandibular option entirely.
                   <View style={styles.fieldContainer}>
                     <Text style={styles.label}>
-                      Arch <Text style={{ color: "#DC3545" }}>*</Text>
+                      Arch <Text style={{ color: THEME.colors.danger }}>*</Text>
                     </Text>
                     <View
                       style={s_zyg_arch.lockedChip}
                       testID="arch-locked-maxillary"
                     >
-                      <Ionicons name="lock-closed" size={14} color="#5E35B1" />
+                      <Ionicons name="lock-closed" size={14} color={THEME.colors.purple} />
                       <Text style={s_zyg_arch.lockedText}>
                         Maxillary (locked — Zygoma cases are maxillary-only)
                       </Text>
@@ -5842,7 +5843,7 @@ export default function NewProcedureScreen() {
                         <View style={styles.fieldContainer}>
                           <Text style={styles.label}>
                             Specify Abutment Type{" "}
-                            <Text style={{ color: "#DC3545" }}>*</Text>
+                            <Text style={{ color: THEME.colors.danger }}>*</Text>
                           </Text>
                           <TextInput accessibilityLabel="Specify Abutment Type"
                             style={styles.input}
@@ -5872,7 +5873,7 @@ export default function NewProcedureScreen() {
                         <View style={styles.fieldContainer}>
                           <Text style={styles.label}>
                             Specify Type of Retention{" "}
-                            <Text style={{ color: "#DC3545" }}>*</Text>
+                            <Text style={{ color: THEME.colors.danger }}>*</Text>
                           </Text>
                           <TextInput accessibilityLabel="Specify Type of Retention"
                             style={styles.input}
@@ -5902,7 +5903,7 @@ export default function NewProcedureScreen() {
                         <View style={styles.fieldContainer}>
                           <Text style={styles.label}>
                             Specify Crown Material{" "}
-                            <Text style={{ color: "#DC3545" }}>*</Text>
+                            <Text style={{ color: THEME.colors.danger }}>*</Text>
                           </Text>
                           <TextInput accessibilityLabel="Specify Crown Material"
                             style={styles.input}
@@ -5947,7 +5948,7 @@ export default function NewProcedureScreen() {
                         <View style={styles.fieldContainer}>
                           <Text style={styles.label}>
                             Specify Prosthesis Type{" "}
-                            <Text style={{ color: "#DC3545" }}>*</Text>
+                            <Text style={{ color: THEME.colors.danger }}>*</Text>
                           </Text>
                           <TextInput accessibilityLabel="Specify Prosthesis Type"
                             style={styles.input}
@@ -5977,7 +5978,7 @@ export default function NewProcedureScreen() {
                         <View style={styles.fieldContainer}>
                           <Text style={styles.label}>
                             Specify Abutment Type{" "}
-                            <Text style={{ color: "#DC3545" }}>*</Text>
+                            <Text style={{ color: THEME.colors.danger }}>*</Text>
                           </Text>
                           <TextInput accessibilityLabel="Specify Abutment Type"
                             style={styles.input}
@@ -6007,7 +6008,7 @@ export default function NewProcedureScreen() {
                         <View style={styles.fieldContainer}>
                           <Text style={styles.label}>
                             Specify Retention Type{" "}
-                            <Text style={{ color: "#DC3545" }}>*</Text>
+                            <Text style={{ color: THEME.colors.danger }}>*</Text>
                           </Text>
                           <TextInput accessibilityLabel="Specify Retention Type"
                             style={styles.input}
@@ -6037,7 +6038,7 @@ export default function NewProcedureScreen() {
                         <View style={styles.fieldContainer}>
                           <Text style={styles.label}>
                             Specify Crown/Bridge Material{" "}
-                            <Text style={{ color: "#DC3545" }}>*</Text>
+                            <Text style={{ color: THEME.colors.danger }}>*</Text>
                           </Text>
                           <TextInput accessibilityLabel="Specify Crown/Bridge Material"
                             style={styles.input}
@@ -6084,7 +6085,7 @@ export default function NewProcedureScreen() {
                         <View style={styles.fieldContainer}>
                           <Text style={styles.label}>
                             Specify Prosthetic Plan{" "}
-                            <Text style={{ color: "#DC3545" }}>*</Text>
+                            <Text style={{ color: THEME.colors.danger }}>*</Text>
                           </Text>
                           <TextInput accessibilityLabel="Specify Prosthetic Plan"
                             style={styles.input}
@@ -6129,7 +6130,7 @@ export default function NewProcedureScreen() {
                         <View style={styles.fieldContainer}>
                           <Text style={styles.label}>
                             Specify Prosthetic Plan{" "}
-                            <Text style={{ color: "#DC3545" }}>*</Text>
+                            <Text style={{ color: THEME.colors.danger }}>*</Text>
                           </Text>
                           <TextInput accessibilityLabel="Specify Prosthetic Plan"
                             style={styles.input}
@@ -6220,7 +6221,7 @@ export default function NewProcedureScreen() {
                               <View style={styles.fieldContainer}>
                                 <Text style={styles.label}>
                                   Specify Attachment Type
-                                  <Text style={{ color: "#DC3545" }}> *</Text>
+                                  <Text style={{ color: THEME.colors.danger }}> *</Text>
                                 </Text>
                                 <TextInput accessibilityLabel="Specify Attachment Type"
                                   style={styles.input}
@@ -6314,7 +6315,7 @@ export default function NewProcedureScreen() {
                           <Text
                             style={{
                               fontSize: 12,
-                              color: "#666",
+                              color: THEME.colors.textSecondary,
                               marginBottom: 4,
                             }}
                           >
@@ -6324,7 +6325,7 @@ export default function NewProcedureScreen() {
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: "#1565C0",
+                                color: THEME.colors.primary,
                                 fontWeight: "600",
                                 marginBottom: 4,
                               }}
@@ -6373,7 +6374,7 @@ export default function NewProcedureScreen() {
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: "#B71C1C",
+                                color: THEME.colors.dangerDark,
                                 fontWeight: "700",
                                 marginTop: 8,
                                 textAlign: "center",
@@ -6388,7 +6389,7 @@ export default function NewProcedureScreen() {
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: "#B71C1C",
+                                color: THEME.colors.dangerDark,
                                 marginTop: 6,
                                 textAlign: "center",
                                 fontWeight: "600",
@@ -6435,7 +6436,7 @@ export default function NewProcedureScreen() {
                           <Text
                             style={{
                               fontSize: 12,
-                              color: "#666",
+                              color: THEME.colors.textSecondary,
                               marginBottom: 8,
                             }}
                           >
@@ -6451,9 +6452,9 @@ export default function NewProcedureScreen() {
                                 next as string[],
                               )
                             }
-                            selectedColor="#E53935"
-                            presentColor="#FAFAFA"
-                            presentBorderColor="#B0BEC5"
+                            selectedColor={THEME.colors.danger}
+                            presentColor={THEME.colors.surfaceSubtle}
+                            presentBorderColor={THEME.colors.borderStrong}
                             selectedLabel="Implant Location"
                             hidePresentLegend
                             testIDPrefix="fdi-conv-implant-loc"
@@ -6462,7 +6463,7 @@ export default function NewProcedureScreen() {
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: "#B71C1C",
+                                color: THEME.colors.dangerDark,
                                 fontWeight: "700",
                                 marginTop: 8,
                                 textAlign: "center",
@@ -6504,7 +6505,7 @@ export default function NewProcedureScreen() {
                     <Text
                       style={[
                         styles.subSectionTitle,
-                        { fontSize: 14, color: "#1565C0", marginTop: 4 },
+                        { fontSize: 14, color: THEME.colors.primary, marginTop: 4 },
                       ]}
                     >
                       Edentulous Site
@@ -6516,14 +6517,14 @@ export default function NewProcedureScreen() {
                     {socketTeethCE.length > 0 && (
                       <View
                         style={{
-                          backgroundColor: "#FFF3E0",
+                          backgroundColor: THEME.colors.warningLight,
                           borderRadius: 8,
                           padding: 8,
                           marginBottom: 8,
                         }}
                         testID="socket-sites-note"
                       >
-                        <Text style={{ fontSize: 12, color: "#E65100", fontWeight: "700" }}>
+                        <Text style={{ fontSize: 12, color: THEME.colors.warning, fontWeight: "700" }}>
                           {socketTeethCE.join(", ")}: tooth to be extracted — socket findings are in the Site Plan.
                         </Text>
                         {(formData.missing_teeth || []).length >= 2 &&
@@ -6536,7 +6537,7 @@ export default function NewProcedureScreen() {
                             };
                             return (
                               <View key={`sock-soft-${t}`} style={{ marginTop: 6 }}>
-                                <Text style={{ fontSize: 12, fontWeight: "700", color: "#37474F" }}>FDI {t}</Text>
+                                <Text style={{ fontSize: 12, fontWeight: "700", color: THEME.colors.textBody }}>FDI {t}</Text>
                                 <Dropdown
                                   label="Soft Tissue Thickness"
                                   value={site.soft_tissue_thickness || ""}
@@ -6596,7 +6597,7 @@ export default function NewProcedureScreen() {
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: "#546E7A",
+                                color: THEME.colors.textSecondary,
                                 marginBottom: 8,
                               }}
                             >
@@ -6628,12 +6629,12 @@ export default function NewProcedureScreen() {
                                   <View
                                     key={`ed-single-${tooth}`}
                                     style={{
-                                      backgroundColor: "#FAFAFA",
+                                      backgroundColor: THEME.colors.surfaceSubtle,
                                       borderRadius: 10,
                                       padding: 10,
                                       marginBottom: 8,
                                       borderWidth: 1,
-                                      borderColor: "#ECEFF1",
+                                      borderColor: THEME.colors.borderLight,
                                     }}
                                   >
                                     <View
@@ -6646,7 +6647,7 @@ export default function NewProcedureScreen() {
                                     >
                                       <View
                                         style={{
-                                          backgroundColor: "#E53935",
+                                          backgroundColor: THEME.colors.danger,
                                           borderRadius: 4,
                                           paddingHorizontal: 6,
                                           paddingVertical: 2,
@@ -6656,7 +6657,7 @@ export default function NewProcedureScreen() {
                                           style={{
                                             fontSize: 12,
                                             fontWeight: "800",
-                                            color: "#FFF",
+                                            color: THEME.colors.textInverse,
                                           }}
                                         >
                                           FDI {tooth}
@@ -6666,7 +6667,7 @@ export default function NewProcedureScreen() {
                                         style={{
                                           fontSize: 12,
                                           fontWeight: "700",
-                                          color: "#37474F",
+                                          color: THEME.colors.textBody,
                                         }}
                                       >
                                         Measurements (mm)
@@ -6680,7 +6681,7 @@ export default function NewProcedureScreen() {
                                           style={{
                                             fontSize: 12,
                                             fontWeight: "600",
-                                            color: "#1565C0",
+                                            color: THEME.colors.primary,
                                             marginBottom: 4,
                                           }}
                                           numberOfLines={1}
@@ -6690,7 +6691,7 @@ export default function NewProcedureScreen() {
                                         <TextInput accessibilityLabel="Occlusocervical Height"
                                           style={[
                                             styles.input,
-                                            { borderColor: "#1565C0" },
+                                            { borderColor: THEME.colors.primary },
                                           ]}
                                           placeholder="e.g. 12"
                                           keyboardType="decimal-pad"
@@ -6705,7 +6706,7 @@ export default function NewProcedureScreen() {
                                           style={{
                                             fontSize: 12,
                                             fontWeight: "600",
-                                            color: "#1565C0",
+                                            color: THEME.colors.primary,
                                             marginBottom: 4,
                                           }}
                                           numberOfLines={1}
@@ -6715,7 +6716,7 @@ export default function NewProcedureScreen() {
                                         <TextInput accessibilityLabel="Mesiodistal Space"
                                           style={[
                                             styles.input,
-                                            { borderColor: "#1565C0" },
+                                            { borderColor: THEME.colors.primary },
                                           ]}
                                           placeholder="e.g. 15"
                                           keyboardType="decimal-pad"
@@ -6739,7 +6740,7 @@ export default function NewProcedureScreen() {
                                               marginTop: 10,
                                               paddingTop: 10,
                                               borderTopWidth: 1,
-                                              borderTopColor: "#ECEFF1",
+                                              borderTopColor: THEME.colors.borderLight,
                                             }}
                                           >
                                             <Dropdown
@@ -6798,12 +6799,12 @@ export default function NewProcedureScreen() {
                                 <View
                                   key={`ed-cluster-${run.arch}-${leader}`}
                                   style={{
-                                    backgroundColor: "#FAFAFA",
+                                    backgroundColor: THEME.colors.surfaceSubtle,
                                     borderRadius: 10,
                                     padding: 10,
                                     marginBottom: 8,
                                     borderWidth: 1,
-                                    borderColor: "#ECEFF1",
+                                    borderColor: THEME.colors.borderLight,
                                   }}
                                 >
                                   <View
@@ -6819,7 +6820,7 @@ export default function NewProcedureScreen() {
                                       style={{
                                         fontSize: 12,
                                         fontWeight: "700",
-                                        color: "#37474F",
+                                        color: THEME.colors.textBody,
                                       }}
                                     >
                                       Adjacent Missing Cluster ({archLabel})
@@ -6828,7 +6829,7 @@ export default function NewProcedureScreen() {
                                       <View
                                         key={`pill-${t}`}
                                         style={{
-                                          backgroundColor: "#E53935",
+                                          backgroundColor: THEME.colors.danger,
                                           borderRadius: 4,
                                           paddingHorizontal: 6,
                                           paddingVertical: 2,
@@ -6838,7 +6839,7 @@ export default function NewProcedureScreen() {
                                           style={{
                                             fontSize: 12,
                                             fontWeight: "800",
-                                            color: "#FFF",
+                                            color: THEME.colors.textInverse,
                                           }}
                                         >
                                           FDI {t}
@@ -6851,7 +6852,7 @@ export default function NewProcedureScreen() {
                                       style={{
                                         fontSize: 12,
                                         fontWeight: "600",
-                                        color: "#1565C0",
+                                        color: THEME.colors.primary,
                                         marginBottom: 4,
                                       }}
                                       numberOfLines={1}
@@ -6862,7 +6863,7 @@ export default function NewProcedureScreen() {
                                     <TextInput accessibilityLabel="Mesiodistal Space — total cluster span (mm)"
                                       style={[
                                         styles.input,
-                                        { borderColor: "#1565C0" },
+                                        { borderColor: THEME.colors.primary },
                                       ]}
                                       placeholder="e.g. 24"
                                       keyboardType="decimal-pad"
@@ -6874,7 +6875,7 @@ export default function NewProcedureScreen() {
                                     <Text
                                       style={{
                                         fontSize: 12,
-                                        color: "#78909C",
+                                        color: THEME.colors.textMuted,
                                         marginTop: 4,
                                         fontStyle: "italic",
                                       }}
@@ -6887,7 +6888,7 @@ export default function NewProcedureScreen() {
                                     style={{
                                       fontSize: 12,
                                       fontWeight: "600",
-                                      color: "#1565C0",
+                                      color: THEME.colors.primary,
                                       marginBottom: 6,
                                     }}
                                   >
@@ -6909,7 +6910,7 @@ export default function NewProcedureScreen() {
                                       >
                                         <View
                                           style={{
-                                            backgroundColor: "#E53935",
+                                            backgroundColor: THEME.colors.danger,
                                             borderRadius: 4,
                                             paddingHorizontal: 6,
                                             paddingVertical: 2,
@@ -6921,7 +6922,7 @@ export default function NewProcedureScreen() {
                                             style={{
                                               fontSize: 12,
                                               fontWeight: "800",
-                                              color: "#FFF",
+                                              color: THEME.colors.textInverse,
                                             }}
                                           >
                                             FDI {tooth}
@@ -6931,7 +6932,7 @@ export default function NewProcedureScreen() {
                                           style={[
                                             styles.input,
                                             {
-                                              borderColor: "#1565C0",
+                                              borderColor: THEME.colors.primary,
                                               flex: 1,
                                               marginBottom: 0,
                                             },
@@ -6961,7 +6962,7 @@ export default function NewProcedureScreen() {
                                           marginTop: 10,
                                           paddingTop: 10,
                                           borderTopWidth: 1,
-                                          borderTopColor: "#ECEFF1",
+                                          borderTopColor: THEME.colors.borderLight,
                                         }}
                                       >
                                         <Dropdown
@@ -7018,15 +7019,15 @@ export default function NewProcedureScreen() {
                             style={{
                               fontSize: 13,
                               fontWeight: "600",
-                              color: "#1565C0",
+                              color: THEME.colors.primary,
                               marginBottom: 4,
                             }}
                           >
                             Occlusocervical Height (mm){" "}
-                            <Text style={{ color: "#DC3545" }}>*</Text>
+                            <Text style={{ color: THEME.colors.danger }}>*</Text>
                           </Text>
                           <TextInput accessibilityLabel="Occlusocervical Height (mm)"
-                            style={[styles.input, { borderColor: "#1565C0" }]}
+                            style={[styles.input, { borderColor: THEME.colors.primary }]}
                             placeholder="e.g. 12"
                             keyboardType="decimal-pad"
                             maxLength={5}
@@ -7042,14 +7043,14 @@ export default function NewProcedureScreen() {
                             style={{
                               fontSize: 13,
                               fontWeight: "600",
-                              color: "#333",
+                              color: THEME.colors.text,
                               marginBottom: 4,
                             }}
                           >
                             Mesiodistal Space (mm) *
                           </Text>
                           <TextInput accessibilityLabel="Mesiodistal Space (mm)"
-                            style={[styles.input, { borderColor: "#1565C0" }]}
+                            style={[styles.input, { borderColor: THEME.colors.primary }]}
                             placeholder="e.g. 15"
                             keyboardType="decimal-pad"
                             maxLength={5}
@@ -7182,11 +7183,11 @@ export default function NewProcedureScreen() {
                         style={{
                           fontSize: 14,
                           fontWeight: "700",
-                          color: "#1565C0",
+                          color: THEME.colors.primary,
                         }}
                       >
                         Periodontal Status{" "}
-                        <Text style={{ color: "#DC3545" }}>*</Text>
+                        <Text style={{ color: THEME.colors.danger }}>*</Text>
                       </Text>
                       <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information"
                         onPress={() =>
@@ -7206,7 +7207,7 @@ export default function NewProcedureScreen() {
                         <Ionicons
                           name="information-circle"
                           size={20}
-                          color="#1565C0"
+                          color={THEME.colors.primary}
                         />
                       </TouchableOpacity>
                     </View>
@@ -7287,7 +7288,7 @@ export default function NewProcedureScreen() {
                           <Ionicons
                             name="information-circle"
                             size={20}
-                            color="#1565C0"
+                            color={THEME.colors.primary}
                           />
                         </TouchableOpacity>
                       </View>
@@ -7338,7 +7339,7 @@ export default function NewProcedureScreen() {
                           <Text
                             style={{
                               fontSize: 12,
-                              color: "#5C6BC0",
+                              color: THEME.colors.primary,
                               marginBottom: 10,
                               fontStyle: "italic",
                             }}
@@ -7355,10 +7356,10 @@ export default function NewProcedureScreen() {
                               style={{
                                 marginBottom: 12,
                                 padding: 12,
-                                backgroundColor: "#F3F8FF",
+                                backgroundColor: THEME.colors.background,
                                 borderRadius: 10,
                                 borderLeftWidth: 3,
-                                borderLeftColor: "#1565C0",
+                                borderLeftColor: THEME.colors.primary,
                               }}
                               testID="atrophy-maxilla-block"
                             >
@@ -7366,7 +7367,7 @@ export default function NewProcedureScreen() {
                                 style={{
                                   fontSize: 13,
                                   fontWeight: "700",
-                                  color: "#0D47A1",
+                                  color: THEME.colors.primaryDark,
                                   marginBottom: 8,
                                 }}
                               >
@@ -7461,10 +7462,10 @@ export default function NewProcedureScreen() {
                               style={{
                                 marginBottom: 12,
                                 padding: 12,
-                                backgroundColor: "#F3F8FF",
+                                backgroundColor: THEME.colors.background,
                                 borderRadius: 10,
                                 borderLeftWidth: 3,
-                                borderLeftColor: "#1565C0",
+                                borderLeftColor: THEME.colors.primary,
                               }}
                               testID="atrophy-mandible-block"
                             >
@@ -7472,7 +7473,7 @@ export default function NewProcedureScreen() {
                                 style={{
                                   fontSize: 13,
                                   fontWeight: "700",
-                                  color: "#0D47A1",
+                                  color: THEME.colors.primaryDark,
                                   marginBottom: 8,
                                 }}
                               >
@@ -7613,7 +7614,7 @@ export default function NewProcedureScreen() {
             {/* ─── Loading Type ─── */}
             <View style={styles.section}>
               <Text accessibilityRole="header" style={styles.sectionTitle}>
-                Type of Loading <Text style={{ color: "#DC3545" }}>*</Text>
+                Type of Loading <Text style={{ color: THEME.colors.danger }}>*</Text>
               </Text>
               <View style={styles.chipRow}>
                 {LOADING_TYPES.map((lt) => (
@@ -7665,7 +7666,7 @@ export default function NewProcedureScreen() {
                   <View style={styles.section}>
                     <Text accessibilityRole="header" style={styles.sectionTitle}>
                       Type of Provisional{" "}
-                      <Text style={{ color: "#DC3545" }}>*</Text>
+                      <Text style={{ color: THEME.colors.danger }}>*</Text>
                     </Text>
                     <GroupedDescDropdown
                       value={formData.type_of_provisional}
@@ -7682,7 +7683,7 @@ export default function NewProcedureScreen() {
                       <View style={styles.fieldContainer}>
                         <Text style={styles.label}>
                           Specify Provisional{" "}
-                          <Text style={{ color: "#DC3545" }}>*</Text>
+                          <Text style={{ color: THEME.colors.danger }}>*</Text>
                         </Text>
                         <TextInput accessibilityLabel="Specify Provisional"
                           style={styles.input}
@@ -7709,7 +7710,7 @@ export default function NewProcedureScreen() {
             {!isExistingImplantCase && (
               <View style={styles.section}>
                 <Text accessibilityRole="header" style={styles.sectionTitle}>
-                  CBCT Report <Text style={{ color: "#DC3545" }}>*</Text>
+                  CBCT Report <Text style={{ color: THEME.colors.danger }}>*</Text>
                 </Text>
                 {cbctFiles.map((file, idx) => {
                   const isExtra = idx >= 2;
@@ -7730,7 +7731,7 @@ export default function NewProcedureScreen() {
                           style={{
                             fontSize: 13,
                             fontWeight: "700",
-                            color: "#555",
+                            color: THEME.colors.textBody,
                           }}
                         >
                           {idx + 1}
@@ -7764,7 +7765,7 @@ export default function NewProcedureScreen() {
                               <Ionicons
                                 name="document-attach"
                                 size={22}
-                                color="#4CAF50"
+                                color={THEME.colors.success}
                               />
                             )}
                             <TouchableOpacity accessibilityRole="button"
@@ -7796,7 +7797,7 @@ export default function NewProcedureScreen() {
                               <Ionicons
                                 name="close-circle"
                                 size={22}
-                                color="#E53935"
+                                color={THEME.colors.danger}
                               />
                             </TouchableOpacity>
                           </View>
@@ -7808,13 +7809,13 @@ export default function NewProcedureScreen() {
                             data-testid={`upload-cbct-${idx}`}
                           >
                             {cbctUploadingIdx === idx ? (
-                              <ActivityIndicator color="#FFF" size="small" />
+                              <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                             ) : (
                               <>
                                 <Ionicons
                                   name="cloud-upload"
                                   size={18}
-                                  color="#FFF"
+                                  color={THEME.colors.textInverse}
                                 />
                                 <Text style={styles.cbctUploadBtnText}>
                                   Upload CBCT Report
@@ -7832,7 +7833,7 @@ export default function NewProcedureScreen() {
                           <Ionicons
                             name="remove-circle"
                             size={26}
-                            color="#E53935"
+                            color={THEME.colors.danger}
                           />
                         </TouchableOpacity>
                       )}
@@ -7850,10 +7851,10 @@ export default function NewProcedureScreen() {
                   onPress={addExtraCbct}
                   data-testid="add-extra-cbct-btn"
                 >
-                  <Ionicons name="add-circle" size={26} color="#4CAF50" />
+                  <Ionicons name="add-circle" size={26} color={THEME.colors.success} />
                   <Text
                     style={{
-                      color: "#4CAF50",
+                      color: THEME.colors.success,
                       fontWeight: "700",
                       fontSize: 14,
                     }}
@@ -7861,7 +7862,7 @@ export default function NewProcedureScreen() {
                     Add CBCT Report
                   </Text>
                 </TouchableOpacity>
-                <Text style={{ fontSize: 12, color: "#999", marginTop: 2 }}>
+                <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 }}>
                   Minimum 2 CBCT Reports required. Accepted: PDF, PNG, JPG, HEIC
                   (Max 25MB each)
                 </Text>
@@ -7877,7 +7878,7 @@ export default function NewProcedureScreen() {
               <View style={styles.section}>
                 <Text accessibilityRole="header" style={styles.sectionTitle}>
                   Patient Intra-oral Photograph{" "}
-                  <Text style={{ color: "#DC3545" }}>*</Text>
+                  <Text style={{ color: THEME.colors.danger }}>*</Text>
                 </Text>
                 {intraoralPhotos.map((file, idx) => {
                   const isExtra = idx >= 2;
@@ -7895,19 +7896,19 @@ export default function NewProcedureScreen() {
                           style={{
                             fontSize: 13,
                             fontWeight: "700",
-                            color: "#1565C0",
+                            color: THEME.colors.primary,
                             marginBottom: 6,
                             paddingVertical: 6,
                             paddingHorizontal: 10,
                             borderWidth: 1,
-                            borderColor: "#B3D4FC",
+                            borderColor: THEME.colors.primaryBorder,
                             borderRadius: 8,
-                            backgroundColor: "#F5FAFF",
+                            backgroundColor: THEME.colors.primarySubtle,
                           }}
                           value={file?.label || ""}
                           onChangeText={(t) => updateIntraoralLabel(idx, t)}
                           placeholder="e.g., Right buccal view"
-                          placeholderTextColor="#90A4AE"
+                          placeholderTextColor={THEME.colors.placeholder}
                           editable={!!file}
                           data-testid={`intraoral-label-${idx}`}
                         />
@@ -7916,7 +7917,7 @@ export default function NewProcedureScreen() {
                           style={{
                             fontSize: 13,
                             fontWeight: "800",
-                            color: "#1565C0",
+                            color: THEME.colors.primary,
                             marginBottom: 6,
                             letterSpacing: 0.3,
                           }}
@@ -7936,7 +7937,7 @@ export default function NewProcedureScreen() {
                             style={{
                               fontSize: 13,
                               fontWeight: "700",
-                              color: "#555",
+                              color: THEME.colors.textBody,
                             }}
                           >
                             {idx + 1}
@@ -7994,7 +7995,7 @@ export default function NewProcedureScreen() {
                                 <Ionicons
                                   name="close-circle"
                                   size={22}
-                                  color="#E53935"
+                                  color={THEME.colors.danger}
                                 />
                               </TouchableOpacity>
                             </View>
@@ -8006,13 +8007,13 @@ export default function NewProcedureScreen() {
                               data-testid={`upload-intraoral-${idx}`}
                             >
                               {intraoralUploadingIdx === idx ? (
-                                <ActivityIndicator color="#FFF" size="small" />
+                                <ActivityIndicator color={THEME.colors.textInverse} size="small" />
                               ) : (
                                 <>
                                   <Ionicons
                                     name="cloud-upload"
                                     size={18}
-                                    color="#FFF"
+                                    color={THEME.colors.textInverse}
                                   />
                                   <Text style={styles.cbctUploadBtnText}>
                                     {idx === 0
@@ -8034,7 +8035,7 @@ export default function NewProcedureScreen() {
                             <Ionicons
                               name="remove-circle"
                               size={26}
-                              color="#E53935"
+                              color={THEME.colors.danger}
                             />
                           </TouchableOpacity>
                         )}
@@ -8053,10 +8054,10 @@ export default function NewProcedureScreen() {
                   onPress={addExtraIntraoral}
                   data-testid="add-extra-intraoral-btn"
                 >
-                  <Ionicons name="add-circle" size={26} color="#4CAF50" />
+                  <Ionicons name="add-circle" size={26} color={THEME.colors.success} />
                   <Text
                     style={{
-                      color: "#4CAF50",
+                      color: THEME.colors.success,
                       fontWeight: "700",
                       fontSize: 14,
                     }}
@@ -8064,7 +8065,7 @@ export default function NewProcedureScreen() {
                     Add Photograph
                   </Text>
                 </TouchableOpacity>
-                <Text style={{ fontSize: 12, color: "#999", marginTop: 2 }}>
+                <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 }}>
                   Minimum 2 Photographs required. Accepted: PNG, JPEG, HEIC (Max
                   20 MB each)
                 </Text>
@@ -8081,7 +8082,7 @@ export default function NewProcedureScreen() {
                 onLayout={showFlowStrip ? onExistingStepLayout(3) : undefined}
               >
                 <Text accessibilityRole="header" style={styles.sectionTitle}>
-                  Phase 1 Checklist <Text style={{ color: "#DC3545" }}>*</Text>
+                  Phase 1 Checklist <Text style={{ color: THEME.colors.danger }}>*</Text>
                 </Text>
                 {CHECKLIST_DATA.pre_surgical.items
                   .filter((item) => item.id !== "medical_assessment")
@@ -8118,7 +8119,7 @@ export default function NewProcedureScreen() {
                             <Ionicons
                               name="information-circle-outline"
                               size={18}
-                              color="#1565C0"
+                              color={THEME.colors.primary}
                             />
                           </TouchableOpacity>
                         )}
@@ -8131,13 +8132,13 @@ export default function NewProcedureScreen() {
                               styles.yesNoBtn,
                               checklistItems[item.id] === true &&
                                 opt === "Yes" && {
-                                  backgroundColor: "#4CAF50",
-                                  borderColor: "#4CAF50",
+                                  backgroundColor: THEME.colors.success,
+                                  borderColor: THEME.colors.success,
                                 },
                               checklistItems[item.id] === false &&
                                 opt === "No" && {
-                                  backgroundColor: "#F44336",
-                                  borderColor: "#F44336",
+                                  backgroundColor: THEME.colors.danger,
+                                  borderColor: THEME.colors.danger,
                                 },
                             ]}
                             onPress={() =>
@@ -8212,7 +8213,7 @@ export default function NewProcedureScreen() {
                               value={formData.medical_assessment.cigarettes_per_day || ""}
                               onChangeText={(t) => updateMedical("cigarettes_per_day", t.replace(/[^0-9]/g, ""))}
                               placeholder="e.g. 10"
-                              placeholderTextColor="#90A4AE"
+                              placeholderTextColor={THEME.colors.placeholder}
                               keyboardType="number-pad"
                               testID="cigs-input-routine"
                               data-testid="cigs-input-routine"
@@ -8240,7 +8241,7 @@ export default function NewProcedureScreen() {
                               value={formData.medical_assessment.hba1c || ""}
                               onChangeText={(t) => updateMedical("hba1c", t)}
                               placeholder="e.g. 7.2"
-                              placeholderTextColor="#90A4AE"
+                              placeholderTextColor={THEME.colors.placeholder}
                               keyboardType="decimal-pad"
                               inputMode="decimal"
                               testID="hba1c-input-routine"
@@ -8265,7 +8266,7 @@ export default function NewProcedureScreen() {
                         return (
                           <TouchableOpacity accessibilityRole="button"
                             key={opt}
-                            style={[styles.yesNoBtn, active && { backgroundColor: "#1565C0", borderColor: "#1565C0" }]}
+                            style={[styles.yesNoBtn, active && { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary }]}
                             onPress={() => updateForm("preop_prescription_required", opt === "Yes")}
                             testID={`preop-rx-${opt.toLowerCase()}`}
                           >
@@ -8318,7 +8319,7 @@ export default function NewProcedureScreen() {
                               style={{
                                 marginTop: 8,
                                 padding: 10,
-                                backgroundColor: "#FFF3E0",
+                                backgroundColor: THEME.colors.warningLight,
                                 borderRadius: 8,
                                 borderLeftWidth: 3,
                                 borderLeftColor: risk.color,
@@ -8329,7 +8330,7 @@ export default function NewProcedureScreen() {
                                   key={i}
                                   style={{
                                     fontSize: 12,
-                                    color: "#5D4037",
+                                    color: THEME.colors.brown,
                                     marginBottom:
                                       i < risk.warnings.length - 1 ? 4 : 0,
                                   }}
@@ -8354,7 +8355,7 @@ export default function NewProcedureScreen() {
         {isExistingImplantCase && (
           <View style={styles.section} onLayout={onExistingStepLayout(3)}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
-              Medical Assessment <Text style={{ color: "#DC3545" }}>*</Text>
+              Medical Assessment <Text style={{ color: THEME.colors.danger }}>*</Text>
             </Text>
             <View style={styles.medicalSection}>
               {MEDICAL_RISK_FACTORS.map((factor) => (
@@ -8407,7 +8408,7 @@ export default function NewProcedureScreen() {
                           value={formData.medical_assessment.hba1c || ""}
                           onChangeText={(t) => updateMedical("hba1c", t)}
                           placeholder="e.g. 7.2"
-                          placeholderTextColor="#90A4AE"
+                          placeholderTextColor={THEME.colors.placeholder}
                           keyboardType="decimal-pad"
                           inputMode="decimal"
                           testID="hba1c-input-existing"
@@ -8447,7 +8448,7 @@ export default function NewProcedureScreen() {
                           style={{
                             marginTop: 8,
                             padding: 10,
-                            backgroundColor: "#FFF3E0",
+                            backgroundColor: THEME.colors.warningLight,
                             borderRadius: 8,
                             borderLeftWidth: 3,
                             borderLeftColor: risk.color,
@@ -8458,7 +8459,7 @@ export default function NewProcedureScreen() {
                               key={i}
                               style={{
                                 fontSize: 12,
-                                color: "#5D4037",
+                                color: THEME.colors.brown,
                                 marginBottom:
                                   i < risk.warnings.length - 1 ? 4 : 0,
                               }}
@@ -8513,7 +8514,7 @@ export default function NewProcedureScreen() {
                   style={[
                     styles.continueBtn,
                     {
-                      backgroundColor: canSubmit ? "#43A047" : "#B0BEC5",
+                      backgroundColor: canSubmit ? THEME.colors.success : THEME.colors.iconMuted,
                       marginVertical: 0,
                       marginHorizontal: 0,
                     },
@@ -8528,7 +8529,7 @@ export default function NewProcedureScreen() {
                   <Ionicons
                     name={canSubmit ? "arrow-forward-circle" : "lock-closed"}
                     size={20}
-                    color="#FFF"
+                    color={THEME.colors.textInverse}
                   />
                   <Text style={styles.continueBtnText} numberOfLines={2}>
                     {existingSubmitApi.labels.phase3}
@@ -8538,7 +8539,7 @@ export default function NewProcedureScreen() {
                   style={[
                     styles.continueBtn,
                     {
-                      backgroundColor: canSubmit ? "#1565C0" : "#B0BEC5",
+                      backgroundColor: canSubmit ? THEME.colors.primary : THEME.colors.iconMuted,
                       marginVertical: 0,
                       marginHorizontal: 0,
                     },
@@ -8551,7 +8552,7 @@ export default function NewProcedureScreen() {
                   data-testid="ei-move-phase4-bottom"
                 >
                   {existingSubmitApi.submitting ? (
-                    <ActivityIndicator color="#FFF" />
+                    <ActivityIndicator color={THEME.colors.textInverse} />
                   ) : (
                     <>
                       <Ionicons
@@ -8559,7 +8560,7 @@ export default function NewProcedureScreen() {
                           canSubmit ? "arrow-forward-circle" : "lock-closed"
                         }
                         size={20}
-                        color="#FFF"
+                        color={THEME.colors.textInverse}
                       />
                       <Text style={styles.continueBtnText} numberOfLines={2}>
                         {existingSubmitApi.labels.phase4}
@@ -8572,7 +8573,7 @@ export default function NewProcedureScreen() {
                     style={{
                       marginTop: 2,
                       textAlign: "center",
-                      color: "#90A4AE",
+                      color: THEME.colors.textMuted,
                       fontSize: 12,
                       fontWeight: "600",
                     }}
@@ -8586,9 +8587,9 @@ export default function NewProcedureScreen() {
                     style={[
                       styles.continueBtn,
                       {
-                        backgroundColor: "#FFF",
+                        backgroundColor: THEME.colors.surface,
                         borderWidth: 1.5,
-                        borderColor: "#CFD8DC",
+                        borderColor: THEME.colors.borderStrong,
                         marginVertical: 0,
                         marginHorizontal: 0,
                       },
@@ -8598,9 +8599,9 @@ export default function NewProcedureScreen() {
                     disabled={existingSubmitApi.submitting}
                     data-testid="ei-save-draft-bottom"
                   >
-                    <Ionicons name="save-outline" size={20} color="#37474F" />
+                    <Ionicons name="save-outline" size={20} color={THEME.colors.textBody} />
                     <Text
-                      style={[styles.continueBtnText, { color: "#37474F" }]}
+                      style={[styles.continueBtnText, { color: THEME.colors.textBody }]}
                     >
                       Save Draft
                     </Text>
@@ -8658,21 +8659,21 @@ export default function NewProcedureScreen() {
                     <TouchableOpacity accessibilityRole="button"
                       style={[
                         styles.continueBtn,
-                        !canContinue && { backgroundColor: "#B0BEC5" },
+                        !canContinue && { backgroundColor: THEME.colors.iconMuted },
                       ]}
                       onPress={handleContinueToImplants}
                       disabled={loading}
                       data-testid="continue-to-implants"
                     >
                       {loading ? (
-                        <ActivityIndicator color="#FFF" />
+                        <ActivityIndicator color={THEME.colors.textInverse} />
                       ) : (
                         <>
                           {!canContinue && (
                             <Ionicons
                               name="lock-closed"
                               size={18}
-                              color="#FFF"
+                              color={THEME.colors.textInverse}
                             />
                           )}
                           <Text style={styles.continueBtnText}>
@@ -8682,7 +8683,7 @@ export default function NewProcedureScreen() {
                             <Ionicons
                               name="arrow-forward"
                               size={20}
-                              color="#FFF"
+                              color={THEME.colors.textInverse}
                             />
                           )}
                         </>
@@ -8693,7 +8694,7 @@ export default function NewProcedureScreen() {
                         style={{
                           marginTop: 8,
                           textAlign: "center",
-                          color: "#90A4AE",
+                          color: THEME.colors.textMuted,
                           fontSize: 12,
                           fontWeight: "600",
                         }}
@@ -8735,12 +8736,12 @@ export default function NewProcedureScreen() {
               /* swallow taps on card */
             }}
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: THEME.colors.surface,
               borderRadius: 16,
               padding: 20,
               maxWidth: 480,
               width: "100%",
-              shadowColor: "#000",
+              shadowColor: THEME.colors.black,
               shadowOffset: { width: 0, height: 8 },
               shadowOpacity: 0.18,
               shadowRadius: 20,
@@ -8759,7 +8760,7 @@ export default function NewProcedureScreen() {
               <Ionicons
                 name="information-circle"
                 size={22}
-                color="#1565C0"
+                color={THEME.colors.primary}
                 style={{ marginTop: 2 }}
               />
               <Text
@@ -8767,14 +8768,14 @@ export default function NewProcedureScreen() {
                   flex: 1,
                   fontSize: 16,
                   fontWeight: "700",
-                  color: "#0D47A1",
+                  color: THEME.colors.primaryDark,
                   lineHeight: 22,
                 }}
               >
                 {activeTooltip?.label}
               </Text>
             </View>
-            <Text style={{ fontSize: 14, color: "#37474F", lineHeight: 21 }}>
+            <Text style={{ fontSize: 14, color: THEME.colors.textBody, lineHeight: 21 }}>
               {activeTooltip?.tooltip}
             </Text>
             <TouchableOpacity accessibilityRole="button"
@@ -8784,13 +8785,13 @@ export default function NewProcedureScreen() {
                 alignSelf: "flex-end",
                 paddingHorizontal: 18,
                 paddingVertical: 9,
-                backgroundColor: "#1565C0",
+                backgroundColor: THEME.colors.primary,
                 borderRadius: 8,
               }}
               testID="checklist-info-close"
             >
               <Text
-                style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "700" }}
+                style={{ color: THEME.colors.textInverse, fontSize: 14, fontWeight: "700" }}
               >
                 Got it
               </Text>
@@ -8804,7 +8805,7 @@ export default function NewProcedureScreen() {
 
 // ─── Styles ────────────────────────────────────────────
 const staticStyles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F0F4F8" },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   headerBar: {
     flexDirection: "row",
     alignItems: "center",
@@ -8815,14 +8816,14 @@ const staticStyles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     marginLeft: 12,
     lineHeight: 22,
   },
   backBtn: { padding: 6 },
   stepIndicator: {
     fontSize: 13,
-    color: "#1565C0",
+    color: THEME.colors.primary,
     fontWeight: "700",
     marginLeft: 12,
     marginTop: 2,
@@ -8833,46 +8834,46 @@ const staticStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 16,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: "#E0E7EE",
+    borderBottomColor: THEME.colors.border,
   },
   stepTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     marginLeft: 12,
   },
   section: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     marginHorizontal: 16,
     marginBottom: 16,
     padding: 18,
-    shadowColor: "#1565C0",
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 8,
     elevation: 3,
     borderWidth: 1,
-    borderColor: "#E8EDF5",
+    borderColor: THEME.colors.border,
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginBottom: 14,
     letterSpacing: 0.3,
   },
   // iter-236: sticky progress strip for the Existing Implant workflow.
   existingProgressBar: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: THEME.colors.surface,
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#E3F2FD",
-    shadowColor: "#000",
+    borderBottomColor: THEME.colors.borderLight,
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 6,
@@ -8881,26 +8882,26 @@ const staticStyles = StyleSheet.create({
   existingProgressLabel: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#0F2740",
+    color: THEME.colors.text,
     letterSpacing: 0.2,
     flex: 1,
   },
   existingProgressCount: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginLeft: 8,
   },
   existingProgressTrack: {
     marginTop: 8,
     height: 6,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 999,
     overflow: "hidden",
   },
   existingProgressFill: {
     height: 6,
-    backgroundColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
     borderRadius: 999,
   },
   // iter-237: tappable step pills under the progress strip.
@@ -8925,77 +8926,77 @@ const staticStyles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#CFD8DC",
-    backgroundColor: "#F8FAFC",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   existingStepPillActive: {
-    backgroundColor: "#1565C0",
-    borderColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.primary,
   },
-  existingStepPillDone: { backgroundColor: "#E8F5E9", borderColor: "#A5D6A7" },
+  existingStepPillDone: { backgroundColor: THEME.colors.successLight, borderColor: THEME.colors.successBorder },
   existingStepPillNum: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#37474F",
+    color: THEME.colors.textBody,
     marginRight: 4,
     lineHeight: 13,
   },
   existingStepPillText: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#37474F",
+    color: THEME.colors.textBody,
     letterSpacing: 0.1,
     lineHeight: 13,
     flexShrink: 1,
   },
-  existingStepPillTextActive: { color: "#FFFFFF" },
-  existingStepPillTextDone: { color: "#2E7D32" },
+  existingStepPillTextActive: { color: THEME.colors.textInverse },
+  existingStepPillTextDone: { color: THEME.colors.success },
   subSectionTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginTop: 14,
     marginBottom: 10,
     paddingBottom: 8,
     borderBottomWidth: 1.5,
-    borderBottomColor: "#E3F2FD",
+    borderBottomColor: THEME.colors.borderLight,
   },
   fieldContainer: { marginBottom: 14 },
   label: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginBottom: 6,
     letterSpacing: 0.2,
   },
   input: {
     borderWidth: 1.5,
-    borderColor: "#D0DCE8",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
     padding: 12,
     fontSize: 15,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   dropdown: {
     borderWidth: 1.5,
-    borderColor: "#D0DCE8",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
     padding: 12,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
-  dropdownText: { fontSize: 15, color: "#333", flex: 1 },
+  dropdownText: { fontSize: 15, color: THEME.colors.text, flex: 1 },
   dropdownList: {
     borderWidth: 1.5,
-    borderColor: "#D0DCE8",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
     marginTop: 4,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     maxHeight: 250,
     overflow: "hidden",
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
@@ -9004,28 +9005,28 @@ const staticStyles = StyleSheet.create({
   dropdownItem: {
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F4F8",
+    borderBottomColor: THEME.colors.borderLight,
   },
-  dropdownItemActive: { backgroundColor: "#E3F2FD" },
-  dropdownItemText: { fontSize: 14, color: "#333" },
-  dropdownItemTextActive: { color: "#1565C0", fontWeight: "600" },
+  dropdownItemActive: { backgroundColor: THEME.colors.primaryLight },
+  dropdownItemText: { fontSize: 14, color: THEME.colors.text },
+  dropdownItemTextActive: { color: THEME.colors.primary, fontWeight: "600" },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: "#D0DCE8",
-    backgroundColor: "#F8FAFC",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
-  chipActive: { backgroundColor: "#1565C0", borderColor: "#1565C0" },
-  chipText: { fontSize: 13, color: "#666" },
-  chipTextActive: { color: "#FFF", fontWeight: "600" },
-  chipBooked: { backgroundColor: "#F0F0F0", borderColor: "#DDD", opacity: 0.7 },
-  chipBookedText: { color: "#999", textDecorationLine: "line-through" },
+  chipActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  chipText: { fontSize: 13, color: THEME.colors.textSecondary },
+  chipTextActive: { color: THEME.colors.textInverse, fontWeight: "600" },
+  chipBooked: { backgroundColor: THEME.colors.surfaceMuted, borderColor: THEME.colors.borderStrong, opacity: 0.7 },
+  chipBookedText: { color: THEME.colors.textMuted, textDecorationLine: "line-through" },
   bookedInfo: {
     fontSize: 12,
-    color: "#999",
+    color: THEME.colors.textMuted,
     marginTop: 2,
     maxWidth: 120,
     textAlign: "center",
@@ -9035,25 +9036,25 @@ const staticStyles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F4F8",
+    borderBottomColor: THEME.colors.borderLight,
   },
-  checklistLabel: { fontSize: 14, color: "#333", marginLeft: 0, flex: 1 },
+  checklistLabel: { fontSize: 14, color: THEME.colors.text, marginLeft: 0, flex: 1 },
   medicalSection: {
     marginTop: 16,
     padding: 14,
-    backgroundColor: "#F0F4F8",
+    backgroundColor: THEME.colors.background,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E0E7EE",
+    borderColor: THEME.colors.border,
   },
   medicalRow: {
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#E0E7EE",
+    borderBottomColor: THEME.colors.border,
   },
   medicalLabel: {
     fontSize: 14,
-    color: "#333",
+    color: THEME.colors.text,
     fontWeight: "500",
     marginBottom: 8,
   },
@@ -9062,59 +9063,59 @@ const staticStyles = StyleSheet.create({
     paddingTop: 4,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#E0E7EE",
-    backgroundColor: "#FAFBFD",
+    borderBottomColor: THEME.colors.border,
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   hba1cLabel: {
     fontSize: 13,
-    color: "#37474F",
+    color: THEME.colors.textBody,
     fontWeight: "600",
     marginBottom: 6,
   },
-  hba1cOptional: { fontSize: 12, color: "#78909C", fontWeight: "400" },
+  hba1cOptional: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: "400" },
   hba1cInput: {
     borderWidth: 1,
-    borderColor: "#CFD8DC",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
-    color: "#263238",
-    backgroundColor: "#FFF",
+    color: THEME.colors.text,
+    backgroundColor: THEME.colors.surface,
     maxWidth: 180,
   },
   haematologyWrap: {
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#CFD8DC",
+    borderTopColor: THEME.colors.borderStrong,
   },
   haematologyHeading: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#1E3A5F",
+    color: THEME.colors.primaryDark,
     marginBottom: 10,
   },
-  haematologyOptional: { fontSize: 12, fontWeight: "400", color: "#78909C" },
+  haematologyOptional: { fontSize: 12, fontWeight: "400", color: THEME.colors.textMuted },
   haematologyRow: {
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#EEF2F7",
+    borderBottomColor: THEME.colors.borderLight,
     gap: 12,
   },
-  haematologyLabel: { fontSize: 13, color: "#263238", fontWeight: "600" },
-  haematologyHint: { fontSize: 12, color: "#78909C", marginTop: 2 },
+  haematologyLabel: { fontSize: 13, color: THEME.colors.text, fontWeight: "600" },
+  haematologyHint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   haematologyInput: {
     borderWidth: 1,
-    borderColor: "#CFD8DC",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
-    color: "#263238",
-    backgroundColor: "#FFF",
+    color: THEME.colors.text,
+    backgroundColor: THEME.colors.surface,
     minWidth: 110,
     textAlign: "right",
   },
@@ -9124,13 +9125,13 @@ const staticStyles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: "#D0DCE8",
-    backgroundColor: "#FFF",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surface,
   },
-  yesActive: { backgroundColor: "#DC3545", borderColor: "#DC3545" },
-  noActive: { backgroundColor: "#4CAF50", borderColor: "#4CAF50" },
-  yesNoText: { fontSize: 13, color: "#666", fontWeight: "500" },
-  yesNoTextActive: { color: "#FFF" },
+  yesActive: { backgroundColor: THEME.colors.danger, borderColor: THEME.colors.danger },
+  noActive: { backgroundColor: THEME.colors.success, borderColor: THEME.colors.success },
+  yesNoText: { fontSize: 13, color: THEME.colors.textSecondary, fontWeight: "500" },
+  yesNoTextActive: { color: THEME.colors.textInverse },
   riskBadge: {
     marginTop: 12,
     padding: 12,
@@ -9143,33 +9144,33 @@ const staticStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 20,
     borderStyle: "dashed" as any,
-    shadowColor: "#1565C0",
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
     elevation: 2,
   },
-  cbctUploadBtnText: { color: "#FFF", fontSize: 15, fontWeight: "700" },
+  cbctUploadBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: "700" },
   cbctViewBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 4,
-    backgroundColor: "#43A047",
+    backgroundColor: THEME.colors.success,
     borderRadius: 8,
     paddingVertical: 8,
     paddingHorizontal: 10,
     flex: 1,
   },
-  cbctViewBtnText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
+  cbctViewBtnText: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: "700" },
   continueBtn: {
     flexDirection: "row",
-    backgroundColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
     borderRadius: 14,
     padding: 16,
     marginHorizontal: 16,
@@ -9177,40 +9178,40 @@ const staticStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    shadowColor: "#1565C0",
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
     elevation: 5,
   },
   continueBtnText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 16,
     fontWeight: "700",
     letterSpacing: 0.5,
   },
   submitContainer: {
     padding: 16,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderTopWidth: 1,
-    borderTopColor: "#E0E7EE",
+    borderTopColor: THEME.colors.border,
   },
   submitBtn: {
     flexDirection: "row",
-    backgroundColor: "#43A047",
+    backgroundColor: THEME.colors.success,
     borderRadius: 14,
     padding: 16,
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    shadowColor: "#43A047",
+    shadowColor: THEME.colors.success,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
     elevation: 5,
   },
   submitBtnText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 16,
     fontWeight: "700",
     letterSpacing: 0.5,
@@ -9226,29 +9227,29 @@ const staticStyles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: "#D0DCE8",
-    backgroundColor: "#F8FAFC",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surfaceSubtle,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
   },
-  timeChipCircleActive: { backgroundColor: "#1565C0", borderColor: "#1565C0" },
-  timeChipCircleText: { fontSize: 13, fontWeight: "700", color: "#666" },
-  timeChipCircleTextActive: { color: "#FFF" },
+  timeChipCircleActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  timeChipCircleText: { fontSize: 13, fontWeight: "700", color: THEME.colors.textSecondary },
+  timeChipCircleTextActive: { color: THEME.colors.textInverse },
   timeChipCapsule: {
     paddingHorizontal: 14,
     height: 40,
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: "#D0DCE8",
-    backgroundColor: "#F8FAFC",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surfaceSubtle,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
   },
-  timeChipCapsuleActive: { backgroundColor: "#1565C0", borderColor: "#1565C0" },
-  timeChipCapsuleText: { fontSize: 13, fontWeight: "700", color: "#666" },
-  timeChipCapsuleTextActive: { color: "#FFF" },
+  timeChipCapsuleActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  timeChipCapsuleText: { fontSize: 13, fontWeight: "700", color: THEME.colors.textSecondary },
+  timeChipCapsuleTextActive: { color: THEME.colors.textInverse },
   timeChipBadge: {
     position: "absolute",
     top: -3,
@@ -9256,9 +9257,9 @@ const staticStyles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
     borderWidth: 1,
-    borderColor: "#FFF",
+    borderColor: THEME.colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -9270,14 +9271,14 @@ const staticStyles = StyleSheet.create({
     padding: 24,
   },
   timeModalContainer: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 28,
     padding: 24,
     width: "100%",
     maxWidth: 320,
     borderWidth: 1,
-    borderColor: "#CFD8DC",
-    shadowColor: "#1565C0",
+    borderColor: THEME.colors.borderStrong,
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.1,
     shadowRadius: 16,
@@ -9286,7 +9287,7 @@ const staticStyles = StyleSheet.create({
   timeModalTitle: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     alignSelf: "flex-start",
     marginBottom: 20,
     letterSpacing: 0.3,
@@ -9302,17 +9303,17 @@ const staticStyles = StyleSheet.create({
     width: 80,
     height: 72,
     borderRadius: 8,
-    backgroundColor: "#ECEFF1",
+    backgroundColor: THEME.colors.surfaceMuted,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
     borderColor: "transparent",
   },
-  timeModalBoxActive: { backgroundColor: "#E3F2FD", borderColor: "#1565C0" },
+  timeModalBoxActive: { backgroundColor: THEME.colors.primaryLight, borderColor: THEME.colors.primary },
   timeModalInput: {
     fontSize: 44,
     fontWeight: "700",
-    color: "#1E3A5F",
+    color: THEME.colors.primaryDark,
     width: 80,
     height: 60,
     textAlign: "center",
@@ -9324,13 +9325,13 @@ const staticStyles = StyleSheet.create({
   timeModalColon: {
     fontSize: 44,
     fontWeight: "700",
-    color: "#1E3A5F",
+    color: THEME.colors.primaryDark,
     marginHorizontal: 4,
     transform: [{ translateY: -4 }],
   },
   timeModalSubLabel: {
     fontSize: 12,
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     marginTop: 6,
     fontWeight: "500",
   },
@@ -9339,9 +9340,9 @@ const staticStyles = StyleSheet.create({
     height: 72,
     borderRadius: 8,
     borderWidth: 1.5,
-    borderColor: "#CFD8DC",
+    borderColor: THEME.colors.borderStrong,
     overflow: "hidden",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   timeModalMeridiemBtn: {
     flex: 1,
@@ -9349,9 +9350,9 @@ const staticStyles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "transparent",
   },
-  timeModalMeridiemBtnActive: { backgroundColor: "#E3F2FD" },
-  timeModalMeridiemText: { fontSize: 13, fontWeight: "700", color: "#546E7A" },
-  timeModalMeridiemTextActive: { color: "#1565C0", fontWeight: "800" },
+  timeModalMeridiemBtnActive: { backgroundColor: THEME.colors.primaryLight },
+  timeModalMeridiemText: { fontSize: 13, fontWeight: "700", color: THEME.colors.textSecondary },
+  timeModalMeridiemTextActive: { color: THEME.colors.primary, fontWeight: "800" },
   timeModalFooter: {
     flexDirection: "row",
     alignItems: "center",
@@ -9359,7 +9360,7 @@ const staticStyles = StyleSheet.create({
     marginTop: 12,
   },
   timeModalFooterText: {
-    color: "#1565C0",
+    color: THEME.colors.primary,
     fontSize: 14,
     fontWeight: "700",
     paddingHorizontal: 8,
@@ -9369,7 +9370,7 @@ const staticStyles = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: 110,
-    backgroundColor: "#ECEFF1",
+    backgroundColor: THEME.colors.surfaceMuted,
     alignSelf: "center",
     position: "relative",
     overflow: "hidden",
@@ -9382,9 +9383,9 @@ const staticStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  clockNumberBoxSelected: { backgroundColor: "#1565C0" },
-  clockNumberText: { fontSize: 14, fontWeight: "600", color: "#37474F" },
-  clockNumberTextSelected: { color: "#FFFFFF", fontWeight: "800" },
+  clockNumberBoxSelected: { backgroundColor: THEME.colors.primary },
+  clockNumberText: { fontSize: 14, fontWeight: "600", color: THEME.colors.textBody },
+  clockNumberTextSelected: { color: THEME.colors.textInverse, fontWeight: "800" },
 });
 
 // iter-Feb-2026 (v3): Local styles for Zygoma-specific UI additions
@@ -9393,8 +9394,8 @@ const s_zyg_arch = StyleSheet.create({
   lockedChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EDE7F6",
-    borderColor: "#B39DDB",
+    backgroundColor: THEME.colors.purpleLight,
+    borderColor: THEME.colors.purpleBorder,
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 12,
@@ -9405,7 +9406,7 @@ const s_zyg_arch = StyleSheet.create({
     marginLeft: 8,
     fontSize: 13,
     fontWeight: "600",
-    color: "#4527A0",
+    color: THEME.colors.purple,
     flex: 1,
   },
 });

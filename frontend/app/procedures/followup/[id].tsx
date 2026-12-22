@@ -5,6 +5,7 @@
  * reason dropdown). Soft tissue + implant mobility captured PER IMPLANT.
  * Radiograph section embeds the 3-way comparison (Phase 2 → Phase 4 → now).
  */
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator, Modal } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -69,10 +70,10 @@ const Chips = ({ options, value, onChange, testID }: any) => (
 const Field = ({ label, required, children, info }: any) => (
   <View style={{ marginBottom: 14 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-      <Text style={s.label}>{label}{required ? <Text style={{ color: '#DC3545' }}> *</Text> : null}</Text>
+      <Text style={s.label}>{label}{required ? <Text style={{ color: THEME.colors.danger }}> *</Text> : null}</Text>
       {info ? (
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => notify(label, info)}>
-          <Ionicons name="information-circle-outline" size={17} color="#1565C0" />
+          <Ionicons name="information-circle-outline" size={17} color={THEME.colors.primary} />
         </TouchableOpacity>
       ) : null}
     </View>
@@ -324,10 +325,10 @@ export default function FollowUpForm() {
       <SafeAreaView style={s.container} edges={['top', 'bottom']}>
         <PhaseHeader title="Phase 5 - Follow-up & Maintenance" subtitle={label} />
         <View style={s.successWrap}>
-          <Ionicons name="checkmark-circle" size={64} color="#1B5E20" />
-          <Text style={{ fontSize: 17, fontWeight: '800', color: '#1B5E20', marginTop: 10 }}>Submitted for Approval</Text>
+          <Ionicons name="checkmark-circle" size={64} color={THEME.colors.successDark} />
+          <Text style={{ fontSize: 17, fontWeight: '800', color: THEME.colors.successDark, marginTop: 10 }}>Submitted for Approval</Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="followup-view-case-link">
-            <Text style={{ color: '#1565C0', fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
+            <Text style={{ color: THEME.colors.primary, fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -337,7 +338,7 @@ export default function FollowUpForm() {
     return (
       <SafeAreaView style={s.container}>
         <PhaseHeader title="Phase 5 - Follow-up & Maintenance" subtitle={label} />
-        <View style={s.successWrap}><ActivityIndicator size="large" color="#1565C0" /></View>
+        <View style={s.successWrap}><ActivityIndicator size="large" color={THEME.colors.primary} /></View>
       </SafeAreaView>
     );
   }
@@ -369,7 +370,7 @@ export default function FollowUpForm() {
           {/* ── Implant Survival Review (always first — Phase 2 style) ── */}
           <View style={s.section} testID="followup-survival-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="pulse" size={20} color="#B71C1C" />
+              <Ionicons name="pulse" size={20} color={THEME.colors.dangerDark} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Implant Survival Review</Text>
             </View>
             <Text style={s.helperText}>Record the current status of every implant before the maintenance review.</Text>
@@ -391,7 +392,7 @@ export default function FollowUpForm() {
                 <View key={pos} style={s.survCard} testID={`survival-card-${pos}`}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <View style={s.toothBadge}><Text style={s.toothBadgeText}>{pos}</Text></View>
-                    <Text style={{ fontSize: 13, fontWeight: '700', color: '#37474F', flex: 1 }}>Implant {pos}</Text>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: THEME.colors.textBody, flex: 1 }}>Implant {pos}</Text>
                     <TouchableOpacity accessibilityRole="button" style={[s.pillSm, e?.status === 'Surviving' && s.pillSmOn]} onPress={() => setSurvivalField(pos, { status: 'Surviving', reason: '', reason_other_text: '' })} testID={`survival-${pos}-surviving`}>
                       <Text style={[s.pillSmT, e?.status === 'Surviving' && s.pillSmTOn]}>Survived</Text>
                     </TouchableOpacity>
@@ -401,17 +402,17 @@ export default function FollowUpForm() {
                   </View>
                   {failed && (
                     <View style={{ marginTop: 10, gap: 8 }}>
-                      <Text style={s.label}>Reason for failure <Text style={{ color: '#DC3545' }}>*</Text></Text>
+                      <Text style={s.label}>Reason for failure <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
                       <TouchableOpacity accessibilityRole="button" style={s.dropdown} onPress={() => setReasonModalFor(pos)} testID={`survival-${pos}-reason`}>
-                        <Text style={[s.dropdownText, !e?.reason && { color: '#999' }]}>{e?.reason || 'Select a reason'}</Text>
-                        <Ionicons name="chevron-down" size={18} color="#666" />
+                        <Text style={[s.dropdownText, !e?.reason && { color: THEME.colors.textMuted }]}>{e?.reason || 'Select a reason'}</Text>
+                        <Ionicons name="chevron-down" size={18} color={THEME.colors.textSecondary} />
                       </TouchableOpacity>
                       {e?.reason === 'Other' && (
                         <View>
                           <TextInput style={[s.input, { minHeight: 60 }]} multiline placeholder="Describe the reason (max 100 words)"
                             value={e.reason_other_text} onChangeText={v => setSurvivalField(pos, { reason_other_text: v })}
                             testID={`survival-${pos}-reason-other`} />
-                          <Text style={[s.helperText, { marginTop: 4 }, wordCount(e.reason_other_text) > 100 && { color: '#C62828' }]}>
+                          <Text style={[s.helperText, { marginTop: 4 }, wordCount(e.reason_other_text) > 100 && { color: THEME.colors.danger }]}>
                             {wordCount(e.reason_other_text)} / 100 words
                           </Text>
                         </View>
@@ -429,8 +430,8 @@ export default function FollowUpForm() {
           {!isrComplete ? (
             <View style={s.section} testID="followup-locked-notice">
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="lock-closed" size={18} color="#78909C" />
-                <Text style={{ fontSize: 13, color: '#607D8B', flex: 1 }}>
+                <Ionicons name="lock-closed" size={18} color={THEME.colors.textMuted} />
+                <Text style={{ fontSize: 13, color: THEME.colors.textMuted, flex: 1 }}>
                   Complete the Implant Survival Review above to unlock the rest of the follow-up workflow.
                 </Text>
               </View>
@@ -440,7 +441,7 @@ export default function FollowUpForm() {
           {/* ── Date ── */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="calendar" size={20} color="#1565C0" />
+              <Ionicons name="calendar" size={20} color={THEME.colors.primary} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Date</Text>
             </View>
             <DoneDatePicker label="Follow-up Appointment Date" value={date} onChange={setDate} testID="followup-date" />
@@ -449,7 +450,7 @@ export default function FollowUpForm() {
           {/* ── Systemic conditions ── */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="medkit" size={20} color="#6A1B9A" />
+              <Ionicons name="medkit" size={20} color={THEME.colors.purple} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Systemic Condition Review</Text>
             </View>
             {anyRisk && (
@@ -478,7 +479,7 @@ export default function FollowUpForm() {
           {/* ── General ── */}
           <View style={s.section} testID="followup-general-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="happy-outline" size={20} color="#00695C" />
+              <Ionicons name="happy-outline" size={20} color={THEME.colors.teal} />
               <Text accessibilityRole="header" style={s.sectionTitle}>General</Text>
             </View>
             <Field label="Comfort" required>
@@ -503,7 +504,7 @@ export default function FollowUpForm() {
           {/* ── Oral Hygiene and Maintenance ── */}
           <View style={s.section} testID="followup-hygiene-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="water-outline" size={20} color="#0277BD" />
+              <Ionicons name="water-outline" size={20} color={THEME.colors.primary} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Oral Hygiene and Maintenance</Text>
             </View>
             <Field label="Lindquist Plaque index" required>
@@ -523,7 +524,7 @@ export default function FollowUpForm() {
           {/* ── Probing Depth ── */}
           <View style={s.section} testID="followup-probing-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="analytics-outline" size={20} color="#0D47A1" />
+              <Ionicons name="analytics-outline" size={20} color={THEME.colors.primaryDark} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Probing Depth of Peri-implant Soft Tissue</Text>
             </View>
             <Text style={s.helperText}>
@@ -535,31 +536,31 @@ export default function FollowUpForm() {
               <View key={pos} style={{ marginBottom: 14 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <View style={s.toothBadge}><Text style={s.toothBadgeText}>{pos}</Text></View>
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#37474F' }}>Implant site {pos}</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: THEME.colors.textBody }}>Implant site {pos}</Text>
                 </View>
                 {PROBING_FIELDS.map(([key, lbl]) => {
                   const delta = probingDelta(pos, key);
                   const deltaPrev = probingDeltaPrev(pos, key);
                   return (
                     <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                      <Text style={{ flex: 1, fontSize: 13, color: '#555' }}>{lbl}</Text>
+                      <Text style={{ flex: 1, fontSize: 13, color: THEME.colors.textBody }}>{lbl}</Text>
                       {(delta || deltaPrev) && (
                         <View style={{ alignItems: 'flex-end', gap: 3 }}>
                           {delta && (
-                            <View style={[s.deltaChip, { backgroundColor: delta.up ? '#FFF3E0' : '#E8F5E9' }]}>
-                              <Text style={{ fontSize: 12, fontWeight: '700', color: delta.up ? '#E65100' : '#1B5E20' }}>{delta.txt}</Text>
+                            <View style={[s.deltaChip, { backgroundColor: delta.up ? THEME.colors.warningLight : THEME.colors.successLight }]}>
+                              <Text style={{ fontSize: 12, fontWeight: '700', color: delta.up ? THEME.colors.warning : THEME.colors.successDark }}>{delta.txt}</Text>
                             </View>
                           )}
                           {deltaPrev && (
-                            <View style={[s.deltaChip, { backgroundColor: deltaPrev.up ? '#FFF3E0' : '#E3F2FD' }]}>
-                              <Text style={{ fontSize: 12, fontWeight: '700', color: deltaPrev.up ? '#E65100' : '#0D47A1' }}>{deltaPrev.txt}</Text>
+                            <View style={[s.deltaChip, { backgroundColor: deltaPrev.up ? THEME.colors.warningLight : THEME.colors.primaryLight }]}>
+                              <Text style={{ fontSize: 12, fontWeight: '700', color: deltaPrev.up ? THEME.colors.warning : THEME.colors.primaryDark }}>{deltaPrev.txt}</Text>
                             </View>
                           )}
                         </View>
                       )}
                       {priorFollowups.length > 0 && (
                         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Choose time" onPress={() => setHistoryFor({ pos, key, label: lbl })} style={{ padding: 2 }} testID={`probing-history-${pos}-${key}`}>
-                          <Ionicons name="time-outline" size={19} color="#1565C0" />
+                          <Ionicons name="time-outline" size={19} color={THEME.colors.primary} />
                         </TouchableOpacity>
                       )}
                       <TextInput style={[s.input, { width: 74, textAlign: 'center' }]}
@@ -577,14 +578,14 @@ export default function FollowUpForm() {
           {/* ── Radiograph + 3-way comparison ── */}
           <View style={s.section} testID="followup-radiograph-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="scan-outline" size={20} color="#4527A0" />
+              <Ionicons name="scan-outline" size={20} color={THEME.colors.purple} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Radiograph</Text>
             </View>
             <Text style={s.helperText}>Compare with the Phase 2 and Phase 4 IOPA as the baseline for crestal bone loss.</Text>
             {isFullArch ? (
               <View style={s.uploadRow}>
                 <TouchableOpacity accessibilityRole="button" style={s.uploadBtn} onPress={() => pickIopa('__opg__')} disabled={uploadingFor === '__opg__'} testID="followup-opg-upload">
-                  {uploadingFor === '__opg__' ? <ActivityIndicator size="small" color="#0D47A1" /> : <Ionicons name={opgUpload ? 'checkmark-circle' : 'cloud-upload-outline'} size={16} color="#0D47A1" />}
+                  {uploadingFor === '__opg__' ? <ActivityIndicator size="small" color={THEME.colors.primaryDark} /> : <Ionicons name={opgUpload ? 'checkmark-circle' : 'cloud-upload-outline'} size={16} color={THEME.colors.primaryDark} />}
                   <Text style={s.uploadBtnText}>{opgUpload ? 'OPG uploaded — replace' : 'Upload OPG'}</Text>
                 </TouchableOpacity>
               </View>
@@ -592,7 +593,7 @@ export default function FollowUpForm() {
               <View key={pos} style={[s.uploadRow, { marginBottom: 8 }]}>
                 <View style={s.toothBadge}><Text style={s.toothBadgeText}>{pos}</Text></View>
                 <TouchableOpacity accessibilityRole="button" style={[s.uploadBtn, { flex: 1 }]} onPress={() => pickIopa(pos)} disabled={uploadingFor === pos} testID={`followup-iopa-${pos}`}>
-                  {uploadingFor === pos ? <ActivityIndicator size="small" color="#0D47A1" /> : <Ionicons name={iopaUploads[pos] ? 'checkmark-circle' : 'cloud-upload-outline'} size={16} color={iopaUploads[pos] ? '#1B5E20' : '#0D47A1'} />}
+                  {uploadingFor === pos ? <ActivityIndicator size="small" color={THEME.colors.primaryDark} /> : <Ionicons name={iopaUploads[pos] ? 'checkmark-circle' : 'cloud-upload-outline'} size={16} color={iopaUploads[pos] ? THEME.colors.successDark : THEME.colors.primaryDark} />}
                   <Text style={s.uploadBtnText}>{iopaUploads[pos] ? 'IOPA uploaded — replace' : `Upload IOPA (tooth ${pos})`}</Text>
                 </TouchableOpacity>
               </View>
@@ -614,7 +615,7 @@ export default function FollowUpForm() {
           {/* ── Peri-implant Soft Tissue Assessment — per implant (iter-389) ── */}
           <View style={s.section} testID="followup-soft-tissue-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="leaf-outline" size={20} color="#C62828" />
+              <Ionicons name="leaf-outline" size={20} color={THEME.colors.danger} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Peri-implant Soft Tissue Assessment</Text>
             </View>
             <Text style={s.helperText}>Assess each parameter around every implant individually.</Text>
@@ -622,7 +623,7 @@ export default function FollowUpForm() {
               <View key={pos} style={s.survCard} testID={`soft-tissue-card-${pos}`}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                   <View style={s.toothBadge}><Text style={s.toothBadgeText}>{pos}</Text></View>
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#37474F' }}>Implant site {pos}</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: THEME.colors.textBody }}>Implant site {pos}</Text>
                 </View>
                 {SOFT_TISSUE_PARAMS.map(([k, lbl]) => {
                   const e = softTissue[pos]?.[k];
@@ -645,7 +646,7 @@ export default function FollowUpForm() {
           {/* ── Prosthesis and Occlusion ── */}
           <View style={s.section} testID="followup-prosthesis-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="construct-outline" size={20} color="#37474F" />
+              <Ionicons name="construct-outline" size={20} color={THEME.colors.textBody} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Prosthesis and Occlusion</Text>
             </View>
             <Field label="Implant mobility (per implant)" required>
@@ -653,10 +654,10 @@ export default function FollowUpForm() {
                 <View key={pos} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <View style={s.toothBadge}><Text style={s.toothBadgeText}>{pos}</Text></View>
                   <TouchableOpacity accessibilityRole="button" style={[s.dropdown, { flex: 1 }]} onPress={() => setMobilityModalFor(pos)} testID={`implant-mobility-dropdown-${pos}`}>
-                    <Text style={[s.dropdownText, !implantMobility[pos] && { color: '#999' }]} numberOfLines={1}>
+                    <Text style={[s.dropdownText, !implantMobility[pos] && { color: THEME.colors.textMuted }]} numberOfLines={1}>
                       {implantMobility[pos] || 'Select implant mobility'}
                     </Text>
-                    <Ionicons name="chevron-down" size={18} color="#666" />
+                    <Ionicons name="chevron-down" size={18} color={THEME.colors.textSecondary} />
                   </TouchableOpacity>
                 </View>
               ))}
@@ -683,7 +684,7 @@ export default function FollowUpForm() {
           {isOverdenture && (
             <View style={s.section} testID="followup-overdenture-section">
               <View style={s.sectionHeader}>
-                <Ionicons name="albums-outline" size={20} color="#AD1457" />
+                <Ionicons name="albums-outline" size={20} color={THEME.colors.pink} />
                 <Text accessibilityRole="header" style={s.sectionTitle}>Overdenture Assessment</Text>
               </View>
               <Field label="Pressure areas under the base and border extensions" required>
@@ -704,7 +705,7 @@ export default function FollowUpForm() {
           {/* ── Patient feedback ── */}
           <View style={s.section} testID="followup-feedback-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="chatbubble-ellipses-outline" size={20} color="#00695C" />
+              <Ionicons name="chatbubble-ellipses-outline" size={20} color={THEME.colors.teal} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Patient Feedback</Text>
             </View>
             <TextInput accessibilityLabel="Any patient complaints or remarks" style={[s.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline
@@ -713,8 +714,8 @@ export default function FollowUpForm() {
 
           <View style={{ padding: 16, paddingBottom: 32 }}>
             <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, loading && { opacity: 0.6 }]} onPress={handleSubmit} disabled={loading} testID="followup-submit">
-              {loading ? <ActivityIndicator color="#FFF" /> : (
-                <><Ionicons name="checkmark-done" size={22} color="#FFF" /><Text style={s.submitText}>Submit for Approval</Text></>
+              {loading ? <ActivityIndicator color={THEME.colors.textInverse} /> : (
+                <><Ionicons name="checkmark-done" size={22} color={THEME.colors.textInverse} /><Text style={s.submitText}>Submit for Approval</Text></>
               )}
             </TouchableOpacity>
           </View>
@@ -728,14 +729,14 @@ export default function FollowUpForm() {
 <ToastHost />
         <TouchableOpacity accessibilityRole="button" style={s.modalOverlay} activeOpacity={1} onPress={() => setReasonModalFor(null)}>
           <View style={s.modalCard}>
-            <Text style={{ fontSize: 15, fontWeight: '800', color: '#1A1A2E', marginBottom: 10 }}>Reason for failure — Implant {reasonModalFor}</Text>
+            <Text style={{ fontSize: 15, fontWeight: '800', color: THEME.colors.text, marginBottom: 10 }}>Reason for failure — Implant {reasonModalFor}</Text>
             <ScrollView style={{ maxHeight: 380 }}>
               {FAILURE_REASONS.map(opt => (
                 <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(reasonModalFor && survival[reasonModalFor]?.reason === opt) }} key={opt} style={s.modalOption}
                   onPress={() => { if (reasonModalFor) setSurvivalField(reasonModalFor, { reason: opt }); setReasonModalFor(null); }}
                   testID={`failure-reason-option-${opt.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
-                  <Ionicons name={reasonModalFor && survival[reasonModalFor]?.reason === opt ? 'radio-button-on' : 'radio-button-off'} size={18} color="#1565C0" />
-                  <Text style={{ flex: 1, fontSize: 13, color: '#333' }}>{opt}</Text>
+                  <Ionicons name={reasonModalFor && survival[reasonModalFor]?.reason === opt ? 'radio-button-on' : 'radio-button-off'} size={18} color={THEME.colors.primary} />
+                  <Text style={{ flex: 1, fontSize: 13, color: THEME.colors.text }}>{opt}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -763,20 +764,20 @@ export default function FollowUpForm() {
               const base = rows[0].value;
               return (
                 <>
-                  <Text style={{ fontSize: 15, fontWeight: '800', color: '#1A1A2E' }}>{siteLbl}</Text>
-                  <Text style={{ fontSize: 12, color: '#78909C', marginBottom: 12 }}>Implant {pos} — history across appointments</Text>
+                  <Text style={{ fontSize: 15, fontWeight: '800', color: THEME.colors.text }}>{siteLbl}</Text>
+                  <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginBottom: 12 }}>Implant {pos} — history across appointments</Text>
                   {rows.map((r, i) => {
                     const d = r.value != null && base != null && i > 0 ? +(r.value - base).toFixed(1) : null;
                     return (
                       <View key={i} style={s.histRow} testID={`probing-history-row-${i}`}>
                         <View style={{ flex: 1 }}>
-                          <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#37474F' }}>{r.label}</Text>
-                          {r.date ? <Text style={{ fontSize: 12, color: '#90A4AE' }}>{r.date}</Text> : null}
+                          <Text style={{ fontSize: 12.5, fontWeight: '700', color: THEME.colors.textBody }}>{r.label}</Text>
+                          {r.date ? <Text style={{ fontSize: 12, color: THEME.colors.textMuted }}>{r.date}</Text> : null}
                         </View>
-                        <Text style={{ fontSize: 14, fontWeight: '800', color: '#0D47A1', minWidth: 56, textAlign: 'right' }}>
+                        <Text style={{ fontSize: 14, fontWeight: '800', color: THEME.colors.primaryDark, minWidth: 56, textAlign: 'right' }}>
                           {r.value != null ? `${r.value} mm` : '—'}
                         </Text>
-                        <Text style={{ fontSize: 12, fontWeight: '700', minWidth: 92, textAlign: 'right', color: d == null ? '#B0BEC5' : d > 0 ? '#E65100' : '#1B5E20' }}>
+                        <Text style={{ fontSize: 12, fontWeight: '700', minWidth: 92, textAlign: 'right', color: d == null ? THEME.colors.textMuted : d > 0 ? THEME.colors.warning : THEME.colors.successDark }}>
                           {d == null ? (i === 0 ? 'baseline' : '—') : d === 0 ? '= baseline' : `${d > 0 ? '+' : ''}${d} vs baseline`}
                         </Text>
                       </View>
@@ -797,13 +798,13 @@ export default function FollowUpForm() {
 <ToastHost />
         <TouchableOpacity accessibilityRole="button" style={s.modalOverlay} activeOpacity={1} onPress={() => setMobilityModalFor(null)}>
           <View style={s.modalCard}>
-            <Text style={{ fontSize: 15, fontWeight: '800', color: '#1A1A2E', marginBottom: 10 }}>Implant Mobility — Implant {mobilityModalFor}</Text>
+            <Text style={{ fontSize: 15, fontWeight: '800', color: THEME.colors.text, marginBottom: 10 }}>Implant Mobility — Implant {mobilityModalFor}</Text>
             {MOBILITY_OPTIONS.map(opt => (
               <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(mobilityModalFor && implantMobility[mobilityModalFor] === opt) }} key={opt} style={s.modalOption}
                 onPress={() => { if (mobilityModalFor) setImplantMobility(prev => ({ ...prev, [mobilityModalFor]: opt })); setMobilityModalFor(null); }}
                 testID={`mobility-option-${MOBILITY_OPTIONS.indexOf(opt)}`}>
-                <Ionicons name={mobilityModalFor && implantMobility[mobilityModalFor] === opt ? 'radio-button-on' : 'radio-button-off'} size={18} color="#1565C0" />
-                <Text style={{ flex: 1, fontSize: 13, color: '#333' }}>{opt}</Text>
+                <Ionicons name={mobilityModalFor && implantMobility[mobilityModalFor] === opt ? 'radio-button-on' : 'radio-button-off'} size={18} color={THEME.colors.primary} />
+                <Text style={{ flex: 1, fontSize: 13, color: THEME.colors.text }}>{opt}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -814,43 +815,43 @@ export default function FollowUpForm() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   scroll: { paddingBottom: 32, paddingTop: 8 },
-  section: { backgroundColor: '#FFF', marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: '#E8EDF2' },
+  section: { backgroundColor: THEME.colors.surface, marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: THEME.colors.border },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#1A1A2E', flex: 1 },
-  label: { fontSize: 13, fontWeight: '600', color: '#555' },
-  helperText: { fontSize: 12, color: '#999', fontStyle: 'italic', marginBottom: 10 },
-  input: { borderWidth: 1, borderColor: '#DDD', borderRadius: 8, padding: 10, fontSize: 13, backgroundColor: '#FAFAFA', minHeight: 40 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC' },
-  chipActive: { borderColor: '#1565C0', backgroundColor: '#1565C0' },
-  chipText: { fontSize: 12.5, color: '#666', fontWeight: '600' },
-  chipTextActive: { color: '#FFF' },
-  toothBadge: { backgroundColor: '#0D47A1', borderRadius: 6, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  toothBadgeText: { color: '#FFF', fontWeight: '800', fontSize: 13 },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.text, flex: 1 },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody },
+  helperText: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginBottom: 10 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, padding: 10, fontSize: 13, backgroundColor: THEME.colors.surfaceSubtle, minHeight: 40 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle },
+  chipActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primary },
+  chipText: { fontSize: 12.5, color: THEME.colors.textSecondary, fontWeight: '600' },
+  chipTextActive: { color: THEME.colors.textInverse },
+  toothBadge: { backgroundColor: THEME.colors.primaryDark, borderRadius: 6, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  toothBadgeText: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 13 },
   uploadRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  uploadBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E3F2FD', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: '#90CAF9' },
-  uploadBtnText: { fontSize: 12, fontWeight: '700', color: '#0D47A1' },
+  uploadBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.primaryLight, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: THEME.colors.primaryMuted },
+  uploadBtnText: { fontSize: 12, fontWeight: '700', color: THEME.colors.primaryDark },
   deltaChip: { paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6 },
-  dropdown: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: '#DDD', borderRadius: 8, padding: 12, backgroundColor: '#FAFAFA' },
-  dropdownText: { fontSize: 13, color: '#333', flex: 1 },
+  dropdown: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, padding: 12, backgroundColor: THEME.colors.surfaceSubtle },
+  dropdownText: { fontSize: 13, color: THEME.colors.text, flex: 1 },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 24 },
-  modalCard: { backgroundColor: '#FFF', borderRadius: 14, padding: 16 },
-  modalOption: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
-  submitBtn: { flexDirection: 'row', backgroundColor: '#1B5E20', borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  submitText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  modalCard: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16 },
+  modalOption: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  submitBtn: { flexDirection: 'row', backgroundColor: THEME.colors.successDark, borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  submitText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: '700' },
   successWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
-  histRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#F0F4F7' },
+  histRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
   // iter-389 — Phase-2-style survival review pills + per-implant cards
-  gateQ: { fontSize: 15, fontWeight: '800', color: '#1A1A2E' },
-  gatePill: { flex: 1, paddingVertical: 12, borderRadius: 10, borderWidth: 1.5, borderColor: '#CFD8DC', backgroundColor: '#F8FAFC', alignItems: 'center' },
-  gatePillOn: { borderColor: '#1565C0', backgroundColor: '#1565C0' },
-  gatePillT: { fontSize: 14, fontWeight: '800', color: '#546E7A' },
-  gatePillTOn: { color: '#FFF' },
-  survCard: { borderWidth: 1, borderColor: '#E0E7EE', borderRadius: 10, padding: 12, marginTop: 10, backgroundColor: '#FAFCFD' },
-  pillSm: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5, borderColor: '#CFD8DC', backgroundColor: '#F8FAFC' },
-  pillSmOn: { borderColor: '#2E7D32', backgroundColor: '#2E7D32' },
-  pillSmOnR: { borderColor: '#C62828', backgroundColor: '#C62828' },
-  pillSmT: { fontSize: 12, fontWeight: '800', color: '#546E7A' },
-  pillSmTOn: { color: '#FFF' },
+  gateQ: { fontSize: 15, fontWeight: '800', color: THEME.colors.text },
+  gatePill: { flex: 1, paddingVertical: 12, borderRadius: 10, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle, alignItems: 'center' },
+  gatePillOn: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primary },
+  gatePillT: { fontSize: 14, fontWeight: '800', color: THEME.colors.textSecondary },
+  gatePillTOn: { color: THEME.colors.textInverse },
+  survCard: { borderWidth: 1, borderColor: THEME.colors.border, borderRadius: 10, padding: 12, marginTop: 10, backgroundColor: THEME.colors.surfaceSubtle },
+  pillSm: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle },
+  pillSmOn: { borderColor: THEME.colors.success, backgroundColor: THEME.colors.success },
+  pillSmOnR: { borderColor: THEME.colors.danger, backgroundColor: THEME.colors.danger },
+  pillSmT: { fontSize: 12, fontWeight: '800', color: THEME.colors.textSecondary },
+  pillSmTOn: { color: THEME.colors.textInverse },
 });

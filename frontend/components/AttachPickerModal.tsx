@@ -15,6 +15,7 @@
  * (iOS enforces one modal at a time). Plain View overlays have no such
  * constraint, so native pickers launch cleanly every time.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -27,7 +28,7 @@ import { safeDocumentPick, safeLaunchCamera, safeLaunchLibrary } from '../utils/
 import { notify } from '../utils/toast';
 
 const DEFAULT_DOC_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/heic', 'image/heif'];
-const BLUE = '#1565C0';
+const BLUE = THEME.colors.primary;
 
 export default function AttachPickerModalRoot() {
   const [visible, setVisible] = useState(false);
@@ -192,7 +193,7 @@ function IconTile({
         <Ionicons name={icon} size={26} color={BLUE} />
       </View>
       <Text style={s.rowLabel}>{label}</Text>
-      <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
+      <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
     </TouchableOpacity>
   );
 }
@@ -215,12 +216,12 @@ const s = StyleSheet.create({
   card: {
     width: '86%',
     maxWidth: 360,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 18,
     paddingTop: 20,
     paddingBottom: 8,
     paddingHorizontal: 18,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.22,
     shadowRadius: 22,
@@ -229,12 +230,12 @@ const s = StyleSheet.create({
   title: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#0D47A1',
+    color: THEME.colors.primaryDark,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: 12,
-    color: '#78909C',
+    color: THEME.colors.textMuted,
     textAlign: 'center',
     marginTop: 4,
     marginBottom: 16,
@@ -246,7 +247,7 @@ const s = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 4,
     borderTopWidth: 1,
-    borderTopColor: '#ECEFF1',
+    borderTopColor: THEME.colors.borderLight,
   },
   iconFrame: {
     width: 44,
@@ -256,24 +257,24 @@ const s = StyleSheet.create({
     borderColor: BLUE,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F5FAFF',
+    backgroundColor: THEME.colors.primarySubtle,
   },
   rowLabel: {
     flex: 1,
     fontSize: 15,
     fontWeight: '600',
-    color: '#1A2332',
+    color: THEME.colors.text,
   },
   cancelBtn: {
     marginTop: 10,
     paddingVertical: 12,
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#ECEFF1',
+    borderTopColor: THEME.colors.borderLight,
   },
   cancelTxt: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#DC3545',
+    color: THEME.colors.danger,
   },
 });

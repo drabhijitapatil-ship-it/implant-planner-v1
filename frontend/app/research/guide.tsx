@@ -2,6 +2,7 @@
  * Research Module — in-app User Guide: table of contents, search, collapsible
  * sections, tables rendered as cards, PDF download (rendered server-side from the same content).
  */
+import { THEME } from '@/constants/theme';
 import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, TextInput, StyleSheet, LayoutAnimation, Platform, UIManager } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -88,7 +89,7 @@ export default function ResearchGuide() {
 function BlockView({ b }: { b: Block }) {
   switch (b.type) {
     case 'p': return <Text style={st.p}>{b.text}</Text>;
-    case 'tip': return (<View style={st.tip}><Ionicons name="bulb-outline" size={16} color="#7A4100" /><Text style={st.tipTxt}>{b.text}</Text></View>);
+    case 'tip': return (<View style={st.tip}><Ionicons name="bulb-outline" size={16} color={THEME.colors.warning} /><Text style={st.tipTxt}>{b.text}</Text></View>);
     case 'later': return (<View style={st.later}><Ionicons name="time-outline" size={14} color={RC.purple} /><Text style={st.laterTxt}>Coming in a later version — {b.text}</Text></View>);
     case 'steps': return (<View style={{ marginTop: 6 }}>{b.items.map((t, i) => (<View key={i} style={st.stepRow}><View style={st.stepNum}><Text style={st.stepNumTxt}>{i + 1}</Text></View><Text style={st.stepTxt}>{t}</Text></View>))}</View>);
     case 'bullets': return (<View style={{ marginTop: 6 }}>{b.items.map((t, i) => (<View key={i} style={st.stepRow}><Text style={[st.stepTxt, { flex: 0, marginRight: 6, color: RC.primary }]}>•</Text><Text style={st.stepTxt}>{t}</Text></View>))}</View>);
@@ -111,23 +112,23 @@ function BlockView({ b }: { b: Block }) {
 }
 
 const st = StyleSheet.create({
-  tocChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', borderWidth: 1, borderColor: RC.border, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, minHeight: 34, maxWidth: 200 },
-  tocNum: { width: 18, height: 18, borderRadius: 9, backgroundColor: RC.primary, color: '#FFF', fontSize: 12, fontWeight: '800', textAlign: 'center', lineHeight: 18, marginRight: 6, overflow: 'hidden' },
+  tocChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: RC.border, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, minHeight: 34, maxWidth: 200 },
+  tocNum: { width: 18, height: 18, borderRadius: 9, backgroundColor: RC.primary, color: THEME.colors.textInverse, fontSize: 12, fontWeight: '800', textAlign: 'center', lineHeight: 18, marginRight: 6, overflow: 'hidden' },
   tocTxt: { fontSize: 12, fontWeight: '600', color: RC.text },
-  section: { backgroundColor: '#FFF', marginHorizontal: 14, marginTop: 10, borderRadius: 14, borderWidth: 1, borderColor: RC.border, overflow: 'hidden' },
+  section: { backgroundColor: THEME.colors.surface, marginHorizontal: 14, marginTop: 10, borderRadius: 14, borderWidth: 1, borderColor: RC.border, overflow: 'hidden' },
   sectionHdr: { flexDirection: 'row', alignItems: 'center', padding: 14, minHeight: 56 },
   sectionIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: RC.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
   sectionTitle: { flex: 1, fontSize: 15, fontWeight: '800', color: RC.text },
   p: { fontSize: 13, color: RC.text, lineHeight: 20, marginTop: 6 },
   tip: { flexDirection: 'row', backgroundColor: RC.amberSoft, borderRadius: 10, padding: 10, marginTop: 8, alignItems: 'flex-start' },
-  tipTxt: { flex: 1, marginLeft: 8, fontSize: 12, color: '#7A4100', lineHeight: 18 },
+  tipTxt: { flex: 1, marginLeft: 8, fontSize: 12, color: THEME.colors.warning, lineHeight: 18 },
   later: { flexDirection: 'row', backgroundColor: RC.purpleSoft, borderRadius: 8, padding: 8, marginTop: 8, alignItems: 'flex-start' },
   laterTxt: { flex: 1, marginLeft: 6, fontSize: 12, color: RC.purple, lineHeight: 16 },
   stepRow: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 6 },
   stepNum: { width: 20, height: 20, borderRadius: 10, backgroundColor: RC.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: 8, marginTop: 1 },
   stepNumTxt: { fontSize: 11, fontWeight: '800', color: RC.primary },
   stepTxt: { flex: 1, fontSize: 13, color: RC.text, lineHeight: 19 },
-  tcard: { backgroundColor: '#F7F9FC', borderRadius: 10, padding: 10 },
+  tcard: { backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 10, padding: 10 },
   tHead: { fontSize: 13, fontWeight: '800', color: RC.text },
   tLabel: { fontSize: 12, fontWeight: '700', color: RC.sub },
   tCell: { fontSize: 12, color: RC.text, lineHeight: 17 },

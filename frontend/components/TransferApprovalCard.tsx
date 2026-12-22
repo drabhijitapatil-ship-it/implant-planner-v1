@@ -5,6 +5,7 @@
 //   • incharge    during status=pending_incharge    → Approve / Reject Transfer
 //   • recipient   during status=pending_recipient   → Accept / Decline Transfer
 //   • initiator   at any pending stage              → Cancel Transfer (secondary)
+import { THEME } from '@/constants/theme';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Alert, TextInput, ActivityIndicator, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -119,7 +120,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
   return (
     <View style={s.card} data-testid="transfer-approval-card" testID="transfer-approval-card">
       <View style={s.headerRow}>
-        <Ionicons name="swap-horizontal" size={18} color="#0D47A1" />
+        <Ionicons name="swap-horizontal" size={18} color={THEME.colors.primaryDark} />
         <Text style={s.title}>Case Transfer</Text>
         <View style={s.stagePill}>
           <Text style={s.stagePillTxt}>{stageLabel}</Text>
@@ -147,7 +148,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
         ) : null}
         {tr.soft_limit_exceeded ? (
           <View style={s.warnBox}>
-            <Ionicons name="warning-outline" size={14} color="#F57C00" />
+            <Ionicons name="warning-outline" size={14} color={THEME.colors.warning} />
             <Text style={s.warnTxt}>This case has been transferred 3+ times already. Please confirm this transfer is academically justified.</Text>
           </View>
         ) : null}
@@ -155,7 +156,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
 
       {view === 'observer' && (
         <View style={s.observerNote} data-testid="transfer-observer-note" testID="transfer-observer-note">
-          <Ionicons name="information-circle-outline" size={15} color="#546E7A" />
+          <Ionicons name="information-circle-outline" size={15} color={THEME.colors.textSecondary} />
           <Text style={s.observerNoteTxt}>
             {tr.status === 'pending_supervisor' && role === 'supervisor'
               ? 'This transfer is assigned to a different supervisor for approval.'
@@ -176,8 +177,8 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
             testID={view === 'recipient' ? 'transfer-accept-btn' : 'transfer-approve-btn'}
           >
             {submitting
-              ? <ActivityIndicator color="#fff" />
-              : (<><Ionicons name="checkmark-circle" size={18} color="#fff" /><Text style={s.btnPrimaryTxt}>{primaryTxt}</Text></>)}
+              ? <ActivityIndicator color={THEME.colors.textInverse} />
+              : (<><Ionicons name="checkmark-circle" size={18} color={THEME.colors.textInverse} /><Text style={s.btnPrimaryTxt}>{primaryTxt}</Text></>)}
           </Pressable>
           <Pressable accessibilityRole="button"
             style={[s.btn, s.btnDanger, submitting && s.btnDisabled]}
@@ -186,7 +187,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
             data-testid={view === 'recipient' ? 'transfer-decline-btn' : 'transfer-reject-btn'}
             testID={view === 'recipient' ? 'transfer-decline-btn' : 'transfer-reject-btn'}
           >
-            <Ionicons name="close-circle" size={18} color="#fff" />
+            <Ionicons name="close-circle" size={18} color={THEME.colors.textInverse} />
             <Text style={s.btnDangerTxt}>{secondaryTxt}</Text>
           </Pressable>
         </View>
@@ -200,7 +201,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
           data-testid="transfer-cancel-btn"
           testID="transfer-cancel-btn"
         >
-          <Ionicons name="close-circle" size={18} color="#fff" />
+          <Ionicons name="close-circle" size={18} color={THEME.colors.textInverse} />
           <Text style={s.btnDangerTxt}>Cancel Transfer</Text>
         </Pressable>
       )}
@@ -214,7 +215,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
             <TextInput accessibilityLabel="Optional — a short reason helps the initiator understand the decision."
               multiline
               placeholder="e.g. Student rotation still active; case must stay with current owner."
-              placeholderTextColor="#90A4AE"
+              placeholderTextColor={THEME.colors.placeholder}
               style={s.reasonInput}
               value={rejectReason}
               onChangeText={setRejectReason}
@@ -237,7 +238,7 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
                 testID="transfer-reject-confirm-btn"
               >
                 {submitting
-                  ? <ActivityIndicator color="#fff" />
+                  ? <ActivityIndicator color={THEME.colors.textInverse} />
                   : <Text style={s.btnDangerTxt}>Confirm {secondaryTxt}</Text>}
               </Pressable>
             </View>
@@ -250,57 +251,57 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
 
 const s = StyleSheet.create({
   card: {
-    backgroundColor: '#fff', borderRadius: 14, padding: 14, marginTop: 16,
-    borderWidth: 1, borderColor: '#BBDEFB',
+    backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 14, marginTop: 16,
+    borderWidth: 1, borderColor: THEME.colors.primaryBorder,
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  title: { fontSize: 16, fontWeight: '800', color: '#0D47A1', flexGrow: 1 },
+  title: { fontSize: 16, fontWeight: '800', color: THEME.colors.primaryDark, flexGrow: 1 },
   stagePill: {
-    backgroundColor: '#E3F2FD', borderColor: '#90CAF9', borderWidth: 1,
+    backgroundColor: THEME.colors.primaryLight, borderColor: THEME.colors.primaryMuted, borderWidth: 1,
     borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2,
   },
-  stagePillTxt: { fontSize: 11, color: '#0D47A1', fontWeight: '700' },
+  stagePillTxt: { fontSize: 11, color: THEME.colors.primaryDark, fontWeight: '700' },
   factGrid: { marginTop: 10, gap: 8 },
   factRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  factLabel: { fontSize: 12, color: '#546E7A', fontWeight: '700' },
-  factValue: { fontSize: 13, color: '#0D47A1', fontWeight: '600', maxWidth: '60%', textAlign: 'right' },
+  factLabel: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '700' },
+  factValue: { fontSize: 13, color: THEME.colors.primaryDark, fontWeight: '600', maxWidth: '60%', textAlign: 'right' },
   reasonBox: {
-    backgroundColor: '#F5F9FF', color: '#37474F', fontSize: 12,
+    backgroundColor: THEME.colors.surfaceSubtle, color: THEME.colors.textBody, fontSize: 12,
     padding: 8, borderRadius: 8, lineHeight: 17,
   },
   warnBox: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 6,
-    backgroundColor: '#FFF3E0', borderColor: '#FFE0B2', borderWidth: 1,
+    backgroundColor: THEME.colors.warningLight, borderColor: THEME.colors.warningBorder, borderWidth: 1,
     borderRadius: 8, padding: 8, marginTop: 4,
   },
-  warnTxt: { fontSize: 12, color: '#E65100', flex: 1 },
+  warnTxt: { fontSize: 12, color: THEME.colors.warning, flex: 1 },
   observerNote: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 12,
-    backgroundColor: '#F5F7F9', borderRadius: 8, padding: 10,
+    backgroundColor: THEME.colors.background, borderRadius: 8, padding: 10,
   },
-  observerNoteTxt: { fontSize: 12, color: '#546E7A', flex: 1, lineHeight: 17 },
+  observerNoteTxt: { fontSize: 12, color: THEME.colors.textSecondary, flex: 1, lineHeight: 17 },
   btnRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
   btn: {
     flex: 1, height: 44, borderRadius: 10, alignItems: 'center',
     justifyContent: 'center', flexDirection: 'row', gap: 6,
   },
   btnFull: { flex: 0, marginTop: 14 },
-  btnPrimary: { backgroundColor: '#2E7D32' },
-  btnPrimaryTxt: { color: '#fff', fontWeight: '800', fontSize: 14 },
-  btnDanger: { backgroundColor: '#C62828' },
-  btnDangerTxt: { color: '#fff', fontWeight: '800', fontSize: 14 },
-  btnGhost: { backgroundColor: '#ECEFF1' },
-  btnGhostTxt: { color: '#37474F', fontWeight: '700', fontSize: 14 },
+  btnPrimary: { backgroundColor: THEME.colors.success },
+  btnPrimaryTxt: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 14 },
+  btnDanger: { backgroundColor: THEME.colors.danger },
+  btnDangerTxt: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 14 },
+  btnGhost: { backgroundColor: THEME.colors.surfaceMuted },
+  btnGhostTxt: { color: THEME.colors.textBody, fontWeight: '700', fontSize: 14 },
   btnDisabled: { opacity: 0.6 },
   modalBackdrop: {
     flex: 1, backgroundColor: 'rgba(15,27,45,0.55)',
     justifyContent: 'center', padding: 20,
   },
-  modalCard: { backgroundColor: '#fff', borderRadius: 14, padding: 18, gap: 10 },
-  modalTitle: { fontSize: 16, fontWeight: '800', color: '#C62828' },
-  modalHelp: { fontSize: 12, color: '#546E7A', lineHeight: 17 },
+  modalCard: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 18, gap: 10 },
+  modalTitle: { fontSize: 16, fontWeight: '800', color: THEME.colors.danger },
+  modalHelp: { fontSize: 12, color: THEME.colors.textSecondary, lineHeight: 17 },
   reasonInput: {
-    borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, padding: 10,
-    fontSize: 13, color: '#263238', minHeight: 88, textAlignVertical: 'top',
+    borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 10,
+    fontSize: 13, color: THEME.colors.text, minHeight: 88, textAlignVertical: 'top',
   },
 });

@@ -3,6 +3,7 @@
  * Two-sided card: P (Patient) and I (Implant). Download / share as a
  * credit-card-size PDF; supervisors / In-charge / Admin can re-issue.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Alert, Platform, Share } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -110,7 +111,7 @@ export default function ImplantInfoCard({ procedureId }: { procedureId: string }
     );
   }
   if (!card) {
-    return <View style={styles.wrap}><ActivityIndicator color="#0D47A1" /></View>;
+    return <View style={styles.wrap}><ActivityIndicator color={THEME.colors.primaryDark} /></View>;
   }
 
   const p = card.patient;
@@ -119,7 +120,7 @@ export default function ImplantInfoCard({ procedureId }: { procedureId: string }
   return (
     <View style={styles.wrap} testID="iic-section">
       <View style={styles.titleRow}>
-        <Ionicons name="card-outline" size={20} color="#0D47A1" />
+        <Ionicons name="card-outline" size={20} color={THEME.colors.primaryDark} />
         <Text style={styles.title}>Implant Information Card (IIC)</Text>
       </View>
       <Text style={styles.subtitle}>Issued to the patient for this treatment. They can show it to any dental or medical professional.</Text>
@@ -181,7 +182,7 @@ export default function ImplantInfoCard({ procedureId }: { procedureId: string }
 
       {card.warnings.length > 0 && (
         <View style={styles.warnBox} testID="iic-warnings">
-          <Ionicons name="warning-outline" size={16} color="#E65100" />
+          <Ionicons name="warning-outline" size={16} color={THEME.colors.warning} />
           <View style={{ flex: 1 }}>
             {card.warnings.map((w) => <Text key={w} style={styles.warnText}>{w}</Text>)}
             <Text style={styles.warnHint}>Check Implant Traceability (scan the implant box), then re-issue the card.</Text>
@@ -191,18 +192,18 @@ export default function ImplantInfoCard({ procedureId }: { procedureId: string }
 
       <View style={styles.actions}>
         <TouchableOpacity accessibilityRole="button" style={styles.primaryBtn} onPress={downloadPdf} disabled={!!busy} testID="iic-download-btn">
-          {busy === 'pdf' ? <ActivityIndicator color="#FFF" /> : (
+          {busy === 'pdf' ? <ActivityIndicator color={THEME.colors.textInverse} /> : (
             <>
-              <Ionicons name={Platform.OS === 'web' ? 'download-outline' : 'share-outline'} size={16} color="#FFF" />
+              <Ionicons name={Platform.OS === 'web' ? 'download-outline' : 'share-outline'} size={16} color={THEME.colors.textInverse} />
               <Text style={styles.primaryText}>{Platform.OS === 'web' ? 'Download PDF' : 'Share PDF'}</Text>
             </>
           )}
         </TouchableOpacity>
         {card.can_reissue && (
           <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={confirmReissue} disabled={!!busy} testID="iic-reissue-btn">
-            {busy === 'reissue' ? <ActivityIndicator color="#0D47A1" /> : (
+            {busy === 'reissue' ? <ActivityIndicator color={THEME.colors.primaryDark} /> : (
               <>
-                <Ionicons name="refresh-outline" size={16} color="#0D47A1" />
+                <Ionicons name="refresh-outline" size={16} color={THEME.colors.primaryDark} />
                 <Text style={styles.secondaryText}>Re-issue</Text>
               </>
             )}
@@ -232,42 +233,42 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginHorizontal: 16, marginBottom: 16, borderWidth: 1, borderColor: '#E3EAF3' },
+  wrap: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, marginHorizontal: 16, marginBottom: 16, borderWidth: 1, borderColor: THEME.colors.border },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 16, fontWeight: '700', color: '#0D47A1' },
-  subtitle: { fontSize: 12, color: '#607D8B', marginTop: 4, marginBottom: 12 },
-  toggle: { flexDirection: 'row', backgroundColor: '#ECEFF1', borderRadius: 10, padding: 3, marginBottom: 12 },
+  title: { fontSize: 16, fontWeight: '700', color: THEME.colors.primaryDark },
+  subtitle: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4, marginBottom: 12 },
+  toggle: { flexDirection: 'row', backgroundColor: THEME.colors.surfaceMuted, borderRadius: 10, padding: 3, marginBottom: 12 },
   toggleBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 8, minHeight: 44, justifyContent: 'center' },
-  toggleBtnActive: { backgroundColor: '#FFF' },
-  toggleText: { fontSize: 13, fontWeight: '600', color: '#78909C' },
-  toggleTextActive: { color: '#0D47A1' },
-  card: { borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FFF' },
-  band: { backgroundColor: '#0D47A1', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10 },
-  inst: { color: '#FFF', fontSize: 15, fontWeight: '700' },
-  bandSub: { color: '#BBDEFB', fontSize: 12, marginTop: 2, letterSpacing: 0.5 },
-  badge: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#FFF', alignItems: 'center', justifyContent: 'center' },
-  badgeText: { color: '#0D47A1', fontSize: 16, fontWeight: '800' },
+  toggleBtnActive: { backgroundColor: THEME.colors.surface },
+  toggleText: { fontSize: 13, fontWeight: '600', color: THEME.colors.textMuted },
+  toggleTextActive: { color: THEME.colors.primaryDark },
+  card: { borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface },
+  band: { backgroundColor: THEME.colors.primaryDark, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10 },
+  inst: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
+  bandSub: { color: THEME.colors.primaryBorder, fontSize: 12, marginTop: 2, letterSpacing: 0.5 },
+  badge: { width: 34, height: 34, borderRadius: 17, backgroundColor: THEME.colors.surface, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { color: THEME.colors.primaryDark, fontSize: 16, fontWeight: '800' },
   body: { padding: 14 },
   field: { marginBottom: 10 },
-  fieldLabel: { fontSize: 12, color: '#78909C', letterSpacing: 0.4 },
-  fieldValue: { fontSize: 14, fontWeight: '700', color: '#263238', marginTop: 2 },
-  implantBox: { backgroundColor: '#F5F9FF', borderRadius: 8, padding: 10, marginTop: 8 },
-  implantSite: { fontSize: 13, fontWeight: '800', color: '#0D47A1', marginBottom: 4 },
+  fieldLabel: { fontSize: 12, color: THEME.colors.textMuted, letterSpacing: 0.4 },
+  fieldValue: { fontSize: 14, fontWeight: '700', color: THEME.colors.text, marginTop: 2 },
+  implantBox: { backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 8, padding: 10, marginTop: 8 },
+  implantSite: { fontSize: 13, fontWeight: '800', color: THEME.colors.primaryDark, marginBottom: 4 },
   row: { flexDirection: 'row', paddingVertical: 3 },
-  rowLabel: { width: 130, fontSize: 12, color: '#607D8B' },
-  rowValue: { flex: 1, fontSize: 12, fontWeight: '600', color: '#263238' },
-  missing: { color: '#C62828', fontStyle: 'italic', fontWeight: '500' },
-  footer: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#ECEFF1', paddingHorizontal: 14, paddingVertical: 8 },
-  footerText: { fontSize: 12, color: '#78909C' },
-  warnBox: { flexDirection: 'row', gap: 8, backgroundColor: '#FFF3E0', borderRadius: 8, padding: 10, marginTop: 12 },
-  warnText: { fontSize: 12, color: '#E65100', fontWeight: '600' },
-  warnHint: { fontSize: 12, color: '#8D6E63', marginTop: 4 },
+  rowLabel: { width: 130, fontSize: 12, color: THEME.colors.textMuted },
+  rowValue: { flex: 1, fontSize: 12, fontWeight: '600', color: THEME.colors.text },
+  missing: { color: THEME.colors.danger, fontStyle: 'italic', fontWeight: '500' },
+  footer: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: THEME.colors.borderLight, paddingHorizontal: 14, paddingVertical: 8 },
+  footerText: { fontSize: 12, color: THEME.colors.textMuted },
+  warnBox: { flexDirection: 'row', gap: 8, backgroundColor: THEME.colors.warningLight, borderRadius: 8, padding: 10, marginTop: 12 },
+  warnText: { fontSize: 12, color: THEME.colors.warning, fontWeight: '600' },
+  warnHint: { fontSize: 12, color: THEME.colors.brown, marginTop: 4 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  primaryBtn: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0D47A1', borderRadius: 10, minHeight: 46 },
-  primaryText: { color: '#FFF', fontWeight: '700', fontSize: 14 },
-  secondaryBtn: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#0D47A1', borderRadius: 10, minHeight: 46, paddingHorizontal: 16 },
-  secondaryText: { color: '#0D47A1', fontWeight: '700', fontSize: 14 },
-  errorText: { fontSize: 13, color: '#C62828', marginTop: 8 },
-  retry: { marginTop: 10, alignSelf: 'flex-start', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8, backgroundColor: '#E3F2FD' },
-  retryText: { color: '#0D47A1', fontWeight: '700' },
+  primaryBtn: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.primaryDark, borderRadius: 10, minHeight: 46 },
+  primaryText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 14 },
+  secondaryBtn: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: THEME.colors.primary, borderRadius: 10, minHeight: 46, paddingHorizontal: 16 },
+  secondaryText: { color: THEME.colors.primaryDark, fontWeight: '700', fontSize: 14 },
+  errorText: { fontSize: 13, color: THEME.colors.danger, marginTop: 8 },
+  retry: { marginTop: 10, alignSelf: 'flex-start', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8, backgroundColor: THEME.colors.primaryLight },
+  retryText: { color: THEME.colors.primaryDark, fontWeight: '700' },
 });

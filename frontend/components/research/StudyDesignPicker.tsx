@@ -2,6 +2,7 @@
  * Research Module — study design picker with ⓘ primer sheets, and
  * multi-select primary-unit picker with custom units.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, Modal, ScrollView, TextInput, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -21,8 +22,8 @@ export function StudyDesignPicker({ value, onChange, disabled }: { value: string
         return (
           <View key={sd.key} style={s.designRow}>
             <TouchableOpacity accessibilityRole="radio" accessibilityState={{ checked: !!(on) }} disabled={disabled} onPress={() => onChange(sd.key)} style={[s.designBtn, on && s.designOn]} testID={`study-type-${sd.key}`}>
-              <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={on ? '#FFF' : RC.muted} />
-              <Text style={[s.designTxt, on && { color: '#FFF' }]}>{sd.label}</Text>
+              <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={on ? THEME.colors.textInverse : RC.muted} />
+              <Text style={[s.designTxt, on && { color: THEME.colors.textInverse }]}>{sd.label}</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="More information" onPress={() => setInfo(sd.key)} style={s.infoBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`design-info-${sd.key}`}>
               <Ionicons name="information-circle-outline" size={22} color={RC.primary} />
@@ -93,7 +94,7 @@ export function UnitPicker({ value, onChange, disabled }: { value: string[]; onC
           const on = value.includes(o.key);
           return (
             <TouchableOpacity accessibilityRole="button" key={o.key} disabled={disabled} onPress={() => toggle(o.key)} style={[u.pill, on && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`study-unit-${o.key}`}>
-              <Text style={[u.pillTxt, on && { color: '#FFF' }]}>{on && value[0] === o.key ? <><Ionicons name="star" size={12} color="#FFF" accessibilityLabel="Primary unit" />{' '}</> : null}{o.label}</Text>
+              <Text style={[u.pillTxt, on && { color: THEME.colors.textInverse }]}>{on && value[0] === o.key ? <><Ionicons name="star" size={12} color={THEME.colors.textInverse} accessibilityLabel="Primary unit" />{' '}</> : null}{o.label}</Text>
             </TouchableOpacity>
           );
         })}
@@ -102,7 +103,7 @@ export function UnitPicker({ value, onChange, disabled }: { value: string[]; onC
         <View style={[u.row, { marginTop: 8, gap: 8 }]}>
           <TextInput accessibilityLabel="Add custom unit (e.g. prosthesis, sinus, socket)" value={custom} onChangeText={setCustom} placeholder="Add custom unit (e.g. prosthesis, sinus, socket)" placeholderTextColor={RC.muted}
             style={[u.input, { flex: 1 }]} onSubmitEditing={add} returnKeyType="done" testID="study-unit-custom" />
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={add} style={s.addBtn} testID="study-unit-add"><Ionicons name="add" size={20} color="#FFF" /></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={add} style={s.addBtn} testID="study-unit-add"><Ionicons name="add" size={20} color={THEME.colors.textInverse} /></TouchableOpacity>
         </View>
       )}
       <Text style={u.hint}>Select one or more. The star marks the primary unit (first chosen) — drives subject coding and feasibility counts.</Text>
@@ -112,14 +113,14 @@ export function UnitPicker({ value, onChange, disabled }: { value: string[]; onC
 
 const s = StyleSheet.create({
   designRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-  designBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FFF', minHeight: 44 },
+  designBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface, minHeight: 44 },
   designOn: { backgroundColor: RC.primary, borderColor: RC.primary },
   designTxt: { marginLeft: 8, fontSize: 13, fontWeight: '600', color: RC.text },
   infoBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
-  block: { backgroundColor: '#FFF', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: RC.border, marginBottom: 10 },
+  block: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: RC.border, marginBottom: 10 },
   blockTitle: { fontSize: 12, fontWeight: '800', color: RC.sub, textTransform: 'uppercase', letterSpacing: 0.4 },
   body: { fontSize: 13, color: RC.text, lineHeight: 19, marginTop: 4 },
   useBtn: { backgroundColor: RC.primary, borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 6, minHeight: 46, justifyContent: 'center' },
-  useTxt: { color: '#FFF', fontWeight: '700' },
+  useTxt: { color: THEME.colors.textInverse, fontWeight: '700' },
   addBtn: { width: 44, height: 44, borderRadius: 10, backgroundColor: RC.primary, alignItems: 'center', justifyContent: 'center' },
 });

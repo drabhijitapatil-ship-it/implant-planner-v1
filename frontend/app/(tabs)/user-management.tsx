@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
@@ -685,7 +686,7 @@ export default function UserManagementScreen() {
           <Text accessibilityRole="header" style={styles.headerTitle}>User Management</Text>
         </View>
         <View style={styles.accessDenied}>
-          <Ionicons name="lock-closed" size={48} color="#CCC" />
+          <Ionicons name="lock-closed" size={48} color={THEME.colors.iconMuted} />
           <Text style={styles.accessDeniedText}>Access Restricted</Text>
           <Text style={styles.accessDeniedSubtext}>
             Only administrators and implant incharge can manage users
@@ -725,17 +726,17 @@ export default function UserManagementScreen() {
     const getRoleBadgeStyles = (r: string) => {
       switch (r) {
         case "administrator":
-          return { bg: "#F3E5F5", border: "#E1BEE7", text: "#5C35A3" };
+          return { bg: THEME.colors.purpleLight, border: THEME.colors.purpleBorder, text: THEME.colors.purple };
         case "supervisor":
-          return { bg: "#E8F0FE", border: "#D2E3FC", text: "#1A73E8" };
+          return { bg: THEME.colors.primaryLight, border: THEME.colors.primaryBorder, text: THEME.colors.primary };
         case "student":
-          return { bg: "#E8F0FE", border: "#D2E3FC", text: "#1A73E8" };
+          return { bg: THEME.colors.primaryLight, border: THEME.colors.primaryBorder, text: THEME.colors.primary };
         case "implant_incharge":
-          return { bg: "#FFF3E0", border: "#FFE0B2", text: "#E65100" };
+          return { bg: THEME.colors.warningLight, border: THEME.colors.warningBorder, text: THEME.colors.warning };
         case "nurse":
-          return { bg: "#FCE4EC", border: "#F8BBD0", text: "#C2185B" };
+          return { bg: THEME.colors.pinkLight, border: THEME.colors.pinkBorder, text: THEME.colors.pink };
         default:
-          return { bg: "#ECEFF1", border: "#CFD8DC", text: "#546E7A" };
+          return { bg: THEME.colors.surfaceMuted, border: THEME.colors.borderStrong, text: THEME.colors.textSecondary };
       }
     };
 
@@ -772,8 +773,8 @@ export default function UserManagementScreen() {
                 style={[
                   styles.userAvatarFallback,
                   {
-                    backgroundColor: ROLE_COLORS[item.role] || "#757575",
-                    borderColor: "#FFF",
+                    backgroundColor: ROLE_COLORS[item.role] || THEME.colors.textMuted,
+                    borderColor: THEME.colors.surface,
                     borderWidth: 2,
                   },
                 ]}
@@ -792,7 +793,7 @@ export default function UserManagementScreen() {
             <View
               style={[
                 styles.avatarStatusDot,
-                { backgroundColor: onboarded ? "#4CAF50" : "#B0BEC5" },
+                { backgroundColor: onboarded ? THEME.colors.success : THEME.colors.iconMuted },
               ]}
             />
           </View>
@@ -822,7 +823,7 @@ export default function UserManagementScreen() {
               </View>
               {departmentName(item.department_id) && (
                 <View style={styles.deptBadge} data-testid={`user-dept-${item.id}`}>
-                  <Ionicons name="business-outline" size={11} color="#546E7A" />
+                  <Ionicons name="business-outline" size={11} color={THEME.colors.textSecondary} />
                   <Text style={styles.deptBadgeText} numberOfLines={1}>
                     {departmentName(item.department_id)}
                   </Text>
@@ -830,7 +831,7 @@ export default function UserManagementScreen() {
               )}
               {item.is_admin && (
                 <View style={styles.adminBadge} data-testid={`user-admin-${item.id}`}>
-                  <Ionicons name="star" size={11} color="#B8860B" />
+                  <Ionicons name="star" size={11} color={THEME.colors.gold} />
                   <Text style={styles.adminBadgeText}>Org Admin</Text>
                 </View>
               )}
@@ -841,7 +842,7 @@ export default function UserManagementScreen() {
               <Ionicons
                 name="mail-outline"
                 size={13}
-                color="#64748B"
+                color={THEME.colors.textMuted}
                 style={{ marginRight: 6 }}
               />
               <Text style={styles.userEmail} numberOfLines={1}>
@@ -854,13 +855,13 @@ export default function UserManagementScreen() {
               <View
                 style={[
                   styles.statusTag,
-                  { backgroundColor: onboarded ? "#E8F5E9" : "#ECEFF1" },
+                  { backgroundColor: onboarded ? THEME.colors.successLight : THEME.colors.surfaceMuted },
                 ]}
               >
                 <Text
                   style={[
                     styles.statusTagText,
-                    { color: onboarded ? "#2E7D32" : "#546E7A" },
+                    { color: onboarded ? THEME.colors.success : THEME.colors.textSecondary },
                   ]}
                 >
                   {onboarded ? "Active" : "Inactive"}
@@ -878,7 +879,7 @@ export default function UserManagementScreen() {
           {/* Right action column with single three-dots circular button */}
           <View style={styles.actionColumn}>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options"
-              style={[styles.circleActionBtn, { borderColor: "#E2E8F0" }]}
+              style={[styles.circleActionBtn, { borderColor: THEME.colors.border }]}
               onPress={(e) => {
                 e.stopPropagation();
                 const { pageX, pageY } = e.nativeEvent;
@@ -887,7 +888,7 @@ export default function UserManagementScreen() {
               }}
               data-testid={`user-options-${item.id}`}
             >
-              <Ionicons name="ellipsis-vertical" size={18} color="#546E7A" />
+              <Ionicons name="ellipsis-vertical" size={18} color={THEME.colors.textSecondary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -950,8 +951,8 @@ export default function UserManagementScreen() {
           style={[
             styles.roleOption,
             selectedRole === option.value && {
-              backgroundColor: ROLE_COLORS[option.value] || "#007AFF",
-              borderColor: ROLE_COLORS[option.value] || "#007AFF",
+              backgroundColor: ROLE_COLORS[option.value] || THEME.colors.primary,
+              borderColor: ROLE_COLORS[option.value] || THEME.colors.primary,
             },
           ]}
           onPress={() => onSelect(option.value)}
@@ -981,7 +982,7 @@ export default function UserManagementScreen() {
             <Ionicons
               name={myOrg.org_type === "clinic" ? "medkit" : "school"}
               size={24}
-              color="#1565C0"
+              color={THEME.colors.primary}
             />
           </View>
         )}
@@ -1009,7 +1010,7 @@ export default function UserManagementScreen() {
             data-testid="org-departments-btn"
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons name="business-outline" size={18} color="#1565C0" />
+            <Ionicons name="business-outline" size={18} color={THEME.colors.primary} />
           </TouchableOpacity>
         )}
         {isIncharge && (
@@ -1019,7 +1020,7 @@ export default function UserManagementScreen() {
             data-testid="org-settings-btn"
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons name="settings-outline" size={18} color="#1565C0" />
+            <Ionicons name="settings-outline" size={18} color={THEME.colors.primary} />
           </TouchableOpacity>
         )}
       </View>
@@ -1049,14 +1050,14 @@ export default function UserManagementScreen() {
               <Ionicons
                 name="people-outline"
                 size={20}
-                color={onboardingFilter === "all" ? "#1A73E8" : "#78909C"}
+                color={onboardingFilter === "all" ? THEME.colors.primary : THEME.colors.textMuted}
               />
             </View>
             <View style={{ marginLeft: 10, flex: 1 }}>
               <Text
                 style={[
                   styles.tabCardLabel,
-                  { color: onboardingFilter === "all" ? "#1A73E8" : "#78909C" },
+                  { color: onboardingFilter === "all" ? THEME.colors.primary : THEME.colors.textMuted },
                 ]}
               >
                 All Users
@@ -1086,7 +1087,7 @@ export default function UserManagementScreen() {
               <Ionicons
                 name="hourglass-outline"
                 size={18}
-                color={onboardingFilter === "pending" ? "#FF6D00" : "#78909C"}
+                color={onboardingFilter === "pending" ? THEME.colors.warning : THEME.colors.textMuted}
               />
             </View>
             <View style={{ marginLeft: 10, flex: 1 }}>
@@ -1095,7 +1096,7 @@ export default function UserManagementScreen() {
                   styles.tabCardLabel,
                   {
                     color:
-                      onboardingFilter === "pending" ? "#FF6D00" : "#78909C",
+                      onboardingFilter === "pending" ? THEME.colors.warning : THEME.colors.textMuted,
                   },
                 ]}
               >
@@ -1196,13 +1197,13 @@ export default function UserManagementScreen() {
             <Ionicons
               name="search-outline"
               size={16}
-              color="#64748B"
+              color={THEME.colors.textMuted}
               style={{ marginRight: 8 }}
             />
             <TextInput accessibilityLabel="Search by name, email or role"
               style={styles.searchInput}
               placeholder="Search by name, email or role..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={THEME.colors.placeholder}
               value={searchQuery}
               onChangeText={setSearchQuery}
             />
@@ -1214,7 +1215,7 @@ export default function UserManagementScreen() {
             <Ionicons
               name="options-outline"
               size={14}
-              color="#546E7A"
+              color={THEME.colors.textSecondary}
               style={{ marginRight: 4 }}
             />
             <Text style={styles.sortText}>
@@ -1227,7 +1228,7 @@ export default function UserManagementScreen() {
             <Ionicons
               name="chevron-down"
               size={12}
-              color="#546E7A"
+              color={THEME.colors.textSecondary}
               style={{ marginLeft: 4 }}
             />
           </TouchableOpacity>
@@ -1328,7 +1329,7 @@ export default function UserManagementScreen() {
               <Ionicons
                 name="create-outline"
                 size={18}
-                color="#1A73E8"
+                color={THEME.colors.primary}
                 style={{ marginRight: 12 }}
               />
               <Text style={styles.popoverRowText}>Edit</Text>
@@ -1347,7 +1348,7 @@ export default function UserManagementScreen() {
                 <Ionicons
                   name="mail-outline"
                   size={18}
-                  color="#1A73E8"
+                  color={THEME.colors.primary}
                   style={{ marginRight: 12 }}
                 />
                 <Text style={styles.popoverRowText}>Resend Credentials</Text>
@@ -1367,10 +1368,10 @@ export default function UserManagementScreen() {
                 <Ionicons
                   name="trash-outline"
                   size={18}
-                  color="#EF5350"
+                  color={THEME.colors.danger}
                   style={{ marginRight: 12 }}
                 />
-                <Text style={[styles.popoverRowText, { color: "#EF5350" }]}>
+                <Text style={[styles.popoverRowText, { color: THEME.colors.danger }]}>
                   Delete
                 </Text>
               </TouchableOpacity>
@@ -1385,7 +1386,7 @@ export default function UserManagementScreen() {
         onPress={openCreateModal}
         data-testid="create-user-fab"
       >
-        <Ionicons name="person-add" size={24} color="#FFF" />
+        <Ionicons name="person-add" size={24} color={THEME.colors.textInverse} />
       </TouchableOpacity>
 
       {/* Sort Options Bottom Sheet Modal */}
@@ -1405,7 +1406,7 @@ export default function UserManagementScreen() {
             <View style={styles.sortModalHeader}>
               <Text style={styles.sortModalTitle}>Sort Users</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setShowSortModal(false)}>
-                <Ionicons name="close-circle" size={24} color="#B0BEC5" />
+                <Ionicons name="close-circle" size={24} color={THEME.colors.iconMuted} />
               </TouchableOpacity>
             </View>
 
@@ -1438,7 +1439,7 @@ export default function UserManagementScreen() {
                       <Ionicons
                         name={opt.icon as any}
                         size={20}
-                        color={isSelected ? "#1A73E8" : "#64748B"}
+                        color={isSelected ? THEME.colors.primary : THEME.colors.textMuted}
                         style={{ marginRight: 12 }}
                       />
                       <Text
@@ -1454,7 +1455,7 @@ export default function UserManagementScreen() {
                       <Ionicons
                         name="checkmark-circle"
                         size={20}
-                        color="#1A73E8"
+                        color={THEME.colors.primary}
                       />
                     )}
                   </TouchableOpacity>
@@ -1482,7 +1483,7 @@ export default function UserManagementScreen() {
                   onPress={() => setShowCreateModal(false)}
                   data-testid="close-create-modal-btn"
                 >
-                  <Ionicons name="close" size={24} color="#666" />
+                  <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
                 </TouchableOpacity>
               </View>
 
@@ -1510,7 +1511,7 @@ export default function UserManagementScreen() {
                         Select an organization…
                       </Text>
                     )}
-                    <Ionicons name="chevron-down" size={18} color="#666" />
+                    <Ionicons name="chevron-down" size={18} color={THEME.colors.textSecondary} />
                   </TouchableOpacity>
                 </>
               )}
@@ -1534,14 +1535,14 @@ export default function UserManagementScreen() {
                         ? departmentName(selectedDepartmentId)
                         : "Org-wide (no department)"}
                     </Text>
-                    <Ionicons name="chevron-down" size={18} color="#666" />
+                    <Ionicons name="chevron-down" size={18} color={THEME.colors.textSecondary} />
                   </TouchableOpacity>
                 </>
               )}
 
               {!isOrgAdmin && myDepartmentId && (
                 <View style={styles.deptInheritHint} data-testid="dept-inherit-hint">
-                  <Ionicons name="business-outline" size={14} color="#546E7A" />
+                  <Ionicons name="business-outline" size={14} color={THEME.colors.textSecondary} />
                   <Text style={styles.deptInheritHintText}>
                     Will be added to your department
                     {departmentName(myDepartmentId)
@@ -1611,7 +1612,7 @@ export default function UserManagementScreen() {
                   <TextInput
                     style={styles.input}
                     placeholder="Dr. John Doe"
-                    placeholderTextColor="#999"
+                    placeholderTextColor={THEME.colors.placeholder}
                     value={newUser.name}
                     onChangeText={(text) =>
                       setNewUser({ ...newUser, name: text })
@@ -1623,7 +1624,7 @@ export default function UserManagementScreen() {
                   <TextInput
                     style={styles.input}
                     placeholder="john.doe@dental.edu"
-                    placeholderTextColor="#999"
+                    placeholderTextColor={THEME.colors.placeholder}
                     value={newUser.email}
                     onChangeText={(text) =>
                       setNewUser({ ...newUser, email: text })
@@ -1637,7 +1638,7 @@ export default function UserManagementScreen() {
                   <TextInput accessibilityLabel="New password"
                     style={styles.input}
                     placeholder="Enter password"
-                    placeholderTextColor="#999"
+                    placeholderTextColor={THEME.colors.placeholder}
                     value={newUser.password}
                     onChangeText={(text) =>
                       setNewUser({ ...newUser, password: text })
@@ -1662,7 +1663,7 @@ export default function UserManagementScreen() {
                     data-testid="submit-create-user"
                   >
                     {creating ? (
-                      <ActivityIndicator color="#FFF" />
+                      <ActivityIndicator color={THEME.colors.textInverse} />
                     ) : (
                       <Text style={styles.createBtnText}>Create User</Text>
                     )}
@@ -1691,7 +1692,7 @@ export default function UserManagementScreen() {
                             <Ionicons
                               name="trash-outline"
                               size={18}
-                              color="#F44336"
+                              color={THEME.colors.danger}
                             />
                           </TouchableOpacity>
                         )}
@@ -1699,7 +1700,7 @@ export default function UserManagementScreen() {
                       <TextInput accessibilityLabel="Full name"
                         style={styles.input}
                         placeholder="Full name"
-                        placeholderTextColor="#999"
+                        placeholderTextColor={THEME.colors.placeholder}
                         value={row.name}
                         onChangeText={(text) =>
                           updateBulkRow(row.id, { name: text })
@@ -1709,7 +1710,7 @@ export default function UserManagementScreen() {
                       <TextInput accessibilityLabel="Email"
                         style={[styles.input, { marginTop: 8 }]}
                         placeholder="Email"
-                        placeholderTextColor="#999"
+                        placeholderTextColor={THEME.colors.placeholder}
                         value={row.email}
                         onChangeText={(text) =>
                           updateBulkRow(row.id, { email: text })
@@ -1728,14 +1729,14 @@ export default function UserManagementScreen() {
                             styles.roleDot,
                             {
                               backgroundColor:
-                                ROLE_COLORS[row.role] || "#757575",
+                                ROLE_COLORS[row.role] || THEME.colors.textMuted,
                             },
                           ]}
                         />
                         <Text style={styles.bulkRolePickerText}>
                           {ROLE_DISPLAY[row.role] || row.role}
                         </Text>
-                        <Ionicons name="chevron-down" size={16} color="#666" />
+                        <Ionicons name="chevron-down" size={16} color={THEME.colors.textSecondary} />
                       </TouchableOpacity>
                     </View>
                   ))}
@@ -1748,7 +1749,7 @@ export default function UserManagementScreen() {
                     <Ionicons
                       name="add-circle-outline"
                       size={20}
-                      color="#007AFF"
+                      color={THEME.colors.primary}
                     />
                     <Text style={styles.addRowBtnText}>Add Another User</Text>
                   </TouchableOpacity>
@@ -1764,7 +1765,7 @@ export default function UserManagementScreen() {
                     data-testid="submit-bulk-create"
                   >
                     {bulkCreating ? (
-                      <ActivityIndicator color="#FFF" />
+                      <ActivityIndicator color={THEME.colors.textInverse} />
                     ) : (
                       <Text style={styles.createBtnText}>
                         Create {bulkRows.length} User
@@ -1780,7 +1781,7 @@ export default function UserManagementScreen() {
                       <Ionicons
                         name="information-circle"
                         size={16}
-                        color="#1565C0"
+                        color={THEME.colors.primary}
                       />
                       <Text style={styles.csvInstructionsTitle}>
                         CSV format
@@ -1820,7 +1821,7 @@ export default function UserManagementScreen() {
                       <Ionicons
                         name="download-outline"
                         size={18}
-                        color="#007AFF"
+                        color={THEME.colors.primary}
                       />
                       <Text style={styles.csvActionBtnText}>
                         Download Template
@@ -1835,7 +1836,7 @@ export default function UserManagementScreen() {
                       <Ionicons
                         name="cloud-upload-outline"
                         size={18}
-                        color="#007AFF"
+                        color={THEME.colors.primary}
                       />
                       <Text style={styles.csvActionBtnText}>Upload CSV</Text>
                     </TouchableOpacity>
@@ -1849,7 +1850,7 @@ export default function UserManagementScreen() {
 
                   {csvBusy && (
                     <ActivityIndicator
-                      color="#007AFF"
+                      color={THEME.colors.primary}
                       style={{ marginTop: 12 }}
                     />
                   )}
@@ -1860,7 +1861,7 @@ export default function UserManagementScreen() {
                         <Ionicons
                           name="document-text-outline"
                           size={14}
-                          color="#888"
+                          color={THEME.colors.textMuted}
                         />
                         <Text style={styles.csvSummaryText} numberOfLines={1}>
                           {csvFileName}
@@ -1941,7 +1942,7 @@ export default function UserManagementScreen() {
                                     : "close-circle"
                                 }
                                 size={14}
-                                color={row.valid ? "#4CAF50" : "#F44336"}
+                                color={row.valid ? THEME.colors.success : THEME.colors.danger}
                               />
                               <Text
                                 style={styles.csvTableCell}
@@ -1983,7 +1984,7 @@ export default function UserManagementScreen() {
                         data-testid="submit-csv-create"
                       >
                         {bulkCreating ? (
-                          <ActivityIndicator color="#FFF" />
+                          <ActivityIndicator color={THEME.colors.textInverse} />
                         ) : (
                           <Text style={styles.createBtnText}>
                             Create {csvRows.filter((r) => r.valid).length} User
@@ -2038,7 +2039,7 @@ export default function UserManagementScreen() {
                           : "school-outline"
                       }
                       size={18}
-                      color="#666"
+                      color={THEME.colors.textSecondary}
                     />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.pickerItemText}>{org.name}</Text>
@@ -2074,7 +2075,7 @@ export default function UserManagementScreen() {
                 }}
                 data-testid="dept-picker-option-none"
               >
-                <Ionicons name="globe-outline" size={18} color="#666" />
+                <Ionicons name="globe-outline" size={18} color={THEME.colors.textSecondary} />
                 <Text style={styles.pickerItemText}>Org-wide (no department)</Text>
               </TouchableOpacity>
               {departments.map((d) => (
@@ -2088,7 +2089,7 @@ export default function UserManagementScreen() {
                   }}
                   data-testid={`dept-picker-option-${d.id}`}
                 >
-                  <Ionicons name="business-outline" size={18} color="#666" />
+                  <Ionicons name="business-outline" size={18} color={THEME.colors.textSecondary} />
                   <Text style={styles.pickerItemText}>{d.name}</Text>
                 </TouchableOpacity>
               ))}
@@ -2117,7 +2118,7 @@ export default function UserManagementScreen() {
                 }}
                 data-testid="edit-dept-picker-option-none"
               >
-                <Ionicons name="globe-outline" size={18} color="#666" />
+                <Ionicons name="globe-outline" size={18} color={THEME.colors.textSecondary} />
                 <Text style={styles.pickerItemText}>Org-wide (no department)</Text>
               </TouchableOpacity>
               {departments.map((d) => (
@@ -2131,7 +2132,7 @@ export default function UserManagementScreen() {
                   }}
                   data-testid={`edit-dept-picker-option-${d.id}`}
                 >
-                  <Ionicons name="business-outline" size={18} color="#666" />
+                  <Ionicons name="business-outline" size={18} color={THEME.colors.textSecondary} />
                   <Text style={styles.pickerItemText}>{d.name}</Text>
                 </TouchableOpacity>
               ))}
@@ -2164,7 +2165,7 @@ export default function UserManagementScreen() {
                 <View
                   style={[
                     styles.roleDot,
-                    { backgroundColor: ROLE_COLORS[option.value] || "#757575" },
+                    { backgroundColor: ROLE_COLORS[option.value] || THEME.colors.textMuted },
                   ]}
                 />
                 <Text style={styles.pickerItemText}>{option.label}</Text>
@@ -2189,7 +2190,7 @@ export default function UserManagementScreen() {
                   onPress={() => setBulkResults(null)}
                   data-testid="close-bulk-results-btn"
                 >
-                  <Ionicons name="close" size={24} color="#666" />
+                  <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
                 </TouchableOpacity>
               </View>
 
@@ -2205,7 +2206,7 @@ export default function UserManagementScreen() {
                     <Ionicons
                       name={r.success ? "checkmark-circle" : "close-circle"}
                       size={18}
-                      color={r.success ? "#4CAF50" : "#F44336"}
+                      color={r.success ? THEME.colors.success : THEME.colors.danger}
                     />
                     <Text style={styles.resultName}>{r.name}</Text>
                   </View>
@@ -2223,7 +2224,7 @@ export default function UserManagementScreen() {
                           <Ionicons
                             name="copy-outline"
                             size={18}
-                            color="#007AFF"
+                            color={THEME.colors.primary}
                           />
                         </TouchableOpacity>
                       </View>
@@ -2231,7 +2232,7 @@ export default function UserManagementScreen() {
                         <Ionicons
                           name={r.emailSent ? "mail" : "mail-outline"}
                           size={13}
-                          color={r.emailSent ? "#4CAF50" : "#90A4AE"}
+                          color={r.emailSent ? THEME.colors.success : THEME.colors.iconMuted}
                         />
                         <Text style={styles.resultEmailedText}>
                           {r.emailSent
@@ -2278,7 +2279,7 @@ export default function UserManagementScreen() {
                   }}
                   data-testid="close-edit-modal-btn"
                 >
-                  <Ionicons name="close" size={24} color="#666" />
+                  <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
                 </TouchableOpacity>
               </View>
 
@@ -2289,7 +2290,7 @@ export default function UserManagementScreen() {
                       styles.editAvatar,
                       {
                         backgroundColor:
-                          ROLE_COLORS[editingUser.role] || "#757575",
+                          ROLE_COLORS[editingUser.role] || THEME.colors.textMuted,
                       },
                     ]}
                   >
@@ -2310,7 +2311,7 @@ export default function UserManagementScreen() {
               <TextInput accessibilityLabel="Full Name"
                 style={styles.input}
                 placeholder="Full Name"
-                placeholderTextColor="#999"
+                placeholderTextColor={THEME.colors.placeholder}
                 value={editForm.name}
                 onChangeText={(text) =>
                   setEditForm({ ...editForm, name: text })
@@ -2322,7 +2323,7 @@ export default function UserManagementScreen() {
               <TextInput accessibilityLabel="Email"
                 style={styles.input}
                 placeholder="Email"
-                placeholderTextColor="#999"
+                placeholderTextColor={THEME.colors.placeholder}
                 value={editForm.email}
                 onChangeText={(text) =>
                   setEditForm({ ...editForm, email: text })
@@ -2360,7 +2361,7 @@ export default function UserManagementScreen() {
                         ? departmentName(editForm.departmentId)
                         : "Org-wide (no department)"}
                     </Text>
-                    <Ionicons name="chevron-down" size={18} color="#666" />
+                    <Ionicons name="chevron-down" size={18} color={THEME.colors.textSecondary} />
                   </TouchableOpacity>
                 </>
               )}
@@ -2371,7 +2372,7 @@ export default function UserManagementScreen() {
               <TextInput accessibilityLabel="Reset Password (leave empty to keep current)"
                 style={styles.input}
                 placeholder="New password (optional)"
-                placeholderTextColor="#999"
+                placeholderTextColor={THEME.colors.placeholder}
                 value={editForm.password}
                 onChangeText={(text) =>
                   setEditForm({ ...editForm, password: text })
@@ -2387,7 +2388,7 @@ export default function UserManagementScreen() {
                 data-testid="submit-edit-user"
               >
                 {updating ? (
-                  <ActivityIndicator color="#FFF" />
+                  <ActivityIndicator color={THEME.colors.textInverse} />
                 ) : (
                   <Text style={styles.createBtnText}>Save Changes</Text>
                 )}
@@ -2403,7 +2404,7 @@ export default function UserManagementScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   headerBar: {
     flexDirection: 'row',
@@ -2412,14 +2413,14 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: THEME.colors.border,
+    backgroundColor: THEME.colors.surface,
   },
   headerTitle: {
     flex: 1,
     fontSize: 20,
     fontWeight: '700',
-    color: '#1A202C',
+    color: THEME.colors.text,
     marginLeft: 8,
   },
   loadingContainer: {
@@ -2437,22 +2438,22 @@ const styles = StyleSheet.create({
   accessDeniedText: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#333",
+    color: THEME.colors.text,
   },
   accessDeniedSubtext: {
     fontSize: 14,
-    color: "#888",
+    color: THEME.colors.textMuted,
     textAlign: "center",
   },
   // Org Header Banner
   orgHeaderCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: "#ECEFF1",
+    borderBottomColor: THEME.colors.borderLight,
   },
   orgLogo: {
     width: 50,
@@ -2460,26 +2461,26 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   orgLogoPlaceholder: {
-    backgroundColor: "#E8F0FE",
+    backgroundColor: THEME.colors.primaryLight,
     justifyContent: "center",
     alignItems: "center",
   },
   orgName: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#0A192F",
+    color: THEME.colors.text,
     flex: 1,
     flexWrap: "wrap",
   },
   orgMeta: {
     fontSize: 12,
-    color: "#64748B",
+    color: THEME.colors.textMuted,
     marginTop: 2,
     fontWeight: "600",
   },
   orgMetaDept: {
     fontSize: 12,
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginTop: 2,
     fontWeight: "600",
   },
@@ -2487,7 +2488,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
     marginRight: 8,
@@ -2495,11 +2496,11 @@ const styles = StyleSheet.create({
   headerAddBtnSolid: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#1A73E8",
+    backgroundColor: THEME.colors.primary,
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 10,
-    shadowColor: "#1A73E8",
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
@@ -2507,7 +2508,7 @@ const styles = StyleSheet.create({
   },
   headerAddBtnSolidText: {
     fontSize: 13,
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontWeight: "800",
     marginLeft: 6,
   },
@@ -2515,12 +2516,12 @@ const styles = StyleSheet.create({
   // Onboarding Tab Cards
   tabCardsContainer: {
     flexDirection: "row",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#ECEFF1",
+    borderBottomColor: THEME.colors.borderLight,
   },
   tabCard: {
     flex: 1,
@@ -2529,20 +2530,20 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: "#E2E8F0",
-    backgroundColor: "#FFF",
+    borderColor: THEME.colors.border,
+    backgroundColor: THEME.colors.surface,
   },
   tabCardActiveBlue: {
-    borderColor: "#1A73E8",
-    shadowColor: "#1A73E8",
+    borderColor: THEME.colors.primary,
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 3,
   },
   tabCardActiveOrange: {
-    borderColor: "#FF9800",
-    shadowColor: "#FF9800",
+    borderColor: THEME.colors.warningBorder,
+    shadowColor: THEME.colors.warning,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
@@ -2556,13 +2557,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   tabIconBgActiveBlue: {
-    backgroundColor: "#E8F0FE",
+    backgroundColor: THEME.colors.primaryLight,
   },
   tabIconBgActiveOrange: {
-    backgroundColor: "#FFF3E0",
+    backgroundColor: THEME.colors.warningLight,
   },
   tabIconBgInactive: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: THEME.colors.background,
   },
   tabCardLabel: {
     fontSize: 12,
@@ -2571,30 +2572,30 @@ const styles = StyleSheet.create({
   tabCardCount: {
     fontSize: 22,
     fontWeight: "800",
-    color: "#0F172A",
+    color: THEME.colors.text,
     marginTop: 2,
   },
   tabCardSubtitleTrend: {
     fontSize: 12,
     fontWeight: "800",
-    color: "#2E7D32",
+    color: THEME.colors.success,
     marginTop: 2,
   },
   tabCardSubtitleAction: {
     fontSize: 12,
     fontWeight: "800",
-    color: "#E65100",
+    color: THEME.colors.warning,
     marginTop: 2,
   },
 
   // Filters Scroll
   stickyControlsContainer: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
   filterContainer: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: "#ECEFF1",
+    borderBottomColor: THEME.colors.borderLight,
     paddingVertical: 10,
   },
   filterScroll: {
@@ -2605,24 +2606,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: THEME.colors.background,
   },
   filterChipActive: {
-    backgroundColor: "#1A73E8",
+    backgroundColor: THEME.colors.primary,
   },
   filterChipText: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#64748B",
+    color: THEME.colors.textMuted,
   },
   filterChipTextActive: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
   },
 
   // Search & Sort Row
   searchSortRow: {
     flexDirection: "row",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 10,
     gap: 12,
@@ -2633,16 +2634,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: THEME.colors.border,
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
-    backgroundColor: "#FAFAFA",
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   searchInput: {
     flex: 1,
     fontSize: 13,
-    color: "#0F172A",
+    color: THEME.colors.text,
     fontWeight: "600",
     padding: 0,
   },
@@ -2650,26 +2651,26 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: THEME.colors.border,
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
   sortText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#475569",
+    color: THEME.colors.textBody,
   },
   summaryLabelRow: {
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 2,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   summaryCountText: {
     fontSize: 13,
-    color: "#64748B",
+    color: THEME.colors.textMuted,
     fontWeight: "700",
   },
 
@@ -2678,18 +2679,18 @@ const styles = StyleSheet.create({
     paddingBottom: 90,
   },
   userCard: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 20,
     padding: 12,
     marginBottom: 12,
     marginHorizontal: 16,
-    shadowColor: "#0F172A",
+    shadowColor: THEME.colors.surfaceDark,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.04,
     shadowRadius: 12,
     elevation: 3,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: THEME.colors.border,
   },
   userRow: {
     flexDirection: "row",
@@ -2711,7 +2712,7 @@ const styles = StyleSheet.create({
     padding: 2,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
   avatarStatusDot: {
     position: "absolute",
@@ -2721,7 +2722,7 @@ const styles = StyleSheet.create({
     height: 14,
     borderRadius: 7,
     borderWidth: 2,
-    borderColor: "#FFF",
+    borderColor: THEME.colors.surface,
     zIndex: 2,
   },
   userAvatarImage: {
@@ -2737,7 +2738,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   avatarText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 20,
     fontWeight: "800",
   },
@@ -2748,7 +2749,7 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#0A192F",
+    color: THEME.colors.text,
   },
   roleBadge: {
     flexDirection: "row",
@@ -2766,9 +2767,9 @@ const styles = StyleSheet.create({
   deptBadge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#ECEFF1",
+    backgroundColor: THEME.colors.surfaceMuted,
     borderWidth: 1,
-    borderColor: "#CFD8DC",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 20,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -2779,14 +2780,14 @@ const styles = StyleSheet.create({
   deptBadgeText: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
   },
   adminBadge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF8E1",
+    backgroundColor: THEME.colors.goldLight,
     borderWidth: 1,
-    borderColor: "#FFECB3",
+    borderColor: THEME.colors.goldBorder,
     borderRadius: 20,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -2795,12 +2796,12 @@ const styles = StyleSheet.create({
   adminBadgeText: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#B8860B",
+    color: THEME.colors.gold,
   },
   deptInheritHint: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#ECEFF1",
+    backgroundColor: THEME.colors.surfaceMuted,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -2810,7 +2811,7 @@ const styles = StyleSheet.create({
   },
   deptInheritHintText: {
     fontSize: 12,
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     fontWeight: "600",
   },
   emailRow: {
@@ -2820,7 +2821,7 @@ const styles = StyleSheet.create({
   },
   userEmail: {
     fontSize: 12,
-    color: "#64748B",
+    color: THEME.colors.textMuted,
     fontWeight: "500",
     flex: 1,
   },
@@ -2839,13 +2840,13 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   statusBullet: {
-    color: "#94A3B8",
+    color: THEME.colors.textMuted,
     marginHorizontal: 8,
     fontSize: 12,
   },
   statusTimeText: {
     fontSize: 12,
-    color: "#64748B",
+    color: THEME.colors.textMuted,
     fontWeight: "600",
     flex: 1,
   },
@@ -2861,7 +2862,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
   emptyState: {
     alignItems: "center",
@@ -2870,7 +2871,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: "#888",
+    color: THEME.colors.textMuted,
   },
   fab: {
     position: "absolute",
@@ -2879,10 +2880,10 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "#007AFF",
+    backgroundColor: THEME.colors.primary,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#007AFF",
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 6,
@@ -2894,7 +2895,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalContent: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 24,
@@ -2910,14 +2911,14 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#1A1A1A",
+    color: THEME.colors.text,
   },
   editUserInfo: {
     alignItems: "center",
     marginBottom: 16,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
+    borderBottomColor: THEME.colors.borderLight,
   },
   editAvatar: {
     width: 56,
@@ -2928,29 +2929,29 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   editAvatarText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 20,
     fontWeight: "700",
   },
   editEmail: {
     fontSize: 14,
-    color: "#888",
+    color: THEME.colors.textMuted,
   },
   inputLabel: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#555",
+    color: THEME.colors.textBody,
     marginBottom: 6,
     marginTop: 12,
   },
   input: {
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
     padding: 12,
     fontSize: 15,
-    color: "#1A1A1A",
-    backgroundColor: "#FAFAFA",
+    color: THEME.colors.text,
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   roleSelector: {
     flexDirection: "row",
@@ -2963,19 +2964,19 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 8,
     borderWidth: 1.5,
-    borderColor: "#DDD",
-    backgroundColor: "#FFF",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surface,
   },
   roleOptionText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#666",
+    color: THEME.colors.textSecondary,
   },
   roleOptionTextActive: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
   },
   createBtn: {
-    backgroundColor: "#007AFF",
+    backgroundColor: THEME.colors.primary,
     borderRadius: 12,
     padding: 16,
     alignItems: "center",
@@ -2983,7 +2984,7 @@ const styles = StyleSheet.create({
   },
   modeToggle: {
     flexDirection: "row",
-    backgroundColor: "#F0F0F0",
+    backgroundColor: THEME.colors.surfaceMuted,
     borderRadius: 10,
     padding: 4,
     marginTop: 16,
@@ -2996,8 +2997,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   modeToggleBtnActive: {
-    backgroundColor: "#FFF",
-    shadowColor: "#000",
+    backgroundColor: THEME.colors.surface,
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -3006,23 +3007,23 @@ const styles = StyleSheet.create({
   modeToggleText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#888",
+    color: THEME.colors.textMuted,
   },
   modeToggleTextActive: {
-    color: "#007AFF",
+    color: THEME.colors.primary,
   },
   bulkHint: {
     fontSize: 12,
-    color: "#888",
+    color: THEME.colors.textMuted,
     marginTop: 8,
     marginBottom: 12,
     lineHeight: 17,
   },
   bulkRow: {
-    backgroundColor: "#FAFAFA",
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#EAEAEA",
+    borderColor: THEME.colors.border,
     padding: 12,
     marginBottom: 10,
   },
@@ -3035,24 +3036,24 @@ const styles = StyleSheet.create({
   bulkRowNumber: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#999",
+    color: THEME.colors.textMuted,
   },
   bulkRolePicker: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginTop: 8,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
   bulkRolePickerText: {
     flex: 1,
     fontSize: 14,
-    color: "#333",
+    color: THEME.colors.text,
   },
   roleDot: {
     width: 8,
@@ -3065,14 +3066,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     borderWidth: 1.5,
-    borderColor: "#007AFF",
+    borderColor: THEME.colors.primary,
     borderStyle: "dashed",
     borderRadius: 10,
     paddingVertical: 12,
     marginTop: 4,
   },
   addRowBtnText: {
-    color: "#007AFF",
+    color: THEME.colors.primary,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -3084,7 +3085,7 @@ const styles = StyleSheet.create({
     padding: 30,
   },
   pickerSheet: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 14,
     padding: 8,
     width: "100%",
@@ -3100,19 +3101,19 @@ const styles = StyleSheet.create({
   },
   pickerItemText: {
     fontSize: 15,
-    color: "#333",
+    color: THEME.colors.text,
   },
   resultCard: {
-    backgroundColor: "#F1F8F1",
+    backgroundColor: THEME.colors.background,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#C8E6C9",
+    borderColor: THEME.colors.successBorder,
     padding: 12,
     marginBottom: 8,
   },
   resultCardError: {
-    backgroundColor: "#FDECEA",
-    borderColor: "#F8C9C2",
+    backgroundColor: THEME.colors.dangerLight,
+    borderColor: THEME.colors.dangerBorder,
   },
   resultRow: {
     flexDirection: "row",
@@ -3122,11 +3123,11 @@ const styles = StyleSheet.create({
   resultName: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#1A1A1A",
+    color: THEME.colors.text,
   },
   resultEmail: {
     fontSize: 12,
-    color: "#666",
+    color: THEME.colors.textSecondary,
     marginTop: 2,
     marginLeft: 26,
   },
@@ -3134,7 +3135,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -3144,7 +3145,7 @@ const styles = StyleSheet.create({
   resultPw: {
     fontSize: 14,
     fontFamily: "monospace",
-    color: "#1A1A1A",
+    color: THEME.colors.text,
     letterSpacing: 0.5,
   },
   resultEmailedRow: {
@@ -3156,19 +3157,19 @@ const styles = StyleSheet.create({
   },
   resultEmailedText: {
     fontSize: 12,
-    color: "#78909C",
+    color: THEME.colors.textMuted,
   },
   resultError: {
     fontSize: 12,
-    color: "#C62828",
+    color: THEME.colors.danger,
     marginTop: 4,
     marginLeft: 26,
   },
   csvInstructions: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: THEME.colors.primarySubtle,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#BBDEFB",
+    borderColor: THEME.colors.primaryBorder,
     padding: 12,
     marginTop: 12,
   },
@@ -3181,12 +3182,12 @@ const styles = StyleSheet.create({
   csvInstructionsTitle: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#1565C0",
+    color: THEME.colors.primary,
   },
   csvInstructionsText: {
     fontSize: 12,
     lineHeight: 18,
-    color: "#37474F",
+    color: THEME.colors.textBody,
   },
   csvMono: {
     fontFamily: "monospace",
@@ -3204,12 +3205,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     borderWidth: 1.5,
-    borderColor: "#007AFF",
+    borderColor: THEME.colors.primary,
     borderRadius: 10,
     paddingVertical: 12,
   },
   csvActionBtnText: {
-    color: "#007AFF",
+    color: THEME.colors.primary,
     fontSize: 13,
     fontWeight: "600",
   },
@@ -3221,19 +3222,19 @@ const styles = StyleSheet.create({
   },
   csvSummaryText: {
     fontSize: 12,
-    color: "#888",
+    color: THEME.colors.textMuted,
     flexShrink: 1,
   },
   csvSummaryCount: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#1A1A1A",
+    color: THEME.colors.text,
     marginTop: 4,
     marginBottom: 10,
   },
   csvTableHeader: {
     flexDirection: "row",
-    backgroundColor: "#F0F0F0",
+    backgroundColor: THEME.colors.surfaceMuted,
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
     paddingHorizontal: 10,
@@ -3242,18 +3243,18 @@ const styles = StyleSheet.create({
   csvTableHeaderText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#666",
+    color: THEME.colors.textSecondary,
     textTransform: "uppercase",
   },
   csvTableRow: {
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
+    borderBottomColor: THEME.colors.borderLight,
     paddingHorizontal: 10,
     paddingVertical: 9,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
   csvTableRowError: {
-    backgroundColor: "#FDECEA",
+    backgroundColor: THEME.colors.dangerLight,
   },
   csvTableRowMain: {
     flexDirection: "row",
@@ -3261,51 +3262,51 @@ const styles = StyleSheet.create({
   },
   csvTableCell: {
     fontSize: 12,
-    color: "#333",
+    color: THEME.colors.text,
   },
   csvRowErrorText: {
     fontSize: 12,
-    color: "#C62828",
+    color: THEME.colors.danger,
     marginTop: 3,
   },
   orgPickerBtn: {
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1.5,
-    borderColor: "#DDD",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    backgroundColor: "#FAFAFA",
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   orgPickerName: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#1A1A1A",
+    color: THEME.colors.text,
   },
   orgPickerType: {
     fontSize: 12,
-    color: "#888",
+    color: THEME.colors.textMuted,
     marginTop: 2,
   },
   orgPickerPlaceholder: {
     flex: 1,
     fontSize: 14,
-    color: "#999",
+    color: THEME.colors.textMuted,
   },
   orgPickerEmpty: {
     fontSize: 13,
-    color: "#888",
+    color: THEME.colors.textMuted,
     textAlign: "center",
     padding: 20,
   },
   orgRequiredHint: {
     fontSize: 12,
-    color: "#E65100",
+    color: THEME.colors.warning,
     marginTop: 8,
   },
   updateBtn: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: THEME.colors.success,
     borderRadius: 12,
     padding: 16,
     alignItems: "center",
@@ -3315,17 +3316,17 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   createBtnText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 16,
     fontWeight: "700",
   },
   sortModalContent: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 24,
     paddingBottom: 40,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.1,
     shadowRadius: 10,
@@ -3340,7 +3341,7 @@ const styles = StyleSheet.create({
   sortModalTitle: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#0A192F",
+    color: THEME.colors.text,
   },
   sortOptionRow: {
     flexDirection: "row",
@@ -3350,20 +3351,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: "#F1F5F9",
-    backgroundColor: "#FAFAFA",
+    borderColor: THEME.colors.borderLight,
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   sortOptionRowActive: {
-    borderColor: "#1A73E8",
-    backgroundColor: "#E8F0FE",
+    borderColor: THEME.colors.primary,
+    backgroundColor: THEME.colors.primaryLight,
   },
   sortOptionLabel: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#475569",
+    color: THEME.colors.textBody,
   },
   sortOptionLabelActive: {
-    color: "#1A73E8",
+    color: THEME.colors.primary,
   },
   popoverOverlayInvisible: {
     flex: 1,
@@ -3373,12 +3374,12 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 16,
     width: 220,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: "#1A73E8",
+    borderColor: THEME.colors.primary,
     paddingVertical: 4,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
@@ -3391,11 +3392,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 20,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: THEME.colors.borderLight,
   },
   popoverRowText: {
     fontSize: 15,
     fontWeight: "700",
-    color: "#1A73E8",
+    color: THEME.colors.primary,
   },
 });

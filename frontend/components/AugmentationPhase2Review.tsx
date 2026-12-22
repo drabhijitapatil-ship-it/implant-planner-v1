@@ -8,6 +8,7 @@
  * equivalent CTA attached immediately below this card instead, so the
  * summary can no longer be scrolled past on the way into Phase 2.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -45,9 +46,9 @@ export default function AugmentationPhase2Review({ procedure }: { procedure: any
   return (
     <View style={s.section} testID="aug-phase2-review-card">
       <TouchableOpacity accessibilityRole="button" style={s.header} onPress={() => setOpen(!open)} testID="aug-phase2-review-toggle">
-        <Ionicons name="bandage" size={20} color="#5D4037" />
+        <Ionicons name="bandage" size={20} color={THEME.colors.brown} />
         <Text style={s.title}>Review Pre-Implant Bone Graft Augmentation</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#78909C" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textMuted} />
       </TouchableOpacity>
       {open && (
         <View style={{ marginTop: 6 }}>
@@ -66,10 +67,10 @@ export default function AugmentationPhase2Review({ procedure }: { procedure: any
 }
 
 const s = StyleSheet.create({
-  section: { backgroundColor: '#FFF8F5', marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: '#EFD9CE' },
+  section: { backgroundColor: THEME.colors.surfaceSubtle, marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: THEME.colors.border },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 15, fontWeight: '700', color: '#4E342E', flex: 1 },
-  row: { flexDirection: 'row', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: '#F3E9E3', gap: 10 },
-  rowLabel: { fontSize: 12, color: '#8D6E63', flex: 1 },
-  rowValue: { fontSize: 12, color: '#3E2723', fontWeight: '600', flex: 1.4, textAlign: 'right' },
+  title: { fontSize: 15, fontWeight: '700', color: THEME.colors.brown, flex: 1 },
+  row: { flexDirection: 'row', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: THEME.colors.border, gap: 10 },
+  rowLabel: { fontSize: 12, color: THEME.colors.brown, flex: 1 },
+  rowValue: { fontSize: 12, color: THEME.colors.text, fontWeight: '600', flex: 1.4, textAlign: 'right' },
 });

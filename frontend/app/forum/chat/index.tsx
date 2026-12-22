@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, FlatList, RefreshControl } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -48,7 +49,7 @@ export default function ChatListScreen() {
   useFocusEffect(useCallback(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, [load]));
 
   if (user?.role === 'nurse') {
-    return <SafeAreaView style={s.screen}><View style={s.empty}><Ionicons name="lock-closed" size={48} color="#B0BEC5" /><Text style={s.emptyTxt}>Chat is not available for nurses.</Text></View></SafeAreaView>;
+    return <SafeAreaView style={s.screen}><View style={s.empty}><Ionicons name="lock-closed" size={48} color={THEME.colors.iconMuted} /><Text style={s.emptyTxt}>Chat is not available for nurses.</Text></View></SafeAreaView>;
   }
 
   return (
@@ -59,11 +60,11 @@ export default function ChatListScreen() {
         <View style={s.segmentWrap}>
           <View style={s.segment}>
             <TouchableOpacity accessibilityRole="button" style={s.segmentBtn} onPress={() => router.replace('/forum' as any)}>
-              <Ionicons name="chatbubbles-outline" size={14} color="#1565C0" />
+              <Ionicons name="chatbubbles-outline" size={14} color={THEME.colors.primary} />
               <Text style={s.segmentTxt}>Forum</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: true, disabled: true }} style={[s.segmentBtn, s.segmentBtnActive]} disabled>
-              <Ionicons name="chatbox-ellipses" size={14} color="#FFF" />
+              <Ionicons name="chatbox-ellipses" size={14} color={THEME.colors.textInverse} />
               <Text style={s.segmentTxtActive}>Chat</Text>
             </TouchableOpacity>
           </View>
@@ -71,13 +72,13 @@ export default function ChatListScreen() {
         <View style={{ width: 44 }} />
       </View>
       <View style={s.searchBar}>
-        <Ionicons name="search" size={18} color="#90A4AE" />
+        <Ionicons name="search" size={18} color={THEME.colors.iconMuted} />
         <TextInput accessibilityLabel="Search groups" style={s.searchInput} placeholder="Search groups..." value={q} onChangeText={setQ} returnKeyType="search" onSubmitEditing={load} />
       </View>
       <TouchableOpacity accessibilityRole="button" style={s.newGroupBtn} onPress={() => router.push('/forum/chat/create' as any)} testID="new-group-btn" accessibilityLabel="New group" /* @ts-ignore */ data-testid="new-group-btn">
-        <View style={s.newGroupIcon}><Ionicons name="people" size={20} color="#FFF" /></View>
+        <View style={s.newGroupIcon}><Ionicons name="people" size={20} color={THEME.colors.textInverse} /></View>
         <Text style={s.newGroupTxt}>Start New Group Chat</Text>
-        <Ionicons name="add" size={22} color="#FFF" />
+        <Ionicons name="add" size={22} color={THEME.colors.textInverse} />
       </TouchableOpacity>
       {loading ? <ListSkeleton /> : (
         <FlatList
@@ -88,13 +89,13 @@ export default function ChatListScreen() {
           renderItem={({ item }) => (
             <TouchableOpacity accessibilityRole="button" style={s.row} onPress={() => router.push(`/forum/chat/${item.id}` as any)} testID={`chat-group-${item.id}`} accessibilityLabel={`${item.name}${(item.unread_count || 0) > 0 ? `, ${item.unread_count} unread` : ""}`} /* @ts-ignore */ data-testid={`chat-group-${item.id}`}>
               <View style={s.avatar}>
-                {item.kind === 'all_staff' ? <Ionicons name="business" size={22} color="#FFF" /> : item.kind === 'dm' ? <Ionicons name="person" size={22} color="#FFF" /> : <Ionicons name="people" size={22} color="#FFF" />}
+                {item.kind === 'all_staff' ? <Ionicons name="business" size={22} color={THEME.colors.textInverse} /> : item.kind === 'dm' ? <Ionicons name="person" size={22} color={THEME.colors.textInverse} /> : <Ionicons name="people" size={22} color={THEME.colors.textInverse} />}
               </View>
               <View style={{ flex: 1 }}>
                 <View style={s.rowTop}>
                   <Text style={[s.rowName, (item.unread_count || 0) > 0 && s.rowNameUnread]} numberOfLines={1}>{item.name}</Text>
-                  {item.type === 'private' && item.kind !== 'dm' && <Ionicons name="lock-closed" size={11} color="#78909C" />}
-                  {item.locked && <Ionicons name="shield-checkmark" size={11} color="#2E7D32" />}
+                  {item.type === 'private' && item.kind !== 'dm' && <Ionicons name="lock-closed" size={11} color={THEME.colors.textMuted} />}
+                  {item.locked && <Ionicons name="shield-checkmark" size={11} color={THEME.colors.success} />}
                 </View>
                 <Text style={[s.rowPreview, (item.unread_count || 0) > 0 && s.rowPreviewUnread]} numberOfLines={1}>{item.last_message_preview || 'No messages yet — say hi'}</Text>
               </View>
@@ -118,7 +119,7 @@ export default function ChatListScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F5F7FA' },
+  screen: { flex: 1, backgroundColor: THEME.colors.background },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -130,30 +131,30 @@ const s = StyleSheet.create({
   },
   segmentWrap: { flex: 1, alignItems: 'center' },
   backBtnWrap: { paddingHorizontal: 12, paddingTop: 6, paddingBottom: 0, alignItems: 'flex-start' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#37474F' },
-  segmentRow: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 6, alignItems: 'center', backgroundColor: '#F5F7FA' },
-  segment: { flexDirection: 'row', backgroundColor: '#ECEFF1', borderRadius: 22, padding: 3, gap: 2 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: THEME.colors.textBody },
+  segmentRow: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 6, alignItems: 'center', backgroundColor: THEME.colors.background },
+  segment: { flexDirection: 'row', backgroundColor: THEME.colors.surfaceMuted, borderRadius: 22, padding: 3, gap: 2 },
   segmentBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 22, paddingVertical: 7, borderRadius: 18 },
-  segmentBtnActive: { backgroundColor: '#1565C0' },
-  segmentTxt: { fontSize: 13, fontWeight: '700', color: '#1565C0' },
-  segmentTxtActive: { fontSize: 13, fontWeight: '700', color: '#FFF' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: 12, backgroundColor: '#FFF', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E0E0E0' },
-  searchInput: { flex: 1, fontSize: 14, color: '#37474F', outlineWidth: 0 as any },
-  newGroupBtn: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 12, marginBottom: 8, backgroundColor: '#1565C0', borderRadius: 12, padding: 14 },
+  segmentBtnActive: { backgroundColor: THEME.colors.primary },
+  segmentTxt: { fontSize: 13, fontWeight: '700', color: THEME.colors.primary },
+  segmentTxtActive: { fontSize: 13, fontWeight: '700', color: THEME.colors.textInverse },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: 12, backgroundColor: THEME.colors.surface, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.border },
+  searchInput: { flex: 1, fontSize: 14, color: THEME.colors.textBody, outlineWidth: 0 as any },
+  newGroupBtn: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 12, marginBottom: 8, backgroundColor: THEME.colors.primary, borderRadius: 12, padding: 14 },
   newGroupIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
-  newGroupTxt: { flex: 1, fontSize: 15, fontWeight: '700', color: '#FFF' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF', padding: 12, borderRadius: 12, marginBottom: 8, borderWidth: 1, borderColor: '#ECEFF1' },
-  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#1565C0', alignItems: 'center', justifyContent: 'center' },
+  newGroupTxt: { flex: 1, fontSize: 15, fontWeight: '700', color: THEME.colors.textInverse },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: THEME.colors.surface, padding: 12, borderRadius: 12, marginBottom: 8, borderWidth: 1, borderColor: THEME.colors.borderLight },
+  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: THEME.colors.primary, alignItems: 'center', justifyContent: 'center' },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  rowName: { fontSize: 15, fontWeight: '700', color: '#37474F', flexShrink: 1 },
-  rowNameUnread: { color: '#0D47A1' },
-  rowPreview: { fontSize: 13, color: '#78909C', marginTop: 2 },
-  rowPreviewUnread: { color: '#37474F', fontWeight: '600' },
-  rowTime: { fontSize: 12, color: '#90A4AE' },
-  unreadBadge: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: '#1565C0', alignItems: 'center', justifyContent: 'center' },
-  unreadBadgeTxt: { fontSize: 11, fontWeight: '700', color: '#FFF' },
+  rowName: { fontSize: 15, fontWeight: '700', color: THEME.colors.textBody, flexShrink: 1 },
+  rowNameUnread: { color: THEME.colors.primaryDark },
+  rowPreview: { fontSize: 13, color: THEME.colors.textMuted, marginTop: 2 },
+  rowPreviewUnread: { color: THEME.colors.textBody, fontWeight: '600' },
+  rowTime: { fontSize: 12, color: THEME.colors.textMuted },
+  unreadBadge: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: THEME.colors.primary, alignItems: 'center', justifyContent: 'center' },
+  unreadBadgeTxt: { fontSize: 11, fontWeight: '700', color: THEME.colors.textInverse },
   empty: { alignItems: 'center', padding: 40 },
-  emptyTxt: { fontSize: 15, color: '#546E7A', marginTop: 12, fontWeight: '600' },
-  emptySub: { fontSize: 13, color: '#90A4AE', marginTop: 6 },
+  emptyTxt: { fontSize: 15, color: THEME.colors.textSecondary, marginTop: 12, fontWeight: '600' },
+  emptySub: { fontSize: 13, color: THEME.colors.textMuted, marginTop: 6 },
 });

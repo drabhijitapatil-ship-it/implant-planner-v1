@@ -1,3 +1,6 @@
+import { THEME } from '@/constants/theme';
+import { ErrorState } from '@/components/ListState';
+import { loadErrorText } from '@/utils/loadError';
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { View, Text, StyleSheet, RefreshControl, ActivityIndicator, Image, useWindowDimensions } from "react-native";
 import { TouchableOpacity } from "@/components/Touchable";
@@ -37,37 +40,37 @@ const ACTION_NEEDED_MAP: Record<
   phase1_approved: {
     label: "Submit Phase 2 surgical data",
     icon: "medkit-outline",
-    color: "#4CAF50",
+    color: THEME.colors.success,
   },
   phase2_approved: {
     label: "Submit Phase 3 data",
     icon: "pulse-outline",
-    color: "#2196F3",
+    color: THEME.colors.primary,
   },
   stage2_surgical_approved: {
     label: "Submit Phase 4 Step 1",
     icon: "construct-outline",
-    color: "#8BC34A",
+    color: THEME.colors.success,
   },
   stage2_prosthetic_step1_approved: {
     label: "Submit Phase 4 Step 2",
     icon: "checkmark-done-outline",
-    color: "#00BCD4",
+    color: THEME.colors.teal,
   },
   rejected: {
     label: "Review rejection and revise",
     icon: "alert-circle-outline",
-    color: "#F44336",
+    color: THEME.colors.danger,
   },
   stage2_surgical_rejected: {
     label: "Review rejection and revise",
     icon: "alert-circle-outline",
-    color: "#F44336",
+    color: THEME.colors.danger,
   },
   stage2_prosthetic_rejected: {
     label: "Review rejection and revise",
     icon: "alert-circle-outline",
-    color: "#F44336",
+    color: THEME.colors.danger,
   },
 };
 
@@ -142,30 +145,30 @@ function Header({ user, router }: any) {
   const getRoleColor = (role: string) => {
     switch (role) {
       case "administrator":
-        return "#5C35A3";
+        return THEME.colors.purple;
       case "supervisor":
-        return "#1565C0";
+        return THEME.colors.primary;
       case "implant_incharge":
-        return "#E65100";
+        return THEME.colors.warning;
       case "student":
-        return "#2E7D32";
+        return THEME.colors.success;
       default:
-        return "#546E7A";
+        return THEME.colors.textMuted;
     }
   };
 
   const getRoleBadgeColors = (role: string) => {
     switch (role) {
       case "administrator":
-        return { bg: "#F3E5F5", border: "#E1BEE7" };
+        return { bg: THEME.colors.purpleLight, border: THEME.colors.purpleBorder };
       case "supervisor":
-        return { bg: "#E3F2FD", border: "#BBDEFB" };
+        return { bg: THEME.colors.primaryLight, border: THEME.colors.primaryBorder };
       case "implant_incharge":
-        return { bg: "#FFF3E0", border: "#FFE0B2" };
+        return { bg: THEME.colors.warningLight, border: THEME.colors.warningBorder };
       case "student":
-        return { bg: "#E8F5E9", border: "#C8E6C9" };
+        return { bg: THEME.colors.successLight, border: THEME.colors.successBorder };
       default:
-        return { bg: "#ECEFF1", border: "#CFD8DC" };
+        return { bg: THEME.colors.surfaceMuted, border: THEME.colors.borderStrong };
     }
   };
 
@@ -243,7 +246,7 @@ function Header({ user, router }: any) {
           {/* Welcome Row */}
           <View style={s.welcomeRow}>
             <View style={s.welcomeIconContainer}>
-              <Ionicons name="person-outline" size={12} color="#1A73E8" />
+              <Ionicons name="person-outline" size={12} color={THEME.colors.primary} />
             </View>
             <Text style={s.greeting}>Welcome back,</Text>
           </View>
@@ -260,7 +263,7 @@ function Header({ user, router }: any) {
           {user?.org_name ? (
             <View style={s.orgContainer}>
               <View style={s.orgIconContainer}>
-                <Ionicons name="business" size={18} color="#0D47A1" />
+                <Ionicons name="business" size={18} color={THEME.colors.primaryDark} />
               </View>
               <Text style={s.orgName} data-testid="dashboard-org-name">
                 {user.org_name}
@@ -295,7 +298,7 @@ function Header({ user, router }: any) {
             )}
           </View>
           <View style={[s.avatarOverlayBadge, { backgroundColor: roleColor }]}>
-            <Ionicons name={overlayIcon} size={10} color="#FFF" />
+            <Ionicons name={overlayIcon} size={10} color={THEME.colors.textInverse} />
           </View>
         </TouchableOpacity>
       </View>
@@ -384,7 +387,7 @@ function Header({ user, router }: any) {
             <View
               style={[s.roleBadgeIconCircle, { backgroundColor: roleColor }]}
             >
-              <Ionicons name={roleIcon} size={11} color="#FFF" />
+              <Ionicons name={roleIcon} size={11} color={THEME.colors.textInverse} />
             </View>
             <Text style={[s.roleBadgeCardText, { color: roleColor }]}>
               {getRoleLabel(role).toUpperCase()}
@@ -394,16 +397,16 @@ function Header({ user, router }: any) {
             <View
               style={[
                 s.roleBadgeCard,
-                { backgroundColor: "#FFF8E1", borderColor: "#FFECB3" },
+                { backgroundColor: THEME.colors.goldLight, borderColor: THEME.colors.goldBorder },
               ]}
               data-testid="dashboard-org-admin-badge"
             >
               <View
-                style={[s.roleBadgeIconCircle, { backgroundColor: "#B8860B" }]}
+                style={[s.roleBadgeIconCircle, { backgroundColor: THEME.colors.gold }]}
               >
-                <Ionicons name="star" size={11} color="#FFF" />
+                <Ionicons name="star" size={11} color={THEME.colors.textInverse} />
               </View>
-              <Text style={[s.roleBadgeCardText, { color: "#B8860B" }]}>
+              <Text style={[s.roleBadgeCardText, { color: THEME.colors.gold }]}>
                 ORG ADMIN
               </Text>
             </View>
@@ -511,7 +514,7 @@ function ProcedureCalendar({
       dots: [
         {
           key: "slot-occupancy",
-          color: isFullyBooked(booked, dayCapacity(day)) ? "#F44336" : "#FF9800",
+          color: isFullyBooked(booked, dayCapacity(day)) ? THEME.colors.danger : THEME.colors.warning,
         },
       ],
     };
@@ -520,7 +523,7 @@ function ProcedureCalendar({
     markedDates[selectedDate] = {
       ...markedDates[selectedDate],
       selected: true,
-      selectedColor: "#1A73E8",
+      selectedColor: THEME.colors.primary,
     };
   }
   const procsForDate = procedures.filter(
@@ -543,9 +546,9 @@ function ProcedureCalendar({
           markedDates={markedDates}
           markingType="multi-dot"
           theme={{
-            todayTextColor: "#1A73E8",
-            selectedDayBackgroundColor: "#1A73E8",
-            arrowColor: "#1A73E8",
+            todayTextColor: THEME.colors.primary,
+            selectedDayBackgroundColor: THEME.colors.primary,
+            arrowColor: THEME.colors.primary,
           }}
         />
       </View>
@@ -572,7 +575,7 @@ function ProcedureCalendar({
                       style={[
                         s.slotDot,
                         {
-                          backgroundColor: fullyBooked ? "#F44336" : "#FF9800",
+                          backgroundColor: fullyBooked ? THEME.colors.danger : THEME.colors.warning,
                         },
                       ]}
                     />
@@ -591,7 +594,7 @@ function ProcedureCalendar({
           })()}
         {procsForDate.length === 0 ? (
           <View style={s.emptyCard}>
-            <Ionicons name="calendar-outline" size={28} color="#B0BEC5" />
+            <Ionicons name="calendar-outline" size={28} color={THEME.colors.iconMuted} />
             <Text style={s.emptyText}>No procedures scheduled</Text>
           </View>
         ) : (
@@ -610,7 +613,7 @@ function ProcedureCalendar({
                       backgroundColor:
                         STATUS_COLORS[
                           proc.status as keyof typeof STATUS_COLORS
-                        ] || "#999",
+                        ] || THEME.colors.iconMuted,
                     },
                   ]}
                 >
@@ -622,17 +625,17 @@ function ProcedureCalendar({
               </View>
               <View style={{ flexDirection: "row", gap: 16, marginTop: 4 }}>
                 <Text style={s.procDetail}>
-                  <Ionicons name="time-outline" size={12} color="#90A4AE" />{" "}
+                  <Ionicons name="time-outline" size={12} color={THEME.colors.iconMuted} />{" "}
                   {proc.procedure_time}
                 </Text>
                 <Text style={s.procDetail}>
-                  <Ionicons name="location-outline" size={12} color="#90A4AE" />{" "}
+                  <Ionicons name="location-outline" size={12} color={THEME.colors.iconMuted} />{" "}
                   Site: {proc.implant_site}
                 </Text>
               </View>
               <View style={{ marginTop: 4 }}>
                 <Text style={s.procDetail}>
-                  <Ionicons name="person-outline" size={12} color="#90A4AE" />{" "}
+                  <Ionicons name="person-outline" size={12} color={THEME.colors.iconMuted} />{" "}
                   Scheduled by:{" "}
                   {proc.created_by_name || proc.student_name || "—"}
                 </Text>
@@ -741,14 +744,14 @@ function StudentDashboard({
             <StatCard
               label="Active"
               value={stats.total - (stats.completed || 0) - stats.rejected}
-              color="#1A73E8"
+              color={THEME.colors.primary}
               icon="pulse"
               onPress={() => router.push("/procedures")}
             />
             <StatCard
               label="Pending"
               value={stats.pending}
-              color="#FF9800"
+              color={THEME.colors.warning}
               icon="hourglass"
               onPress={() =>
                 router.push({
@@ -760,7 +763,7 @@ function StudentDashboard({
             <StatCard
               label="Done"
               value={stats.completed || stats.approved}
-              color="#4CAF50"
+              color={THEME.colors.success}
               icon="checkmark-circle"
               onPress={() =>
                 router.push({
@@ -772,7 +775,7 @@ function StudentDashboard({
             <StatCard
               label="Rejected"
               value={stats.rejected}
-              color="#F44336"
+              color={THEME.colors.danger}
               icon="close-circle"
               onPress={() =>
                 router.push({
@@ -787,8 +790,8 @@ function StudentDashboard({
           {actionNeeded.length > 0 && (
             <View style={s.section}>
               <View style={s.sectionHeader}>
-                <Ionicons name="flash" size={18} color="#E65100" />
-                <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#E65100" }]}>
+                <Ionicons name="flash" size={18} color={THEME.colors.warning} />
+                <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.warning }]}>
                   Action Needed ({actionNeeded.length})
                 </Text>
               </View>
@@ -820,7 +823,7 @@ function StudentDashboard({
                     <Ionicons
                       name="chevron-forward"
                       size={18}
-                      color="#B0BEC5"
+                      color={THEME.colors.iconMuted}
                     />
                   </TouchableOpacity>
                 );
@@ -835,7 +838,7 @@ function StudentDashboard({
                 <Ionicons
                   name="document-text-outline"
                   size={18}
-                  color="#546E7A"
+                  color={THEME.colors.textSecondary}
                 />
                 <Text accessibilityRole="header" style={s.sectionTitle}>Drafts ({draftCases.length})</Text>
               </View>
@@ -858,7 +861,7 @@ function StudentDashboard({
                     }
                     data-testid={`draft-continue-btn-${proc.id}`}
                   >
-                    <Ionicons name="play-circle" size={14} color="#FFF" />
+                    <Ionicons name="play-circle" size={14} color={THEME.colors.textInverse} />
                     <Text style={s.continueBtnText}>Continue</Text>
                   </TouchableOpacity>
                 </View>
@@ -873,9 +876,9 @@ function StudentDashboard({
                 <Ionicons
                   name="chatbubble-ellipses-outline"
                   size={18}
-                  color="#5C35A3"
+                  color={THEME.colors.purple}
                 />
-                <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#5C35A3" }]}>
+                <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.purple }]}>
                   Faculty Remarks
                 </Text>
               </View>
@@ -983,14 +986,14 @@ function InsightsTiles({
   const tiles: InsightTile[] = [];
   if (isAdmin && variant === "incharge") {
     tiles.push({
-      key: "departments", icon: "business-outline", color: "#8D6E00", bg: "#FFF8E1",
+      key: "departments", icon: "business-outline", color: THEME.colors.gold, bg: THEME.colors.goldLight,
       title: "Departments & Units",
       figure: deptCount == null ? undefined : String(deptCount),
       sub: "Stats by department & role", route: "/admin/department-stats",
     });
   }
   tiles.push({
-    key: "students", icon: "school-outline", color: "#1565C0", bg: "#E3F2FD",
+    key: "students", icon: "school-outline", color: THEME.colors.primary, bg: THEME.colors.primaryLight,
     title: "Students", figure: String(students.length),
     sub: variant === "supervisor"
       ? `${sum(students, "under_me")} cases under you`
@@ -999,33 +1002,33 @@ function InsightsTiles({
   });
   if (variant === "incharge") {
     tiles.push({
-      key: "supervisors", icon: "ribbon-outline", color: "#6A1B9A", bg: "#F3E5F5",
+      key: "supervisors", icon: "ribbon-outline", color: THEME.colors.purple, bg: THEME.colors.purpleLight,
       title: "Supervisors", figure: String(supervisors.length),
       sub: `${sum(supervisors, "pending")} pending reviews`, route: "/admin/supervisors-performance",
     });
   }
   if (isAdmin && incharges.length > 0) {
     tiles.push({
-      key: "incharges", icon: "medal-outline", color: "#00695C", bg: "#E0F2F1",
+      key: "incharges", icon: "medal-outline", color: THEME.colors.teal, bg: THEME.colors.tealLight,
       title: "In-Charges", figure: String(incharges.length),
       sub: `${inchargeCaseTotal} cases`, route: "/admin/incharges-performance",
     });
   }
   tiles.push({
-    key: "analytics", icon: "stats-chart-outline", color: "#2E7D32", bg: "#E8F5E9",
+    key: "analytics", icon: "stats-chart-outline", color: THEME.colors.success, bg: THEME.colors.successLight,
     title: "Analytics", figure: stats.total != null ? String(stats.total) : undefined,
     sub: stats.completed != null ? `${stats.completed} completed` : "Procedure overview",
     route: "/analytics/procedure-overview",
   });
   tiles.push({
-    key: "survival", icon: "analytics-outline", color: "#0D47A1", bg: "#E8EAF6",
+    key: "survival", icon: "analytics-outline", color: THEME.colors.primaryDark, bg: THEME.colors.primaryLight,
     title: "Survival", sub: "Implant outcomes", route: "/admin/survival-analytics",
   });
 
   return (
     <View style={s.section} data-testid="home-insights">
       <View style={s.sectionHeader}>
-        <Ionicons name="grid-outline" size={18} color="#37474F" />
+        <Ionicons name="grid-outline" size={18} color={THEME.colors.textBody} />
         <Text accessibilityRole="header" style={s.sectionTitle}>Insights</Text>
       </View>
       <View style={s.tileGrid}>
@@ -1065,7 +1068,7 @@ function SeeAllApprovals({ router, total }: { router: any; total: number }) {
       testID="home-approvals-see-all"
     >
       <Text style={s.showMoreText}>See all {total} awaiting review</Text>
-      <Ionicons name="chevron-forward" size={14} color="#1A73E8" />
+      <Ionicons name="chevron-forward" size={14} color={THEME.colors.primary} />
     </TouchableOpacity>
   );
 }
@@ -1137,28 +1140,28 @@ function SupervisorDashboard({
             <StatCard
               label="To Review"
               value={stats.pending_my_approval || pendingApproval.length}
-              color="#E65100"
+              color={THEME.colors.warning}
               icon="document-attach"
               onPress={() => router.push("/procedures")}
             />
             <StatCard
               label="Approved"
               value={stats.approved}
-              color="#4CAF50"
+              color={THEME.colors.success}
               icon="checkmark-circle"
               onPress={() => router.push("/procedures")}
             />
             <StatCard
               label="Total"
               value={stats.total}
-              color="#1565C0"
+              color={THEME.colors.primary}
               icon="folder-open"
               onPress={() => router.push("/procedures")}
             />
             <StatCard
               label="Rate"
               value={`${approvalRate}%`}
-              color="#5C35A3"
+              color={THEME.colors.purple}
               icon="analytics"
               onPress={() => router.push("/procedures")}
             />
@@ -1171,8 +1174,8 @@ function SupervisorDashboard({
             0 && (
             <View style={s.section}>
               <View style={s.sectionHeader}>
-                <Ionicons name="clipboard-outline" size={18} color="#E65100" />
-                <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#E65100" }]}>
+                <Ionicons name="clipboard-outline" size={18} color={THEME.colors.warning} />
+                <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.warning }]}>
                   Pending Your Approval (
                   {pendingApproval.length +
                     pendingFollowups.length +
@@ -1191,10 +1194,10 @@ function SupervisorDashboard({
                   <View
                     style={[
                       s.approvalPhaseWrap,
-                      { backgroundColor: "#D7CCC8" },
+                      { backgroundColor: THEME.colors.borderStrong },
                     ]}
                   >
-                    <Ionicons name="bandage" size={16} color="#5D4037" />
+                    <Ionicons name="bandage" size={16} color={THEME.colors.brown} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.approvalPatient}>{proc.patient_name}</Text>
@@ -1202,7 +1205,7 @@ function SupervisorDashboard({
                       Pre-Implant Augmentation — review required
                     </Text>
                   </View>
-                  <View style={[s.reviewChip, { backgroundColor: "#5D4037" }]}>
+                  <View style={[s.reviewChip, { backgroundColor: THEME.colors.brown }]}>
                     <Text style={s.reviewChipText}>Review Now</Text>
                   </View>
                 </TouchableOpacity>
@@ -1218,10 +1221,10 @@ function SupervisorDashboard({
                   <View
                     style={[
                       s.approvalPhaseWrap,
-                      { backgroundColor: "#B2DFDB" },
+                      { backgroundColor: THEME.colors.tealBorder },
                     ]}
                   >
-                    <Ionicons name="repeat" size={16} color="#00695C" />
+                    <Ionicons name="repeat" size={16} color={THEME.colors.teal} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.approvalPatient}>{proc.patient_name}</Text>
@@ -1234,7 +1237,7 @@ function SupervisorDashboard({
                       — Phase 5 review
                     </Text>
                   </View>
-                  <View style={[s.reviewChip, { backgroundColor: "#00695C" }]}>
+                  <View style={[s.reviewChip, { backgroundColor: THEME.colors.teal }]}>
                     <Text style={s.reviewChipText}>Review Now</Text>
                   </View>
                 </TouchableOpacity>
@@ -1258,7 +1261,7 @@ function SupervisorDashboard({
                       </Text>
                     </View>
                     <PulsingDoubleArrow
-                      color="#EF6C00"
+                      color={THEME.colors.warning}
                       size={14}
                       delayMs={120}
                     />
@@ -1293,8 +1296,8 @@ function SupervisorDashboard({
           {/* Case Pipeline */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="git-branch-outline" size={18} color="#1565C0" />
-              <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#1565C0" }]}>
+              <Ionicons name="git-branch-outline" size={18} color={THEME.colors.primary} />
+              <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.primary }]}>
                 Case Pipeline
               </Text>
             </View>
@@ -1303,31 +1306,31 @@ function SupervisorDashboard({
                 {
                   label: "Phase 1",
                   count: pipeline.phase1 || 0,
-                  color: "#78909C",
+                  color: THEME.colors.textMuted,
                   phase: "1",
                 },
                 {
                   label: "Phase 2",
                   count: pipeline.phase2 || 0,
-                  color: "#1A73E8",
+                  color: THEME.colors.primary,
                   phase: "2",
                 },
                 {
                   label: "Phase 3",
                   count: pipeline.phase3 || 0,
-                  color: "#FF9800",
+                  color: THEME.colors.warning,
                   phase: "3",
                 },
                 {
                   label: "Phase 4",
                   count: pipeline.phase4 || 0,
-                  color: "#9C27B0",
+                  color: THEME.colors.purple,
                   phase: "4",
                 },
                 {
                   label: "Complete",
                   count: pipeline.completed || 0,
-                  color: "#4CAF50",
+                  color: THEME.colors.success,
                   phase: "completed",
                 },
               ].map((item, idx) => (
@@ -1367,7 +1370,7 @@ function SupervisorDashboard({
                 <Ionicons
                   name="document-text-outline"
                   size={18}
-                  color="#546E7A"
+                  color={THEME.colors.textSecondary}
                 />
                 <Text accessibilityRole="header" style={s.sectionTitle}>Drafts ({draftCases.length})</Text>
               </View>
@@ -1390,7 +1393,7 @@ function SupervisorDashboard({
                     }
                     data-testid={`sup-draft-continue-btn-${proc.id}`}
                   >
-                    <Ionicons name="play-circle" size={14} color="#FFF" />
+                    <Ionicons name="play-circle" size={14} color={THEME.colors.textInverse} />
                     <Text style={s.continueBtnText}>Continue</Text>
                   </TouchableOpacity>
                 </View>
@@ -1438,8 +1441,8 @@ function DepartmentsUnitsSection({ router }: { router: any }) {
   return (
     <View style={s.section} data-testid="home-dept-units-section">
       <View style={s.sectionHeader}>
-        <Ionicons name="business-outline" size={18} color="#B8860B" />
-        <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#8D6E00" }]}>Departments & Units</Text>
+        <Ionicons name="business-outline" size={18} color={THEME.colors.gold} />
+        <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.gold }]}>Departments & Units</Text>
       </View>
       {shown.map((d: any) => {
         const c = d.cases || {};
@@ -1453,32 +1456,32 @@ function DepartmentsUnitsSection({ router }: { router: any }) {
             data-testid={`home-dept-row-${d.id}`}
             accessibilityRole="button"
           >
-            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: d.color || "#90A4AE", marginRight: 10 }} />
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: d.color || THEME.colors.iconMuted, marginRight: 10 }} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Text style={[s.perfName, { flexShrink: 1 }]} numberOfLines={1}>{d.name}</Text>
                 {d.is_unit && (
-                  <View style={{ backgroundColor: "#EDE7F6", borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 }}>
-                    <Text style={{ fontSize: 12, fontWeight: "800", color: "#5E35B1", letterSpacing: 0.4 }}>UNIT</Text>
+                  <View style={{ backgroundColor: THEME.colors.purpleLight, borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 }}>
+                    <Text style={{ fontSize: 12, fontWeight: "800", color: THEME.colors.purple, letterSpacing: 0.4 }}>UNIT</Text>
                   </View>
                 )}
               </View>
               <View style={s.perfStats}>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#455A64" }]}>{d.members_total} members</Text>
+                  <Text style={[s.perfChipText, { color: THEME.colors.textBody }]}>{d.members_total} members</Text>
                 </View>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#1A73E8" }]}>{c.total || 0} cases</Text>
+                  <Text style={[s.perfChipText, { color: THEME.colors.primary }]}>{c.total || 0} cases</Text>
                 </View>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#FF9800" }]}>{c.pending_approval || 0} pending</Text>
+                  <Text style={[s.perfChipText, { color: THEME.colors.warning }]}>{c.pending_approval || 0} pending</Text>
                 </View>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#4CAF50" }]}>{completion} done</Text>
+                  <Text style={[s.perfChipText, { color: THEME.colors.success }]}>{completion} done</Text>
                 </View>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
         );
       })}
@@ -1490,7 +1493,7 @@ function DepartmentsUnitsSection({ router }: { router: any }) {
         <Text style={s.showMoreText}>
           {rows.length > shown.length ? `View all ${rows.length} departments & units` : "View statistics by role"}
         </Text>
-        <Ionicons name="chevron-forward" size={14} color="#1A73E8" />
+        <Ionicons name="chevron-forward" size={14} color={THEME.colors.primary} />
       </TouchableOpacity>
     </View>
   );
@@ -1568,28 +1571,28 @@ function InChargeDashboard({
             <StatCard
               label="Total"
               value={stats.total}
-              color="#283593"
+              color={THEME.colors.primaryDark}
               icon="layers"
               onPress={() => router.push("/procedures")}
             />
             <StatCard
               label="Active"
               value={stats.total - (stats.completed || 0) - stats.rejected}
-              color="#1A73E8"
+              color={THEME.colors.primary}
               icon="pulse"
               onPress={() => router.push("/procedures")}
             />
             <StatCard
               label="Done"
               value={stats.completed || 0}
-              color="#4CAF50"
+              color={THEME.colors.success}
               icon="checkmark-circle"
               onPress={() => router.push("/procedures")}
             />
             <StatCard
               label="To Review"
               value={stats.pending_my_approval || 0}
-              color="#E65100"
+              color={THEME.colors.warning}
               icon="document-attach"
               onPress={() => router.push("/procedures")}
             />
@@ -1602,8 +1605,8 @@ function InChargeDashboard({
             0 && (
             <View style={s.section}>
               <View style={s.sectionHeader}>
-                <Ionicons name="clipboard-outline" size={18} color="#E65100" />
-                <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#E65100" }]}>
+                <Ionicons name="clipboard-outline" size={18} color={THEME.colors.warning} />
+                <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.warning }]}>
                   Needs your approval (
                   {pendingApproval.length +
                     pendingFollowups.length +
@@ -1622,10 +1625,10 @@ function InChargeDashboard({
                   <View
                     style={[
                       s.approvalPhaseWrap,
-                      { backgroundColor: "#D7CCC8" },
+                      { backgroundColor: THEME.colors.borderStrong },
                     ]}
                   >
-                    <Ionicons name="bandage" size={16} color="#5D4037" />
+                    <Ionicons name="bandage" size={16} color={THEME.colors.brown} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.approvalPatient}>{proc.patient_name}</Text>
@@ -1633,7 +1636,7 @@ function InChargeDashboard({
                       Pre-Implant Augmentation — review required
                     </Text>
                   </View>
-                  <View style={[s.reviewChip, { backgroundColor: "#5D4037" }]}>
+                  <View style={[s.reviewChip, { backgroundColor: THEME.colors.brown }]}>
                     <Text style={s.reviewChipText}>Review Now</Text>
                   </View>
                 </TouchableOpacity>
@@ -1649,10 +1652,10 @@ function InChargeDashboard({
                   <View
                     style={[
                       s.approvalPhaseWrap,
-                      { backgroundColor: "#B2DFDB" },
+                      { backgroundColor: THEME.colors.tealBorder },
                     ]}
                   >
-                    <Ionicons name="repeat" size={16} color="#00695C" />
+                    <Ionicons name="repeat" size={16} color={THEME.colors.teal} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.approvalPatient}>{proc.patient_name}</Text>
@@ -1665,7 +1668,7 @@ function InChargeDashboard({
                       — Phase 5 review
                     </Text>
                   </View>
-                  <View style={[s.reviewChip, { backgroundColor: "#00695C" }]}>
+                  <View style={[s.reviewChip, { backgroundColor: THEME.colors.teal }]}>
                     <Text style={s.reviewChipText}>Review Now</Text>
                   </View>
                 </TouchableOpacity>
@@ -1689,7 +1692,7 @@ function InChargeDashboard({
                       </Text>
                     </View>
                     <PulsingDoubleArrow
-                      color="#EF6C00"
+                      color={THEME.colors.warning}
                       size={14}
                       delayMs={120}
                     />
@@ -1721,7 +1724,7 @@ function InChargeDashboard({
       {layoutMode === "mobile" && (
         <View style={s.section}>
           <View style={s.sectionHeader}>
-            <Ionicons name="apps-outline" size={18} color="#37474F" />
+            <Ionicons name="apps-outline" size={18} color={THEME.colors.textBody} />
             <Text accessibilityRole="header" style={s.sectionTitle}>Quick Actions</Text>
           </View>
           <View style={s.quickActions}>
@@ -1731,28 +1734,28 @@ function InChargeDashboard({
               testID="quick-new-case-btn"
               /* @ts-ignore */ data-testid="quick-new-case-btn"
             >
-              <Ionicons name="add-circle-outline" size={24} color="#1A73E8" />
+              <Ionicons name="add-circle-outline" size={24} color={THEME.colors.primary} />
               <Text style={s.quickBtnText}>New Case</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/procedures")}
             >
-              <Ionicons name="folder-open-outline" size={24} color="#4CAF50" />
+              <Ionicons name="folder-open-outline" size={24} color={THEME.colors.success} />
               <Text style={s.quickBtnText}>All Cases</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/user-management")}
             >
-              <Ionicons name="people-outline" size={24} color="#FF9800" />
+              <Ionicons name="people-outline" size={24} color={THEME.colors.warning} />
               <Text style={s.quickBtnText}>Users</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/implant-selection")}
             >
-              <Ionicons name="search-outline" size={24} color="#9C27B0" />
+              <Ionicons name="search-outline" size={24} color={THEME.colors.purple} />
               <Text style={s.quickBtnText}>Implants</Text>
             </TouchableOpacity>
           </View>
@@ -1768,8 +1771,8 @@ function InChargeDashboard({
           {/* Phase Pipeline */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="git-branch-outline" size={18} color="#283593" />
-              <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#283593" }]}>
+              <Ionicons name="git-branch-outline" size={18} color={THEME.colors.primaryDark} />
+              <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.primaryDark }]}>
                 Case Pipeline
               </Text>
             </View>
@@ -1778,31 +1781,31 @@ function InChargeDashboard({
                 {
                   label: "Phase 1",
                   count: pipeline.phase1 || 0,
-                  color: "#78909C",
+                  color: THEME.colors.textMuted,
                   phase: "1",
                 },
                 {
                   label: "Phase 2",
                   count: pipeline.phase2 || 0,
-                  color: "#1A73E8",
+                  color: THEME.colors.primary,
                   phase: "2",
                 },
                 {
                   label: "Phase 3",
                   count: pipeline.phase3 || 0,
-                  color: "#FF9800",
+                  color: THEME.colors.warning,
                   phase: "3",
                 },
                 {
                   label: "Phase 4",
                   count: pipeline.phase4 || 0,
-                  color: "#9C27B0",
+                  color: THEME.colors.purple,
                   phase: "4",
                 },
                 {
                   label: "Complete",
                   count: pipeline.completed || 0,
-                  color: "#4CAF50",
+                  color: THEME.colors.success,
                   phase: "completed",
                 },
               ].map((item, idx) => (
@@ -1842,7 +1845,7 @@ function InChargeDashboard({
                 <Ionicons
                   name="document-text-outline"
                   size={18}
-                  color="#546E7A"
+                  color={THEME.colors.textSecondary}
                 />
                 <Text accessibilityRole="header" style={s.sectionTitle}>Drafts ({draftCases.length})</Text>
               </View>
@@ -1865,7 +1868,7 @@ function InChargeDashboard({
                     }
                     data-testid={`ic-draft-continue-btn-${proc.id}`}
                   >
-                    <Ionicons name="play-circle" size={14} color="#FFF" />
+                    <Ionicons name="play-circle" size={14} color={THEME.colors.textInverse} />
                     <Text style={s.continueBtnText}>Continue</Text>
                   </TouchableOpacity>
                 </View>
@@ -1879,7 +1882,7 @@ function InChargeDashboard({
       {layoutMode === "tablet-right" && (
         <View style={s.section}>
           <View style={s.sectionHeader}>
-            <Ionicons name="apps-outline" size={18} color="#37474F" />
+            <Ionicons name="apps-outline" size={18} color={THEME.colors.textBody} />
             <Text accessibilityRole="header" style={s.sectionTitle}>Quick Actions</Text>
           </View>
           <View style={s.quickActions}>
@@ -1889,28 +1892,28 @@ function InChargeDashboard({
               testID="quick-new-case-btn"
               /* @ts-ignore */ data-testid="quick-new-case-btn"
             >
-              <Ionicons name="add-circle-outline" size={24} color="#1A73E8" />
+              <Ionicons name="add-circle-outline" size={24} color={THEME.colors.primary} />
               <Text style={s.quickBtnText}>New Case</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/procedures")}
             >
-              <Ionicons name="folder-open-outline" size={24} color="#4CAF50" />
+              <Ionicons name="folder-open-outline" size={24} color={THEME.colors.success} />
               <Text style={s.quickBtnText}>All Cases</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/user-management")}
             >
-              <Ionicons name="people-outline" size={24} color="#FF9800" />
+              <Ionicons name="people-outline" size={24} color={THEME.colors.warning} />
               <Text style={s.quickBtnText}>Users</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={s.quickBtn}
               onPress={() => router.push("/implant-selection")}
             >
-              <Ionicons name="search-outline" size={24} color="#9C27B0" />
+              <Ionicons name="search-outline" size={24} color={THEME.colors.purple} />
               <Text style={s.quickBtnText}>Implants</Text>
             </TouchableOpacity>
           </View>
@@ -1946,25 +1949,25 @@ type LbBadge = {
 const TOP_BADGE: LbBadge = {
   kind: "top",
   label: "Top Performer",
-  color: "#B7791F",
-  bg: "#FFF8E1",
-  border: "#FFD54F",
+  color: THEME.colors.gold,
+  bg: THEME.colors.goldLight,
+  border: THEME.colors.goldBorder,
   icon: "trophy",
 };
 const HOT_BADGE: LbBadge = {
   kind: "hot",
   label: "Hot Streak",
-  color: "#D84315",
-  bg: "#FBE9E7",
-  border: "#FF8A65",
+  color: THEME.colors.warning,
+  bg: THEME.colors.dangerLight,
+  border: THEME.colors.warningBorder,
   icon: "flame",
 };
 const RISK_BADGE: LbBadge = {
   kind: "risk",
   label: "Needs Attention",
-  color: "#5D4037",
-  bg: "#EFEBE9",
-  border: "#A1887F",
+  color: THEME.colors.brown,
+  bg: THEME.colors.surfaceMuted,
+  border: THEME.colors.warning,
   icon: "time-outline",
 };
 
@@ -2027,9 +2030,9 @@ function LeaderboardToggle({
       <Ionicons
         name={value ? "trophy" : "trophy-outline"}
         size={12}
-        color={value ? "#FFF" : accent}
+        color={value ? THEME.colors.textInverse : accent}
       />
-      <Text style={[s.lbToggleText, { color: value ? "#FFF" : accent }]}>
+      <Text style={[s.lbToggleText, { color: value ? THEME.colors.textInverse : accent }]}>
         {value ? "Leaderboard ON" : "Leaderboard"}
       </Text>
     </TouchableOpacity>
@@ -2106,15 +2109,15 @@ function StudentPerformanceSection({
   return (
     <View style={s.section}>
       <View style={s.sectionHeader}>
-        <Ionicons name="school-outline" size={18} color="#1565C0" />
-        <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#1565C0" }]}>
+        <Ionicons name="school-outline" size={18} color={THEME.colors.primary} />
+        <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.primary }]}>
           Student Performance
         </Text>
         <View style={{ flex: 1 }} />
         <LeaderboardToggle
           value={leaderboard}
           onChange={setLeaderboard}
-          accent="#1A73E8"
+          accent={THEME.colors.primary}
           testID="student-leaderboard-toggle"
         />
       </View>
@@ -2196,23 +2199,23 @@ function StudentPerformanceSection({
               ) : null}
               <View style={s.perfStats}>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#1A73E8" }]}>
+                  <Text style={[s.perfChipText, { color: THEME.colors.primary }]}>
                     {st.total} total
                   </Text>
                 </View>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#4CAF50" }]}>
+                  <Text style={[s.perfChipText, { color: THEME.colors.success }]}>
                     {st.completed} done
                   </Text>
                 </View>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#FF9800" }]}>
+                  <Text style={[s.perfChipText, { color: THEME.colors.warning }]}>
                     {st.active} active
                   </Text>
                 </View>
                 {typeof st.under_me === "number" && (
                   <View style={s.perfChip}>
-                    <Text style={[s.perfChipText, { color: "#6A1B9A" }]}>
+                    <Text style={[s.perfChipText, { color: THEME.colors.purple }]}>
                       {st.under_me} under you
                     </Text>
                   </View>
@@ -2220,7 +2223,7 @@ function StudentPerformanceSection({
               </View>
             </View>
             {onPress && (
-              <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             )}
           </TouchableOpacity>
         );
@@ -2231,7 +2234,7 @@ function StudentPerformanceSection({
           onPress={() => router.push("/admin/students-performance")}
           data-testid="student-perf-show-more"
         >
-          <Ionicons name="chevron-down" size={14} color="#1A73E8" />
+          <Ionicons name="chevron-down" size={14} color={THEME.colors.primary} />
           <Text style={s.showMoreText}>Show more ({remaining} more)</Text>
         </TouchableOpacity>
       )}
@@ -2302,21 +2305,21 @@ function SupervisorPerformanceSection({
   return (
     <View style={s.section}>
       <View style={s.sectionHeader}>
-        <Ionicons name="ribbon-outline" size={18} color="#6A1B9A" />
-        <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#6A1B9A" }]}>
+        <Ionicons name="ribbon-outline" size={18} color={THEME.colors.purple} />
+        <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.purple }]}>
           Supervisor Performance
         </Text>
         <View style={{ flex: 1 }} />
         <LeaderboardToggle
           value={leaderboard}
           onChange={setLeaderboard}
-          accent="#6A1B9A"
+          accent={THEME.colors.purple}
           testID="supervisor-leaderboard-toggle"
         />
       </View>
       {leaderboard && rows.length > 0 && <LeaderboardLegend />}
       {rows.length === 0 && (
-        <Text style={{ fontSize: 12, color: "#90A4AE", paddingVertical: 6 }} testID="supervisor-perf-empty">
+        <Text style={{ fontSize: 12, color: THEME.colors.textMuted, paddingVertical: 6 }} testID="supervisor-perf-empty">
           No supervisors in this department yet.
         </Text>
       )}
@@ -2352,8 +2355,8 @@ function SupervisorPerformanceSection({
             {badge ? (
               <RankCircle idx={idx} badge={badge} />
             ) : (
-              <View style={[s.perfRank, { backgroundColor: "#F3E5F5" }]}>
-                <Text style={[s.perfRankText, { color: "#6A1B9A" }]}>
+              <View style={[s.perfRank, { backgroundColor: THEME.colors.purpleLight }]}>
+                <Text style={[s.perfRankText, { color: THEME.colors.purple }]}>
                   #{idx + 1}
                 </Text>
               </View>
@@ -2408,23 +2411,23 @@ function SupervisorPerformanceSection({
               ) : null}
               <View style={s.perfStats}>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#1A73E8" }]}>
+                  <Text style={[s.perfChipText, { color: THEME.colors.primary }]}>
                     {sp.total} cases
                   </Text>
                 </View>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#4CAF50" }]}>
+                  <Text style={[s.perfChipText, { color: THEME.colors.success }]}>
                     {sp.approved} approved
                   </Text>
                 </View>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#FF9800" }]}>
+                  <Text style={[s.perfChipText, { color: THEME.colors.warning }]}>
                     {sp.pending} pending
                   </Text>
                 </View>
                 {approvalRate !== null && (
                   <View style={s.perfChip}>
-                    <Text style={[s.perfChipText, { color: "#6A1B9A" }]}>
+                    <Text style={[s.perfChipText, { color: THEME.colors.purple }]}>
                       {approvalRate}% approval
                     </Text>
                   </View>
@@ -2432,7 +2435,7 @@ function SupervisorPerformanceSection({
               </View>
             </View>
             {onPress && (
-              <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             )}
           </TouchableOpacity>
         );
@@ -2441,13 +2444,13 @@ function SupervisorPerformanceSection({
         <TouchableOpacity accessibilityRole="button"
           style={[
             s.showMoreBtn,
-            { backgroundColor: "#F3E5F5", borderColor: "#CE93D8" },
+            { backgroundColor: THEME.colors.purpleLight, borderColor: THEME.colors.purpleBorder },
           ]}
           onPress={() => router.push("/admin/supervisors-performance")}
           data-testid="supervisor-perf-show-more"
         >
-          <Ionicons name="chevron-down" size={14} color="#6A1B9A" />
-          <Text style={[s.showMoreText, { color: "#6A1B9A" }]}>
+          <Ionicons name="chevron-down" size={14} color={THEME.colors.purple} />
+          <Text style={[s.showMoreText, { color: THEME.colors.purple }]}>
             Show more ({remaining} more)
           </Text>
         </TouchableOpacity>
@@ -2500,15 +2503,15 @@ function InchargePerformanceSection({
   return (
     <View style={s.section}>
       <View style={s.sectionHeader}>
-        <Ionicons name="shield-checkmark-outline" size={18} color="#00695C" />
-        <Text accessibilityRole="header" style={[s.sectionTitle, { color: "#00695C" }]}>
+        <Ionicons name="shield-checkmark-outline" size={18} color={THEME.colors.teal} />
+        <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.teal }]}>
           Implant In-Charge Performance
         </Text>
         <View style={{ flex: 1 }} />
         <LeaderboardToggle
           value={leaderboard}
           onChange={setLeaderboard}
-          accent="#00695C"
+          accent={THEME.colors.teal}
           testID="incharge-leaderboard-toggle"
         />
       </View>
@@ -2554,8 +2557,8 @@ function InchargePerformanceSection({
             {badge ? (
               <RankCircle idx={idx} badge={badge} />
             ) : (
-              <View style={[s.perfRank, { backgroundColor: "#E0F2F1" }]}>
-                <Text style={[s.perfRankText, { color: "#00695C" }]}>
+              <View style={[s.perfRank, { backgroundColor: THEME.colors.tealLight }]}>
+                <Text style={[s.perfRankText, { color: THEME.colors.teal }]}>
                   #{idx + 1}
                 </Text>
               </View>
@@ -2608,27 +2611,27 @@ function InchargePerformanceSection({
                 {/* Total = actual cases in their department/unit;
                     Supervised = cases they're named on (In-Charge/supervisor). */}
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#1A73E8" }]}>
+                  <Text style={[s.perfChipText, { color: THEME.colors.primary }]}>
                     {ic.total} total
                   </Text>
                 </View>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#6A1B9A" }]}>
+                  <Text style={[s.perfChipText, { color: THEME.colors.purple }]}>
                     {ic.supervised ?? 0} supervised
                   </Text>
                 </View>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#4CAF50" }]}>
+                  <Text style={[s.perfChipText, { color: THEME.colors.success }]}>
                     {ic.completed} completed
                   </Text>
                 </View>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#FF9800" }]}>
+                  <Text style={[s.perfChipText, { color: THEME.colors.warning }]}>
                     {ic.pending} pending
                   </Text>
                 </View>
                 <View style={s.perfChip}>
-                  <Text style={[s.perfChipText, { color: "#00695C" }]}>
+                  <Text style={[s.perfChipText, { color: THEME.colors.teal }]}>
                     {ic.students_count} student
                     {ic.students_count === 1 ? "" : "s"}
                   </Text>
@@ -2636,7 +2639,7 @@ function InchargePerformanceSection({
               </View>
             </View>
             {onPress && (
-              <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             )}
           </TouchableOpacity>
         );
@@ -2645,13 +2648,13 @@ function InchargePerformanceSection({
         <TouchableOpacity accessibilityRole="button"
           style={[
             s.showMoreBtn,
-            { backgroundColor: "#E0F2F1", borderColor: "#80CBC4" },
+            { backgroundColor: THEME.colors.tealLight, borderColor: THEME.colors.tealBorder },
           ]}
           onPress={() => router.push("/admin/incharges-performance")}
           data-testid="incharge-perf-show-more"
         >
-          <Ionicons name="chevron-down" size={14} color="#00695C" />
-          <Text style={[s.showMoreText, { color: "#00695C" }]}>
+          <Ionicons name="chevron-down" size={14} color={THEME.colors.teal} />
+          <Text style={[s.showMoreText, { color: THEME.colors.teal }]}>
             Show more ({remaining} more)
           </Text>
         </TouchableOpacity>
@@ -2714,10 +2717,13 @@ export default function DashboardScreen() {
   const { user } = useAuth();
   const router = useRouter();
 
+  const [loadError, setLoadError] = useState<string | null>(null);
   useFocusEffect(
     useCallback(() => {
       loadData();
-    }, []),
+      // user is null for a moment when Home is opened from a direct link
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user?.id]),
   );
 
   const loadData = async () => {
@@ -2729,7 +2735,9 @@ export default function DashboardScreen() {
       ]);
       setProcedures(proceduresRes.data);
       setStats(statsRes.data);
+      setLoadError(null);
     } catch (error: any) {
+      setLoadError(loadErrorText(error));
       if (error?.response?.status !== 401 && error?.response?.status !== 403) {
         console.error("Failed to load dashboard:", error);
       }
@@ -2766,7 +2774,14 @@ export default function DashboardScreen() {
   if (loading) {
     return (
       <View style={s.loading}>
-        <ActivityIndicator size="large" color="#1A73E8" />
+        <ActivityIndicator size="large" color={THEME.colors.primary} />
+      </View>
+    );
+  }
+  if (loadError && procedures.length === 0) {
+    return (
+      <View style={s.loading}>
+        <ErrorState message={loadError} onRetry={() => { setLoading(true); loadData(); }} />
       </View>
     );
   }
@@ -2793,7 +2808,7 @@ export default function DashboardScreen() {
           disabled={HIDE_COMMERCE}
           data-testid="subscription-status-banner"
         >
-          <Ionicons name="alert-circle" size={16} color="#FFF" />
+          <Ionicons name="alert-circle" size={16} color={THEME.colors.textInverse} />
           <Text style={s.subBannerText}>
             {subBanner.status === "expired"
               ? HIDE_COMMERCE
@@ -2801,7 +2816,7 @@ export default function DashboardScreen() {
                 : "Your organization's free trial has expired — contact your platform admin to renew."
               : `Free trial ends in ${subBanner.daysLeft} day${subBanner.daysLeft === 1 ? "" : "s"} — tap for details.`}
           </Text>
-          {!HIDE_COMMERCE && <Ionicons name="chevron-forward" size={16} color="#FFF" />}
+          {!HIDE_COMMERCE && <Ionicons name="chevron-forward" size={16} color={THEME.colors.textInverse} />}
         </TouchableOpacity>
       )}
       <ScrollView
@@ -2928,7 +2943,7 @@ export default function DashboardScreen() {
                       <Ionicons
                         name="analytics-outline"
                         size={22}
-                        color="#0D47A1"
+                        color={THEME.colors.primaryDark}
                       />
                     </View>
                     <View style={{ flex: 1 }}>
@@ -2944,7 +2959,7 @@ export default function DashboardScreen() {
                     <Ionicons
                       name="chevron-forward"
                       size={18}
-                      color="#546E7A"
+                      color={THEME.colors.textSecondary}
                     />
                   </TouchableOpacity>
                 </View>
@@ -3017,7 +3032,7 @@ export default function DashboardScreen() {
 
 // ── Styles ────────────────────────────────────────────────
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F5F7FA" },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   subBanner: {
     flexDirection: "row",
     alignItems: "center",
@@ -3025,9 +3040,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  subBannerExpired: { backgroundColor: "#DC2626" },
-  subBannerLow: { backgroundColor: "#EA580C" },
-  subBannerText: { flex: 1, color: "#FFF", fontSize: 12.5, fontWeight: "700" },
+  subBannerExpired: { backgroundColor: THEME.colors.danger },
+  subBannerLow: { backgroundColor: THEME.colors.warning },
+  subBannerText: { flex: 1, color: THEME.colors.textInverse, fontSize: 12.5, fontWeight: "700" },
   tabletMainContainer: {
     flexDirection: "row",
     paddingHorizontal: 16,
@@ -3042,18 +3057,18 @@ const s = StyleSheet.create({
   headerCard: {
     flexDirection: "column",
     alignItems: "stretch",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 20,
     marginHorizontal: 16,
     marginTop: 16,
     padding: 20,
-    shadowColor: "#1A2B49",
+    shadowColor: THEME.colors.surfaceDark,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.05,
     shadowRadius: 16,
     elevation: 4,
     borderWidth: 1,
-    borderColor: "#F0F4F8",
+    borderColor: THEME.colors.borderLight,
   },
   welcomeRow: {
     flexDirection: "row",
@@ -3065,15 +3080,15 @@ const s = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: "#E8F0FE",
+    backgroundColor: THEME.colors.primaryLight,
     justifyContent: "center",
     alignItems: "center",
   },
-  greeting: { fontSize: 13, color: "#64748B", fontWeight: "600" },
+  greeting: { fontSize: 13, color: THEME.colors.textMuted, fontWeight: "600" },
   userName: {
     fontSize: 24,
     fontWeight: "800",
-    color: "#0A192F",
+    color: THEME.colors.text,
     letterSpacing: -0.5,
   },
   decorLine: {
@@ -3093,13 +3108,13 @@ const s = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: "#E8F0FE",
+    backgroundColor: THEME.colors.primaryLight,
     justifyContent: "center",
     alignItems: "center",
   },
   orgName: {
     fontSize: 14,
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     fontWeight: "700",
     flex: 1,
     lineHeight: 18,
@@ -3143,7 +3158,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  avatarInitialsText: { color: "#FFF", fontSize: 26, fontWeight: "800" },
+  avatarInitialsText: { color: THEME.colors.textInverse, fontSize: 26, fontWeight: "800" },
   avatarOverlayBadge: {
     position: "absolute",
     bottom: 2,
@@ -3152,7 +3167,7 @@ const s = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     borderWidth: 1.5,
-    borderColor: "#FFF",
+    borderColor: THEME.colors.surface,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -3171,7 +3186,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     gap: 4,
   },
-  statNumber: { fontSize: 22, fontWeight: "800", color: "#FFF" },
+  statNumber: { fontSize: 22, fontWeight: "800", color: THEME.colors.textInverse },
   statLabel: {
     fontSize: 12,
     color: "rgba(255,255,255,0.85)",
@@ -3188,28 +3203,28 @@ const s = StyleSheet.create({
     gap: 6,
     marginBottom: 12,
   },
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#37474F" },
+  sectionTitle: { fontSize: 16, fontWeight: "700", color: THEME.colors.textBody },
   // Home insights tiles (2 per row)
   tileGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
   tile: {
-    width: "48.5%", backgroundColor: "#FFF", borderRadius: 14, padding: 12,
-    borderWidth: 1, borderColor: "#E8EDF5",
-    shadowColor: "#0F172A", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
+    width: "48.5%", backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 12,
+    borderWidth: 1, borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.surfaceDark, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
   },
   tileTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
   tileIcon: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   tileFigure: { fontSize: 20, fontWeight: "800" },
-  tileTitle: { fontSize: 13, fontWeight: "700", color: "#0F172A" },
-  tileSub: { fontSize: 12, color: "#64748B", marginTop: 2 },
+  tileTitle: { fontSize: 13, fontWeight: "700", color: THEME.colors.text },
+  tileSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
 
   // Calendar
   calendarCard: {
     marginHorizontal: 16,
     marginTop: 20,
     borderRadius: 14,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     overflow: "hidden",
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 8,
@@ -3218,7 +3233,7 @@ const s = StyleSheet.create({
 
   // Empty state
   emptyCard: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 14,
     padding: 28,
     alignItems: "center",
@@ -3226,10 +3241,10 @@ const s = StyleSheet.create({
   },
   // Org-wide booked-slot info shown under the calendar for the selected date
   slotInfoCard: {
-    backgroundColor: "#FFF8F0",
+    backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#FFE0B2",
+    borderColor: THEME.colors.warningBorder,
     padding: 12,
     marginBottom: 10,
     gap: 6,
@@ -3237,23 +3252,23 @@ const s = StyleSheet.create({
   slotInfoHeader: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#E65100",
+    color: THEME.colors.warning,
     marginBottom: 2,
     textTransform: "uppercase",
     letterSpacing: 0.3,
   },
   slotInfoRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   slotDot: { width: 10, height: 10, borderRadius: 5 },
-  slotInfoText: { flex: 1, fontSize: 13, color: "#37474F" },
-  emptyText: { fontSize: 13, color: "#90A4AE" },
+  slotInfoText: { flex: 1, fontSize: 13, color: THEME.colors.textBody },
+  emptyText: { fontSize: 13, color: THEME.colors.textMuted },
 
   // Procedure cards
   procCard: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 4,
@@ -3264,21 +3279,21 @@ const s = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  procPatient: { fontSize: 16, fontWeight: "600", color: "#1A1A1A", flex: 1 },
-  procDetail: { fontSize: 12, color: "#90A4AE" },
+  procPatient: { fontSize: 16, fontWeight: "600", color: THEME.colors.text, flex: 1 },
+  procDetail: { fontSize: 12, color: THEME.colors.textMuted },
   statusChip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  statusChipText: { fontSize: 11, color: "#FFF", fontWeight: "700" },
+  statusChipText: { fontSize: 11, color: THEME.colors.textInverse, fontWeight: "700" },
 
   // Action Needed (Student)
   actionCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     padding: 14,
     marginBottom: 8,
     gap: 12,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 3,
@@ -3291,67 +3306,67 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  actionPatient: { fontSize: 15, fontWeight: "600", color: "#1A1A1A" },
-  actionLabel: { fontSize: 12, color: "#78909C", marginTop: 2 },
+  actionPatient: { fontSize: 15, fontWeight: "600", color: THEME.colors.text },
+  actionLabel: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
 
   // Drafts (Student)
   draftCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     padding: 14,
     marginBottom: 8,
     borderLeftWidth: 3,
-    borderLeftColor: "#78909C",
-    shadowColor: "#000",
+    borderLeftColor: THEME.colors.textMuted,
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 1,
   },
-  draftPatient: { fontSize: 15, fontWeight: "600", color: "#1A1A1A" },
-  draftSub: { fontSize: 12, color: "#90A4AE", marginTop: 2 },
+  draftPatient: { fontSize: 15, fontWeight: "600", color: THEME.colors.text },
+  draftSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   sendBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#34A853",
+    backgroundColor: THEME.colors.success,
     borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 8,
     gap: 5,
   },
-  sendBtnText: { color: "#FFF", fontSize: 12, fontWeight: "600" },
+  sendBtnText: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: "600" },
   continueBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#1A73E8",
+    backgroundColor: THEME.colors.primary,
     borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 8,
     gap: 5,
   },
-  continueBtnText: { color: "#FFF", fontSize: 12, fontWeight: "600" },
+  continueBtnText: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: "600" },
 
   // Remarks (Student)
   remarkCard: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     padding: 12,
     marginBottom: 8,
     borderLeftWidth: 3,
-    borderLeftColor: "#5C35A3",
-    shadowColor: "#000",
+    borderLeftColor: THEME.colors.purple,
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 1,
   },
-  remarkPhase: { fontSize: 12, fontWeight: "600", color: "#5C35A3" },
-  remarkPatient: { fontSize: 12, color: "#90A4AE" },
+  remarkPhase: { fontSize: 12, fontWeight: "600", color: THEME.colors.purple },
+  remarkPatient: { fontSize: 12, color: THEME.colors.textMuted },
   remarkText: {
     fontSize: 13,
-    color: "#455A64",
+    color: THEME.colors.textBody,
     fontStyle: "italic",
     lineHeight: 18,
   },
@@ -3360,12 +3375,12 @@ const s = StyleSheet.create({
   approvalCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     padding: 12,
     marginBottom: 8,
     gap: 12,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 3,
@@ -3375,30 +3390,30 @@ const s = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 12,
-    backgroundColor: "#E8EAF6",
+    backgroundColor: THEME.colors.primaryLight,
     justifyContent: "center",
     alignItems: "center",
   },
-  approvalPhaseNum: { fontSize: 16, fontWeight: "800", color: "#283593" },
-  approvalPatient: { fontSize: 15, fontWeight: "600", color: "#1A1A1A" },
-  approvalSub: { fontSize: 12, color: "#90A4AE", marginTop: 2 },
+  approvalPhaseNum: { fontSize: 16, fontWeight: "800", color: THEME.colors.primaryDark },
+  approvalPatient: { fontSize: 15, fontWeight: "600", color: THEME.colors.text },
+  approvalSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   reviewChip: {
-    backgroundColor: "#E65100",
+    backgroundColor: THEME.colors.warning,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  reviewChipText: { fontSize: 11, fontWeight: "700", color: "#FFF" },
+  reviewChipText: { fontSize: 11, fontWeight: "700", color: THEME.colors.textInverse },
 
   // Pipeline (InCharge)
   pipelineCard: {
     flexDirection: "row",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 14,
     padding: 16,
     justifyContent: "space-around",
     alignItems: "flex-end",
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 6,
@@ -3406,11 +3421,11 @@ const s = StyleSheet.create({
   },
   pipelineItem: { alignItems: "center", gap: 4, flex: 1 },
   pipelineBar: { width: 28, borderRadius: 6, minHeight: 8 },
-  pipelineCount: { fontSize: 16, fontWeight: "800", color: "#263238" },
+  pipelineCount: { fontSize: 16, fontWeight: "800", color: THEME.colors.text },
   pipelineLabel: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#90A4AE",
+    color: THEME.colors.textMuted,
     textTransform: "uppercase",
   },
 
@@ -3418,7 +3433,7 @@ const s = StyleSheet.create({
   perfCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 14,
     paddingVertical: 9,
     paddingHorizontal: 10,
@@ -3426,8 +3441,8 @@ const s = StyleSheet.create({
     marginBottom: 8,
     gap: 10,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    shadowColor: "#0F172A",
+    borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.surfaceDark,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 3,
@@ -3437,15 +3452,15 @@ const s = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: "#FFF8E1",
+    backgroundColor: THEME.colors.goldLight,
     justifyContent: "center",
     alignItems: "center",
   },
-  perfRankText: { fontSize: 12, fontWeight: "800", color: "#F57F17" },
+  perfRankText: { fontSize: 12, fontWeight: "800", color: THEME.colors.gold },
   perfName: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#0F172A",
+    color: THEME.colors.text,
     marginBottom: 1,
   },
   perfDeptTag: {
@@ -3464,7 +3479,7 @@ const s = StyleSheet.create({
   perfDeptDot: { width: 6.5, height: 6.5, borderRadius: 3.5 },
   perfStats: { flexDirection: "row", flexWrap: "wrap", marginTop: 2 },
   perfChip: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: THEME.colors.background,
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -3482,14 +3497,14 @@ const s = StyleSheet.create({
     paddingVertical: 10,
     marginTop: 4,
     borderRadius: 10,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     borderWidth: 1,
-    borderColor: "#BBDEFB",
+    borderColor: THEME.colors.primaryBorder,
   },
   showMoreText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#1A73E8",
+    color: THEME.colors.primary,
     letterSpacing: 0.2,
   },
 
@@ -3502,8 +3517,8 @@ const s = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#CFD8DC",
-    backgroundColor: "#FFF",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surface,
   },
   lbToggleText: { fontSize: 12, fontWeight: "800", letterSpacing: 0.3 },
   lbBadgePill: {
@@ -3539,28 +3554,28 @@ const s = StyleSheet.create({
   quickActions: { flexDirection: "row", gap: 10 },
   quickBtn: {
     flex: 1,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 14,
     padding: 14,
     alignItems: "center",
     gap: 8,
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 4,
     elevation: 2,
   },
-  quickBtnText: { fontSize: 12, fontWeight: "600", color: "#37474F" },
+  quickBtnText: { fontSize: 12, fontWeight: "600", color: THEME.colors.textBody },
   analyticsCard: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 14,
     padding: 14,
     borderLeftWidth: 4,
-    borderLeftColor: "#0D47A1",
-    shadowColor: "#000",
+    borderLeftColor: THEME.colors.primary,
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 4,
@@ -3570,15 +3585,15 @@ const s = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
   },
   analyticsTitle: {
     fontSize: 14,
     fontWeight: "800",
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     letterSpacing: 0.2,
   },
-  analyticsSub: { fontSize: 12, color: "#546E7A", marginTop: 3 },
+  analyticsSub: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 3 },
 });

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -69,14 +70,14 @@ export default function AssistantPicker({
         data-testid="assistant-dropdown"
         accessibilityRole="button"
       >
-        <Ionicons name="people-outline" size={18} color="#1565C0" style={{ marginRight: 8 }} />
+        <Ionicons name="people-outline" size={18} color={THEME.colors.primary} style={{ marginRight: 8 }} />
         <Text style={[styles.dropdownText, !valueName && styles.placeholder]} numberOfLines={1}>
           {valueName || 'Select assistant (Postgraduate Student)'}
         </Text>
         {loading ? (
-          <ActivityIndicator size="small" color="#1565C0" />
+          <ActivityIndicator size="small" color={THEME.colors.primary} />
         ) : (
-          <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#666" />
+          <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textSecondary} />
         )}
       </TouchableOpacity>
       {open && (
@@ -87,12 +88,12 @@ export default function AssistantPicker({
             testID="assistant-option-none"
             data-testid="assistant-option-none"
           >
-            <Ionicons name="close-circle-outline" size={16} color="#999" />
-            <Text style={[styles.dropdownItemText, { color: '#999' }]}>No assistant</Text>
+            <Ionicons name="close-circle-outline" size={16} color={THEME.colors.textMuted} />
+            <Text style={[styles.dropdownItemText, { color: THEME.colors.textMuted }]}>No assistant</Text>
           </TouchableOpacity>
           {visible.length === 0 && !loading ? (
             <View style={styles.dropdownItem}>
-              <Text style={[styles.dropdownItemText, { color: '#999' }]}>No other Postgraduate Students available</Text>
+              <Text style={[styles.dropdownItemText, { color: THEME.colors.textMuted }]}>No other Postgraduate Students available</Text>
             </View>
           ) : null}
           {visible.map((c) => {
@@ -105,11 +106,11 @@ export default function AssistantPicker({
                 testID={`assistant-option-${c.id}`}
                 data-testid={`assistant-option-${c.id}`}
               >
-                <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={16} color={selected ? '#1565C0' : '#999'} />
+                <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={16} color={selected ? THEME.colors.primary : THEME.colors.textMuted} />
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.dropdownItemText, selected && { color: '#1565C0', fontWeight: '700' }]}>{c.name}</Text>
+                  <Text style={[styles.dropdownItemText, selected && { color: THEME.colors.primary, fontWeight: '700' }]}>{c.name}</Text>
                   {nameCount[c.name.trim().toLowerCase()] > 1 && !!c.email && (
-                    <Text style={{ fontSize: 12, color: '#78909C', marginTop: 1 }}>{c.email}</Text>
+                    <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 }}>{c.email}</Text>
                   )}
                 </View>
               </TouchableOpacity>
@@ -124,27 +125,27 @@ export default function AssistantPicker({
 
 const styles = StyleSheet.create({
   fieldContainer: { marginTop: 12 },
-  label: { fontSize: 14, fontWeight: '600', color: '#333', marginBottom: 6 },
-  optional: { fontSize: 12, fontWeight: '500', color: '#888' },
+  label: { fontSize: 14, fontWeight: '600', color: THEME.colors.text, marginBottom: 6 },
+  optional: { fontSize: 12, fontWeight: '500', color: THEME.colors.textMuted },
   dropdown: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 48,
     borderWidth: 1,
-    borderColor: '#DDD',
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
     paddingHorizontal: 12,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
-  dropdownText: { flex: 1, fontSize: 15, color: '#222' },
-  placeholder: { color: '#999' },
+  dropdownText: { flex: 1, fontSize: 15, color: THEME.colors.text },
+  placeholder: { color: THEME.colors.textMuted },
   dropdownList: {
     maxHeight: 220,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: THEME.colors.border,
     borderRadius: 10,
     marginTop: 6,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
   },
   dropdownItem: {
     flexDirection: 'row',
@@ -153,9 +154,9 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: THEME.colors.borderLight,
   },
-  dropdownItemActive: { backgroundColor: '#E3F2FD' },
-  dropdownItemText: { fontSize: 15, color: '#333' },
-  helper: { fontSize: 12, color: '#777', marginTop: 6 },
+  dropdownItemActive: { backgroundColor: THEME.colors.primaryLight },
+  dropdownItemText: { fontSize: 15, color: THEME.colors.text },
+  helper: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 6 },
 });

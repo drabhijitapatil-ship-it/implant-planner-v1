@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from "react";
 import {
   View,
@@ -69,7 +70,7 @@ const DEPARTMENT_COLOR_PALETTE = [
   "#B2DFDB",
   "#FFECB3",
 ];
-const DEPARTMENT_COLOR_TEXT = "#37474F";
+const DEPARTMENT_COLOR_TEXT = THEME.colors.textBody;
 
 function generatePassword(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";
@@ -423,7 +424,7 @@ export default function DepartmentsScreen() {
           fallback="/(tabs)/user-management"
         />
         <View style={styles.accessDenied}>
-          <Ionicons name="lock-closed" size={48} color="#CCC" />
+          <Ionicons name="lock-closed" size={48} color={THEME.colors.iconMuted} />
           <Text style={styles.accessDeniedText}>Access Restricted</Text>
           <Text style={styles.accessDeniedSubtext}>
             Only the organization admin can manage departments and units
@@ -488,7 +489,7 @@ export default function DepartmentsScreen() {
               <Text style={styles.deptName} numberOfLines={1}>
                 {item.name}
               </Text>
-              <Ionicons name="create-outline" size={18} color="#94A3B8" />
+              <Ionicons name="create-outline" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
           )}
           ListEmptyComponent={
@@ -504,7 +505,7 @@ export default function DepartmentsScreen() {
         onPress={openCreateModal}
         data-testid="create-department-fab"
       >
-        <Ionicons name="add" size={24} color="#FFF" />
+        <Ionicons name="add" size={24} color={THEME.colors.textInverse} />
       </TouchableOpacity>
 
       <Modal
@@ -533,7 +534,7 @@ export default function DepartmentsScreen() {
                         : "New Department"}
                   </Text>
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowModal(false)}>
-                    <Ionicons name="close" size={24} color="#666" />
+                    <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
                   </TouchableOpacity>
                 </View>
 
@@ -553,7 +554,7 @@ export default function DepartmentsScreen() {
                           name="business-outline"
                           size={16}
                           color={
-                            entityType === "department" ? "#1A73E8" : "#64748B"
+                            entityType === "department" ? THEME.colors.primary : THEME.colors.textMuted
                           }
                         />
                         <Text
@@ -577,7 +578,7 @@ export default function DepartmentsScreen() {
                         <Ionicons
                           name="grid-outline"
                           size={16}
-                          color={entityType === "unit" ? "#1A73E8" : "#64748B"}
+                          color={entityType === "unit" ? THEME.colors.primary : THEME.colors.textMuted}
                         />
                         <Text
                           style={[
@@ -598,7 +599,7 @@ export default function DepartmentsScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder={isUnit ? "e.g. Unit 1" : "e.g. Prosthodontics"}
-                  placeholderTextColor="#999"
+                  placeholderTextColor={THEME.colors.placeholder}
                   value={nameInput}
                   onChangeText={setNameInput}
                   autoFocus={!editingDept}
@@ -639,7 +640,7 @@ export default function DepartmentsScreen() {
                   data-testid="submit-department"
                 >
                   {saving ? (
-                    <ActivityIndicator color="#FFF" />
+                    <ActivityIndicator color={THEME.colors.textInverse} />
                   ) : (
                     <Text style={styles.saveBtnText}>
                       {editingDept
@@ -662,7 +663,7 @@ export default function DepartmentsScreen() {
 
                     {loadingIncharges ? (
                       <ActivityIndicator
-                        color="#1A73E8"
+                        color={THEME.colors.primary}
                         style={{ marginVertical: 8 }}
                       />
                     ) : (
@@ -682,7 +683,7 @@ export default function DepartmentsScreen() {
                               <Ionicons
                                 name="person"
                                 size={16}
-                                color="#1565C0"
+                                color={THEME.colors.primary}
                               />
                             </View>
                             <View style={{ flex: 1 }}>
@@ -716,7 +717,7 @@ export default function DepartmentsScreen() {
                               <Ionicons
                                 name="close-circle-outline"
                                 size={22}
-                                color="#EF5350"
+                                color={THEME.colors.danger}
                               />
                             </TouchableOpacity>
                           </View>
@@ -737,7 +738,7 @@ export default function DepartmentsScreen() {
                               <Ionicons
                                 name="link-outline"
                                 size={16}
-                                color="#1A73E8"
+                                color={THEME.colors.primary}
                               />
                               <Text style={styles.inchargeActionBtnText}>
                                 Assign Existing
@@ -751,7 +752,7 @@ export default function DepartmentsScreen() {
                               <Ionicons
                                 name="person-add-outline"
                                 size={16}
-                                color="#1A73E8"
+                                color={THEME.colors.primary}
                               />
                               <Text style={styles.inchargeActionBtnText}>
                                 Create New
@@ -771,7 +772,7 @@ export default function DepartmentsScreen() {
                     disabled={saving}
                     data-testid="delete-department-btn"
                   >
-                    <Ionicons name="trash-outline" size={16} color="#EF5350" />
+                    <Ionicons name="trash-outline" size={16} color={THEME.colors.danger} />
                     <Text style={styles.deleteBtnText}>
                       Delete {isUnit ? "Unit" : "Department"}
                     </Text>
@@ -820,7 +821,7 @@ export default function DepartmentsScreen() {
                       <Ionicons
                         name="person-circle-outline"
                         size={20}
-                        color="#666"
+                        color={THEME.colors.textSecondary}
                       />
                       <View style={{ flex: 1 }}>
                         <View
@@ -845,13 +846,13 @@ export default function DepartmentsScreen() {
                             <View
                               style={[
                                 styles.roleBadge,
-                                { backgroundColor: "#E3F2FD" },
+                                { backgroundColor: THEME.colors.primaryLight },
                               ]}
                             >
                               <Text
                                 style={[
                                   styles.roleBadgeText,
-                                  { color: "#0D47A1" },
+                                  { color: THEME.colors.primaryDark },
                                 ]}
                               >
                                 {deptCount} Dept{deptCount > 1 ? "s" : ""}
@@ -882,7 +883,7 @@ export default function DepartmentsScreen() {
               <View style={styles.modalHeader}>
                 <Text accessibilityRole="header" style={styles.modalTitle}>New Implant In-Charge</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={closeNewInchargeForm}>
-                  <Ionicons name="close" size={24} color="#666" />
+                  <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
                 </TouchableOpacity>
               </View>
 
@@ -890,7 +891,7 @@ export default function DepartmentsScreen() {
               <TextInput accessibilityLabel="Full Name"
                 style={styles.input}
                 placeholder="Dr. Jane Doe"
-                placeholderTextColor="#999"
+                placeholderTextColor={THEME.colors.placeholder}
                 value={newIncharge.name}
                 onChangeText={(text) =>
                   setNewIncharge((v) => ({ ...v, name: text }))
@@ -902,10 +903,10 @@ export default function DepartmentsScreen() {
               <TextInput accessibilityLabel="Email"
                 style={[
                   styles.input,
-                  emailStatus === "exists" && { borderColor: "#EF5350" },
+                  emailStatus === "exists" && { borderColor: THEME.colors.danger },
                 ]}
                 placeholder="jane.doe@dental.edu"
-                placeholderTextColor="#999"
+                placeholderTextColor={THEME.colors.placeholder}
                 value={newIncharge.email}
                 onChangeText={(text) =>
                   setNewIncharge((v) => ({ ...v, email: text }))
@@ -924,7 +925,7 @@ export default function DepartmentsScreen() {
               )}
               {emailStatus === "exists" && (
                 <Text
-                  style={[styles.hintSmall, { color: "#EF5350" }]}
+                  style={[styles.hintSmall, { color: THEME.colors.danger }]}
                   data-testid="new-incharge-email-exists"
                 >
                   A user with this email is already registered
@@ -932,7 +933,7 @@ export default function DepartmentsScreen() {
               )}
               {emailStatus === "available" && (
                 <Text
-                  style={[styles.hintSmall, { color: "#2E7D32" }]}
+                  style={[styles.hintSmall, { color: THEME.colors.success }]}
                   data-testid="new-incharge-email-available"
                 >
                   Email is available
@@ -961,7 +962,7 @@ export default function DepartmentsScreen() {
                 data-testid="submit-new-incharge"
               >
                 {assigning ? (
-                  <ActivityIndicator color="#FFF" />
+                  <ActivityIndicator color={THEME.colors.textInverse} />
                 ) : (
                   <Text style={styles.saveBtnText}>Create &amp; Assign</Text>
                 )}
@@ -975,7 +976,7 @@ export default function DepartmentsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F8FAFC" },
+  container: { flex: 1, backgroundColor: THEME.colors.surfaceSubtle },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   accessDenied: {
     flex: 1,
@@ -984,51 +985,51 @@ const styles = StyleSheet.create({
     padding: 32,
     gap: 12,
   },
-  accessDeniedText: { fontSize: 20, fontWeight: "700", color: "#333" },
-  accessDeniedSubtext: { fontSize: 14, color: "#888", textAlign: "center" },
+  accessDeniedText: { fontSize: 20, fontWeight: "700", color: THEME.colors.text },
+  accessDeniedSubtext: { fontSize: 14, color: THEME.colors.textMuted, textAlign: "center" },
   listContent: { padding: 16, paddingBottom: 100 },
   hint: {
     fontSize: 13,
-    color: "#64748B",
+    color: THEME.colors.textMuted,
     lineHeight: 19,
     marginBottom: 16,
   },
   hintSmall: {
     fontSize: 12,
-    color: "#94A3B8",
+    color: THEME.colors.textMuted,
     marginTop: 4,
     marginBottom: 4,
   },
   deptCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: THEME.colors.border,
     gap: 12,
   },
   deptIconBg: {
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
   },
-  deptName: { flex: 1, fontSize: 15, fontWeight: "600", color: "#1A202C" },
+  deptName: { flex: 1, fontSize: 15, fontWeight: "600", color: THEME.colors.text },
   emptyState: {
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 64,
     gap: 8,
   },
-  emptyText: { fontSize: 16, fontWeight: "700", color: "#333" },
+  emptyText: { fontSize: 16, fontWeight: "700", color: THEME.colors.text },
   emptySubtext: {
     fontSize: 13,
-    color: "#888",
+    color: THEME.colors.textMuted,
     textAlign: "center",
     paddingHorizontal: 32,
   },
@@ -1039,10 +1040,10 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "#1A73E8",
+    backgroundColor: THEME.colors.primary,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
@@ -1054,7 +1055,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalContent: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
@@ -1070,7 +1071,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1A202C",
+    color: THEME.colors.text,
     flex: 1,
     marginRight: 8,
   },
@@ -1080,12 +1081,12 @@ const styles = StyleSheet.create({
   createPromptLabel: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     marginBottom: 8,
   },
   tabBar: {
     flexDirection: "row",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: THEME.colors.background,
     borderRadius: 10,
     padding: 4,
     gap: 4,
@@ -1100,8 +1101,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   tabBtnActive: {
-    backgroundColor: "#FFFFFF",
-    shadowColor: "#000",
+    backgroundColor: THEME.colors.surface,
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -1110,16 +1111,16 @@ const styles = StyleSheet.create({
   tabBtnText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#64748B",
+    color: THEME.colors.textMuted,
   },
   tabBtnTextActive: {
-    color: "#1A73E8",
+    color: THEME.colors.primary,
     fontWeight: "700",
   },
   inputLabel: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     marginBottom: 6,
   },
   colorSwatchRow: {
@@ -1137,23 +1138,23 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "transparent",
   },
-  colorSwatchSelected: { borderColor: "#1A202C" },
+  colorSwatchSelected: { borderColor: THEME.colors.text },
   input: {
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: THEME.colors.border,
     borderRadius: 10,
     padding: 12,
     fontSize: 15,
-    color: "#1A202C",
+    color: THEME.colors.text,
     marginBottom: 20,
   },
   saveBtn: {
-    backgroundColor: "#1A73E8",
+    backgroundColor: THEME.colors.primary,
     borderRadius: 10,
     padding: 14,
     alignItems: "center",
   },
-  saveBtnText: { color: "#FFF", fontSize: 15, fontWeight: "700" },
+  saveBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: "700" },
   btnDisabled: { opacity: 0.6 },
   deleteBtn: {
     flexDirection: "row",
@@ -1164,15 +1165,15 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#FFCDD2",
-    backgroundColor: "#FFEBEE",
+    borderColor: THEME.colors.dangerBorder,
+    backgroundColor: THEME.colors.dangerLight,
   },
-  deleteBtnText: { fontSize: 13, fontWeight: "700", color: "#EF5350" },
+  deleteBtnText: { fontSize: 13, fontWeight: "700", color: THEME.colors.danger },
   inchargeSection: {
     marginTop: 8,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
+    borderTopColor: THEME.colors.border,
   },
   inchargeRow: {
     flexDirection: "row",
@@ -1180,25 +1181,25 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: THEME.colors.borderLight,
   },
   inchargeAvatarBg: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
   },
-  inchargeName: { fontSize: 14, fontWeight: "600", color: "#1A202C" },
-  inchargeEmail: { fontSize: 12, color: "#64748B" },
+  inchargeName: { fontSize: 14, fontWeight: "600", color: THEME.colors.text },
+  inchargeEmail: { fontSize: 12, color: THEME.colors.textMuted },
   roleBadge: {
-    backgroundColor: "#EDF2F7",
+    backgroundColor: THEME.colors.surfaceMuted,
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  roleBadgeText: { fontSize: 11, fontWeight: "700", color: "#475569" },
+  roleBadgeText: { fontSize: 11, fontWeight: "700", color: THEME.colors.textBody },
   inchargeActionsRow: {
     flexDirection: "row",
     gap: 8,
@@ -1211,12 +1212,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     borderWidth: 1,
-    borderColor: "#BBDEFB",
-    backgroundColor: "#E3F2FD",
+    borderColor: THEME.colors.primaryBorder,
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 10,
     paddingVertical: 10,
   },
-  inchargeActionBtnText: { fontSize: 13, fontWeight: "700", color: "#1A73E8" },
+  inchargeActionBtnText: { fontSize: 13, fontWeight: "700", color: THEME.colors.primary },
   pickerOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
@@ -1224,7 +1225,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   pickerSheet: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     padding: 16,
     maxHeight: 420,
@@ -1232,7 +1233,7 @@ const styles = StyleSheet.create({
   pickerTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1A202C",
+    color: THEME.colors.text,
     marginBottom: 8,
   },
   pickerItem: {
@@ -1241,7 +1242,7 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: THEME.colors.borderLight,
   },
-  pickerItemText: { fontSize: 14, color: "#333", fontWeight: "600" },
+  pickerItemText: { fontSize: 14, color: THEME.colors.text, fontWeight: "600" },
 });

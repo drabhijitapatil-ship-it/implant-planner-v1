@@ -3,6 +3,7 @@
  * Bone graft procedure, graft materials, membrane, fixation, soft tissue
  * graft, healing protocol → Submit for approval (Supervisor + In-Charge).
  */
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -47,7 +48,7 @@ const YesNo = ({ value, onChange, testPrefix }: any) => (
 
 const Field = ({ label, required, children }: any) => (
   <View style={{ marginBottom: 14 }}>
-    <Text style={s.label}>{label}{required ? <Text style={{ color: '#DC3545' }}> *</Text> : null}</Text>
+    <Text style={s.label}>{label}{required ? <Text style={{ color: THEME.colors.danger }}> *</Text> : null}</Text>
     {children}
   </View>
 );
@@ -164,10 +165,10 @@ export default function AugmentationStep2() {
       <SafeAreaView style={s.container} edges={['top', 'bottom']}>
         <PhaseHeader title="Pre-Implant Augmentation" subtitle="Step 2 — Post-procedure Details" />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 }}>
-          <Ionicons name="checkmark-circle" size={64} color="#1B5E20" />
-          <Text style={{ fontSize: 17, fontWeight: '800', color: '#1B5E20', marginTop: 10 }}>Submitted for Approval</Text>
+          <Ionicons name="checkmark-circle" size={64} color={THEME.colors.successDark} />
+          <Text style={{ fontSize: 17, fontWeight: '800', color: THEME.colors.successDark, marginTop: 10 }}>Submitted for Approval</Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => router.replace(`/procedures/${id}`)} style={{ marginTop: 14 }} testID="aug-step2-view-case">
-            <Text style={{ color: '#1565C0', fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
+            <Text style={{ color: THEME.colors.primary, fontWeight: '600', fontSize: 14, textDecorationLine: 'underline' }}>View Case</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -177,7 +178,7 @@ export default function AugmentationStep2() {
     return (
       <SafeAreaView style={s.container}>
         <PhaseHeader title="Pre-Implant Augmentation" subtitle="Step 2 — Post-procedure Details" />
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color="#1565C0" /></View>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color={THEME.colors.primary} /></View>
       </SafeAreaView>
     );
   }
@@ -190,7 +191,7 @@ export default function AugmentationStep2() {
 
           <View style={s.section} testID="aug-procedure-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="construct-outline" size={20} color="#37474F" />
+              <Ionicons name="construct-outline" size={20} color={THEME.colors.textBody} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Bone Graft Procedure</Text>
             </View>
             <Field label="Procedure performed" required>
@@ -203,7 +204,7 @@ export default function AugmentationStep2() {
 
           <View style={s.section} testID="aug-material-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="flask-outline" size={20} color="#6A1B9A" />
+              <Ionicons name="flask-outline" size={20} color={THEME.colors.purple} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Graft Material Used</Text>
             </View>
             <Field label="Autogenous" required>
@@ -230,7 +231,7 @@ export default function AugmentationStep2() {
 
           <View style={s.section} testID="aug-membrane-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="layers-outline" size={20} color="#0277BD" />
+              <Ionicons name="layers-outline" size={20} color={THEME.colors.primary} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Membrane & Fixation</Text>
             </View>
             <Field label="Membrane Used" required>
@@ -251,7 +252,7 @@ export default function AugmentationStep2() {
 
           <View style={s.section} testID="aug-soft-tissue-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="leaf-outline" size={20} color="#C62828" />
+              <Ionicons name="leaf-outline" size={20} color={THEME.colors.danger} />
               <Text accessibilityRole="header" style={s.sectionTitle}>Soft Tissue Graft</Text>
             </View>
             <Field label="Was Soft Tissue Graft Performed?" required>
@@ -277,8 +278,8 @@ export default function AugmentationStep2() {
 
           <View style={s.section} testID="aug-healing-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="hourglass-outline" size={20} color="#E65100" />
-              <Text accessibilityRole="header" style={s.sectionTitle}>Healing Protocol <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Ionicons name="hourglass-outline" size={20} color={THEME.colors.warning} />
+              <Text accessibilityRole="header" style={s.sectionTitle}>Healing Protocol <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             </View>
             <AugDropdown options={HEALING_PROTOCOLS} selected={healing ? [healing] : []} onChange={(v) => setHealing(v[0] || '')} multi={false} testPrefix="aug-healing" placeholder="Select healing period…" />
             {healing === 'Custom' && (
@@ -288,8 +289,8 @@ export default function AugmentationStep2() {
 
           <View style={{ padding: 16, paddingBottom: 32 }}>
             <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, loading && { opacity: 0.6 }]} onPress={handleSubmit} disabled={loading} testID="aug-step2-submit">
-              {loading ? <ActivityIndicator color="#FFF" /> : (
-                <><Ionicons name="checkmark-done" size={22} color="#FFF" /><Text style={s.submitText}>Submit for Approval</Text></>
+              {loading ? <ActivityIndicator color={THEME.colors.textInverse} /> : (
+                <><Ionicons name="checkmark-done" size={22} color={THEME.colors.textInverse} /><Text style={s.submitText}>Submit for Approval</Text></>
               )}
             </TouchableOpacity>
           </View>
@@ -300,17 +301,17 @@ export default function AugmentationStep2() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   scroll: { paddingBottom: 32, paddingTop: 8 },
-  section: { backgroundColor: '#FFF', marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: '#E8EDF2' },
+  section: { backgroundColor: THEME.colors.surface, marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: THEME.colors.border },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#1565C0', flex: 1, letterSpacing: 0.3 },
-  label: { fontSize: 13, fontWeight: '600', color: '#1565C0', marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: '#DDD', borderRadius: 8, padding: 10, fontSize: 13, backgroundColor: '#FAFAFA', minHeight: 40 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC' },
-  chipActive: { borderColor: '#1565C0', backgroundColor: '#1565C0' },
-  chipText: { fontSize: 12.5, color: '#666', fontWeight: '600' },
-  chipTextActive: { color: '#FFF' },
-  submitBtn: { flexDirection: 'row', backgroundColor: '#1B5E20', borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  submitText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.primary, flex: 1, letterSpacing: 0.3 },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.primary, marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, padding: 10, fontSize: 13, backgroundColor: THEME.colors.surfaceSubtle, minHeight: 40 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle },
+  chipActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primary },
+  chipText: { fontSize: 12.5, color: THEME.colors.textSecondary, fontWeight: '600' },
+  chipTextActive: { color: THEME.colors.textInverse },
+  submitBtn: { flexDirection: 'row', backgroundColor: THEME.colors.successDark, borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  submitText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: '700' },
 });

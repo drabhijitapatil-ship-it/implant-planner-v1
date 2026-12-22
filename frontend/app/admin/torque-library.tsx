@@ -2,6 +2,7 @@
 // 1) Missing-torque report: components used in cases with no manufacturer value on file.
 // 2) Import: paste CSV rows to load recommended torque into the implant library (e.g. DIO)
 //    without a code change. Saved torque records never change (BR-07).
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -76,7 +77,7 @@ export default function TorqueLibrary() {
       <CenteredHeader title="Screw Torque Values" subtitle="Manufacturer recommended torque" fallback="/super-admin-dashboard" />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>
         <View style={s.card}>
-          <View style={s.cardHead}><Ionicons name="alert-circle-outline" size={18} color="#E65100" /><Text accessibilityRole="header" style={s.cardTitle}>Missing torque values</Text></View>
+          <View style={s.cardHead}><Ionicons name="alert-circle-outline" size={18} color={THEME.colors.warning} /><Text accessibilityRole="header" style={s.cardTitle}>Missing torque values</Text></View>
           <Text style={s.sub}>Components used in cases where the library has no manufacturer value. Those cases show “No manufacturer value on file”.</Text>
           {report === null ? <ActivityIndicator style={{ marginTop: 12 }} /> : report.length === 0 ? (
             <Text style={s.empty}>None — every component used so far has a value.</Text>
@@ -92,7 +93,7 @@ export default function TorqueLibrary() {
         </View>
 
         <View style={s.card}>
-          <View style={s.cardHead}><Ionicons name="cloud-upload-outline" size={18} color="#1565C0" /><Text accessibilityRole="header" style={s.cardTitle}>Import torque values</Text></View>
+          <View style={s.cardHead}><Ionicons name="cloud-upload-outline" size={18} color={THEME.colors.primary} /><Text accessibilityRole="header" style={s.cardTitle}>Import torque values</Text></View>
           <Text style={s.sub}>Paste CSV rows (one per line). Brand and system must match the Implant Database names. Subtype is optional and narrows the match. Leave max_ncm blank for a single value. Values apply to new torque records only.</Text>
           <Text style={s.mono}>{HEADER}</Text>
           {!!types.length && <Text style={s.rowSub}>component_type: {types.join(', ')}</Text>}
@@ -101,7 +102,7 @@ export default function TorqueLibrary() {
           <View style={s.actions}>
             <TouchableOpacity accessibilityRole="button" style={[s.btn, s.btnGhost]} disabled={busy} onPress={() => run(true)} testID="torque-import-check"><Text style={s.btnGhostText}>Check</Text></TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={s.btn} disabled={busy} onPress={() => run(false)} testID="torque-import-run">
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnText}>Import</Text>}
+              {busy ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={s.btnText}>Import</Text>}
             </TouchableOpacity>
           </View>
           {result && (
@@ -119,22 +120,22 @@ export default function TorqueLibrary() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F5F7FB' },
-  card: { backgroundColor: '#fff', borderRadius: 14, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: '#E3EAF3' },
+  screen: { flex: 1, backgroundColor: THEME.colors.background },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: THEME.colors.border },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: '#0F172A' },
-  sub: { fontSize: 12, color: '#64748B', marginTop: 4, marginBottom: 8, lineHeight: 17 },
-  empty: { fontSize: 13, color: '#2E7D32', marginTop: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#E2E8F0' },
-  rowMain: { fontSize: 13, fontWeight: '600', color: '#0F172A' },
-  rowSub: { fontSize: 12, color: '#64748B', marginTop: 2 },
-  count: { fontSize: 12, fontWeight: '700', color: '#E65100' },
-  mono: { fontFamily: 'Courier', fontSize: 12, color: '#334155', backgroundColor: '#F1F5F9', padding: 6, borderRadius: 6 },
-  input: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, padding: 10, minHeight: 130, fontSize: 12, textAlignVertical: 'top', marginTop: 8, backgroundColor: '#fff', fontFamily: 'Courier' },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.text },
+  sub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4, marginBottom: 8, lineHeight: 17 },
+  empty: { fontSize: 13, color: THEME.colors.success, marginTop: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: THEME.colors.border },
+  rowMain: { fontSize: 13, fontWeight: '600', color: THEME.colors.text },
+  rowSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  count: { fontSize: 12, fontWeight: '700', color: THEME.colors.warning },
+  mono: { fontFamily: 'Courier', fontSize: 12, color: THEME.colors.textBody, backgroundColor: THEME.colors.background, padding: 6, borderRadius: 6 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 10, minHeight: 130, fontSize: 12, textAlignVertical: 'top', marginTop: 8, backgroundColor: THEME.colors.surface, fontFamily: 'Courier' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 10 },
-  btn: { backgroundColor: '#1565C0', borderRadius: 10, minHeight: 44, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: '#fff', fontWeight: '700' },
-  btnGhost: { backgroundColor: '#E3F2FD' },
-  btnGhostText: { color: '#1565C0', fontWeight: '700' },
-  err: { fontSize: 12, color: '#C62828', marginTop: 3 },
+  btn: { backgroundColor: THEME.colors.primary, borderRadius: 10, minHeight: 44, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
+  btnText: { color: THEME.colors.textInverse, fontWeight: '700' },
+  btnGhost: { backgroundColor: THEME.colors.primaryLight },
+  btnGhostText: { color: THEME.colors.primary, fontWeight: '700' },
+  err: { fontSize: 12, color: THEME.colors.danger, marginTop: 3 },
 });

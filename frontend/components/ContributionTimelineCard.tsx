@@ -2,6 +2,7 @@
 // Renders a vertical timeline showing which student owned the case during
 // which phases (with duration). Reads /api/procedures/{id}/contribution-timeline.
 // Designed to be screenshottable for end-of-year academic portfolios.
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -90,12 +91,12 @@ export default function ContributionTimelineCard({ procedureId }: { procedureId:
     <View style={s.card} data-testid="contribution-timeline-card">
       <Pressable accessibilityRole="button" onPress={() => setCollapsed(c => !c)} style={s.headerRow}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Ionicons name="people-outline" size={18} color="#0D47A1" />
+          <Ionicons name="people-outline" size={18} color={THEME.colors.primaryDark} />
           <Text style={s.title}>Student Contribution Timeline</Text>
         </View>
         <View style={s.headerMeta}>
           <Text style={s.metaTxt}>{data.transfer_count} transfer{data.transfer_count === 1 ? '' : 's'} · {data.total_days}d</Text>
-          <Ionicons name={collapsed ? 'chevron-down' : 'chevron-up'} size={16} color="#546E7A" />
+          <Ionicons name={collapsed ? 'chevron-down' : 'chevron-up'} size={16} color={THEME.colors.textSecondary} />
         </View>
       </Pressable>
 
@@ -104,7 +105,7 @@ export default function ContributionTimelineCard({ procedureId }: { procedureId:
           {handoff?.latest?.handoff_summary ? (
             <View style={s.handoffBox} data-testid="handoff-brief">
               <View style={s.handoffHeader}>
-                <Ionicons name="sparkles-outline" size={14} color="#0D47A1" />
+                <Ionicons name="sparkles-outline" size={14} color={THEME.colors.primaryDark} />
                 <Text style={s.handoffTitle}>Handoff Brief</Text>
                 <Text style={s.handoffMeta}>
                   {handoff.latest.from_student_name} → {handoff.latest.to_student_name}
@@ -148,39 +149,39 @@ export default function ContributionTimelineCard({ procedureId }: { procedureId:
 
 const s = StyleSheet.create({
   card: {
-    backgroundColor: '#fff', borderRadius: 12, padding: 14, marginVertical: 8,
-    borderWidth: 1, borderColor: '#E3F2FD',
+    backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 14, marginVertical: 8,
+    borderWidth: 1, borderColor: THEME.colors.borderLight,
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontSize: 15, fontWeight: '800', color: '#0D47A1' },
+  title: { fontSize: 15, fontWeight: '800', color: THEME.colors.primaryDark },
   headerMeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  metaTxt: { fontSize: 12, color: '#546E7A' },
+  metaTxt: { fontSize: 12, color: THEME.colors.textSecondary },
   timeline: { marginTop: 12, gap: 2 },
   segRow: { flexDirection: 'row', gap: 10 },
   railCol: { width: 14, alignItems: 'center' },
   dot: { width: 12, height: 12, borderRadius: 6, marginTop: 4 },
-  rail: { flex: 1, width: 2, backgroundColor: '#CFD8DC', marginTop: 2 },
+  rail: { flex: 1, width: 2, backgroundColor: THEME.colors.borderStrong, marginTop: 2 },
   segBody: { flex: 1, paddingBottom: 12 },
   segHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
-  studentName: { fontSize: 13, fontWeight: '700', color: '#0D47A1' },
+  studentName: { fontSize: 13, fontWeight: '700', color: THEME.colors.primaryDark },
   currentPill: {
-    backgroundColor: '#E8F5E9', borderColor: '#2E7D32', borderWidth: 1,
+    backgroundColor: THEME.colors.successLight, borderColor: THEME.colors.success, borderWidth: 1,
     borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1,
   },
-  currentPillTxt: { fontSize: 11, color: '#2E7D32', fontWeight: '700' },
-  segMeta: { fontSize: 12, color: '#546E7A', marginBottom: 6 },
+  currentPillTxt: { fontSize: 11, color: THEME.colors.success, fontWeight: '700' },
+  segMeta: { fontSize: 12, color: THEME.colors.textSecondary, marginBottom: 6 },
   chipRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   chip: {
     borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3,
   },
   chipTxt: { fontSize: 11, fontWeight: '700' },
   handoffBox: {
-    backgroundColor: '#F5F9FF', borderRadius: 10, padding: 10, marginBottom: 10,
-    borderWidth: 1, borderColor: '#BBDEFB',
+    backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 10, padding: 10, marginBottom: 10,
+    borderWidth: 1, borderColor: THEME.colors.primaryBorder,
   },
   handoffHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6, flexWrap: 'wrap' },
-  handoffTitle: { fontSize: 13, fontWeight: '800', color: '#0D47A1', flexGrow: 1 },
-  handoffMeta: { fontSize: 12, color: '#546E7A' },
-  handoffBody: { fontSize: 13, color: '#263238', lineHeight: 19 },
-  handoffFine: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginTop: 6 },
+  handoffTitle: { fontSize: 13, fontWeight: '800', color: THEME.colors.primaryDark, flexGrow: 1 },
+  handoffMeta: { fontSize: 12, color: THEME.colors.textSecondary },
+  handoffBody: { fontSize: 13, color: THEME.colors.text, lineHeight: 19 },
+  handoffFine: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginTop: 6 },
 });

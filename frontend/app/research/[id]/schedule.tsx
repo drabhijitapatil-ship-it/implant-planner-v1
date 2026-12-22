@@ -2,6 +2,7 @@
  * Research Module — schedule editor (S6): timepoints with anchor/offset/window
  * and the timepoint × variable matrix.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, Alert, StyleSheet, Switch, Modal } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -143,5 +144,5 @@ export default function ScheduleEditor() {
 
 const s = StyleSheet.create({
   help: { marginHorizontal: 14, marginTop: 14, fontSize: 12, color: RC.sub, lineHeight: 16 },
-  varRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#F0F3F7', minHeight: 48 },
+  varRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight, minHeight: 48 },
 });

@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useRef } from "react";
 import {
   View,
@@ -627,7 +628,7 @@ export default function Stage2SurgicalSubmissionScreen() {
         <ScrollView contentContainerStyle={s.scroll} nestedScrollEnabled>
            {/* iter-Jun-2026 (v13, Chunk D, Ask 1): Removed the Zygoma / Pterygoid / Conventional 3-tab per-implant sub-view from Phase 3 — the equivalent per-implant data is captured via the Healing Abutment Configuration and Checklist sections below. */}
           <View style={s.infoBox}>
-            <Ionicons name="information-circle" size={22} color="#1565C0" />
+            <Ionicons name="information-circle" size={22} color={THEME.colors.primary} />
             <Text style={s.infoText}>
               Stage 1 Implant Placement is complete. Please complete the second
               stage surgical checklist for healing and exposure phase
@@ -642,14 +643,14 @@ export default function Stage2SurgicalSubmissionScreen() {
                 s.section,
                 {
                   borderLeftWidth: 4,
-                  borderLeftColor: "#2E7D32",
-                  backgroundColor: "#F1F8E9",
+                  borderLeftColor: THEME.colors.success,
+                  backgroundColor: THEME.colors.successLight,
                 },
               ]}
               testID="phase3-immediate-prosthesis-banner"
             >
               <Text
-                style={{ fontSize: 15, fontWeight: "800", color: "#1B5E20" }}
+                style={{ fontSize: 15, fontWeight: "800", color: THEME.colors.successDark }}
               >
                 Immediate Prosthesis Done
               </Text>
@@ -659,7 +660,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                     Prosthetic Plan  ← what was planned in Phase 1 Step 1
                                         (composed from SC/A/B/C fields, or
                                         the legacy prosthetic_plan). */}
-              <Text style={{ marginTop: 6, fontSize: 13, color: '#33691E' }} testID="phase3-banner-prosthesis-type">
+              <Text style={{ marginTop: 6, fontSize: 13, color: THEME.colors.success }} testID="phase3-banner-prosthesis-type">
                 <Text style={{ fontWeight: '700' }}>Prosthesis Type:</Text>{' '}
                 {phase2ProsthesisType
                   ? (phase2ProsthesisType === 'Other'
@@ -667,7 +668,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                       : phase2ProsthesisType)
                   : '—'}
               </Text>
-              <Text style={{ marginTop: 4, fontSize: 13, color: '#33691E' }} testID="phase3-banner-prosthetic-plan">
+              <Text style={{ marginTop: 4, fontSize: 13, color: THEME.colors.success }} testID="phase3-banner-prosthetic-plan">
                 <Text style={{ fontWeight: '700' }}>Prosthetic Plan:</Text>{' '}
                 {phase1PlanSummary || '—'}
               </Text>
@@ -680,7 +681,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                   <Ionicons
                     name="alert-circle-outline"
                     size={16}
-                    color="#E65100"
+                    color={THEME.colors.warning}
                   />
                   <Text style={s.requestEditBtnText}>
                     Need Changes — Request Edit
@@ -702,15 +703,15 @@ export default function Stage2SurgicalSubmissionScreen() {
                   s.section,
                   {
                     borderLeftWidth: 4,
-                    borderLeftColor: "#6A1B9A",
-                    backgroundColor: "#F3E5F5",
+                    borderLeftColor: THEME.colors.purple,
+                    backgroundColor: THEME.colors.purpleLight,
                   },
                 ]}
                 testID="phase3-mixed-prosthetic-banner"
                 data-testid="phase3-mixed-prosthetic-banner"
               >
                 <Text
-                  style={{ fontSize: 15, fontWeight: "800", color: "#4A148C" }}
+                  style={{ fontSize: 15, fontWeight: "800", color: THEME.colors.purple }}
                 >
                   Mixed Prosthetic Components
                 </Text>
@@ -718,7 +719,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                   style={{
                     marginTop: 4,
                     fontSize: 12,
-                    color: "#6A1B9A",
+                    color: THEME.colors.purple,
                     fontStyle: "italic",
                   }}
                 >
@@ -728,7 +729,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                 {phase2Components.map((pc, i) => (
                   <Text
                     key={i}
-                    style={{ marginTop: 4, fontSize: 13, color: "#4A148C" }}
+                    style={{ marginTop: 4, fontSize: 13, color: THEME.colors.purple }}
                   >
                     {implantPositions[i]
                       ? `Implant ${implantPositions[i]}`
@@ -745,14 +746,14 @@ export default function Stage2SurgicalSubmissionScreen() {
                 s.section,
                 {
                   borderLeftWidth: 4,
-                  borderLeftColor: "#1565C0",
-                  backgroundColor: "#E3F2FD",
+                  borderLeftColor: THEME.colors.primary,
+                  backgroundColor: THEME.colors.primaryLight,
                 },
               ]}
               testID="phase3-healing-abutment-banner"
             >
               <Text
-                style={{ fontSize: 15, fontWeight: "800", color: "#0D47A1" }}
+                style={{ fontSize: 15, fontWeight: "800", color: THEME.colors.primaryDark }}
               >
                 Healing Abutment Placed
               </Text>
@@ -760,7 +761,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                 phase2HealingCuffs.map((h, i) => (
                   <Text
                     key={i}
-                    style={{ marginTop: 4, fontSize: 13, color: "#1A237E" }}
+                    style={{ marginTop: 4, fontSize: 13, color: THEME.colors.primaryDark }}
                   >
                     {implantPositions[i]
                       ? `Implant ${implantPositions[i]}`
@@ -769,7 +770,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                   </Text>
                 ))
               ) : (
-                <Text style={{ marginTop: 4, fontSize: 13, color: "#1A237E" }}>
+                <Text style={{ marginTop: 4, fontSize: 13, color: THEME.colors.primaryDark }}>
                   No cuff heights recorded
                 </Text>
               )}
@@ -782,7 +783,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                   <Ionicons
                     name="alert-circle-outline"
                     size={16}
-                    color="#E65100"
+                    color={THEME.colors.warning}
                   />
                   <Text style={s.requestEditBtnText}>
                     Need Changes — Request Edit
@@ -793,9 +794,9 @@ export default function Stage2SurgicalSubmissionScreen() {
           )}
 
           {immediateFdis.length > 0 && (
-            <View style={[s.section, { borderLeftWidth: 4, borderLeftColor: '#E65100' }]} testID="phase3-provisional-reeval">
-              <Text style={{ fontSize: 15, fontWeight: '800', color: '#BF360C' }}>Provisional Prosthesis – Re-Evaluation</Text>
-              <Text style={{ marginTop: 4, marginBottom: 8, fontSize: 12, color: '#6D4C41' }}>
+            <View style={[s.section, { borderLeftWidth: 4, borderLeftColor: THEME.colors.warning }]} testID="phase3-provisional-reeval">
+              <Text style={{ fontSize: 15, fontWeight: '800', color: THEME.colors.warning }}>Provisional Prosthesis – Re-Evaluation</Text>
+              <Text style={{ marginTop: 4, marginBottom: 8, fontSize: 12, color: THEME.colors.brown }}>
                 Phase 2: {phase2ProsthesisType ? (phase2ProsthesisType === 'Other' ? (phase2ProsthesisOther || 'Other') : phase2ProsthesisType) : '—'}. Change it below if the provisional was modified or replaced.
               </Text>
               <ProvisionalProsthesisPicker procedureType={procType} numImplants={numImplantsP1} teethCount={teethCountP1}
@@ -812,8 +813,8 @@ export default function Stage2SurgicalSubmissionScreen() {
                 s.section,
                 {
                   borderLeftWidth: 4,
-                  borderLeftColor: "#F9A825",
-                  backgroundColor: "#FFFDE7",
+                  borderLeftColor: THEME.colors.goldBorder,
+                  backgroundColor: THEME.colors.goldLight,
                 },
               ]}
               testID="phase3-pending-edit-banner"
@@ -821,12 +822,12 @@ export default function Stage2SurgicalSubmissionScreen() {
               <View
                 style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
               >
-                <Ionicons name="time-outline" size={18} color="#E65100" />
+                <Ionicons name="time-outline" size={18} color={THEME.colors.warning} />
                 <Text
                   style={{
                     fontSize: 14,
                     fontWeight: "700",
-                    color: "#E65100",
+                    color: THEME.colors.warning,
                     flex: 1,
                   }}
                 >
@@ -838,7 +839,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                   style={{
                     marginTop: 6,
                     fontSize: 12,
-                    color: "#6D4C41",
+                    color: THEME.colors.brown,
                     fontStyle: "italic",
                   }}
                 >
@@ -872,16 +873,16 @@ export default function Stage2SurgicalSubmissionScreen() {
           {haConfig.length > 0 && haConfig.some(c => c.phase2_component !== 'Immediate Loading Done') && (
             <View style={s.section} data-testid="phase3-per-implant-ha-section">
               <View style={s.sectionHeader}>
-                <Ionicons name="options-outline" size={20} color="#00695C" />
+                <Ionicons name="options-outline" size={20} color={THEME.colors.teal} />
                 <Text accessibilityRole="header" style={s.sectionTitle}>
                   Healing Abutment Configuration{" "}
-                  <Text style={{ color: "#DC3545" }}>*</Text>
+                  <Text style={{ color: THEME.colors.danger }}>*</Text>
                 </Text>
               </View>
               <Text
                 style={{
                   fontSize: 12,
-                  color: "#546E7A",
+                  color: THEME.colors.textSecondary,
                   fontStyle: "italic",
                   marginBottom: 12,
                 }}
@@ -924,9 +925,9 @@ export default function Stage2SurgicalSubmissionScreen() {
                     key={idx}
                     style={{
                       borderWidth: 1,
-                      borderColor: "#B2DFDB",
+                      borderColor: THEME.colors.tealBorder,
                       borderRadius: 10,
-                      backgroundColor: "#F0FDFC",
+                      backgroundColor: THEME.colors.tealLight,
                       padding: 12,
                       marginBottom: 12,
                     }}
@@ -942,7 +943,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                       }}
                     >
                       <Text
-                        style={{ fontSize: 14, fontWeight: "800", color: "#00695C" }}
+                        style={{ fontSize: 14, fontWeight: "800", color: THEME.colors.teal }}
                       >
                         Implant {idx + 1}{pos ? ` (#${pos})` : ''}
                       </Text>
@@ -951,8 +952,8 @@ export default function Stage2SurgicalSubmissionScreen() {
                           paddingHorizontal: 8,
                           paddingVertical: 2,
                           borderRadius: 999,
-                          backgroundColor: "#E0F2F1",
-                          borderColor: "#4DB6AC",
+                          backgroundColor: THEME.colors.tealLight,
+                          borderColor: THEME.colors.tealBorder,
                           borderWidth: 1,
                         }}
                       >
@@ -960,7 +961,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                           style={{
                             fontSize: 12,
                             fontWeight: "700",
-                            color: "#00695C",
+                            color: THEME.colors.teal,
                             letterSpacing: 0.3,
                           }}
                         >
@@ -991,8 +992,8 @@ export default function Stage2SurgicalSubmissionScreen() {
                             paddingVertical: 8,
                             borderRadius: 8,
                             borderWidth: 1.5,
-                            borderColor: cfg.mode === m ? "#00695C" : "#B2DFDB",
-                            backgroundColor: cfg.mode === m ? "#00695C" : "#FFF",
+                            borderColor: cfg.mode === m ? THEME.colors.teal : THEME.colors.tealBorder,
+                            backgroundColor: cfg.mode === m ? THEME.colors.teal : THEME.colors.surface,
                           }}
                           data-testid={`phase3-ha-mode-${idx}-${m}`}
                         >
@@ -1000,7 +1001,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                             style={{
                               fontSize: 12,
                               fontWeight: "700",
-                              color: cfg.mode === m ? "#FFF" : "#00695C",
+                              color: cfg.mode === m ? THEME.colors.textInverse : THEME.colors.teal,
                             }}
                           >
                             {m === "standard"
@@ -1016,7 +1017,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                         style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
                       >
                         <Text
-                          style={{ fontSize: 13, color: "#37474F", fontWeight: "600" }}
+                          style={{ fontSize: 13, color: THEME.colors.textBody, fontWeight: "600" }}
                         >
                           Cuff height
                         </Text>
@@ -1029,13 +1030,13 @@ export default function Stage2SurgicalSubmissionScreen() {
                           maxLength={5}
                           data-testid={`phase3-ha-cuff-${idx}`}
                         />
-                        <Text style={{ fontSize: 13, color: "#78909C" }}>mm</Text>
+                        <Text style={{ fontSize: 13, color: THEME.colors.textMuted }}>mm</Text>
                         {cfg.phase2_cuff_height_mm &&
                           cfg.cuff_height_mm !== cfg.phase2_cuff_height_mm && (
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: "#E65100",
+                                color: THEME.colors.warning,
                                 fontStyle: "italic",
                               }}
                             >
@@ -1050,20 +1051,20 @@ export default function Stage2SurgicalSubmissionScreen() {
                         <TextInput accessibilityLabel="Describe the customised healing abutment (design, brand, dimensions, occlusal considerations)"
                           style={{
                             borderWidth: 1,
-                            borderColor: overWords ? "#F44336" : "#B2DFDB",
+                            borderColor: overWords ? THEME.colors.danger : THEME.colors.tealBorder,
                             borderRadius: 8,
-                            backgroundColor: "#FFF",
+                            backgroundColor: THEME.colors.surface,
                             padding: 10,
                             fontSize: 13,
                             minHeight: 80,
                             textAlignVertical: "top",
-                            color: "#263238",
+                            color: THEME.colors.text,
                           }}
                           value={cfg.customised_details}
                           onChangeText={setDetails}
                           multiline
                           placeholder="Describe the customised healing abutment (design, brand, dimensions, occlusal considerations)…"
-                          placeholderTextColor="#90A4AE"
+                          placeholderTextColor={THEME.colors.placeholder}
                           data-testid={`phase3-ha-custom-${idx}`}
                         />
                         <Text
@@ -1073,10 +1074,10 @@ export default function Stage2SurgicalSubmissionScreen() {
                             fontSize: 12,
                             fontWeight: "600",
                             color: overWords
-                              ? "#F44336"
+                              ? THEME.colors.danger
                               : wc >= WORDS_MAX - 10
-                                ? "#E65100"
-                                : "#78909C",
+                                ? THEME.colors.warning
+                                : THEME.colors.textMuted,
                           }}
                           data-testid={`phase3-ha-words-${idx}`}
                         >
@@ -1093,10 +1094,10 @@ export default function Stage2SurgicalSubmissionScreen() {
           {/* ── Checklist ── */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="clipboard-outline" size={20} color="#1565C0" />
+              <Ionicons name="clipboard-outline" size={20} color={THEME.colors.primary} />
               <Text accessibilityRole="header" style={s.sectionTitle}>
                 Second Stage Checklist{" "}
-                <Text style={{ color: "#DC3545" }}>*</Text>
+                <Text style={{ color: THEME.colors.danger }}>*</Text>
               </Text>
             </View>
 
@@ -1114,20 +1115,20 @@ export default function Stage2SurgicalSubmissionScreen() {
                             paddingVertical: 8,
                             borderRadius: 8,
                             borderWidth: 1.5,
-                            borderColor: "#D0DCE8",
-                            backgroundColor: "#F8FAFC",
+                            borderColor: THEME.colors.borderStrong,
+                            backgroundColor: THEME.colors.surfaceSubtle,
                             minWidth: 50,
                             alignItems: "center" as const,
                           },
                           checklistState[item.id] === true &&
                             opt === "Yes" && {
-                              borderColor: "#4CAF50",
-                              backgroundColor: "#4CAF50",
+                              borderColor: THEME.colors.success,
+                              backgroundColor: THEME.colors.success,
                             },
                           checklistState[item.id] === false &&
                             opt === "No" && {
-                              borderColor: "#F44336",
-                              backgroundColor: "#F44336",
+                              borderColor: THEME.colors.danger,
+                              backgroundColor: THEME.colors.danger,
                             },
                         ]}
                         onPress={() =>
@@ -1141,13 +1142,13 @@ export default function Stage2SurgicalSubmissionScreen() {
                           style={[
                             {
                               fontSize: 13,
-                              color: "#666",
+                              color: THEME.colors.textSecondary,
                               fontWeight: "600" as const,
                             },
                             (checklistState[item.id] === true &&
                               opt === "Yes") ||
                             (checklistState[item.id] === false && opt === "No")
-                              ? { color: "#FFF" }
+                              ? { color: THEME.colors.textInverse }
                               : {},
                           ]}
                         >
@@ -1164,19 +1165,19 @@ export default function Stage2SurgicalSubmissionScreen() {
                     style={{
                       paddingLeft: 0,
                       paddingVertical: 8,
-                      backgroundColor: "#E3F2FD",
+                      backgroundColor: THEME.colors.primaryLight,
                       borderRadius: 8,
                       marginBottom: 4,
                       padding: 12,
                       borderWidth: 1,
-                      borderColor: "#90CAF9",
+                      borderColor: THEME.colors.primaryMuted,
                     }}
                   >
                     <Text
                       style={{
                         fontSize: 14,
                         fontWeight: "700",
-                        color: "#1565C0",
+                        color: THEME.colors.primary,
                         marginBottom: 10,
                       }}
                     >
@@ -1201,7 +1202,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                           <View
                             style={{
                               flex: 1,
-                              backgroundColor: "#BBDEFB",
+                              backgroundColor: THEME.colors.primaryBorder,
                               padding: 8,
                               borderRadius: 8,
                             }}
@@ -1210,7 +1211,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                               style={{
                                 fontSize: 13,
                                 fontWeight: "600",
-                                color: "#0D47A1",
+                                color: THEME.colors.primaryDark,
                               }}
                             >
                               {label}
@@ -1242,12 +1243,12 @@ export default function Stage2SurgicalSubmissionScreen() {
                                   <Ionicons
                                     name="document-attach"
                                     size={22}
-                                    color="#4CAF50"
+                                    color={THEME.colors.success}
                                   />
                                 )}
                                 <TouchableOpacity accessibilityRole="button"
                                   style={{
-                                    backgroundColor: "#4CAF50",
+                                    backgroundColor: THEME.colors.success,
                                     borderRadius: 8,
                                     paddingVertical: 6,
                                     paddingHorizontal: 10,
@@ -1270,7 +1271,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                                 >
                                   <Text
                                     style={{
-                                      color: "#FFF",
+                                      color: THEME.colors.textInverse,
                                       fontSize: 12,
                                       fontWeight: "700",
                                     }}
@@ -1290,14 +1291,14 @@ export default function Stage2SurgicalSubmissionScreen() {
                                   <Ionicons
                                     name="close-circle"
                                     size={22}
-                                    color="#E53935"
+                                    color={THEME.colors.danger}
                                   />
                                 </TouchableOpacity>
                               </>
                             ) : (
                               <TouchableOpacity accessibilityRole="button"
                                 style={{
-                                  backgroundColor: "#1A73E8",
+                                  backgroundColor: THEME.colors.primary,
                                   borderRadius: 8,
                                   paddingVertical: 8,
                                   paddingHorizontal: 12,
@@ -1313,7 +1314,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                               >
                                 {uploadingIdx === idx ? (
                                   <ActivityIndicator
-                                    color="#FFF"
+                                    color={THEME.colors.textInverse}
                                     size="small"
                                   />
                                 ) : (
@@ -1321,11 +1322,11 @@ export default function Stage2SurgicalSubmissionScreen() {
                                     <Ionicons
                                       name="cloud-upload"
                                       size={16}
-                                      color="#FFF"
+                                      color={THEME.colors.textInverse}
                                     />
                                     <Text
                                       style={{
-                                        color: "#FFF",
+                                        color: THEME.colors.textInverse,
                                         fontSize: 12,
                                         fontWeight: "600",
                                       }}
@@ -1347,19 +1348,19 @@ export default function Stage2SurgicalSubmissionScreen() {
                 {item.id === "isq_checked" && checklistState[item.id] && (
                   <View
                     style={{
-                      backgroundColor: "#E8F5E9",
+                      backgroundColor: THEME.colors.successLight,
                       borderRadius: 8,
                       padding: 12,
                       marginBottom: 4,
                       borderWidth: 1,
-                      borderColor: "#A5D6A7",
+                      borderColor: THEME.colors.successBorder,
                     }}
                   >
                     <Text
                       style={{
                         fontSize: 14,
                         fontWeight: "700",
-                        color: "#2E7D32",
+                        color: THEME.colors.success,
                         marginBottom: 10,
                       }}
                     >
@@ -1383,7 +1384,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                           <View
                             style={{
                               flex: 1,
-                              backgroundColor: "#C8E6C9",
+                              backgroundColor: THEME.colors.successBorder,
                               padding: 8,
                               borderRadius: 8,
                             }}
@@ -1392,7 +1393,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                               style={{
                                 fontSize: 13,
                                 fontWeight: "600",
-                                color: "#1B5E20",
+                                color: THEME.colors.successDark,
                               }}
                             >
                               {label}
@@ -1402,13 +1403,13 @@ export default function Stage2SurgicalSubmissionScreen() {
                             style={{
                               flex: 1,
                               borderWidth: 1.5,
-                              borderColor: "#4CAF50",
+                              borderColor: THEME.colors.success,
                               borderRadius: 8,
                               padding: 8,
                               fontSize: 16,
                               fontWeight: "700",
                               textAlign: "center",
-                              backgroundColor: "#FFF",
+                              backgroundColor: THEME.colors.surface,
                             }}
                             value={val}
                             onChangeText={(text) => {
@@ -1437,19 +1438,19 @@ export default function Stage2SurgicalSubmissionScreen() {
                     style={{
                       paddingLeft: 16,
                       paddingVertical: 8,
-                      backgroundColor: "#FFF8E1",
+                      backgroundColor: THEME.colors.goldLight,
                       borderRadius: 8,
                       marginBottom: 4,
                       padding: 12,
                       borderWidth: 1,
-                      borderColor: "#FFE082",
+                      borderColor: THEME.colors.goldBorder,
                     }}
                   >
                     <Text
                       style={{
                         fontSize: 14,
                         fontWeight: "700",
-                        color: "#E65100",
+                        color: THEME.colors.warning,
                         marginBottom: 8,
                       }}
                     >
@@ -1468,7 +1469,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                         <View
                           style={{
                             flex: 1,
-                            backgroundColor: "#FFF3E0",
+                            backgroundColor: THEME.colors.warningLight,
                             padding: 8,
                             borderRadius: 8,
                           }}
@@ -1477,7 +1478,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                             style={{
                               fontSize: 13,
                               fontWeight: "600",
-                              color: "#BF360C",
+                              color: THEME.colors.warning,
                             }}
                           >
                             Implant {idx + 1}{implantPositions[idx] ? ` (#${implantPositions[idx]})` : ''}
@@ -1500,7 +1501,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                           style={{
                             fontSize: 13,
                             fontWeight: "600",
-                            color: "#888",
+                            color: THEME.colors.textMuted,
                           }}
                         >
                           mm
@@ -1519,7 +1520,7 @@ export default function Stage2SurgicalSubmissionScreen() {
               <Ionicons
                 name="document-text-outline"
                 size={20}
-                color="#00695C"
+                color={THEME.colors.teal}
               />
               <Text accessibilityRole="header" style={s.sectionTitle}>
                 Clinical / Radiographical Assessment
@@ -1559,20 +1560,20 @@ export default function Stage2SurgicalSubmissionScreen() {
                   paddingHorizontal: 28,
                   paddingVertical: 12,
                   borderRadius: 999,
-                  backgroundColor: "#E8F5E9",
+                  backgroundColor: THEME.colors.successLight,
                   borderWidth: 1.5,
-                  borderColor: "#43A047",
+                  borderColor: THEME.colors.success,
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 8,
                 }}
               >
-                <Ionicons name="checkmark-circle" size={20} color="#1B5E20" />
+                <Ionicons name="checkmark-circle" size={20} color={THEME.colors.successDark} />
                 <Text
                   style={{
                     fontSize: 15,
                     fontWeight: "800",
-                    color: "#1B5E20",
+                    color: THEME.colors.successDark,
                     letterSpacing: 0.5,
                   }}
                 >
@@ -1586,7 +1587,7 @@ export default function Stage2SurgicalSubmissionScreen() {
               >
                 <Text
                   style={{
-                    color: "#1565C0",
+                    color: THEME.colors.primary,
                     fontWeight: "600",
                     fontSize: 14,
                     textDecorationLine: "underline",
@@ -1641,7 +1642,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                         s.submitBtn,
                         loading && { opacity: 0.6 },
                         !canSubmit && {
-                          backgroundColor: "#B0BEC5",
+                          backgroundColor: THEME.colors.iconMuted,
                           shadowOpacity: 0,
                         },
                       ]}
@@ -1650,7 +1651,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                       data-testid="phase3-submit-btn"
                     >
                       {loading ? (
-                        <ActivityIndicator color="#FFF" />
+                        <ActivityIndicator color={THEME.colors.textInverse} />
                       ) : (
                         <>
                           <Ionicons
@@ -1658,7 +1659,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                               canSubmit ? "checkmark-circle" : "lock-closed"
                             }
                             size={22}
-                            color="#FFF"
+                            color={THEME.colors.textInverse}
                           />
                           <Text style={s.submitText}>
                             {isInchargeSelf
@@ -1673,7 +1674,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                         style={{
                           marginTop: 8,
                           textAlign: "center",
-                          color: "#90A4AE",
+                          color: THEME.colors.textMuted,
                           fontSize: 12,
                           fontWeight: "600",
                         }}
@@ -1709,7 +1710,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                 onPress={() => setEditModalOpen(false)}
                 data-testid="phase3-edit-modal-close"
               >
-                <Ionicons name="close" size={22} color="#607D8B" />
+                <Ionicons name="close" size={22} color={THEME.colors.textMuted} />
               </TouchableOpacity>
             </View>
             <Text style={s.modalHint}>
@@ -1737,7 +1738,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                       : "square-outline"
                   }
                   size={20}
-                  color={editFieldsSel.prosthesis_type ? "#1565C0" : "#90A4AE"}
+                  color={editFieldsSel.prosthesis_type ? THEME.colors.primary : THEME.colors.iconMuted}
                 />
                 <Text style={s.modalChoiceText}>Prosthesis Type</Text>
               </TouchableOpacity>
@@ -1767,8 +1768,8 @@ export default function Stage2SurgicalSubmissionScreen() {
                   size={20}
                   color={
                     editFieldsSel.healing_abutment_cuff_height
-                      ? "#1565C0"
-                      : "#90A4AE"
+                      ? THEME.colors.primary
+                      : THEME.colors.iconMuted
                   }
                 />
                 <Text style={s.modalChoiceText}>
@@ -1789,7 +1790,7 @@ export default function Stage2SurgicalSubmissionScreen() {
               <Ionicons
                 name={editFieldsSel.other ? "checkbox" : "square-outline"}
                 size={20}
-                color={editFieldsSel.other ? "#1565C0" : "#90A4AE"}
+                color={editFieldsSel.other ? THEME.colors.primary : THEME.colors.iconMuted}
               />
               <Text style={s.modalChoiceText}>Other</Text>
             </TouchableOpacity>
@@ -1824,7 +1825,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                 data-testid="phase3-edit-submit-btn"
               >
                 {editSubmitting ? (
-                  <ActivityIndicator color="#FFF" />
+                  <ActivityIndicator color={THEME.colors.textInverse} />
                 ) : (
                   <Text style={s.modalSubmitText}>Send Request</Text>
                 )}
@@ -1838,41 +1839,41 @@ export default function Stage2SurgicalSubmissionScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F0F4F8" },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   scroll: { paddingBottom: 32 },
   pageTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#0D47A1",
+    color: THEME.colors.primaryDark,
     textAlign: "center",
     paddingVertical: 16,
     letterSpacing: 0.3,
   },
   infoBox: {
     flexDirection: "row",
-    backgroundColor: "#E3F2FD",
+    backgroundColor: THEME.colors.primaryLight,
     margin: 16,
     padding: 16,
     borderRadius: 14,
     gap: 10,
     borderWidth: 1.5,
-    borderColor: "#BBDEFB",
-    shadowColor: "#1565C0",
+    borderColor: THEME.colors.primaryBorder,
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 4,
     elevation: 2,
   },
-  infoText: { flex: 1, fontSize: 13, color: "#1565C0", lineHeight: 20 },
+  infoText: { flex: 1, fontSize: 13, color: THEME.colors.primary, lineHeight: 20 },
   section: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     marginHorizontal: 16,
     marginBottom: 16,
     borderRadius: 16,
     padding: 18,
     borderWidth: 1,
-    borderColor: "#E0E7EE",
-    shadowColor: "#1565C0",
+    borderColor: THEME.colors.border,
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 8,
@@ -1887,7 +1888,7 @@ const s = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     letterSpacing: 0.3,
   },
   checkRow: {
@@ -1896,71 +1897,71 @@ const s = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F4F8",
+    borderBottomColor: THEME.colors.borderLight,
   },
-  checkLabel: { flex: 1, fontSize: 14, color: "#333", lineHeight: 20 },
+  checkLabel: { flex: 1, fontSize: 14, color: THEME.colors.text, lineHeight: 20 },
   inlineInput: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     paddingLeft: 32,
     paddingVertical: 8,
-    backgroundColor: "#F0F4F8",
+    backgroundColor: THEME.colors.background,
     borderRadius: 10,
     marginBottom: 4,
   },
-  inlineLabel: { fontSize: 13, fontWeight: "600", color: "#1565C0" },
+  inlineLabel: { fontSize: 13, fontWeight: "600", color: THEME.colors.primary },
   smallInput: {
     width: 90,
     borderWidth: 1.5,
-    borderColor: "#1565C0",
+    borderColor: THEME.colors.primary,
     borderRadius: 10,
     padding: 8,
     fontSize: 16,
     fontWeight: "700",
     textAlign: "center",
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
   },
   field: { marginBottom: 14 },
   label: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#1565C0",
+    color: THEME.colors.primary,
     marginBottom: 6,
     letterSpacing: 0.2,
   },
   input: {
     borderWidth: 1.5,
-    borderColor: "#D0DCE8",
+    borderColor: THEME.colors.borderStrong,
     borderRadius: 10,
     padding: 12,
     fontSize: 14,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: THEME.colors.surfaceSubtle,
     minHeight: 44,
   },
   textArea: { minHeight: 100, textAlignVertical: "top" },
   helperText: {
     fontSize: 12,
-    color: "#90A4AE",
+    color: THEME.colors.textMuted,
     fontStyle: "italic",
     marginTop: 4,
   },
   submitBtn: {
     flexDirection: "row",
-    backgroundColor: "#1565C0",
+    backgroundColor: THEME.colors.primary,
     borderRadius: 14,
     padding: 16,
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    shadowColor: "#1565C0",
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
     elevation: 5,
   },
   submitText: {
-    color: "#FFF",
+    color: THEME.colors.textInverse,
     fontSize: 16,
     fontWeight: "700",
     letterSpacing: 0.5,
@@ -1975,13 +1976,13 @@ const s = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#FFB74D",
-    backgroundColor: "#FFF3E0",
+    borderColor: THEME.colors.warningBorder,
+    backgroundColor: THEME.colors.warningLight,
   },
   requestEditBtnText: {
     fontSize: 12.5,
     fontWeight: "700",
-    color: "#E65100",
+    color: THEME.colors.warning,
     letterSpacing: 0.2,
   },
   cancelRequestBtn: {
@@ -1991,17 +1992,17 @@ const s = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#CFD8DC",
-    backgroundColor: "#FFF",
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surface,
   },
-  cancelRequestText: { fontSize: 12, fontWeight: "600", color: "#607D8B" },
+  cancelRequestText: { fontSize: 12, fontWeight: "600", color: THEME.colors.textMuted },
   modalBackdrop: {
     flex: 1,
     backgroundColor: "rgba(13,71,161,0.35)",
     justifyContent: "flex-end",
   },
   modalSheet: {
-    backgroundColor: "#FFF",
+    backgroundColor: THEME.colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
@@ -2013,10 +2014,10 @@ const s = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 8,
   },
-  modalTitle: { fontSize: 17, fontWeight: "800", color: "#0D47A1" },
+  modalTitle: { fontSize: 17, fontWeight: "800", color: THEME.colors.primaryDark },
   modalHint: {
     fontSize: 13,
-    color: "#546E7A",
+    color: THEME.colors.textSecondary,
     marginBottom: 14,
     lineHeight: 19,
   },
@@ -2028,19 +2029,19 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#E0E7EE",
+    borderColor: THEME.colors.border,
     marginBottom: 8,
   },
-  modalChoiceActive: { borderColor: "#1565C0", backgroundColor: "#E3F2FD" },
-  modalChoiceText: { fontSize: 14, fontWeight: "600", color: "#37474F" },
+  modalChoiceActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  modalChoiceText: { fontSize: 14, fontWeight: "600", color: THEME.colors.textBody },
   modalBtn: {
     flex: 1,
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: "center",
   },
-  modalCancel: { backgroundColor: "#ECEFF1" },
-  modalCancelText: { fontSize: 14, fontWeight: "700", color: "#546E7A" },
-  modalSubmit: { backgroundColor: "#1565C0" },
-  modalSubmitText: { fontSize: 14, fontWeight: "700", color: "#FFF" },
+  modalCancel: { backgroundColor: THEME.colors.surfaceMuted },
+  modalCancelText: { fontSize: 14, fontWeight: "700", color: THEME.colors.textSecondary },
+  modalSubmit: { backgroundColor: THEME.colors.primary },
+  modalSubmitText: { fontSize: 14, fontWeight: "700", color: THEME.colors.textInverse },
 });

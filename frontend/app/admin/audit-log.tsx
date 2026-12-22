@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, RefreshControl, Modal, TextInput, Platform, Share } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -189,7 +190,7 @@ export default function AuditLogScreen() {
   const renderRow = ({ item }: { item: LogRow }) => {
     const d = new Date(item.created_at);
     const when = d.toLocaleString();
-    const actionColor = item.outcome === 'failure' ? '#D32F2F' : item.outcome === 'denied' ? '#E65100' : '#2E7D32';
+    const actionColor = item.outcome === 'failure' ? THEME.colors.danger : item.outcome === 'denied' ? THEME.colors.warning : THEME.colors.success;
     const actionIcon: any = {
       login: 'log-in-outline',
       procedure_view: 'eye-outline',
@@ -240,7 +241,7 @@ export default function AuditLogScreen() {
               onPress={() => setFilterOpen(true)}
               testID="audit-filter-btn"
             >
-              <Ionicons name="options-outline" size={22} color="#1565C0" />
+              <Ionicons name="options-outline" size={22} color={THEME.colors.primary} />
               {activeFilterCount > 0 && (
                 <View style={styles.badge}><Text style={styles.badgeText}>{activeFilterCount}</Text></View>
               )}
@@ -251,7 +252,7 @@ export default function AuditLogScreen() {
               disabled={exportBusy}
               testID="audit-export-btn"
             >
-              {exportBusy ? <ActivityIndicator color="#1565C0" /> : <Ionicons name="cloud-download-outline" size={22} color="#1565C0" />}
+              {exportBusy ? <ActivityIndicator color={THEME.colors.primary} /> : <Ionicons name="cloud-download-outline" size={22} color={THEME.colors.primary} />}
             </TouchableOpacity>
           </View>
         }
@@ -259,7 +260,7 @@ export default function AuditLogScreen() {
 
       {activeFilterCount > 0 && (
         <View style={styles.activeFiltersBar}>
-          <Ionicons name="funnel" size={14} color="#1565C0" />
+          <Ionicons name="funnel" size={14} color={THEME.colors.primary} />
           <Text style={styles.activeFiltersText}>
             {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active
           </Text>
@@ -284,7 +285,7 @@ export default function AuditLogScreen() {
           ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
           onEndReached={loadMore}
           onEndReachedThreshold={0.3}
-          ListFooterComponent={loadingMore ? <ActivityIndicator style={{ margin: 14 }} color="#1565C0" /> : null}
+          ListFooterComponent={loadingMore ? <ActivityIndicator style={{ margin: 14 }} color={THEME.colors.primary} /> : null}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); setSkip(0); load(true); }} />
           }
@@ -299,7 +300,7 @@ export default function AuditLogScreen() {
             <View style={styles.modalHeader}>
               <Text accessibilityRole="header" style={styles.modalTitle}>Filter audit log</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setFilterOpen(false)} testID="audit-filter-close">
-                <Ionicons name="close" size={22} color="#607D8B" />
+                <Ionicons name="close" size={22} color={THEME.colors.textMuted} />
               </TouchableOpacity>
             </View>
             <ScrollView style={{ maxHeight: 480 }}>
@@ -361,7 +362,7 @@ export default function AuditLogScreen() {
                   value={fStart}
                   onChangeText={setFStart}
                   placeholder="From"
-                  placeholderTextColor="#B0BEC5"
+                  placeholderTextColor={THEME.colors.placeholder}
                   autoCapitalize="none"
                   autoCorrect={false}
                   testID="audit-filter-start"
@@ -371,7 +372,7 @@ export default function AuditLogScreen() {
                   value={fEnd}
                   onChangeText={setFEnd}
                   placeholder="To"
-                  placeholderTextColor="#B0BEC5"
+                  placeholderTextColor={THEME.colors.placeholder}
                   autoCapitalize="none"
                   autoCorrect={false}
                   testID="audit-filter-end"
@@ -395,48 +396,48 @@ export default function AuditLogScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F5F8FC' },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#E0E7EE' },
-  title: { fontSize: 20, fontWeight: '800', color: '#0D47A1' },
-  subtitle: { fontSize: 12, color: '#607D8B', marginTop: 2 },
-  iconBtn: { padding: 10, borderRadius: 10, backgroundColor: '#E3F2FD' },
-  badge: { position: 'absolute', top: -4, right: -4, backgroundColor: '#E65100', borderRadius: 999, minWidth: 16, height: 16, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { color: '#FFF', fontSize: 11, fontWeight: '800' },
-  activeFiltersBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#E3F2FD' },
-  activeFiltersText: { flex: 1, fontSize: 12.5, fontWeight: '600', color: '#1565C0' },
-  clearText: { fontSize: 12.5, fontWeight: '700', color: '#E65100' },
+  root: { flex: 1, backgroundColor: THEME.colors.background },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.border },
+  title: { fontSize: 20, fontWeight: '800', color: THEME.colors.primaryDark },
+  subtitle: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  iconBtn: { padding: 10, borderRadius: 10, backgroundColor: THEME.colors.primaryLight },
+  badge: { position: 'absolute', top: -4, right: -4, backgroundColor: THEME.colors.warning, borderRadius: 999, minWidth: 16, height: 16, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '800' },
+  activeFiltersBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: THEME.colors.primaryLight },
+  activeFiltersText: { flex: 1, fontSize: 12.5, fontWeight: '600', color: THEME.colors.primary },
+  clearText: { fontSize: 12.5, fontWeight: '700', color: THEME.colors.warning },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 30 },
-  emptyText: { fontSize: 13, color: '#78909C', textAlign: 'center' },
-  row: { flexDirection: 'row', gap: 12, padding: 12, backgroundColor: '#FFF', borderRadius: 12, borderWidth: 1, borderColor: '#E8EEF5' },
+  emptyText: { fontSize: 13, color: THEME.colors.textMuted, textAlign: 'center' },
+  row: { flexDirection: 'row', gap: 12, padding: 12, backgroundColor: THEME.colors.surface, borderRadius: 12, borderWidth: 1, borderColor: THEME.colors.border },
   iconPill: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   rowTitleLine: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
-  rowAction: { fontSize: 13.5, fontWeight: '800', color: '#0D47A1', textTransform: 'capitalize', flex: 1 },
+  rowAction: { fontSize: 13.5, fontWeight: '800', color: THEME.colors.primaryDark, textTransform: 'capitalize', flex: 1 },
   outcomePill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, borderWidth: 1 },
   outcomeText: { fontSize: 12, fontWeight: '800', letterSpacing: 0.3, textTransform: 'uppercase' },
-  rowSub: { fontSize: 12.5, color: '#37474F', fontWeight: '600' },
-  rowMeta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  rowWhen: { fontSize: 12, color: '#90A4AE', marginTop: 4 },
+  rowSub: { fontSize: 12.5, color: THEME.colors.textBody, fontWeight: '600' },
+  rowMeta: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
+  rowWhen: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4 },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(13,71,161,0.35)', justifyContent: 'flex-end' },
-  modalSheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, maxHeight: '85%' },
+  modalSheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, maxHeight: '85%' },
   modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  modalTitle: { fontSize: 17, fontWeight: '800', color: '#0D47A1' },
-  fLabel: { fontSize: 12, fontWeight: '800', color: '#1565C0', marginTop: 12, marginBottom: 6, letterSpacing: 0.4, textTransform: 'uppercase' },
+  modalTitle: { fontSize: 17, fontWeight: '800', color: THEME.colors.primaryDark },
+  fLabel: { fontSize: 12, fontWeight: '800', color: THEME.colors.primary, marginTop: 12, marginBottom: 6, letterSpacing: 0.4, textTransform: 'uppercase' },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FFF' },
-  pillActive: { borderColor: '#1565C0', backgroundColor: '#E3F2FD' },
-  pillText: { fontSize: 12.5, fontWeight: '600', color: '#546E7A', textTransform: 'capitalize' },
-  pillTextActive: { color: '#0D47A1' },
-  userList: { borderWidth: 1, borderColor: '#E0E7EE', borderRadius: 10, maxHeight: 220, overflow: 'hidden' },
-  userRow: { paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' },
-  userRowActive: { backgroundColor: '#E3F2FD' },
-  userRowText: { fontSize: 13, color: '#37474F', fontWeight: '600' },
-  userRowTextActive: { color: '#0D47A1' },
-  userRoleText: { fontSize: 12, color: '#78909C', fontWeight: '500' },
-  input: { borderWidth: 1.5, borderColor: '#D0DCE8', borderRadius: 10, padding: 12, fontSize: 14, backgroundColor: '#F8FAFC', marginTop: 4 },
+  pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface },
+  pillActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primaryLight },
+  pillText: { fontSize: 12.5, fontWeight: '600', color: THEME.colors.textSecondary, textTransform: 'capitalize' },
+  pillTextActive: { color: THEME.colors.primaryDark },
+  userList: { borderWidth: 1, borderColor: THEME.colors.border, borderRadius: 10, maxHeight: 220, overflow: 'hidden' },
+  userRow: { paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  userRowActive: { backgroundColor: THEME.colors.primaryLight },
+  userRowText: { fontSize: 13, color: THEME.colors.textBody, fontWeight: '600' },
+  userRowTextActive: { color: THEME.colors.primaryDark },
+  userRoleText: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '500' },
+  input: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 12, fontSize: 14, backgroundColor: THEME.colors.surfaceSubtle, marginTop: 4 },
   modalFooter: { flexDirection: 'row', gap: 10, marginTop: 14 },
   modalBtn: { flex: 1, paddingVertical: 12, borderRadius: 10, alignItems: 'center' },
-  btnNeutral: { backgroundColor: '#ECEFF1' },
-  btnNeutralText: { fontSize: 14, fontWeight: '700', color: '#546E7A' },
-  btnPrimary: { backgroundColor: '#1565C0' },
-  btnPrimaryText: { fontSize: 14, fontWeight: '700', color: '#FFF' },
+  btnNeutral: { backgroundColor: THEME.colors.surfaceMuted },
+  btnNeutralText: { fontSize: 14, fontWeight: '700', color: THEME.colors.textSecondary },
+  btnPrimary: { backgroundColor: THEME.colors.primary },
+  btnPrimaryText: { fontSize: 14, fontWeight: '700', color: THEME.colors.textInverse },
 });

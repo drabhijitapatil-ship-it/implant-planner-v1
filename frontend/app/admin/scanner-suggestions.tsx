@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TextInput, RefreshControl } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -56,12 +57,12 @@ export default function ScannerSuggestionsScreen() {
     return (
       <View style={s.card} testID={`scanner-suggestion-${it.id}`}>
         <View style={s.rowTop}>
-          <Ionicons name="scan-outline" size={18} color={isPending ? '#E65100' : '#9E9E9E'} />
+          <Ionicons name="scan-outline" size={18} color={isPending ? THEME.colors.warning : THEME.colors.iconMuted} />
           <Text style={s.meta}>
             Suggested by {it.suggested_by_name || 'operator'} · used {it.uses || 1}×
           </Text>
-          <View style={[s.pill, !isPending && { backgroundColor: '#EEE' }]}>
-            <Text style={[s.pillTxt, !isPending && { color: '#757575' }]}>{isPending ? 'Pending' : 'Rejected'}</Text>
+          <View style={[s.pill, !isPending && { backgroundColor: THEME.colors.surfaceMuted }]}>
+            <Text style={[s.pillTxt, !isPending && { color: THEME.colors.textMuted }]}>{isPending ? 'Pending' : 'Rejected'}</Text>
           </View>
         </View>
         <Text style={s.lbl}>Company</Text>
@@ -81,13 +82,13 @@ export default function ScannerSuggestionsScreen() {
         <View style={s.actions}>
           {isPending ? (
             <TouchableOpacity accessibilityRole="button" style={[s.btn, s.btnReject]} disabled={busy === it.id} onPress={() => act(it.id, 'reject')} testID={`scanner-reject-${it.id}`}>
-              <Ionicons name="close" size={16} color="#C62828" />
-              <Text style={[s.btnTxt, { color: '#C62828' }]}>Reject</Text>
+              <Ionicons name="close" size={16} color={THEME.colors.danger} />
+              <Text style={[s.btnTxt, { color: THEME.colors.danger }]}>Reject</Text>
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity accessibilityRole="button" style={[s.btn, s.btnApprove]} disabled={busy === it.id} onPress={() => act(it.id, 'approve')} testID={`scanner-approve-${it.id}`}>
-            {busy === it.id ? <ActivityIndicator size="small" color="#FFF" /> : <Ionicons name="checkmark" size={16} color="#FFF" />}
-            <Text style={[s.btnTxt, { color: '#FFF' }]}>{isPending ? 'Approve & add to list' : 'Approve anyway'}</Text>
+            {busy === it.id ? <ActivityIndicator size="small" color={THEME.colors.textInverse} /> : <Ionicons name="checkmark" size={16} color={THEME.colors.textInverse} />}
+            <Text style={[s.btnTxt, { color: THEME.colors.textInverse }]}>{isPending ? 'Approve & add to list' : 'Approve anyway'}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -98,7 +99,7 @@ export default function ScannerSuggestionsScreen() {
     <SafeAreaView style={s.safe} edges={['top']}>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={s.backBtn} testID="scanner-suggestions-back">
-          <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
+          <Ionicons name="arrow-back" size={22} color={THEME.colors.text} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={s.title}>Scanner suggestions</Text>
@@ -106,13 +107,13 @@ export default function ScannerSuggestionsScreen() {
         </View>
       </View>
       {loading ? (
-        <View style={s.center}><ActivityIndicator color="#1565C0" /></View>
+        <View style={s.center}><ActivityIndicator color={THEME.colors.primary} /></View>
       ) : (
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}>
           <Text style={s.section}>Pending ({pending.length})</Text>
           {pending.length === 0 ? (
             <View style={s.empty}>
-              <Ionicons name="checkmark-done-circle-outline" size={40} color="#A5D6A7" />
+              <Ionicons name="checkmark-done-circle-outline" size={40} color={THEME.colors.successBorder} />
               <Text style={s.emptyTxt}>No pending scanner suggestions</Text>
             </View>
           ) : pending.map((it) => <Row key={it.id} it={it} />)}
@@ -129,25 +130,25 @@ export default function ScannerSuggestionsScreen() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F5F5F7' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#E5E5EA' },
+  safe: { flex: 1, backgroundColor: THEME.colors.background },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.border },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 18, fontWeight: '700', color: '#1A1A1A' },
-  subtitle: { fontSize: 12, color: '#777', marginTop: 1 },
+  title: { fontSize: 18, fontWeight: '700', color: THEME.colors.text },
+  subtitle: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  section: { fontSize: 13, fontWeight: '700', color: '#555', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
-  card: { backgroundColor: '#FFF', borderRadius: 12, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: '#ECEFF1' },
+  section: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: THEME.colors.borderLight },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  meta: { flex: 1, fontSize: 12, color: '#777' },
-  pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: '#FFF3E0' },
-  pillTxt: { fontSize: 11, fontWeight: '700', color: '#E65100' },
-  lbl: { fontSize: 12, fontWeight: '600', color: '#78909C', marginTop: 6, marginBottom: 4 },
-  input: { minHeight: 42, borderWidth: 1, borderColor: '#D0DCE8', borderRadius: 8, paddingHorizontal: 10, fontSize: 14, color: '#222', backgroundColor: '#FAFAFA' },
+  meta: { flex: 1, fontSize: 12, color: THEME.colors.textMuted },
+  pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: THEME.colors.warningLight },
+  pillTxt: { fontSize: 11, fontWeight: '700', color: THEME.colors.warning },
+  lbl: { fontSize: 12, fontWeight: '600', color: THEME.colors.textMuted, marginTop: 6, marginBottom: 4 },
+  input: { minHeight: 42, borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, paddingHorizontal: 10, fontSize: 14, color: THEME.colors.text, backgroundColor: THEME.colors.surfaceSubtle },
   actions: { flexDirection: 'row', gap: 10, marginTop: 12, justifyContent: 'flex-end' },
   btn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 40, borderRadius: 10 },
-  btnReject: { backgroundColor: '#FFEBEE', borderWidth: 1, borderColor: '#FFCDD2' },
-  btnApprove: { backgroundColor: '#2E7D32' },
+  btnReject: { backgroundColor: THEME.colors.dangerLight, borderWidth: 1, borderColor: THEME.colors.dangerBorder },
+  btnApprove: { backgroundColor: THEME.colors.success },
   btnTxt: { fontSize: 13, fontWeight: '700' },
-  empty: { alignItems: 'center', padding: 32, gap: 8, backgroundColor: '#FFF', borderRadius: 12 },
-  emptyTxt: { color: '#777', fontSize: 14 },
+  empty: { alignItems: 'center', padding: 32, gap: 8, backgroundColor: THEME.colors.surface, borderRadius: 12 },
+  emptyTxt: { color: THEME.colors.textMuted, fontSize: 14 },
 });

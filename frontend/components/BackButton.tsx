@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Platform, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,7 +32,7 @@ interface BackButtonProps {
 export default function BackButton({
   onPress,
   style,
-  color = '#1A2332',
+  color = THEME.colors.text,
   testID = 'back-button',
   fallbackHref = '/(tabs)/dashboard',
 }: BackButtonProps) {
@@ -106,11 +107,11 @@ const s = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: THEME.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     // iOS — wide, soft drop-shadow forms the halo
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 10,

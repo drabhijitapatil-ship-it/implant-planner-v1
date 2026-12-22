@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, StyleSheet, Modal } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -23,7 +24,7 @@ export default function LogoutConfirmModal({ visible, onClose, onConfirm }: Logo
         <View style={styles.card}>
           {/* Warning Icon Container */}
           <View style={styles.iconContainer}>
-            <Ionicons name="log-out-outline" size={28} color="#DC2626" style={{ marginLeft: 3 }} />
+            <Ionicons name="log-out-outline" size={28} color={THEME.colors.danger} style={{ marginLeft: 3 }} />
           </View>
 
           {/* Texts */}
@@ -58,11 +59,11 @@ const styles = StyleSheet.create({
   card: {
     width: '85%',
     maxWidth: 340,
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 24,
     padding: 24,
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 16,
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: THEME.colors.dangerLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
@@ -80,12 +81,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: THEME.colors.text,
     marginBottom: 8,
   },
   message: {
     fontSize: 14,
-    color: '#64748B',
+    color: THEME.colors.textMuted,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 24,
@@ -100,27 +101,27 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
   },
   cancelBtnText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#475569',
+    color: THEME.colors.textBody,
   },
   confirmBtn: {
     flex: 1,
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: '#DC2626',
+    backgroundColor: THEME.colors.danger,
     alignItems: 'center',
     justifyContent: 'center',
   },
   confirmBtnText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#FFF',
+    color: THEME.colors.textInverse,
   },
 });

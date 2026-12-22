@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Image, ActivityIndicator, ScrollView, TextInput, Modal, useWindowDimensions } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -203,14 +204,14 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
           </Text>
         </View>
         <View style={[styles.phasePill, { backgroundColor: color }]}><Text style={styles.phasePillText}>Phase {phase}</Text></View>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#78909C" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={THEME.colors.textMuted} />
       </TouchableOpacity>
       {open && (<>
       {data.missing_count > 0 && (
         <Text style={styles.missingSummary} testID={`photo-section-p${phase}-missing`}>{data.missing_count} required photograph{data.missing_count === 1 ? '' : 's'} missing in this phase</Text>
       )}
       <TouchableOpacity accessibilityRole="button" style={styles.consentRow} onPress={() => setConsentOpen(true)} testID={`photo-consent-row-p${phase}`}>
-        <Ionicons name={consent ? 'shield-checkmark-outline' : 'shield-outline'} size={16} color={consent ? '#2E7D32' : '#E65100'} />
+        <Ionicons name={consent ? 'shield-checkmark-outline' : 'shield-outline'} size={16} color={consent ? THEME.colors.success : THEME.colors.warning} />
         <Text style={styles.consentText} numberOfLines={2}><Text style={{ fontWeight: '700' }}>Photo consent: </Text>{consentLine}</Text>
         <Text style={styles.consentEdit}>{canEdit ? 'Edit' : 'View'}</Text>
       </TouchableOpacity>
@@ -223,7 +224,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
           </Text>
           <View style={styles.chipWrap}>
             <TouchableOpacity accessibilityRole="button" style={[styles.optChip, data.case_options.flapless && styles.optChipOn]} onPress={() => canEdit && setOption({ flapless: !data.case_options.flapless })} testID="opt-flapless">
-              <Text style={[styles.optChipText, data.case_options.flapless && { color: '#FFF' }]}>Flapless{data.case_options.flapless ? <>{' '}<Ionicons name="checkmark" size={13} color="#FFF" /></> : null}</Text>
+              <Text style={[styles.optChipText, data.case_options.flapless && { color: THEME.colors.textInverse }]}>Flapless{data.case_options.flapless ? <>{' '}<Ionicons name="checkmark" size={13} color={THEME.colors.textInverse} /></> : null}</Text>
             </TouchableOpacity>
             {(data.procedure_type || '').includes('Sinus') && (
               <TouchableOpacity accessibilityRole="button" style={styles.optChip} onPress={() => canEdit && setOption({ approach: data.case_options.approach === 'lateral' ? 'crestal' : 'lateral' })} testID="opt-approach">
@@ -231,7 +232,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
               </TouchableOpacity>
             )}
             <TouchableOpacity accessibilityRole="button" style={[styles.optChip, data.case_options.provisional && styles.optChipOn]} onPress={() => canEdit && setOption({ provisional: !data.case_options.provisional })} testID="opt-provisional">
-              <Text style={[styles.optChipText, data.case_options.provisional && { color: '#FFF' }]}>Immediate provisional{data.case_options.provisional ? <>{' '}<Ionicons name="checkmark" size={13} color="#FFF" /></> : null}</Text>
+              <Text style={[styles.optChipText, data.case_options.provisional && { color: THEME.colors.textInverse }]}>Immediate provisional{data.case_options.provisional ? <>{' '}<Ionicons name="checkmark" size={13} color={THEME.colors.textInverse} /></> : null}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -241,7 +242,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
           {data.recall_visits.length === 0 && <Text style={styles.hint}>No recall visits yet — submit a follow-up appointment to add recall photographs.</Text>}
           {data.recall_visits.map((v) => (
             <TouchableOpacity accessibilityRole="button" key={v.id} style={[styles.visitChip, visitId === v.id && { backgroundColor: color }]} onPress={() => setVisitId(v.id)} testID={`visit-chip-${v.id}`}>
-              <Text style={[styles.visitChipText, visitId === v.id && { color: '#FFF' }]}>{v.label}{v.date ? ` · ${fmtDate(v.date)}` : ''}</Text>
+              <Text style={[styles.visitChipText, visitId === v.id && { color: THEME.colors.textInverse }]}>{v.label}{v.date ? ` · ${fmtDate(v.date)}` : ''}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
@@ -270,13 +271,13 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
       <View style={styles.actionRow}>
         {canEdit && (
           <TouchableOpacity accessibilityRole="button" style={[styles.addBtn, { backgroundColor: color }, !!uploading && { opacity: 0.6 }]} onPress={() => addPhotos()} disabled={!!uploading} testID={`add-photos-btn-${tab.key}-p${phase}`}>
-            {uploading === 'multi' ? <ActivityIndicator color="#FFF" size="small" /> : <Ionicons name="add" size={18} color="#FFF" />}
+            {uploading === 'multi' ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : <Ionicons name="add" size={18} color={THEME.colors.textInverse} />}
             <Text style={styles.addBtnText}>Add photographs</Text>
           </TouchableOpacity>
         )}
         {canEdit && (
           <TouchableOpacity accessibilityRole="button" style={styles.renameLink} onPress={() => { setRenameText(tab.name); setRenameOpen(true); }} testID={`rename-tab-${tab.key}-p${phase}`}>
-            <Ionicons name="pencil-outline" size={14} color="#1565C0" />
+            <Ionicons name="pencil-outline" size={14} color={THEME.colors.primary} />
             <Text style={styles.renameText}>Rename / reorder (only you)</Text>
           </TouchableOpacity>
         )}
@@ -286,18 +287,18 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
         {tab.entries.map((e: SectionEntry) => (
           e.type === 'photo' && e.photo ? (
             <TouchableOpacity accessibilityRole="button" key={e.photo.id} style={[styles.tile, { width: tileW }]} onPress={() => (e.photo!.mirror ? setViewerPhoto(e.photo!) : setSheetPhoto(e.photo!))} testID={`photo-tile-${e.photo.id}`}>
-              <Image source={{ uri: photoFileUrl(e.photo, procedureId, 'thumb', token, editSignature(e.photo)) }} style={[styles.tileImg, { width: tileW, height: tileW * 0.75 }, e.photo.tab === 'rad' && { backgroundColor: '#000' }]} resizeMode={e.photo.tab === 'rad' ? 'contain' : 'cover'}
+              <Image source={{ uri: photoFileUrl(e.photo, procedureId, 'thumb', token, editSignature(e.photo)) }} style={[styles.tileImg, { width: tileW, height: tileW * 0.75 }, e.photo.tab === 'rad' && { backgroundColor: THEME.colors.black }]} resizeMode={e.photo.tab === 'rad' ? 'contain' : 'cover'}
                 onError={() => setBrokenIds((s) => (s.has(e.photo!.id) ? s : new Set(s).add(e.photo!.id)))} />
               {brokenIds.has(e.photo.id) && (
                 <View style={[styles.brokenTile, { width: tileW, height: tileW * 0.75 }]} testID={`photo-tile-broken-${e.photo.id}`}>
-                  <Ionicons name="cloud-offline-outline" size={22} color="#E65100" />
+                  <Ionicons name="cloud-offline-outline" size={22} color={THEME.colors.warning} />
                   <Text style={styles.brokenText}>Image unavailable — please re-upload</Text>
                 </View>
               )}
-              {e.photo.is_key && <View style={styles.star}><Ionicons name="star" size={12} color="#FFF" /></View>}
+              {e.photo.is_key && <View style={styles.star}><Ionicons name="star" size={12} color={THEME.colors.textInverse} /></View>}
               {e.photo.mirror && <View style={styles.mirrorTag}><Text style={styles.mirrorTagText}>From phase record</Text></View>}
-              {e.photo.tab === 'eo' && !(e.photo.face_mask?.rects?.length) && <View style={[styles.mirrorTag, { backgroundColor: '#E65100' }]}><Text style={styles.mirrorTagText}>No eye mask</Text></View>}
-              <Text style={[styles.tileLabel, e.needs_label && { color: '#E65100', fontStyle: 'italic' }]} numberOfLines={2}>{e.number}. {e.needs_label ? 'Add a label' : e.label}</Text>
+              {e.photo.tab === 'eo' && !(e.photo.face_mask?.rects?.length) && <View style={[styles.mirrorTag, { backgroundColor: THEME.colors.warning }]}><Text style={styles.mirrorTagText}>No eye mask</Text></View>}
+              <Text style={[styles.tileLabel, e.needs_label && { color: THEME.colors.warning, fontStyle: 'italic' }]} numberOfLines={2}>{e.number}. {e.needs_label ? 'Add a label' : e.label}</Text>
               {!!e.photo.suggested_key && <Text style={styles.suggest}>Suggested label available</Text>}
               <Text style={styles.tileDate}>{fmtDate(e.photo.captured_at)}{e.photo.view && data.views[e.photo.view] ? ` · ${data.views[e.photo.view]}` : ''}</Text>
             </TouchableOpacity>
@@ -310,7 +311,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
                 {!!e.capture_hint && <Text style={styles.placeholderHint} numberOfLines={2}>{e.capture_hint}</Text>}
                 {canEdit && (
                   <TouchableOpacity accessibilityRole="button" style={styles.placeholderAdd} onPress={() => addPhotos({ protocol_key: e.protocol_key, label: e.label })} disabled={!!uploading} testID={`add-missing-${e.protocol_key}`}>
-                    {uploading === e.protocol_key ? <ActivityIndicator size="small" color="#0D47A1" /> : <Ionicons name="camera-outline" size={16} color="#0D47A1" />}
+                    {uploading === e.protocol_key ? <ActivityIndicator size="small" color={THEME.colors.primaryDark} /> : <Ionicons name="camera-outline" size={16} color={THEME.colors.primaryDark} />}
                     <Text style={styles.placeholderAddText}>Add photo</Text>
                   </TouchableOpacity>
                 )}
@@ -327,7 +328,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
           <View style={styles.chipWrap}>
             {tab.optional.map((o) => (
               <TouchableOpacity accessibilityRole="button" key={o.protocol_key} style={styles.optChip} onPress={() => addPhotos({ protocol_key: o.protocol_key, label: o.label })} disabled={!!uploading} testID={`optional-chip-${o.protocol_key}`}>
-                <Ionicons name="add" size={14} color="#546E7A" />
+                <Ionicons name="add" size={14} color={THEME.colors.textSecondary} />
                 <Text style={styles.optChipText}>{o.label}</Text>
               </TouchableOpacity>
             ))}
@@ -356,8 +357,8 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
             <Text style={styles.hint}>Visible only to you, on every device and case. Default: {tab.default_name}</Text>
             <TextInput accessibilityLabel="Your tab name and position" value={renameText} onChangeText={setRenameText} style={styles.input} maxLength={40} autoFocus testID="rename-tab-input" />
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, alignItems: 'center' }}>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.secondaryBtn} onPress={() => moveTab(-1)} testID="move-tab-left"><Ionicons name="arrow-back" size={16} color="#546E7A" /></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next" style={styles.secondaryBtn} onPress={() => moveTab(1)} testID="move-tab-right"><Ionicons name="arrow-forward" size={16} color="#546E7A" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.secondaryBtn} onPress={() => moveTab(-1)} testID="move-tab-left"><Ionicons name="arrow-back" size={16} color={THEME.colors.textSecondary} /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next" style={styles.secondaryBtn} onPress={() => moveTab(1)} testID="move-tab-right"><Ionicons name="arrow-forward" size={16} color={THEME.colors.textSecondary} /></TouchableOpacity>
               <Text style={[styles.hint, { flex: 1 }]}>Move this tab left / right</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
@@ -376,14 +377,14 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
         onPress={() => albumInfo.unlocked ? router.push(`/procedures/album/${procedureId}` as any) : notify('Album locked', 'The case album unlocks once Phase 4 is signed off.')}
         testID="case-album-card"
       >
-        <Ionicons name={albumInfo.unlocked ? 'albums-outline' : 'lock-closed-outline'} size={26} color={albumInfo.unlocked ? '#FFF' : '#78909C'} />
+        <Ionicons name={albumInfo.unlocked ? 'albums-outline' : 'lock-closed-outline'} size={26} color={albumInfo.unlocked ? THEME.colors.textInverse : THEME.colors.textMuted} />
         <View style={{ flex: 1 }}>
-          <Text style={[styles.albumTitle, !albumInfo.unlocked && { color: '#546E7A' }]}>Case album</Text>
-          <Text style={[styles.albumSub, !albumInfo.unlocked && { color: '#90A4AE' }]}>
+          <Text style={[styles.albumTitle, !albumInfo.unlocked && { color: THEME.colors.textSecondary }]}>Case album</Text>
+          <Text style={[styles.albumSub, !albumInfo.unlocked && { color: THEME.colors.textMuted }]}>
             {albumInfo.unlocked ? (albumInfo.count ? `${albumInfo.count} album${albumInfo.count === 1 ? '' : 's'} · open the builder` : 'Create a case album from these photographs') : 'Locked until Phase 4 is signed off'}
           </Text>
         </View>
-        <Ionicons name="chevron-forward" size={20} color={albumInfo.unlocked ? '#FFF' : '#90A4AE'} />
+        <Ionicons name="chevron-forward" size={20} color={albumInfo.unlocked ? THEME.colors.textInverse : THEME.colors.iconMuted} />
       </TouchableOpacity>
     )}
     </>
@@ -391,70 +392,70 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, marginHorizontal: 16, marginBottom: 16, borderWidth: 1, borderColor: '#E3EAF3', borderLeftWidth: 4 },
+  wrap: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, marginHorizontal: 16, marginBottom: 16, borderWidth: 1, borderColor: THEME.colors.border, borderLeftWidth: 4 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
-  headerMeta: { fontSize: 12, color: '#78909C', marginTop: 2 },
-  brokenTile: { position: 'absolute', top: 0, left: 0, borderRadius: 8, backgroundColor: '#FFF3E0', alignItems: 'center', justifyContent: 'center', padding: 8, gap: 4 },
-  brokenText: { fontSize: 12, color: '#E65100', textAlign: 'center', fontWeight: '600' },
+  headerMeta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  brokenTile: { position: 'absolute', top: 0, left: 0, borderRadius: 8, backgroundColor: THEME.colors.warningLight, alignItems: 'center', justifyContent: 'center', padding: 8, gap: 4 },
+  brokenText: { fontSize: 12, color: THEME.colors.warning, textAlign: 'center', fontWeight: '600' },
   embedded: { marginHorizontal: 0 },
   title: { fontSize: 16, fontWeight: '700' },
   phasePill: { borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
-  phasePillText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
-  missingSummary: { fontSize: 12, color: '#E65100', fontWeight: '600', marginTop: 6 },
-  consentRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F8FAFC', borderRadius: 10, padding: 10, marginTop: 10, marginBottom: 8, minHeight: 44 },
-  consentText: { flex: 1, fontSize: 12, color: '#455A64' },
-  consentEdit: { fontSize: 12, color: '#1565C0', fontWeight: '700' },
-  visitChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: '#F1F3F5', minHeight: 36, justifyContent: 'center' },
-  visitChipText: { fontSize: 12, fontWeight: '600', color: '#546E7A' },
+  phasePillText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '700' },
+  missingSummary: { fontSize: 12, color: THEME.colors.warning, fontWeight: '600', marginTop: 6 },
+  consentRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 10, padding: 10, marginTop: 10, marginBottom: 8, minHeight: 44 },
+  consentText: { flex: 1, fontSize: 12, color: THEME.colors.textBody },
+  consentEdit: { fontSize: 12, color: THEME.colors.primary, fontWeight: '700' },
+  visitChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: THEME.colors.background, minHeight: 36, justifyContent: 'center' },
+  visitChipText: { fontSize: 12, fontWeight: '600', color: THEME.colors.textSecondary },
   tabsRow: { gap: 4, paddingBottom: 2 },
   tabBtn: { paddingHorizontal: 10, paddingVertical: 8, borderBottomWidth: 3, borderBottomColor: 'transparent', minHeight: 48, justifyContent: 'center', maxWidth: 190 },
-  tabText: { fontSize: 13, fontWeight: '700', color: '#78909C' },
+  tabText: { fontSize: 13, fontWeight: '700', color: THEME.colors.textMuted },
   tabMeta: { flexDirection: 'row', gap: 6, marginTop: 2 },
-  tabCount: { fontSize: 11, color: '#90A4AE' },
-  tabMissing: { fontSize: 12, color: '#E65100', fontWeight: '700' },
-  statusLine: { fontSize: 12, color: '#607D8B', marginTop: 10 },
+  tabCount: { fontSize: 11, color: THEME.colors.textMuted },
+  tabMissing: { fontSize: 12, color: THEME.colors.warning, fontWeight: '700' },
+  statusLine: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 10 },
   actionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, marginBottom: 10, gap: 8, flexWrap: 'wrap' },
   addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, minHeight: 44 },
-  addBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
+  addBtnText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 13 },
   renameLink: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 4 },
-  renameText: { color: '#1565C0', fontSize: 12, fontWeight: '600' },
+  renameText: { color: THEME.colors.primary, fontSize: 12, fontWeight: '600' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: { borderRadius: 10, overflow: 'hidden' },
-  tileImg: { borderRadius: 10, backgroundColor: '#ECEFF1' },
-  star: { position: 'absolute', top: 6, left: 6, backgroundColor: '#F9A825', borderRadius: 10, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
-  mirrorTag: { position: 'absolute', top: 6, right: 6, backgroundColor: '#455A64', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  mirrorTagText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
-  tileLabel: { fontSize: 12, fontWeight: '700', color: '#263238', marginTop: 6 },
-  suggest: { fontSize: 12, color: '#6A1B9A', fontWeight: '600' },
-  tileDate: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
+  tileImg: { borderRadius: 10, backgroundColor: THEME.colors.surfaceMuted },
+  star: { position: 'absolute', top: 6, left: 6, backgroundColor: THEME.colors.gold, borderRadius: 10, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
+  mirrorTag: { position: 'absolute', top: 6, right: 6, backgroundColor: THEME.colors.textMuted, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  mirrorTagText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '700' },
+  tileLabel: { fontSize: 12, fontWeight: '700', color: THEME.colors.text, marginTop: 6 },
+  suggest: { fontSize: 12, color: THEME.colors.purple, fontWeight: '600' },
+  tileDate: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   placeholder: {},
-  placeholderBox: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#B0BEC5', borderRadius: 10, padding: 10, justifyContent: 'space-between', backgroundColor: '#FAFBFC', gap: 6 },
-  placeholderNum: { fontSize: 12, fontWeight: '700', color: '#546E7A' },
-  placeholderMissing: { fontSize: 12, color: '#E65100', fontWeight: '600', marginTop: 2 },
-  placeholderHint: { fontSize: 12, color: '#90A4AE', marginTop: 2 },
-  placeholderAdd: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: '#E3F2FD', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, minHeight: 36 },
-  placeholderAddText: { color: '#0D47A1', fontSize: 12, fontWeight: '700' },
-  optionalTitle: { fontSize: 12, fontWeight: '700', color: '#546E7A', marginBottom: 6 },
+  placeholderBox: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 10, justifyContent: 'space-between', backgroundColor: THEME.colors.surfaceSubtle, gap: 6 },
+  placeholderNum: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary },
+  placeholderMissing: { fontSize: 12, color: THEME.colors.warning, fontWeight: '600', marginTop: 2 },
+  placeholderHint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  placeholderAdd: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: THEME.colors.primaryLight, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, minHeight: 36 },
+  placeholderAddText: { color: THEME.colors.primaryDark, fontSize: 12, fontWeight: '700' },
+  optionalTitle: { fontSize: 12, fontWeight: '700', color: THEME.colors.textSecondary, marginBottom: 6 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  optChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 16, backgroundColor: '#F1F3F5', minHeight: 36 },
-  optChipText: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
-  optChipOn: { backgroundColor: '#455A64' },
-  optionsRow: { backgroundColor: '#F8FAFC', borderRadius: 10, padding: 10, marginBottom: 8, gap: 8 },
-  optionsText: { fontSize: 12, color: '#455A64' },
-  hint: { fontSize: 12, color: '#90A4AE', marginTop: 4 },
-  errorText: { color: '#C62828', fontSize: 12, marginTop: 8 },
-  retry: { marginTop: 8, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, backgroundColor: '#ECEFF1', borderRadius: 8, minHeight: 36 },
-  retryText: { color: '#0D47A1', fontWeight: '600', fontSize: 12 },
-  albumCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#AD1457', borderRadius: 12, padding: 14, marginHorizontal: 16, marginBottom: 16, minHeight: 64 },
-  albumCardLocked: { backgroundColor: '#F1F3F5' },
-  albumTitle: { color: '#FFF', fontSize: 15, fontWeight: '700' },
-  albumSub: { color: '#FCE4EC', fontSize: 12, marginTop: 2 },
+  optChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 16, backgroundColor: THEME.colors.background, minHeight: 36 },
+  optChipText: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '600' },
+  optChipOn: { backgroundColor: THEME.colors.textMuted },
+  optionsRow: { backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 10, padding: 10, marginBottom: 8, gap: 8 },
+  optionsText: { fontSize: 12, color: THEME.colors.textBody },
+  hint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4 },
+  errorText: { color: THEME.colors.danger, fontSize: 12, marginTop: 8 },
+  retry: { marginTop: 8, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, backgroundColor: THEME.colors.surfaceMuted, borderRadius: 8, minHeight: 36 },
+  retryText: { color: THEME.colors.primaryDark, fontWeight: '600', fontSize: 12 },
+  albumCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: THEME.colors.pink, borderRadius: 12, padding: 14, marginHorizontal: 16, marginBottom: 16, minHeight: 64 },
+  albumCardLocked: { backgroundColor: THEME.colors.background },
+  albumTitle: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
+  albumSub: { color: THEME.colors.pinkBorder, fontSize: 12, marginTop: 2 },
   centerBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  renameBox: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, width: '100%', maxWidth: 420 },
-  renameTitle: { fontSize: 16, fontWeight: '700', color: '#263238', marginBottom: 4 },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#263238', minHeight: 44, marginTop: 10 },
-  primaryBtn: { backgroundColor: '#0D47A1', borderRadius: 10, paddingVertical: 12, alignItems: 'center', minHeight: 44, justifyContent: 'center' },
-  primaryText: { color: '#FFF', fontWeight: '700' },
-  secondaryBtn: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14, alignItems: 'center', minHeight: 44, justifyContent: 'center' },
-  secondaryText: { color: '#546E7A', fontWeight: '600' },
+  renameBox: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 16, width: '100%', maxWidth: 420 },
+  renameTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.text, marginBottom: 4 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: THEME.colors.text, minHeight: 44, marginTop: 10 },
+  primaryBtn: { backgroundColor: THEME.colors.primaryDark, borderRadius: 10, paddingVertical: 12, alignItems: 'center', minHeight: 44, justifyContent: 'center' },
+  primaryText: { color: THEME.colors.textInverse, fontWeight: '700' },
+  secondaryBtn: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14, alignItems: 'center', minHeight: 44, justifyContent: 'center' },
+  secondaryText: { color: THEME.colors.textSecondary, fontWeight: '600' },
 });

@@ -5,6 +5,7 @@
  *
  * Flow:  /onboarding  →  /help-workflow  →  /(tabs)/dashboard
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
@@ -89,12 +90,12 @@ export default function OnboardingScreen() {
           onPress={goBack}
           testID="onboarding-back-btn"
         >
-          <Ionicons name="chevron-back" size={18} color="#546E7A" />
+          <Ionicons name="chevron-back" size={18} color={THEME.colors.textSecondary} />
           <Text style={styles.secondaryText}>Back</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" style={styles.primary} onPress={goNext} testID="onboarding-next-btn">
           <Text style={styles.primaryText}>{isLast ? 'See the full workflow' : 'Next'}</Text>
-          <Ionicons name="chevron-forward" size={18} color="#FFF" />
+          <Ionicons name="chevron-forward" size={18} color={THEME.colors.textInverse} />
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -127,10 +128,10 @@ function SlideWelcome({ fullName, hero }: { fullName: string; hero: ReturnType<t
   return (
     <View style={styles.welcomeWrap}>
       <View style={styles.heroLogo}>
-        <MaterialCommunityIcons name="tooth" size={56} color="#FFF" />
+        <MaterialCommunityIcons name="tooth" size={56} color={THEME.colors.textInverse} />
       </View>
       <View style={styles.roleChip}>
-        <Ionicons name="ribbon" size={11} color="#0D47A1" />
+        <Ionicons name="ribbon" size={11} color={THEME.colors.primaryDark} />
         <Text style={styles.roleChipText}>{hero.chipLabel}</Text>
       </View>
       <Text style={styles.welcomeH1}>
@@ -150,7 +151,7 @@ function SlidePhases({ footer }: { footer: string }) {
       <Text style={styles.body}>Every implant case follows the same path.</Text>
       <AnimatedTimeline />
       <View style={styles.footerNote}>
-        <Ionicons name="person-circle-outline" size={14} color="#1565C0" />
+        <Ionicons name="person-circle-outline" size={14} color={THEME.colors.primary} />
         <Text style={styles.footerNoteText}>{footer}</Text>
       </View>
     </View>
@@ -184,7 +185,7 @@ function SlideDatabase() {
         <FeatureCard
           icon="cube-outline"
           title="Implant Database"
-          tint="#1565C0"
+          tint={THEME.colors.primary}
           testID="slide-feature-database"
           bullets={[
             '50+ Implant systems indexed and mapped',
@@ -196,7 +197,7 @@ function SlideDatabase() {
         <FeatureCard
           icon="bulb-outline"
           title="Smart Selection"
-          tint="#2E7D32"
+          tint={THEME.colors.success}
           testID="slide-feature-selection"
           bullets={[
             '"Suggest Me" recommends a system from your case',
@@ -239,7 +240,7 @@ function SlideForumChatRecap({ recap, chipLabel }: { recap: string[]; chipLabel:
         <FeatureCard
           icon="chatbubbles-outline"
           title="Discussion Forum"
-          tint="#8E24AA"
+          tint={THEME.colors.purple}
           bullets={[
             'Post anonymised cases for peer input',
             'Threaded replies and case-specific tags',
@@ -249,7 +250,7 @@ function SlideForumChatRecap({ recap, chipLabel }: { recap: string[]; chipLabel:
         <FeatureCard
           icon="people-circle-outline"
           title="Group Chat"
-          tint="#00838F"
+          tint={THEME.colors.teal}
           bullets={[
             'Direct chats and group conversations',
             'Share images, PDFs, and case links',
@@ -259,7 +260,7 @@ function SlideForumChatRecap({ recap, chipLabel }: { recap: string[]; chipLabel:
       </View>
       <View style={styles.recapWrap}>
         <View style={[styles.roleChip, { marginBottom: 8 }]}>
-          <Ionicons name="ribbon" size={11} color="#0D47A1" />
+          <Ionicons name="ribbon" size={11} color={THEME.colors.primaryDark} />
           <Text style={styles.roleChipText}>Your routine, {chipLabel}</Text>
         </View>
         {recap.map((line, i) => <RecapItem key={i} text={line} />)}
@@ -271,7 +272,7 @@ function SlideForumChatRecap({ recap, chipLabel }: { recap: string[]; chipLabel:
 function SubItem({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: string }) {
   return (
     <View style={styles.subItem}>
-      <Ionicons name={icon} size={14} color="#546E7A" />
+      <Ionicons name={icon} size={14} color={THEME.colors.textSecondary} />
       <Text style={styles.subItemText}>{text}</Text>
     </View>
   );
@@ -287,20 +288,20 @@ function RecapItem({ text }: { text: string }) {
   const a = useAnimatedStyle(() => ({ opacity: opacity.value, transform: [{ translateY: tx.value }] }));
   return (
     <Animated.View style={[styles.recapRow, a]}>
-      <Ionicons name="checkmark-circle" size={16} color="#2E7D32" />
+      <Ionicons name="checkmark-circle" size={16} color={THEME.colors.success} />
       <Text style={styles.recapText}>{text}</Text>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F5F7FA' },
+  safe: { flex: 1, backgroundColor: THEME.colors.background },
   topBar: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 20, paddingVertical: 12,
   },
-  step: { fontSize: 13, color: '#78909C', fontWeight: '700' },
-  skip: { fontSize: 14, color: '#1565C0', fontWeight: '700' },
+  step: { fontSize: 13, color: THEME.colors.textMuted, fontWeight: '700' },
+  skip: { fontSize: 14, color: THEME.colors.primary, fontWeight: '700' },
   slide: { flex: 1 },
   scroll: { paddingHorizontal: 24, paddingBottom: 16, alignItems: 'center', flexGrow: 1, justifyContent: 'center' },
   center: { width: '100%', maxWidth: 600, alignItems: 'center' },
@@ -309,7 +310,7 @@ const styles = StyleSheet.create({
   welcomeWrap: { alignItems: 'center', paddingTop: 14 },
   heroLogo: {
     width: 110, height: 110, borderRadius: 28,
-    backgroundColor: '#0D47A1',
+    backgroundColor: THEME.colors.primaryDark,
     alignItems: 'center', justifyContent: 'center',
     boxShadow: '0px 18px 36px rgba(13, 71, 161, 0.30)',
     marginBottom: 22,
@@ -317,53 +318,53 @@ const styles = StyleSheet.create({
   roleChip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingVertical: 5, paddingHorizontal: 12,
-    backgroundColor: '#E3F2FD', borderRadius: 999,
+    backgroundColor: THEME.colors.primaryLight, borderRadius: 999,
     marginBottom: 18,
   },
-  roleChipText: { fontSize: 11, fontWeight: '800', color: '#0D47A1', letterSpacing: 0.4 },
-  welcomeH1: { fontSize: 28, fontWeight: '800', color: '#0D47A1', letterSpacing: -0.4, marginBottom: 12, textAlign: 'center' },
-  welcomeBody: { fontSize: 15, color: '#37474F', lineHeight: 22, textAlign: 'center', maxWidth: 460, marginBottom: 14 },
-  welcomeHint: { fontSize: 12, color: '#78909C', textAlign: 'center' },
+  roleChipText: { fontSize: 11, fontWeight: '800', color: THEME.colors.primaryDark, letterSpacing: 0.4 },
+  welcomeH1: { fontSize: 28, fontWeight: '800', color: THEME.colors.primaryDark, letterSpacing: -0.4, marginBottom: 12, textAlign: 'center' },
+  welcomeBody: { fontSize: 15, color: THEME.colors.textBody, lineHeight: 22, textAlign: 'center', maxWidth: 460, marginBottom: 14 },
+  welcomeHint: { fontSize: 12, color: THEME.colors.textMuted, textAlign: 'center' },
 
   // Generic
-  h1: { fontSize: 22, fontWeight: '800', color: '#0D47A1', marginTop: 6, textAlign: 'center', letterSpacing: -0.3 },
-  body: { fontSize: 14, color: '#455A64', lineHeight: 20, textAlign: 'center', marginTop: 8, marginBottom: 18, maxWidth: 480 },
+  h1: { fontSize: 22, fontWeight: '800', color: THEME.colors.primaryDark, marginTop: 6, textAlign: 'center', letterSpacing: -0.3 },
+  body: { fontSize: 14, color: THEME.colors.textBody, lineHeight: 20, textAlign: 'center', marginTop: 8, marginBottom: 18, maxWidth: 480 },
 
   footerNote: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8,
-    backgroundColor: '#E3F2FD', paddingHorizontal: 14, paddingVertical: 10,
+    backgroundColor: THEME.colors.primaryLight, paddingHorizontal: 14, paddingVertical: 10,
     borderRadius: 14, marginTop: 18, alignSelf: 'stretch', maxWidth: 480,
   },
   footerNoteText: {
-    flex: 1, flexShrink: 1, fontSize: 12, color: '#0D47A1',
+    flex: 1, flexShrink: 1, fontSize: 12, color: THEME.colors.primaryDark,
     fontWeight: '600', lineHeight: 17,
   },
 
   subList: { width: '100%', maxWidth: 480, marginTop: 14, gap: 8 },
   subItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
-  subItemText: { fontSize: 13, color: '#455A64', flex: 1 },
+  subItemText: { fontSize: 13, color: THEME.colors.textBody, flex: 1 },
 
   twoCol: { flexDirection: 'row', gap: 12, width: '100%', maxWidth: 540, marginTop: 6 },
 
   recapWrap: {
     width: '100%', maxWidth: 480, marginTop: 22,
-    backgroundColor: '#FFF', borderRadius: 16, padding: 16,
-    borderWidth: 1, borderColor: '#ECEFF1',
+    backgroundColor: THEME.colors.surface, borderRadius: 16, padding: 16,
+    borderWidth: 1, borderColor: THEME.colors.borderLight,
   },
   recapRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
-  recapText: { fontSize: 13, color: '#263238', flex: 1, lineHeight: 18 },
+  recapText: { fontSize: 13, color: THEME.colors.text, flex: 1, lineHeight: 18 },
 
   // Footer
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingVertical: 14 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#CFD8DC' },
-  dotActive: { backgroundColor: '#1565C0', width: 22 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: THEME.colors.borderStrong },
+  dotActive: { backgroundColor: THEME.colors.primary, width: 22 },
   actions: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   secondary: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 12, paddingHorizontal: 18 },
-  secondaryText: { fontSize: 14, color: '#546E7A', fontWeight: '600' },
+  secondaryText: { fontSize: 14, color: THEME.colors.textSecondary, fontWeight: '600' },
   invisible: { opacity: 0 },
   primary: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: '#1565C0', paddingVertical: 14, borderRadius: 12,
+    backgroundColor: THEME.colors.primary, paddingVertical: 14, borderRadius: 12,
   },
-  primaryText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  primaryText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700' },
 });

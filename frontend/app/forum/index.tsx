@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, RefreshControl, TextInput, Alert } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -100,7 +101,7 @@ export default function ForumListScreen() {
   if (isNurse) {
     return (
       <SafeAreaView style={s.empty}>
-        <Ionicons name="lock-closed" size={48} color="#B0BEC5" />
+        <Ionicons name="lock-closed" size={48} color={THEME.colors.iconMuted} />
         <Text style={s.emptyText}>Discussion Forum is not available for nurses.</Text>
         <TouchableOpacity accessibilityRole="button" style={s.backBtn} onPress={() => router.replace('/dashboard')}>
           <Text style={s.backTxt}>Back to Dashboard</Text>
@@ -111,8 +112,8 @@ export default function ForumListScreen() {
 
   const renderCard = ({ item }: { item: Thread }) => {
     const caseStage = STATUS_LABELS[item.case_status || ''] || item.case_status || 'In Progress';
-    const statusBadge = item.status === 'closed' ? { bg: '#FFF3E0', fg: '#E65100', icon: 'lock-closed' as const, label: 'Closed' }
-      : item.status === 'removed' ? { bg: '#FFEBEE', fg: '#B71C1C', icon: 'trash' as const, label: 'Removed' }
+    const statusBadge = item.status === 'closed' ? { bg: THEME.colors.warningLight, fg: THEME.colors.warning, icon: 'lock-closed' as const, label: 'Closed' }
+      : item.status === 'removed' ? { bg: THEME.colors.dangerLight, fg: THEME.colors.dangerDark, icon: 'trash' as const, label: 'Removed' }
       : null;
     return (
       <TouchableOpacity accessibilityRole="button"
@@ -139,16 +140,16 @@ export default function ForumListScreen() {
         </View>
         <View style={s.stageRow}>
           <View style={s.stageBadge}>
-            <Ionicons name="git-branch" size={11} color="#1565C0" />
+            <Ionicons name="git-branch" size={11} color={THEME.colors.primary} />
             <Text style={s.stageTxt}>{caseStage}</Text>
           </View>
           {item.anonymous && (
-            <View style={[s.stageBadge, { backgroundColor: '#ECEFF1' }]}>
-              <Ionicons name="eye-off" size={11} color="#546E7A" />
-              <Text style={[s.stageTxt, { color: '#546E7A' }]}>Anonymous</Text>
+            <View style={[s.stageBadge, { backgroundColor: THEME.colors.surfaceMuted }]}>
+              <Ionicons name="eye-off" size={11} color={THEME.colors.textSecondary} />
+              <Text style={[s.stageTxt, { color: THEME.colors.textSecondary }]}>Anonymous</Text>
             </View>
           )}
-          {item.bookmarked && <Ionicons name="bookmark" size={14} color="#F9A825" />}
+          {item.bookmarked && <Ionicons name="bookmark" size={14} color={THEME.colors.gold} />}
         </View>
         {(item.tags || []).length > 0 && (
           <View style={s.tagsRow}>
@@ -159,7 +160,7 @@ export default function ForumListScreen() {
         )}
         <View style={s.footerRow}>
           <View style={s.footerItem}>
-            <Ionicons name="chatbubble-outline" size={13} color="#78909C" />
+            <Ionicons name="chatbubble-outline" size={13} color={THEME.colors.textMuted} />
             <Text style={s.footerTxt}>{item.reply_count} {item.reply_count === 1 ? 'reply' : 'replies'}</Text>
           </View>
           <Text style={s.footerTxt}>{fmtRel(item.last_activity_at)}</Text>
@@ -177,11 +178,11 @@ export default function ForumListScreen() {
         <View style={s.segmentWrap}>
           <View style={s.segment}>
             <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: true, disabled: true }} style={[s.segmentBtn, s.segmentBtnActive]} disabled testID="segment-forum" accessibilityLabel="Forum" /* @ts-ignore */ data-testid="segment-forum">
-              <Ionicons name="chatbubbles" size={14} color="#FFF" />
+              <Ionicons name="chatbubbles" size={14} color={THEME.colors.textInverse} />
               <Text style={s.segmentTxtActive}>Forum</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={s.segmentBtn} onPress={() => router.push('/forum/chat' as any)} testID="segment-chat" accessibilityLabel="Chat" /* @ts-ignore */ data-testid="segment-chat">
-              <Ionicons name="chatbox-ellipses-outline" size={14} color="#1565C0" />
+              <Ionicons name="chatbox-ellipses-outline" size={14} color={THEME.colors.primary} />
               <Text style={s.segmentTxt}>Chat</Text>
             </TouchableOpacity>
           </View>
@@ -191,7 +192,7 @@ export default function ForumListScreen() {
       </View>
 
       <View style={s.searchBar}>
-        <Ionicons name="search" size={18} color="#90A4AE" />
+        <Ionicons name="search" size={18} color={THEME.colors.iconMuted} />
         <TextInput accessibilityLabel="Search patient, student, procedure"
           style={s.searchInput}
           placeholder="Search patient, student, procedure..."
@@ -203,7 +204,7 @@ export default function ForumListScreen() {
         />
         {!!query && (
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => { setQuery(''); }}>
-            <Ionicons name="close-circle" size={18} color="#90A4AE" />
+            <Ionicons name="close-circle" size={18} color={THEME.colors.iconMuted} />
           </TouchableOpacity>
         )}
       </View>
@@ -254,7 +255,7 @@ export default function ForumListScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F5F7FA' },
+  screen: { flex: 1, backgroundColor: THEME.colors.background },
   // Single header row containing the floating BackButton + segmented Forum/
   // Chat pill on the same line — keeps the screen-top compact and aligned.
   topRow: {
@@ -269,48 +270,48 @@ const s = StyleSheet.create({
   segmentWrap: { flex: 1, alignItems: 'center' },
   // Legacy styles retained for any indirect references; not rendered now.
   backBtnWrap: { paddingHorizontal: 12, paddingTop: 6, paddingBottom: 0, alignItems: 'flex-start' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#37474F' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: THEME.colors.textBody },
   segmentRow: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 6, alignItems: 'center' },
-  segment: { flexDirection: 'row', backgroundColor: '#ECEFF1', borderRadius: 22, padding: 3, gap: 2 },
+  segment: { flexDirection: 'row', backgroundColor: THEME.colors.surfaceMuted, borderRadius: 22, padding: 3, gap: 2 },
   segmentBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 22, paddingVertical: 7, borderRadius: 18 },
-  segmentBtnActive: { backgroundColor: '#1565C0' },
-  segmentTxt: { fontSize: 13, fontWeight: '700', color: '#1565C0' },
-  segmentTxtActive: { fontSize: 13, fontWeight: '700', color: '#FFF' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: 12, backgroundColor: '#FFF', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E0E0E0' },
-  searchInput: { flex: 1, fontSize: 14, color: '#37474F', outlineWidth: 0 as any },
+  segmentBtnActive: { backgroundColor: THEME.colors.primary },
+  segmentTxt: { fontSize: 13, fontWeight: '700', color: THEME.colors.primary },
+  segmentTxtActive: { fontSize: 13, fontWeight: '700', color: THEME.colors.textInverse },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: 12, backgroundColor: THEME.colors.surface, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.border },
+  searchInput: { flex: 1, fontSize: 14, color: THEME.colors.textBody, outlineWidth: 0 as any },
   filters: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, marginBottom: 8, flexWrap: 'wrap' },
-  filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FFF' },
-  filterChipActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  filterChipTxt: { fontSize: 12, color: '#546E7A', fontWeight: '600' },
-  filterChipTxtActive: { color: '#FFF' },
+  filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface },
+  filterChipActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  filterChipTxt: { fontSize: 12, color: THEME.colors.textSecondary, fontWeight: '600' },
+  filterChipTxtActive: { color: THEME.colors.textInverse },
   tagsFilter: { flexDirection: 'row', gap: 6, paddingHorizontal: 12, marginBottom: 8, flexWrap: 'wrap' },
-  tagFilter: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: '#ECEFF1' },
-  tagFilterActive: { backgroundColor: '#B3E5FC' },
-  tagFilterTxt: { fontSize: 11, color: '#78909C' },
-  tagFilterTxtActive: { color: '#01579B', fontWeight: '700' },
-  card: { backgroundColor: '#FFF', borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: '#ECEFF1' },
+  tagFilter: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: THEME.colors.surfaceMuted },
+  tagFilterActive: { backgroundColor: THEME.colors.primaryBorder },
+  tagFilterTxt: { fontSize: 11, color: THEME.colors.textMuted },
+  tagFilterTxtActive: { color: THEME.colors.primaryDark, fontWeight: '700' },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: THEME.colors.borderLight },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 },
-  patient: { flex: 1, fontSize: 16, fontWeight: '700', color: '#37474F' },
+  patient: { flex: 1, fontSize: 16, fontWeight: '700', color: THEME.colors.textBody },
   statusBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
   statusBadgeTxt: { fontSize: 11, fontWeight: '700' },
-  procType: { fontSize: 13, color: '#1565C0', fontWeight: '600', marginBottom: 6 },
+  procType: { fontSize: 13, color: THEME.colors.primary, fontWeight: '600', marginBottom: 6 },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 },
-  meta: { fontSize: 12, color: '#78909C' },
-  metaVal: { color: '#37474F', fontWeight: '600' },
+  meta: { fontSize: 12, color: THEME.colors.textMuted },
+  metaVal: { color: THEME.colors.textBody, fontWeight: '600' },
   stageRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6, flexWrap: 'wrap' },
-  stageBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#E3F2FD', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
-  stageTxt: { fontSize: 11, color: '#1565C0', fontWeight: '600' },
+  stageBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: THEME.colors.primaryLight, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
+  stageTxt: { fontSize: 11, color: THEME.colors.primary, fontWeight: '600' },
   tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginBottom: 6 },
-  tag: { backgroundColor: '#F5F5F5', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 },
-  tagTxt: { fontSize: 11, color: '#78909C' },
-  footerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 6, borderTopWidth: 1, borderTopColor: '#F5F5F5' },
+  tag: { backgroundColor: THEME.colors.background, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 },
+  tagTxt: { fontSize: 11, color: THEME.colors.textMuted },
+  footerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 6, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
   footerItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  footerTxt: { fontSize: 12, color: '#90A4AE' },
+  footerTxt: { fontSize: 12, color: THEME.colors.textMuted },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40 },
-  emptyText: { fontSize: 15, color: '#546E7A', marginTop: 12, fontWeight: '600', textAlign: 'center' },
-  emptySub: { fontSize: 13, color: '#90A4AE', marginTop: 6, textAlign: 'center' },
-  errorTxt: { fontSize: 14, color: '#C62828', marginTop: 10, textAlign: 'center' },
-  backBtn: { marginTop: 16, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8, backgroundColor: '#1565C0' },
-  backTxt: { fontSize: 14, fontWeight: '600', color: '#FFF' },
+  emptyText: { fontSize: 15, color: THEME.colors.textSecondary, marginTop: 12, fontWeight: '600', textAlign: 'center' },
+  emptySub: { fontSize: 13, color: THEME.colors.textMuted, marginTop: 6, textAlign: 'center' },
+  errorTxt: { fontSize: 14, color: THEME.colors.danger, marginTop: 10, textAlign: 'center' },
+  backBtn: { marginTop: 16, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8, backgroundColor: THEME.colors.primary },
+  backTxt: { fontSize: 14, fontWeight: '600', color: THEME.colors.textInverse },
 });

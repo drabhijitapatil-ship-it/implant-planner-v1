@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TextInput, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -48,7 +49,7 @@ export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: 
   return (
     <View style={styles.wrap} testID="delayed-temporary-section">
       <View style={styles.head}>
-        <Ionicons name="time-outline" size={20} color="#4527A0" />
+        <Ionicons name="time-outline" size={20} color={THEME.colors.purple} />
         <Text style={styles.title}>Delayed Temporary Prosthesis</Text>
         {data.can_edit && data.open && !form && data.implants.length > 0 && <TouchableOpacity accessibilityRole="button" onPress={() => setForm({ type: '', fdis: data.implants.map((i: any) => i.fdi), date: new Date().toISOString().slice(0, 10) })} testID="dt-add"><Text style={styles.linkText}>{data.items.length ? 'Add another' : 'Add'}</Text></TouchableOpacity>}
       </View>
@@ -88,7 +89,7 @@ export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: 
               </View>
             </View>)}
           {data.can_edit && data.open && !form && <TouchableOpacity accessibilityRole="button" onPress={() => setForm({ id: d.id, approved: d.status === 'approved', ...(String(d.temporary_type).startsWith('Other: ') ? { type: 'Other', other: String(d.temporary_type).slice(7) } : { type: d.temporary_type }), fdis: d.implant_fdis, date: d.delivered_on })} testID={`dt-edit-${d.id}`}><Text style={styles.linkText}>{d.status === 'returned' ? 'Correct and resubmit' : 'Edit entry'}</Text></TouchableOpacity>}
-          {data.can_edit && data.open && d.status !== 'approved' && <TouchableOpacity accessibilityRole="button" onPress={() => remove(d.id)} testID={`dt-delete-${d.id}`}><Text style={[styles.linkText, { color: '#C62828' }]}>Delete entry</Text></TouchableOpacity>}
+          {data.can_edit && data.open && d.status !== 'approved' && <TouchableOpacity accessibilityRole="button" onPress={() => remove(d.id)} testID={`dt-delete-${d.id}`}><Text style={[styles.linkText, { color: THEME.colors.danger }]}>Delete entry</Text></TouchableOpacity>}
         </View>))}
     </View>
   );

@@ -7,6 +7,7 @@
  * Copy is role-aware: when every unseen entry is targeted at the user's role,
  * the badge reads "What's new for {RolePlural} N ›" instead of generic copy.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { Text, StyleSheet, Pressable } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -80,11 +81,11 @@ export default function WhatsNewBadge() {
         accessibilityRole="button"
         accessibilityLabel={`What's new${labelSuffix} — ${count} unread update${count === 1 ? '' : 's'}`}
       >
-        <Ionicons name="sparkles" size={12} color="#0D47A1" />
+        <Ionicons name="sparkles" size={12} color={THEME.colors.primaryDark} />
         <Text style={styles.pillText}>
           What's new{labelSuffix} <Text style={styles.pillCount}>{count}</Text>
         </Text>
-        <Ionicons name="chevron-forward" size={12} color="#1565C0" />
+        <Ionicons name="chevron-forward" size={12} color={THEME.colors.primary} />
       </Pressable>
     </Animated.View>
   );
@@ -99,16 +100,16 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingVertical: 5,
     paddingHorizontal: 10,
-    backgroundColor: '#E3F2FD',
+    backgroundColor: THEME.colors.primaryLight,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#BBDEFB',
+    borderColor: THEME.colors.primaryBorder,
   },
-  pillPressed: { backgroundColor: '#BBDEFB' },
-  pillText: { fontSize: 11, fontWeight: '700', color: '#0D47A1', letterSpacing: 0.3 },
+  pillPressed: { backgroundColor: THEME.colors.primaryBorder },
+  pillText: { fontSize: 11, fontWeight: '700', color: THEME.colors.primaryDark, letterSpacing: 0.3 },
   pillCount: {
-    fontSize: 11, fontWeight: '900', color: '#FFF',
-    backgroundColor: '#1565C0',
+    fontSize: 11, fontWeight: '900', color: THEME.colors.textInverse,
+    backgroundColor: THEME.colors.primary,
     paddingHorizontal: 6, paddingVertical: 1, borderRadius: 8,
     overflow: 'hidden',
   },

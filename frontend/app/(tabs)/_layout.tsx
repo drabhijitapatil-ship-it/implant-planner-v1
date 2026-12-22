@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Tabs, useRouter, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -137,24 +138,24 @@ function DrawerMenu({
   const allItems: TileItem[] = [
     {
       key: 'profile', icon: 'person-circle' as const, label: 'My Profile', route: '/profile',
-      bg: '#E0F7FA', chip: '#B2EBF2', iconColor: '#00838F',
+      bg: THEME.colors.tealLight, chip: THEME.colors.tealBorder, iconColor: THEME.colors.teal,
     },
     ...(isOrgAdmin
       ? [{
           key: 'departments', icon: 'business-outline' as const, label: 'Departments and Units', route: '/admin/departments',
-          bg: '#E3F2FD', chip: '#BBDEFB', iconColor: '#1565C0',
+          bg: THEME.colors.primaryLight, chip: THEME.colors.primaryBorder, iconColor: THEME.colors.primary,
         }]
       : []),
     ...(isSuperAdmin
       ? [{
           key: 'organizations', icon: 'business' as const, label: 'Organizations', route: '/admin/organizations',
-          bg: '#EDE7F6', chip: '#D1C4E9', iconColor: '#4527A0',
+          bg: THEME.colors.purpleLight, chip: THEME.colors.purpleBorder, iconColor: THEME.colors.purple,
         }]
       : []),
     ...(isAdmin
       ? [{
           key: 'users', icon: 'people' as const, label: 'Users', route: '/user-management',
-          bg: '#E3F2FD', chip: '#BBDEFB', iconColor: '#1565C0',
+          bg: THEME.colors.primaryLight, chip: THEME.colors.primaryBorder, iconColor: THEME.colors.primary,
         }]
       : []),
     // Referrals only make sense with 2+ departments to refer between —
@@ -166,7 +167,7 @@ function DrawerMenu({
     ...((isAdmin || userRole === 'supervisor') && hasMultipleDepartments
       ? [{
           key: 'referrals', icon: 'git-branch' as const, label: 'Referrals', route: '/referrals',
-          bg: '#F3E5F5', chip: '#E1BEE7', iconColor: '#6A1B9A',
+          bg: THEME.colors.purpleLight, chip: THEME.colors.purpleBorder, iconColor: THEME.colors.purple,
         }]
       : []),
     // iter-149: Implant Database tile — visible to ALL roles (read-only for
@@ -175,12 +176,12 @@ function DrawerMenu({
     // palette per user choice — distinct from the peach What's-New tile.
     {
       key: 'implant-database', icon: 'library' as const, label: 'Implant Database', route: '/admin/implant-catalog',
-      bg: '#FFF8E1', chip: '#FFE082', iconColor: '#E65100',
+      bg: THEME.colors.goldLight, chip: THEME.colors.goldBorder, iconColor: THEME.colors.warning,
     },
     ...(forumAllowed
       ? [{
           key: 'forum', icon: 'chatbubbles' as const, label: 'Forum', route: '/forum',
-          bg: '#E1F5FE', chip: '#B3E5FC', iconColor: '#0277BD', badge: hasUnreadForum,
+          bg: THEME.colors.primaryLight, chip: THEME.colors.primaryBorder, iconColor: THEME.colors.primary, badge: hasUnreadForum,
         }]
       : []),
     // 4th tile for Supervisors & Students — balances the 4-up grid (admins
@@ -190,7 +191,7 @@ function DrawerMenu({
     ...(!isAdmin && !isNurse
       ? [{
           key: 'whatsnew', icon: 'sparkles' as const, label: "What's New", route: '/whatsnew?mode=history',
-          bg: '#FFF3E0', chip: '#FFE0B2', iconColor: '#EF6C00', badge: hasUnseenWhatsNew,
+          bg: THEME.colors.warningLight, chip: THEME.colors.warningBorder, iconColor: THEME.colors.warning, badge: hasUnseenWhatsNew,
         }]
       : []),
     // iter-363: Procedure Analytics tile — visible to all clinical roles
@@ -199,14 +200,14 @@ function DrawerMenu({
     ...(!isNurse
       ? [{
           key: 'procedure-analytics', icon: 'stats-chart' as const, label: 'Analytics', route: '/analytics/procedure-overview',
-          bg: '#E8F5E9', chip: '#C8E6C9', iconColor: '#2E7D32',
+          bg: THEME.colors.successLight, chip: THEME.colors.successBorder, iconColor: THEME.colors.success,
         }]
       : []),
     // Implanr Tutor — students, supervisors, In-Charge and administrators in college accounts.
     ...(tutorAllowed
       ? [{
           key: 'tutor', icon: 'school' as const, label: 'Implanr Tutor', route: '/tutor',
-          bg: '#E0F2F1', chip: '#B2DFDB', iconColor: '#00796B',
+          bg: THEME.colors.tealLight, chip: THEME.colors.tealBorder, iconColor: THEME.colors.teal,
         }]
       : []),
     // Research Module tile — all clinical roles except nurse; sits before Archived.
@@ -214,18 +215,18 @@ function DrawerMenu({
       ? []
       : [{
           key: 'research', icon: 'flask' as const, label: 'Research', route: '/research',
-          bg: '#F3E5F5', chip: '#E1BEE7', iconColor: '#6A1B9A',
+          bg: THEME.colors.purpleLight, chip: THEME.colors.purpleBorder, iconColor: THEME.colors.purple,
         }]),
     ...(isNurse
       ? []
       : [{
           key: 'archived', icon: 'archive' as const, label: 'Archived', route: '/archived',
-          bg: '#E8EAF6', chip: '#C5CAE9', iconColor: '#3949AB',
+          bg: THEME.colors.primaryLight, chip: THEME.colors.primaryBorder, iconColor: THEME.colors.primary,
         }]),
     // Report an Issue — every role.
     {
       key: 'report-issue', icon: 'bug' as const, label: 'Report an Issue', route: '/report-issue',
-      bg: '#FFEBEE', chip: '#FFCDD2', iconColor: '#C62828',
+      bg: THEME.colors.dangerLight, chip: THEME.colors.dangerBorder, iconColor: THEME.colors.danger,
     },
   ];
 
@@ -258,7 +259,7 @@ function DrawerMenu({
                 <Image source={{ uri: profilePhoto }} style={t.avatarImage} />
               ) : (
                 <View style={t.avatar}>
-                  <Ionicons name="person" size={22} color="#FFF" />
+                  <Ionicons name="person" size={22} color={THEME.colors.textInverse} />
                 </View>
               )}
               <View style={{ marginLeft: 10, flexShrink: 1 }}>
@@ -274,7 +275,7 @@ function DrawerMenu({
               // @ts-ignore
               data-testid="tile-menu-close"
             >
-              <Ionicons name="close" size={22} color="#546E7A" />
+              <Ionicons name="close" size={22} color={THEME.colors.textSecondary} />
             </TouchableOpacity>
           </Animated.View>
 
@@ -334,7 +335,7 @@ function DrawerMenu({
               // @ts-ignore
               data-testid="tile-menu-logout"
             >
-              <Ionicons name="log-out-outline" size={18} color="#C62828" />
+              <Ionicons name="log-out-outline" size={18} color={THEME.colors.danger} />
               <Text style={t.logoutTxt}>Logout</Text>
             </TouchableOpacity>
           </Animated.View>
@@ -351,12 +352,12 @@ const staticStyles = StyleSheet.create({
   },
   sheet: {
     maxHeight: '100%',
-    backgroundColor: '#FAFCFF',
+    backgroundColor: THEME.colors.surfaceSubtle,
     paddingHorizontal: 18,
     paddingBottom: 20,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.18,
     shadowRadius: 18,
@@ -376,23 +377,23 @@ const staticStyles = StyleSheet.create({
   },
   avatar: {
     width: 44, height: 44, borderRadius: 22,
-    backgroundColor: '#1E88E5',
+    backgroundColor: THEME.colors.primary,
     alignItems: 'center', justifyContent: 'center',
   },
   avatarImage: {
     width: 44, height: 44, borderRadius: 22,
-    borderWidth: 2, borderColor: '#1E88E5',
+    borderWidth: 2, borderColor: THEME.colors.primary,
   },
-  userName: { fontSize: 15, fontWeight: '700', color: '#1A2332' },
-  userRole: { fontSize: 12, color: '#78909C', marginTop: 2, textTransform: 'capitalize' },
+  userName: { fontSize: 15, fontWeight: '700', color: THEME.colors.text },
+  userRole: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2, textTransform: 'capitalize' },
   closeBtn: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: '#F0F4F8',
+    backgroundColor: THEME.colors.background,
     alignItems: 'center', justifyContent: 'center',
   },
   divider: {
     height: 1,
-    backgroundColor: '#ECEFF1',
+    backgroundColor: THEME.colors.surfaceMuted,
     marginVertical: 14,
   },
   grid: {
@@ -420,13 +421,13 @@ const staticStyles = StyleSheet.create({
     position: 'absolute',
     top: 4, right: 4,
     width: 9, height: 9, borderRadius: 5,
-    backgroundColor: '#E53935',
-    borderWidth: 1.5, borderColor: '#FFF',
+    backgroundColor: THEME.colors.danger,
+    borderWidth: 1.5, borderColor: THEME.colors.surface,
   },
   tileLabel: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#1A2332',
+    color: THEME.colors.text,
     letterSpacing: 0.2,
   },
   logoutWrap: {
@@ -437,17 +438,17 @@ const staticStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FDECEA',
+    backgroundColor: THEME.colors.dangerLight,
     paddingHorizontal: 22,
     paddingVertical: 11,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#F8C9C2',
+    borderColor: THEME.colors.dangerBorder,
   },
   logoutTxt: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#C62828',
+    color: THEME.colors.danger,
     letterSpacing: 0.3,
   },
 });
@@ -456,17 +457,17 @@ const t = staticStyles;
 
 const d = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', flexDirection: 'row' },
-  drawer: { width: '75%', maxWidth: 300, backgroundColor: '#FFF', paddingHorizontal: 20, paddingBottom: 30 },
+  drawer: { width: '75%', maxWidth: 300, backgroundColor: THEME.colors.surface, paddingHorizontal: 20, paddingBottom: 30 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 },
-  avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#1E88E5', justifyContent: 'center', alignItems: 'center' },
-  avatarImage: { width: 46, height: 46, borderRadius: 23, borderWidth: 2, borderColor: '#1E88E5' },
+  avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: THEME.colors.primary, justifyContent: 'center', alignItems: 'center' },
+  avatarImage: { width: 46, height: 46, borderRadius: 23, borderWidth: 2, borderColor: THEME.colors.primary },
   headerInfo: { flex: 1 },
-  userName: { fontSize: 16, fontWeight: '700', color: '#263238' },
-  userRole: { fontSize: 12, color: '#78909C', marginTop: 2, textTransform: 'capitalize' },
-  divider: { height: 1, backgroundColor: '#ECEFF1', marginVertical: 12 },
+  userName: { fontSize: 16, fontWeight: '700', color: THEME.colors.text },
+  userRole: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2, textTransform: 'capitalize' },
+  divider: { height: 1, backgroundColor: THEME.colors.surfaceMuted, marginVertical: 12 },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 4 },
-  menuLabel: { flex: 1, fontSize: 15, fontWeight: '500', color: '#37474F' },
-  appName: { fontSize: 12, color: '#B0BEC5', textAlign: 'center' },
+  menuLabel: { flex: 1, fontSize: 15, fontWeight: '500', color: THEME.colors.textBody },
+  appName: { fontSize: 12, color: THEME.colors.textMuted, textAlign: 'center' },
 });
 
 // ── Tab Layout ─────────────────────────────────────────────
@@ -582,7 +583,7 @@ export default function TabsLayout() {
   // Header menu button (hamburger) — red dot appears when there are unseen
   // What's-new entries (cleared on ack via GET /whatsnew returning empty).
   const HeaderLeft = () => (
-    <View style={{ backgroundColor: '#FFF', paddingLeft: 8, height: '100%', justifyContent: 'center' }}>
+    <View style={{ backgroundColor: THEME.colors.surface, paddingLeft: 8, height: '100%', justifyContent: 'center' }}>
       <TouchableOpacity accessibilityRole="button"
         ref={tourTarget('hamburger-btn')}
         onPress={() => { tapLight(); setDrawerOpen(true); }}
@@ -591,7 +592,7 @@ export default function TabsLayout() {
           height: 44,
           justifyContent: 'center',
           alignItems: 'center',
-          backgroundColor: '#FFF',
+          backgroundColor: THEME.colors.surface,
           borderRadius: 22,
         }}
         testID="hamburger-btn"
@@ -600,7 +601,7 @@ export default function TabsLayout() {
         data-testid="hamburger-btn"
       >
         <View>
-          <Ionicons name="menu" size={28} color="#1565C0" />
+          <Ionicons name="menu" size={28} color={THEME.colors.primary} />
           {(hasUnseenWhatsNew || hasUnreadForum) && (
             <View style={badgeStyles.reddot} data-testid="profile-whatsnew-reddot" />
           )}
@@ -610,7 +611,7 @@ export default function TabsLayout() {
   );
 
   const HeaderRight = () => (
-    <View style={{ backgroundColor: '#FFF', paddingRight: 8, height: '100%', flexDirection: 'row', alignItems: 'center' }}>
+    <View style={{ backgroundColor: THEME.colors.surface, paddingRight: 8, height: '100%', flexDirection: 'row', alignItems: 'center' }}>
       {/* UI/UX plan item 6: global case search */}
       <TouchableOpacity accessibilityRole="button"
         accessibilityLabel="Search cases"
@@ -619,7 +620,7 @@ export default function TabsLayout() {
         style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'center' }}
         testID="header-search-btn"
       >
-        <Ionicons name="search-outline" size={24} color="#1565C0" />
+        <Ionicons name="search-outline" size={24} color={THEME.colors.primary} />
       </TouchableOpacity>
       <TouchableOpacity accessibilityRole="button"
         ref={tourTarget('header-notification-btn')}
@@ -629,14 +630,14 @@ export default function TabsLayout() {
           height: 44,
           justifyContent: 'center',
           alignItems: 'center',
-          backgroundColor: '#FFF',
+          backgroundColor: THEME.colors.surface,
           borderRadius: 22,
         }}
         testID="header-notification-btn"
         accessibilityLabel={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
       >
         <View>
-          <Ionicons name="notifications-outline" size={24} color="#1565C0" />
+          <Ionicons name="notifications-outline" size={24} color={THEME.colors.primary} />
           {unreadCount > 0 && (
             <View style={[badgeStyles.badge, { top: -4, right: -4 }]} data-testid="header-alerts-badge">
               <Text style={badgeStyles.badgeText}>
@@ -673,16 +674,16 @@ export default function TabsLayout() {
       <Tabs
         tabBar={(props) => <GlassTabBar {...props} />}
         screenOptions={{
-          tabBarActiveTintColor: '#1565C0',
-          tabBarInactiveTintColor: '#8E8E93',
+          tabBarActiveTintColor: THEME.colors.primary,
+          tabBarInactiveTintColor: THEME.colors.textMuted,
           headerShown: true,
           headerLeftContainerStyle: { paddingLeft: 0, marginLeft: 0 },
           headerRightContainerStyle: { paddingRight: 0, marginRight: 0 },
-          headerStyle: { backgroundColor: '#FFF' },
+          headerStyle: { backgroundColor: THEME.colors.surface },
           headerLeft: () => <HeaderLeft />,
           headerRight: () => <HeaderRight />,
           headerTitle: () => (
-            <Text style={{ fontSize: 20, fontWeight: '900', color: '#1565C0', letterSpacing: 0.6 }}>
+            <Text style={{ fontSize: 20, fontWeight: '900', color: THEME.colors.primary, letterSpacing: 0.6 }}>
               Implanr
             </Text>
           ),
@@ -803,7 +804,7 @@ const badgeStyles = StyleSheet.create({
     position: 'absolute',
     top: -4,
     right: -8,
-    backgroundColor: '#F44336',
+    backgroundColor: THEME.colors.danger,
     borderRadius: 10,
     minWidth: 18,
     height: 18,
@@ -811,10 +812,10 @@ const badgeStyles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 4,
     borderWidth: 1.5,
-    borderColor: '#FFF',
+    borderColor: THEME.colors.surface,
   },
   badgeText: {
-    color: '#FFF',
+    color: THEME.colors.textInverse,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -825,15 +826,15 @@ const badgeStyles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#E53935',
+    backgroundColor: THEME.colors.danger,
     borderWidth: 1.5,
-    borderColor: '#FFF',
+    borderColor: THEME.colors.surface,
   },
   reddotInline: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#E53935',
+    backgroundColor: THEME.colors.danger,
     marginLeft: 6,
   },
 });

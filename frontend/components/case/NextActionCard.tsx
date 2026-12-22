@@ -12,9 +12,9 @@ import type { NextAction } from '../../utils/caseNextAction';
 
 const TONE = {
   action: { bg: THEME.colors.primarySubtle, border: THEME.colors.primary, fg: THEME.colors.primaryDark, icon: 'arrow-forward-circle' },
-  waiting: { bg: THEME.colors.warningLight, border: THEME.colors.warning, fg: '#92400E', icon: 'time-outline' },
-  done: { bg: THEME.colors.successLight, border: THEME.colors.success, fg: '#065F46', icon: 'checkmark-circle' },
-  blocked: { bg: THEME.colors.secondaryLight, border: THEME.colors.neutral, fg: THEME.colors.secondary, icon: 'close-circle-outline' },
+  waiting: { bg: THEME.colors.warningLight, border: THEME.colors.warning, fg: THEME.colors.warning, icon: 'time-outline' },
+  done: { bg: THEME.colors.successLight, border: THEME.colors.success, fg: THEME.colors.teal, icon: 'checkmark-circle' },
+  blocked: { bg: THEME.colors.surfaceMuted, border: THEME.colors.textMuted, fg: THEME.colors.textBody, icon: 'close-circle-outline' },
 } as const;
 
 export default function NextActionCard({ action, onGo }: { action: NextAction; onGo?: () => void }) {
@@ -40,13 +40,13 @@ export default function NextActionCard({ action, onGo }: { action: NextAction; o
           accessibilityRole="button"
           accessibilityLabel={action.ctaLabel}
           onPress={onGo}
-          style={[s.cta, { backgroundColor: action.tone === 'action' ? THEME.colors.primary : '#FFFFFF', borderColor: t.border }]}
+          style={[s.cta, { backgroundColor: action.tone === 'action' ? THEME.colors.primary : THEME.colors.surface, borderColor: t.border }]}
           testID="next-action-go"
           // @ts-ignore RNW passes through
           data-testid="next-action-go"
         >
-          <Text style={[s.ctaText, { color: action.tone === 'action' ? '#FFFFFF' : t.fg }]}>{action.ctaLabel}</Text>
-          <Ionicons name="arrow-down" size={16} color={action.tone === 'action' ? '#FFFFFF' : t.fg} />
+          <Text style={[s.ctaText, { color: action.tone === 'action' ? THEME.colors.textInverse : t.fg }]}>{action.ctaLabel}</Text>
+          <Ionicons name="arrow-down" size={16} color={action.tone === 'action' ? THEME.colors.textInverse : t.fg} />
         </TouchableOpacity>
       )}
     </View>

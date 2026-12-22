@@ -14,6 +14,7 @@
  *   • Action buttons stack vertically so labels never clip on narrow screens
  */
 
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import {
   View,
@@ -894,7 +895,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
   return (
     <View testID="existing-implant-section" /* @ts-ignore */ data-testid="existing-implant-section">
       <View style={styles.headerCard}>
-        <Ionicons name="information-circle" size={20} color="#1565C0" />
+        <Ionicons name="information-circle" size={20} color={THEME.colors.primary} />
         <Text style={styles.headerText}>
           Patient already has implants placed. Surgical phases will be skipped — choose Phase 3 or Phase 4 Step 1 below to route the case.
         </Text>
@@ -989,7 +990,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
               return (
                 <View key={`saved-${idx}-${row.tooth}`} style={styles.implantCardSaved} testID={`ei-row-${idx}`}>
                   <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <Ionicons name="checkmark-circle" size={22} color="#43A047" />
+                    <Ionicons name="checkmark-circle" size={22} color={THEME.colors.success} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.savedTitle}>Implant #{idx + 1}</Text>
                       <Text style={styles.savedSummary} numberOfLines={2}>{summary || '(saved)'}</Text>
@@ -997,10 +998,10 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                   </View>
                   <View style={{ flexDirection: 'row', gap: 6 }}>
                     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" onPress={() => editImplantRow(idx)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.iconBtn} testID={`ei-edit-${idx}`}>
-                      <Ionicons name="create-outline" size={20} color="#1565C0" />
+                      <Ionicons name="create-outline" size={20} color={THEME.colors.primary} />
                     </TouchableOpacity>
                     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => removeImplant(idx)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.iconBtn} testID={`ei-delete-${idx}`}>
-                      <Ionicons name="trash-outline" size={20} color="#C62828" />
+                      <Ionicons name="trash-outline" size={20} color={THEME.colors.danger} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -1011,7 +1012,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
             if (isLockedAhead) {
               return (
                 <View key={`locked-${idx}-${row.tooth}`} style={styles.implantCardLocked} testID={`ei-row-${idx}`}>
-                  <Ionicons name="lock-closed-outline" size={18} color="#90A4AE" />
+                  <Ionicons name="lock-closed-outline" size={18} color={THEME.colors.iconMuted} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.lockedTitle}>Implant #{idx + 1}{row.tooth ? ` · FDI #${row.tooth}` : ''}</Text>
                     <Text style={styles.lockedHint}>Save the previous implant to unlock this card.</Text>
@@ -1030,7 +1031,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                   </View>
                   {isFullArchDone && (
                     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={() => removeImplant(idx)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID={`ei-remove-${idx}`}>
-                      <Ionicons name="trash-outline" size={20} color="#C62828" />
+                      <Ionicons name="trash-outline" size={20} color={THEME.colors.danger} />
                     </TouchableOpacity>
                   )}
                 </View>
@@ -1056,8 +1057,8 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                         style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4 }}
                         testID={`ei-brand-back-${idx}`}
                       >
-                        <Ionicons name="chevron-back" size={14} color="#1565C0" />
-                        <Text style={{ fontSize: 12, color: '#1565C0', fontWeight: '600' }}>Back to brand list</Text>
+                        <Ionicons name="chevron-back" size={14} color={THEME.colors.primary} />
+                        <Text style={{ fontSize: 12, color: THEME.colors.primary, fontWeight: '600' }}>Back to brand list</Text>
                       </TouchableOpacity>
                     </View>
                   ) : (
@@ -1230,8 +1231,8 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                       disabled={uploadingIdx === idx}
                       testID={`ei-iopa-${idx}`}>
                       {uploadingIdx === idx
-                        ? <ActivityIndicator size="small" color="#1565C0" />
-                        : <><Ionicons name="cloud-upload-outline" size={18} color="#1565C0" /><Text style={styles.uploadText}>{row.iopa_url ? 'Re-upload' : 'Upload'}</Text></>}
+                        ? <ActivityIndicator size="small" color={THEME.colors.primary} />
+                        : <><Ionicons name="cloud-upload-outline" size={18} color={THEME.colors.primary} /><Text style={styles.uploadText}>{row.iopa_url ? 'Re-upload' : 'Upload'}</Text></>}
                     </TouchableOpacity>
                     {row.iopa_url ? <RadiographThumb filename={row.iopa_url} testID={`ei-iopa-thumb-${idx}`} /> : null}
                   </View>
@@ -1243,7 +1244,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                   onPress={() => saveImplantRow(idx)}
                   testID={`ei-save-implant-${idx}`}
                 >
-                  <Ionicons name="save-outline" size={18} color="#FFF" />
+                  <Ionicons name="save-outline" size={18} color={THEME.colors.textInverse} />
                   <Text style={styles.saveImplantText}>Save Implant</Text>
                 </TouchableOpacity>
               </View>
@@ -1319,8 +1320,8 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
                           style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4 }}
                           testID="ei-pros-type-back"
                         >
-                          <Ionicons name="chevron-back" size={14} color="#1565C0" />
-                          <Text style={{ fontSize: 12, color: '#1565C0', fontWeight: '600' }}>Back to options list</Text>
+                          <Ionicons name="chevron-back" size={14} color={THEME.colors.primary} />
+                          <Text style={{ fontSize: 12, color: THEME.colors.primary, fontWeight: '600' }}>Back to options list</Text>
                         </TouchableOpacity>
                       </View>
                     ) : (
@@ -1355,8 +1356,8 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
             disabled={uploadingIdx === 'opg'}
             testID="ei-opg-upload">
             {uploadingIdx === 'opg'
-              ? <ActivityIndicator size="small" color="#1565C0" />
-              : <><Ionicons name="cloud-upload-outline" size={18} color="#1565C0" /><Text style={styles.uploadText}>{opgUrl ? 'Re-upload' : 'Upload'}</Text></>}
+              ? <ActivityIndicator size="small" color={THEME.colors.primary} />
+              : <><Ionicons name="cloud-upload-outline" size={18} color={THEME.colors.primary} /><Text style={styles.uploadText}>{opgUrl ? 'Re-upload' : 'Upload'}</Text></>}
           </TouchableOpacity>
           {opgUrl ? <RadiographThumb filename={opgUrl} testID="ei-opg-thumb" /> : null}
         </View>
@@ -1376,8 +1377,8 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
             testID="ei-move-phase4"
           >
             {submitting
-              ? <ActivityIndicator color="#FFF" />
-              : <><Ionicons name="arrow-forward-circle" size={20} color="#FFF" /><Text style={styles.actionBtnText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{labelPhase4}</Text></>}
+              ? <ActivityIndicator color={THEME.colors.textInverse} />
+              : <><Ionicons name="arrow-forward-circle" size={20} color={THEME.colors.textInverse} /><Text style={styles.actionBtnText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{labelPhase4}</Text></>}
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
             style={[styles.actionBtnSecondary, submitting && { opacity: 0.6 }]}
@@ -1385,7 +1386,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
             disabled={submitting}
             testID="ei-move-phase3"
           >
-            <Ionicons name="arrow-forward-circle" size={20} color="#FFF" />
+            <Ionicons name="arrow-forward-circle" size={20} color={THEME.colors.textInverse} />
             <Text style={styles.actionBtnText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{labelPhase3}</Text>
           </TouchableOpacity>
           {!isDraftResume && (
@@ -1395,7 +1396,7 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
               disabled={submitting}
               testID="ei-save-btn"
             >
-              <Ionicons name="save-outline" size={20} color="#37474F" />
+              <Ionicons name="save-outline" size={20} color={THEME.colors.textBody} />
               <Text style={styles.actionBtnDraftText}>Save Draft</Text>
             </TouchableOpacity>
           )}
@@ -1424,39 +1425,39 @@ export default function ExistingImplantSection({ patient, validatePatient, draft
               onPress={() => picker && pickFromLibrary(picker)}
               testID="ei-upload-image"
             >
-              <Ionicons name="image-outline" size={22} color="#1565C0" />
+              <Ionicons name="image-outline" size={22} color={THEME.colors.primary} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.chooserTitle}>Choose Image from Library</Text>
                 <Text style={styles.chooserHint}>JPG / PNG / HEIC from your photo library</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#90A4AE" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={styles.chooserRow}
               onPress={() => picker && takePhoto(picker)}
               testID="ei-upload-camera"
             >
-              <Ionicons name="camera-outline" size={22} color="#1565C0" />
+              <Ionicons name="camera-outline" size={22} color={THEME.colors.primary} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.chooserTitle}>Take Photo</Text>
                 <Text style={styles.chooserHint}>Capture a fresh photo with the camera</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#90A4AE" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={[styles.chooserRow, { borderBottomWidth: 0 }]}
               onPress={() => picker && pickPdf(picker)}
               testID="ei-upload-pdf"
             >
-              <Ionicons name="document-outline" size={22} color="#1565C0" />
+              <Ionicons name="document-outline" size={22} color={THEME.colors.primary} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.chooserTitle}>Upload PDF</Text>
                 <Text style={styles.chooserHint}>Select a PDF radiograph report</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#90A4AE" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" onPress={() => setPicker(null)} style={{ alignItems: 'center', paddingVertical: 12, marginTop: 8 }}>
-              <Text style={{ color: '#90A4AE', fontWeight: '600' }}>Cancel</Text>
+              <Text style={{ color: THEME.colors.textMuted, fontWeight: '600' }}>Cancel</Text>
             </TouchableOpacity>
           </Pressable>
         </Pressable>
@@ -1481,7 +1482,7 @@ function DropDown({ value, options, onPick, placeholder, disabled, testID }: {
         /* @ts-ignore */ data-testid={testID}
       >
         <Text style={[styles.dropdownText, !value && styles.dropdownPlaceholder]}>{value || placeholder || 'Select…'}</Text>
-        <Ionicons name="chevron-down" size={20} color="#1565C0" />
+        <Ionicons name="chevron-down" size={20} color={THEME.colors.primary} />
       </TouchableOpacity>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
 <ToastHost />
@@ -1498,7 +1499,7 @@ function DropDown({ value, options, onPick, placeholder, disabled, testID }: {
                   testID={`${testID}-opt-${o}`}
                 >
                   <Text style={[styles.modalRowText, value === o && styles.modalRowTextActive]}>{o}</Text>
-                  {value === o ? <Ionicons name="checkmark-circle" size={20} color="#1565C0" /> : null}
+                  {value === o ? <Ionicons name="checkmark-circle" size={20} color={THEME.colors.primary} /> : null}
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -1535,23 +1536,23 @@ function RadiographThumb({ filename, testID }: { filename: string; testID?: stri
     <TouchableOpacity accessibilityRole="button"
       onPress={open}
       activeOpacity={0.8}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, padding: 10, backgroundColor: '#F1F8E9', borderRadius: 10, borderWidth: 1, borderColor: '#C5E1A5' }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, padding: 10, backgroundColor: THEME.colors.successLight, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.successBorder }}
       testID={testID}
       /* @ts-ignore */ data-testid={testID}
     >
       {isPdf || !uri ? (
-        <View style={{ width: 56, height: 56, borderRadius: 8, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#A5D6A7', alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={isPdf ? 'document-text' : 'image-outline'} size={28} color="#2E7D32" />
+        <View style={{ width: 56, height: 56, borderRadius: 8, backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.successBorder, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={isPdf ? 'document-text' : 'image-outline'} size={28} color={THEME.colors.success} />
         </View>
       ) : (
-        <Image source={{ uri }} style={{ width: 56, height: 56, borderRadius: 8, backgroundColor: '#FFF' }} />
+        <Image source={{ uri }} style={{ width: 56, height: 56, borderRadius: 8, backgroundColor: THEME.colors.surface }} />
       )}
       <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: '#1B5E20' }} numberOfLines={1}><Ionicons name="checkmark-circle" size={13} color="#1B5E20" /> Uploaded</Text>
-        <Text style={{ fontSize: 12, color: '#558B2F' }} numberOfLines={1}>{filename}</Text>
-        <Text style={{ fontSize: 12, color: '#1565C0', fontWeight: '700', marginTop: 2 }}>Tap to view</Text>
+        <Text style={{ fontSize: 12, fontWeight: '700', color: THEME.colors.successDark }} numberOfLines={1}><Ionicons name="checkmark-circle" size={13} color={THEME.colors.successDark} /> Uploaded</Text>
+        <Text style={{ fontSize: 12, color: THEME.colors.success }} numberOfLines={1}>{filename}</Text>
+        <Text style={{ fontSize: 12, color: THEME.colors.primary, fontWeight: '700', marginTop: 2 }}>Tap to view</Text>
       </View>
-      <Ionicons name="open-outline" size={20} color="#1565C0" />
+      <Ionicons name="open-outline" size={20} color={THEME.colors.primary} />
     </TouchableOpacity>
   );
 }
@@ -1571,8 +1572,8 @@ function SurgeryDatePicker({ value, onChange, testID }: { value: string; onChang
         onChange={(e: any) => onChange(e.target.value)}
         data-testid={testID}
         style={{
-          borderWidth: 1.5, borderColor: '#D0DCE8', borderRadius: 10,
-          padding: 12, fontSize: 15, backgroundColor: '#F8FAFC', color: '#1A1A1A',
+          borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10,
+          padding: 12, fontSize: 15, backgroundColor: THEME.colors.surfaceSubtle, color: THEME.colors.text,
           width: '100%', boxSizing: 'border-box', borderStyle: 'solid',
           outline: 'none', minHeight: 48,
         } as any}
@@ -1604,7 +1605,7 @@ function NativeCalendarTrigger({ value, onChange, testID }: { value: string; onC
     <View>
       <TouchableOpacity accessibilityRole="button" style={styles.dropdown} onPress={() => setOpen(true)} testID={testID} /* @ts-ignore */ data-testid={testID}>
         <Text style={[styles.dropdownText, !value && styles.dropdownPlaceholder]}>{value || 'Select Date'}</Text>
-        <Ionicons name="calendar-outline" size={20} color="#1565C0" />
+        <Ionicons name="calendar-outline" size={20} color={THEME.colors.primary} />
       </TouchableOpacity>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
 <ToastHost />
@@ -1612,15 +1613,15 @@ function NativeCalendarTrigger({ value, onChange, testID }: { value: string; onC
           <Pressable accessible={false} style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => { if (viewMonth === 0) { setViewMonth(11); setViewYear(viewYear - 1); } else setViewMonth(viewMonth - 1); }}>
-                <Ionicons name="chevron-back" size={22} color="#1565C0" />
+                <Ionicons name="chevron-back" size={22} color={THEME.colors.primary} />
               </TouchableOpacity>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: '#0D47A1' }}>{monthNames[viewMonth]} {viewYear}</Text>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: THEME.colors.primaryDark }}>{monthNames[viewMonth]} {viewYear}</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open" onPress={() => { if (viewMonth === 11) { setViewMonth(0); setViewYear(viewYear + 1); } else setViewMonth(viewMonth + 1); }}>
-                <Ionicons name="chevron-forward" size={22} color="#1565C0" />
+                <Ionicons name="chevron-forward" size={22} color={THEME.colors.primary} />
               </TouchableOpacity>
             </View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-              {dayNames.map(d => <Text key={d} style={{ fontSize: 12, fontWeight: '700', color: '#90A4AE', width: 36, textAlign: 'center' }}>{d}</Text>)}
+              {dayNames.map(d => <Text key={d} style={{ fontSize: 12, fontWeight: '700', color: THEME.colors.textMuted, width: 36, textAlign: 'center' }}>{d}</Text>)}
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
               {cells.map((d, i) => (
@@ -1629,7 +1630,7 @@ function NativeCalendarTrigger({ value, onChange, testID }: { value: string; onC
                   style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
                   onPress={() => d && select(d)}
                 >
-                  <Text style={{ fontSize: 14, fontWeight: '600', color: d ? '#1A1A1A' : 'transparent' }}>{d || ''}</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '600', color: d ? THEME.colors.text : 'transparent' }}>{d || ''}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -1649,7 +1650,7 @@ function FdiSinglePicker({ value, onPick, testID }: { value: string; onPick: (t:
         <Text style={[styles.dropdownText, !value && styles.dropdownPlaceholder]}>
           {value ? `Tooth #${value}` : 'Pick tooth from FDI chart'}
         </Text>
-        <Ionicons name="grid-outline" size={20} color="#1565C0" />
+        <Ionicons name="grid-outline" size={20} color={THEME.colors.primary} />
       </TouchableOpacity>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
 <ToastHost />
@@ -1680,83 +1681,83 @@ function FdiSinglePicker({ value, onPick, testID }: { value: string; onPick: (t:
 // ─── Styles (mirrored from /app/(tabs)/new-procedure.tsx for parity) ───
 const styles = StyleSheet.create({
   // Section / typography parity
-  section: { backgroundColor: '#FFF', borderRadius: 16, marginHorizontal: 16, marginBottom: 16, padding: 18, shadowColor: '#1565C0', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 3, borderWidth: 1, borderColor: '#E8EDF5' },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#1565C0', marginBottom: 14, letterSpacing: 0.3 },
-  subSectionTitle: { fontSize: 14, fontWeight: '700', color: '#1565C0', marginTop: 14, marginBottom: 10, paddingBottom: 8, borderBottomWidth: 1.5, borderBottomColor: '#E3F2FD' },
+  section: { backgroundColor: THEME.colors.surface, borderRadius: 16, marginHorizontal: 16, marginBottom: 16, padding: 18, shadowColor: THEME.colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 3, borderWidth: 1, borderColor: THEME.colors.border },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.primary, marginBottom: 14, letterSpacing: 0.3 },
+  subSectionTitle: { fontSize: 14, fontWeight: '700', color: THEME.colors.primary, marginTop: 14, marginBottom: 10, paddingBottom: 8, borderBottomWidth: 1.5, borderBottomColor: THEME.colors.borderLight },
   fieldContainer: { marginBottom: 14 },
-  label: { fontSize: 13, fontWeight: '600', color: '#1565C0', marginBottom: 6, letterSpacing: 0.2 },
-  optional: { fontSize: 12, fontWeight: '500', color: '#90A4AE', fontStyle: 'italic' },
-  helperText: { fontSize: 12, color: '#546E7A', marginBottom: 10, fontStyle: 'italic' },
-  fdiSummary: { fontSize: 13, color: '#1565C0', fontWeight: '700', marginTop: 10, textAlign: 'center', letterSpacing: 0.3 },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.primary, marginBottom: 6, letterSpacing: 0.2 },
+  optional: { fontSize: 12, fontWeight: '500', color: THEME.colors.textMuted, fontStyle: 'italic' },
+  helperText: { fontSize: 12, color: THEME.colors.textSecondary, marginBottom: 10, fontStyle: 'italic' },
+  fdiSummary: { fontSize: 13, color: THEME.colors.primary, fontWeight: '700', marginTop: 10, textAlign: 'center', letterSpacing: 0.3 },
 
   // Header banner
-  headerCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, backgroundColor: '#E3F2FD', borderRadius: 14, borderWidth: 1.5, borderColor: '#BBDEFB', marginHorizontal: 16, marginBottom: 16 },
-  headerText: { fontSize: 13, color: '#0D47A1', flex: 1, lineHeight: 18, fontWeight: '500' },
+  headerCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, backgroundColor: THEME.colors.primaryLight, borderRadius: 14, borderWidth: 1.5, borderColor: THEME.colors.primaryBorder, marginHorizontal: 16, marginBottom: 16 },
+  headerText: { fontSize: 13, color: THEME.colors.primaryDark, flex: 1, lineHeight: 18, fontWeight: '500' },
 
   // Inputs
-  input: { borderWidth: 1.5, borderColor: '#D0DCE8', borderRadius: 10, padding: 12, fontSize: 15, backgroundColor: '#F8FAFC', color: '#1A1A1A' },
+  input: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 12, fontSize: 15, backgroundColor: THEME.colors.surfaceSubtle, color: THEME.colors.text },
 
   // Dropdown (matches new-procedure)
-  dropdown: { borderWidth: 1.5, borderColor: '#D0DCE8', borderRadius: 10, padding: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#F8FAFC', minHeight: 48 },
+  dropdown: { borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: THEME.colors.surfaceSubtle, minHeight: 48 },
   dropdownDisabled: { opacity: 0.5 },
-  dropdownText: { fontSize: 15, color: '#333', flex: 1 },
-  dropdownPlaceholder: { color: '#90A4AE' },
+  dropdownText: { fontSize: 15, color: THEME.colors.text, flex: 1 },
+  dropdownPlaceholder: { color: THEME.colors.textMuted },
 
   // Chip row
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC' },
-  chipActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  chipText: { fontSize: 13, color: '#666' },
-  chipTextActive: { color: '#FFF', fontWeight: '600' },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle },
+  chipActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  chipText: { fontSize: 13, color: THEME.colors.textSecondary },
+  chipTextActive: { color: THEME.colors.textInverse, fontWeight: '600' },
 
   // Yes / No buttons
   yesNoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
-  yesNoBtn: { paddingHorizontal: 24, paddingVertical: 10, borderRadius: 20, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#FFF', minWidth: 80, alignItems: 'center' },
-  yesActive: { backgroundColor: '#43A047', borderColor: '#43A047' },
-  noActive: { backgroundColor: '#90A4AE', borderColor: '#90A4AE' },
-  yesNoText: { fontSize: 14, color: '#666', fontWeight: '600' },
-  yesNoTextActive: { color: '#FFF' },
+  yesNoBtn: { paddingHorizontal: 24, paddingVertical: 10, borderRadius: 20, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface, minWidth: 80, alignItems: 'center' },
+  yesActive: { backgroundColor: THEME.colors.success, borderColor: THEME.colors.success },
+  noActive: { backgroundColor: THEME.colors.iconMuted, borderColor: THEME.colors.borderStrong },
+  yesNoText: { fontSize: 14, color: THEME.colors.textSecondary, fontWeight: '600' },
+  yesNoTextActive: { color: THEME.colors.textInverse },
 
   // Implant card (spacious — one field per row)
-  implantCard: { backgroundColor: '#F8FAFC', borderRadius: 14, borderWidth: 1.5, borderColor: '#D0DCE8', padding: 16, marginBottom: 16 },
-  implantHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E3F2FD' },
-  implantTitle: { fontSize: 15, fontWeight: '700', color: '#0D47A1' },
-  toothBadge: { backgroundColor: '#1565C0', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
-  toothBadgeText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
+  implantCard: { backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 14, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, padding: 16, marginBottom: 16 },
+  implantHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  implantTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.primaryDark },
+  toothBadge: { backgroundColor: THEME.colors.primary, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
+  toothBadgeText: { color: THEME.colors.textInverse, fontSize: 12, fontWeight: '700' },
 
   // Collapsed-saved card (after Save Implant)
-  implantCardSaved: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E8F5E9', borderRadius: 14, borderWidth: 1.5, borderColor: '#A5D6A7', padding: 14, marginBottom: 12 },
-  savedTitle: { fontSize: 14, fontWeight: '700', color: '#1B5E20' },
-  savedSummary: { fontSize: 12, color: '#2E7D32', marginTop: 2 },
-  iconBtn: { padding: 6, borderRadius: 8, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#E0E7EE' },
+  implantCardSaved: { flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.successLight, borderRadius: 14, borderWidth: 1.5, borderColor: THEME.colors.successBorder, padding: 14, marginBottom: 12 },
+  savedTitle: { fontSize: 14, fontWeight: '700', color: THEME.colors.successDark },
+  savedSummary: { fontSize: 12, color: THEME.colors.success, marginTop: 2 },
+  iconBtn: { padding: 6, borderRadius: 8, backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.border },
 
   // Locked-collapsed card (sequential lock)
-  implantCardLocked: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#ECEFF1', borderRadius: 14, borderWidth: 1.5, borderColor: '#CFD8DC', padding: 14, marginBottom: 12, opacity: 0.85 },
-  lockedTitle: { fontSize: 14, fontWeight: '700', color: '#546E7A' },
-  lockedHint: { fontSize: 12, color: '#90A4AE', marginTop: 2, fontStyle: 'italic' },
+  implantCardLocked: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: THEME.colors.surfaceMuted, borderRadius: 14, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, padding: 14, marginBottom: 12, opacity: 0.85 },
+  lockedTitle: { fontSize: 14, fontWeight: '700', color: THEME.colors.textSecondary },
+  lockedHint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2, fontStyle: 'italic' },
 
   // Save Implant button
-  saveImplantBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#43A047', borderRadius: 12, padding: 14, marginTop: 10, shadowColor: '#43A047', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 3 },
-  saveImplantText: { color: '#FFF', fontSize: 14, fontWeight: '700', letterSpacing: 0.4 },
+  saveImplantBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: THEME.colors.success, borderRadius: 12, padding: 14, marginTop: 10, shadowColor: THEME.colors.success, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 3 },
+  saveImplantText: { color: THEME.colors.textInverse, fontSize: 14, fontWeight: '700', letterSpacing: 0.4 },
 
   // Spacing utilities
   conditionalGap: { marginTop: 16 },
-  helperHint: { fontSize: 12, color: '#78909C', marginTop: 4, fontStyle: 'italic' },
+  helperHint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4, fontStyle: 'italic' },
 
   // Auto-fill connection / platform display
   autoFillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
-  autoFillChip: { backgroundColor: '#E8F5E9', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#A5D6A7', flexDirection: 'row', alignItems: 'center', gap: 6 },
-  autoFillLabel: { fontSize: 12, fontWeight: '600', color: '#2E7D32' },
-  autoFillValue: { fontSize: 13, fontWeight: '800', color: '#1B5E20' },
+  autoFillChip: { backgroundColor: THEME.colors.successLight, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.successBorder, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  autoFillLabel: { fontSize: 12, fontWeight: '600', color: THEME.colors.success },
+  autoFillValue: { fontSize: 13, fontWeight: '800', color: THEME.colors.successDark },
 
   // Add implant button (full-arch)
-  addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed' as any, borderColor: '#1565C0', backgroundColor: '#F8FAFC', marginTop: 4 },
-  addBtnText: { fontSize: 14, fontWeight: '700', color: '#1565C0' },
+  addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed' as any, borderColor: THEME.colors.primary, backgroundColor: THEME.colors.surfaceSubtle, marginTop: 4 },
+  addBtnText: { fontSize: 14, fontWeight: '700', color: THEME.colors.primary },
 
   // Upload button
-  uploadBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, borderRadius: 10, borderWidth: 1.5, borderStyle: 'dashed' as any, borderColor: '#1565C0', backgroundColor: '#F8FAFC' },
-  uploadText: { fontSize: 14, fontWeight: '700', color: '#1565C0' },
-  uploadedHint: { fontSize: 12, color: '#2E7D32', marginTop: 6, fontWeight: '700' },
+  uploadBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, borderRadius: 10, borderWidth: 1.5, borderStyle: 'dashed' as any, borderColor: THEME.colors.primary, backgroundColor: THEME.colors.surfaceSubtle },
+  uploadText: { fontSize: 14, fontWeight: '700', color: THEME.colors.primary },
+  uploadedHint: { fontSize: 12, color: THEME.colors.success, marginTop: 6, fontWeight: '700' },
 
   // Actions (stacked vertically — never clip on narrow screens)
   actionsContainer: { paddingHorizontal: 16, marginBottom: 24, gap: 10 },
@@ -1764,24 +1765,24 @@ const styles = StyleSheet.create({
   // "Send for Approval and Move to Phase 4 Step 1" wrap to 2 lines cleanly
   // without breaking the button's vertical rhythm. text-shrink (flexShrink:1)
   // keeps the label inside the icon → text → spacer flex layout.
-  actionBtnPrimary: { flexDirection: 'row', backgroundColor: '#1565C0', borderRadius: 14, paddingVertical: 14, paddingHorizontal: 16, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 10, shadowColor: '#1565C0', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 5 },
-  actionBtnSecondary: { flexDirection: 'row', backgroundColor: '#43A047', borderRadius: 14, paddingVertical: 14, paddingHorizontal: 16, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 10, shadowColor: '#43A047', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.20, shadowRadius: 8, elevation: 4 },
-  actionBtnDraft: { flexDirection: 'row', backgroundColor: '#FFF', borderRadius: 14, paddingVertical: 14, paddingHorizontal: 16, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 10, borderWidth: 1.5, borderColor: '#CFD8DC' },
-  actionBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700', letterSpacing: 0.4, textAlign: 'center', flexShrink: 1 },
-  actionBtnDraftText: { color: '#37474F', fontSize: 15, fontWeight: '700', letterSpacing: 0.4, textAlign: 'center', flexShrink: 1 },
+  actionBtnPrimary: { flexDirection: 'row', backgroundColor: THEME.colors.primary, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 16, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 10, shadowColor: THEME.colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 5 },
+  actionBtnSecondary: { flexDirection: 'row', backgroundColor: THEME.colors.success, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 16, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 10, shadowColor: THEME.colors.success, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.20, shadowRadius: 8, elevation: 4 },
+  actionBtnDraft: { flexDirection: 'row', backgroundColor: THEME.colors.surface, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 16, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 10, borderWidth: 1.5, borderColor: THEME.colors.borderStrong },
+  actionBtnText: { color: THEME.colors.textInverse, fontSize: 15, fontWeight: '700', letterSpacing: 0.4, textAlign: 'center', flexShrink: 1 },
+  actionBtnDraftText: { color: THEME.colors.textBody, fontSize: 15, fontWeight: '700', letterSpacing: 0.4, textAlign: 'center', flexShrink: 1 },
 
   // Modal
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 },
-  modalCard: { backgroundColor: '#FFF', borderRadius: 16, padding: 16, maxHeight: '80%' },
-  modalTitle: { fontSize: 16, fontWeight: '800', color: '#0D47A1', marginBottom: 12, letterSpacing: 0.3 },
+  modalCard: { backgroundColor: THEME.colors.surface, borderRadius: 16, padding: 16, maxHeight: '80%' },
+  modalTitle: { fontSize: 16, fontWeight: '800', color: THEME.colors.primaryDark, marginBottom: 12, letterSpacing: 0.3 },
 
   // Upload-source chooser (iter-220)
-  chooserRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: '#F0F4F8' },
-  chooserTitle: { fontSize: 15, fontWeight: '700', color: '#0D47A1' },
-  chooserHint: { fontSize: 12, color: '#78909C', marginTop: 2 },
-  modalRow: { paddingVertical: 14, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: '#F0F4F8', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  modalRowActive: { backgroundColor: '#E3F2FD' },
-  modalRowText: { fontSize: 15, color: '#333' },
-  modalRowTextActive: { color: '#1565C0', fontWeight: '700' },
-  modalEmpty: { padding: 16, color: '#90A4AE', fontStyle: 'italic', textAlign: 'center' },
+  chooserRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  chooserTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.primaryDark },
+  chooserHint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  modalRow: { paddingVertical: 14, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  modalRowActive: { backgroundColor: THEME.colors.primaryLight },
+  modalRowText: { fontSize: 15, color: THEME.colors.text },
+  modalRowTextActive: { color: THEME.colors.primary, fontWeight: '700' },
+  modalEmpty: { padding: 16, color: THEME.colors.textMuted, fontStyle: 'italic', textAlign: 'center' },
 });

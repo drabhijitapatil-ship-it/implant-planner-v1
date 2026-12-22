@@ -1,6 +1,7 @@
 // Super Admin → Issue Reports: problems users sent from "Report an Issue",
 // with their screenshots. Screenshot files are served only to the reporter
 // and super admins (backend serve_upload).
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Linking, RefreshControl, Image, Modal, TextInput } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -16,10 +17,10 @@ import ToastHost from '../../components/ToastHost';
 
 const STATUSES = ['new', 'in_progress', 'resolved', 'closed'] as const;
 const STATUS_META: Record<string, { label: string; fg: string; bg: string }> = {
-  new: { label: 'New', fg: '#1565C0', bg: '#E3F2FD' },
-  in_progress: { label: 'In progress', fg: '#EF6C00', bg: '#FFF3E0' },
-  resolved: { label: 'Resolved', fg: '#2E7D32', bg: '#E8F5E9' },
-  closed: { label: 'Closed', fg: '#546E7A', bg: '#ECEFF1' },
+  new: { label: 'New', fg: THEME.colors.primary, bg: THEME.colors.primaryLight },
+  in_progress: { label: 'In progress', fg: THEME.colors.warning, bg: THEME.colors.warningLight },
+  resolved: { label: 'Resolved', fg: THEME.colors.success, bg: THEME.colors.successLight },
+  closed: { label: 'Closed', fg: THEME.colors.textSecondary, bg: THEME.colors.surfaceMuted },
 };
 const CATEGORY_LABEL: Record<string, string> = {
   not_working: 'Something isn’t working',
@@ -34,7 +35,7 @@ function Shot({ filename, onOpen }: { filename: string; onOpen: (url: string) =>
   useEffect(() => { getAuthFileUrl(filename).then(setUrl).catch(() => setUrl(null)); }, [filename]);
   return (
     <TouchableOpacity accessibilityRole="button" style={s.shot} onPress={() => url && onOpen(url)} disabled={!url}>
-      {url ? <Image source={{ uri: url }} style={s.shotImg} /> : <ActivityIndicator color="#1565C0" />}
+      {url ? <Image source={{ uri: url }} style={s.shotImg} /> : <ActivityIndicator color={THEME.colors.primary} />}
     </TouchableOpacity>
   );
 }
@@ -79,12 +80,12 @@ export default function IssueReportsScreen() {
       <View style={s.filters}>
         {(['all', ...STATUSES] as string[]).map((f) => (
           <TouchableOpacity accessibilityRole="button" key={f} style={[s.filter, filter === f && s.filterActive]} onPress={() => { setLoading(true); setFilter(f); }}>
-            <Text style={[s.filterText, filter === f && { color: '#FFF' }]}>{f === 'all' ? 'All' : STATUS_META[f].label}</Text>
+            <Text style={[s.filterText, filter === f && { color: THEME.colors.textInverse }]}>{f === 'all' ? 'All' : STATUS_META[f].label}</Text>
           </TouchableOpacity>
         ))}
       </View>
       {loading ? (
-        <ActivityIndicator style={{ marginTop: 40 }} color="#1565C0" />
+        <ActivityIndicator style={{ marginTop: 40 }} color={THEME.colors.primary} />
       ) : (
         <ScrollView
           contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
@@ -116,11 +117,11 @@ export default function IssueReportsScreen() {
                 <View style={s.actions}>
                   {!!r.user_email && (
                     <TouchableOpacity accessibilityRole="button" style={s.action} onPress={() => Linking.openURL(`mailto:${r.user_email}?subject=${encodeURIComponent('Your Implanr issue report')}`)}>
-                      <Ionicons name="mail-outline" size={16} color="#1565C0" /><Text style={s.actionText} numberOfLines={1}>{r.user_email}</Text>
+                      <Ionicons name="mail-outline" size={16} color={THEME.colors.primary} /><Text style={s.actionText} numberOfLines={1}>{r.user_email}</Text>
                     </TouchableOpacity>
                   )}
                   <TouchableOpacity accessibilityRole="button" style={s.action} onPress={() => { setNoteFor(r); setNote(r.admin_note || ''); }}>
-                    <Ionicons name="create-outline" size={16} color="#1565C0" /><Text style={s.actionText}>{r.admin_note ? 'Edit note' : 'Add note'}</Text>
+                    <Ionicons name="create-outline" size={16} color={THEME.colors.primary} /><Text style={s.actionText}>{r.admin_note ? 'Edit note' : 'Add note'}</Text>
                   </TouchableOpacity>
                 </View>
                 <View style={s.statusRow}>
@@ -151,10 +152,10 @@ export default function IssueReportsScreen() {
             <Text style={s.noteTitle}>Note to the user</Text>
             <Text style={s.noteSub}>Shown to the reporter under "Your reports".</Text>
             <TextInput accessibilityLabel="Shown to the reporter under 'Your reports'." style={s.noteInput} value={note} onChangeText={setNote} multiline maxLength={2000}
-              placeholder="e.g. Fixed in the latest update — please restart the app." placeholderTextColor="#90A4AE" />
+              placeholder="e.g. Fixed in the latest update — please restart the app." placeholderTextColor={THEME.colors.placeholder} />
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <TouchableOpacity accessibilityRole="button" style={[s.noteBtn, { backgroundColor: '#ECEFF1' }]} onPress={() => setNoteFor(null)}>
-                <Text style={[s.noteBtnText, { color: '#37474F' }]}>Cancel</Text>
+              <TouchableOpacity accessibilityRole="button" style={[s.noteBtn, { backgroundColor: THEME.colors.surfaceMuted }]} onPress={() => setNoteFor(null)}>
+                <Text style={[s.noteBtnText, { color: THEME.colors.textBody }]}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" style={s.noteBtn} onPress={() => { update(noteFor.id, { admin_note: note }); setNoteFor(null); }}>
                 <Text style={s.noteBtnText}>Save</Text>
@@ -168,39 +169,39 @@ export default function IssueReportsScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 16, paddingTop: 8 },
-  filter: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#CFD8DC' },
-  filterActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  filterText: { fontSize: 12, fontWeight: '600', color: '#37474F' },
-  empty: { textAlign: 'center', color: '#78909C', marginTop: 40 },
-  card: { backgroundColor: '#FFF', borderRadius: 14, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: '#E3E8EE' },
+  filter: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.borderStrong },
+  filterActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  filterText: { fontSize: 12, fontWeight: '600', color: THEME.colors.textBody },
+  empty: { textAlign: 'center', color: THEME.colors.textMuted, marginTop: 40 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: THEME.colors.border },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  category: { flex: 1, fontSize: 15, fontWeight: '700', color: '#0D2B4E' },
+  category: { flex: 1, fontSize: 15, fontWeight: '700', color: THEME.colors.text },
   pill: { borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
   pillText: { fontSize: 11, fontWeight: '700' },
-  desc: { fontSize: 14, color: '#263238', marginTop: 8, lineHeight: 20 },
+  desc: { fontSize: 14, color: THEME.colors.text, marginTop: 8, lineHeight: 20 },
   shots: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  shot: { width: 72, height: 110, borderRadius: 8, overflow: 'hidden', backgroundColor: '#ECEFF1', alignItems: 'center', justifyContent: 'center' },
+  shot: { width: 72, height: 110, borderRadius: 8, overflow: 'hidden', backgroundColor: THEME.colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
   shotImg: { width: '100%', height: '100%' },
-  person: { fontSize: 13, color: '#37474F', marginTop: 10, fontWeight: '600' },
-  meta: { fontSize: 12, color: '#78909C', marginTop: 3 },
-  when: { fontSize: 12, color: '#90A4AE', marginTop: 3 },
-  note: { fontSize: 12, color: '#2E7D32', marginTop: 6 },
+  person: { fontSize: 13, color: THEME.colors.textBody, marginTop: 10, fontWeight: '600' },
+  meta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 3 },
+  when: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 3 },
+  note: { fontSize: 12, color: THEME.colors.success, marginTop: 6 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: '#E3F2FD', maxWidth: '100%' },
-  actionText: { fontSize: 12, fontWeight: '600', color: '#1565C0', flexShrink: 1 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: THEME.colors.primaryLight, maxWidth: '100%' },
+  actionText: { fontSize: 12, fontWeight: '600', color: THEME.colors.primary, flexShrink: 1 },
   statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
-  statusBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: '#CFD8DC' },
-  statusBtnText: { fontSize: 12, color: '#455A64', fontWeight: '600' },
+  statusBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: THEME.colors.borderStrong },
+  statusBtnText: { fontSize: 12, color: THEME.colors.textBody, fontWeight: '600' },
   viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center' },
   viewerImg: { width: '92%', height: '82%' },
-  viewerHint: { color: '#B0BEC5', fontSize: 12, marginTop: 10 },
+  viewerHint: { color: THEME.colors.textMuted, fontSize: 12, marginTop: 10 },
   noteWrap: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  noteSheet: { backgroundColor: '#FFF', borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, paddingBottom: 32 },
-  noteTitle: { fontSize: 16, fontWeight: '700', color: '#1A1A1A' },
-  noteSub: { fontSize: 12, color: '#78909C', marginTop: 2, marginBottom: 10 },
-  noteInput: { minHeight: 100, borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, padding: 10, fontSize: 14, color: '#1A1A1A', marginBottom: 12, textAlignVertical: 'top' },
-  noteBtn: { flex: 1, backgroundColor: '#1565C0', borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
-  noteBtnText: { color: '#FFF', fontSize: 14, fontWeight: '700' },
+  noteSheet: { backgroundColor: THEME.colors.surface, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, paddingBottom: 32 },
+  noteTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.text },
+  noteSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2, marginBottom: 10 },
+  noteInput: { minHeight: 100, borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 10, fontSize: 14, color: THEME.colors.text, marginBottom: 12, textAlignVertical: 'top' },
+  noteBtn: { flex: 1, backgroundColor: THEME.colors.primary, borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
+  noteBtnText: { color: THEME.colors.textInverse, fontSize: 14, fontWeight: '700' },
 });

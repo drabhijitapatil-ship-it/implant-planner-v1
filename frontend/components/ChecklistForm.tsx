@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -154,7 +155,7 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
                 data-testid={`checklist-${item.id}`}
               >
                 <View style={[styles.checkbox, isChecked && styles.checkboxChecked]}>
-                  {isChecked && <Ionicons name="checkmark" size={16} color="#FFF" />}
+                  {isChecked && <Ionicons name="checkmark" size={16} color={THEME.colors.textInverse} />}
                 </View>
                 <View style={styles.labelContainer}>
                   <Text style={styles.checkboxLabel}>{index + 1}. {item.label}</Text>
@@ -170,7 +171,7 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
                   {/* Existing files */}
                   {itemFiles.map((file: any) => (
                     <View key={file.filename} style={styles.fileRow}>
-                      <Ionicons name={getFileIcon(file.original_name)} size={18} color="#1565C0" />
+                      <Ionicons name={getFileIcon(file.original_name)} size={18} color={THEME.colors.primary} />
                       <Text style={styles.fileName} numberOfLines={1}>{file.original_name}</Text>
                       <Text style={styles.fileSize}>
                         {file.size > 1024 * 1024
@@ -182,7 +183,7 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
                         style={styles.deleteFileBtn}
                         data-testid={`delete-file-${file.filename}`}
                       >
-                        <Ionicons name="close-circle" size={20} color="#E53935" />
+                        <Ionicons name="close-circle" size={20} color={THEME.colors.danger} />
                       </TouchableOpacity>
                     </View>
                   ))}
@@ -195,10 +196,10 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
                     data-testid={`upload-btn-${item.id}`}
                   >
                     {isUploading ? (
-                      <ActivityIndicator size="small" color="#1565C0" />
+                      <ActivityIndicator size="small" color={THEME.colors.primary} />
                     ) : (
                       <>
-                        <Ionicons name="cloud-upload-outline" size={16} color="#1565C0" />
+                        <Ionicons name="cloud-upload-outline" size={16} color={THEME.colors.primary} />
                         <Text style={styles.uploadBtnText}>
                           {itemFiles.length > 0 ? 'Upload Another' : `Upload ${item.uploadTypes}`}
                         </Text>
@@ -243,51 +244,51 @@ export default function ChecklistForm({ checklist, onChecklistChange, phase, sta
 const styles = StyleSheet.create({
   container: { padding: 16 },
   mainTitle: {
-    fontSize: 18, fontWeight: 'bold', color: '#1A1A1A',
+    fontSize: 18, fontWeight: 'bold', color: THEME.colors.text,
     marginBottom: 24, textAlign: 'center',
   },
   section: {
-    backgroundColor: '#FFF', borderRadius: 12, padding: 16, marginBottom: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 16, marginBottom: 16,
+    shadowColor: THEME.colors.black, shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1, shadowRadius: 3, elevation: 2,
   },
   sectionTitle: {
-    fontSize: 16, fontWeight: '600', color: '#1A1A1A',
+    fontSize: 16, fontWeight: '600', color: THEME.colors.text,
     marginBottom: 16, textDecorationLine: 'underline',
   },
   checkboxRow: {
     flexDirection: 'row', alignItems: 'flex-start',
-    paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+    paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight,
   },
   checkbox: {
-    width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: '#DDD',
+    width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: THEME.colors.borderStrong,
     justifyContent: 'center', alignItems: 'center', marginRight: 12, marginTop: 1,
   },
-  checkboxChecked: { backgroundColor: '#4CAF50', borderColor: '#4CAF50' },
+  checkboxChecked: { backgroundColor: THEME.colors.success, borderColor: THEME.colors.success },
   labelContainer: { flex: 1 },
-  checkboxLabel: { fontSize: 14, color: '#1A1A1A' },
-  uploadHint: { fontSize: 12, color: '#1565C0', marginTop: 2, fontStyle: 'italic' },
+  checkboxLabel: { fontSize: 14, color: THEME.colors.text },
+  uploadHint: { fontSize: 12, color: THEME.colors.primary, marginTop: 2, fontStyle: 'italic' },
   fileSection: {
     marginLeft: 36, marginBottom: 8, marginTop: 4,
   },
   fileRow: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#F5F8FF', borderRadius: 8, padding: 8, marginBottom: 4,
+    backgroundColor: THEME.colors.background, borderRadius: 8, padding: 8, marginBottom: 4,
   },
-  fileName: { flex: 1, fontSize: 12, color: '#333', fontWeight: '500' },
-  fileSize: { fontSize: 12, color: '#999' },
+  fileName: { flex: 1, fontSize: 12, color: THEME.colors.text, fontWeight: '500' },
+  fileSize: { fontSize: 12, color: THEME.colors.textMuted },
   deleteFileBtn: { padding: 2 },
   uploadBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 6, padding: 8, borderRadius: 8,
-    borderWidth: 1.5, borderColor: '#1565C0', borderStyle: 'dashed',
+    borderWidth: 1.5, borderColor: THEME.colors.primary, borderStyle: 'dashed',
     marginTop: 4,
   },
-  uploadBtnText: { fontSize: 12, fontWeight: '600', color: '#1565C0' },
+  uploadBtnText: { fontSize: 12, fontWeight: '600', color: THEME.colors.primary },
   additionalField: { marginTop: 16 },
-  fieldLabel: { fontSize: 14, fontWeight: '600', color: '#1A1A1A', marginBottom: 8 },
+  fieldLabel: { fontSize: 14, fontWeight: '600', color: THEME.colors.text, marginBottom: 8 },
   textInput: {
-    borderWidth: 1, borderColor: '#DDD', borderRadius: 8, padding: 12,
-    fontSize: 14, backgroundColor: '#F9F9F9', minHeight: 80, textAlignVertical: 'top',
+    borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, padding: 12,
+    fontSize: 14, backgroundColor: THEME.colors.surfaceSubtle, minHeight: 80, textAlignVertical: 'top',
   },
 });

@@ -6,6 +6,7 @@
  * from GET /api/org/department-stats. Units are departments whose name
  * contains "Unit" (same convention as admin/departments.tsx).
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -32,11 +33,11 @@ type Payload = {
 };
 
 const ROLES: { key: string; label: string; icon: any; color: string; caseload: boolean }[] = [
-  { key: 'student', label: 'PG Students', icon: 'school-outline', color: '#1565C0', caseload: true },
-  { key: 'supervisor', label: 'Supervisors', icon: 'person-outline', color: '#6A1B9A', caseload: true },
-  { key: 'implant_incharge', label: 'Implant In-Charges', icon: 'shield-checkmark-outline', color: '#00695C', caseload: true },
-  { key: 'nurse', label: 'Nurses', icon: 'medkit-outline', color: '#AD1457', caseload: false },
-  { key: 'administrator', label: 'Administrators', icon: 'briefcase-outline', color: '#5D4037', caseload: false },
+  { key: 'student', label: 'PG Students', icon: 'school-outline', color: THEME.colors.primary, caseload: true },
+  { key: 'supervisor', label: 'Supervisors', icon: 'person-outline', color: THEME.colors.purple, caseload: true },
+  { key: 'implant_incharge', label: 'Implant In-Charges', icon: 'shield-checkmark-outline', color: THEME.colors.teal, caseload: true },
+  { key: 'nurse', label: 'Nurses', icon: 'medkit-outline', color: THEME.colors.pink, caseload: false },
+  { key: 'administrator', label: 'Administrators', icon: 'briefcase-outline', color: THEME.colors.brown, caseload: false },
 ];
 
 const FILTERS = [
@@ -59,14 +60,14 @@ function StatChip({ label, value, color }: { label: string; value: number | stri
 function CaseRow({ c }: { c: CaseStats }) {
   return (
     <View style={s.chipRow}>
-      <StatChip label="Cases" value={c.total} color="#0D47A1" />
-      <StatChip label="In progress" value={c.in_progress} color="#1565C0" />
-      <StatChip label="Awaiting approval" value={c.pending_approval} color="#E65100" />
-      <StatChip label="Completed" value={c.completed} color="#2E7D32" />
-      <StatChip label="Ended early" value={c.terminated} color="#C62828" />
-      <StatChip label="Completion" value={pct(c.completed, c.total)} color="#00695C" />
-      <StatChip label="New (30 days)" value={c.new_last_30_days} color="#5E35B1" />
-      {c.draft > 0 && <StatChip label="Drafts" value={c.draft} color="#78909C" />}
+      <StatChip label="Cases" value={c.total} color={THEME.colors.primaryDark} />
+      <StatChip label="In progress" value={c.in_progress} color={THEME.colors.primary} />
+      <StatChip label="Awaiting approval" value={c.pending_approval} color={THEME.colors.warning} />
+      <StatChip label="Completed" value={c.completed} color={THEME.colors.success} />
+      <StatChip label="Ended early" value={c.terminated} color={THEME.colors.danger} />
+      <StatChip label="Completion" value={pct(c.completed, c.total)} color={THEME.colors.teal} />
+      <StatChip label="New (30 days)" value={c.new_last_30_days} color={THEME.colors.purple} />
+      {c.draft > 0 && <StatChip label="Drafts" value={c.draft} color={THEME.colors.textMuted} />}
     </View>
   );
 }
@@ -90,7 +91,7 @@ function DeptCard({ d, initialOpen = false, onLayoutY }: { d: Dept; initialOpen?
           <View style={[s.dot, { backgroundColor: d.color }]} />
           <Text accessibilityRole="header" style={s.cardTitle} numberOfLines={2}>{d.name}</Text>
           {d.is_unit && <View style={s.unitBadge}><Text style={s.unitBadgeText}>UNIT</Text></View>}
-          <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#78909C" />
+          <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.textMuted} />
         </View>
         <Text style={s.cardSub}>
           {d.members_total} member{d.members_total === 1 ? '' : 's'}
@@ -116,8 +117,8 @@ function DeptCard({ d, initialOpen = false, onLayoutY }: { d: Dept; initialOpen?
                       style={[s.roleTab, active && { backgroundColor: r.color, borderColor: r.color }]}
                       testID={`dept-${d.id}-role-${r.key}`}
                     >
-                      <Ionicons name={r.icon} size={14} color={active ? '#FFF' : r.color} />
-                      <Text style={[s.roleTabText, { color: active ? '#FFF' : r.color }]}>
+                      <Ionicons name={r.icon} size={14} color={active ? THEME.colors.textInverse : r.color} />
+                      <Text style={[s.roleTabText, { color: active ? THEME.colors.textInverse : r.color }]}>
                         {r.label} ({d.members_by_role[r.key] || 0})
                       </Text>
                     </TouchableOpacity>
@@ -147,8 +148,8 @@ function DeptCard({ d, initialOpen = false, onLayoutY }: { d: Dept; initialOpen?
                     <>
                       <Text style={s.td}>{m.total}</Text>
                       <Text style={s.td}>{m.in_progress}</Text>
-                      <Text style={[s.td, m.pending_approval > 0 && { color: '#E65100', fontWeight: '700' }]}>{m.pending_approval}</Text>
-                      <Text style={[s.td, { color: '#2E7D32' }]}>{m.completed}</Text>
+                      <Text style={[s.td, m.pending_approval > 0 && { color: THEME.colors.warning, fontWeight: '700' }]}>{m.pending_approval}</Text>
+                      <Text style={[s.td, { color: THEME.colors.success }]}>{m.completed}</Text>
                     </>
                   ) : null}
                 </View>
@@ -214,7 +215,7 @@ export default function DepartmentStatsScreen() {
     <SafeAreaView style={s.safe} edges={['top']}>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={s.backBtn} testID="dept-stats-back">
-          <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
+          <Ionicons name="arrow-back" size={22} color={THEME.colors.text} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={s.title}>Departments & Units</Text>
@@ -223,7 +224,7 @@ export default function DepartmentStatsScreen() {
       </View>
 
       {loading ? (
-        <View style={s.center}><ActivityIndicator size="large" color="#1565C0" /></View>
+        <View style={s.center}><ActivityIndicator size="large" color={THEME.colors.primary} /></View>
       ) : (
         <ScrollView
           ref={scrollRef}
@@ -291,50 +292,50 @@ export default function DepartmentStatsScreen() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F5F5F7' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#E5E5EA' },
+  safe: { flex: 1, backgroundColor: THEME.colors.background },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.border },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 18, fontWeight: '700', color: '#1A1A1A' },
-  subtitle: { fontSize: 12, color: '#777', marginTop: 1 },
+  title: { fontSize: 18, fontWeight: '700', color: THEME.colors.text },
+  subtitle: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  summary: { backgroundColor: '#FFF', borderRadius: 16, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: '#E8EDF5' },
-  summaryTitle: { fontSize: 16, fontWeight: '800', color: '#0D47A1' },
+  summary: { backgroundColor: THEME.colors.surface, borderRadius: 16, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: THEME.colors.border },
+  summaryTitle: { fontSize: 16, fontWeight: '800', color: THEME.colors.primaryDark },
   filterRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  filterBtn: { flex: 1, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: '#D0DCE8', backgroundColor: '#FFF', alignItems: 'center' },
-  filterBtnActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
-  filterText: { fontSize: 13, fontWeight: '600', color: '#546E7A' },
-  filterTextActive: { color: '#FFF' },
+  filterBtn: { flex: 1, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface, alignItems: 'center' },
+  filterBtnActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  filterText: { fontSize: 13, fontWeight: '600', color: THEME.colors.textSecondary },
+  filterTextActive: { color: THEME.colors.textInverse },
   card: {
-    backgroundColor: '#FFF', borderRadius: 16, padding: 16, marginBottom: 12,
-    borderWidth: 1, borderColor: '#E8EDF5', borderLeftWidth: 4,
-    shadowColor: '#1565C0', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
+    backgroundColor: THEME.colors.surface, borderRadius: 16, padding: 16, marginBottom: 12,
+    borderWidth: 1, borderColor: THEME.colors.border, borderLeftWidth: 4,
+    shadowColor: THEME.colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
   },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  cardTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: '#1A2332' },
-  cardSub: { fontSize: 12, color: '#607D8B', marginTop: 4 },
-  unitBadge: { backgroundColor: '#EDE7F6', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  unitBadgeText: { fontSize: 11, fontWeight: '800', color: '#5E35B1', letterSpacing: 0.5 },
+  cardTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: THEME.colors.text },
+  cardSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 4 },
+  unitBadge: { backgroundColor: THEME.colors.purpleLight, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  unitBadgeText: { fontSize: 11, fontWeight: '800', color: THEME.colors.purple, letterSpacing: 0.5 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
   chip: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, minWidth: 72 },
   chipValue: { fontSize: 16, fontWeight: '800' },
-  chipLabel: { fontSize: 11, color: '#607D8B', marginTop: 1 },
-  breakdown: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#ECEFF1' },
-  breakdownTitle: { fontSize: 13, fontWeight: '700', color: '#37474F', marginBottom: 8 },
-  roleTab: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 16, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FFF' },
+  chipLabel: { fontSize: 11, color: THEME.colors.textMuted, marginTop: 1 },
+  breakdown: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
+  breakdownTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 8 },
+  roleTab: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 16, borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface },
   roleTabText: { fontSize: 12, fontWeight: '700' },
-  tableHead: { flexDirection: 'row', marginTop: 12, paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  th: { flex: 1, fontSize: 12, fontWeight: '700', color: '#78909C', textAlign: 'right' },
-  tr: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
-  td: { flex: 1, fontSize: 13, color: '#263238', textAlign: 'right' },
-  memberName: { fontSize: 13, fontWeight: '600', color: '#1A2332' },
+  tableHead: { flexDirection: 'row', marginTop: 12, paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  th: { flex: 1, fontSize: 12, fontWeight: '700', color: THEME.colors.textMuted, textAlign: 'right' },
+  tr: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  td: { flex: 1, fontSize: 13, color: THEME.colors.text, textAlign: 'right' },
+  memberName: { fontSize: 13, fontWeight: '600', color: THEME.colors.text },
   tag: { fontSize: 11, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: 'hidden' },
-  tagGuest: { backgroundColor: '#E3F2FD', color: '#1565C0' },
-  tagPending: { backgroundColor: '#FFF3E0', color: '#E65100' },
-  footnote: { fontSize: 12, color: '#90A4AE', marginTop: 8 },
-  empty: { fontSize: 13, color: '#78909C', textAlign: 'center' },
-  errorBox: { backgroundColor: '#FFEBEE', borderRadius: 12, padding: 16, alignItems: 'center', gap: 10 },
-  errorText: { color: '#C62828', fontSize: 13, textAlign: 'center' },
-  retryBtn: { backgroundColor: '#C62828', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8 },
-  retryText: { color: '#FFF', fontWeight: '700' },
+  tagGuest: { backgroundColor: THEME.colors.primaryLight, color: THEME.colors.primary },
+  tagPending: { backgroundColor: THEME.colors.warningLight, color: THEME.colors.warning },
+  footnote: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 8 },
+  empty: { fontSize: 13, color: THEME.colors.textMuted, textAlign: 'center' },
+  errorBox: { backgroundColor: THEME.colors.dangerLight, borderRadius: 12, padding: 16, alignItems: 'center', gap: 10 },
+  errorText: { color: THEME.colors.danger, fontSize: 13, textAlign: 'center' },
+  retryBtn: { backgroundColor: THEME.colors.danger, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8 },
+  retryText: { color: THEME.colors.textInverse, fontWeight: '700' },
 });

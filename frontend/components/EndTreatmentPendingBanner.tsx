@@ -8,6 +8,7 @@
  *     assigned in-charge for `pending_end_treatment_incharge`).
  *   • Rejection requires a mandatory comment (matches backend contract).
  */
+import { THEME } from '@/constants/theme';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Modal, Pressable, TextInput } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -91,7 +92,7 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
       <View style={s.banner} testID="end-treatment-pending-banner">
         <View style={s.topRow}>
           <View style={s.iconWrap}>
-            <Ionicons name="hourglass-outline" size={22} color="#FFF" />
+            <Ionicons name="hourglass-outline" size={22} color={THEME.colors.textInverse} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.title}>End Implant Treatment · Pending Approval</Text>
@@ -119,8 +120,8 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
               // @ts-ignore
               data-testid="end-treatment-reject-btn"
             >
-              <Ionicons name="close-outline" size={16} color="#C62828" />
-              <Text style={[s.actionText, { color: '#C62828' }]}>Reject</Text>
+              <Ionicons name="close-outline" size={16} color={THEME.colors.danger} />
+              <Text style={[s.actionText, { color: THEME.colors.danger }]}>Reject</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={[s.actionBtn, s.approveBtn]}
@@ -130,10 +131,10 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
               // @ts-ignore
               data-testid="end-treatment-approve-btn"
             >
-              {submitting ? <ActivityIndicator color="#FFF" size="small" /> : (
+              {submitting ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : (
                 <>
-                  <Ionicons name="checkmark" size={16} color="#FFF" />
-                  <Text style={[s.actionText, { color: '#FFF' }]}>Approve</Text>
+                  <Ionicons name="checkmark" size={16} color={THEME.colors.textInverse} />
+                  <Text style={[s.actionText, { color: THEME.colors.textInverse }]}>Approve</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -155,7 +156,7 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
             <View style={s.sheetHeader}>
               <Text style={s.sheetTitle}>Reject End Treatment Request</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setRejectModal({ open: false, comment: '' })}>
-                <Ionicons name="close" size={22} color="#37474F" />
+                <Ionicons name="close" size={22} color={THEME.colors.textBody} />
               </TouchableOpacity>
             </View>
             <Text style={s.sheetHelp}>
@@ -180,7 +181,7 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
               // @ts-ignore
               data-testid="end-treatment-reject-confirm"
             >
-              {submitting ? <ActivityIndicator color="#FFF" /> : (
+              {submitting ? <ActivityIndicator color={THEME.colors.textInverse} /> : (
                 <Text style={s.confirmRejectText}>Confirm Rejection</Text>
               )}
             </TouchableOpacity>
@@ -202,41 +203,41 @@ const s = StyleSheet.create({
   banner: {
     marginHorizontal: 16, marginTop: 8, marginBottom: 12,
     padding: 14, borderRadius: 16,
-    backgroundColor: '#FFF8E1', borderWidth: 2, borderColor: '#F57C00', gap: 10,
+    backgroundColor: THEME.colors.goldLight, borderWidth: 2, borderColor: THEME.colors.warningBorder, gap: 10,
   },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   iconWrap: {
-    width: 40, height: 40, borderRadius: 20, backgroundColor: '#F57C00',
+    width: 40, height: 40, borderRadius: 20, backgroundColor: THEME.colors.warning,
     alignItems: 'center', justifyContent: 'center',
   },
-  title: { fontSize: 15, fontWeight: '800', color: '#E65100', letterSpacing: 0.3 },
-  subtitle: { fontSize: 12, color: '#8B4513', marginTop: 2 },
-  metaBox: { backgroundColor: '#FFF', padding: 10, borderRadius: 10, gap: 6, borderLeftWidth: 3, borderLeftColor: '#F57C00' },
+  title: { fontSize: 15, fontWeight: '800', color: THEME.colors.warning, letterSpacing: 0.3 },
+  subtitle: { fontSize: 12, color: THEME.colors.warning, marginTop: 2 },
+  metaBox: { backgroundColor: THEME.colors.surface, padding: 10, borderRadius: 10, gap: 6, borderLeftWidth: 3, borderLeftColor: THEME.colors.warningBorder },
   metaRow: { gap: 2 },
-  metaKey: { fontSize: 12, color: '#8E6900', fontWeight: '800', letterSpacing: 0.4, textTransform: 'uppercase' },
-  metaVal: { fontSize: 12.5, color: '#3E2723', fontWeight: '600' },
+  metaKey: { fontSize: 12, color: THEME.colors.gold, fontWeight: '800', letterSpacing: 0.4, textTransform: 'uppercase' },
+  metaVal: { fontSize: 12.5, color: THEME.colors.text, fontWeight: '600' },
   actions: { flexDirection: 'row', gap: 10 },
   actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 10 },
-  approveBtn: { backgroundColor: '#2E7D32' },
-  rejectBtn: { backgroundColor: '#FFF', borderWidth: 1.5, borderColor: '#C62828' },
+  approveBtn: { backgroundColor: THEME.colors.success },
+  rejectBtn: { backgroundColor: THEME.colors.surface, borderWidth: 1.5, borderColor: THEME.colors.danger },
   actionText: { fontSize: 13, fontWeight: '800', letterSpacing: 0.4 },
-  readOnly: { fontSize: 12, color: '#8E6900', fontStyle: 'italic', textAlign: 'center' },
-  foot: { fontSize: 12, color: '#8E6900', fontStyle: 'italic', textAlign: 'center' },
+  readOnly: { fontSize: 12, color: THEME.colors.gold, fontStyle: 'italic', textAlign: 'center' },
+  foot: { fontSize: 12, color: THEME.colors.gold, fontStyle: 'italic', textAlign: 'center' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', padding: 16 },
   sheet: {
-    width: '100%', maxWidth: 460, backgroundColor: '#FFF', borderRadius: 16, padding: 18, gap: 10,
-    borderTopWidth: 4, borderTopColor: '#C62828',
+    width: '100%', maxWidth: 460, backgroundColor: THEME.colors.surface, borderRadius: 16, padding: 18, gap: 10,
+    borderTopWidth: 4, borderTopColor: THEME.colors.danger,
   },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sheetTitle: { fontSize: 15, fontWeight: '800', color: '#B71C1C' },
-  sheetHelp: { fontSize: 12, color: '#546E7A', fontStyle: 'italic' },
+  sheetTitle: { fontSize: 15, fontWeight: '800', color: THEME.colors.dangerDark },
+  sheetHelp: { fontSize: 12, color: THEME.colors.textSecondary, fontStyle: 'italic' },
   textarea: {
-    borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, padding: 12,
-    fontSize: 13, color: '#263238', minHeight: 100, textAlignVertical: 'top',
+    borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, padding: 12,
+    fontSize: 13, color: THEME.colors.text, minHeight: 100, textAlignVertical: 'top',
   },
   confirmRejectBtn: {
-    backgroundColor: '#C62828', borderRadius: 12, paddingVertical: 13,
+    backgroundColor: THEME.colors.danger, borderRadius: 12, paddingVertical: 13,
     alignItems: 'center', justifyContent: 'center', marginTop: 6,
   },
-  confirmRejectText: { color: '#FFF', fontSize: 14, fontWeight: '800', letterSpacing: 0.4 },
+  confirmRejectText: { color: THEME.colors.textInverse, fontSize: 14, fontWeight: '800', letterSpacing: 0.4 },
 });

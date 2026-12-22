@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useMemo, useState } from "react";
 import {
   View,
@@ -110,10 +111,10 @@ export default function RequestAccessScreen() {
 
   if (done) {
     return (
-      <LinearGradient colors={["#F4F9FD", "#EBF4FC", "#D6E9FA"]} style={styles.container}>
+      <LinearGradient colors={THEME.gradients.auth} style={styles.container}>
         <SafeAreaView style={[styles.container, styles.doneWrap]}>
           <View style={styles.doneIcon}>
-            <Ionicons name="checkmark" size={40} color="#FFF" />
+            <Ionicons name="checkmark" size={40} color={THEME.colors.textInverse} />
           </View>
           <Text style={styles.title}>Request received</Text>
           <Text style={[styles.subtitle, { textAlign: "center" }]}>
@@ -129,11 +130,11 @@ export default function RequestAccessScreen() {
   }
 
   return (
-    <LinearGradient colors={["#F4F9FD", "#EBF4FC", "#D6E9FA"]} style={styles.container}>
+    <LinearGradient colors={THEME.gradients.auth} style={styles.container}>
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={22} color="#1565C0" />
+            <Ionicons name="arrow-back" size={22} color={THEME.colors.primary} />
           </TouchableOpacity>
 
           <View style={styles.header}>
@@ -154,8 +155,8 @@ export default function RequestAccessScreen() {
                   onPress={() => { setKind(k); setSize(null); }}
                   testID={`request-access-kind-${k}`}
                 >
-                  <Ionicons name={k === "college" ? "school-outline" : "medkit-outline"} size={18} color={active ? "#FFF" : "#1565C0"} />
-                  <Text style={[styles.kindText, active && { color: "#FFF" }]}>
+                  <Ionicons name={k === "college" ? "school-outline" : "medkit-outline"} size={18} color={active ? THEME.colors.textInverse : THEME.colors.primary} />
+                  <Text style={[styles.kindText, active && { color: THEME.colors.textInverse }]}>
                     {k === "college" ? "Dental College" : "Dental Clinic"}
                   </Text>
                 </TouchableOpacity>
@@ -174,7 +175,7 @@ export default function RequestAccessScreen() {
                   style={[styles.suggestRow, i === suggestions.length - 1 && { borderBottomWidth: 0 }]}
                   onPress={() => pickCollege(c)}
                 >
-                  <Ionicons name="school-outline" size={16} color="#1565C0" />
+                  <Ionicons name="school-outline" size={16} color={THEME.colors.primary} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.suggestName} numberOfLines={2}>{c.name}</Text>
                     <Text style={styles.suggestMeta}>{c.state} · {c.type === "Govt" ? "Government" : "Private"}</Text>
@@ -197,7 +198,7 @@ export default function RequestAccessScreen() {
           <View style={styles.chips}>
             {SIZES[kind].map((opt) => (
               <TouchableOpacity accessibilityRole="button" key={opt} style={[styles.chip, size === opt && styles.chipActive]} onPress={() => setSize(size === opt ? null : opt)}>
-                <Text style={[styles.chipText, size === opt && { color: "#FFF" }]}>{opt}</Text>
+                <Text style={[styles.chipText, size === opt && { color: THEME.colors.textInverse }]}>{opt}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -208,7 +209,7 @@ export default function RequestAccessScreen() {
           {!!error && <Text style={styles.error}>{error}</Text>}
 
           <TouchableOpacity accessibilityRole="button" style={[styles.submitBtn, submitting && { opacity: 0.7 }]} onPress={submit} disabled={submitting} testID="request-access-submit">
-            {submitting ? <ActivityIndicator color="#FFF" /> : <Text style={styles.submitText}>Send Request</Text>}
+            {submitting ? <ActivityIndicator color={THEME.colors.textInverse} /> : <Text style={styles.submitText}>Send Request</Text>}
           </TouchableOpacity>
 
           <Text style={styles.footNote}>Already have an account from your institution? Go back and sign in.</Text>
@@ -227,7 +228,7 @@ function Field(props: React.ComponentProps<typeof TextInput> & { label: string; 
         {...rest}
         multiline={multiline}
         style={[styles.input, multiline && { minHeight: 84, textAlignVertical: "top" }, style]}
-        placeholderTextColor="#90A4AE"
+        placeholderTextColor={THEME.colors.placeholder}
       />
     </View>
   );
@@ -235,30 +236,30 @@ function Field(props: React.ComponentProps<typeof TextInput> & { label: string; 
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  suggestBox: { backgroundColor: "#FFF", borderWidth: 1, borderColor: "#BBDEFB", borderRadius: 12, marginBottom: 14, overflow: "hidden" },
-  suggestRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#EEF2F6" },
-  suggestName: { fontSize: 14, fontWeight: "600", color: "#1A1A1A" },
-  suggestMeta: { fontSize: 12, color: "#78909C", marginTop: 1 },
-  suggestHint: { fontSize: 12, color: "#90A4AE", paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "#F8FAFC" },
+  suggestBox: { backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.primaryBorder, borderRadius: 12, marginBottom: 14, overflow: "hidden" },
+  suggestRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  suggestName: { fontSize: 14, fontWeight: "600", color: THEME.colors.text },
+  suggestMeta: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
+  suggestHint: { fontSize: 12, color: THEME.colors.textMuted, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: THEME.colors.surfaceSubtle },
   scroll: { padding: 20, paddingBottom: 48 },
-  backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#FFF", alignItems: "center", justifyContent: "center", marginBottom: 12 },
+  backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: THEME.colors.surface, alignItems: "center", justifyContent: "center", marginBottom: 12 },
   header: { marginBottom: 20 },
-  title: { fontSize: 26, fontWeight: "800", color: "#0D2B4E", marginBottom: 6 },
-  subtitle: { fontSize: 14, color: "#546E7A", lineHeight: 20 },
-  label: { fontSize: 13, fontWeight: "600", color: "#37474F", marginBottom: 6 },
-  input: { backgroundColor: "#FFF", borderWidth: 1, borderColor: "#CFD8DC", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: "#1A1A1A" },
+  title: { fontSize: 26, fontWeight: "800", color: THEME.colors.text, marginBottom: 6 },
+  subtitle: { fontSize: 14, color: THEME.colors.textSecondary, lineHeight: 20 },
+  label: { fontSize: 13, fontWeight: "600", color: THEME.colors.textBody, marginBottom: 6 },
+  input: { backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: THEME.colors.text },
   kindRow: { flexDirection: "row", gap: 10, marginBottom: 16 },
-  kindBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 12, borderRadius: 12, borderWidth: 1.5, borderColor: "#BBDEFB", backgroundColor: "#FFF" },
-  kindBtnActive: { backgroundColor: "#1565C0", borderColor: "#1565C0" },
-  kindText: { fontSize: 14, fontWeight: "700", color: "#1565C0" },
+  kindBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 12, borderRadius: 12, borderWidth: 1.5, borderColor: THEME.colors.primaryBorder, backgroundColor: THEME.colors.surface },
+  kindBtnActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  kindText: { fontSize: 14, fontWeight: "700", color: THEME.colors.primary },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: "#BBDEFB", backgroundColor: "#FFF" },
-  chipActive: { backgroundColor: "#1565C0", borderColor: "#1565C0" },
-  chipText: { fontSize: 13, color: "#1565C0", fontWeight: "600" },
-  error: { color: "#C62828", fontSize: 13, marginBottom: 10 },
-  submitBtn: { backgroundColor: "#1565C0", borderRadius: 14, paddingVertical: 15, alignItems: "center", marginTop: 4, alignSelf: "stretch" },
-  submitText: { color: "#FFF", fontSize: 16, fontWeight: "700" },
-  footNote: { fontSize: 12, color: "#78909C", textAlign: "center", marginTop: 14 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: THEME.colors.primaryBorder, backgroundColor: THEME.colors.surface },
+  chipActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  chipText: { fontSize: 13, color: THEME.colors.primary, fontWeight: "600" },
+  error: { color: THEME.colors.danger, fontSize: 13, marginBottom: 10 },
+  submitBtn: { backgroundColor: THEME.colors.primary, borderRadius: 14, paddingVertical: 15, alignItems: "center", marginTop: 4, alignSelf: "stretch" },
+  submitText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: "700" },
+  footNote: { fontSize: 12, color: THEME.colors.textMuted, textAlign: "center", marginTop: 14 },
   doneWrap: { alignItems: "center", justifyContent: "center", padding: 24 },
-  doneIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: "#2E7D32", alignItems: "center", justifyContent: "center", marginBottom: 18 },
+  doneIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: THEME.colors.success, alignItems: "center", justifyContent: "center", marginBottom: 18 },
 });

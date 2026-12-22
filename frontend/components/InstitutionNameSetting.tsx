@@ -1,4 +1,5 @@
 /** Institution name printed on top of every Implant Information Card (IIC). */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -36,7 +37,7 @@ export default function InstitutionNameSetting() {
   return (
     <View style={styles.wrap} testID="institution-setting">
       <View style={styles.labelRow}>
-        <Ionicons name="business-outline" size={20} color="#1565C0" />
+        <Ionicons name="business-outline" size={20} color={THEME.colors.primary} />
         <Text style={styles.label}>Institution name (Implant Information Card)</Text>
       </View>
       <View style={styles.inputRow}>
@@ -45,12 +46,12 @@ export default function InstitutionNameSetting() {
           value={name}
           onChangeText={setName}
           placeholder="e.g. ABC Dental College & Hospital"
-          placeholderTextColor="#90A4AE"
+          placeholderTextColor={THEME.colors.placeholder}
           maxLength={120}
           testID="institution-name-input"
         />
         <TouchableOpacity accessibilityRole="button" style={[styles.btn, !dirty && styles.btnDisabled]} onPress={save} disabled={!dirty || saving} testID="institution-save-btn">
-          {saving ? <ActivityIndicator color="#FFF" size="small" /> : <Text style={styles.btnText}>Save</Text>}
+          {saving ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : <Text style={styles.btnText}>Save</Text>}
         </TouchableOpacity>
       </View>
       <Text style={styles.hint}>
@@ -63,13 +64,13 @@ export default function InstitutionNameSetting() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  wrap: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  label: { fontSize: 15, color: '#1A1A1A', fontWeight: '500', flex: 1 },
+  label: { fontSize: 15, color: THEME.colors.text, fontWeight: '500', flex: 1 },
   inputRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  input: { flex: 1, borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 12, minHeight: 44, fontSize: 14, color: '#263238' },
-  btn: { backgroundColor: '#1565C0', borderRadius: 10, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
-  btnDisabled: { backgroundColor: '#B0BEC5' },
-  btnText: { color: '#FFF', fontWeight: '700' },
-  hint: { fontSize: 12, color: '#78909C', marginTop: 6 },
+  input: { flex: 1, borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 12, minHeight: 44, fontSize: 14, color: THEME.colors.text },
+  btn: { backgroundColor: THEME.colors.primary, borderRadius: 10, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
+  btnDisabled: { backgroundColor: THEME.colors.iconMuted },
+  btnText: { color: THEME.colors.textInverse, fontWeight: '700' },
+  hint: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 6 },
 });

@@ -1,58 +1,83 @@
 /**
  * Central Theme & Design System Tokens for Implanr
  *
- * Single Primary Blue: #1565C0 (Material Blue 800)
- * Standard semantic palette for approvals, warnings, rejections, and backgrounds.
+ * The only place colours are defined (UI/UX plan item 12). Screens use
+ * THEME.colors tokens; lint rejects hex values in app/ and components/, except
+ * in named category maps (*_COLORS, *PALETTE) such as drill, role and
+ * department colours, where each colour stands for something specific.
  */
 
 export const THEME = {
   colors: {
-    // Single Primary Blue & tints
+    // Blue: the one primary colour, for actions, links and selection
     primary: '#1565C0',
     primaryDark: '#0D47A1',
     primaryLight: '#E3F2FD',
-    primaryMuted: '#90CAF9',
     primarySubtle: '#F0F7FF',
+    primaryBorder: '#BBDEFB',
+    primaryMuted: '#90CAF9',
 
-    // Secondary & Neutrals
-    secondary: '#455A64',
-    secondaryLight: '#ECEFF1',
-    neutral: '#78909C',
-
-    // Semantic States
-    success: '#0B8A3F',
+    // Meaning: done / needs attention / problem
+    success: '#2E7D32',
+    successDark: '#1B5E20',
     successLight: '#E8F5E9',
     successBorder: '#A5D6A7',
 
-    warning: '#D97706',
+    warning: '#B45309',
     warningLight: '#FFF3E0',
-    warningBorder: '#FFE082',
+    warningBorder: '#FFCC80',
 
-    danger: '#DC2626',
+    danger: '#C62828',
     dangerDark: '#B71C1C',
     dangerLight: '#FFEBEE',
     dangerBorder: '#FFCDD2',
 
-    info: '#0288D1',
-    infoLight: '#E1F5FE',
+    // Accents: tell categories apart (roles, phases, modules). They carry no
+    // good/bad meaning, so never use them for a status.
+    purple: '#5E35B1',
+    purpleLight: '#F3E5F5',
+    purpleBorder: '#D1C4E9',
+    teal: '#00695C',
+    tealLight: '#E0F2F1',
+    tealBorder: '#B2DFDB',
+    pink: '#AD1457',
+    pinkLight: '#FCE4EC',
+    pinkBorder: '#F8BBD0',
+    brown: '#5D4037',
+    brownLight: '#EFEBE9',
+    brownBorder: '#D7CCC8',
+    gold: '#8A6100',
+    goldLight: '#FFF8E1',
+    goldBorder: '#FFE082',
+    goldBright: '#FFB300', // fills only, with dark text or icons on top
 
-    // Surfaces & Backgrounds
+    // Surfaces
     background: '#F5F7FA',
-    cardBackground: '#FFFFFF',
     surface: '#FFFFFF',
     surfaceSubtle: '#F8FAFC',
+    surfaceMuted: '#ECEFF1',
+    surfaceDark: '#0F172A',
+    black: '#000000',
 
-    // Typography
+    // Text. Everything here is at least 4.5:1 on white and on background (WCAG AA).
     text: '#0F172A',
+    textBody: '#37474F',
     textSecondary: '#546E7A',
-    textMuted: '#94A3B8',
+    textMuted: '#5F6F84',
     textInverse: '#FFFFFF',
+    // Not for text that must be read: decorative icons and input hints.
+    iconMuted: '#94A3B8',
+    placeholder: '#8493A5',
 
-    // Borders & Dividers
+    // Borders and dividers
     border: '#E2E8F0',
-    borderLight: '#F0F0F0',
+    borderLight: '#ECEFF1',
     borderStrong: '#CFD8DC',
-    divider: '#E5E5EA',
+  },
+
+  gradients: {
+    auth: ['#F4F9FD', '#EBF4FC', '#D6E9FA'],
+    authClinic: ['#F0F9F4', '#E8F5E9', '#C8E6C9'],
   },
 
   typography: {

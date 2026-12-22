@@ -10,6 +10,7 @@
  * Diabetes is Controlled/Uncontrolled), rather than source's generic Yes/No
  * chip version which was missing the HbA1c sub-field.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -128,7 +129,7 @@ export default function AugmentationStep1() {
     return (
       <SafeAreaView style={s.container}>
         <PhaseHeader title="Pre-Implant Augmentation" subtitle="Step 1 — Pre-procedure Details" />
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color="#1565C0" /></View>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color={THEME.colors.primary} /></View>
       </SafeAreaView>
     );
   }
@@ -141,8 +142,8 @@ export default function AugmentationStep1() {
 
           <View style={s.section} testID="aug-reason-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="help-circle-outline" size={20} color="#6A1B9A" />
-              <Text accessibilityRole="header" style={s.sectionTitle}>Reason for Bone Grafting <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Ionicons name="help-circle-outline" size={20} color={THEME.colors.purple} />
+              <Text accessibilityRole="header" style={s.sectionTitle}>Reason for Bone Grafting <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             </View>
             <AugDropdown options={AUGMENTATION_REASONS} selected={reasons} onChange={setReasons} testPrefix="aug-reason" placeholder="Select reason(s) for grafting…" />
             {reasons.includes('Others') && (
@@ -153,36 +154,36 @@ export default function AugmentationStep1() {
 
           <View style={s.section} testID="aug-defect-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="locate-outline" size={20} color="#C62828" />
-              <Text accessibilityRole="header" style={s.sectionTitle}>Defect Location <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Ionicons name="locate-outline" size={20} color={THEME.colors.danger} />
+              <Text accessibilityRole="header" style={s.sectionTitle}>Defect Location <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             </View>
             <Text style={s.helperText}>Tap the teeth at the defect site (multiple selection allowed).</Text>
             <FDIChart selectedTooth={null} selectedTeeth={defectTeeth}
               onSelect={(t) => setDefectTeeth(prev => prev.includes(t) ? prev.filter(x => x !== t) : [...prev, t])} />
             {defectTeeth.length > 0 && (
-              <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#1565C0', marginTop: 8 }} testID="aug-defect-teeth-summary">
+              <Text style={{ fontSize: 12.5, fontWeight: '700', color: THEME.colors.primary, marginTop: 8 }} testID="aug-defect-teeth-summary">
                 Selected: {defectTeeth.join(', ')}
               </Text>
             )}
 
-            <Text style={[s.label, { marginTop: 16 }]}>Bone Defect Side <Text style={{ color: '#DC3545' }}>*</Text></Text>
+            <Text style={[s.label, { marginTop: 16 }]}>Bone Defect Side <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             <AugDropdown options={BONE_DEFECT_SIDES} selected={defectSides} onChange={setDefectSides} testPrefix="aug-side" placeholder="Select side(s)…" />
 
-            <Text style={[s.label, { marginTop: 16 }]}>Horizontal defect <Text style={{ color: '#DC3545' }}>*</Text></Text>
+            <Text style={[s.label, { marginTop: 16 }]}>Horizontal defect <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             <AugDropdown options={DEFECT_SEVERITY} selected={horizontalDefect ? [horizontalDefect] : []} onChange={(v) => setHorizontalDefect(v[0] || '')} multi={false} testPrefix="aug-hdefect" placeholder="Select severity…" />
-            <Text style={[s.label, { marginTop: 12 }]}>Vertical defect <Text style={{ color: '#DC3545' }}>*</Text></Text>
+            <Text style={[s.label, { marginTop: 12 }]}>Vertical defect <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             <AugDropdown options={DEFECT_SEVERITY} selected={verticalDefect ? [verticalDefect] : []} onChange={(v) => setVerticalDefect(v[0] || '')} multi={false} testPrefix="aug-vdefect" placeholder="Select severity…" />
             <Text style={[s.label, { marginTop: 12 }]}>Other</Text>
             <TextInput accessibilityLabel="Other" style={s.input} placeholder="Other defect details (optional)..." value={defectOther} onChangeText={setDefectOther} testID="aug-defect-other" />
 
             <View style={{ flexDirection: 'row', gap: 12, marginTop: 14 }}>
               <View style={{ flex: 1 }}>
-                <Text style={s.label}>Bone width before graft (mm) <Text style={{ color: '#DC3545' }}>*</Text></Text>
+                <Text style={s.label}>Bone width before graft (mm) <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
                 <TextInput accessibilityLabel="Bone width before graft (mm)" style={s.input} keyboardType="decimal-pad" placeholder="mm" value={boneWidth}
                   onChangeText={v => setBoneWidth(v.replace(/[^0-9.]/g, ''))} testID="aug-bone-width" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={s.label}>Bone height before graft (mm) <Text style={{ color: '#DC3545' }}>*</Text></Text>
+                <Text style={s.label}>Bone height before graft (mm) <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
                 <TextInput accessibilityLabel="Bone height before graft (mm)" style={s.input} keyboardType="decimal-pad" placeholder="mm" value={boneHeight}
                   onChangeText={v => setBoneHeight(v.replace(/[^0-9.]/g, ''))} testID="aug-bone-height" />
               </View>
@@ -192,8 +193,8 @@ export default function AugmentationStep1() {
           {/* iter-396: mandatory Pre-operative CBCT — compared with Step 3 post-op */}
           <View style={s.section} testID="aug-preop-cbct-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="scan-outline" size={20} color="#0277BD" />
-              <Text accessibilityRole="header" style={s.sectionTitle}>Pre-operative CBCT <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Ionicons name="scan-outline" size={20} color={THEME.colors.primary} />
+              <Text accessibilityRole="header" style={s.sectionTitle}>Pre-operative CBCT <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             </View>
             <Text style={s.helperText}>Upload the pre-operative CBCT report (PDF or image). It will be compared with the post-operative CBCT in Step 3 — Review of Augmentation.</Text>
             <CbctSlots files={cbctFiles} onChange={setCbctFiles} testPrefix="aug-s1" />
@@ -205,8 +206,8 @@ export default function AugmentationStep1() {
               not source's generic Yes/No chip block which omitted HbA1c. */}
           <View style={s.section} testID="aug-medical-section">
             <View style={s.sectionHeader}>
-              <Ionicons name="medkit" size={20} color="#00695C" />
-              <Text accessibilityRole="header" style={s.sectionTitle}>Medical Assessment <Text style={{ color: '#DC3545' }}>*</Text></Text>
+              <Ionicons name="medkit" size={20} color={THEME.colors.teal} />
+              <Text accessibilityRole="header" style={s.sectionTitle}>Medical Assessment <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
             </View>
             {MEDICAL_RISK_FACTORS.map(factor => (
               <View key={factor.id}>
@@ -231,7 +232,7 @@ export default function AugmentationStep1() {
                       value={medical.hba1c || ''}
                       onChangeText={(t) => updateMedical('hba1c', t)}
                       placeholder="e.g. 7.2"
-                      placeholderTextColor="#90A4AE"
+                      placeholderTextColor={THEME.colors.placeholder}
                       keyboardType="decimal-pad"
                       inputMode="decimal"
                       testID="aug-hba1c-input"
@@ -243,17 +244,17 @@ export default function AugmentationStep1() {
             {medicalComplete && (
               <View style={[s.riskBadge, { backgroundColor: `${risk.color}22`, borderColor: risk.color }]} testID="aug-risk-badge">
                 <Text style={{ color: risk.color, fontWeight: '800', fontSize: 13 }}>{risk.level}</Text>
-                {risk.warnings.map((w, i) => <Text key={i} style={{ color: '#5D4037', fontSize: 12, marginTop: 2 }}>• {w}</Text>)}
+                {risk.warnings.map((w, i) => <Text key={i} style={{ color: THEME.colors.brown, fontSize: 12, marginTop: 2 }}>• {w}</Text>)}
               </View>
             )}
 
             <View style={s.haemWrap} testID="aug-haematology">
-              <Text style={s.haemHeading}>Haematology Examination <Text style={{ color: '#90A4AE', fontWeight: '400', fontSize: 12 }}>(all optional)</Text></Text>
+              <Text style={s.haemHeading}>Haematology Examination <Text style={{ color: THEME.colors.textMuted, fontWeight: '400', fontSize: 12 }}>(all optional)</Text></Text>
               {HAEMATOLOGY_FIELDS.map(f => (
                 <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 12.5, fontWeight: '600', color: '#455A64' }}>{f.label}</Text>
-                    {f.hint ? <Text style={{ fontSize: 12, color: '#90A4AE' }}>{f.hint}</Text> : null}
+                    <Text style={{ fontSize: 12.5, fontWeight: '600', color: THEME.colors.textBody }}>{f.label}</Text>
+                    {f.hint ? <Text style={{ fontSize: 12, color: THEME.colors.textMuted }}>{f.hint}</Text> : null}
                   </View>
                   <TextInput accessibilityLabel={String(f.placeholder ?? "")} style={[s.input, { width: 110, minHeight: 38 }]} value={medical[f.id] || ''}
                     onChangeText={t => updateMedical(f.id, t)}
@@ -265,8 +266,8 @@ export default function AugmentationStep1() {
 
           <View style={{ padding: 16, paddingBottom: 32 }}>
             <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, loading && { opacity: 0.6 }]} onPress={handleSubmit} disabled={loading} testID="aug-step1-submit">
-              {loading ? <ActivityIndicator color="#FFF" /> : (
-                <><Ionicons name="checkmark-done" size={22} color="#FFF" /><Text style={s.submitText}>Step 1 Complete</Text></>
+              {loading ? <ActivityIndicator color={THEME.colors.textInverse} /> : (
+                <><Ionicons name="checkmark-done" size={22} color={THEME.colors.textInverse} /><Text style={s.submitText}>Step 1 Complete</Text></>
               )}
             </TouchableOpacity>
           </View>
@@ -277,37 +278,37 @@ export default function AugmentationStep1() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { flex: 1, backgroundColor: THEME.colors.background },
   scroll: { paddingBottom: 32, paddingTop: 8 },
-  section: { backgroundColor: '#FFF', marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: '#E8EDF2' },
+  section: { backgroundColor: THEME.colors.surface, marginHorizontal: 16, marginBottom: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: THEME.colors.border },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#1565C0', flex: 1, letterSpacing: 0.3 },
-  label: { fontSize: 13, fontWeight: '600', color: '#1565C0', marginBottom: 6 },
-  helperText: { fontSize: 12, color: '#999', fontStyle: 'italic', marginBottom: 10 },
-  input: { borderWidth: 1, borderColor: '#DDD', borderRadius: 8, padding: 10, fontSize: 13, backgroundColor: '#FAFAFA', minHeight: 40 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#F8FAFC' },
-  chipActive: { borderColor: '#1565C0', backgroundColor: '#1565C0' },
-  chipText: { fontSize: 12.5, color: '#666', fontWeight: '600' },
-  chipTextActive: { color: '#FFF' },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: THEME.colors.primary, flex: 1, letterSpacing: 0.3 },
+  label: { fontSize: 13, fontWeight: '600', color: THEME.colors.primary, marginBottom: 6 },
+  helperText: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginBottom: 10 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, padding: 10, fontSize: 13, backgroundColor: THEME.colors.surfaceSubtle, minHeight: 40 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surfaceSubtle },
+  chipActive: { borderColor: THEME.colors.primary, backgroundColor: THEME.colors.primary },
+  chipText: { fontSize: 12.5, color: THEME.colors.textSecondary, fontWeight: '600' },
+  chipTextActive: { color: THEME.colors.textInverse },
   riskBadge: { borderRadius: 10, borderWidth: 1, padding: 10, marginTop: 4 },
-  haemWrap: { marginTop: 16, borderTopWidth: 1, borderTopColor: '#ECEFF1', paddingTop: 12 },
-  haemHeading: { fontSize: 14, fontWeight: '700', color: '#37474F', marginBottom: 10 },
+  haemWrap: { marginTop: 16, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight, paddingTop: 12 },
+  haemHeading: { fontSize: 14, fontWeight: '700', color: THEME.colors.textBody, marginBottom: 10 },
   // Fix #1 — mirrors target's Phase 1 Medical Assessment styling exactly
   // (frontend/app/(tabs)/new-procedure.tsx styles: medicalRow, medicalLabel,
   // yesNoRow, yesNoBtn, yesActive, noActive, yesNoText, yesNoTextActive,
   // hba1cRow, hba1cLabel, hba1cOptional, hba1cInput).
-  medicalRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#E0E7EE' },
-  medicalLabel: { fontSize: 14, color: '#333', fontWeight: '500', marginBottom: 8 },
+  medicalRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: THEME.colors.border },
+  medicalLabel: { fontSize: 14, color: THEME.colors.text, fontWeight: '500', marginBottom: 8 },
   yesNoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  yesNoBtn: { paddingHorizontal: 18, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: '#D0DCE8', backgroundColor: '#FFF' },
-  yesActive: { backgroundColor: '#DC3545', borderColor: '#DC3545' },
-  noActive: { backgroundColor: '#4CAF50', borderColor: '#4CAF50' },
-  yesNoText: { fontSize: 13, color: '#666', fontWeight: '500' },
-  yesNoTextActive: { color: '#FFF' },
-  hba1cRow: { paddingHorizontal: 4, paddingTop: 4, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E0E7EE', backgroundColor: '#FAFBFD' },
-  hba1cLabel: { fontSize: 13, color: '#37474F', fontWeight: '600', marginBottom: 6 },
-  hba1cOptional: { fontSize: 12, color: '#78909C', fontWeight: '400' },
-  hba1cInput: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, color: '#263238', backgroundColor: '#FFF', maxWidth: 180 },
-  submitBtn: { flexDirection: 'row', backgroundColor: '#1B5E20', borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  submitText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  yesNoBtn: { paddingHorizontal: 18, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface },
+  yesActive: { backgroundColor: THEME.colors.danger, borderColor: THEME.colors.danger },
+  noActive: { backgroundColor: THEME.colors.success, borderColor: THEME.colors.success },
+  yesNoText: { fontSize: 13, color: THEME.colors.textSecondary, fontWeight: '500' },
+  yesNoTextActive: { color: THEME.colors.textInverse },
+  hba1cRow: { paddingHorizontal: 4, paddingTop: 4, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.border, backgroundColor: THEME.colors.surfaceSubtle },
+  hba1cLabel: { fontSize: 13, color: THEME.colors.textBody, fontWeight: '600', marginBottom: 6 },
+  hba1cOptional: { fontSize: 12, color: THEME.colors.textMuted, fontWeight: '400' },
+  hba1cInput: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, color: THEME.colors.text, backgroundColor: THEME.colors.surface, maxWidth: 180 },
+  submitBtn: { flexDirection: 'row', backgroundColor: THEME.colors.successDark, borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  submitText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: '700' },
 });

@@ -12,6 +12,7 @@
  *   site) — and fill the structured graft form for each, with "Same as …"
  *   copy buttons.
  */
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -42,7 +43,7 @@ const Chips = ({ options, value, onPick, testPrefix, color }: {
       const on = value === o.value;
       return (
         <TouchableOpacity accessibilityRole="button" key={o.value} onPress={() => onPick(o.value)}
-          style={[s.chip, on && { backgroundColor: color || '#1565C0', borderColor: color || '#1565C0' }]}
+          style={[s.chip, on && { backgroundColor: color || THEME.colors.primary, borderColor: color || THEME.colors.primary }]}
           testID={`${testPrefix}-${o.value.replace(/[^A-Za-z0-9]+/g, '-')}`}
           /* @ts-ignore */ data-testid={`${testPrefix}-${o.value.replace(/[^A-Za-z0-9]+/g, '-')}`}>
           <Text style={[s.chipText, on && s.chipTextOn]}>{o.label}</Text>
@@ -88,14 +89,14 @@ export function ImplantSiteOutcomes({ positions, sitePlan, procedureType, value,
                 ? set(pos, { site_type_done: planned, deviation_reason: '' })
                 : set(pos, { site_type_done: done === planned ? SITE_TYPES.find((t) => t !== planned) : done })}
               testPrefix={`as-planned-${pos}`}
-              color="#455A64"
+              color={THEME.colors.textBody}
             />
             {!(asPlanned && !o.deviation_reason) && (
               <View style={{ marginTop: 6 }}>
                 <Text style={s.label}>Site type actually done</Text>
                 <Chips options={SITE_TYPES.map((t) => ({ value: t, label: SITE_TYPE_SHORT[t] }))} value={done}
                   onPick={(v) => set(pos, { site_type_done: v })} testPrefix={`done-type-${pos}`} color={color} />
-                <Text style={s.label}>Reason for the change <Text style={{ color: '#DC3545' }}>*</Text></Text>
+                <Text style={s.label}>Reason for the change <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
                 <TextInput accessibilityLabel="Reason for the change" style={s.input} value={o.deviation_reason || ''} placeholder="e.g. tooth extracted 6 weeks earlier"
                   onChangeText={(v) => set(pos, { deviation_reason: v.slice(0, 300) })} testID={`deviation-reason-${pos}`} />
               </View>
@@ -103,13 +104,13 @@ export function ImplantSiteOutcomes({ positions, sitePlan, procedureType, value,
             {isExtractionSite(done) && (
               <View style={s.extract} testID={`extraction-details-${pos}`}>
                 <Text style={s.extractTitle}>Extraction at surgery</Text>
-                <Text style={s.label}>Atraumatic extraction <Text style={{ color: '#DC3545' }}>*</Text></Text>
+                <Text style={s.label}>Atraumatic extraction <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
                 <Chips options={[{ value: 'Yes', label: 'Yes' }, { value: 'No', label: 'No' }]} value={o.extraction_atraumatic}
                   onPick={(v) => set(pos, { extraction_atraumatic: v })} testPrefix={`atraumatic-${pos}`} />
-                <Text style={s.label}>Buccal plate after extraction <Text style={{ color: '#DC3545' }}>*</Text></Text>
+                <Text style={s.label}>Buccal plate after extraction <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
                 <Chips options={BUCCAL_PLATE_AFTER_OPTIONS.map((v) => ({ value: v, label: v }))} value={o.buccal_plate_after_extraction}
                   onPick={(v) => set(pos, { buccal_plate_after_extraction: v })} testPrefix={`buccal-after-${pos}`} />
-                <Text style={s.label}>Jumping gap (mm) <Text style={{ color: '#DC3545' }}>*</Text></Text>
+                <Text style={s.label}>Jumping gap (mm) <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
                 <TextInput accessibilityLabel="Jumping gap (mm)" style={[s.input, { width: 110 }]} value={o.jumping_gap_mm || ''} keyboardType="decimal-pad" placeholder="e.g. 2"
                   onChangeText={(v) => set(pos, { jumping_gap_mm: v.replace(/[^0-9.]/g, '').slice(0, 4) })} testID={`jumping-gap-${pos}`} />
               </View>
@@ -159,7 +160,7 @@ export function GraftSitesPicker({ implantPositions, value, onChange }: {
 
   return (
     <View testID="graft-sites-picker">
-      <Text style={s.label}>Where was it done? <Text style={{ color: '#DC3545' }}>*</Text></Text>
+      <Text style={s.label}>Where was it done? <Text style={{ color: THEME.colors.danger }}>*</Text></Text>
       <View style={s.chipRow}>
         {implants.map((t) => {
           const on = !!value?.[t];
@@ -172,7 +173,7 @@ export function GraftSitesPicker({ implantPositions, value, onChange }: {
         })}
         {others.map((t) => (
           <TouchableOpacity accessibilityRole="button" key={t} style={[s.chip, s.chipOnGraft]} onPress={() => toggle(t)} testID={`graft-site-${t}`}>
-            <Text style={[s.chipText, s.chipTextOn]}>{t} (no implant) <Ionicons name="close" size={13} color="#FFF" /></Text>
+            <Text style={[s.chipText, s.chipTextOn]}>{t} (no implant) <Ionicons name="close" size={13} color={THEME.colors.textInverse} /></Text>
           </TouchableOpacity>
         ))}
         <TouchableOpacity accessibilityRole="button" style={[s.chip, { borderStyle: 'dashed' }]} onPress={() => setAddingOther((v) => !v)} testID="graft-add-other">
@@ -193,7 +194,7 @@ export function GraftSitesPicker({ implantPositions, value, onChange }: {
               onChange(nv);
             }}
             selectedLabel="Grafted (no implant)"
-            selectedColor="#6D4C41"
+            selectedColor={THEME.colors.brown}
             testIDPrefix="graft-fdi"
           />
         </View>
@@ -203,8 +204,8 @@ export function GraftSitesPicker({ implantPositions, value, onChange }: {
         return (
           <View key={t} style={s.graftCard} testID={`graft-form-${t}`}>
             <View style={s.head}>
-              <Ionicons name="medkit-outline" size={16} color="#6D4C41" />
-              <Text accessibilityRole="header" style={[s.cardTitle, { color: '#4E342E' }]}>
+              <Ionicons name="medkit-outline" size={16} color={THEME.colors.brown} />
+              <Text accessibilityRole="header" style={[s.cardTitle, { color: THEME.colors.brown }]}>
                 Site {t}{implants.includes(t) ? '' : ' — no implant'}
               </Text>
             </View>
@@ -228,24 +229,24 @@ export function GraftSitesPicker({ implantPositions, value, onChange }: {
 }
 
 const s = StyleSheet.create({
-  box: { backgroundColor: '#FFF', borderRadius: 10, padding: 10, marginVertical: 8, borderWidth: 1, borderColor: '#E3F2FD' },
-  title: { fontSize: 15, fontWeight: '700', color: '#1A1A2E' },
-  sub: { fontSize: 12, color: '#607D8B', marginBottom: 6 },
-  card: { backgroundColor: '#FAFAFA', borderRadius: 8, padding: 8, marginTop: 8, borderWidth: 1, borderColor: '#ECEFF1', borderLeftWidth: 4 },
+  box: { backgroundColor: THEME.colors.surface, borderRadius: 10, padding: 10, marginVertical: 8, borderWidth: 1, borderColor: THEME.colors.borderLight },
+  title: { fontSize: 15, fontWeight: '700', color: THEME.colors.text },
+  sub: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 6 },
+  card: { backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 8, padding: 8, marginTop: 8, borderWidth: 1, borderColor: THEME.colors.borderLight, borderLeftWidth: 4 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   badge: { borderRadius: 4, paddingHorizontal: 7, paddingVertical: 2 },
-  badgeText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
-  cardTitle: { fontSize: 13, fontWeight: '700', color: '#263238', flex: 1 },
-  label: { fontSize: 12, fontWeight: '700', color: '#37474F', marginTop: 8, marginBottom: 4 },
+  badgeText: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 12 },
+  cardTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.text, flex: 1 },
+  label: { fontSize: 12, fontWeight: '700', color: THEME.colors.textBody, marginTop: 8, marginBottom: 4 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { borderWidth: 1, borderColor: '#B0BEC5', borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#FFF' },
-  chipOnGraft: { backgroundColor: '#6D4C41', borderColor: '#6D4C41' },
-  chipText: { fontSize: 12, color: '#37474F' },
-  chipTextOn: { color: '#FFF', fontWeight: '700' },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, backgroundColor: '#FFF' },
-  extract: { marginTop: 8, padding: 8, borderRadius: 8, backgroundColor: '#FFF3E0' },
-  extractTitle: { fontSize: 12, fontWeight: '800', color: '#E65100' },
-  graftCard: { marginTop: 10, padding: 8, borderRadius: 8, backgroundColor: '#EFEBE9' },
-  copyChip: { borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: '#D7CCC8' },
-  copyText: { fontSize: 12, fontWeight: '700', color: '#4E342E' },
+  chip: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: THEME.colors.surface },
+  chipOnGraft: { backgroundColor: THEME.colors.brown, borderColor: THEME.colors.brown },
+  chipText: { fontSize: 12, color: THEME.colors.textBody },
+  chipTextOn: { color: THEME.colors.textInverse, fontWeight: '700' },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, backgroundColor: THEME.colors.surface },
+  extract: { marginTop: 8, padding: 8, borderRadius: 8, backgroundColor: THEME.colors.warningLight },
+  extractTitle: { fontSize: 12, fontWeight: '800', color: THEME.colors.warning },
+  graftCard: { marginTop: 10, padding: 8, borderRadius: 8, backgroundColor: THEME.colors.surfaceMuted },
+  copyChip: { borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: THEME.colors.borderStrong },
+  copyText: { fontSize: 12, fontWeight: '700', color: THEME.colors.brown },
 });

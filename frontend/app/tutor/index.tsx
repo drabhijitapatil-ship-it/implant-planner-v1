@@ -3,6 +3,7 @@
  * institution settings (In-Charge / administrator) and links to the
  * knowledge base, literature watch and rulebooks.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, FlatList, RefreshControl, Switch, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -97,11 +98,11 @@ export default function TutorHome() {
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: '#FFF', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border, marginHorizontal: 14, marginTop: 12 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border, marginHorizontal: 14, marginTop: 12 },
   sites: { fontSize: 15, fontWeight: '800', color: RC.primary },
   type: { fontSize: 13, color: RC.text, flexShrink: 1 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 14, paddingTop: 12 },
-  link: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF', borderWidth: 1, borderColor: RC.border, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, minHeight: 40 },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: THEME.colors.surface, borderWidth: 1, borderColor: RC.border, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, minHeight: 40 },
   linkTxt: { fontSize: 13, fontWeight: '700', color: RC.text },
   setRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6 },
   setTxt: { flex: 1, fontSize: 13, color: RC.text, marginRight: 10 },

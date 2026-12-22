@@ -3,6 +3,7 @@
  * Linked values read-only (BR-03), study fields editable, derived live,
  * not-done + reason (BR-10), window deviation reason (BR-09), complete / lock.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, Alert, StyleSheet, TextInput, Switch, KeyboardAvoidingView, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -114,7 +115,7 @@ export default function FormEntry() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {v.options.map(o => { const on = arr.includes(String(o.code)); return (
               <TouchableOpacity accessibilityRole="button" key={String(o.code)} style={[u.pill, on && { backgroundColor: RC.primary, borderColor: RC.primary }]} disabled={!editable}
-                onPress={() => set(on ? arr.filter(x => x !== String(o.code)) : [...arr, String(o.code)])}><Text style={[u.pillTxt, on && { color: '#FFF' }]}>{o.label}</Text></TouchableOpacity>); })}
+                onPress={() => set(on ? arr.filter(x => x !== String(o.code)) : [...arr, String(o.code)])}><Text style={[u.pillTxt, on && { color: THEME.colors.textInverse }]}>{o.label}</Text></TouchableOpacity>); })}
           </View>
         );
       }
@@ -300,11 +301,11 @@ function fmt(v: any, var_: Variable) {
 const s = StyleSheet.create({
   caseBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: RC.primary, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, minHeight: 32 },
   caseBtnTxt: { color: RC.primary, fontWeight: '700', fontSize: 12 },
-  tpChip: { borderWidth: 1.5, borderColor: RC.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#FFF', minHeight: 44, justifyContent: 'center' },
+  tpChip: { borderWidth: 1.5, borderColor: RC.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: THEME.colors.surface, minHeight: 44, justifyContent: 'center' },
   tpChipTxt: { fontSize: 12, fontWeight: '700', color: RC.text },
   tpChipSub: { fontSize: 11, color: RC.muted },
   lockTxt: { marginTop: 8, fontSize: 12, color: RC.purple, backgroundColor: RC.purpleSoft, padding: 8, borderRadius: 8 },
-  linkedRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 7, borderTopWidth: 1, borderTopColor: '#F0F3F7' },
+  linkedRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 7, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
   lbl: { fontSize: 13, fontWeight: '600', color: RC.text },
   linkedVal: { fontSize: 14, fontWeight: '700', color: RC.primary, marginLeft: 10 },
   method: { fontSize: 12, color: RC.sub, marginTop: 2, fontStyle: 'italic' },

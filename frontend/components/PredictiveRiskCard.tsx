@@ -6,6 +6,7 @@
  * tooth region) and renders a gentle "Cases like yours had X% success"
  * message. Never surfaces individual case identifiers.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -46,7 +47,7 @@ export default function PredictiveRiskCard({ procedureType, boneType, toothRegio
   if (loading) {
     return (
       <View style={s.card} testID="risk-card-loading">
-        <ActivityIndicator size="small" color="#1565C0" />
+        <ActivityIndicator size="small" color={THEME.colors.primary} />
       </View>
     );
   }
@@ -55,10 +56,10 @@ export default function PredictiveRiskCard({ procedureType, boneType, toothRegio
   const surv = data.combined_match?.survival ?? data.bone_match?.survival ?? data.region_match?.survival ?? data.base?.survival;
   const n = data.combined_match?.n || data.bone_match?.n || data.region_match?.n || data.base?.n || 0;
   const tone = surv === null || surv === undefined
-    ? { bg: '#ECEFF1', border: '#CFD8DC', ic: '#546E7A', text: '#37474F' }
-    : surv >= 92 ? { bg: '#E8F5E9', border: '#A5D6A7', ic: '#2E7D32', text: '#1B5E20' }
-    : surv >= 80 ? { bg: '#FFF8E1', border: '#FFE082', ic: '#EF6C00', text: '#E65100' }
-    : { bg: '#FFEBEE', border: '#F8C9C2', ic: '#C62828', text: '#B71C1C' };
+    ? { bg: THEME.colors.surfaceMuted, border: THEME.colors.borderStrong, ic: THEME.colors.textMuted, text: THEME.colors.textBody }
+    : surv >= 92 ? { bg: THEME.colors.successLight, border: THEME.colors.successBorder, ic: THEME.colors.success, text: THEME.colors.successDark }
+    : surv >= 80 ? { bg: THEME.colors.goldLight, border: THEME.colors.goldBorder, ic: THEME.colors.warning, text: THEME.colors.warning }
+    : { bg: THEME.colors.dangerLight, border: THEME.colors.dangerBorder, ic: THEME.colors.danger, text: THEME.colors.dangerDark };
 
   return (
     <View style={[s.card, { backgroundColor: tone.bg, borderColor: tone.border }]} testID="predictive-risk-card">
@@ -107,5 +108,5 @@ const s = StyleSheet.create({
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   chip: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, borderWidth: 1, backgroundColor: 'rgba(255,255,255,0.6)' },
   chipTxt: { fontSize: 11, fontWeight: '700' },
-  footnote: { fontSize: 12, color: '#78909C', marginTop: 8, fontStyle: 'italic' },
+  footnote: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 8, fontStyle: 'italic' },
 });

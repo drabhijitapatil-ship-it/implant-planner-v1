@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useRef } from "react";
 import {
   View,
@@ -150,7 +151,7 @@ export default function LoginScreen() {
 
   return (
     <LinearGradient
-      colors={["#F4F9FD", "#EBF4FC", "#D6E9FA"]}
+      colors={THEME.gradients.auth}
       style={styles.container}
     >
       <SafeAreaView style={{ flex: 1 }}>
@@ -200,7 +201,7 @@ export default function LoginScreen() {
                     <Ionicons
                       name="alert-circle"
                       size={20}
-                      color="#FF3B30"
+                      color={THEME.colors.danger}
                       style={styles.errorBannerIcon}
                     />
                     <Text style={styles.errorBannerText}>{generalError}</Text>
@@ -222,10 +223,10 @@ export default function LoginScreen() {
                       size={22}
                       color={
                         emailFocus
-                          ? "#007AFF"
+                          ? THEME.colors.primary
                           : emailError
-                            ? "#FF3B30"
-                            : "#4A5568"
+                            ? THEME.colors.danger
+                            : THEME.colors.textBody
                       }
                     />
                   </View>
@@ -243,7 +244,7 @@ export default function LoginScreen() {
                     <TextInput accessibilityLabel="Login ID"
                       ref={emailInputRef}
                       placeholder="e.g. Name.surname@dental.edu"
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor={THEME.colors.placeholder}
                       value={email}
                       onChangeText={(text) => {
                         // Autofill (password manager / keychain) fills in one
@@ -295,10 +296,10 @@ export default function LoginScreen() {
                       size={22}
                       color={
                         passwordFocus
-                          ? "#007AFF"
+                          ? THEME.colors.primary
                           : passwordError
-                            ? "#FF3B30"
-                            : "#4A5568"
+                            ? THEME.colors.danger
+                            : THEME.colors.textBody
                       }
                     />
                   </View>
@@ -317,7 +318,7 @@ export default function LoginScreen() {
                       ref={passwordInputRef}
                       placeholder="Enter password"
                       secureTextEntry={!showPassword}
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor={THEME.colors.placeholder}
                       value={password}
                       onChangeText={(text) => {
                         // Autofilled in one jump (not typed) → close the keyboard
@@ -360,7 +361,7 @@ export default function LoginScreen() {
                     <Ionicons
                       name={showPassword ? "eye-off-outline" : "eye-outline"}
                       size={20}
-                      color="#94A3B8"
+                      color={THEME.colors.iconMuted}
                     />
                   </TouchableOpacity>
                 </Pressable>
@@ -391,14 +392,14 @@ export default function LoginScreen() {
                     data-testid="login-submit-btn"
                   >
                     {loading ? (
-                      <ActivityIndicator color="#FFF" />
+                      <ActivityIndicator color={THEME.colors.textInverse} />
                     ) : (
                       <View style={styles.buttonContent}>
                         <Text style={styles.loginText}>Log In</Text>
                         <Ionicons
                           name="arrow-forward"
                           size={18}
-                          color="#FFF"
+                          color={THEME.colors.textInverse}
                           style={styles.arrowIcon}
                         />
                       </View>
@@ -421,7 +422,7 @@ export default function LoginScreen() {
                   <Ionicons
                     name={HIDE_COMMERCE ? "mail-outline" : "person-add-outline"}
                     size={18}
-                    color="#007AFF"
+                    color={THEME.colors.primary}
                     style={styles.registerIcon}
                   />
                   <Text style={styles.registerText}>{HIDE_COMMERCE ? "Request Access for Your Institution" : "Create Account"}</Text>
@@ -462,10 +463,10 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 24,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: THEME.colors.surface,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.08,
     shadowRadius: 16,
@@ -477,7 +478,7 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 42,
     fontWeight: "700",
-    color: "#0A2540",
+    color: THEME.colors.text,
     letterSpacing: 0.5,
     textAlign: "center",
     marginTop: 16,
@@ -502,8 +503,8 @@ const styles = StyleSheet.create({
     maxWidth: 500,
     borderRadius: 28,
     padding: 24,
-    backgroundColor: "#FFFFFF",
-    shadowColor: "#0A2540",
+    backgroundColor: THEME.colors.surface,
+    shadowColor: THEME.colors.surfaceDark,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.06,
     shadowRadius: 20,
@@ -514,16 +515,16 @@ const styles = StyleSheet.create({
   welcomeText: {
     fontSize: 22,
     fontWeight: "800",
-    color: "#0A2540",
+    color: THEME.colors.text,
     marginBottom: 4,
   },
-  welcomeSubtext: { fontSize: 14, color: "#64748B", marginBottom: 20 },
+  welcomeSubtext: { fontSize: 14, color: THEME.colors.textMuted, marginBottom: 20 },
   errorBanner: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF5F5",
+    backgroundColor: THEME.colors.background,
     borderWidth: 1,
-    borderColor: "#FF8A8A",
+    borderColor: THEME.colors.dangerBorder,
     borderRadius: 14,
     padding: 12,
     marginBottom: 16,
@@ -531,7 +532,7 @@ const styles = StyleSheet.create({
   errorBannerIcon: { marginRight: 8 },
   errorBannerText: {
     flex: 1,
-    color: "#D32F2F",
+    color: THEME.colors.danger,
     fontSize: 13,
     fontWeight: "600",
     lineHeight: 18,
@@ -541,25 +542,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     height: 66,
     borderRadius: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: THEME.colors.surface,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: THEME.colors.border,
     paddingHorizontal: 10,
   },
   passwordSpacing: { marginTop: 16 },
   inputContainerActive: {
-    borderColor: "#007AFF",
-    shadowColor: "#007AFF",
+    borderColor: THEME.colors.primary,
+    shadowColor: THEME.colors.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.1,
     shadowRadius: 6,
   },
-  inputContainerError: { borderColor: "#FF3B30" },
+  inputContainerError: { borderColor: THEME.colors.danger },
   iconBox: {
     width: 46,
     height: 46,
     borderRadius: 12,
-    backgroundColor: "#EDF5FD",
+    backgroundColor: THEME.colors.primaryLight,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -567,37 +568,37 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#718096",
+    color: THEME.colors.textMuted,
     textTransform: "uppercase",
     letterSpacing: 0.5,
     marginBottom: 1,
   },
-  inputLabelActive: { color: "#007AFF" },
-  inputLabelError: { color: "#FF3B30" },
+  inputLabelActive: { color: THEME.colors.primary },
+  inputLabelError: { color: THEME.colors.danger },
   inputField: {
     fontSize: 15,
-    color: "#0A2540",
+    color: THEME.colors.text,
     fontWeight: "500",
     height: 30,
     padding: 0,
   },
   eyeButton: { padding: 8 },
   fieldErrorText: {
-    color: "#FF3B30",
+    color: THEME.colors.danger,
     fontSize: 12,
     fontWeight: "600",
     marginTop: 6,
     marginLeft: 12,
   },
   forgotBtn: { alignSelf: "flex-end", marginTop: 10, marginBottom: 18 },
-  forgotText: { fontSize: 13, color: "#007AFF", fontWeight: "600" },
+  forgotText: { fontSize: 13, color: THEME.colors.primary, fontWeight: "600" },
   loginButton: {
     height: 54,
     borderRadius: 14,
-    backgroundColor: "#007AFF",
+    backgroundColor: THEME.colors.primary,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#007AFF",
+    shadowColor: THEME.colors.primary,
     shadowOpacity: 0.25,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 5 },
@@ -612,15 +613,15 @@ const styles = StyleSheet.create({
   },
   arrowIcon: { position: "absolute", right: 20 },
   buttonDisabled: { opacity: 0.5 },
-  loginText: { color: "#FFF", fontSize: 16, fontWeight: "700" },
+  loginText: { color: THEME.colors.textInverse, fontSize: 16, fontWeight: "700" },
   dividerRow: {
     flexDirection: "row",
     alignItems: "center",
     marginVertical: 20,
     gap: 10,
   },
-  dividerLine: { flex: 1, height: 1, backgroundColor: "#E2E8F0" },
-  dividerText: { color: "#718096", fontSize: 12, fontWeight: "700" },
+  dividerLine: { flex: 1, height: 1, backgroundColor: THEME.colors.surfaceMuted },
+  dividerText: { color: THEME.colors.textMuted, fontSize: 12, fontWeight: "700" },
   registerButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -628,15 +629,15 @@ const styles = StyleSheet.create({
     height: 54,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#007AFF",
+    borderColor: THEME.colors.primary,
     backgroundColor: "transparent",
   },
   registerIcon: { marginRight: 8 },
-  registerText: { color: "#007AFF", fontSize: 16, fontWeight: "700" },
+  registerText: { color: THEME.colors.primary, fontSize: 16, fontWeight: "700" },
   versionText: {
     textAlign: "center",
     fontSize: 12,
-    color: "#94A3B8",
+    color: THEME.colors.textMuted,
     marginTop: 18,
     fontWeight: "500",
     letterSpacing: 0.5,

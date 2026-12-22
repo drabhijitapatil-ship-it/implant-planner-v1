@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState, useEffect } from 'react';
 import { Modal, View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -109,11 +110,11 @@ export default function ReferredCaseAssignModal({
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerTitleRow}>
-              <Ionicons name="person-add" size={22} color="#1565C0" />
+              <Ionicons name="person-add" size={22} color={THEME.colors.primary} />
               <Text style={styles.title}>Assign to Student</Text>
             </View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={22} color="#546E7A" />
+              <Ionicons name="close" size={22} color={THEME.colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -123,14 +124,14 @@ export default function ReferredCaseAssignModal({
 
           {loading ? (
             <View style={styles.loadingBox}>
-              <ActivityIndicator size="large" color="#1565C0" />
+              <ActivityIndicator size="large" color={THEME.colors.primary} />
               <Text style={styles.loadingTxt}>Loading department members...</Text>
             </View>
           ) : (
             <ScrollView style={styles.formContent} keyboardShouldPersistTaps="handled">
               {errorMsg ? (
                 <View style={styles.errorBox}>
-                  <Ionicons name="alert-circle" size={18} color="#C62828" />
+                  <Ionicons name="alert-circle" size={18} color={THEME.colors.danger} />
                   <Text style={styles.errorTxt}>{errorMsg}</Text>
                 </View>
               ) : null}
@@ -153,7 +154,7 @@ export default function ReferredCaseAssignModal({
                       <Ionicons
                         name={selectedStudentId === stu.id ? 'checkmark-circle' : 'ellipse-outline'}
                         size={18}
-                        color={selectedStudentId === stu.id ? '#1565C0' : '#78909C'}
+                        color={selectedStudentId === stu.id ? THEME.colors.primary : THEME.colors.textMuted}
                       />
                       <Text
                         style={[
@@ -186,7 +187,7 @@ export default function ReferredCaseAssignModal({
                       <Ionicons
                         name={selectedSupervisorId === sup.id ? 'checkmark-circle' : 'ellipse-outline'}
                         size={18}
-                        color={selectedSupervisorId === sup.id ? '#1565C0' : '#78909C'}
+                        color={selectedSupervisorId === sup.id ? THEME.colors.primary : THEME.colors.textMuted}
                       />
                       <Text
                         style={[
@@ -214,10 +215,10 @@ export default function ReferredCaseAssignModal({
               disabled={submitting || loading}
             >
               {submitting ? (
-                <ActivityIndicator size="small" color="#FFF" />
+                <ActivityIndicator size="small" color={THEME.colors.textInverse} />
               ) : (
                 <>
-                  <Ionicons name="checkmark-done" size={18} color="#FFF" style={{ marginRight: 6 }} />
+                  <Ionicons name="checkmark-done" size={18} color={THEME.colors.textInverse} style={{ marginRight: 6 }} />
                   <Text style={styles.submitTxt}>Assign Case</Text>
                 </>
               )}
@@ -241,10 +242,10 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 500,
     maxHeight: '85%',
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 16,
     padding: 20,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
@@ -256,7 +257,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#ECEFF1',
+    borderBottomColor: THEME.colors.borderLight,
   },
   headerTitleRow: {
     flexDirection: 'row',
@@ -266,19 +267,19 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#1A237E',
+    color: THEME.colors.primaryDark,
   },
   closeBtn: {
     padding: 4,
   },
   subtitle: {
     fontSize: 14,
-    color: '#546E7A',
+    color: THEME.colors.textSecondary,
     marginVertical: 12,
   },
   patientBold: {
     fontWeight: '700',
-    color: '#263238',
+    color: THEME.colors.text,
   },
   loadingBox: {
     padding: 30,
@@ -287,7 +288,7 @@ const styles = StyleSheet.create({
   },
   loadingTxt: {
     fontSize: 14,
-    color: '#546E7A',
+    color: THEME.colors.textSecondary,
   },
   formContent: {
     maxHeight: 380,
@@ -295,7 +296,7 @@ const styles = StyleSheet.create({
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFEBEE',
+    backgroundColor: THEME.colors.dangerLight,
     padding: 10,
     borderRadius: 8,
     marginBottom: 12,
@@ -303,13 +304,13 @@ const styles = StyleSheet.create({
   },
   errorTxt: {
     fontSize: 13,
-    color: '#C62828',
+    color: THEME.colors.danger,
     flex: 1,
   },
   sectionLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#37474F',
+    color: THEME.colors.textBody,
     marginTop: 10,
     marginBottom: 8,
   },
@@ -325,24 +326,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#CFD8DC',
-    backgroundColor: '#FAFAFA',
+    borderColor: THEME.colors.borderStrong,
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   optionChipSelected: {
-    borderColor: '#1565C0',
-    backgroundColor: '#E3F2FD',
+    borderColor: THEME.colors.primary,
+    backgroundColor: THEME.colors.primaryLight,
   },
   optionTxt: {
     fontSize: 14,
-    color: '#37474F',
+    color: THEME.colors.textBody,
   },
   optionTxtSelected: {
     fontWeight: '600',
-    color: '#0D47A1',
+    color: THEME.colors.primaryDark,
   },
   emptyTxt: {
     fontSize: 13,
-    color: '#90A4AE',
+    color: THEME.colors.textMuted,
     fontStyle: 'italic',
     marginBottom: 10,
   },
@@ -354,7 +355,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#ECEFF1',
+    borderTopColor: THEME.colors.borderLight,
   },
   cancelBtn: {
     paddingVertical: 10,
@@ -363,20 +364,20 @@ const styles = StyleSheet.create({
   },
   cancelTxt: {
     fontSize: 14,
-    color: '#546E7A',
+    color: THEME.colors.textSecondary,
     fontWeight: '600',
   },
   submitBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1565C0',
+    backgroundColor: THEME.colors.primary,
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 8,
   },
   submitTxt: {
     fontSize: 14,
-    color: '#FFF',
+    color: THEME.colors.textInverse,
     fontWeight: '700',
   },
 });

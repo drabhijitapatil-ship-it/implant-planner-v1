@@ -3,6 +3,7 @@
  * each pair of icons (Phase 1 → Phase 2 → … → Done) so the eye perceives
  * forward motion without any line cutting through the icons.
  */
+import { THEME } from '@/constants/theme';
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Animated, {
@@ -14,11 +15,11 @@ import PulsingDoubleArrow from './PulsingDoubleArrow';
 type Node = { icon: keyof typeof Ionicons.glyphMap; label: string; tint: string };
 
 const NODES: Node[] = [
-  { icon: 'people-outline',    label: 'Phase 1\nDiagnosis',  tint: '#1565C0' },
-  { icon: 'medkit-outline',    label: 'Phase 2\nSurgery',    tint: '#2E7D32' },
-  { icon: 'bandage-outline',   label: 'Phase 3\nHealing',    tint: '#EF6C00' },
-  { icon: 'construct-outline', label: 'Phase 4\nProsthesis', tint: '#8E24AA' },
-  { icon: 'ribbon-outline',    label: 'Done\nArchive',       tint: '#00838F' },
+  { icon: 'people-outline',    label: 'Phase 1\nDiagnosis',  tint: THEME.colors.primary },
+  { icon: 'medkit-outline',    label: 'Phase 2\nSurgery',    tint: THEME.colors.success },
+  { icon: 'bandage-outline',   label: 'Phase 3\nHealing',    tint: THEME.colors.warning },
+  { icon: 'construct-outline', label: 'Phase 4\nProsthesis', tint: THEME.colors.purple },
+  { icon: 'ribbon-outline',    label: 'Done\nArchive',       tint: THEME.colors.teal },
 ];
 
 export default function AnimatedTimeline() {
@@ -54,7 +55,7 @@ export default function AnimatedTimeline() {
               </Animated.View>
               {i < NODES.length - 1 && (
                 <PulsingDoubleArrow
-                  color="#90A4AE"
+                  color={THEME.colors.textMuted}
                   size={14}
                   delayMs={500 + i * 180}
                   style={styles.arrowGap}
@@ -78,9 +79,9 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 52, height: 52, borderRadius: 26,
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1.5, marginBottom: 8, backgroundColor: '#FFF',
+    borderWidth: 1.5, marginBottom: 8, backgroundColor: THEME.colors.surface,
   },
-  label: { fontSize: 12, color: '#37474F', textAlign: 'center', lineHeight: 14, fontWeight: '600' },
+  label: { fontSize: 12, color: THEME.colors.textBody, textAlign: 'center', lineHeight: 14, fontWeight: '600' },
   arrowGap: {
     flex: 1,
     justifyContent: 'center',

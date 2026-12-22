@@ -1,4 +1,5 @@
 /** Provisional prosthesis dropdown — same option sets as Phase 1 / Phase 2 (driven by the implant procedure type). */
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import { TextInput, StyleSheet } from 'react-native';
 import GroupedDescDropdown from './GroupedDescDropdown';
@@ -38,5 +39,5 @@ export default function ProvisionalProsthesisPicker({ procedureType, numImplants
 }
 
 const styles = StyleSheet.create({
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 8, padding: 10, marginTop: 8, minHeight: 60, fontSize: 14, color: '#263238', backgroundColor: '#FFF', textAlignVertical: 'top' },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 8, padding: 10, marginTop: 8, minHeight: 60, fontSize: 14, color: THEME.colors.text, backgroundColor: THEME.colors.surface, textAlignVertical: 'top' },
 });

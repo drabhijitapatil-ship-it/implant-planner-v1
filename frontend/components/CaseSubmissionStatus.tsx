@@ -13,6 +13,7 @@
  *   Done / In Review        → no-op (popover for approval comments tbd)
  *   Locked                  → toast "Locked until previous phase is approved"
  */
+import { THEME } from '@/constants/theme';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, Platform, ToastAndroid } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -132,12 +133,12 @@ const computePhase4 = (p: any): PhaseStatus => {
 };
 
 const STATE_META: Record<PhaseStatus['state'], { icon: string; label: string; bg: string; border: string; fill: string; iconColor: string; textColor: string; badgeBg: string; badgeText: string }> = {
-  done:        { icon: 'checkmark-circle', label: 'Done',              bg: '#F0FDF4', border: '#DCFCE7', fill: '#15803D', iconColor: '#15803D', textColor: '#166534', badgeBg: '#DCFCE7', badgeText: '#15803D' },
-  review:      { icon: 'paper-plane',      label: 'Awaiting approval', bg: '#EFF6FF', border: '#DBEAFE', fill: '#1D4ED8', iconColor: '#1D4ED8', textColor: '#1E40AF', badgeBg: '#DBEAFE', badgeText: '#1D4ED8' },
-  in_progress: { icon: 'pulse',            label: 'In progress',   bg: '#FFF8E1', border: '#FEF3C7', fill: '#EA580C', iconColor: '#EA580C', textColor: '#C2410C', badgeBg: '#FFE0B2', badgeText: '#EA580C' },
-  rejected:    { icon: 'alert-circle',     label: 'Needs rework',  bg: '#FEF2F2', border: '#FEE2E2', fill: '#DC2626', iconColor: '#DC2626', textColor: '#991B1B', badgeBg: '#FEE2E2', badgeText: '#DC2626' },
-  locked:      { icon: 'lock-closed',      label: 'Locked',        bg: '#F8FAFC', border: '#F1F5F9', fill: '#E2E8F0', iconColor: '#64748B', textColor: '#64748B', badgeBg: '#E2E8F0', badgeText: '#64748B' },
-  completed:   { icon: 'trophy',           label: 'Complete',      bg: '#F0FDF4', border: '#DCFCE7', fill: '#15803D', iconColor: '#15803D', textColor: '#166534', badgeBg: '#DCFCE7', badgeText: '#15803D' },
+  done:        { icon: 'checkmark-circle', label: 'Done',              bg: THEME.colors.successLight, border: THEME.colors.successLight, fill: THEME.colors.success, iconColor: THEME.colors.success, textColor: THEME.colors.success, badgeBg: THEME.colors.successLight, badgeText: THEME.colors.success },
+  review:      { icon: 'paper-plane',      label: 'Awaiting approval', bg: THEME.colors.primarySubtle, border: THEME.colors.primaryBorder, fill: THEME.colors.primary, iconColor: THEME.colors.primary, textColor: THEME.colors.primaryDark, badgeBg: THEME.colors.primaryLight, badgeText: THEME.colors.primary },
+  in_progress: { icon: 'pulse',            label: 'In progress',   bg: THEME.colors.goldLight, border: THEME.colors.goldLight, fill: THEME.colors.warning, iconColor: THEME.colors.warning, textColor: THEME.colors.warning, badgeBg: THEME.colors.warningBorder, badgeText: THEME.colors.warning },
+  rejected:    { icon: 'alert-circle',     label: 'Needs rework',  bg: THEME.colors.dangerLight, border: THEME.colors.dangerLight, fill: THEME.colors.danger, iconColor: THEME.colors.danger, textColor: THEME.colors.danger, badgeBg: THEME.colors.dangerLight, badgeText: THEME.colors.danger },
+  locked:      { icon: 'lock-closed',      label: 'Locked',        bg: THEME.colors.surfaceSubtle, border: THEME.colors.borderLight, fill: THEME.colors.borderStrong, iconColor: THEME.colors.textMuted, textColor: THEME.colors.textMuted, badgeBg: THEME.colors.surfaceMuted, badgeText: THEME.colors.textMuted },
+  completed:   { icon: 'trophy',           label: 'Complete',      bg: THEME.colors.successLight, border: THEME.colors.successLight, fill: THEME.colors.success, iconColor: THEME.colors.success, textColor: THEME.colors.success, badgeBg: THEME.colors.successLight, badgeText: THEME.colors.success },
 };
 
 export default function CaseSubmissionStatus({ procedure, user, compact = false }: Props) {
@@ -253,11 +254,11 @@ export default function CaseSubmissionStatus({ procedure, user, compact = false 
 }
 
 const s = StyleSheet.create({
-  wrap: { marginHorizontal: 16, marginTop: 12, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#E8EDF2' },
+  wrap: { marginHorizontal: 16, marginTop: 12, backgroundColor: THEME.colors.surface, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: THEME.colors.border },
   wrapCompact: { marginHorizontal: 0, marginTop: 10, padding: 0, borderWidth: 0, borderRadius: 0, backgroundColor: 'transparent' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  title: { fontSize: 14, fontWeight: '700', color: '#0D47A1', letterSpacing: 0.2 },
-  count: { fontSize: 13, fontWeight: '700', color: '#1565C0' },
+  title: { fontSize: 14, fontWeight: '700', color: THEME.colors.primaryDark, letterSpacing: 0.2 },
+  count: { fontSize: 13, fontWeight: '700', color: THEME.colors.primary },
   cell: { minWidth: 132, flex: 1, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
   cellCompact: { minWidth: 88, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },
   cellHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
@@ -269,6 +270,6 @@ const s = StyleSheet.create({
   stateLabelCompact: { fontSize: 12, marginBottom: 4 },
   track: { height: 6, backgroundColor: 'rgba(0,0,0,0.06)', borderRadius: 3, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3 },
-  elapsed: { marginTop: 4, fontSize: 12, fontWeight: '700', color: '#607D8B', textAlign: 'right' },
-  nextUp: { marginTop: 10, fontSize: 12, fontStyle: 'italic', color: '#546E7A' },
+  elapsed: { marginTop: 4, fontSize: 12, fontWeight: '700', color: THEME.colors.textMuted, textAlign: 'right' },
+  nextUp: { marginTop: 10, fontSize: 12, fontStyle: 'italic', color: THEME.colors.textSecondary },
 });

@@ -3,6 +3,7 @@
  * commit-first decision form, rule check, tutor feedback with the hint ladder,
  * student feedback, and faculty review.
  */
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, TextInput, Switch, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -147,7 +148,7 @@ export default function TutorPhasePanel({ caseId, phase, onChanged }: Props) {
         </View>
         <Text style={s.q}>{f.question}</Text>
         {f.read ? <View style={s.hint}><Text style={s.hintH}>Where to read</Text><Text style={s.hintT}>{f.read}</Text></View> : null}
-        {f.answer ? <View style={[s.hint, { backgroundColor: '#F1F8E9' }]}><Text style={s.hintH}>Worked answer</Text><Text style={s.hintT}>{f.answer}</Text></View> : null}
+        {f.answer ? <View style={[s.hint, { backgroundColor: THEME.colors.successLight }]}><Text style={s.hintH}>Worked answer</Text><Text style={s.hintT}>{f.answer}</Text></View> : null}
         {!fac && (
           <View style={[s.wrap, { marginTop: 8 }]}>
             {!f.read && <PrimaryButton label={f.level2_allowed ? 'Show where to read' : 'Where to read (locked)'} variant="outline" icon="book-outline"
@@ -162,7 +163,7 @@ export default function TutorPhasePanel({ caseId, phase, onChanged }: Props) {
             <View style={u.row}>
               {(['helpful', 'disagree'] as const).map(x => (
                 <TouchableOpacity accessibilityRole="button" key={x} style={[s.fb, mine?.v === x && s.fbOn]} onPress={() => run('fb', () => tutorApi.feedback(caseId, phase, runId, f.id, x, notes[key] ?? mine?.note ?? ''))} testID={`fb-${x}-${f.id}`}>
-                  <Text style={[s.fbTxt, mine?.v === x && { color: '#FFF' }]}>{x === 'helpful' ? 'Helpful' : 'I disagree'}</Text>
+                  <Text style={[s.fbTxt, mine?.v === x && { color: THEME.colors.textInverse }]}>{x === 'helpful' ? 'Helpful' : 'I disagree'}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -178,7 +179,7 @@ export default function TutorPhasePanel({ caseId, phase, onChanged }: Props) {
             <View style={u.row}>
               {(['agree', 'disagree'] as const).map(x => (
                 <TouchableOpacity accessibilityRole="button" key={x} style={[s.fb, verdict?.v === x && s.fbOn]} onPress={() => run('fb', () => tutorApi.feedback(caseId, phase, runId, f.id, x, notes[key] ?? verdict?.note ?? ''))} testID={`verdict-${x}-${f.id}`}>
-                  <Text style={[s.fbTxt, verdict?.v === x && { color: '#FFF' }]}>{x === 'agree' ? 'Agree' : 'Disagree'}</Text>
+                  <Text style={[s.fbTxt, verdict?.v === x && { color: THEME.colors.textInverse }]}>{x === 'agree' ? 'Agree' : 'Disagree'}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -316,7 +317,7 @@ export default function TutorPhasePanel({ caseId, phase, onChanged }: Props) {
             {!!latestRun.additional_data_used?.length && <><Text style={s.h}>Additional data used</Text>{latestRun.additional_data_used.map(x => <Text key={x.label} style={s.bullet}>• {x.label}: {x.use}</Text>)}</>}
             {!!latestRun.viva?.length && <><Text style={s.h}>Viva questions</Text>{latestRun.viva.map(x => <Text key={x} style={s.bullet}>• {x}</Text>)}</>}
             {latestRun.citation_check && <Text style={[s.small, { marginTop: 8 }]}>Citation check: {latestRun.citation_check.removed} unsupported citation(s) removed, {latestRun.citation_check.withheld} finding(s) withheld, {latestRun.citation_check.system_findings} added from the rule check.</Text>}
-            {fac && !!latestRun.faculty_note && <View style={[s.hint, { backgroundColor: '#FFF8E1' }]}><Text style={s.hintH}>Note for faculty</Text><Text style={s.hintT}>{latestRun.faculty_note}</Text></View>}
+            {fac && !!latestRun.faculty_note && <View style={[s.hint, { backgroundColor: THEME.colors.goldLight }]}><Text style={s.hintH}>Note for faculty</Text><Text style={s.hintT}>{latestRun.faculty_note}</Text></View>}
             {fac && !!latestRun.number_mismatches?.length && <Text style={s.err}>Numbers not found in any tool result: {latestRun.number_mismatches.map(m => `${m.number} (${m.finding})`).join(', ')}</Text>}
             {fac && <Text style={s.small}>{latestRun.tool_calls?.length || 0} tool calls · {latestRun.model_id} · prompt {latestRun.prompt_version}</Text>}
           </View>
@@ -379,7 +380,7 @@ const s = StyleSheet.create({
   ruleDetail: { fontSize: 12, color: RC.sub, marginTop: 2 },
   src: { fontSize: 12, color: RC.primary, borderWidth: 1, borderColor: RC.primarySoft, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1 },
   dept: { color: RC.amber, borderColor: RC.amber, borderStyle: 'dashed' },
-  finding: { borderLeftWidth: 3, paddingLeft: 10, paddingVertical: 8, marginTop: 10, backgroundColor: '#FAFBFD', borderRadius: 8 },
+  finding: { borderLeftWidth: 3, paddingLeft: 10, paddingVertical: 8, marginTop: 10, backgroundColor: THEME.colors.surfaceSubtle, borderRadius: 8 },
   fTopic: { fontSize: 13, fontWeight: '700', color: RC.text, flexShrink: 1 },
   site: { fontSize: 12, fontWeight: '800', color: RC.primary },
   q: { fontSize: 14, color: RC.text, marginTop: 6, lineHeight: 20 },

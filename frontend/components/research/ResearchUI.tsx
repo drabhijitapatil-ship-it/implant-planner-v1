@@ -1,6 +1,7 @@
 /**
  * Research Module — shared types, labels and small UI atoms.
  */
+import { THEME } from '@/constants/theme';
 import { EmptyState } from '../ListState';
 import React from 'react';
 import { View, Text, StyleSheet, TextInput, ActivityIndicator, Platform, StatusBar } from 'react-native';
@@ -12,9 +13,9 @@ import type { ComponentProps as IonProps } from 'react';
 type IoniconsIconName = IonProps<typeof Ionicons>['name'];
 
 export const RC = {
-  bg: '#F5F7FB', card: '#FFFFFF', border: '#E1E7EF', text: '#1A2332', sub: '#546E7A', muted: '#90A4AE',
-  primary: '#1E88E5', primarySoft: '#E3F2FD', green: '#2E7D32', greenSoft: '#E8F5E9', amber: '#EF6C00', amberSoft: '#FFF3E0',
-  red: '#C62828', redSoft: '#FFEBEE', purple: '#6A1B9A', purpleSoft: '#F3E5F5', grey: '#78909C', greySoft: '#ECEFF1',
+  bg: THEME.colors.background, card: THEME.colors.surface, border: THEME.colors.border, text: THEME.colors.text, sub: THEME.colors.textSecondary, muted: THEME.colors.textMuted,
+  primary: THEME.colors.primary, primarySoft: THEME.colors.primaryLight, green: THEME.colors.success, greenSoft: THEME.colors.successLight, amber: THEME.colors.warning, amberSoft: THEME.colors.warningLight,
+  red: THEME.colors.danger, redSoft: THEME.colors.dangerLight, purple: THEME.colors.purple, purpleSoft: THEME.colors.purpleLight, grey: THEME.colors.iconMuted, greySoft: THEME.colors.surfaceMuted,
 };
 
 export type Variable = {
@@ -179,7 +180,7 @@ export function PillSelect<T extends string>({ options, value, onChange, testID 
         return (
           <TouchableOpacity accessibilityRole="button" key={o.key} onPress={() => onChange(o.key)} testID={`${testID || 'pill'}-${o.key}`}
             style={[u.pill, on && { backgroundColor: RC.primary, borderColor: RC.primary }]}>
-            <Text style={[u.pillTxt, on && { color: '#FFF' }]}>{o.label}</Text>
+            <Text style={[u.pillTxt, on && { color: THEME.colors.textInverse }]}>{o.label}</Text>
           </TouchableOpacity>
         );
       })}
@@ -192,7 +193,7 @@ export function PrimaryButton({ label, onPress, disabled, loading, icon, variant
   variant?: 'primary' | 'outline' | 'danger' | 'ghost'; testID?: string; style?: any;
 }) {
   const bg = variant === 'primary' ? RC.primary : variant === 'danger' ? RC.red : 'transparent';
-  const fg = variant === 'primary' || variant === 'danger' ? '#FFF' : variant === 'ghost' ? RC.sub : RC.primary;
+  const fg = variant === 'primary' || variant === 'danger' ? THEME.colors.textInverse : variant === 'ghost' ? RC.sub : RC.primary;
   return (
     <TouchableOpacity accessibilityRole="button" onPress={onPress} disabled={disabled || loading} testID={testID}
       style={[u.btn, { backgroundColor: bg, borderColor: variant === 'outline' ? RC.primary : 'transparent' }, (disabled || loading) && { opacity: 0.5 }, style]}>
@@ -219,24 +220,24 @@ export function Loading() {
 export const u = StyleSheet.create({
   container: { flex: 1, backgroundColor: RC.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: RC.bg },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: RC.border },
-  headerIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F0F4F8', alignItems: 'center', justifyContent: 'center', marginRight: 8 },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: RC.border },
+  headerIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: THEME.colors.background, alignItems: 'center', justifyContent: 'center', marginRight: 8 },
   headerTitle: { fontSize: 17, fontWeight: '800', color: RC.text },
   headerSub: { fontSize: 12, color: RC.sub, marginTop: 2 },
   card: { backgroundColor: RC.card, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: RC.border, marginHorizontal: 14, marginTop: 12 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   sectionTitle: { fontSize: 13, fontWeight: '800', color: RC.text, letterSpacing: 0.3, textTransform: 'uppercase' },
   label: { fontSize: 12, fontWeight: '700', color: RC.sub, letterSpacing: 0.4, marginBottom: 4, textTransform: 'uppercase' },
-  input: { borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: Platform.OS === 'ios' ? 12 : 9, fontSize: 14, color: RC.text, backgroundColor: '#FFF', minHeight: 44 },
+  input: { borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: Platform.OS === 'ios' ? 12 : 9, fontSize: 14, color: RC.text, backgroundColor: THEME.colors.surface, minHeight: 44 },
   hint: { fontSize: 12, color: RC.muted, marginTop: 4 },
   chip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, alignSelf: 'flex-start' },
   chipTxt: { fontSize: 11, fontWeight: '700' },
-  seg: { flexDirection: 'row', backgroundColor: '#E8EDF3', borderRadius: 12, padding: 3 },
+  seg: { flexDirection: 'row', backgroundColor: THEME.colors.surfaceMuted, borderRadius: 12, padding: 3 },
   segItem: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center', minHeight: 40, justifyContent: 'center' },
-  segItemActive: { backgroundColor: '#FFF', shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 3, elevation: 1 },
+  segItemActive: { backgroundColor: THEME.colors.surface, shadowColor: THEME.colors.black, shadowOpacity: 0.06, shadowRadius: 3, elevation: 1 },
   segTxt: { fontSize: 12, fontWeight: '600', color: RC.sub },
   segTxtActive: { color: RC.text, fontWeight: '800' },
-  pill: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#FFF', minHeight: 36, justifyContent: 'center' },
+  pill: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface, minHeight: 36, justifyContent: 'center' },
   pillTxt: { fontSize: 12, fontWeight: '600', color: RC.text },
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1.5, minHeight: 46 },
   btnTxt: { fontSize: 14, fontWeight: '700' },

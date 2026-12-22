@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, Modal, TextInput, StyleSheet, ActivityIndicator, Platform, KeyboardAvoidingView } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -58,12 +59,12 @@ export default function CancelCaseModal({
               {patientName ? <Text style={s.subtitle} numberOfLines={1}>{patientName}</Text> : null}
             </View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} testID="cancel-case-close">
-              <Ionicons name="close" size={22} color="#546E7A" />
+              <Ionicons name="close" size={22} color={THEME.colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
           <View style={s.warnRow}>
-            <Ionicons name="alert-circle-outline" size={16} color="#C62828" />
+            <Ionicons name="alert-circle-outline" size={16} color={THEME.colors.danger} />
             <Text style={s.warnTxt}>This frees up the booked slot for other users immediately. This cannot be undone.</Text>
           </View>
 
@@ -72,7 +73,7 @@ export default function CancelCaseModal({
             value={reason}
             onChangeText={setReason}
             placeholder="e.g. Patient unavailable, medical contraindication…"
-            placeholderTextColor="#B0BEC5"
+            placeholderTextColor={THEME.colors.placeholder}
             style={[s.input, s.textarea]}
             multiline
             numberOfLines={3}
@@ -92,10 +93,10 @@ export default function CancelCaseModal({
               testID="cancel-case-submit"
             >
               {submitting ? (
-                <ActivityIndicator color="#FFF" />
+                <ActivityIndicator color={THEME.colors.textInverse} />
               ) : (
                 <>
-                  <Ionicons name="close-circle" size={18} color="#FFF" />
+                  <Ionicons name="close-circle" size={18} color={THEME.colors.textInverse} />
                   <Text style={s.submitTxt}>Confirm cancellation</Text>
                 </>
               )}
@@ -110,7 +111,7 @@ export default function CancelCaseModal({
 const s = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(15,25,40,0.45)', justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
     paddingHorizontal: 20,
@@ -119,30 +120,30 @@ const s = StyleSheet.create({
     maxHeight: '92%',
   },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  title: { fontSize: 17, fontWeight: '800', color: '#1A2332' },
-  subtitle: { fontSize: 12, color: '#78909C', marginTop: 2 },
+  title: { fontSize: 17, fontWeight: '800', color: THEME.colors.text },
+  subtitle: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
   warnRow: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8,
-    backgroundColor: '#FFEBEE', paddingHorizontal: 10, paddingVertical: 10,
+    backgroundColor: THEME.colors.dangerLight, paddingHorizontal: 10, paddingVertical: 10,
     borderRadius: 8, marginBottom: 4,
   },
-  warnTxt: { flex: 1, fontSize: 12, color: '#C62828', fontWeight: '600' },
-  label: { fontSize: 12, fontWeight: '700', color: '#37474F', marginTop: 14, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 },
-  required: { color: '#C62828' },
+  warnTxt: { flex: 1, fontSize: 12, color: THEME.colors.danger, fontWeight: '600' },
+  label: { fontSize: 12, fontWeight: '700', color: THEME.colors.textBody, marginTop: 14, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 },
+  required: { color: THEME.colors.danger },
   input: {
-    borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10,
-    paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#1A2332',
-    backgroundColor: '#FAFCFF',
+    borderWidth: 1, borderColor: THEME.colors.borderStrong, borderRadius: 10,
+    paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: THEME.colors.text,
+    backgroundColor: THEME.colors.surfaceSubtle,
   },
   textarea: { minHeight: 80, textAlignVertical: 'top' },
-  helper: { fontSize: 12, color: '#90A4AE', marginTop: 6 },
+  helper: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 6 },
   footer: { flexDirection: 'row', gap: 10, marginTop: 18 },
-  backBtn: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 10, borderWidth: 1, borderColor: '#CFD8DC' },
-  backTxt: { fontSize: 14, fontWeight: '700', color: '#455A64' },
+  backBtn: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.borderStrong },
+  backTxt: { fontSize: 14, fontWeight: '700', color: THEME.colors.textBody },
   submitBtn: {
     flex: 1.4, paddingVertical: 12, alignItems: 'center', borderRadius: 10,
-    backgroundColor: '#C62828', flexDirection: 'row', justifyContent: 'center', gap: 6,
+    backgroundColor: THEME.colors.danger, flexDirection: 'row', justifyContent: 'center', gap: 6,
   },
-  submitBtnDisabled: { backgroundColor: '#E0B4B4' },
-  submitTxt: { fontSize: 14, fontWeight: '700', color: '#FFF' },
+  submitBtnDisabled: { backgroundColor: THEME.colors.dangerBorder },
+  submitTxt: { fontSize: 14, fontWeight: '700', color: THEME.colors.textInverse },
 });

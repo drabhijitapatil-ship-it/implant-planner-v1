@@ -24,6 +24,7 @@
  *     row_label?: 'Right #1' | ... }
  */
 
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Modal, TextInput, Platform, Alert } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -136,10 +137,10 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
       {(value || []).map((row, idx) => {
         const isEmpty = !row.system;
         const typeColor = row.implant_type === 'zygoma'
-          ? { bg: '#FFF3E0', border: '#FB8C00', fg: '#E65100', badgeBg: '#FFE0B2', badgeFg: '#E65100' }
+          ? { bg: THEME.colors.warningLight, border: THEME.colors.warningBorder, fg: THEME.colors.warning, badgeBg: THEME.colors.warningBorder, badgeFg: THEME.colors.warning }
           : row.implant_type === 'pterygoid'
-            ? { bg: '#E3F2FD', border: '#1E88E5', fg: '#1565C0', badgeBg: '#BBDEFB', badgeFg: '#0D47A1' }
-            : { bg: '#FFFDE7', border: '#FBC02D', fg: '#F57F17', badgeBg: '#FFF9C4', badgeFg: '#F57F17' };
+            ? { bg: THEME.colors.primaryLight, border: THEME.colors.primary, fg: THEME.colors.primary, badgeBg: THEME.colors.primaryBorder, badgeFg: THEME.colors.primaryDark }
+            : { bg: THEME.colors.goldLight, border: THEME.colors.goldBorder, fg: THEME.colors.gold, badgeBg: THEME.colors.goldLight, badgeFg: THEME.colors.gold };
         const sideLetter = (row.side || '').charAt(0).toUpperCase() || '?';
         const rowNum = (() => {
           // Count same type+side in earlier rows to derive "#1/#2" numeric
@@ -188,11 +189,11 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
             {!readOnly ? (
               <View style={cardSt.actions}>
                 <TouchableOpacity accessibilityRole="button" style={cardSt.editBtn} onPress={() => openEdit(idx)} testID={`zyg-edit-implant-${idx}`}>
-                  <Ionicons name="pencil" size={16} color="#1E88E5" />
+                  <Ionicons name="pencil" size={16} color={THEME.colors.primary} />
                   <Text style={cardSt.editBtnText}>Edit</Text>
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button" style={cardSt.deleteBtn} onPress={() => removeRow(idx)} testID={`zyg-delete-implant-${idx}`}>
-                  <Ionicons name="trash-outline" size={16} color="#F44336" />
+                  <Ionicons name="trash-outline" size={16} color={THEME.colors.danger} />
                   <Text style={cardSt.deleteBtnText}>Remove</Text>
                 </TouchableOpacity>
               </View>
@@ -204,7 +205,7 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
       {!readOnly ? (
         <View style={st.addBtnRow}>
           <TouchableOpacity accessibilityRole="button" style={st.addBtnCompact} onPress={openAdd} testID="zyg-add-implant-btn" accessibilityLabel="Add Zygoma or Pterygoid implant">
-            <Ionicons name="add" size={22} color="#fff" />
+            <Ionicons name="add" size={22} color={THEME.colors.textInverse} />
           </TouchableOpacity>
         </View>
       ) : null}
@@ -216,7 +217,7 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
           <View style={st.mCard}>
             <View style={st.mHeader}>
               <Text style={st.mTitle}>{editIdx !== null ? 'Edit Implant' : 'Add Implant'}</Text>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setPickerOpen(false)}><Ionicons name="close" size={24} color="#455A64" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setPickerOpen(false)}><Ionicons name="close" size={24} color={THEME.colors.textBody} /></TouchableOpacity>
             </View>
             <ScrollView contentContainerStyle={{ padding: 12 }}>
               {/* Type selection cards */}
@@ -225,7 +226,7 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
                   <Text style={st.sectionLabel}>Select Implant Type</Text>
                   {(['zygoma', 'pterygoid'] as const).filter(t => configAllowsType(configuration, t)).map(t => (
                     <TouchableOpacity accessibilityRole="button" key={t} style={st.typeCard} onPress={() => setPendingType(t)} testID={`zyg-type-${t}`}>
-                      <Ionicons name={t === 'zygoma' ? 'body-outline' : 'triangle-outline'} size={22} color="#5E35B1" />
+                      <Ionicons name={t === 'zygoma' ? 'body-outline' : 'triangle-outline'} size={22} color={THEME.colors.purple} />
                       <View style={{ flex: 1, marginLeft: 10 }}>
                         <Text style={st.typeCardTitle}>Select {t.charAt(0).toUpperCase() + t.slice(1)} Implant</Text>
                         <Text style={st.typeCardSub}>
@@ -233,7 +234,7 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
                           {t === 'pterygoid' && 'Refirm P-Series · 18-25 mm  |  B&B 3P Long · 18-24 mm'}
                         </Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={22} color="#78909C" />
+                      <Ionicons name="chevron-forward" size={22} color={THEME.colors.textMuted} />
                     </TouchableOpacity>
                   ))}
                 </>
@@ -306,74 +307,74 @@ const ZygomaImplantSelection: React.FC<Props> = ({ procedureType, configuration,
 const st = StyleSheet.create({
   wrap: { marginTop: 6, width: '100%', maxWidth: 420, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
-  title: { fontSize: 14, fontWeight: '700', color: '#5E35B1', marginLeft: 6 },
+  title: { fontSize: 14, fontWeight: '700', color: THEME.colors.purple, marginLeft: 6 },
   // iter-Jun-2026 (v7): Configuration line wraps to multiple lines to avoid
   // overflow on small phones (e.g. "Zygoma, pterygoid + conventional").
   subRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', marginBottom: 12, paddingHorizontal: 4 },
-  subLabel: { fontSize: 12, color: '#546E7A', marginRight: 4 },
-  subValue: { fontSize: 12, color: '#37474F', fontWeight: '700', flexShrink: 1 },
+  subLabel: { fontSize: 12, color: THEME.colors.textSecondary, marginRight: 4 },
+  subValue: { fontSize: 12, color: THEME.colors.textBody, fontWeight: '700', flexShrink: 1 },
   // Legacy `sub` kept in case referenced elsewhere.
-  sub: { fontSize: 12, color: '#546E7A', marginBottom: 10, flexWrap: 'wrap' },
-  card: { backgroundColor: '#fff', borderRadius: 8, borderWidth: 1, borderColor: '#ECEFF1', padding: 10, marginBottom: 8, alignSelf: 'center', width: '100%', maxWidth: 380 },
-  cardEmpty: { borderStyle: 'dashed', backgroundColor: '#F5F7FA' },
+  sub: { fontSize: 12, color: THEME.colors.textSecondary, marginBottom: 10, flexWrap: 'wrap' },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 8, borderWidth: 1, borderColor: THEME.colors.borderLight, padding: 10, marginBottom: 8, alignSelf: 'center', width: '100%', maxWidth: 380 },
+  cardEmpty: { borderStyle: 'dashed', backgroundColor: THEME.colors.background },
   cardRow: { flexDirection: 'row', alignItems: 'center' },
   pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
-  pillText: { color: '#fff', fontSize: 11, fontWeight: '700' },
-  cardTitle: { fontSize: 13, fontWeight: '700', color: '#37474F' },
-  cardBody: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  emptyHint: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginTop: 2 },
+  pillText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '700' },
+  cardTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody },
+  cardBody: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
+  emptyHint: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginTop: 2 },
   // iter-Jun-2026 (v7): compact centered "+" bubble instead of the wide purple bar.
   addBtnRow: { alignItems: 'center', marginTop: 8, marginBottom: 4 },
-  addBtnCompact: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#5E35B1', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.15, shadowOffset: { width: 0, height: 2 }, shadowRadius: 3, elevation: 3 },
-  addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#5E35B1', paddingVertical: 12, borderRadius: 8, marginTop: 6 },
-  addBtnText: { color: '#fff', fontWeight: '700', marginLeft: 6 },
+  addBtnCompact: { width: 40, height: 40, borderRadius: 20, backgroundColor: THEME.colors.purple, alignItems: 'center', justifyContent: 'center', shadowColor: THEME.colors.black, shadowOpacity: 0.15, shadowOffset: { width: 0, height: 2 }, shadowRadius: 3, elevation: 3 },
+  addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.colors.purple, paddingVertical: 12, borderRadius: 8, marginTop: 6 },
+  addBtnText: { color: THEME.colors.textInverse, fontWeight: '700', marginLeft: 6 },
   mBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center', padding: 8 },
-  mCard: { width: '100%', maxWidth: 420, maxHeight: '92%', backgroundColor: '#fff', borderRadius: 12 },
-  mHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  mTitle: { fontSize: 15, fontWeight: '700', color: '#37474F' },
-  sectionLabel: { fontSize: 13, fontWeight: '700', color: '#455A64', marginTop: 12, marginBottom: 6 },
-  typeCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F5F7FA', padding: 12, borderRadius: 8, marginBottom: 8, borderWidth: 1, borderColor: '#E0E4E8' },
-  typeCardTitle: { fontSize: 14, fontWeight: '700', color: '#37474F' },
-  typeCardSub: { fontSize: 12, color: '#78909C', marginTop: 2 },
-  mTypeBadge: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#EDE7F6', padding: 8, borderRadius: 6 },
-  mTypeBadgeText: { fontSize: 12, fontWeight: '700', color: '#4527A0' },
-  changeLink: { fontSize: 12, color: '#5E35B1', fontWeight: '600' },
+  mCard: { width: '100%', maxWidth: 420, maxHeight: '92%', backgroundColor: THEME.colors.surface, borderRadius: 12 },
+  mHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  mTitle: { fontSize: 15, fontWeight: '700', color: THEME.colors.textBody },
+  sectionLabel: { fontSize: 13, fontWeight: '700', color: THEME.colors.textBody, marginTop: 12, marginBottom: 6 },
+  typeCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.background, padding: 12, borderRadius: 8, marginBottom: 8, borderWidth: 1, borderColor: THEME.colors.border },
+  typeCardTitle: { fontSize: 14, fontWeight: '700', color: THEME.colors.textBody },
+  typeCardSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  mTypeBadge: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: THEME.colors.purpleLight, padding: 8, borderRadius: 6 },
+  mTypeBadgeText: { fontSize: 12, fontWeight: '700', color: THEME.colors.purple },
+  changeLink: { fontSize: 12, color: THEME.colors.purple, fontWeight: '600' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 as any },
-  chip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: '#CFD8DC', backgroundColor: '#fff' },
-  chipOn: { backgroundColor: '#5E35B1', borderColor: '#5E35B1' },
-  chipText: { fontSize: 12, color: '#455A64' },
-  chipTextOn: { color: '#fff', fontWeight: '700' },
-  helper: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginTop: 4 },
-  input: { backgroundColor: '#F5F7FA', borderRadius: 8, borderWidth: 1, borderColor: '#CFD8DC', paddingHorizontal: 10, paddingVertical: Platform.OS === 'ios' ? 10 : 6, fontSize: 14, color: '#263238' },
-  saveBtn: { backgroundColor: '#5E35B1', paddingVertical: 12, borderRadius: 8, alignItems: 'center', marginTop: 16 },
-  saveBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  chip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: THEME.colors.borderStrong, backgroundColor: THEME.colors.surface },
+  chipOn: { backgroundColor: THEME.colors.purple, borderColor: THEME.colors.purple },
+  chipText: { fontSize: 12, color: THEME.colors.textBody },
+  chipTextOn: { color: THEME.colors.textInverse, fontWeight: '700' },
+  helper: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginTop: 4 },
+  input: { backgroundColor: THEME.colors.background, borderRadius: 8, borderWidth: 1, borderColor: THEME.colors.borderStrong, paddingHorizontal: 10, paddingVertical: Platform.OS === 'ios' ? 10 : 6, fontSize: 14, color: THEME.colors.text },
+  saveBtn: { backgroundColor: THEME.colors.purple, paddingVertical: 12, borderRadius: 8, alignItems: 'center', marginTop: 16 },
+  saveBtnText: { color: THEME.colors.textInverse, fontWeight: '700', fontSize: 14 },
 });
 
 // iter-Jun-2026 (v8): Card styling designed to visually match the standard
 // Conventional implant card (Edit/Delete/Active-Inactive pills, side-badge,
 // specs, colored type pill).
 const cardSt = StyleSheet.create({
-  card: { backgroundColor: '#FFF', borderRadius: 10, borderWidth: 1, borderColor: '#ECEFF1', padding: 14, marginBottom: 8, alignSelf: 'center', width: '100%', maxWidth: 380 },
-  cardEmpty: { borderStyle: 'dashed', backgroundColor: '#F9FAFB' },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 10, borderWidth: 1, borderColor: THEME.colors.borderLight, padding: 14, marginBottom: 8, alignSelf: 'center', width: '100%', maxWidth: 380 },
+  cardEmpty: { borderStyle: 'dashed', backgroundColor: THEME.colors.surfaceSubtle },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   badge: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: 13, fontWeight: '800' },
   info: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  title: { fontSize: 14, fontWeight: '600', color: '#333' },
+  title: { fontSize: 14, fontWeight: '600', color: THEME.colors.text },
   statusChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  statusChipActive: { backgroundColor: '#2E7D32' },
-  statusChipText: { fontSize: 11, color: '#FFF', fontWeight: '700' },
+  statusChipActive: { backgroundColor: THEME.colors.success },
+  statusChipText: { fontSize: 11, color: THEME.colors.textInverse, fontWeight: '700' },
   typePill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, borderWidth: 1 },
   typePillText: { fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
-  specs: { fontSize: 12, color: '#546E7A', marginTop: 3 },
-  specsDetail: { fontSize: 12, color: '#888', marginTop: 1 },
-  emptyHint: { fontSize: 12, color: '#78909C', fontStyle: 'italic', marginTop: 4 },
+  specs: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 3 },
+  specsDetail: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 1 },
+  emptyHint: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic', marginTop: 4 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 10, paddingLeft: 48 },
   editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  editBtnText: { fontSize: 12, color: '#1E88E5', fontWeight: '600' },
+  editBtnText: { fontSize: 12, color: THEME.colors.primary, fontWeight: '600' },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  deleteBtnText: { fontSize: 12, color: '#F44336', fontWeight: '600' },
+  deleteBtnText: { fontSize: 12, color: THEME.colors.danger, fontWeight: '600' },
 });
 
 export default ZygomaImplantSelection;

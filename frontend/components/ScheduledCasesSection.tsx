@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
@@ -129,13 +130,13 @@ function AutoclaveRow({ caseId, locked, marked, markedAt, onToggled }: Autoclave
     >
       <View style={[styles.checkbox, marked && styles.checkboxOn]}>
         {busy ? (
-          <ActivityIndicator size="small" color={marked ? '#FFF' : '#2E7D32'} />
+          <ActivityIndicator size="small" color={marked ? THEME.colors.textInverse : THEME.colors.success} />
         ) : marked ? (
-          <Ionicons name="checkmark" size={14} color="#FFF" />
+          <Ionicons name="checkmark" size={14} color={THEME.colors.textInverse} />
         ) : null}
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={[styles.autoclaveLabel, marked && { color: '#1B5E20' }]} numberOfLines={1}>
+        <Text style={[styles.autoclaveLabel, marked && { color: THEME.colors.successDark }]} numberOfLines={1}>
           {marked ? 'Instruments autoclaved' : 'Mark instruments autoclaved'}
         </Text>
         {marked && markedAt ? (
@@ -186,7 +187,7 @@ export function ScheduledCasesSection({ router }: { router: any }) {
   return (
     <View style={styles.section} testID="scheduled-cases-section">
       <View style={styles.header}>
-        <Ionicons name="calendar" size={16} color="#2E7D32" />
+        <Ionicons name="calendar" size={16} color={THEME.colors.success} />
         <Text style={styles.title}>Scheduled Cases</Text>
         {cases.length > 0 && (
           <View style={styles.countBadge}>
@@ -195,7 +196,7 @@ export function ScheduledCasesSection({ router }: { router: any }) {
         )}
         <View style={{ flex: 1 }} />
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh" onPress={load} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID="scheduled-refresh">
-          <Ionicons name="refresh" size={16} color="#78909C" />
+          <Ionicons name="refresh" size={16} color={THEME.colors.textMuted} />
         </TouchableOpacity>
       </View>
 
@@ -203,11 +204,11 @@ export function ScheduledCasesSection({ router }: { router: any }) {
 
       {loading ? (
         <View style={styles.emptyCard}>
-          <ActivityIndicator size="small" color="#2E7D32" />
+          <ActivityIndicator size="small" color={THEME.colors.success} />
         </View>
       ) : cases.length === 0 ? (
         <View style={styles.emptyCard}>
-          <Ionicons name="calendar-outline" size={32} color="#81C784" />
+          <Ionicons name="calendar-outline" size={32} color={THEME.colors.success} />
           <Text style={styles.emptyText}>No surgeries scheduled</Text>
           <Text style={styles.emptySubtext}>No Phase-2-ready cases in the next {DAYS_WINDOW} days.</Text>
         </View>
@@ -231,7 +232,7 @@ export function ScheduledCasesSection({ router }: { router: any }) {
                   >
                     <View style={styles.cardMain}>
                       <View style={styles.timePill}>
-                        <Ionicons name="time-outline" size={12} color="#FFF" />
+                        <Ionicons name="time-outline" size={12} color={THEME.colors.textInverse} />
                         <Text style={styles.timePillText}>{formatTimeSlot(c.procedure_time)}</Text>
                       </View>
                       <View style={{ flex: 1 }}>
@@ -241,17 +242,17 @@ export function ScheduledCasesSection({ router }: { router: any }) {
                           {c.num_implants ? ` · ${c.num_implants}` : ''}
                         </Text>
                         <Text style={styles.studentLine} numberOfLines={1}>
-                          <Ionicons name="person-outline" size={10} color="#546E7A" /> {c.student_name}
+                          <Ionicons name="person-outline" size={10} color={THEME.colors.textSecondary} /> {c.student_name}
                         </Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={18} color="#B0BEC5" />
+                      <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
                     </View>
                     <View style={styles.pillRow}>
                       <View style={[styles.consentPill, consentUploaded ? styles.consentPillOk : styles.consentPillWarn]}>
                         <Ionicons
                           name={consentUploaded ? 'checkmark-circle' : 'alert-circle'}
                           size={12}
-                          color="#FFF"
+                          color={THEME.colors.textInverse}
                         />
                         <Text style={styles.consentPillText}>
                           {consentUploaded ? 'Consent form uploaded' : 'Consent form pending'}
@@ -284,7 +285,7 @@ export function ScheduledCasesSection({ router }: { router: any }) {
               style={styles.showMoreBtn}
               testID="scheduled-show-more-btn"
             >
-              <Ionicons name={showAll ? 'chevron-up' : 'chevron-down'} size={14} color="#2E7D32" />
+              <Ionicons name={showAll ? 'chevron-up' : 'chevron-down'} size={14} color={THEME.colors.success} />
               <Text style={styles.showMoreText}>
                 {showAll ? 'Show less' : `Show more (${cases.length - 5})`}
               </Text>
@@ -299,30 +300,30 @@ export function ScheduledCasesSection({ router }: { router: any }) {
 const styles = StyleSheet.create({
   section: { paddingHorizontal: 16, marginTop: 20 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 },
-  title: { fontSize: 16, fontWeight: '700', color: '#37474F' },
-  sub: { fontSize: 12, color: '#78909C', marginBottom: 10 },
+  title: { fontSize: 16, fontWeight: '700', color: THEME.colors.textBody },
+  sub: { fontSize: 12, color: THEME.colors.textMuted, marginBottom: 10 },
   countBadge: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: THEME.colors.success,
     borderRadius: 10,
     paddingHorizontal: 7,
     paddingVertical: 2,
     marginLeft: 4,
   },
-  countBadgeText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
+  countBadgeText: { fontSize: 11, fontWeight: '700', color: THEME.colors.textInverse },
   emptyCard: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     paddingVertical: 22,
     paddingHorizontal: 16,
     alignItems: 'center',
     gap: 4,
   },
-  emptyText: { fontSize: 14, fontWeight: '700', color: '#455A64', marginTop: 4 },
-  emptySubtext: { fontSize: 12, color: '#78909C', textAlign: 'center' },
+  emptyText: { fontSize: 14, fontWeight: '700', color: THEME.colors.textBody, marginTop: 4 },
+  emptySubtext: { fontSize: 12, color: THEME.colors.textMuted, textAlign: 'center' },
   groupHeader: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#1B5E20',
+    color: THEME.colors.successDark,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginTop: 6,
@@ -332,21 +333,21 @@ const styles = StyleSheet.create({
   groupCount: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#66BB6A',
+    color: THEME.colors.success,
     textTransform: 'none',
     letterSpacing: 0,
   },
   card: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderRadius: 12,
     marginBottom: 8,
-    shadowColor: '#000',
+    shadowColor: THEME.colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 4,
     elevation: 2,
     borderLeftWidth: 3,
-    borderLeftColor: '#2E7D32',
+    borderLeftColor: THEME.colors.success,
     overflow: 'hidden',
   },
   cardMain: {
@@ -375,9 +376,9 @@ const styles = StyleSheet.create({
     flexGrow: 0,
     flexShrink: 0,
   },
-  consentPillOk: { backgroundColor: '#2E7D32' },
-  consentPillWarn: { backgroundColor: '#C62828' },
-  consentPillText: { color: '#FFF', fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
+  consentPillOk: { backgroundColor: THEME.colors.success },
+  consentPillWarn: { backgroundColor: THEME.colors.danger },
+  consentPillText: { color: THEME.colors.textInverse, fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
   autoclaveRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -385,39 +386,39 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: '#ECEFF1',
+    borderTopColor: THEME.colors.borderLight,
   },
-  autoclaveRowOff: { backgroundColor: '#FAFAFA' },
-  autoclaveRowOn: { backgroundColor: '#E8F5E9' },
+  autoclaveRowOff: { backgroundColor: THEME.colors.surfaceSubtle },
+  autoclaveRowOn: { backgroundColor: THEME.colors.successLight },
   checkbox: {
     width: 22,
     height: 22,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: '#2E7D32',
-    backgroundColor: '#FFF',
+    borderColor: THEME.colors.success,
+    backgroundColor: THEME.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxOn: {
-    backgroundColor: '#2E7D32',
-    borderColor: '#2E7D32',
+    backgroundColor: THEME.colors.success,
+    borderColor: THEME.colors.success,
   },
   autoclaveLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#455A64',
+    color: THEME.colors.textBody,
   },
   autoclaveHint: {
     fontSize: 12,
-    color: '#78909C',
+    color: THEME.colors.textMuted,
     marginTop: 2,
   },
   timePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#2E7D32',
+    backgroundColor: THEME.colors.success,
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 8,
@@ -425,14 +426,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   timePillText: {
-    color: '#FFF',
+    color: THEME.colors.textInverse,
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
-  patientName: { fontSize: 14, fontWeight: '700', color: '#0D47A1' },
-  meta: { fontSize: 12, color: '#546E7A', marginTop: 2 },
-  studentLine: { fontSize: 12, color: '#546E7A', marginTop: 2 },
+  patientName: { fontSize: 14, fontWeight: '700', color: THEME.colors.primaryDark },
+  meta: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
+  studentLine: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 2 },
   showMoreBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -440,8 +441,8 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 10,
     marginTop: 4,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: THEME.colors.successLight,
     borderRadius: 8,
   },
-  showMoreText: { fontSize: 12, fontWeight: '700', color: '#2E7D32' },
+  showMoreText: { fontSize: 12, fontWeight: '700', color: THEME.colors.success },
 });

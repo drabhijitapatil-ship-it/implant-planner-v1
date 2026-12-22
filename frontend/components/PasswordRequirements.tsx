@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -34,9 +35,9 @@ export function isPasswordValid(password: string, fullName?: string) {
 }
 
 const TIERS = [
-  { label: 'Weak Password', color: '#DC3545' },
-  { label: 'Medium Password', color: '#F59E0B' },
-  { label: 'Strong Password', color: '#059669' },
+  { label: 'Weak Password', color: THEME.colors.danger },
+  { label: 'Medium Password', color: THEME.colors.gold },
+  { label: 'Strong Password', color: THEME.colors.success },
 ];
 
 export default function PasswordRequirements({ password, fullName }: Props) {
@@ -62,7 +63,7 @@ export default function PasswordRequirements({ password, fullName }: Props) {
         {[0, 1, 2].map((i) => (
           <View
             key={i}
-            style={[s.bar, { backgroundColor: i <= tierIndex ? tier.color : '#E2E8F0' }]}
+            style={[s.bar, { backgroundColor: i <= tierIndex ? tier.color : THEME.colors.surfaceMuted }]}
           />
         ))}
         <Text style={[s.strengthLabel, { color: tier.color }]}>{tier.label}</Text>
@@ -73,7 +74,7 @@ export default function PasswordRequirements({ password, fullName }: Props) {
         {items.map(([met, label]) => (
           <View key={label} style={s.item}>
             <View style={[s.check, met && s.checkMet]}>
-              {met ? <Ionicons name="checkmark" size={12} color="#FFF" /> : null}
+              {met ? <Ionicons name="checkmark" size={12} color={THEME.colors.textInverse} /> : null}
             </View>
             <Text style={s.itemText}>{label}</Text>
           </View>
@@ -85,9 +86,9 @@ export default function PasswordRequirements({ password, fullName }: Props) {
 
 const s = StyleSheet.create({
   wrap: {
-    backgroundColor: '#FFF',
+    backgroundColor: THEME.colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: THEME.colors.border,
     borderRadius: 12,
     padding: 14,
     marginTop: 8,
@@ -111,7 +112,7 @@ const s = StyleSheet.create({
   heading: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#94A3B8',
+    color: THEME.colors.textMuted,
     letterSpacing: 0.5,
     marginBottom: 10,
   },
@@ -131,18 +132,18 @@ const s = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: THEME.colors.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 8,
   },
   checkMet: {
-    backgroundColor: '#0F172A',
-    borderColor: '#0F172A',
+    backgroundColor: THEME.colors.surfaceDark,
+    borderColor: THEME.colors.text,
   },
   itemText: {
     fontSize: 12.5,
-    color: '#334155',
+    color: THEME.colors.textBody,
     flexShrink: 1,
   },
 });

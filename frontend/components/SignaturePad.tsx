@@ -5,6 +5,7 @@
  * NOTE: Svg gets NUMERIC width/height from onLayout — percentage ("100%")
  * dimensions crash react-native-svg on the New Architecture (iOS/Android).
  */
+import { THEME } from '@/constants/theme';
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, PanResponder, Platform } from 'react-native';
 import Svg, { Polyline, Circle } from 'react-native-svg';
@@ -65,13 +66,13 @@ export default function SignaturePad({ strokes, onChange, height = 150, testID, 
         <Svg width={size.w} height={size.h} style={{ pointerEvents: 'none' } as any}>
           {strokes.map((st, i) =>
             st.length === 1 ? (
-              <Circle key={i} cx={st[0][0]} cy={st[0][1]} r={1.4} fill="#1A2332" />
+              <Circle key={i} cx={st[0][0]} cy={st[0][1]} r={1.4} fill={THEME.colors.text} />
             ) : (
               <Polyline
                 key={i}
                 points={st.map(p => `${p[0]},${p[1]}`).join(' ')}
                 fill="none"
-                stroke="#1A2332"
+                stroke={THEME.colors.text}
                 strokeWidth={2.2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -91,12 +92,12 @@ export default function SignaturePad({ strokes, onChange, height = 150, testID, 
 
 const s = StyleSheet.create({
   pad: {
-    width: '100%', borderWidth: 1.5, borderColor: '#B0BEC5', borderStyle: 'dashed',
-    borderRadius: 8, backgroundColor: '#FAFCFF', overflow: 'hidden',
+    width: '100%', borderWidth: 1.5, borderColor: THEME.colors.borderStrong, borderStyle: 'dashed',
+    borderRadius: 8, backgroundColor: THEME.colors.surfaceSubtle, overflow: 'hidden',
     ...(Platform.OS === 'web'
       ? ({ touchAction: 'none', userSelect: 'none' } as any)
       : null),
   },
   hintWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  hint: { color: '#CFD8DC', fontSize: 13, fontWeight: '600' },
+  hint: { color: THEME.colors.borderStrong, fontSize: 13, fontWeight: '600' },
 });

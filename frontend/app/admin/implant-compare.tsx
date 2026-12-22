@@ -1,3 +1,4 @@
+import { THEME } from '@/constants/theme';
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
@@ -331,7 +332,7 @@ export default function ImplantCompare() {
       {!loading && hasSummary ? (
         <View style={s.summaryCard} testID="compare-at-a-glance">
           <View style={s.summaryHeader}>
-            <Ionicons name="stats-chart-outline" size={16} color="#0277BD" />
+            <Ionicons name="stats-chart-outline" size={16} color={THEME.colors.primary} />
             <Text style={s.summaryTitle} testID="compare-summary-title">
               {activeFilterCount > 0
                 ? `Showing ${filteredRows.length} of ${rows.length} systems`
@@ -343,7 +344,7 @@ export default function ImplantCompare() {
                 style={s.clearFilterBtn}
                 testID="compare-clear-filter"
               >
-                <Ionicons name="close-circle" size={14} color="#C62828" />
+                <Ionicons name="close-circle" size={14} color={THEME.colors.danger} />
                 <Text style={s.clearFilterText}>
                   Clear {activeFilterCount > 1 ? `(${activeFilterCount})` : 'filter'}
                 </Text>
@@ -366,10 +367,10 @@ export default function ImplantCompare() {
       ) : null}
 
       {loading ? (
-        <View style={s.center}><ActivityIndicator color="#0277BD" /></View>
+        <View style={s.center}><ActivityIndicator color={THEME.colors.primary} /></View>
       ) : filteredRows.length === 0 ? (
         <View style={s.center}>
-          <Ionicons name="information-circle-outline" size={36} color="#90A4AE" />
+          <Ionicons name="information-circle-outline" size={36} color={THEME.colors.iconMuted} />
           <Text style={s.emptyText}>
             {activeFilterCount > 0 ? 'No systems match the selected filters.' : 'No systems with this component on file.'}
           </Text>
@@ -489,47 +490,47 @@ const SummaryRow = ({
 );
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F5F8FA' },
-  headerBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#ECEFF1' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#0E2A47' },
-  headerSub: { fontSize: 12, color: '#607D8B', marginTop: 2 },
-  chipBar: { backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#ECEFF1', maxHeight: 52 },
-  chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: '#ECEFF1', borderWidth: 1, borderColor: '#CFD8DC' },
-  chipActive: { backgroundColor: '#0277BD', borderColor: '#0277BD' },
-  chipText: { fontSize: 13, fontWeight: '600', color: '#37474F' },
-  chipTextActive: { color: '#FFF' },
-  chipCount: { fontSize: 11, color: '#90A4AE', marginLeft: 4 },
-  chipCountActive: { color: '#E1F5FE' },
+  safe: { flex: 1, backgroundColor: THEME.colors.background },
+  headerBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 12, backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: THEME.colors.text },
+  headerSub: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 },
+  chipBar: { backgroundColor: THEME.colors.surface, borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight, maxHeight: 52 },
+  chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: THEME.colors.surfaceMuted, borderWidth: 1, borderColor: THEME.colors.borderStrong },
+  chipActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primary },
+  chipText: { fontSize: 13, fontWeight: '600', color: THEME.colors.textBody },
+  chipTextActive: { color: THEME.colors.textInverse },
+  chipCount: { fontSize: 11, color: THEME.colors.textMuted, marginLeft: 4 },
+  chipCountActive: { color: THEME.colors.primaryLight },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  emptyText: { marginTop: 8, color: '#607D8B', fontSize: 14 },
-  card: { backgroundColor: '#FFF', borderRadius: 12, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: '#ECEFF1' },
+  emptyText: { marginTop: 8, color: THEME.colors.textMuted, fontSize: 14 },
+  card: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: THEME.colors.borderLight },
   cardHeader: { flexDirection: 'row', alignItems: 'baseline', marginBottom: 10, flexWrap: 'wrap' },
-  brand: { fontSize: 15, fontWeight: '800', color: '#0E2A47' },
-  name: { fontSize: 14, fontWeight: '600', color: '#37474F' },
-  conn: { fontSize: 12, color: '#607D8B' },
-  compRow: { paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#ECEFF1' },
-  compTitle: { fontSize: 13, fontWeight: '700', color: '#0277BD', marginBottom: 6 },
+  brand: { fontSize: 15, fontWeight: '800', color: THEME.colors.text },
+  name: { fontSize: 14, fontWeight: '600', color: THEME.colors.textBody },
+  conn: { fontSize: 12, color: THEME.colors.textMuted },
+  compRow: { paddingVertical: 8, borderTopWidth: 1, borderTopColor: THEME.colors.borderLight },
+  compTitle: { fontSize: 13, fontWeight: '700', color: THEME.colors.primary, marginBottom: 6 },
   specGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  specCell: { minWidth: 140, backgroundColor: '#F5F8FA', paddingVertical: 5, paddingHorizontal: 8, borderRadius: 6 },
-  specLabel: { fontSize: 12, color: '#607D8B', textTransform: 'uppercase', letterSpacing: 0.4 },
-  specValue: { fontSize: 13, color: '#0E2A47', fontWeight: '600', marginTop: 2 },
-  ind: { fontSize: 12, color: '#546E7A', marginTop: 6, fontStyle: 'italic' },
+  specCell: { minWidth: 140, backgroundColor: THEME.colors.background, paddingVertical: 5, paddingHorizontal: 8, borderRadius: 6 },
+  specLabel: { fontSize: 12, color: THEME.colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.4 },
+  specValue: { fontSize: 13, color: THEME.colors.text, fontWeight: '600', marginTop: 2 },
+  ind: { fontSize: 12, color: THEME.colors.textSecondary, marginTop: 6, fontStyle: 'italic' },
   // iter-298 — At-a-glance summary
-  summaryCard: { backgroundColor: '#FFF', marginHorizontal: 12, marginTop: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: '#B3E5FC' },
+  summaryCard: { backgroundColor: THEME.colors.surface, marginHorizontal: 12, marginTop: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: THEME.colors.primaryBorder },
   summaryHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
-  summaryTitle: { fontSize: 12, fontWeight: '700', color: '#0277BD', marginLeft: 6, textTransform: 'uppercase', letterSpacing: 0.5 },
+  summaryTitle: { fontSize: 12, fontWeight: '700', color: THEME.colors.primary, marginLeft: 6, textTransform: 'uppercase', letterSpacing: 0.5 },
   summaryRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4 },
-  summaryNone: { fontSize: 12, color: '#90A4AE', fontStyle: 'italic' },
-  summaryRowLabel: { minWidth: 110, fontSize: 12, fontWeight: '600', color: '#546E7A', textTransform: 'uppercase', letterSpacing: 0.4 },
-  summaryPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E1F5FE', paddingVertical: 4, paddingHorizontal: 8, borderRadius: 999, borderWidth: 1, borderColor: '#B3E5FC' },
-  summaryPillActive: { backgroundColor: '#0277BD', borderColor: '#01579B' },
-  summaryPillText: { fontSize: 12, fontWeight: '600', color: '#01579B' },
-  summaryPillTextActive: { color: '#FFF' },
-  summaryPillBadge: { backgroundColor: '#0277BD', marginLeft: 6, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, minWidth: 18, alignItems: 'center' },
-  summaryPillBadgeActive: { backgroundColor: '#FFF' },
-  summaryPillBadgeText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
-  summaryPillBadgeTextActive: { color: '#01579B' },
+  summaryNone: { fontSize: 12, color: THEME.colors.textMuted, fontStyle: 'italic' },
+  summaryRowLabel: { minWidth: 110, fontSize: 12, fontWeight: '600', color: THEME.colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.4 },
+  summaryPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: THEME.colors.primaryLight, paddingVertical: 4, paddingHorizontal: 8, borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.primaryBorder },
+  summaryPillActive: { backgroundColor: THEME.colors.primary, borderColor: THEME.colors.primaryDark },
+  summaryPillText: { fontSize: 12, fontWeight: '600', color: THEME.colors.primaryDark },
+  summaryPillTextActive: { color: THEME.colors.textInverse },
+  summaryPillBadge: { backgroundColor: THEME.colors.primary, marginLeft: 6, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, minWidth: 18, alignItems: 'center' },
+  summaryPillBadgeActive: { backgroundColor: THEME.colors.surface },
+  summaryPillBadgeText: { fontSize: 11, fontWeight: '700', color: THEME.colors.textInverse },
+  summaryPillBadgeTextActive: { color: THEME.colors.primaryDark },
   // iter-299 — clear-filter affordance
-  clearFilterBtn: { flexDirection: 'row', alignItems: 'center', marginLeft: 'auto', backgroundColor: '#FFEBEE', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1, borderColor: '#FFCDD2' },
-  clearFilterText: { fontSize: 12, fontWeight: '700', color: '#C62828', marginLeft: 3 },
+  clearFilterBtn: { flexDirection: 'row', alignItems: 'center', marginLeft: 'auto', backgroundColor: THEME.colors.dangerLight, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1, borderColor: THEME.colors.dangerBorder },
+  clearFilterText: { fontSize: 12, fontWeight: '700', color: THEME.colors.danger, marginLeft: 3 },
 });
