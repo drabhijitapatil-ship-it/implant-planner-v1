@@ -26,6 +26,7 @@ import AssistingTodayStrip from "../../components/AssistingTodayStrip";
 import { HIDE_COMMERCE } from "../../utils/storePolicy";
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
 import { notify } from '../../utils/toast';
+import NurseTodayPanel from "../../components/NurseTodayPanel";
 
 // ── Status helpers ────────────────────────────────────────
 const ACTION_NEEDED_MAP: Record<
@@ -2823,6 +2824,7 @@ export default function DashboardScreen() {
             <View style={s.tabletLeftColumn}>
               {isNurse && (
                 <>
+                  <NurseTodayPanel router={router} />
                   <PatientConsentSection router={router} />
                   <ScheduledCasesSection router={router} />
                 </>
@@ -2951,6 +2953,8 @@ export default function DashboardScreen() {
           </View>
         ) : (
           <>
+            {/* UI/UX plan item 10: the day's chair list comes first for nurses */}
+            {isNurse && <NurseTodayPanel router={router} />}
             {isNurse && <NurseHomeCalendar router={router} />}
             {isNurse && <PatientConsentSection router={router} />}
             {isNurse && <ScheduledCasesSection router={router} />}
