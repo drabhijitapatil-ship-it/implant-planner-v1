@@ -28,7 +28,8 @@ export function webAlert(
     bs[0]?.onPress?.();
     return;
   }
-  const cancel = bs.find((b) => b.style === 'cancel');
+  // Some dialogs leave the style off their Cancel button; go by its text then.
+  const cancel = bs.find((b) => b.style === 'cancel') || bs.find((b) => !b.style && /^(cancel|no|not now)$/i.test((b.text || '').trim()));
   const actions = bs.filter((b) => b !== cancel);
   if (actions.length === 1) {
     if (dlg.confirm(text)) actions[0].onPress?.();
