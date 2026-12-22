@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
 import api from '../utils/api';
 import { notify } from '../utils/toast';
+import { EmptyState, ErrorState, ListSkeleton } from '../components/ListState';
+import { loadErrorText } from '../utils/loadError';
 
 // iter-280: Saved Smart Clinical Tips library.
 type Tip = {
@@ -30,6 +32,7 @@ export default function SavedTipsScreen() {
   const router = useRouter();
   const [tips, setTips] = useState<Tip[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [activeCat, setActiveCat] = useState<string>('All');
 
   const load = async () => {
@@ -37,8 +40,9 @@ export default function SavedTipsScreen() {
     try {
       const { data } = await api.get('/tips/saved');
       setTips(Array.isArray(data) ? data : []);
-    } catch {
-      notify('Error', 'Could not load saved tips');
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(loadErrorText(e));
     } finally {
       setLoading(false);
     }
@@ -77,7 +81,9 @@ export default function SavedTipsScreen() {
       </View>
 
       {loading ? (
-        <View style={s.center}><ActivityIndicator size="large" color="#007AFF" /></View>
+        <ListSkeleton rows={4} />
+      ) : loadError && tips.length === 0 ? (
+        <ErrorState message={loadError} onRetry={load} />
       ) : (
         <>
           <View style={s.catRowContainer}>
@@ -99,15 +105,11 @@ export default function SavedTipsScreen() {
           </View>
 
           {filtered.length === 0 ? (
-            <View style={s.empty}>
-              <View style={s.emptyIconContainer}>
-                <Ionicons name="bookmark" size={32} color="#007AFF" />
-              </View>
-              <Text style={s.emptyTitle}>No saved tips yet</Text>
-              <Text style={s.emptyTxt}>Tap the bookmark icon on a daily Smart Tip to keep it here for later reading.</Text>
-            </View>
+            <EmptyState icon="bookmark-outline" title={tips.length ? 'No saved tips in this category' : 'No saved tips yet'}
+              hint={tips.length ? undefined : 'Tap the bookmark icon on a daily Smart Tip to keep it here for later reading.'} />
           ) : (
-            <ScrollView contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}
+              refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
               {filtered.map(t => {
                 const ev = EVIDENCE_COLORS[t.evidence_level] || EVIDENCE_COLORS.Low;
                 return (

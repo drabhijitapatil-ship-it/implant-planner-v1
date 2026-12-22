@@ -1,6 +1,7 @@
 /**
  * Research Module — shared types, labels and small UI atoms.
  */
+import { EmptyState } from '../ListState';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator, Platform, StatusBar } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -206,11 +207,7 @@ export function PrimaryButton({ label, onPress, disabled, loading, icon, variant
 
 export function Empty({ icon, title, body }: { icon: IoniconsIconName; title: string; body?: string }) {
   return (
-    <View style={u.empty}>
-      <Ionicons name={icon} size={40} color="#B0BEC5" />
-      <Text style={u.emptyTitle}>{title}</Text>
-      {!!body && <Text style={u.emptyBody}>{body}</Text>}
-    </View>
+    <EmptyState icon={icon} title={title} hint={body} />
   );
 }
 

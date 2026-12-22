@@ -6,7 +6,6 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
-  ActivityIndicator,
   TextInput,
   Alert,
 } from 'react-native';
@@ -19,11 +18,14 @@ import { useAuth } from '../../contexts/AuthContext';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
 import { CARD_ROLE } from '../../utils/a11y';
 import { groupByCase } from '../../utils/notificationGroups';
+import { EmptyState, ErrorState, ListSkeleton } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 export default function NotificationsScreen() {
   const { user } = useAuth();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
@@ -33,14 +35,16 @@ export default function NotificationsScreen() {
 
   useEffect(() => {
     loadNotifications();
-  }, []);
+  }, [user?.id]);
 
   const loadNotifications = async () => {
     if (!user) return;
     try {
       const response = await api.get('/notifications');
       setNotifications(response.data);
+      setLoadError(null);
     } catch (error: any) {
+      setLoadError(loadErrorText(error));
       if (error?.response?.status !== 401 && error?.response?.status !== 403) {
         console.error('Failed to load notifications:', error);
       }
@@ -235,9 +239,7 @@ export default function NotificationsScreen() {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#007AFF" />
-      </View>
+      <ListSkeleton />
     );
   }
 
@@ -275,11 +277,11 @@ export default function NotificationsScreen() {
       </View>
       )}
 
-      {filteredNotifications.length === 0 ? (
-        <View style={styles.emptyState}>
-          <Ionicons name="notifications-outline" size={64} color="#CCC" />
-          <Text style={styles.emptyText}>No notifications yet</Text>
-        </View>
+      {loadError && notifications.length === 0 ? (
+        <ErrorState message={loadError} onRetry={() => { setLoading(true); loadNotifications(); }} />
+      ) : filteredNotifications.length === 0 ? (
+        <EmptyState icon="notifications-outline" title={searchQuery ? 'No notification matches your search' : 'No notifications yet'}
+          hint={searchQuery ? undefined : 'Approvals, returned cases and reminders will appear here.'} />
       ) : (
         <FlatList
           // Grouped by case unless searching (then every match is listed).

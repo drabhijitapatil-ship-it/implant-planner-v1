@@ -10,7 +10,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   TextInput,
-  ActivityIndicator,
   RefreshControl,
 } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
@@ -20,6 +19,8 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDepartmentBadgeColors, resolveUserDepartments, DepartmentItem } from '../../utils/departmentBadge';
+import { EmptyState, ErrorState, ListSkeleton } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 type StudentRow = {
   student_id: string;
@@ -42,6 +43,7 @@ export default function StudentsPerformanceScreen() {
   const canAccess = user?.role === 'implant_incharge' || user?.role === 'administrator' || user?.role === 'supervisor';
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [rows, setRows] = useState<StudentRow[]>([]);
   const [query, setQuery] = useState('');
@@ -52,8 +54,9 @@ export default function StudentsPerformanceScreen() {
     try {
       const res = await api.get('/dashboard/stats');
       setRows((res.data?.student_stats || []).filter((st: StudentRow) => st.student_name));
-    } catch {
-      // Silent — screen shows an empty state below.
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(loadErrorText(e));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -103,7 +106,7 @@ export default function StudentsPerformanceScreen() {
   }, [rows, query, selectedDept]);
 
   if (authLoading || loading) {
-    return <SafeAreaView style={s.c}><ActivityIndicator size="large" color="#1565C0" style={{ marginTop: 80 }} /></SafeAreaView>;
+    return <SafeAreaView style={s.c}><ListSkeleton /></SafeAreaView>;
   }
 
   if (!canAccess) {
@@ -203,7 +206,9 @@ export default function StudentsPerformanceScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
       >
         {filtered.length === 0 ? (
-          <Text style={s.empty}>{query || selectedDept !== 'all' ? 'No students match your filter.' : 'No student data yet.'}</Text>
+          loadError && rows.length === 0
+            ? <ErrorState message={loadError} onRetry={() => { setLoading(true); load(); }} />
+            : <EmptyState icon="school-outline" title={query || selectedDept !== 'all' ? 'No students match your filter' : 'No student data yet'} />
         ) : (
           filtered.map((st, idx) => (
             <TouchableOpacity accessibilityRole="button"

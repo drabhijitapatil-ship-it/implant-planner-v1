@@ -996,8 +996,10 @@ export default function ProcedureDetailScreen() {
   }, [procedure?.cbct_files, procedure?.cbct_file, id]);
 
   useEffect(() => {
+    // user is null for a moment when the case is opened from a direct link;
+    // loadProcedure does nothing until the sign-in is restored.
     loadProcedure();
-  }, [id]);
+  }, [id, user?.id]);
 
   // Initialize collapsed phases with smart defaults once procedure loads (first load only)
   useEffect(() => {

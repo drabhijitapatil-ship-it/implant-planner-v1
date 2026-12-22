@@ -6,7 +6,6 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
-  ActivityIndicator,
   TextInput,
   Alert,
   Modal,
@@ -36,6 +35,8 @@ import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
 import { CARD_ROLE } from '../../utils/a11y';
 import { notify } from '../../utils/toast';
 import ToastHost from '../../components/ToastHost';
+import { EmptyState, ErrorState, ListSkeleton } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 
 export default function ProceduresScreen() {
@@ -218,6 +219,7 @@ function DefaultProceduresScreen() {
   const { user } = useAuth();
   const [procedures, setProcedures] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   // iter-267: unified filter row — single set of tabs replaces the older
   // Action-oriented filter tabs: "Needs my action", "In progress", "Completed", "All".
@@ -312,7 +314,9 @@ function DefaultProceduresScreen() {
       const filtered = response.data.filter((p: any) => p.status !== "draft");
       setProcedures(filtered);
       setAssistedProcedures(Array.isArray(assistedRes.data) ? assistedRes.data : []);
+      setLoadError(null);
     } catch (error: any) {
+      setLoadError(loadErrorText(error));
       if (error?.response?.status !== 401 && error?.response?.status !== 403) {
         console.error("Failed to load procedures:", error);
       }
@@ -967,9 +971,7 @@ function DefaultProceduresScreen() {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={THEME.colors.primary} />
-      </View>
+      <ListSkeleton rows={7} />
     );
   }
 
@@ -1177,21 +1179,30 @@ function DefaultProceduresScreen() {
       )}
 
 
-      {filteredProcedures.length === 0 ? (
-        <View style={styles.emptyState}>
-          <Ionicons
-            name={searchQuery ? "search-outline" : "document-text-outline"}
-            size={64}
-            color="#CCC"
-          />
-          <Text style={styles.emptyText}>
-            {searchQuery
+      {loadError && procedures.length === 0 ? (
+        <ErrorState message={loadError} onRetry={() => { setLoading(true); loadProcedures(); }} />
+      ) : filteredProcedures.length === 0 ? (
+        <EmptyState
+          icon={searchQuery ? "search-outline" : "document-text-outline"}
+          title={
+            searchQuery
               ? "No matching cases found"
               : filter === "assisted"
                 ? "You have not been added as an assistant on any case yet"
-                : "No procedures found"}
-          </Text>
-        </View>
+                : procedures.length > 0
+                  ? "No cases match this filter"
+                  : "No cases yet"
+          }
+          hint={
+            searchQuery
+              ? "Check the spelling, or try a registration number or tooth number."
+              : procedures.length === 0 && user?.role === "student"
+                ? "Start with the patient's details. You can save a draft and finish later."
+                : undefined
+          }
+          actionLabel={!searchQuery && filter !== "assisted" && procedures.length === 0 && user?.role === "student" ? "Start a new case" : undefined}
+          onAction={() => router.push("/(tabs)/new-procedure" as any)}
+        />
       ) : (
         <FlatList
           key={isTablet ? "tablet-grid" : "mobile-list"}

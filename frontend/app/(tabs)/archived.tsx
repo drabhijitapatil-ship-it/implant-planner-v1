@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert, ActivityIndicator, TextInput } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert, RefreshControl, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
@@ -8,11 +8,14 @@ import api from '../../utils/api';
 import SafeDeleteModal from '../../components/SafeDeleteModal';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
 import { notify } from '../../utils/toast';
+import { EmptyState, ErrorState, ListSkeleton } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 export default function ArchivedScreen() {
   const { user } = useAuth();
   const [procedures, setProcedures] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [safeDeleteCase, setSafeDeleteCase] = useState<{
     id: string;
@@ -29,7 +32,8 @@ export default function ArchivedScreen() {
     try {
       const res = await api.get('/procedures/archived');
       setProcedures(res.data);
-    } catch { } finally { setLoading(false); }
+      setLoadError(null);
+    } catch (e) { setLoadError(loadErrorText(e)); } finally { setLoading(false); }
   };
 
   const handleUnarchive = async (id: string) => {
@@ -105,14 +109,15 @@ export default function ArchivedScreen() {
         data-testid="archived-search-input"
       />
       {loading ? (
-        <ActivityIndicator size="large" color="#1A73E8" style={{ marginTop: 40 }} />
+        <ListSkeleton />
+      ) : loadError && procedures.length === 0 ? (
+        <ErrorState message={loadError} onRetry={loadArchived} />
       ) : filtered.length === 0 ? (
-        <View style={s.empty}>
-          <Ionicons name="archive-outline" size={48} color="#CCC" />
-          <Text style={s.emptyText}>No archived cases</Text>
-        </View>
+        <EmptyState icon="archive-outline" title={search ? 'No archived case matches your search' : 'No archived cases'}
+          hint={search ? undefined : 'Cases you archive from My Cases are kept here. You can restore them at any time.'} />
       ) : (
-        <FlatList data={filtered} renderItem={renderItem} keyExtractor={item => item.id || item._id || Math.random().toString()} contentContainerStyle={{ padding: 16, paddingBottom: TAB_BAR_CLEARANCE }} />
+        <FlatList data={filtered} renderItem={renderItem} keyExtractor={item => item.id || item._id || Math.random().toString()} contentContainerStyle={{ padding: 16, paddingBottom: TAB_BAR_CLEARANCE }}
+          refreshControl={<RefreshControl refreshing={loading} onRefresh={loadArchived} />} />
       )}
       {safeDeleteCase && (
         <SafeDeleteModal

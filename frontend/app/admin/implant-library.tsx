@@ -22,6 +22,8 @@ import CenteredHeader from '../../components/CenteredHeader';
 import { CARD_ROLE } from '../../utils/a11y';
 import { notify } from '../../utils/toast';
 import ToastHost from '../../components/ToastHost';
+import { EmptyState, ErrorState, ListSkeleton } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 /**
  * Implant Size Library management — Administrator only.
@@ -59,6 +61,7 @@ export default function ImplantLibraryAdmin() {
 
   const [systems, setSystems] = useState<LibrarySystem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
@@ -69,8 +72,9 @@ export default function ImplantLibraryAdmin() {
     try {
       const res = await api.get('/implant-library/systems');
       setSystems(res.data || []);
+      setLoadError(null);
     } catch (e: any) {
-      notify('Failed to load library', e?.response?.data?.detail || String(e?.message || e));
+      setLoadError(loadErrorText(e));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -286,9 +290,7 @@ export default function ImplantLibraryAdmin() {
       />
 
       {loading ? (
-        <View style={s.center}>
-          <ActivityIndicator size="large" color="#0277BD" />
-        </View>
+        <ListSkeleton />
       ) : (
         <FlatList
           data={systems}
@@ -359,10 +361,9 @@ export default function ImplantLibraryAdmin() {
             );
           }}
           ListEmptyComponent={
-            <View style={s.emptyState}>
-              <Ionicons name="library-outline" size={48} color="#CCC" />
-              <Text style={s.emptyText}>No systems yet</Text>
-            </View>
+            loadError
+              ? <ErrorState message={loadError} onRetry={() => { setLoading(true); load(); }} />
+              : <EmptyState icon="library-outline" title="No systems yet" />
           }
         />
       )}

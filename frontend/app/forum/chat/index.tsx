@@ -1,11 +1,13 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, StyleSheet, TextInput, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, TextInput, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth } from '../../../contexts/AuthContext';
 import api from '../../../utils/api';
 import BackButton from '../../../components/BackButton';
+import { EmptyState, ErrorState, ListSkeleton } from '../../../components/ListState';
+import { loadErrorText } from '../../../utils/loadError';
 
 interface Group {
   id: string; kind: string; name: string; type: string; photo_url?: string;
@@ -29,12 +31,16 @@ export default function ChatListScreen() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const res = await api.get('/chat/groups', { params: q ? { q } : {} });
       setGroups(res.data?.items || []);
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(loadErrorText(e));
     } finally { setLoading(false); setRefreshing(false); }
   }, [q]);
 
@@ -72,7 +78,7 @@ export default function ChatListScreen() {
         <Text style={s.newGroupTxt}>Start New Group Chat</Text>
         <Ionicons name="add" size={22} color="#FFF" />
       </TouchableOpacity>
-      {loading ? <ActivityIndicator size="large" color="#1565C0" style={{ marginTop: 30 }} /> : (
+      {loading ? <ListSkeleton /> : (
         <FlatList
           data={groups}
           keyExtractor={(it) => it.id}
@@ -101,7 +107,9 @@ export default function ChatListScreen() {
               </View>
             </TouchableOpacity>
           )}
-          ListEmptyComponent={<View style={s.empty}><Ionicons name="chatbox-ellipses-outline" size={48} color="#B0BEC5" /><Text style={s.emptyTxt}>No groups yet.</Text><Text style={s.emptySub}>Tap "Start New Group Chat" to begin.</Text></View>}
+          ListEmptyComponent={loadError
+            ? <ErrorState message={loadError} onRetry={() => { setLoading(true); load(); }} />
+            : <EmptyState icon="chatbox-ellipses-outline" title={q ? 'No group matches your search' : 'No groups yet'} hint={q ? undefined : 'Tap "Start New Group Chat" to begin.'} />}
         />
       )}
     </SafeAreaView>

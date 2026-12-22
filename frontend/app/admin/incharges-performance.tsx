@@ -10,7 +10,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   TextInput,
-  ActivityIndicator,
   RefreshControl,
 } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
@@ -20,6 +19,8 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDepartmentBadgeColors } from '../../utils/departmentBadge';
+import { EmptyState, ErrorState, ListSkeleton } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 type DeptRef = { department_id: string | null; department_name: string | null; department_color: string | null };
 
@@ -47,6 +48,7 @@ export default function InchargesPerformanceScreen() {
   const canAccess = !!user?.is_admin;
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [rows, setRows] = useState<InchargeRow[]>([]);
   const [query, setQuery] = useState('');
@@ -57,8 +59,9 @@ export default function InchargesPerformanceScreen() {
     try {
       const res = await api.get('/admin/incharges');
       setRows((res.data?.incharges || []).filter((ic: InchargeRow) => ic.incharge_name));
-    } catch {
-      // Silent — screen shows an empty state below.
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(loadErrorText(e));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -107,7 +110,7 @@ export default function InchargesPerformanceScreen() {
   }, [rows, query, selectedDept]);
 
   if (authLoading || loading) {
-    return <SafeAreaView style={s.c}><ActivityIndicator size="large" color="#00695C" style={{ marginTop: 80 }} /></SafeAreaView>;
+    return <SafeAreaView style={s.c}><ListSkeleton /></SafeAreaView>;
   }
 
   if (!canAccess) {
@@ -207,7 +210,9 @@ export default function InchargesPerformanceScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
       >
         {filtered.length === 0 ? (
-          <Text style={s.empty}>{query || selectedDept !== 'all' ? 'No in-charges match your filter.' : 'No Implant In-Charge data yet.'}</Text>
+          loadError && rows.length === 0
+            ? <ErrorState message={loadError} onRetry={() => { setLoading(true); load(); }} />
+            : <EmptyState icon="medal-outline" title={query || selectedDept !== 'all' ? 'No in-charges match your filter' : 'No Implant In-Charge data yet'} />
         ) : (
           filtered.map((ic, idx) => {
             const decided = (ic.completed || 0) + (ic.rejected || 0);

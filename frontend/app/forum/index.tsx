@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, TextInput, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../utils/api';
 import BackButton from '../../components/BackButton';
+import { EmptyState, ErrorState, ListSkeleton } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 interface Thread {
   id: string;
@@ -76,11 +78,7 @@ export default function ForumListScreen() {
       setThreads(res.data?.items || []);
       setError(null);
     } catch (e: any) {
-      if (e?.response?.status === 403) {
-        setError('Discussion Forum is not available for your role.');
-      } else {
-        setError(e?.response?.data?.detail || 'Failed to load discussion forum.');
-      }
+      setError(e?.response?.status === 403 ? 'Discussion Forum is not available for your role.' : loadErrorText(e));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -236,18 +234,11 @@ export default function ForumListScreen() {
       )}
 
       {loading ? (
-        <ActivityIndicator size="large" color="#1565C0" style={{ marginTop: 40 }} />
-      ) : error ? (
-        <View style={s.empty}>
-          <Ionicons name="warning-outline" size={40} color="#D32F2F" />
-          <Text style={s.errorTxt}>{error}</Text>
-        </View>
+        <ListSkeleton />
+      ) : error && threads.length === 0 ? (
+        <ErrorState message={error} onRetry={() => { setLoading(true); fetchThreads(); }} />
       ) : threads.length === 0 ? (
-        <View style={s.empty}>
-          <Ionicons name="chatbubbles-outline" size={48} color="#B0BEC5" />
-          <Text style={s.emptyText}>No discussions yet.</Text>
-          <Text style={s.emptySub}>Share a case from My Cases (three-dot menu) to start a discussion.</Text>
-        </View>
+        <EmptyState icon="chatbubbles-outline" title="No discussions yet" hint="Share a case from My Cases (three-dot menu) to start a discussion." />
       ) : (
         <FlatList
           data={threads}

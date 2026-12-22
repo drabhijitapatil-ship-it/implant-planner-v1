@@ -7,6 +7,8 @@ import api from '../utils/api';
 
 import { styles } from '../components/torque/TorqueSection';
 import { notify } from '../utils/toast';
+import { EmptyState, ErrorState, ListSkeleton } from '../components/ListState';
+import { loadErrorText } from '../utils/loadError';
 
 const EMPTY = { label: '', manufacturer: '', type: 'toggle', serial_number: '', last_calibrated_on: '', active: true };
 
@@ -16,8 +18,10 @@ export default function TorqueWrenches() {
   const [data, setData] = useState<any>(null);
   const [types, setTypes] = useState<any[]>([]);
   const [form, setForm] = useState<any>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const load = useCallback(async () => setData((await api.get('/torque-wrenches')).data), []);
-  useEffect(() => { load().catch(() => {}); api.get('/screw-torque/meta').then((r) => setTypes(r.data.wrench_types)).catch(() => {}); }, [load]);
+  const firstLoad = useCallback(() => { setLoadError(null); load().catch((e) => setLoadError(loadErrorText(e))); }, [load]);
+  useEffect(() => { firstLoad(); api.get('/screw-torque/meta').then((r) => setTypes(r.data.wrench_types)).catch(() => {}); }, [firstLoad]);
   const [interval, setInterval_] = useState<string | null>(null);
   const saveInterval = async () => {
     const months = parseInt(interval || '', 10);
@@ -70,7 +74,11 @@ export default function TorqueWrenches() {
             <Text style={styles.small}>Last calibrated {w.last_calibrated_on || '—'}</Text>
             {w.calibration_hint && <Text style={styles.hint7}>{w.calibration_hint}</Text>}
           </TouchableOpacity>))}
-        {data && !data.wrenches.length && <Text style={styles.small}>No wrenches yet.</Text>}
+        {!data && (loadError ? <ErrorState message={loadError} onRetry={firstLoad} /> : <ListSkeleton rows={3} />)}
+        {data && !data.wrenches.length && !form && (
+          <EmptyState icon="construct-outline" title="No wrenches yet" hint="Add each torque wrench with its last calibration date."
+            actionLabel={data.can_edit ? 'Add wrench' : undefined} onAction={() => setForm({ ...EMPTY })} />
+        )}
       </ScrollView>
     </SafeAreaView>
   );

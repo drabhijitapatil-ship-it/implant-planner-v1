@@ -13,6 +13,8 @@ import BackButton from '../../components/BackButton';
 import CenteredHeader from '../../components/CenteredHeader';
 import { notify } from '../../utils/toast';
 import ToastHost from '../../components/ToastHost';
+import { EmptyState, ErrorState, ListSkeleton } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 /**
  * HIPAA compliance review screen — Implant In-Charge + Administrator only.
@@ -49,6 +51,7 @@ export default function AuditLogScreen() {
   const [total, setTotal] = useState(0);
   const [skip, setSkip] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -95,10 +98,10 @@ export default function AuditLogScreen() {
       setTotal(res.data?.total || 0);
       setRows(prev => (reset ? items : [...prev, ...items]));
       setSkip(reset ? items.length : skip + items.length);
+      setLoadError(null);
     } catch (err: any) {
-      if (err?.response?.status !== 403) {
-        notify('Load failed', err?.response?.data?.detail || 'Could not load audit log');
-      }
+      setLoadError(loadErrorText(err));
+      if (!reset) notify('Load failed', 'Could not load more records');
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -266,12 +269,11 @@ export default function AuditLogScreen() {
       )}
 
       {loading && rows.length === 0 ? (
-        <View style={styles.centered}><ActivityIndicator size="large" color="#1565C0" /></View>
+        <ListSkeleton />
+      ) : loadError && rows.length === 0 ? (
+        <ErrorState message={loadError} onRetry={() => load(true)} />
       ) : rows.length === 0 ? (
-        <View style={styles.centered}>
-          <Ionicons name="file-tray-outline" size={42} color="#B0BEC5" />
-          <Text style={styles.emptyText}>No audit records match these filters.</Text>
-        </View>
+        <EmptyState icon="file-tray-outline" title="No audit records match these filters" />
       ) : (
         <FlatList
           data={rows}

@@ -21,6 +21,8 @@ import { useAuth } from "../../contexts/AuthContext";
 import CenteredHeader from "../../components/CenteredHeader";
 import { notify } from '../../utils/toast';
 import ToastHost from '../../components/ToastHost';
+import { EmptyState, ErrorState, ListSkeleton } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 /**
  * Department management. Org admin only (user.is_admin) — a department
@@ -81,6 +83,7 @@ export default function DepartmentsScreen() {
   const { user } = useAuth();
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const [showModal, setShowModal] = useState(false);
@@ -138,7 +141,9 @@ export default function DepartmentsScreen() {
     try {
       const res = await api.get("/departments");
       setDepartments(res.data?.departments || []);
+      setLoadError(null);
     } catch (error) {
+      setLoadError(loadErrorText(error));
       console.error("Failed to load departments:", error);
     } finally {
       setLoading(false);
@@ -439,9 +444,7 @@ export default function DepartmentsScreen() {
       />
 
       {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#1A73E8" />
-        </View>
+        <ListSkeleton />
       ) : (
         <FlatList
           data={departments}
@@ -489,14 +492,9 @@ export default function DepartmentsScreen() {
             </TouchableOpacity>
           )}
           ListEmptyComponent={
-            <View style={styles.emptyState}>
-              <Ionicons name="business-outline" size={48} color="#CCC" />
-              <Text style={styles.emptyText}>No departments or units yet</Text>
-              <Text style={styles.emptySubtext}>
-                Create one to start splitting cases and users by department or
-                unit.
-              </Text>
-            </View>
+            loadError
+              ? <ErrorState message={loadError} onRetry={() => { setLoading(true); loadDepartments(); }} />
+              : <EmptyState icon="business-outline" title="No departments or units yet" hint="Create one to start splitting cases and users by department or unit." />
           }
         />
       )}

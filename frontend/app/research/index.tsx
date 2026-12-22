@@ -11,6 +11,8 @@ import api from '../../utils/api';
 import { GUIDE_VERSION } from '../../constants/researchGuide';
 import { useAuth } from '../../contexts/AuthContext';
 import { RC, Chip, ScreenHeader, Empty, Loading, studyStatusStyle, STATUS_LABEL, STUDY_TYPE_LABEL, u } from '../../components/research/ResearchUI';
+import { ErrorState } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 export default function ResearchHome() {
   const router = useRouter();
@@ -19,6 +21,7 @@ export default function ResearchHome() {
   const [tasks, setTasks] = useState<any[]>([]);
   const [requests, setRequests] = useState<{ incoming: any[]; outgoing: any[] }>({ incoming: [], outgoing: [] });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const autoOpened = React.useRef(false);
 
@@ -37,8 +40,8 @@ export default function ResearchHome() {
   const load = useCallback(async () => {
     try {
       const [s, t, q] = await Promise.all([api.get('/research/studies'), api.get('/research/my-tasks'), api.get('/research/inclusion-requests/mine')]);
-      setStudies(s.data); setTasks(t.data); setRequests(q.data);
-    } catch { /* non-fatal */ } finally { setLoading(false); setRefreshing(false); }
+      setStudies(s.data); setTasks(t.data); setRequests(q.data); setLoadError(null);
+    } catch (e) { setLoadError(loadErrorText(e)); } finally { setLoading(false); setRefreshing(false); }
   }, []);
   useFocusEffect(useCallback(() => { if (user && user.role !== 'nurse') load(); }, [user, load]));
 
@@ -161,7 +164,7 @@ export default function ResearchHome() {
             ))}
           </View>
         ) : null}</>}
-        ListEmptyComponent={(
+        ListEmptyComponent={loadError ? <ErrorState message={loadError} onRetry={load} /> : (
           <Empty icon="flask-outline" title="No studies yet"
             body="Create a study to define your research question, eligibility criteria, variables and follow-up schedule. Cases you enrol will be tracked here." />
         )}

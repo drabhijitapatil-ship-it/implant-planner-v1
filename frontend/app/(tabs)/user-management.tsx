@@ -30,6 +30,8 @@ import { ROLE_OPTIONS, CLINIC_ROLE_OPTIONS } from "../../constants/checklist";
 import { CARD_ROLE } from '../../utils/a11y';
 import { notify } from '../../utils/toast';
 import ToastHost from '../../components/ToastHost';
+import { EmptyState, ErrorState, ListSkeleton } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 const ROLE_COLORS: Record<string, string> = {
   administrator: "#9C27B0",
@@ -136,6 +138,7 @@ export default function UserManagementScreen() {
   const router = useRouter();
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [filterRole, setFilterRole] = useState("all");
   // "all" | "none" (org-wide, no department) | a department id.
@@ -486,7 +489,9 @@ export default function UserManagementScreen() {
       if (filterRole !== "all") params.role = filterRole;
       const response = await api.get("/users", { params });
       setUsers(response.data);
+      setLoadError(null);
     } catch (error: any) {
+      setLoadError(loadErrorText(error));
       if (error?.response?.status !== 401 && error?.response?.status !== 403) {
         console.error("Failed to load users:", error);
       }
@@ -1238,9 +1243,7 @@ export default function UserManagementScreen() {
         <Text accessibilityRole="header" style={styles.headerTitle}>User Management</Text>
       </View>
       {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#1A73E8" />
-        </View>
+        <ListSkeleton />
       ) : (
         <FlatList
           data={[
@@ -1275,25 +1278,15 @@ export default function UserManagementScreen() {
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
           contentContainerStyle={styles.listContent}
-          ListEmptyComponent={
-            displayedUsers.length === 0 ? (
-              <View style={styles.emptyState}>
-                <Ionicons
-                  name={
-                    onboardingFilter === "pending"
-                      ? "checkmark-done-outline"
-                      : "people-outline"
-                  }
-                  size={48}
-                  color="#CCC"
-                />
-                <Text style={styles.emptyText}>
-                  {onboardingFilter === "pending"
-                    ? "Everyone has logged in — nothing pending"
-                    : "No users found"}
-                </Text>
-              </View>
-            ) : null
+          ListFooterComponent={
+            displayedUsers.length > 0 ? null : loadError && users.length === 0 ? (
+              <ErrorState message={loadError} onRetry={() => { setLoading(true); loadUsers(); }} />
+            ) : (
+              <EmptyState
+                icon={onboardingFilter === "pending" ? "checkmark-done-outline" : "people-outline"}
+                title={onboardingFilter === "pending" ? "Everyone has logged in, nothing pending" : "No users found"}
+              />
+            )
           }
         />
       )}

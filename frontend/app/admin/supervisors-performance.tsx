@@ -10,7 +10,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   TextInput,
-  ActivityIndicator,
   RefreshControl,
 } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
@@ -20,6 +19,8 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDepartmentBadgeColors, resolveUserDepartments, DepartmentItem } from '../../utils/departmentBadge';
+import { EmptyState, ErrorState, ListSkeleton } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 type SupervisorRow = {
   supervisor_id: string;
@@ -39,6 +40,7 @@ export default function SupervisorsPerformanceScreen() {
   const canAccess = user?.role === 'implant_incharge' || user?.role === 'administrator' || user?.role === 'supervisor';
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [rows, setRows] = useState<SupervisorRow[]>([]);
   const [query, setQuery] = useState('');
@@ -49,8 +51,9 @@ export default function SupervisorsPerformanceScreen() {
     try {
       const res = await api.get('/dashboard/stats');
       setRows((res.data?.supervisor_stats || []).filter((sp: SupervisorRow) => sp.supervisor_name));
-    } catch {
-      // Silent — screen shows an empty state below.
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(loadErrorText(e));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -100,7 +103,7 @@ export default function SupervisorsPerformanceScreen() {
   }, [rows, query, selectedDept]);
 
   if (authLoading || loading) {
-    return <SafeAreaView style={s.c}><ActivityIndicator size="large" color="#6A1B9A" style={{ marginTop: 80 }} /></SafeAreaView>;
+    return <SafeAreaView style={s.c}><ListSkeleton /></SafeAreaView>;
   }
 
   if (!canAccess) {
@@ -200,7 +203,9 @@ export default function SupervisorsPerformanceScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
       >
         {filtered.length === 0 ? (
-          <Text style={s.empty}>{query || selectedDept !== 'all' ? 'No supervisors match your filter.' : 'No supervisor data yet.'}</Text>
+          loadError && rows.length === 0
+            ? <ErrorState message={loadError} onRetry={() => { setLoading(true); load(); }} />
+            : <EmptyState icon="ribbon-outline" title={query || selectedDept !== 'all' ? 'No supervisors match your filter' : 'No supervisor data yet'} />
         ) : (
           filtered.map((sp, idx) => {
             const decided = (sp.approved || 0) + (sp.rejected || 0);

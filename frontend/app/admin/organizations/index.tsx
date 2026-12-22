@@ -8,6 +8,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import api from '../../../utils/api';
 import { useAuth } from '../../../contexts/AuthContext';
 import CenteredHeader from '../../../components/CenteredHeader';
+import { EmptyState, ErrorState, ListSkeleton } from '../../../components/ListState';
+import { loadErrorText } from '../../../utils/loadError';
 
 /**
  * Cross-org oversight screen — super_admin only. Lists every dental college
@@ -70,6 +72,7 @@ export default function OrganizationsScreen() {
   const [orgs, setOrgs] = useState<OrgDetail[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -89,7 +92,9 @@ export default function OrganizationsScreen() {
       const page: OrgDetail[] = res.data?.organizations || [];
       setTotal(res.data?.total || 0);
       setOrgs((prev) => (replace ? page : [...prev, ...page]));
-    } catch {
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(loadErrorText(e));
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -187,9 +192,7 @@ export default function OrganizationsScreen() {
         fallback="/profile"
       />
       {loading ? (
-        <View style={s.loadingContainer}>
-          <ActivityIndicator size="large" color="#1565C0" />
-        </View>
+        <ListSkeleton />
       ) : (
         <FlatList
           data={orgs}
@@ -201,10 +204,9 @@ export default function OrganizationsScreen() {
           onEndReachedThreshold={0.4}
           ListFooterComponent={loadingMore ? <ActivityIndicator color="#1565C0" style={{ marginVertical: 16 }} /> : null}
           ListEmptyComponent={
-            <View style={s.emptyState}>
-              <Ionicons name="business-outline" size={48} color="#CCC" />
-              <Text style={s.emptyText}>No organizations onboarded yet</Text>
-            </View>
+            loadError
+              ? <ErrorState message={loadError} onRetry={() => { setLoading(true); load(0, true); }} />
+              : <EmptyState icon="business-outline" title="No organizations onboarded yet" />
           }
         />
       )}

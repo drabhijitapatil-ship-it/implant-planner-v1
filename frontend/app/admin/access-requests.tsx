@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Linking, RefreshControl } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Linking, RefreshControl } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +8,8 @@ import api from '../../utils/api';
 import CenteredHeader from '../../components/CenteredHeader';
 import { formatISTDate, formatISTTime } from '../../utils/istTime';
 import { notify } from '../../utils/toast';
+import { EmptyState, ErrorState, ListSkeleton } from '../../components/ListState';
+import { loadErrorText } from '../../utils/loadError';
 
 // Super-admin inbox for "Request access" submissions (iOS replaces
 // self-registration with this form — see utils/storePolicy).
@@ -41,14 +43,17 @@ export default function AccessRequestsScreen() {
   const [items, setItems] = useState<AccessRequest[]>([]);
   const [filter, setFilter] = useState<string>('new');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async (f: string) => {
     try {
       const { data } = await api.get('/admin/access-requests', { params: f === 'all' ? {} : { status: f } });
       setItems(data || []);
+      setLoadError(null);
     } catch (e: any) {
-      notify('Could not load requests', e?.response?.data?.detail || 'Please try again');
+      setItems([]);
+      setLoadError(loadErrorText(e));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -77,13 +82,15 @@ export default function AccessRequestsScreen() {
         ))}
       </View>
       {loading ? (
-        <ActivityIndicator style={{ marginTop: 40 }} color="#1565C0" />
+        <ListSkeleton />
       ) : (
         <ScrollView
           contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(filter); }} />}
         >
-          {items.length === 0 && <Text style={s.empty}>No {filter === 'all' ? '' : filter + ' '}requests.</Text>}
+          {items.length === 0 && (loadError
+            ? <ErrorState message={loadError} onRetry={() => { setLoading(true); load(filter); }} />
+            : <EmptyState icon="mail-open-outline" title={`No ${filter === 'all' ? '' : filter + ' '}requests`} />)}
           {items.map((r) => {
             const c = STATUS_COLORS[r.status] || STATUS_COLORS.closed;
             return (

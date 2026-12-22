@@ -9,16 +9,19 @@ import api from '../../../utils/api';
 import { useAuth } from '../../../contexts/AuthContext';
 import { RC, Chip, ScreenHeader, Empty, Loading, PrimaryButton, u } from '../../../components/research/ResearchUI';
 import { REVIEW_STATUS, ROLE_LABEL } from '../../../components/research/ReviewUI';
+import { ErrorState } from '../../../components/ListState';
+import { loadErrorText } from '../../../utils/loadError';
 
 export default function ReviewList() {
   const router = useRouter();
   const { user } = useAuth();
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    try { const r = await api.get('/research/reviews'); setItems(r.data); } catch { /* non-fatal */ } finally { setLoading(false); setRefreshing(false); }
+    try { const r = await api.get('/research/reviews'); setItems(r.data); setLoadError(null); } catch (e) { setLoadError(loadErrorText(e)); } finally { setLoading(false); setRefreshing(false); }
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -38,7 +41,7 @@ export default function ReviewList() {
             {isAdmin && <PrimaryButton label="Literature database access (institution)" icon="key-outline" variant="outline" onPress={() => router.push('/research/review/access')} testID="sr-access" />}
           </View>
         }
-        ListEmptyComponent={<Empty icon="library-outline" title="No reviews yet" body="Start a systematic review: define the question, search PubMed, Scopus, Web of Science, Google Scholar and more, screen, extract and pool the results." />}
+        ListEmptyComponent={loadError ? <ErrorState message={loadError} onRetry={load} /> : <Empty icon="library-outline" title="No reviews yet" body="Start a systematic review: define the question, search PubMed, Scopus, Web of Science, Google Scholar and more, screen, extract and pool the results." />}
         renderItem={({ item }) => {
           const st = REVIEW_STATUS[item.status] || REVIEW_STATUS.protocol;
           return (

@@ -23,6 +23,8 @@ import CenteredHeader from '../components/CenteredHeader';
 import { CARD_ROLE } from '../utils/a11y';
 import { notify } from '../utils/toast';
 import ToastHost from '../components/ToastHost';
+import { EmptyState, ErrorState, ListSkeleton } from '../components/ListState';
+import { loadErrorText } from '../utils/loadError';
 
 /**
  * Cross-department case referral inbox/outbox/approvals.
@@ -110,6 +112,7 @@ export default function ReferralsScreen() {
   const [outgoing, setOutgoing] = useState<Referral[]>([]);
   const [approvals, setApprovals] = useState<Referral[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [actingId, setActingId] = useState<string | null>(null);
 
@@ -131,7 +134,9 @@ export default function ReferralsScreen() {
       setIncoming(inRes.data?.referrals || []);
       setOutgoing(outRes.data?.referrals || []);
       setApprovals(apprRes.data?.referrals || []);
+      setLoadError(null);
     } catch (error: any) {
+      setLoadError(loadErrorText(error));
       if (error?.response?.status !== 401 && error?.response?.status !== 403) {
         console.error('Failed to load referrals:', error);
       }
@@ -488,9 +493,7 @@ export default function ReferralsScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#1A73E8" />
-        </View>
+        <ListSkeleton />
       ) : (
         <FlatList
           data={list}
@@ -499,12 +502,9 @@ export default function ReferralsScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           renderItem={renderCard}
           ListEmptyComponent={
-            <View style={styles.emptyState}>
-              <Ionicons name="git-branch-outline" size={48} color="#CCC" />
-              <Text style={styles.emptyText}>
-                No {tab} referrals
-              </Text>
-            </View>
+            loadError
+              ? <ErrorState message={loadError} onRetry={() => { setLoading(true); load(); }} />
+              : <EmptyState icon="git-branch-outline" title={`No ${tab} referrals`} hint="Refer a case to another department from the case screen." />
           }
         />
       )}
