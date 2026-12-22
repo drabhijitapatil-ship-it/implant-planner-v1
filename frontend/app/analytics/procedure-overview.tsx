@@ -359,8 +359,8 @@ export default function ProcedureOverviewScreen() {
                   <Text style={[s.tCell, { flex: 0.4 }, s.tHeaderTxt]}> </Text>
                   <Text style={[s.tCell, s.tCellType, s.tHeaderTxt]}>Type</Text>
                   <Text style={[s.tCell, s.tCellNum, s.tHeaderTxt]}>Total</Text>
-                  <Text style={[s.tCell, s.tCellNum, s.tHeaderTxt]}>✓</Text>
-                  <Text style={[s.tCell, s.tCellNum, s.tHeaderTxt]}>✕</Text>
+                  <Text style={[s.tCell, s.tCellNum, s.tHeaderTxt]}>Done</Text>
+                  <Text style={[s.tCell, s.tCellNum, s.tHeaderTxt]}>Failed</Text>
                   <Text style={[s.tCell, s.tCellNum, s.tHeaderTxt]}>Success</Text>
                   <Text style={[s.tCell, s.tCellNum, s.tHeaderTxt]}>Days</Text>
                 </View>

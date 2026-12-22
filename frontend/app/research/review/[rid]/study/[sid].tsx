@@ -210,7 +210,7 @@ export default function StudyScreen() {
                   {t.items.filter((it: any) => tool !== 'minors' || answers.comparative || it[1] === 'core').map(([k, group, label]: any) => (
                     <View key={k} style={{ marginTop: 8 }}>
                       <Text style={u.kv}>{k} · {label}</Text>
-                      <PillSelect options={tool === 'nos' ? (k === 'C1' ? [{ key: '', label: '0' }, { key: '*', label: '★' }, { key: '**', label: '★★' }] : [{ key: '', label: '0' }, { key: '*', label: '★' }]) : [0, 1, 2].map(n => ({ key: String(n), label: String(n) }))}
+                      <PillSelect options={tool === 'nos' ? (k === 'C1' ? [{ key: '', label: '0' }, { key: '*', label: '1 star' }, { key: '**', label: '2 stars' }] : [{ key: '', label: '0' }, { key: '*', label: '1 star' }]) : [0, 1, 2].map(n => ({ key: String(n), label: String(n) }))}
                         value={answers[k] === undefined ? '' : String(answers[k])} onChange={v => setAnswers({ ...answers, [k]: tool === 'minors' ? Number(v) : v })} />
                     </View>
                   ))}

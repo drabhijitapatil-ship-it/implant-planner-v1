@@ -65,7 +65,7 @@ export default function SmartTipBanner() {
   const onShare = async () => {
     if (!tip) return;
     const text =
-      `💡 Implanr Smart Clinical Tip — ${tip.title}\n\n` +
+      `Implanr Smart Clinical Tip — ${tip.title}\n\n` +
       `${tip.tip_text}\n\n` +
       `Source: ${tip.source_organization || ''}` +
       (tip.source_reference ? ` (${tip.source_reference}${tip.publication_year ? `, ${tip.publication_year}` : ''})` : '') +

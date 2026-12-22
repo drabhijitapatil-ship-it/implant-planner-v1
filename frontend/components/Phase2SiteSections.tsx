@@ -171,7 +171,7 @@ export function GraftSitesPicker({ implantPositions, value, onChange }: {
         })}
         {others.map((t) => (
           <TouchableOpacity accessibilityRole="button" key={t} style={[s.chip, s.chipOnGraft]} onPress={() => toggle(t)} testID={`graft-site-${t}`}>
-            <Text style={[s.chipText, s.chipTextOn]}>{t} (no implant) ✕</Text>
+            <Text style={[s.chipText, s.chipTextOn]}>{t} (no implant) <Ionicons name="close" size={13} color="#FFF" /></Text>
           </TouchableOpacity>
         ))}
         <TouchableOpacity accessibilityRole="button" style={[s.chip, { borderStyle: 'dashed' }]} onPress={() => setAddingOther((v) => !v)} testID="graft-add-other">

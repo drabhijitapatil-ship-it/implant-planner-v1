@@ -79,11 +79,11 @@ export function prescriptionWarnings(
     const penicillinClash = hit(allergyText, PENICILLIN) && hit(name, PENICILLIN);
     const nsaidAllergyClash = hit(allergyText, NSAIDS) && hit(name, NSAIDS);
     if (direct || penicillinClash || nsaidAllergyClash) {
-      out.push(`⚠️ "${d.name}" may conflict with a recorded allergy${penicillinClash ? ' (penicillin group — consider Clindamycin or Azithromycin)' : ''}.`);
+      out.push(`Caution: "${d.name}" may conflict with a recorded allergy${penicillinClash ? ' (penicillin group — consider Clindamycin or Azithromycin)' : ''}.`);
     }
     // NSAID + anticoagulant bleeding risk (from Medical Assessment).
     if (anticoag && hit(name, NSAIDS)) {
-      out.push(`⚠️ "${d.name}" is an NSAID and the patient is on anticoagulant therapy — bleeding risk; prefer Paracetamol and coordinate with the physician.`);
+      out.push(`Caution: "${d.name}" is an NSAID and the patient is on anticoagulant therapy — bleeding risk; prefer Paracetamol and coordinate with the physician.`);
     }
   }
   return Array.from(new Set(out));

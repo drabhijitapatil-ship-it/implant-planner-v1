@@ -687,7 +687,7 @@ function DefaultProceduresScreen() {
           }}>
             <Ionicons name="swap-horizontal" size={14} color="#1D4ED8" style={{ marginRight: 6 }} />
             <Text style={{ fontSize: 12, fontWeight: '700', color: '#1E40AF', flex: 1 }} numberOfLines={1}>
-              Referred: {item.active_referral.from_department_name || 'Primary Dept'} ➔ {item.active_referral.to_department_name || 'Referred Dept'}
+              Referred: {item.active_referral.from_department_name || 'Primary Dept'} → {item.active_referral.to_department_name || 'Referred Dept'}
               {item.active_referral.assigned_phase ? ` (${item.active_referral.assigned_phase})` : ''}
             </Text>
           </View>
@@ -726,7 +726,7 @@ function DefaultProceduresScreen() {
           }} data-testid={`aug-done-badge-${item.id}`}>
             <Ionicons name="bandage" size={14} color="#5D4037" style={{ marginRight: 6 }} />
             <Text style={{ fontSize: 12, fontWeight: '700', color: '#5D4037', flex: 1 }} numberOfLines={1}>
-              Pre-Implant Augmentation ✓
+              Pre-Implant Augmentation done
             </Text>
           </View>
         )}

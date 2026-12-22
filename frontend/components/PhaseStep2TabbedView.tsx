@@ -184,7 +184,7 @@ const PerImplantPhaseCard: React.FC<{
         </View>
         <View style={styles.cardHeaderRight}>
           <View style={[styles.statusChip, { backgroundColor: complete ? '#2E7D32' : '#FFC107' }]}>
-            <Text style={styles.statusChipText}>{complete ? '✓' : '…'}</Text>
+            {complete ? <Ionicons name="checkmark" size={13} color="#FFF" accessibilityLabel="Complete" /> : <Text style={styles.statusChipText}>…</Text>}
           </View>
           <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color="#5E35B1" />
         </View>

@@ -774,7 +774,7 @@ export default function ProcedureDetailScreen() {
         return { label: "In Progress", color: "#1D4ED8", bg: "#EFF6FF" };
       if (s === "phase1_rejected")
         return { label: "Rejected", color: "#991B1B", bg: "#FEE2E2" };
-      return { label: "Approved ✓", color: "#166534", bg: "#DCFCE7" };
+      return { label: "Approved", color: "#166534", bg: "#DCFCE7" };
     }
     if (phaseKey === "p2") {
       if (
@@ -798,7 +798,7 @@ export default function ProcedureDetailScreen() {
         return { label: "In Progress", color: "#0F766E", bg: "#F0FDFA" };
       if (s === "phase2_rejected")
         return { label: "Rejected", color: "#991B1B", bg: "#FEE2E2" };
-      return { label: "Approved ✓", color: "#166534", bg: "#DCFCE7" };
+      return { label: "Approved", color: "#166534", bg: "#DCFCE7" };
     }
     if (phaseKey === "p3") {
       if (
@@ -817,11 +817,11 @@ export default function ProcedureDetailScreen() {
           return { label: "In Progress", color: "#15803D", bg: "#F0FDF4" };
         return { label: "Not Started", color: "#64748B", bg: "#F1F5F9" };
       }
-      return { label: "Approved ✓", color: "#166534", bg: "#DCFCE7" };
+      return { label: "Approved", color: "#166534", bg: "#DCFCE7" };
     }
     // p4
     if (["completed", "treatment_ended"].includes(s))
-      return { label: "Completed ✓", color: "#166534", bg: "#DCFCE7" };
+      return { label: "Completed", color: "#166534", bg: "#DCFCE7" };
     if (
       [
         "pending_phase4_step1",
@@ -2077,7 +2077,7 @@ export default function ProcedureDetailScreen() {
                   {(activeReferral || procedure?.active_referral)
                     ?.from_department_name || "Primary Dept"}
                 </Text>
-                {"  ➔  "}
+                {"  →  "}
                 To:{" "}
                 <Text style={{ fontWeight: "600" }}>
                   {(activeReferral || procedure?.active_referral)
@@ -6214,7 +6214,7 @@ export default function ProcedureDetailScreen() {
                                                     : "400",
                                                 }}
                                               >
-                                                {isRec ? "✓ " : "• "}
+                                                {isRec ? <Ionicons name="checkmark" size={13} accessibilityLabel="Recommended" /> : "•"}{" "}
                                                 {line}
                                               </Text>
                                             );

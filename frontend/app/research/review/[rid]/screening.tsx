@@ -138,7 +138,7 @@ export default function Screening() {
                   <View style={{ backgroundColor: RC.purpleSoft, borderRadius: 10, padding: 10, marginTop: 10 }}>
                     <Text style={{ color: RC.purple, fontWeight: '800' }}>{ai.source === 'ai' ? 'AI' : 'Keyword pre-check'}: {ai.decision}{ai.reason_id ? ` — fails “${critText(ai.reason_id)}”` : ''}</Text>
                     {(ai.criteria || []).filter((c: any) => c.result !== 'unclear').map((c: any) => (
-                      <Text key={c.id} style={[u.kv, { color: RC.purple }]}>{c.result === 'pass' ? '✓' : '✗'} {critText(c.id)}{c.quote ? ` — “${c.quote}”` : ''}</Text>
+                      <Text key={c.id} style={[u.kv, { color: RC.purple }]}><Ionicons name={c.result === 'pass' ? 'checkmark' : 'close'} size={13} color={RC.purple} accessibilityLabel={c.result === 'pass' ? 'Pass' : 'Fail'} /> {critText(c.id)}{c.quote ? ` — “${c.quote}”` : ''}</Text>
                     ))}
                   </View>
                 )}

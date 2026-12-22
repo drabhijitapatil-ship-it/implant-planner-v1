@@ -477,7 +477,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
       <BilateralPair label="Tuberosity Height" suffix="mm" value={value?.intraoral?.tuberosity_height_mm} onChange={v => set('intraoral.tuberosity_height_mm', v)} keyboardType="decimal-pad" readOnly={readOnly} />
       <BilateralPair label="Tuberosity Form" value={value?.intraoral?.tuberosity_form} onChange={v => set('intraoral.tuberosity_form', v)} readOnly={readOnly} />
       <BilateralPair label="Palatal Vault Depth" suffix="mm" value={value?.intraoral?.palatal_vault_depth_mm} onChange={v => set('intraoral.palatal_vault_depth_mm', v)} keyboardType="decimal-pad" readOnly={readOnly} />
-      <Text style={s.helper}>ℹ️ Teeth to be extracted are captured via the FDI chart in the main form.</Text>
+      <Text style={s.helper}><Ionicons name="information-circle-outline" size={13} /> Teeth to be extracted are captured via the FDI chart in the main form.</Text>
     </SectionCard>
   );
 
@@ -667,7 +667,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
       {/* 12. ZAGA Classification */}
       <SectionCard title="12. ZAGA Classification (Aparicio)" icon="analytics-outline" tint="#00695C">
         <BilateralChoice label="ZAGA Type" options={ZAGA_TYPES} value={value?.zaga} onChange={v => set('zaga', v)} readOnly={readOnly} />
-        <Text style={s.helper}>ℹ️ ZAGA guides surgical approach: Type 0/1 → Intrasinus · Type 2 → Sinus-slot · Type 3/4 → Extrasinus / Extramaxillary.</Text>
+        <Text style={s.helper}><Ionicons name="information-circle-outline" size={13} /> ZAGA guides surgical approach: Type 0/1 → Intrasinus · Type 2 → Sinus-slot · Type 3/4 → Extrasinus / Extramaxillary.</Text>
       </SectionCard>
 
       {/* 13. Diagnostic Summary */}

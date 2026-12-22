@@ -92,7 +92,7 @@ export function UnitPicker({ value, onChange, disabled }: { value: string[]; onC
           const on = value.includes(o.key);
           return (
             <TouchableOpacity accessibilityRole="button" key={o.key} disabled={disabled} onPress={() => toggle(o.key)} style={[u.pill, on && { backgroundColor: RC.primary, borderColor: RC.primary }]} testID={`study-unit-${o.key}`}>
-              <Text style={[u.pillTxt, on && { color: '#FFF' }]}>{on && value[0] === o.key ? '★ ' : ''}{o.label}</Text>
+              <Text style={[u.pillTxt, on && { color: '#FFF' }]}>{on && value[0] === o.key ? <><Ionicons name="star" size={12} color="#FFF" accessibilityLabel="Primary unit" />{' '}</> : null}{o.label}</Text>
             </TouchableOpacity>
           );
         })}
@@ -104,7 +104,7 @@ export function UnitPicker({ value, onChange, disabled }: { value: string[]; onC
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={add} style={s.addBtn} testID="study-unit-add"><Ionicons name="add" size={20} color="#FFF" /></TouchableOpacity>
         </View>
       )}
-      <Text style={u.hint}>Select one or more. ★ = primary unit (first chosen) — drives subject coding and feasibility counts.</Text>
+      <Text style={u.hint}>Select one or more. The star marks the primary unit (first chosen) — drives subject coding and feasibility counts.</Text>
     </View>
   );
 }

@@ -189,7 +189,7 @@ export default function PhotoLabelSheet({ visible, procedureId, photo, tabs, tok
 
             <View style={styles.rowBetween}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.sectionLabel}>Key photo for this tab ★</Text>
+                <Text style={styles.sectionLabel}>Key photo for this tab <Ionicons name="star" size={12} /></Text>
                 <Text style={styles.hint}>Used by single-photo album layouts</Text>
               </View>
               <Switch value={isKey} onValueChange={setIsKey} disabled={!canEdit || tab !== photo.tab} testID="key-photo-switch" />

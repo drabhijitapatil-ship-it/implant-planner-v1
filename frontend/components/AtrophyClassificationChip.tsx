@@ -214,7 +214,7 @@ export const AtrophyClassificationChip: React.FC<Props> = (p) => {
                 }}
                 data-testid={`atrophy-decision-bullet-${p.arch}-${i}${isRec ? '-recommended' : ''}`}
               >
-                {isRec ? '✓ ' : '• '}{line}
+                {isRec ? <Ionicons name="checkmark" size={13} color="#33691E" accessibilityLabel="Recommended" /> : '•'}{' '}{line}
               </Text>
             );
           })}

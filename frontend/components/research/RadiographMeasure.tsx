@@ -132,7 +132,7 @@ export default function RadiographMeasure({ visible, onClose, enrolmentId, tpKey
                 </Svg>
               </Pressable>
               <View style={[u.row, { marginTop: 10, gap: 8 }]}>
-                <TouchableOpacity accessibilityRole="button" style={[s.modeBtn, mode === 'calibrate' && s.modeOn]} onPress={() => setMode('calibrate')} testID="rx-mode-calibrate"><Text style={[s.modeTxt, mode === 'calibrate' && { color: '#FFF' }]}>1 · Calibrate{isDicomCal ? ' ✓' : ''}</Text></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" style={[s.modeBtn, mode === 'calibrate' && s.modeOn]} onPress={() => setMode('calibrate')} testID="rx-mode-calibrate"><Text style={[s.modeTxt, mode === 'calibrate' && { color: '#FFF' }]}>1 · Calibrate{isDicomCal ? ' (done)' : ''}</Text></TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button" style={[s.modeBtn, mode === 'measure' && s.modeOn, !pxPerMm && { opacity: 0.4 }]} disabled={!pxPerMm} onPress={() => setMode('measure')} testID="rx-mode-measure"><Text style={[s.modeTxt, mode === 'measure' && { color: '#FFF' }]}>2 · Measure</Text></TouchableOpacity>
               </View>
               {mode === 'calibrate' ? (

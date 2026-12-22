@@ -25,11 +25,11 @@ export default function CookieNoticeScreen() {
 
         <Section title="2. The Implanr cookie philosophy">
           Implanr is a clinical workflow tool, not an ad-supported product. We use the minimum number of cookies required to deliver the Service securely:{"\n\n"}
-          ✓ Strictly necessary cookies for authentication, security, and session.{"\n"}
-          ✓ Functional cookies for theme / language.{"\n"}
-          ✗ No third-party advertising cookies.{"\n"}
-          ✗ No retargeting or social-media trackers.{"\n"}
-          ✗ No selling of cookie data, IDs, or browsing behaviour.
+          • Strictly necessary cookies for authentication, security, and session.{"\n"}
+          • Functional cookies for theme / language.{"\n"}
+          • No third-party advertising cookies.{"\n"}
+          • No retargeting or social-media trackers.{"\n"}
+          • No selling of cookie data, IDs, or browsing behaviour.
         </Section>
 
         <Section title="3. Strictly necessary cookies (always on)">

@@ -222,7 +222,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
           </Text>
           <View style={styles.chipWrap}>
             <TouchableOpacity accessibilityRole="button" style={[styles.optChip, data.case_options.flapless && styles.optChipOn]} onPress={() => canEdit && setOption({ flapless: !data.case_options.flapless })} testID="opt-flapless">
-              <Text style={[styles.optChipText, data.case_options.flapless && { color: '#FFF' }]}>Flapless {data.case_options.flapless ? '✓' : ''}</Text>
+              <Text style={[styles.optChipText, data.case_options.flapless && { color: '#FFF' }]}>Flapless{data.case_options.flapless ? <>{' '}<Ionicons name="checkmark" size={13} color="#FFF" /></> : null}</Text>
             </TouchableOpacity>
             {(data.procedure_type || '').includes('Sinus') && (
               <TouchableOpacity accessibilityRole="button" style={styles.optChip} onPress={() => canEdit && setOption({ approach: data.case_options.approach === 'lateral' ? 'crestal' : 'lateral' })} testID="opt-approach">
@@ -230,7 +230,7 @@ export default function PatientPhotographSection({ procedureId, phase, showAlbum
               </TouchableOpacity>
             )}
             <TouchableOpacity accessibilityRole="button" style={[styles.optChip, data.case_options.provisional && styles.optChipOn]} onPress={() => canEdit && setOption({ provisional: !data.case_options.provisional })} testID="opt-provisional">
-              <Text style={[styles.optChipText, data.case_options.provisional && { color: '#FFF' }]}>Immediate provisional {data.case_options.provisional ? '✓' : ''}</Text>
+              <Text style={[styles.optChipText, data.case_options.provisional && { color: '#FFF' }]}>Immediate provisional{data.case_options.provisional ? <>{' '}<Ionicons name="checkmark" size={13} color="#FFF" /></> : null}</Text>
             </TouchableOpacity>
           </View>
         </View>

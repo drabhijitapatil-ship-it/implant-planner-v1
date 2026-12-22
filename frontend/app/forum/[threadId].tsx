@@ -58,11 +58,11 @@ interface Post {
   mentions: string[];
 }
 
-const REACTIONS: { key: string; icon: string; label: string }[] = [
-  { key: 'thumbs', icon: '👍', label: 'thumbs-up' },
-  { key: 'heart', icon: '❤️', label: 'heart' },
-  { key: 'think', icon: '🤔', label: 'think' },
-  { key: 'check', icon: '✅', label: 'verified' },
+const REACTIONS: { key: string; icon: keyof typeof Ionicons.glyphMap; color: string; label: string }[] = [
+  { key: 'thumbs', icon: 'thumbs-up', color: '#1565C0', label: 'thumbs-up' },
+  { key: 'heart', icon: 'heart', color: '#DC2626', label: 'heart' },
+  { key: 'think', icon: 'bulb', color: '#D97706', label: 'think' },
+  { key: 'check', icon: 'checkmark-circle', color: '#0B8A3F', label: 'verified' },
 ];
 
 const CLOSE_REASONS = [
@@ -467,7 +467,7 @@ export default function ForumThreadScreen() {
                     const mine = !!p.reactions_mine[r.key];
                     return (
                       <TouchableOpacity accessibilityRole="button" key={r.key} onPress={() => toggleReaction(p.id, r.key)} style={[s.reactChip, mine && s.reactChipOn]} data-testid={`reaction-${r.key}-${p.id}`}>
-                        <Text style={s.reactIcon}>{r.icon}</Text>
+                        <Ionicons name={r.icon} size={16} color={r.color} />
                         {count > 0 && <Text style={[s.reactCount, mine && { color: '#1565C0' }]}>{count}</Text>}
                       </TouchableOpacity>
                     );
@@ -629,7 +629,6 @@ const s = StyleSheet.create({
   reactionsRow: { flexDirection: 'row', gap: 6, marginTop: 6, flexWrap: 'wrap' },
   reactChip: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 14, backgroundColor: '#F5F5F5' },
   reactChipOn: { backgroundColor: '#E3F2FD' },
-  reactIcon: { fontSize: 14 },
   reactCount: { fontSize: 11, fontWeight: '600', color: '#546E7A' },
   verifyBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 14, backgroundColor: '#F5F5F5' },
   verifyBtnOn: { backgroundColor: '#C8E6C9' },

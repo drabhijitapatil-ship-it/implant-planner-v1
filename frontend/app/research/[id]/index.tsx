@@ -278,7 +278,7 @@ export default function StudyDetail() {
               {study.eligibility.length === 0 ? <Text style={u.kv}>No rules yet.</Text> : study.eligibility.map((r, i) => (
                 <View key={i} style={[u.row, { paddingVertical: 4, alignItems: 'flex-start' }]}>
                   <Chip label={r.kind === 'include' ? 'IN' : 'EX'} color={r.kind === 'include' ? RC.green : RC.red} bg={r.kind === 'include' ? RC.greenSoft : RC.redSoft} small />
-                  <Text style={[s.ruleTxt, { flex: 1 }]}>{r.mode === 'checklist' ? `☐ ${r.checklist_text}` : describeQuery(r.query, study)}</Text>
+                  <Text style={[s.ruleTxt, { flex: 1 }]}>{r.mode === 'checklist' ? `Checklist: ${r.checklist_text}` : describeQuery(r.query, study)}</Text>
                 </View>
               ))}
             </Card>

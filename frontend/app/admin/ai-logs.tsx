@@ -234,7 +234,7 @@ export default function AiLogsScreen() {
                           <Text style={s.tdStrong}>{periodLabel(p.period, group)}</Text>
                           {!!p.top_feature && <Text style={s.tdSub} numberOfLines={1}>Most: {p.top_feature}</Text>}
                         </View>
-                        <Text style={s.td}>{p.calls}{p.failed ? <Text style={{ color: '#DC2626' }}> ({p.failed}✕)</Text> : null}</Text>
+                        <Text style={s.td}>{p.calls}{p.failed ? <Text style={{ color: '#DC2626' }}> ({p.failed} failed)</Text> : null}</Text>
                         <Text style={s.td}>{fmtNum(p.input_tokens + p.output_tokens)}</Text>
                         <Text style={s.td}>{usage.priced ? fmtCost(p.cost, usage.currency) + (p.unpriced_calls ? '*' : '') : String(p.failed)}</Text>
                       </View>

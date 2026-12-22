@@ -11,6 +11,7 @@ import api from '../../../../utils/api';
 import { Card, Empty, Field, Loading, PillSelect, PrimaryButton, ScreenHeader, SectionTitle, errText, u, RC } from '../../../../components/research/ResearchUI';
 import { Row, SmallBtn, SvgView, can, copy, fmt, openAuthed } from '../../../../components/research/ReviewUI';
 import { notify } from '../../../../utils/toast';
+import { Ionicons } from '@expo/vector-icons';
 
 const MEASURES_BY_TYPE: Record<string, string[]> = {
   continuous: ['MD', 'SMD', 'MD_PAIRED', 'MN', 'GEN'], binary: ['RR', 'OR', 'RD', 'GEN_RATIO'], proportion: ['PLO', 'PFT', 'PR'], rate: ['IRLN'], time_to_event: ['GEN_RATIO'],
@@ -109,7 +110,7 @@ export default function Analysis() {
             <Text style={[u.label, { marginTop: 4 }]}>Subgroup analysis</Text>
             <PillSelect options={[{ key: '', label: 'None' }, { key: '_source', label: 'Published vs Implanr data' }, ...fields.map((f: any) => ({ key: f.key, label: f.label }))]} value={cfg.subgroup_field || ''} onChange={v => setC({ subgroup_field: v || null })} />
             <Text style={[u.label, { marginTop: 10 }]}>Meta-regression moderators (numeric or categorical fields)</Text>
-            <PillSelect options={fields.map((f: any) => ({ key: f.key, label: `${cfg.moderators.includes(f.key) ? '✓ ' : ''}${f.label}` }))} value={null}
+            <PillSelect options={fields.map((f: any) => ({ key: f.key, label: `${f.label}${cfg.moderators.includes(f.key) ? ' (selected)' : ''}` }))} value={null}
               onChange={v => setC({ moderators: cfg.moderators.includes(v) ? cfg.moderators.filter((x: string) => x !== v) : [...cfg.moderators, v].slice(0, 3) })} />
             <View style={[u.row, { marginTop: 10 }]}>
               <Text style={{ flex: 1, color: RC.text }}>Sensitivity: exclude high risk-of-bias studies</Text>
@@ -141,7 +142,7 @@ export default function Analysis() {
               <Row label="I² / H²" value={`${fmt(res.I2, 1)}% / ${fmt(res.H2)}${res.I2_from_Q !== undefined ? ` (Q-based I² ${fmt(res.I2_from_Q, 1)}%)` : ''}`} />
               <Row label="Q (df, p)" value={`${fmt(res.Q)} (${res.Q_df}, ${res.Q_p === null ? '—' : fmt(res.Q_p, 3)})`} />
               {d.pi && <Row label="Prediction interval" value={`${fmt(d.pi[0])} to ${fmt(d.pi[1])} (${res.pi_method})`} />}
-              {cur.warnings.map((w: string, i: number) => <Text key={i} style={[u.kv, { color: RC.amber, marginTop: 4 }]}>⚠ {w}</Text>)}
+              {cur.warnings.map((w: string, i: number) => <Text key={i} style={[u.kv, { color: RC.amber, marginTop: 4 }]}><Ionicons name="warning" size={13} color={RC.amber} /> {w}</Text>)}
               {cur.excluded.length > 0 && <Text style={[u.kv, { marginTop: 6 }]}>Not in this analysis: {cur.excluded.map((e: any) => `${e.label} (${e.reason})`).join('; ')}</Text>}
             </Card>
             <Card>

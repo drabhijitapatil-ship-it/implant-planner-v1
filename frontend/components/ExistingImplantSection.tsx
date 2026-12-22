@@ -1547,7 +1547,7 @@ function RadiographThumb({ filename, testID }: { filename: string; testID?: stri
         <Image source={{ uri }} style={{ width: 56, height: 56, borderRadius: 8, backgroundColor: '#FFF' }} />
       )}
       <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: '#1B5E20' }} numberOfLines={1}>✓ Uploaded</Text>
+        <Text style={{ fontSize: 12, fontWeight: '700', color: '#1B5E20' }} numberOfLines={1}><Ionicons name="checkmark-circle" size={13} color="#1B5E20" /> Uploaded</Text>
         <Text style={{ fontSize: 12, color: '#558B2F' }} numberOfLines={1}>{filename}</Text>
         <Text style={{ fontSize: 12, color: '#1565C0', fontWeight: '700', marginTop: 2 }}>Tap to view</Text>
       </View>

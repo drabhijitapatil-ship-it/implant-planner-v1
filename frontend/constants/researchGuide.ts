@@ -50,7 +50,7 @@ export const RESEARCH_GUIDE: GuideSection[] = [
         'Study code — 3–20 capitals, digits or hyphens, unique, e.g. CBL-IMM-MXA. It prefixes every subject code.',
         'Title and Research question — one sentence, e.g. "What is the mean crestal bone loss at 12 months around immediately placed implants in the maxillary anterior region?"',
         'Study design — tap ⓘ beside any design for a primer (definition, when to use, strengths, limitations, level of evidence, reporting guideline, references).',
-        'Unit(s) of analysis — select Patient / Implant / Site and add custom units. The ★ first choice drives subject coding and feasibility counts.',
+        'Unit(s) of analysis — select Patient / Implant / Site and add custom units. The first choice (marked with a star) drives subject coding and feasibility counts.',
         'Target sample size (n) and the Dissertation switch, then Create study.'] },
       { type: 'tip', text: 'Write the research question first and test every later choice against it. A variable that does not serve the question adds data-entry time and nothing else.' },
       { type: 'later', text: 'Sample-size calculator, department field and planned dates on the first screen come later (planned dates are under Ethics & consent today).' },
@@ -150,7 +150,7 @@ export const RESEARCH_GUIDE: GuideSection[] = [
     blocks: [
       { type: 'p', text: 'Two routes end at the same Enrol sheet.' },
       { type: 'bullets', items: [
-        'Screen & enrol (Study → Overview or Cases tab): the app runs your rules over the cases you can access, one row per implant / site, each rule marked ✓ pass, ✗ fail or ? unknown. Filter Eligible / Review / Excluded, search by patient name, and Exclude with a reason where needed.',
+        'Screen & enrol (Study → Overview or Cases tab): the app runs your rules over the cases you can access, one row per implant / site, each rule marked pass, fail or unknown. Filter Eligible / Review / Excluded, search by patient name, and Exclude with a reason where needed.',
         'From the case: the Research card on a case detail screen lists active studies the case is eligible for ("Add to study") and studies it is already in, with visits due.'] },
       { type: 'steps', items: [
         'Review the rule results. Only Eligible sites enrol directly; Needs review / Excluded can be enrolled by the PI with an override reason.',

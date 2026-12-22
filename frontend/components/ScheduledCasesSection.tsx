@@ -135,7 +135,7 @@ function AutoclaveRow({ caseId, locked, marked, markedAt, onToggled }: Autoclave
       </View>
       <View style={{ flex: 1 }}>
         <Text style={[styles.autoclaveLabel, marked && { color: '#1B5E20' }]} numberOfLines={1}>
-          {marked ? 'Instruments autoclaved ✓' : 'Mark instruments Autoclaved'}
+          {marked ? 'Instruments autoclaved' : 'Mark instruments autoclaved'}
         </Text>
         {marked && markedAt ? (
           <Text style={styles.autoclaveHint} numberOfLines={1}>

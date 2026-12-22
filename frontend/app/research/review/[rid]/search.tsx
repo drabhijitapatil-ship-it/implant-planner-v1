@@ -166,7 +166,7 @@ export default function SearchScreen() {
                   {isOpen && tr && (
                     <View style={{ marginTop: 8 }}>
                       <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, color: RC.text, backgroundColor: '#F5F7FA', padding: 8, borderRadius: 8 }}>{tr.query || '(build the strategy first)'}</Text>
-                      {tr.warnings.map((w: string, i: number) => <Text key={i} style={[u.kv, { color: RC.amber }]}>⚠ {w}</Text>)}
+                      {tr.warnings.map((w: string, i: number) => <Text key={i} style={[u.kv, { color: RC.amber }]}><Ionicons name="warning" size={13} color={RC.amber} /> {w}</Text>)}
                       <View style={[u.row, { flexWrap: 'wrap' }]}>
                         <SmallBtn label="Copy" icon="copy-outline" onPress={() => copy(tr.query)} />
                         {editable && r.route !== 'guided' && <SmallBtn label={busy === src ? 'Running…' : 'Run now'} icon="flash-outline" color={RC.green} onPress={() => run(src)} disabled={!!busy} testID={`sr-run-${src}`} />}
@@ -185,7 +185,7 @@ export default function SearchScreen() {
               <SectionTitle title={`Guided: ${guided.label}`} icon="open-outline" />
               {guided.steps.map((s: string, i: number) => <Text key={i} style={[u.kv, { marginBottom: 4 }]}>{i + 1}. {s}</Text>)}
               <Text selectable style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, backgroundColor: '#F5F7FA', padding: 8, borderRadius: 8, marginTop: 6 }}>{guided.query}</Text>
-              {guided.warnings.map((w: string, i: number) => <Text key={i} style={[u.kv, { color: RC.amber }]}>⚠ {w}</Text>)}
+              {guided.warnings.map((w: string, i: number) => <Text key={i} style={[u.kv, { color: RC.amber }]}><Ionicons name="warning" size={13} color={RC.amber} /> {w}</Text>)}
               <View style={[u.row, { flexWrap: 'wrap' }]}>
                 <SmallBtn label="Copy string" icon="copy-outline" onPress={() => copy(guided.query)} />
                 {!!guided.url && <SmallBtn label="Open database" icon="open-outline" onPress={() => Linking.openURL(guided.url)} testID="sr-open-db" />}

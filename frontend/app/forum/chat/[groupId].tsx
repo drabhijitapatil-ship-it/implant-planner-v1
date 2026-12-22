@@ -23,7 +23,12 @@ interface Message {
 }
 interface Group { id: string; name: string; kind: string; description?: string; members: string[]; admins: string[]; is_admin?: boolean; locked?: boolean; member_details?: any[]; typing_users?: { user_id: string; name: string }[]; }
 
-const REACTIONS = [{ k: 'thumbs', i: '👍' }, { k: 'heart', i: '❤️' }, { k: 'think', i: '🤔' }, { k: 'check', i: '✅' }];
+const REACTIONS: { k: string; i: keyof typeof Ionicons.glyphMap; c: string; label: string }[] = [
+  { k: 'thumbs', i: 'thumbs-up', c: '#1565C0', label: 'Thumbs up' },
+  { k: 'heart', i: 'heart', c: '#DC2626', label: 'Heart' },
+  { k: 'think', i: 'bulb', c: '#D97706', label: 'Think' },
+  { k: 'check', i: 'checkmark-circle', c: '#0B8A3F', label: 'Verified' },
+];
 
 async function signedUrl(url: string) { const t = await getToken('access_token'); return `${BACKEND_URL}${url}${t ? `?token=${t}` : ''}`; }
 
@@ -171,7 +176,7 @@ export default function ChatRoomScreen() {
         </View>
 
         <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={{ padding: 12 }}>
-          {messages.length === 0 ? <Text style={s.noMsg}>No messages yet. Say hi 👋</Text> :
+          {messages.length === 0 ? <Text style={s.noMsg}>No messages yet. Say hi.</Text> :
             messages.map(m => {
               if (m.system) return <Text key={m.id} style={s.systemMsg}>{m.body}</Text>;
               const mine = m.author_id === user?.id;
@@ -199,8 +204,8 @@ export default function ChatRoomScreen() {
                       const c = m.reactions_summary[r.k] || 0;
                       const mineR = !!m.reactions_mine[r.k];
                       return (
-                        <TouchableOpacity accessibilityRole="button" key={r.k} onPress={() => toggleReaction(m.id, r.k)} style={[s.rxChip, mineR && s.rxChipOn]}>
-                          <Text style={{ fontSize: 13 }}>{r.i}</Text>
+                        <TouchableOpacity accessibilityRole="button" key={r.k} accessibilityLabel={`${r.label}${c > 0 ? `, ${c}` : ""}`} accessibilityState={{ selected: mineR }} onPress={() => toggleReaction(m.id, r.k)} style={[s.rxChip, mineR && s.rxChipOn]}>
+                          <Ionicons name={r.i} size={15} color={r.c} />
                           {c > 0 && <Text style={[s.rxCount, mineR && { color: '#1565C0' }]}>{c}</Text>}
                         </TouchableOpacity>
                       );

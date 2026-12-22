@@ -89,7 +89,7 @@ export default function ChatListScreen() {
                   {item.type === 'private' && item.kind !== 'dm' && <Ionicons name="lock-closed" size={11} color="#78909C" />}
                   {item.locked && <Ionicons name="shield-checkmark" size={11} color="#2E7D32" />}
                 </View>
-                <Text style={[s.rowPreview, (item.unread_count || 0) > 0 && s.rowPreviewUnread]} numberOfLines={1}>{item.last_message_preview || 'No messages yet — say hi 👋'}</Text>
+                <Text style={[s.rowPreview, (item.unread_count || 0) > 0 && s.rowPreviewUnread]} numberOfLines={1}>{item.last_message_preview || 'No messages yet — say hi'}</Text>
               </View>
               <View style={{ alignItems: 'flex-end', gap: 4 }}>
                 <Text style={s.rowTime}>{fmtRel(item.last_message_at)}</Text>
