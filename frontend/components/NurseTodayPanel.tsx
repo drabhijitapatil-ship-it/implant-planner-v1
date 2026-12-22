@@ -4,7 +4,7 @@
  * the consent form and the autoclaved instruments — as large controls that
  * work with gloves. Today / Tomorrow switch to prepare ahead.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';

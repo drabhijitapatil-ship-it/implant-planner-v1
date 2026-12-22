@@ -65,7 +65,7 @@ export default function SearchScreen() {
       }
     }, 300);
     return () => clearTimeout(t);
-  }, [q]);
+  }, [q, user?.role]);
 
   const showingRecent = q.trim().length < 2;
   const data: Row[] = useMemo(() => (showingRecent ? recent : results), [showingRecent, recent, results]);
