@@ -76,18 +76,22 @@ SITE_HEALED = "healed"
 SITE_EARLY = "early"
 SITE_IMMEDIATE = "immediate"
 SITE_PET = "pet"
-SITE_TYPES = [SITE_HEALED, SITE_EARLY, SITE_IMMEDIATE, SITE_PET]
+# Dec 2026: re-implantation at a site where an earlier implant failed.
+SITE_FAILED = "failed_implant"
+SITE_TYPES = [SITE_HEALED, SITE_EARLY, SITE_IMMEDIATE, SITE_PET, SITE_FAILED]
 SITE_TYPE_LABELS = {
     SITE_HEALED: "Healed site (conventional)",
     SITE_EARLY: "Early placement (4–16 weeks after extraction)",
     SITE_IMMEDIATE: "Immediate implant (extract and place)",
     SITE_PET: "Partial Extraction Therapy (socket shield)",
+    SITE_FAILED: "Previously failed implant site",
 }
 SITE_TYPE_SHORT = {
     SITE_HEALED: "Healed",
     SITE_EARLY: "Early placement",
     SITE_IMMEDIATE: "Immediate",
     SITE_PET: "PET",
+    SITE_FAILED: "Previously Failed Implant",
 }
 # ITI placement-protocol code — useful for research exports.
 SITE_TYPE_ITI = {SITE_IMMEDIATE: "Type 1", SITE_PET: "Type 1", SITE_EARLY: "Type 2/3", SITE_HEALED: "Type 4"}
@@ -95,13 +99,13 @@ SITE_TYPE_ITI = {SITE_IMMEDIATE: "Type 1", SITE_PET: "Type 1", SITE_EARLY: "Type
 EXTRACTION_SITE_TYPES = {SITE_IMMEDIATE, SITE_PET}
 
 ALLOWED_SITE_TYPES: Dict[str, List[str]] = {
-    SINGLE_CONVENTIONAL: [SITE_HEALED, SITE_EARLY],
-    MULTIPLE_IMPLANTS: [SITE_HEALED, SITE_EARLY, SITE_IMMEDIATE, SITE_PET],
+    SINGLE_CONVENTIONAL: [SITE_HEALED, SITE_EARLY, SITE_FAILED],
+    MULTIPLE_IMPLANTS: [SITE_HEALED, SITE_EARLY, SITE_IMMEDIATE, SITE_PET, SITE_FAILED],
     IMMEDIATE_IMPLANT: [SITE_IMMEDIATE],
     PET: [SITE_PET],
-    GBR: [SITE_HEALED, SITE_EARLY, SITE_IMMEDIATE],
-    SINUS_LIFT: [SITE_HEALED, SITE_EARLY, SITE_IMMEDIATE],
-    LEGACY_GUIDED_SURGERY: [SITE_HEALED, SITE_EARLY, SITE_IMMEDIATE, SITE_PET],
+    GBR: [SITE_HEALED, SITE_EARLY, SITE_IMMEDIATE, SITE_FAILED],
+    SINUS_LIFT: [SITE_HEALED, SITE_EARLY, SITE_IMMEDIATE, SITE_FAILED],
+    LEGACY_GUIDED_SURGERY: [SITE_HEALED, SITE_EARLY, SITE_IMMEDIATE, SITE_PET, SITE_FAILED],
 }
 SITE_PLAN_PROCEDURE_TYPES = set(ALLOWED_SITE_TYPES)
 
@@ -339,6 +343,7 @@ def procedure_components(plan: Dict[str, Dict[str, Any]], proc_type: Optional[st
         SITE_EARLY: "Early placement",
         SITE_IMMEDIATE: "Immediate implant",
         SITE_PET: "Partial Extraction Therapy",
+        SITE_FAILED: "Implant at previously failed site",
     }
     comps: List[str] = []
     for st in SITE_TYPES:
@@ -444,7 +449,7 @@ def site_plan_for(proc: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
 def library_procedure_names(site_type: Optional[str], proc_type: Optional[str]) -> List[str]:
     """`indicated_procedures` labels that fit this site (implant library match)."""
     names = set(procedure_type_aliases(proc_type))
-    if site_type in (SITE_HEALED, SITE_EARLY):
+    if site_type in (SITE_HEALED, SITE_EARLY, SITE_FAILED):
         names |= {SINGLE_CONVENTIONAL, LEGACY_MULTIPLE, MULTIPLE_IMPLANTS}
     elif site_type == SITE_IMMEDIATE:
         names |= {IMMEDIATE_IMPLANT}

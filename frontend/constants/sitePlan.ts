@@ -24,21 +24,23 @@ export const normalizeProcedureType = (t?: string | null): string =>
 export const isMultipleImplants = (t?: string | null): boolean =>
   t === MULTIPLE_IMPLANTS || t === LEGACY_MULTIPLE;
 
-export type SiteType = 'healed' | 'early' | 'immediate' | 'pet';
+export type SiteType = 'healed' | 'early' | 'immediate' | 'pet' | 'failed_implant';
 export type SinusLift = 'none' | 'indirect' | 'direct';
 
-export const SITE_TYPES: SiteType[] = ['healed', 'early', 'immediate', 'pet'];
+export const SITE_TYPES: SiteType[] = ['healed', 'early', 'immediate', 'pet', 'failed_implant'];
 export const SITE_TYPE_LABELS: Record<SiteType, string> = {
   healed: 'Healed site (conventional)',
   early: 'Early placement (4–16 weeks after extraction)',
   immediate: 'Immediate implant (extract and place)',
   pet: 'Partial Extraction Therapy (socket shield)',
+  failed_implant: 'Previously failed implant site',
 };
 export const SITE_TYPE_SHORT: Record<SiteType, string> = {
   healed: 'Healed',
   early: 'Early placement',
   immediate: 'Immediate',
   pet: 'PET',
+  failed_implant: 'Previously Failed Implant',
 };
 /** Chip / FDI-chart colour per site type. */
 export const SITE_TYPE_COLORS: Record<SiteType, string> = {
@@ -46,18 +48,19 @@ export const SITE_TYPE_COLORS: Record<SiteType, string> = {
   early: '#8E24AA',
   immediate: '#EF6C00',
   pet: '#00897B',
+  failed_implant: '#6D4C41',
 };
 export const EXTRACTION_SITE_TYPES = new Set<SiteType>(['immediate', 'pet']);
 export const isExtractionSite = (st?: string | null) => EXTRACTION_SITE_TYPES.has(st as SiteType);
 
 const ALLOWED: Record<string, SiteType[]> = {
-  'Single Conventional Implant': ['healed', 'early'],
-  [MULTIPLE_IMPLANTS]: ['healed', 'early', 'immediate', 'pet'],
+  'Single Conventional Implant': ['healed', 'early', 'failed_implant'],
+  [MULTIPLE_IMPLANTS]: ['healed', 'early', 'immediate', 'pet', 'failed_implant'],
   'Immediate Implant': ['immediate'],
   'Partial Extraction Therapy': ['pet'],
-  'Implant Placement with Guided Bone Regeneration': ['healed', 'early', 'immediate'],
-  'Sinus Lift': ['healed', 'early', 'immediate'],
-  [LEGACY_GUIDED_SURGERY]: ['healed', 'early', 'immediate', 'pet'],
+  'Implant Placement with Guided Bone Regeneration': ['healed', 'early', 'immediate', 'failed_implant'],
+  'Sinus Lift': ['healed', 'early', 'immediate', 'failed_implant'],
+  [LEGACY_GUIDED_SURGERY]: ['healed', 'early', 'immediate', 'pet', 'failed_implant'],
 };
 
 export const allowedSiteTypes = (procType?: string | null): SiteType[] =>
@@ -247,7 +250,7 @@ export function libraryProcedureNames(siteType: string | undefined, procType: st
   const n = normalizeProcedureType(procType);
   const names = new Set<string>([n]);
   if (n === MULTIPLE_IMPLANTS) names.add(LEGACY_MULTIPLE);
-  if (siteType === 'healed' || siteType === 'early') {
+  if (siteType === 'healed' || siteType === 'early' || siteType === 'failed_implant') {
     names.add('Single Conventional Implant'); names.add(LEGACY_MULTIPLE); names.add(MULTIPLE_IMPLANTS);
   } else if (siteType === 'immediate') {
     names.add('Immediate Implant');

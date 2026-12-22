@@ -1150,6 +1150,9 @@ class Phase2Submit(BaseModel):
     drilling_sleeve_type: Optional[str] = Field(None, max_length=40)
     drilling_dynamic_nav_system: Optional[str] = Field(None, max_length=40)
     implant_seated_correctly: Optional[bool] = True
+    # Dec 2026: "Implant Placed as Planned" — No means the implant system /
+    # size was changed in the Implant Planning card during Phase 2.
+    implant_placed_as_planned: Optional[bool] = None
     implant_seated_comment: Optional[str] = Field(None, max_length=500)
     torque_values: Optional[List[float]] = None
     bone_graft_used: Optional[bool] = False
@@ -1385,6 +1388,10 @@ class ImplantPlanItem(BaseModel):
 
 class ImplantPlanSave(BaseModel):
     implants: List[ImplantPlanItem]
+    # Where the edit came from, e.g. "phase2_not_as_planned" (Phase 2 form,
+    # "Implant Placed as Planned" = No). Stored on the audit entries; that
+    # context only allows changing existing implants, not adding/removing.
+    edit_context: Optional[str] = Field(None, max_length=40)
 
 
 class FinalCommentSubmit(BaseModel):
@@ -14170,7 +14177,7 @@ async def save_implant_plan(
         oid = ObjectId(procedure_id)
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid procedure ID")
-    proc = await db.procedures.find_one({"_id": oid}, {"_id": 1, "student_id": 1, "status": 1, "supervisor_id": 1, "implant_incharge_id": 1, "implant_plans": 1})
+    proc = await db.procedures.find_one({"_id": oid}, {"_id": 1, "student_id": 1, "status": 1, "supervisor_id": 1, "implant_incharge_id": 1, "implant_plans": 1, "implants": 1})
     if not proc:
         raise HTTPException(status_code=404, detail="Procedure not found")
     await _assert_procedure_org_access(proc, current_user)
@@ -14202,6 +14209,12 @@ async def save_implant_plan(
                 detail="Implant positions cannot be added or removed after Phase 2 surgery. Existing positions can still be edited.",
             )
 
+    edit_context = (plan.edit_context or "").strip() or None
+    if edit_context == "phase2_not_as_planned":
+        old_positions = {p.get("position") for p in (proc.get("implant_plans") or []) if p.get("position")}
+        if old_positions != {imp.position for imp in plan.implants}:
+            raise HTTPException(status_code=400, detail="Only the implant system, diameter and length can be changed here — not the implant positions.")
+
     if len(plan.implants) < 1 or len(plan.implants) > 10:
         raise HTTPException(status_code=400, detail="Must plan between 1 and 10 implants")
 
@@ -14210,9 +14223,13 @@ async def save_implant_plan(
     if len(positions) != len(set(positions)):
         raise HTTPException(status_code=400, detail="Each implant must have a unique tooth position")
 
+    # Keep per-implant data this endpoint doesn't manage (mid-treatment
+    # addition details, capture data, etc.) for positions that stay.
+    _prev_by_pos = {p.get("position"): p for p in (proc.get("implant_plans") or []) if p.get("position")}
     implant_docs = []
     for imp in plan.implants:
         implant_docs.append({
+            **(_prev_by_pos.get(imp.position) or {}),
             "position": imp.position,
             "brand": imp.brand,
             "system": imp.system,
@@ -14238,7 +14255,8 @@ async def save_implant_plan(
         "pending_stage2_prosthetic", "completed",
     }
     history_entries: list = []
-    if proc.get("status") in POST_PHASE1_APPROVED:
+    _pre_approval = {None, "", "draft", "pending_phase1", "rejected_phase1", "pending_supervisor", "augmentation_in_progress"}
+    if proc.get("status") in POST_PHASE1_APPROVED or proc.get("status") not in _pre_approval:
         old_by_pos = {p.get("position"): p for p in (proc.get("implant_plans") or []) if p.get("position")}
         new_by_pos = {p["position"]: p for p in implant_docs}
         TRACKED = ("brand", "system", "diameter", "length", "bone_width", "bone_height", "bone_type", "risk_level", "risk_score")
@@ -14248,6 +14266,8 @@ async def save_implant_plan(
             "by_user_name": current_user.get("name") or current_user.get("username"),
             "by_user_role": current_user.get("role"),
             "at": now_iso,
+            "context": edit_context,
+            "case_status": proc.get("status"),
         }
         # Edits to existing positions
         for pos, new_imp in new_by_pos.items():
@@ -14262,8 +14282,17 @@ async def save_implant_plan(
                 })
                 continue
             changes = {}
+
+            def _norm(v):
+                # "5" and 5.0 are the same size — compare numbers as numbers.
+                if v in (None, ""):
+                    return None
+                try:
+                    return float(v)
+                except (TypeError, ValueError):
+                    return str(v).strip()
             for f in TRACKED:
-                if (old_imp.get(f) or None) != (new_imp.get(f) or None):
+                if _norm(old_imp.get(f)) != _norm(new_imp.get(f)):
                     changes[f] = {"from": old_imp.get(f), "to": new_imp.get(f)}
             if changes:
                 history_entries.append({
@@ -14293,6 +14322,18 @@ async def save_implant_plan(
     }
     if history_entries:
         update_doc["$push"] = {"implant_edit_history": {"$each": history_entries}}
+    # Keep the materialized implants[] (written at Phase 2 submission) in step
+    # with system / size corrections made afterwards.
+    if proc.get("implants"):
+        _new_by_pos = {d["position"]: d for d in implant_docs}
+        synced = []
+        for ent in proc["implants"]:
+            d = _new_by_pos.get(ent.get("tooth_number"))
+            if d:
+                ent = {**ent, "system": d.get("system") or d.get("brand"), "brand": d.get("brand"),
+                       "diameter": d.get("diameter"), "length": d.get("length")}
+            synced.append(ent)
+        update_doc["$set"]["implants"] = synced
 
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, update_doc)
     return {"message": "Implant plan saved", "count": len(implant_docs), "history_entries": len(history_entries)}
@@ -18961,6 +19002,8 @@ async def generate_case_report(
             add_field("Implant Seated Correctly", "Yes" if p2["implant_seated_correctly"] else "No")
         if p2.get("implant_seated_comment"):
             add_field("Seating Notes", p2["implant_seated_comment"])
+        if p2.get("implant_placed_as_planned") is not None:
+            add_field("Implant Placed as Planned", "Yes" if p2["implant_placed_as_planned"] else "No — implant details changed (see implant edit history)")
         tv = p2.get("torque_values", [])
         if tv:
             pdf.set_font("Helvetica", "B", 10)
@@ -20639,6 +20682,7 @@ async def submit_phase2(
         "drilling_sleeve_type": phase2_data.drilling_sleeve_type,
         "drilling_dynamic_nav_system": phase2_data.drilling_dynamic_nav_system,
         "implant_seated_correctly": phase2_data.implant_seated_correctly,
+        "implant_placed_as_planned": phase2_data.implant_placed_as_planned,
         "implant_seated_comment": phase2_data.implant_seated_comment,
         "torque_values": phase2_data.torque_values or [],
         "bone_graft_used": phase2_data.bone_graft_used or False,

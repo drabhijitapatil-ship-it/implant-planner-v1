@@ -8680,6 +8680,53 @@ export default function ProcedureDetailScreen() {
                               fieldKey="phase2_data.implant_seated_comment"
                             />
                           )}
+                          {procedure.phase2_data.implant_placed_as_planned !== undefined &&
+                            procedure.phase2_data.implant_placed_as_planned !== null && (
+                            <InfoRow
+                              icon="git-compare"
+                              label="Implant Placed as Planned"
+                              value={procedure.phase2_data.implant_placed_as_planned ? "Yes" : "No"}
+                              readOnly
+                            />
+                          )}
+                          {procedure.phase2_data.implant_placed_as_planned === false &&
+                            (() => {
+                              const LABEL: Record<string, string> = { brand: "Company", system: "System", diameter: "Diameter", length: "Length" };
+                              const rows = (procedure.implant_edit_history || []).filter(
+                                (h: any) => h.context === "phase2_not_as_planned" && h.kind === "edited",
+                              );
+                              return (
+                                <View
+                                  testID="phase2-not-as-planned-changes"
+                                  style={{ marginHorizontal: 4, marginBottom: 8, padding: 10, backgroundColor: "#FFF8E1", borderRadius: 8, borderLeftWidth: 3, borderLeftColor: "#F9A825" }}
+                                >
+                                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#8D6E00", marginBottom: 4 }}>
+                                    Implant changed from the plan
+                                  </Text>
+                                  {rows.length === 0 ? (
+                                    <Text style={{ fontSize: 12.5, color: "#5D4037" }}>No implant details were changed.</Text>
+                                  ) : (
+                                    rows.map((h: any) => (
+                                      <View key={h.id} style={{ marginTop: 4 }}>
+                                        <Text style={{ fontSize: 12.5, fontWeight: "700", color: "#4E342E" }}>
+                                          Tooth {h.position}
+                                        </Text>
+                                        {Object.entries(h.changes || {})
+                                          .filter(([f]) => LABEL[f])
+                                          .map(([f, c]: any) => (
+                                            <Text key={f} style={{ fontSize: 12.5, color: "#4E342E" }}>
+                                              {LABEL[f]}: {String(c?.from ?? "—")} → {String(c?.to ?? "—")}
+                                            </Text>
+                                          ))}
+                                        <Text style={{ fontSize: 11, color: "#8D6E63" }}>
+                                          {h.by_user_name || "User"} · {h.at ? new Date(h.at).toLocaleString() : ""}
+                                        </Text>
+                                      </View>
+                                    ))
+                                  )}
+                                </View>
+                              );
+                            })()}
                           {/* Torque + Implant Traceability — right after Implant Insertion, as in the Phase 2 form */}
                         {/* Implant Traceability + Torque Values Achieved — Phase 2 data, shown
                             inside the Phase 2 accordion (moved out of Phase 1). */}

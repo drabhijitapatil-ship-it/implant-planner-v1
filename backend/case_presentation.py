@@ -56,7 +56,7 @@ BUILD_STALE_SECONDS = 180
 DONE_STATUSES = {"completed", "pending_end_treatment_supervisor", "pending_end_treatment_incharge"}
 
 SITE_TYPE_LABEL = {"healed": "Healed site", "early": "Early placement", "immediate": "Immediate placement",
-                   "pet": "Partial extraction therapy"}
+                   "pet": "Partial extraction therapy", "failed_implant": "Previously failed implant site"}
 SITE_TYPE_ITI = {"immediate": "Type 1", "pet": "Type 1", "early": "Type 2/3", "healed": "Type 4"}
 SOCKET_LABELS = {"tooth_condition": "Tooth condition", "socket_type": "Socket type (Elian)", "buccal_plate": "Buccal plate",
                  "infection": "Infection", "roots": "Roots"}

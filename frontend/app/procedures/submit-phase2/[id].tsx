@@ -48,6 +48,7 @@ import AugStep2Form, { emptyAugStep2 } from '../../../components/AugStep2Form';
 import { ImplantSiteOutcomes, GraftSitesPicker, buildSiteOutcomesPayload, isFdi } from '../../../components/Phase2SiteSections';
 import { SitePlan, SiteOutcomes, siteOutcomesMissing, usesSitePlan } from '../../../constants/sitePlan';
 import PhaseStep2TabbedView from '@/components/PhaseStep2TabbedView';
+import CaseImplantPlanning from '@/components/CaseImplantPlanning';
 import PrescriptionEditor from '@/components/PrescriptionEditor';
 import GroupedDescDropdown from '../../../components/GroupedDescDropdown';
 import TorqueSection, { type TorqueHandle } from '../../../components/torque/TorqueSection';
@@ -100,6 +101,9 @@ export default function Phase2SubmissionScreen() {
   const [drillingPlan, setDrillingPlan] = useState<{ approach: string; guided: string; static_guide: string; sleeve: string; nav: string }>({ approach: '', guided: '', static_guide: '', sleeve: '', nav: '' });
   const [implantSeated, setImplantSeated] = useState(true);
   const [implantSeatedComment, setImplantSeatedComment] = useState('');
+  // "Implant Placed as Planned" — No opens the Implant Planning card so the
+  // implant system / diameter / length can be corrected (saved + audited).
+  const [implantAsPlanned, setImplantAsPlanned] = useState(true);
   const [torqueValues, setTorqueValues] = useState<string[]>([]);
   const [implantPositions, setImplantPositions] = useState<string[]>([]);
   const [boneGraftUsed, setBoneGraftUsed] = useState(false);
@@ -236,7 +240,7 @@ export default function Phase2SubmissionScreen() {
     intraoralPhotos,
     phase2ActualDoneDate, preSurgeryChecklist, preopNotes,
     anesthesiaAdequate, anesthesiaDetails, flapDesign, drillingType,
-    implantSeated, implantSeatedComment, torqueValues,
+    implantSeated, implantSeatedComment, implantAsPlanned, torqueValues,
     boneGraftUsed, boneGraftDetails, augData, implantOtherNotes, siteOutcomes, augBySite,
     prostheticComponent, prostheticComponents, prosthesisType, prosthesisTypeOther,
     healingAbutmentCuffHeight, accessChannelOpenings,
@@ -255,6 +259,7 @@ export default function Phase2SubmissionScreen() {
     if (d.drillingType !== undefined) setDrillingType(d.drillingType);
     if (d.implantSeated !== undefined) setImplantSeated(d.implantSeated);
     if (d.implantSeatedComment !== undefined) setImplantSeatedComment(d.implantSeatedComment);
+    if (d.implantAsPlanned !== undefined) setImplantAsPlanned(d.implantAsPlanned);
     if (d.torqueValues !== undefined) setTorqueValues(d.torqueValues);
     if (d.boneGraftUsed !== undefined) setBoneGraftUsed(d.boneGraftUsed);
     if (d.boneGraftDetails !== undefined) setBoneGraftDetails(d.boneGraftDetails);
@@ -802,6 +807,7 @@ export default function Phase2SubmissionScreen() {
         drilling_dynamic_nav_system: isGuidedApproach(drillingType) && guidedSurgeryType === 'Dynamic Navigation' ? dynamicNavSystem || null : null,
         implant_seated_correctly: implantSeated,
         implant_seated_comment: implantSeatedComment || null,
+        implant_placed_as_planned: implantAsPlanned,
         torque_values: torqueValues.map(v => parseFloat(v)),
         implant_traceability: Object.keys(traceability).length ? traceability : null,
         // iter-Jun-2026 (v11): Multiunit Abutment (MUA) placement — universal
@@ -1360,14 +1366,52 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
             {/* Implant Insertion */}
             <View style={s.field}>
               <Text style={[s.label, { fontSize: 15, fontWeight: '700', color: '#1A1A2E' }]}>Implant Insertion</Text>
-              <View style={s.switchRow}>
-                <Text style={s.switchLabel}>Implant Seated Correctly</Text>
-                <Switch value={implantSeated} onValueChange={setImplantSeated}
-                  trackColor={{ false: '#DDD', true: '#81C784' }} thumbColor={implantSeated ? '#4CAF50' : '#f4f3f4'} />
+              <Text style={[s.label, { marginTop: 8 }]}>Implant Seated Correctly</Text>
+              <View style={{ flexDirection: 'row', gap: 12, marginBottom: 6 }}>
+                {[true, false].map(opt => (
+                  <TouchableOpacity key={String(opt)} testID={`implant-seated-${opt ? 'yes' : 'no'}`}
+                    style={[s.chip, implantSeated === opt && s.chipActive]}
+                    onPress={() => setImplantSeated(opt)}>
+                    <Text style={[s.chipText, implantSeated === opt && s.chipTextActive]}>{opt ? 'Yes' : 'No'}</Text>
+                  </TouchableOpacity>
+                ))}
               </View>
               {!implantSeated && (
                 <TextInput style={s.input} value={implantSeatedComment}
                   onChangeText={setImplantSeatedComment} placeholder="Comment on seating issue..." data-testid="seated-comment" />
+              )}
+              <Text style={[s.label, { marginTop: 8 }]}>Implant Placed as Planned</Text>
+              <View style={{ flexDirection: 'row', gap: 12, marginBottom: 6 }}>
+                {[true, false].map(opt => (
+                  <TouchableOpacity key={String(opt)} testID={`implant-as-planned-${opt ? 'yes' : 'no'}`}
+                    style={[s.chip, implantAsPlanned === opt && s.chipActive]}
+                    onPress={() => setImplantAsPlanned(opt)}>
+                    <Text style={[s.chipText, implantAsPlanned === opt && s.chipTextActive]}>{opt ? 'Yes' : 'No'}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              {!implantAsPlanned && (
+                <View style={{ marginTop: 6 }} testID="implant-as-planned-card">
+                  <Text style={{ fontSize: 12.5, color: '#B26B00', marginBottom: 6 }}>
+                    Update the implant actually placed — company / system, diameter and length. Changes are saved to the
+                    case and recorded in the implant edit history for the reviewers.
+                  </Text>
+                  <CaseImplantPlanning
+                    procedureId={String(id)}
+                    isOwner={user?.id === procedure?.student_id || user?.id === procedure?.created_by_id}
+                    userRole={user?.role || ''}
+                    procedureStatus={procedure?.status}
+                    procedureType={procedure?.implant_procedure_type}
+                    patientName={procedure?.patient_name}
+                    patientId={procedure?.patient_id}
+                    procedureDate={procedure?.procedure_date}
+                    missingTeeth={procedure?.missing_teeth}
+                    arch={procedure?.arch}
+                    lockPositions
+                    editContext="phase2_not_as_planned"
+                    onPlanUpdated={(plans) => setImplantPlans(plans as any[])}
+                  />
+                </View>
               )}
             </View>
 

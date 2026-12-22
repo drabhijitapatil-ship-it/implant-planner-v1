@@ -317,6 +317,11 @@ interface Props {
   /** Case arch ("Maxillary" / "Mandibular"). For Overdenture and full-arch
    *  cases the tooth picker is limited to that jaw. */
   arch?: string;
+  /** Only edit existing implants (system / diameter / length) — no adding or
+   *  removing positions. Used by the Phase 2 "Implant Placed as Planned = No" card. */
+  lockPositions?: boolean;
+  /** Sent with saves so the audit trail records where the change came from. */
+  editContext?: string;
 }
 
 // Cases without FDI-marked teeth — Implant Overdenture, All on 4/6/X, and a
@@ -1380,6 +1385,8 @@ export default function CaseImplantPlanning({
   onPlanUpdated,
   sitePlan,
   arch,
+  lockPositions,
+  editContext,
 }: Props) {
   const [plans, setPlans] = useState<ImplantPlanItem[]>([]);
   const [systems, setSystems] = useState<ImplantSystem[]>([]);
@@ -1434,8 +1441,8 @@ export default function CaseImplantPlanning({
   // for faculty record corrections.
   const phase2Done =
     !!procedureStatus && !editableStatuses.includes(procedureStatus);
-  const canAddImplant = canEdit && !phase2Done;
-  const canDeleteImplant = canEdit && !phase2Done;
+  const canAddImplant = canEdit && !phase2Done && !lockPositions;
+  const canDeleteImplant = canEdit && !phase2Done && !lockPositions;
   // Drilling protocol is hidden during Phase 1 (Step 2/4, 3/4) and unlocked in Phase 2+
   const showDrillingProtocol = !isPhase1Status(procedureStatus);
 
@@ -1547,6 +1554,7 @@ export default function CaseImplantPlanning({
     try {
       await api.post(`/procedures/${procedureId}/implant-plan`, {
         implants: newPlans,
+        ...(editContext ? { edit_context: editContext } : {}),
       });
       setPlans(newPlans);
       onPlanUpdated?.(newPlans, checkImplantPlansComplete(newPlans));
