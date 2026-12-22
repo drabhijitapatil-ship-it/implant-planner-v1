@@ -1,3 +1,5 @@
+// Must run before any screen: makes Alert.alert confirmations work on web.
+import '../utils/webAlertPolyfill';
 import { useEffect } from 'react';
 import AiConsentGate from '../components/AiConsentGate';
 import { Stack, router, usePathname } from 'expo-router';
