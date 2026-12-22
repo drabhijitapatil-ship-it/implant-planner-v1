@@ -69,6 +69,8 @@ import PhaseTabs from "../../components/case/PhaseTabs";
 import { getNextAction } from "../../utils/caseNextAction";
 import { isNetworkError, OFFLINE_SUBMIT_TITLE } from "../../utils/connectivity";
 import { recordRecentCase } from "../../utils/recentCases";
+import { findNextPending } from "../../utils/reviewQueue";
+import ResubmissionChanges from "../../components/case/ResubmissionChanges";
 
 import ImplantTraceabilityCard from "../../components/ImplantTraceabilityCard";
 import RadiographThumb from "../../components/RadiographThumb";
@@ -714,6 +716,17 @@ export default function ProcedureDetailScreen() {
     () => getNextAction(procedure, user ? { id: String(user.id || (user as any)._id || ""), role: user.role } : null),
     [procedure, user],
   );
+  // UI/UX plan item 8: the reviewer's next waiting case, for "Approve & open next".
+  const [reviewQueue, setReviewQueue] = useState<{ nextId: string | null; waiting: number } | null>(null);
+  useEffect(() => {
+    const uidStr = String(user?.id || (user as any)?._id || "");
+    if (!nextAction?.mine || nextAction.target !== "approve" || !uidStr) { setReviewQueue(null); return; }
+    let alive = true;
+    findNextPending({ id: uidStr, role: user?.role }, String(id))
+      .then((q) => { if (alive) setReviewQueue(q); })
+      .catch(() => { if (alive) setReviewQueue(null); });
+    return () => { alive = false; };
+  }, [nextAction?.mine, nextAction?.target, id]);
   const goToNextAction = () => {
     const t = nextAction?.target;
     if (!t) return;
@@ -1257,7 +1270,7 @@ export default function ProcedureDetailScreen() {
     }
   };
 
-  const handleApprove = async () => {
+  const handleApprove = async (openNext: boolean = false) => {
     const isFacultyIncharge =
       user?.role === "implant_incharge" || user?.is_admin;
     if (isFacultyIncharge && activeReferral) {
@@ -1268,12 +1281,12 @@ export default function ProcedureDetailScreen() {
           { text: "Cancel", style: "cancel" },
           {
             text: "Approve Only",
-            onPress: () => processApproval(false),
+            onPress: () => processApproval(false, openNext),
           },
           {
             text: "Approve & Return Case",
             style: "default",
-            onPress: () => processApproval(true),
+            onPress: () => processApproval(true, openNext),
           },
         ],
       );
@@ -1285,14 +1298,14 @@ export default function ProcedureDetailScreen() {
           { text: "Cancel", style: "cancel" },
           {
             text: "Approve",
-            onPress: () => processApproval(false),
+            onPress: () => processApproval(false, openNext),
           },
         ],
       );
     }
   };
 
-  const processApproval = async (returnCase: boolean) => {
+  const processApproval = async (returnCase: boolean, openNext: boolean = false) => {
     setActionLoading(true);
     try {
       await api.post(getApproveEndpoint(), {
@@ -1316,6 +1329,15 @@ export default function ProcedureDetailScreen() {
       }
 
       setApprovalComment("");
+      if (openNext) {
+        // Re-check the queue now: others may have approved meanwhile.
+        const q = await findNextPending({ id: String(user?.id || (user as any)?._id || ""), role: user?.role }, String(id)).catch(() => null);
+        if (q?.nextId) {
+          router.replace(`/procedures/${q.nextId}` as any);
+          return;
+        }
+        notify("Queue cleared", "No more cases are waiting for your approval.");
+      }
       loadProcedure();
     } catch (error: any) {
       if (isNetworkError(error)) {
@@ -1714,6 +1736,7 @@ export default function ProcedureDetailScreen() {
         }}
         data-testid="approval-action-card"
       >
+        <ResubmissionChanges procedureId={String(id)} status={procedure.status} />
         <View
           style={{
             flexDirection: "row",
@@ -1829,7 +1852,7 @@ export default function ProcedureDetailScreen() {
               styles.approvalActionPrimaryButton,
               actionLoading && styles.buttonDisabled,
             ]}
-            onPress={handleApprove}
+            onPress={() => handleApprove(false)}
             disabled={actionLoading}
             data-testid="approve-btn"
           >
@@ -1857,6 +1880,20 @@ export default function ProcedureDetailScreen() {
             <Text style={styles.buttonText}>Reject</Text>
           </TouchableOpacity>
         </View>
+        {!!reviewQueue?.nextId && (
+          <TouchableOpacity accessibilityRole="button"
+            accessibilityLabel={`Approve and open the next case, ${reviewQueue.waiting} more waiting`}
+            style={[{ marginTop: 10, minHeight: 44, borderRadius: 12, borderWidth: 1.5, borderColor: "#2E7D32", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 12 }, actionLoading && styles.buttonDisabled]}
+            onPress={() => handleApprove(true)}
+            disabled={actionLoading}
+            testID="approve-next-btn"
+          >
+            <Ionicons name="play-skip-forward" size={18} color="#2E7D32" />
+            <Text style={{ color: "#2E7D32", fontWeight: "700", fontSize: 15 }}>
+              Approve & open next ({reviewQueue.waiting} more waiting)
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
     );
   };

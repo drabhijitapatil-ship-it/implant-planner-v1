@@ -4636,6 +4636,8 @@ async def _ensure_org_indexes() -> None:
         await db.procedures.create_index("org_id")
         await db.procedures.create_index("department_id")
         await db.case_referrals.create_index("case_id")
+        # UI/UX plan item 8: submission snapshots for "what changed" on resubmission
+        await db.procedure_submissions.create_index([("procedure_id", 1), ("phase", 1), ("submitted_at", -1)])
         await db.org_subscriptions.create_index([("org_id", 1), ("started_at", -1)])
         await db.case_referrals.create_index([("to_department_id", 1), ("status", 1)])
         await db.case_referrals.create_index([("from_department_id", 1), ("status", 1)])
@@ -20176,6 +20178,144 @@ async def save_phase1_diagnosis(
     return dx
 
 
+
+# ── Submission snapshots and "what changed" (UI/UX plan item 8, Dec 2026) ──
+# Each time a phase is sent for approval, a copy of the case's clinical
+# fields is kept in `procedure_submissions`. When a phase comes back after
+# being returned, reviewers see which fields changed since the last time.
+_SUBMISSION_SKIP = re.compile(
+    r"(^_id$|^id$|status|approved|approval|rejected|rejection|returned|_at$|_on$|_by$|_by_id$|_by_name$|updated|created|"
+    r"comment|remark|notification|followup|^ai_|_ai_|_url$|_urls$|signature|history|audit|^viewer_|lock|archived|"
+    r"token|_sha|hash|version|reviewed|seen|read_by|consent_file|_pdf$|thumbnail|base64|snapshot|_cache|^_|"
+    r"photo_protocol|computed|derived|badge|counter|^org_|department_id|search_)",
+    re.I,
+)
+_SUBMISSION_PHASES = {
+    "pending_phase1": "phase1", "pending_phase2": "phase2", "pending_stage2_surgical": "phase3",
+    "pending_stage2_prosthetic": "phase4_step1", "pending_final_delivery": "phase4_step2",
+}
+
+
+def _submission_clean(v, depth: int = 0):
+    """JSON-safe copy without volatile/identifying keys."""
+    if depth > 8:
+        return None
+    if isinstance(v, dict):
+        return {k: _submission_clean(x, depth + 1) for k, x in v.items() if not _SUBMISSION_SKIP.search(str(k))}
+    if isinstance(v, list):
+        return [_submission_clean(x, depth + 1) for x in v[:200]]
+    if isinstance(v, ObjectId):
+        return str(v)
+    if isinstance(v, datetime):
+        return v.isoformat()
+    if isinstance(v, (str, int, float, bool)) or v is None:
+        return v if not (isinstance(v, str) and len(v) > 4000) else v[:4000]
+    return str(v)
+
+
+async def _record_submission(procedure_id: str, phase: str, user: Optional[dict] = None) -> None:
+    """Keep a copy of what was sent for approval. Never blocks a submission."""
+    try:
+        doc = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
+        if not doc:
+            return
+        await db.procedure_submissions.insert_one({
+            "procedure_id": str(procedure_id),
+            "phase": phase,
+            "submitted_at": datetime.now(timezone.utc),
+            "submitted_by": str((user or {}).get("_id") or ""),
+            "data": _submission_clean(doc),
+        })
+    except Exception as exc:  # pragma: no cover - logging only
+        logging.getLogger(__name__).warning("submission snapshot failed for %s: %s", procedure_id, exc)
+
+
+async def _record_pending_submission(procedure_id: str, user: Optional[dict] = None) -> None:
+    """Snapshot the case if it is now waiting for approval of a phase."""
+    try:
+        doc = await db.procedures.find_one({"_id": ObjectId(procedure_id)}, {"status": 1})
+        ph = _SUBMISSION_PHASES.get((doc or {}).get("status") or "")
+        if ph:
+            await _record_submission(procedure_id, ph, user)
+    except Exception as exc:  # pragma: no cover
+        logging.getLogger(__name__).warning("submission snapshot failed for %s: %s", procedure_id, exc)
+
+
+def _submission_label(path: str) -> str:
+    parts = []
+    for seg in re.split(r"\.(?![^\[]*\])", path):
+        m = re.match(r"^(.*?)\[(\d+)\]$", seg)
+        name, idx = (m.group(1), int(m.group(2)) + 1) if m else (seg, None)
+        name = re.sub(r"^phase(\d)_?", r"Phase \1 ", name)
+        name = re.sub(r"^stage2_", "", name)
+        name = name.replace("_", " ").strip()
+        name = name[:1].upper() + name[1:] if name else name
+        parts.append(f"{name} {idx}" if idx else name)
+    return " › ".join(p for p in parts if p)
+
+
+def _submission_show(v) -> str:
+    if v is None or v == "" or v == []:
+        return "—"
+    if isinstance(v, bool):
+        return "Yes" if v else "No"
+    if isinstance(v, (dict, list)):
+        txt = json.dumps(v, ensure_ascii=False, default=str)
+    else:
+        txt = str(v)
+    return txt if len(txt) <= 140 else txt[:137] + "…"
+
+
+def _submission_diff(a, b, path: str = "", out: Optional[list] = None, limit: int = 80) -> list:
+    """Field-level changes from `a` (previous) to `b` (current)."""
+    if out is None:
+        out = []
+    if len(out) >= limit:
+        return out
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in sorted(set(a) | set(b)):
+            _submission_diff(a.get(k), b.get(k), f"{path}.{k}" if path else str(k), out, limit)
+        return out
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b) and any(isinstance(x, dict) for x in a + b):
+        for i, (x, y) in enumerate(zip(a, b)):
+            _submission_diff(x, y, f"{path}[{i}]", out, limit)
+        return out
+    empty = lambda v: v is None or v == "" or v == [] or v == {}
+    if a == b or (empty(a) and empty(b)):
+        return out
+    out.append({"field": path, "label": _submission_label(path), "before": _submission_show(a), "after": _submission_show(b)})
+    return out
+
+
+@api_router.get("/procedures/{procedure_id}/submission-changes")
+async def get_submission_changes(procedure_id: str, request: Request, phase: Optional[str] = None,
+                                 current_user: dict = Depends(get_current_user)):
+    """What changed in this phase since it was last sent for approval.
+
+    Same access rule as GET /procedures/{id} (that handler is called first and
+    raises 403/404). `phase` defaults to the phase now pending approval.
+    """
+    proc = await get_procedure(procedure_id, request, current_user)
+    ph = phase or _SUBMISSION_PHASES.get((proc or {}).get("status") or "")
+    if not ph:
+        return {"phase": None, "has_previous": False, "changes": []}
+    snaps = await db.procedure_submissions.find(
+        {"procedure_id": str(procedure_id), "phase": ph}
+    ).sort("submitted_at", -1).limit(2).to_list(2)
+    if len(snaps) < 2:
+        return {"phase": ph, "has_previous": False, "submissions": len(snaps), "changes": []}
+    cur, prev = snaps[0], snaps[1]
+    changes = _submission_diff(prev.get("data") or {}, cur.get("data") or {})
+    return {
+        "phase": ph,
+        "has_previous": True,
+        "previous_at": prev["submitted_at"].isoformat() if isinstance(prev.get("submitted_at"), datetime) else prev.get("submitted_at"),
+        "current_at": cur["submitted_at"].isoformat() if isinstance(cur.get("submitted_at"), datetime) else cur.get("submitted_at"),
+        "changes": changes,
+        "truncated": len(changes) >= 80,
+    }
+
+
 @api_router.post("/procedures/{procedure_id}/request-phase1-approval")
 async def request_phase1_approval(
     procedure_id: str,
@@ -20213,6 +20353,7 @@ async def request_phase1_approval(
         {"_id": ObjectId(procedure_id)},
         {"$set": update_fields},
     )
+    await _record_pending_submission(procedure_id, current_user)
     await _photo_signoff_notice(procedure_id, 1, current_user)
 
     await _maybe_notify_assistant_added(procedure_id)
@@ -20734,6 +20875,7 @@ async def submit_phase2(
         {"_id": ObjectId(procedure_id)},
         {"$set": update_data}
     )
+    await _record_pending_submission(procedure_id, current_user)
     await _photo_signoff_notice(procedure_id, 2, current_user)
     await _screw_torque_refresh(procedure_id)
 
@@ -20921,6 +21063,7 @@ async def submit_stage2_surgical(
     )
 
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
+    await _record_pending_submission(procedure_id, current_user)
     await _photo_signoff_notice(procedure_id, 3, current_user)
 
     # Notify approvers
@@ -21260,6 +21403,7 @@ async def submit_stage2_prosthetic(
         update_data["prosthetic_plan_change_log"] = change_log
 
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
+    await _record_pending_submission(procedure_id, current_user)
     if changed_fields:
         # Screw torque BR-02 / AC-7: final prosthesis changed after torque was recorded → ask for re-entry.
         try:
@@ -21617,6 +21761,7 @@ async def submit_phase4_step2(
     )
 
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": update_data})
+    await _record_pending_submission(procedure_id, current_user)
     await _photo_signoff_notice(procedure_id, 4, current_user)
     await _screw_torque_refresh(procedure_id)
 
