@@ -24,6 +24,7 @@ import { showUploadPicker } from '../../../utils/uploadPicker';
 import RadiographCompare from '../../../components/RadiographCompare';
 import DoneDatePicker, { todayIso } from '../../../components/DoneDatePicker';
 import { notify } from '../../../utils/toast';
+import MissingItemsPanel from '../../../components/MissingItemsPanel';
 
 const TRIAL_ITEMS = CHECKLIST_DATA.prosthetic_phase.step2.items;
 const FULL_ARCH_TYPES = new Set(['All on 4', 'All on 6', 'All on X', 'Implant Overdenture']);
@@ -750,6 +751,21 @@ export default function Phase4Step2Screen() {
               if (photoLabelMissing) missingHints.push('photo labels');
               return (
                 <>
+                  {/* UI/UX plan item 9: what is still missing, by section */}
+                  <MissingItemsPanel
+                    groups={[
+                      { section: 'Trial checklist', items: TRIAL_ITEMS.filter((i) => !trialChecklist[i.id]).map((i) => i.label) },
+                      { section: 'Delivery confirmation', items: confirmed ? [] : ['Confirm the prosthesis delivery statement'] },
+                      { section: 'Radiographs', items: [
+                        ...(opgMissing ? ['Post-delivery OPG'] : []),
+                        ...(iopaMissing > 0 ? [`IOPA for implant${iopaMissing > 1 ? 's' : ''}: ${iopaImplantPositions.filter((pos) => !iopaUploads[pos]).join(', ')}`] : []),
+                      ] },
+                      { section: 'Prosthesis photos', items: [
+                        ...(photosMissing > 0 ? [`${photosMissing} more photo${photosMissing > 1 ? 's' : ''} (at least 2)`] : []),
+                        ...(photoLabelMissing ? ['A label on every photo'] : []),
+                      ] },
+                    ]}
+                  />
                   <TouchableOpacity accessibilityRole="button"
                     style={[s.submitBtn, loading && { opacity: 0.6 }, !canSubmit && { backgroundColor: '#B0BEC5' }]}
                     onPress={handleSubmit}

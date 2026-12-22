@@ -72,6 +72,7 @@ import {
   getEffectiveWorkflow,
 } from "../../../constants/prosthesisWorkflows";
 import { notify } from '../../../utils/toast';
+import MissingItemsPanel from "../../../components/MissingItemsPanel";
 
 export default function Phase4Step1Screen() {
   const { id } = useLocalSearchParams();
@@ -2545,6 +2546,12 @@ export default function Phase4Step1Screen() {
                   user?.id === procedure?.created_by_id;
                 return (
                   <>
+                    {/* UI/UX plan item 9: this form checks one thing at a time,
+                        so show the next thing to complete. */}
+                    <MissingItemsPanel
+                      nextOnly
+                      groups={[{ section: "Phase 4 Step 1", items: validationError ? [validationError.replace(/^Please /, "").replace(/^./, (c) => c.toUpperCase())] : [] }]}
+                    />
                     <TouchableOpacity accessibilityRole="button"
                       style={[
                         s.submitBtn,

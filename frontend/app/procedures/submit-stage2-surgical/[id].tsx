@@ -37,6 +37,7 @@ import TorqueSection, { type TorqueHandle } from "../../../components/torque/Tor
 import { composePhase1Plan } from "../../../utils/prostheticPlan";
 import { notify } from '../../../utils/toast';
 import ToastHost from '../../../components/ToastHost';
+import MissingItemsPanel from "../../../components/MissingItemsPanel";
 // iter-Jun-2026 (v13, Chunk D, Ask 1): PhaseTabbedAutoFetch removed from Phase 3.
 
 const CHECKLIST_ITEMS = CHECKLIST_DATA.second_stage.items;
@@ -425,6 +426,51 @@ export default function Stage2SurgicalSubmissionScreen() {
     }
   };
 
+  // iter-262 holistic pre-flight, as a function so the "Before you can
+  // submit" panel (UI/UX plan item 9) and Submit use the same checks.
+  const getPhase3Missing = () => {
+      const missing: string[] = [];
+      const unanswered = CHECKLIST_ITEMS_FILTERED.filter(
+        (i) => i.id !== "isq_checked" && checklistState[i.id] === undefined,
+      );
+      if (unanswered.length > 0)
+        missing.push(
+          `Checklist (${unanswered.length} item${unanswered.length > 1 ? "s" : ""} unanswered)`,
+        );
+      const missingIopaCount = iopaFiles.filter((f) => f === null).length;
+      if (missingIopaCount > 0)
+        missing.push(`IOPA Radiographs (${missingIopaCount} pending)`);
+      // iter-357: per-implant Phase 3 healing abutment configuration (Q3-a).
+      // Every implant must have a completed selection.
+      // iter-Jun-2026 (v13, Chunk D, Ask 5): Skip validation for implants that
+      // received Immediate Loading in Phase 2 — those implants have no healing
+      // abutment concept in Phase 3.
+      const haMissingIdxs: number[] = [];
+      const haOverWordsIdxs: number[] = [];
+      haConfig.forEach((cfg, i) => {
+        if (cfg.phase2_component === 'Immediate Loading Done') return;
+        if (!cfg.mode) haMissingIdxs.push(i);
+        else if (cfg.mode === "standard" && !cfg.cuff_height_mm.trim())
+          haMissingIdxs.push(i);
+        else if (cfg.mode === "customised") {
+          if (!cfg.customised_details.trim()) haMissingIdxs.push(i);
+          else if (countWords(cfg.customised_details) > WORDS_MAX)
+            haOverWordsIdxs.push(i);
+        }
+      });
+      if (haMissingIdxs.length > 0) {
+        missing.push(
+          `Healing Abutment Configuration (${haMissingIdxs.length} implant${haMissingIdxs.length > 1 ? "s" : ""} incomplete)`,
+        );
+      }
+      if (haOverWordsIdxs.length > 0) {
+        missing.push(
+          `Customised description exceeds ${WORDS_MAX} words on ${haOverWordsIdxs.length} implant${haOverWordsIdxs.length > 1 ? "s" : ""}`,
+        );
+      }
+    return { missing, unanswered, haMissingIdxs, haOverWordsIdxs };
+  };
+
   const handleSubmit = async () => {
     // UI/UX plan item 4: never lose a submission to a dropped connection.
     if (!(await isOnlineNow())) {
@@ -433,45 +479,7 @@ export default function Stage2SurgicalSubmissionScreen() {
       return;
     }
     // iter-262: holistic pre-flight — list all missing sections at once.
-    const missing: string[] = [];
-    const unanswered = CHECKLIST_ITEMS_FILTERED.filter(
-      (i) => i.id !== "isq_checked" && checklistState[i.id] === undefined,
-    );
-    if (unanswered.length > 0)
-      missing.push(
-        `Checklist (${unanswered.length} item${unanswered.length > 1 ? "s" : ""} unanswered)`,
-      );
-    const missingIopaCount = iopaFiles.filter((f) => f === null).length;
-    if (missingIopaCount > 0)
-      missing.push(`IOPA Radiographs (${missingIopaCount} pending)`);
-    // iter-357: per-implant Phase 3 healing abutment configuration (Q3-a).
-    // Every implant must have a completed selection.
-    // iter-Jun-2026 (v13, Chunk D, Ask 5): Skip validation for implants that
-    // received Immediate Loading in Phase 2 — those implants have no healing
-    // abutment concept in Phase 3.
-    const haMissingIdxs: number[] = [];
-    const haOverWordsIdxs: number[] = [];
-    haConfig.forEach((cfg, i) => {
-      if (cfg.phase2_component === 'Immediate Loading Done') return;
-      if (!cfg.mode) haMissingIdxs.push(i);
-      else if (cfg.mode === "standard" && !cfg.cuff_height_mm.trim())
-        haMissingIdxs.push(i);
-      else if (cfg.mode === "customised") {
-        if (!cfg.customised_details.trim()) haMissingIdxs.push(i);
-        else if (countWords(cfg.customised_details) > WORDS_MAX)
-          haOverWordsIdxs.push(i);
-      }
-    });
-    if (haMissingIdxs.length > 0) {
-      missing.push(
-        `Healing Abutment Configuration (${haMissingIdxs.length} implant${haMissingIdxs.length > 1 ? "s" : ""} incomplete)`,
-      );
-    }
-    if (haOverWordsIdxs.length > 0) {
-      missing.push(
-        `Customised description exceeds ${WORDS_MAX} words on ${haOverWordsIdxs.length} implant${haOverWordsIdxs.length > 1 ? "s" : ""}`,
-      );
-    }
+    const { missing, unanswered, haMissingIdxs, haOverWordsIdxs } = getPhase3Missing();
     if (missing.length > 1) {
       Alert.alert(
         "Incomplete sections",
@@ -1614,8 +1622,20 @@ export default function Stage2SurgicalSubmissionScreen() {
                   user?.role === "implant_incharge" &&
                   createdByRole === "implant_incharge" &&
                   user?.id === createdById;
+                const p3 = getPhase3Missing();
                 return (
                   <>
+                    {/* UI/UX plan item 9: what is still missing, by section */}
+                    <MissingItemsPanel
+                      groups={[
+                        { section: "Checklist", items: p3.unanswered.map((i) => i.label) },
+                        { section: "IOPA radiographs", items: pendingIopa > 0 ? [`${pendingIopa} radiograph${pendingIopa > 1 ? "s" : ""} still to upload`] : [] },
+                        { section: "Healing abutment", items: [
+                          ...p3.haMissingIdxs.map((i: number) => `Implant ${i + 1}: configuration not complete`),
+                          ...p3.haOverWordsIdxs.map((i: number) => `Implant ${i + 1}: description over ${WORDS_MAX} words`),
+                        ] },
+                      ]}
+                    />
                     <TouchableOpacity accessibilityRole="button"
                       style={[
                         s.submitBtn,

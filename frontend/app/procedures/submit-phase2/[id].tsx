@@ -60,6 +60,7 @@ import {
 } from '../../../constants/prosthesisWorkflows';
 import { notify } from '../../../utils/toast';
 import ToastHost from '../../../components/ToastHost';
+import MissingItemsPanel from '../../../components/MissingItemsPanel';
 
 export default function Phase2SubmissionScreen() {
   const { id } = useLocalSearchParams();
@@ -2351,6 +2352,14 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                     onChange={setPhase2ActualDoneDate}
                     testID="phase2-actual-done-date"
                     helperText="When did the surgery actually happen? Defaults to today; back-date up to 30 days if it slipped from the planned date."
+                  />
+                  {/* UI/UX plan item 9: what is still missing, by section */}
+                  <MissingItemsPanel
+                    groups={[0, 1, 2, 3].map((i) => ({
+                      section: PHASE2_STEP_LABELS[i],
+                      items: stepMissing[i] || [],
+                      onGo: i === 0 || isPreopUnlocked ? () => jumpToStep(i) : undefined,
+                    }))}
                   />
                   <TouchableOpacity accessibilityRole="button"
                     style={[s.submitBtn, loading && { opacity: 0.6 }, !canSubmit && { backgroundColor: '#B0BEC5' }]}
