@@ -32783,6 +32783,7 @@ async def admin_cases_missing_timeline(current_user: dict = Depends(get_current_
                 "pending_final_delivery", "completed",
             ]},
             "archived": {"$ne": True},
+            **await _org_scope_match(current_user),
         },
         {
             "patient_name": 1, "registration_number": 1, "status": 1, "student_name": 1,
@@ -32821,6 +32822,7 @@ async def admin_backfill_timeline(
     procedure = await db.procedures.find_one({"_id": proc_oid})
     if not procedure:
         raise HTTPException(status_code=404, detail="Procedure not found")
+    await _assert_procedure_org_access(procedure, current_user)
 
     from datetime import date as _d
     incoming = {
