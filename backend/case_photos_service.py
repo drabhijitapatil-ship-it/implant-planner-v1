@@ -84,10 +84,14 @@ class PhotoService:
         await self.db.user_tab_prefs.create_index([("user_id", 1), ("tab_key", 1)], unique=True)
 
     # ── access ──
+    assert_case_access = None  # set by server.py: the organisation check for one case
+
     async def load_proc(self, procedure_id: str, user: dict) -> Dict[str, Any]:
         proc = await self.db.procedures.find_one({"_id": oid(procedure_id)})
         if not proc:
             raise HTTPException(status_code=404, detail="Procedure not found")
+        if self.assert_case_access:
+            await self.assert_case_access(proc, user)
         role, uid = user.get("role"), user.get("_id")
         if role == "student" and not (proc.get("student_id") == uid or uid in (proc.get("previous_students") or [])
                                       or proc.get("assistant_id") == uid or proc.get("created_by_id") == uid):

@@ -453,6 +453,73 @@ async def _assert_procedure_org_access(proc: dict, current_user: dict) -> None:
     raise HTTPException(status_code=403, detail="Cannot access procedures outside your organization")
 
 
+def _case_actor(user: dict) -> dict:
+    """The user as the case checks expect it. File links resolve the user from a
+    token in the URL, which gives the raw database record: no normalised role
+    and no is_super_admin."""
+    raw = user.get("_original_role") or user.get("role") or ""
+    if user.get("is_super_admin") or raw == "super_admin":
+        return {**user, "_id": str(user["_id"]), "role": "administrator", "is_super_admin": True}
+    return {**user, "_id": str(user["_id"]), "role": normalize_role(raw), "is_super_admin": False}
+
+
+async def _own_org_case_match(user: dict) -> Dict[str, Any]:
+    """Mongo match for every case of the user's organisation, all departments
+    (a patient is a patient of the whole college). Cases from before org_id was
+    stored are matched through their student, supervisor or creator. A user with
+    no organisation matches only cases they are named on."""
+    if user.get("is_super_admin"):
+        return {}
+    uid, org_id = user["_id"], user.get("org_id")
+    if not org_id:
+        return {"$or": [{k: uid} for k in ("student_id", "supervisor_id", "created_by_id")]}
+    members = await _org_member_ids(org_id)
+    return {"$or": [{"org_id": org_id}, {"org_id": None, "$or": [
+        {k: {"$in": members}} for k in ("student_id", "supervisor_id", "created_by_id")]}]}
+
+
+async def _case_list_match(user: dict) -> Dict[str, Any]:
+    """Match for case lists and analytics: the usual organisation and department
+    scope for org-wide roles; for students and supervisors (whose own filters
+    are narrower, but partly by name) just the organisation."""
+    if user.get("role") in ORG_WIDE_ROLES:
+        return await _org_scope_match(user)
+    return await _own_org_case_match(user)
+
+
+async def _assert_case_access(proc: dict, user: dict) -> None:
+    """The organisation boundary for one case, for every role. It does not
+    replace an endpoint's own rules on who may do what within the organisation."""
+    user = _case_actor(user)
+    if user["is_super_admin"]:
+        return
+    if user["role"] in ORG_WIDE_ROLES:
+        await _assert_procedure_org_access(proc, user)
+        return
+    uid, tr = user["_id"], proc.get("transfer_request") or {}
+    if uid in (proc.get("student_id"), proc.get("supervisor_id"), proc.get("created_by_id"),
+               proc.get("implant_incharge_id"), proc.get("assistant_id"), tr.get("to_student_id")):
+        return
+    if uid in (proc.get("previous_students") or []):
+        return
+    if await db.procedures.find_one({"$and": [{"_id": proc["_id"]}, await _own_org_case_match(user)]}, {"_id": 1}):
+        return
+    raise HTTPException(status_code=403, detail="Cannot access procedures outside your organization")
+
+
+_CASE_ACCESS_FIELDS = {k: 1 for k in ("org_id", "student_id", "supervisor_id", "created_by_id", "implant_incharge_id",
+                                      "assistant_id", "previous_students", "transfer_request")}
+
+
+async def _assert_case_id_access(procedure_id: Any, user: dict) -> None:
+    """Same check by id. An unknown id passes, so the endpoint answers 404 as before."""
+    if not procedure_id or not ObjectId.is_valid(str(procedure_id)):
+        return
+    proc = await db.procedures.find_one({"_id": ObjectId(str(procedure_id))}, _CASE_ACCESS_FIELDS)
+    if proc:
+        await _assert_case_access(proc, user)
+
+
 async def _get_procedure_org_name(procedure: dict) -> Optional[str]:
     """Reverse lookup: procedures don't store org_id, so derive the owning
     organization's name via whichever linked user (student/supervisor/creator)
@@ -540,7 +607,18 @@ async def _touch_last_active(user: dict) -> None:
         logging.debug("last_active_at update skipped: %s", exc)
 
 
-async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+async def get_current_user(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """The signed-in user. Any id in the address that belongs to a case is also
+    checked here against the user's organisation, whatever the endpoint calls
+    the parameter, so a new case endpoint is covered without having to remember
+    it. An id sent in a body or query is not: call _assert_case_id_access."""
+    user = await _authenticate(credentials)
+    for value in request.path_params.values():
+        await _assert_case_id_access(value, user)
+    return user
+
+
+async def _authenticate(credentials: HTTPAuthorizationCredentials) -> dict:
     try:
         token = credentials.credentials
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
@@ -7663,6 +7741,7 @@ async def create_procedure_with_existing_implants(
         existing = await db.procedures.find_one({"_id": obj_pid})
         if not existing:
             raise HTTPException(status_code=404, detail="Draft procedure not found.")
+        await _assert_case_access(existing, current_user)
         if existing.get("created_by_id") and existing.get("created_by_id") != current_user["_id"] and current_user["role"] not in ("supervisor", "implant_incharge", "administrator"):
             raise HTTPException(status_code=403, detail="You don't have permission to update this draft.")
         # Preserve immutable identity fields from the original record.
@@ -8186,7 +8265,7 @@ async def get_booked_slots(date: str, procedure_id: Optional[str] = None, curren
             case = None
         if not case:
             raise HTTPException(status_code=404, detail="Procedure not found")
-        await _assert_procedure_org_access(case, current_user)
+        await _assert_case_id_access(procedure_id, current_user)
         cfg_org, cfg_dept = case.get("org_id"), case.get("department_id")
         query.update({"org_id": cfg_org, "department_id": cfg_dept, "_id": {"$ne": case["_id"]}})
     else:
@@ -8496,7 +8575,7 @@ _PATIENT_LOOKUP_PROJ = {
     "created_at": 1, "augmentation_required": 1, "linked_parent_case_id": 1,
     "current_phase": 1,
     "student_id": 1, "previous_students": 1, "transfer_request": 1,
-    "supervisor_id": 1, "created_by_id": 1, "implant_incharge_id": 1,
+    "supervisor_id": 1, "created_by_id": 1, "implant_incharge_id": 1, "org_id": 1,
 }
 
 
@@ -8554,6 +8633,7 @@ async def patient_lookup(registration_number: str, current_user: dict = Depends(
         "registration_number": {"$regex": f"^{re.escape(reg)}$", "$options": "i"},
         "archived": {"$ne": True},
         "status": {"$ne": "draft"},
+        **await _own_org_case_match(current_user),
     }
     docs = await db.procedures.find(query, _PATIENT_LOOKUP_PROJ).sort("created_at", 1).to_list(50)
     if not docs:
@@ -8602,6 +8682,7 @@ async def patient_name_lookup(patient_name: str, current_user: dict = Depends(ge
         "patient_name": {"$regex": f"^{re.escape(name)}$", "$options": "i"},
         "archived": {"$ne": True},
         "status": {"$ne": "draft"},
+        **await _own_org_case_match(current_user),
     }
     docs = await db.procedures.find(query, _PATIENT_LOOKUP_PROJ).sort("created_at", 1).to_list(100)
     if not docs:
@@ -8645,6 +8726,9 @@ async def get_patient_history(procedure_id: str, current_user: dict = Depends(ge
         "registration_number": {"$regex": f"^{re.escape(reg)}$", "$options": "i"},
         "archived": {"$ne": True},
         "$or": [{"status": {"$ne": "draft"}}, {"_id": proc["_id"]}],
+        # Another organisation's patient can have the same registration number.
+        "$and": [{"$or": [{"_id": proc["_id"]}, await _own_org_case_match(
+            {**current_user, "is_super_admin": False, "org_id": proc.get("org_id") or current_user.get("org_id")})]}],
     }
     docs = await db.procedures.find(query, _PATIENT_LOOKUP_PROJ).sort("created_at", 1).to_list(50)
     cases = []
@@ -13627,6 +13711,8 @@ async def serve_upload(
         {"phase3_data.iopa_files.filename": filename},
     ]})
     if procedure:
+        await _assert_case_access(procedure, user)
+        user = _case_actor(user)
         allowed = False
         if user["role"] in ["administrator", "implant_incharge"]:
             allowed = True
@@ -15758,7 +15844,7 @@ async def ai_explain_recommendation(request: Request, current_user: dict = Depen
     _ai_track_proc(proc)
     if not proc:
         raise HTTPException(status_code=404, detail="Procedure not found")
-    await _assert_procedure_org_access(proc, current_user)
+    await _assert_case_id_access(procedure_id, current_user)
     
     plans = proc.get("implant_plans") or []
     plan = plans[implant_index] if implant_index < len(plans) else (plans[0] if plans else {})
@@ -17018,7 +17104,8 @@ async def ai_assistant(request: Request, current_user: dict = Depends(get_curren
         case_filter["supervisor_id"] = str(user_id)
     elif role == "implant_incharge":
         case_filter["implant_incharge_id"] = str(user_id)
-    # admin / nurse: no scope filter — they see everything (limited by .limit below)
+    else:  # admin / nurse: the cases of their organisation
+        case_filter.update(await _org_scope_match(current_user))
 
     procs = await db.procedures.find(
         case_filter,
@@ -17222,6 +17309,7 @@ async def ai_ask_implanr(request: Request, current_user: dict = Depends(get_curr
     if not question:
         raise HTTPException(status_code=400, detail="question is required")
     procedure_id = body.get("procedure_id")
+    await _assert_case_id_access(procedure_id, current_user)
     system_key = (body.get("system_key") or "").strip()
 
     case_system = None
@@ -17418,6 +17506,7 @@ async def ai_case_summary(request: Request, current_user: dict = Depends(get_cur
         raise HTTPException(status_code=403, detail="AI features not available for this role")
     body = await request.json()
     procedure_id = body.get("procedure_id")
+    await _assert_case_id_access(procedure_id, current_user)
 
     proc = await db.procedures.find_one({"_id": ObjectId(procedure_id)}, {"_id": 0})
     _ai_track_proc(proc)
@@ -17579,6 +17668,7 @@ async def ai_surgical_notes(request: Request, current_user: dict = Depends(get_c
         raise HTTPException(status_code=403, detail="AI features not available for this role")
     body = await request.json()
     procedure_id = body.get("procedure_id")
+    await _assert_case_id_access(procedure_id, current_user)
     
     proc = await db.procedures.find_one({"_id": ObjectId(procedure_id)}, {"_id": 0})
     _ai_track_proc(proc)
@@ -17882,6 +17972,7 @@ async def ai_chat(body: AIChatMessage, current_user: dict = Depends(get_current_
     """Implanr AI chat — context-aware clinical assistant."""
     if current_user.get("role") in _AI_BLOCKED_ROLES:
         raise HTTPException(status_code=403, detail="AI features not available for this role")
+    await _assert_case_id_access(body.procedure_id, current_user)
     proc = await db.procedures.find_one({"_id": ObjectId(body.procedure_id)}, {"_id": 0})
     _ai_track_proc(proc)
     if not proc:
@@ -22608,6 +22699,7 @@ async def get_augmentation_analytics(
         date_clause["$lte"] = to_date
     if date_clause:
         match["procedure_date"] = date_clause
+    match["$and"] = [await _case_list_match(current_user)]
     procs = await db.procedures.find(match, {
         "augmentations": 1, "augmentation_outcome": 1, "phase2_data.augmentation": 1,
         "phase2_data.augmentation_by_site": 1,
@@ -22835,6 +22927,7 @@ async def get_impression_analytics(
         date_clause["$lte"] = to_date
     if date_clause:
         match["procedure_date"] = date_clause
+    match["$and"] = [await _case_list_match(current_user)]
     procs = await db.procedures.find(match, {
         "phase4_step1_data": 1, "stage2_prosthetic_submitted_at": 1, "procedure_date": 1,
         "implant_procedure_type": 1, "student_name": 1,
@@ -23220,6 +23313,7 @@ async def get_followup_metrics(
         match["$or"] = [{"student_id": uid}, {"student_name": uname}]
     elif role == "supervisor":
         match["$or"] = [{"supervisor_id": uid}, {"supervisor_name": uname}]
+    match["$and"] = [await _case_list_match(current_user)]
     procs = await db.procedures.find(match, {
         "followups": 1, "baseline_probing_depths": 1, "phase4_step2_done_date": 1,
         "completed_at": 1, "patient_name": 1, "student_name": 1,
@@ -23403,6 +23497,7 @@ async def get_protocol_adherence(
         match["$or"] = [{"student_id": uid}, {"student_name": uname}]
     elif role == "supervisor":
         match["$or"] = [{"supervisor_id": uid}, {"supervisor_name": uname}]
+    match["$and"] = [await _case_list_match(current_user)]
     procs = await db.procedures.find(match, {
         "patient_name": 1, "student_name": 1, "procedure_surgery_type": 1,
         "guided_surgery_type": 1, "static_guide_type": 1, "sleeve_type": 1,
@@ -23636,6 +23731,8 @@ async def get_assistant_logbook(
 
     student = await db.users.find_one({"_id": ObjectId(target)}, {"name": 1}) if ObjectId.is_valid(target) else None
     query = {"assistant_id": target, "status": {"$ne": "draft"}, "archived": {"$ne": True}}
+    if target != uid:
+        query.update(await _case_list_match(current_user))
     proj = {
         "patient_name": 1, "registration_number": 1, "procedure_date": 1, "procedure_time": 1,
         "implant_procedure_type": 1, "student_name": 1, "created_by_name": 1, "supervisor_name": 1,
@@ -27549,6 +27646,7 @@ async def export_drilling_pdf(
     # Enrich from the procedure doc (care team, autoclave stamp, CBCT token for QR).
     proc_doc = None
     if procedure_id:
+        await _assert_case_id_access(procedure_id, current_user)
         try:
             proc_doc = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
         except Exception:
@@ -28181,6 +28279,7 @@ async def forum_share_case(payload: ForumShareRequest, request: Request, current
     proc = await db.procedures.find_one({"_id": ObjectId(payload.procedure_id)} if ObjectId.is_valid(payload.procedure_id) else {"id": payload.procedure_id})
     if not proc:
         raise HTTPException(status_code=404, detail="Case not found.")
+    await _assert_case_access(proc, current_user)
     if not _forum_can_share(current_user, proc):
         raise HTTPException(status_code=403, detail="You cannot share this case.")
     # Idempotent: return existing open thread if any
@@ -30478,6 +30577,7 @@ async def _load_analytics_procedures(
             match["$and"] = [
                 {"$or": [{"supervisor_id": uid}, {"supervisor_name": uname}]},
             ]
+        match.setdefault("$and", []).append(await _case_list_match(scope_user))
     return await db.procedures.find(match, {
         "implants": 1, "existing_implants": 1, "implant_plans": 1, "torque_values": 1, "phase2_data": 1,
         "phase2_survival_review": 1,
@@ -30969,6 +31069,9 @@ async def _load_procedure_overview_docs(
         elif role in ("implant_incharge", "administrator") and student_id_filter:
             match["student_id"] = student_id_filter
 
+    if scope_user:  # cohort figures compare within the organisation, never across
+        match["$and"] = [await (_own_org_case_match if include_all_for_cohort else _case_list_match)(scope_user)]
+
     projection = {
         "_id": 1, "status": 1,
         "implant_procedure_type": 1, "original_procedure_type": 1, "site_plan": 1,
@@ -31149,7 +31252,7 @@ async def get_procedure_overview_analytics(
     # Cohort medians — students only, anonymised
     if role == "student":
         cohort_procs = await _load_procedure_overview_docs(
-            from_date, to_date, scope_user=None,
+            from_date, to_date, scope_user=current_user,
             student_id_filter=None, include_all_for_cohort=True,
         )
         # Compute per-student success rate + median lifecycle across the
@@ -31319,6 +31422,9 @@ async def _load_advanced_analytics_docs(
             match["$or"] = [{"student_id": uid}, {"student_name": uname}]
         elif role == "supervisor":
             match["$or"] = [{"supervisor_id": uid}, {"supervisor_name": uname}]
+
+    if scope_user:  # cohort figures compare within the organisation, never across
+        match["$and"] = [await (_own_org_case_match if include_all_for_cohort else _case_list_match)(scope_user)]
 
     projection = {
         "_id": 1, "status": 1,
@@ -31752,7 +31858,7 @@ async def get_learning_curve(
         raise HTTPException(status_code=400, detail="student_id required for this role")
 
     procs = await db.procedures.find(
-        {"archived": {"$ne": True}, "student_id": target_id},
+        {"archived": {"$ne": True}, "student_id": target_id, **await _case_list_match(current_user)},
         {"status": 1, "procedure_date": 1, "implant_procedure_type": 1,
          "original_procedure_type": 1, "phase2_actual_done_date": 1,
          "completed_at": 1, "treatment_ended_at": 1, "updated_at": 1,
@@ -31987,7 +32093,7 @@ async def post_predictive_risk(
     # Use institution-wide history for the base rate (best data volume), but
     # never leak individual case identifiers — only aggregate counts.
     procs = await _load_advanced_analytics_docs(None, None,
-                                                scope_user=None,
+                                                scope_user=current_user,
                                                 include_all_for_cohort=True)
     total = 0; failed = 0; matched_bone = 0; matched_bone_failed = 0
     matched_region = 0; matched_region_failed = 0
@@ -32925,6 +33031,7 @@ async def _decode_query_token(token: str):
 setup_lab_files(
     app, api_router, db,
     get_current_user=get_current_user, get_current_user_optional=get_current_user_optional,
+    assert_case_access=_assert_case_access,
     log_access=log_access, secret_key=SECRET_KEY, uploads_dir=UPLOADS_DIR, decode_query_token=_decode_query_token,
 )
 
@@ -32947,7 +33054,8 @@ async def _research_user_from_token(token: str):
         return None
 
 
-_research_router = _research_routes.build_router(db, get_current_user, _research_user_from_token)
+_research_router = _research_routes.build_router(db, get_current_user, _research_user_from_token,
+                                                 org_scope=_org_scope_match, own_org=_own_org_case_match)
 api_router.include_router(_research_router)
 
 # Systematic Review & Meta-analysis (Research Module) — sr_*.py, mounted under
@@ -32976,6 +33084,7 @@ api_router.include_router(_iic_router)
 import case_photos as _case_photos
 import case_album as _case_album
 _photo_router, _photo_svc = _case_photos.build_router(db, get_current_user, _research_user_from_token, log_access, UPLOADS_DIR)
+_photo_svc.assert_case_access = _assert_case_access  # photo, album and presentation links that carry a token
 api_router.include_router(_photo_router)
 
 

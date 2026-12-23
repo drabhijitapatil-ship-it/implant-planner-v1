@@ -246,7 +246,7 @@ def _public_base(request: Request) -> str:
 
 
 # ── Setup ───────────────────────────────────────────────────────────────────
-def setup_lab_files(app, api_router, db, *, get_current_user, get_current_user_optional, log_access, secret_key: str,
+def setup_lab_files(app, api_router, db, *, get_current_user, get_current_user_optional, assert_case_access, log_access, secret_key: str,
                     uploads_dir: Path, decode_query_token):
     tmp_root = uploads_dir / "scan_tmp"
     tmp_root.mkdir(parents=True, exist_ok=True)
@@ -447,6 +447,7 @@ def setup_lab_files(app, api_router, db, *, get_current_user, get_current_user_o
         if not user:
             raise HTTPException(status_code=401, detail="Not authenticated")
         proc = await _load(procedure_id)
+        await assert_case_access(proc, user)
         if not _can_view(proc, user):
             raise HTTPException(status_code=403, detail="Access denied")
         f = next((x for x in _files(proc) if x["file_id"] == file_id), None)

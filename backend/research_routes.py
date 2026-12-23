@@ -41,7 +41,7 @@ def _pub(doc: dict) -> dict:
     return doc
 
 
-def build_router(db, get_current_user, user_from_token=None):
+def build_router(db, get_current_user, user_from_token=None, *, org_scope, own_org):
     router = APIRouter(prefix="/research", tags=["research"])
 
     # ------------------------------------------------------------ helpers
@@ -94,10 +94,10 @@ def build_router(db, get_current_user, user_from_token=None):
             raise HTTPException(status_code=403, detail="You contribute cases to this study but are not a team member — only your own cases are accessible.")
         return st
 
-    def _case_scope(user: dict) -> dict:
+    async def _case_scope(user: dict) -> dict:
         role = user.get("role")
         if role in FACULTY_ADMIN:
-            return {}
+            return await org_scope(user)
         if role == "student":
             return {"$or": [{"student_id": user["_id"]}, {"previous_students": user["_id"]}, {"assistant_id": user["_id"]}]}
         if role == "supervisor":
@@ -545,10 +545,10 @@ def build_router(db, get_current_user, user_from_token=None):
     # ------------------------------------------------------------ screening / feasibility
     async def _candidates(st: dict, user: dict, limit: int, skip: int, search: str) -> dict:
         department = st.get("recruitment_scope") == "department" and st.get("status") in ("active", "recruitment_closed", "draft")
-        scope = _case_scope(user)
+        scope = await _case_scope(user)
         q: dict = {"archived": {"$ne": True}, "status": {"$ne": "draft"}}
-        if not department:
-            q.update(scope)
+        # "Department-wide" recruitment never reaches past the user's own organisation.
+        q.update(await own_org(user) if department else scope)
         if search:
             rx = {"$regex": search, "$options": "i"}
             # patient names only match on cases the user can open; otherwise match the treating clinician
@@ -656,7 +656,7 @@ def build_router(db, get_current_user, user_from_token=None):
         if st.get("status") != "active":
             raise HTTPException(status_code=400, detail="Study must be active to enrol cases.")
         pid, tooth = str(body.get("procedure_id") or ""), str(body.get("tooth_number") or "")
-        proc = await db.procedures.find_one({"_id": _oid(pid), **_case_scope(user)})
+        proc = await db.procedures.find_one({"_id": _oid(pid), **await _case_scope(user)})
         if st.get("recruitment_scope") == "department":
             full = proc or await db.procedures.find_one({"_id": _oid(pid)})
             if full and not _treats_case(full, user):
@@ -801,7 +801,7 @@ def build_router(db, get_current_user, user_from_token=None):
         _deny_nurse(user)
         st = await _get_study(study_id, user)
         _require(st, user, DATA_ROLES, "Not allowed to recruit cases for this study.")
-        proc = await db.procedures.find_one({"_id": _oid(str(body.get("procedure_id") or "")), "archived": {"$ne": True}})
+        proc = await db.procedures.find_one({"_id": _oid(str(body.get("procedure_id") or "")), "archived": {"$ne": True}, **await own_org(user)})
         if not proc:
             raise HTTPException(status_code=404, detail="Case not found")
         return await _create_request(st, proc, str(body.get("tooth_number") or ""), user, "request", body)
@@ -810,7 +810,7 @@ def build_router(db, get_current_user, user_from_token=None):
     async def offer_case(body: dict, user: dict = Depends(get_current_user)):
         """Treating clinician → study team: offer one of my cases to a department-wide study."""
         _deny_nurse(user)
-        proc = await db.procedures.find_one({"_id": _oid(str(body.get("procedure_id") or "")), **_case_scope(user)})
+        proc = await db.procedures.find_one({"_id": _oid(str(body.get("procedure_id") or "")), **await _case_scope(user)})
         if not proc or not _treats_case(proc, user):
             raise HTTPException(status_code=404, detail="Case not found or not treated by you.")
         st = await db.research_studies.find_one({"_id": _oid(str(body.get("study_id") or ""))})
@@ -834,7 +834,7 @@ def build_router(db, get_current_user, user_from_token=None):
         outgoing = [_pub_req(r) async for r in db.research_inclusion_requests.find({"requested_by_id": user["_id"]}).sort("created_at", -1).limit(50)]
         # treating clinicians may see the patient; the study team sees the site only until accepted
         for r in incoming + outgoing:
-            proc = await db.procedures.find_one({"_id": _oid(r["procedure_id"]), **_case_scope(user)}, {"patient_name": 1, "age": 1, "sex": 1})
+            proc = await db.procedures.find_one({"_id": _oid(r["procedure_id"]), **await _case_scope(user)}, {"patient_name": 1, "age": 1, "sex": 1})
             r["patient_name"] = (proc or {}).get("patient_name")
             r["case_accessible"] = bool(proc)
         return {"incoming": incoming, "outgoing": outgoing}
@@ -849,7 +849,7 @@ def build_router(db, get_current_user, user_from_token=None):
         if user["_id"] not in r["responders"] and r["requested_by_id"] != user["_id"] and not (_member_roles(st, user) - {"observer"}):
             raise HTTPException(status_code=403, detail="Not your request")
         out = _pub_req(r)
-        proc = await db.procedures.find_one({"_id": _oid(r["procedure_id"]), **_case_scope(user)}, {"patient_name": 1, "age": 1, "sex": 1})
+        proc = await db.procedures.find_one({"_id": _oid(r["procedure_id"]), **await _case_scope(user)}, {"patient_name": 1, "age": 1, "sex": 1})
         out["patient_name"] = (proc or {}).get("patient_name"); out["case_accessible"] = bool(proc)
         out["study"] = {"id": str(st["_id"]), "code": st["code"], "title": st["title"], "pi_name": st.get("pi_name"), "research_question": st.get("research_question"),
                         "consent_form_version": st.get("consent_form_version"), "iec_ref": st.get("iec_ref"),
@@ -989,8 +989,8 @@ def build_router(db, get_current_user, user_from_token=None):
                 merged_forms.append({**g, "values": vals})
             cur = next(g for g in merged_forms if g["timepoint_key"] == f["timepoint_key"])
             f["derived"] = R.compute_derived(st, merged_forms, cur, pv)
-        e["patient_name"] = proc.get("patient_name") if proc and (user["role"] in FACULTY_ADMIN or await db.procedures.count_documents({"_id": proc["_id"], **_case_scope(user)})) else None
-        e["case_accessible"] = bool(proc) and (user["role"] in FACULTY_ADMIN or bool(await db.procedures.count_documents({"_id": proc["_id"], **_case_scope(user)})))
+        e["patient_name"] = proc.get("patient_name") if proc and await db.procedures.count_documents({"_id": proc["_id"], **await _case_scope(user)}) else None
+        e["case_accessible"] = bool(proc) and bool(await db.procedures.count_documents({"_id": proc["_id"], **await _case_scope(user)}))
         e["implant"] = {k: (implant or {}).get(k) for k in ("brand", "system", "diameter", "length", "insertion_torque_ncm", "placement_date")}
         return _pub(e)
 
@@ -1004,7 +1004,7 @@ def build_router(db, get_current_user, user_from_token=None):
         if _member_roles(st, user) == {"case_collaborator"}:
             eq["collaborators.user_id"] = user["_id"]
         pids = [e["procedure_id"] async for e in db.research_enrolments.find(eq, {"procedure_id": 1})]
-        accessible = {str(p["_id"]): p async for p in db.procedures.find({"_id": {"$in": [_oid(x) for x in set(pids)]}, **_case_scope(user)}, {"patient_name": 1, "implant_procedure_type": 1, "status": 1})}
+        accessible = {str(p["_id"]): p async for p in db.procedures.find({"_id": {"$in": [_oid(x) for x in set(pids)]}, **await _case_scope(user)}, {"patient_name": 1, "implant_procedure_type": 1, "status": 1})}
         async for e in db.research_enrolments.find(eq).sort("enrolled_at", 1):
             p = accessible.get(e["procedure_id"])
             forms = [{"timepoint_key": f["timepoint_key"], "label": f.get("label"), "due_date": f.get("due_date"),
@@ -1189,7 +1189,7 @@ def build_router(db, get_current_user, user_from_token=None):
     @router.get("/case/{procedure_id}")
     async def case_card(procedure_id: str, user: dict = Depends(get_current_user)):
         _deny_nurse(user)
-        proc = await db.procedures.find_one({"_id": _oid(procedure_id), **_case_scope(user)})
+        proc = await db.procedures.find_one({"_id": _oid(procedure_id), **await _case_scope(user)})
         if not proc:
             raise HTTPException(status_code=404, detail="Case not found")
         q = {"$or": [{"pi_user_id": user["_id"]}, {"members.user_id": user["_id"]}]}  # tasks only for real team members
