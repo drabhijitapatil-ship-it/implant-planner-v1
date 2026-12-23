@@ -70,8 +70,16 @@ def _login(u):
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
+@pytest.fixture
+def remove_test_cases():
+    """The cases book real slots, so leaving them behind makes later runs clash."""
+    yield
+    from pymongo import MongoClient
+    MongoClient("mongodb://127.0.0.1:27017")["implanr_local"].procedures.delete_many({"patient_name": {"$regex": "^Resub Test "}})
+
+
 @live
-def test_live_phase1_resubmission_shows_changed_fields():
+def test_live_phase1_resubmission_shows_changed_fields(remove_test_cases):
     import requests
     stu, sup, inc, other = _login("qa.student"), _login("qa.supervisor"), _login("qa.incharge"), _login("qa.student2")
     users = requests.get(f"{BASE}/api/users", headers=stu, timeout=30).json()
@@ -79,7 +87,7 @@ def test_live_phase1_resubmission_shows_changed_fields():
     i_ = next(u for u in users if u.get("role") == "implant_incharge")
     sfx = uuid.uuid4().hex[:6]
     d = datetime.now() + timedelta(days=40 + int(sfx, 16) % 200)
-    if d.weekday() == 6:  # no scheduling on Sundays
+    while d.weekday() > 4:  # nothing on Sundays, only 10:00 on Saturdays
         d += timedelta(days=1)
     day = d.strftime("%Y-%m-%d")
     payload = {
