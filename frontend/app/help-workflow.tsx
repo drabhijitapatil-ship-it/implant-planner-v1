@@ -3,6 +3,7 @@
  * accessible anytime from Profile → "How it works". Renders a role-specific
  * vertical flowchart of the full case lifecycle.
  */
+import { clinicRoleLabel, isClinic, term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useMemo, useState } from 'react';
 import {
@@ -100,6 +101,30 @@ const LEGEND_STATUSES: { code: string; label: string }[] = [
   { code: 'completed',                        label: 'Crown delivered, case archived' },
 ];
 
+// Dental Clinic accounts: no students or departments. A dentist submits their
+// own case and the Chief Dentist approves it.
+const CLINIC_WORKFLOW: typeof WORKFLOW = {
+  supervisor: {
+    intro: 'You run your own cases from planning to final restoration. The Chief Dentist approves each phase.',
+    steps: [
+      { icon: 'calendar-outline', tone: 'pre', title: 'Schedule a case', bullets: ['Enter patient details, medical history and the implant plan', 'Upload CBCT, OPG and clinical photos'] },
+      { icon: 'people-outline', tone: 'phase1', title: 'Phase 1 — Diagnosis and Treatment Planning', bullets: ['Submit the plan', 'The Chief Dentist approves it'] },
+      { icon: 'clipboard-outline', tone: 'pre', title: 'Pre-surgery prep', bullets: ['Get the signed consent form uploaded', 'The dental assistant marks instruments autoclaved'] },
+      { icon: 'medkit-outline', tone: 'phase2', title: 'Phases 2 to 4', bullets: ['Surgery, healing and second stage, then the prosthesis', 'Each phase opens once the one before it is approved'] },
+      { icon: 'ribbon-outline', tone: 'done', title: 'Complete', bullets: ['Generate the case-report PDF', 'Archive the case'] },
+    ],
+  },
+  implant_incharge: {
+    intro: 'You see every case in the clinic and give the approval at each phase.',
+    steps: [
+      { icon: 'shield-checkmark-outline', tone: 'reviewer', title: 'Approve cases', bullets: ['Dentists submit each phase to you', 'Approve it, or return it with a comment'] },
+      { icon: 'calendar-outline', tone: 'pre', title: 'Run your own cases', bullets: ['Schedule them the same way', 'You check and approve your own phases'] },
+      { icon: 'people-outline', tone: 'phase4', title: 'Manage the clinic', bullets: ['Add dentists and dental assistants in Users', 'Set appointment slots in Settings'] },
+      { icon: 'ribbon-outline', tone: 'done', title: 'Complete', bullets: ['Case-report PDFs and analytics for the clinic', 'Archive finished cases'] },
+    ],
+  },
+};
+
 export default function HelpWorkflowScreen() {
   const { user, refreshUser, ackWorkflow } = useAuth();
   const { mode } = useLocalSearchParams<{ mode?: string }>();
@@ -108,7 +133,7 @@ export default function HelpWorkflowScreen() {
 
   const content = useMemo(() => {
     const role = (user?.role || 'student').toLowerCase();
-    return WORKFLOW[role] || WORKFLOW.student;
+    return (isClinic() && CLINIC_WORKFLOW[role]) || WORKFLOW[role] || WORKFLOW.student;
   }, [user?.role]);
 
   const gotIt = async () => {
@@ -153,7 +178,7 @@ export default function HelpWorkflowScreen() {
         <View style={styles.roleTagContainer}>
           <Text style={styles.roleTagLabel}>ROLE</Text>
           <View style={styles.roleTagValueBadge}>
-            <Text style={styles.roleTagStrong}>{(user?.role || '').replace('_', ' ')}</Text>
+            <Text style={styles.roleTagStrong}>{clinicRoleLabel(user?.role) || (user?.role || '').replace('_', ' ')}</Text>
           </View>
         </View>
 
@@ -203,7 +228,7 @@ export default function HelpWorkflowScreen() {
           <Text style={styles.gatesNote}>
             {(user?.role || '').toLowerCase() === 'nurse'
               ? 'Your prep work (consent uploads, autoclave stamps) happens before Phase 2 — you do not vote at any approval gate.'
-              : 'A phase only unlocks after both the Supervisor and the Implant In-Charge approve.'}
+              : (isClinic() ? 'Each phase opens once the Chief Dentist has approved the one before it.' : 'A phase only unlocks after both the Supervisor and the Implant In-Charge approve.')}
           </Text>
         </View>
 
@@ -227,7 +252,7 @@ export default function HelpWorkflowScreen() {
                 <FeatureCard
                   icon="document-text-outline" tint={THEME.colors.warning}
                   title="Drilling Protocol PDF"
-                  bullets={['Auto-generated per case', 'Embedded CBCT QR for chair-side', 'Nurse autoclave stamps']}
+                  bullets={['Auto-generated per case', 'Embedded CBCT QR for chair-side', term('Nurse autoclave stamps')]}
                 />
                 <FeatureCard
                   icon="sparkles-outline" tint={THEME.colors.primary}

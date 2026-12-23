@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { Modal, View, Text, StyleSheet, Switch, ActivityIndicator, Pressable } from 'react-native';
@@ -69,7 +70,7 @@ export default function ShareToForumModal({ visible, onClose, procedureId, patie
           <View style={s.anonRow}>
             <View style={{ flex: 1 }}>
               <Text style={s.anonLabel}>Share Anonymously</Text>
-              <Text style={s.anonHelp}>Patient name shows as initials. Your name is hidden from students.</Text>
+              <Text style={s.anonHelp}>{term("Patient name shows as initials. Your name is hidden from students.")}</Text>
             </View>
             <Switch value={anonymous} onValueChange={setAnonymous} trackColor={{ false: THEME.colors.borderStrong, true: THEME.colors.primaryMuted }} thumbColor={anonymous ? THEME.colors.primary : THEME.colors.surfaceMuted} data-testid="forum-anonymous-toggle" />
           </View>

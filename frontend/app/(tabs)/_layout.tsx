@@ -1,3 +1,4 @@
+import { clinicRoleLabel, isClinic, term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Tabs, useRouter, router } from 'expo-router';
@@ -50,6 +51,12 @@ const tapMedium = () => {
 // icon in the header — opens a top-half popover with a 2-column grid of
 // pastel-blue tiles (one per menu destination), the user identity in the
 // top-left, and a dedicated red logout pill at the bottom for clarity.
+// Not on web: Reanimated positions elements with a custom entrance absolutely
+// there, which left the tile list with no height and the menu looking empty.
+const TILE_ENTERING = Platform.OS === 'web'
+  ? undefined
+  : FadeIn.duration(220).withInitialValues({ opacity: 0, transform: [{ translateY: 6 }] });
+
 function DrawerMenu({
   visible,
   onClose,
@@ -140,9 +147,10 @@ function DrawerMenu({
       key: 'profile', icon: 'person-circle' as const, label: 'My Profile', route: '/profile',
       bg: THEME.colors.tealLight, chip: THEME.colors.tealBorder, iconColor: THEME.colors.teal,
     },
-    ...(isOrgAdmin
+    // Clinics have no departments or units, so nothing to refer between either.
+    ...(isOrgAdmin && !isClinic()
       ? [{
-          key: 'departments', icon: 'business-outline' as const, label: 'Departments and Units', route: '/admin/departments',
+          key: 'departments', icon: 'business-outline' as const, label: term('Departments and Units'), route: '/admin/departments',
           bg: THEME.colors.primaryLight, chip: THEME.colors.primaryBorder, iconColor: THEME.colors.primary,
         }]
       : []),
@@ -164,7 +172,7 @@ function DrawerMenu({
     // Supervisors get the tile too (they manage the Approvals + Outgoing
     // tabs); students track their own outgoing referrals from inside the
     // case itself via the Refer button, no separate menu entry needed.
-    ...((isAdmin || userRole === 'supervisor') && hasMultipleDepartments
+    ...((isAdmin || userRole === 'supervisor') && hasMultipleDepartments && !isClinic()
       ? [{
           key: 'referrals', icon: 'git-branch' as const, label: 'Referrals', route: '/referrals',
           bg: THEME.colors.purpleLight, chip: THEME.colors.purpleBorder, iconColor: THEME.colors.purple,
@@ -291,10 +299,7 @@ function DrawerMenu({
             {allItems.map((item) => (
               <Animated.View
                 key={item.key}
-                entering={FadeIn.duration(220).withInitialValues({
-                  opacity: 0,
-                  transform: [{ translateY: 6 }],
-                })}
+                entering={TILE_ENTERING}
                 style={{ flexBasis: '48%', flexGrow: 0, aspectRatio: 1.3 }}
               >
                 <TouchableOpacity accessibilityRole="button"
@@ -320,10 +325,7 @@ function DrawerMenu({
           {/* Logout — separate visual section; same soft reveal as tiles so
               the whole sheet lands with one coherent motion. */}
           <Animated.View
-            entering={FadeIn.duration(220).withInitialValues({
-              opacity: 0,
-              transform: [{ translateY: 6 }],
-            })}
+            entering={TILE_ENTERING}
             style={t.logoutWrap}
           >
             <TouchableOpacity accessibilityRole="button"
@@ -570,7 +572,7 @@ export default function TabsLayout() {
     if (drawerOpen) { fetchWhatsNewIndicator(); fetchForumUnread(); }
   }, [drawerOpen, fetchWhatsNewIndicator, fetchForumUnread]);
 
-  const roleName = (role || '').replace(/_/g, ' ');
+  const roleName = clinicRoleLabel(role) || ((role || '').replace(/_/g, ' '));
 
   const handleNavigate = (route: string) => {
     setTimeout(() => router.push(route as any), 100);

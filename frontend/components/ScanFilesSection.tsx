@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, Alert, ActivityIndicator, Modal, Linking, Platform } from 'react-native';
@@ -236,9 +237,9 @@ export default function ScanFilesSection({ procedureId, canEdit, compact = false
               <View style={{ flex: 1 }} />
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setLabsOpen(false)} style={s.iconBtn}><Ionicons name="close" size={22} color={THEME.colors.textSecondary} /></TouchableOpacity>
             </View>
-            <Text style={s.hint}>The lab receives the secure link (slip + files). Labs are managed by the Implant In-Charge.</Text>
+            <Text style={s.hint}>{term("The lab receives the secure link (slip + files). Labs are managed by the Implant In-Charge.")}</Text>
             <ScrollView style={{ maxHeight: 320 }}>
-              {labs.length === 0 ? <Text style={[s.hint, { marginTop: 12 }]}>No labs in the directory yet. Ask the Implant In-Charge to add one (Profile → Compliance → Lab directory).</Text> : labs.map((lab) => (
+              {labs.length === 0 ? <Text style={[s.hint, { marginTop: 12 }]}>{term("No labs in the directory yet. Ask the Implant In-Charge to add one (Profile → Compliance → Lab directory).")}</Text> : labs.map((lab) => (
                 <TouchableOpacity accessibilityRole="button" key={lab.id} style={s.labRow} onPress={() => sendEmail(lab)} disabled={!!sending} testID={`lab-pick-${lab.id}`}>
                   <Ionicons name="business-outline" size={20} color={THEME.colors.purple} />
                   <View style={{ flex: 1 }}>

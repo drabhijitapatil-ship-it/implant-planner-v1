@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, ActivityIndicator } from 'react-native';
@@ -175,7 +176,7 @@ export default function ScannerPicker({ value, onChange }: { value: ScannerValue
             </>
           )}
           {(value.company === 'Other' || value.model === 'Other') && (
-            <Text style={st.hint}>New scanners you enter are sent to the Implant In-Charge for approval and then appear in this list for everyone.</Text>
+            <Text style={st.hint}>{term("New scanners you enter are sent to the Implant In-Charge for approval and then appear in this list for everyone.")}</Text>
           )}
         </>
       )}

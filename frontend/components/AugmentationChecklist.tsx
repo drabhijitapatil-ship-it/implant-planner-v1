@@ -5,6 +5,7 @@
  * by the backend on Phase 1 save. Visible to all case stakeholders; only
  * Supervisor / Implant In-Charge / Admin can tick items as completed.
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
@@ -168,7 +169,7 @@ export default function AugmentationChecklist({
       })}
 
       {!canSignOff && (
-        <Text style={s.helper}>Only Supervisor / Implant In-Charge can sign off items.</Text>
+        <Text style={s.helper}>{term("Only Supervisor / Implant In-Charge can sign off items.")}</Text>
       )}
     </View>
   );

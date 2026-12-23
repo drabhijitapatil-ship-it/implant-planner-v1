@@ -1,3 +1,4 @@
+import { serverTerm } from './clinic';
 import { AccessibilityInfo } from 'react-native';
 
 /**
@@ -77,6 +78,7 @@ export function showToast(kind: ToastKind, title: string, message?: string): num
 
 /** Drop-in for `Alert.alert(title, message)` when there are no buttons. */
 export function notify(title: string, message?: string): number {
+  if (message != null) message = serverTerm(String(message)); // often the server's own wording
   return showToast(toastKindFor(String(title ?? ''), message == null ? undefined : String(message)), title, message);
 }
 

@@ -1,3 +1,4 @@
+import { term, tt } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
@@ -20,7 +21,7 @@ import { notify } from '../../../utils/toast';
 import ToastHost from '../../../components/ToastHost';
 
 interface Album { id: string; name: string; layout: string; format: string; backdrop: string; options: Record<string, any>; slot_overrides: Record<string, string>; version: number; step: 'match_photos' | 'layout' | 'album'; cover: { title?: string; summary?: string; show_details?: boolean }; status: 'draft' | 'submitted' | 'approved' | 'returned'; approval: { submitted_by?: string; submitted_by_name?: string; submitted_at?: string; approved_by_name?: string; approved_at?: string; approved_hash?: string; approved_version?: number; approved_file?: string; returned_by_name?: string; return_note?: string | null; approval_stage?: 'supervisor' | 'incharge' | null; supervisor_approved_by_name?: string | null }; }
-const STATUS_TEXT: Record<string, string> = { draft: 'Draft — not yet submitted', submitted: 'Awaiting faculty approval', approved: 'Approved', returned: 'Returned for changes' };
+const STATUS_TEXT: Record<string, string> = { draft: 'Draft — not yet submitted', get submitted() { return term('Awaiting faculty approval'); }, approved: 'Approved', returned: 'Returned for changes' };
 const STATUS_TINT: Record<string, string> = { draft: THEME.colors.iconMuted, submitted: THEME.colors.warning, approved: THEME.colors.success, returned: THEME.colors.danger };
 interface Meta { albums: Album[]; unlocked: boolean; can_edit: boolean; layouts: { key: string; label: string }[]; formats: { key: string; label: string }[]; backdrops: string[]; views: Record<string, string>; }
 // Used until the server sends the album's own backdrop.
@@ -194,7 +195,7 @@ export default function AlbumBuilderScreen() {
   const stage = album?.approval?.approval_stage || 'supervisor';
   const canApprove = album?.status === 'submitted' && !isSubmitter && (isIncharge || (stage === 'supervisor' && role === 'supervisor'));
   const everApproved = !!album?.approval?.approved_at;
-  const submitLabel = isIncharge ? 'Approve album' : role === 'supervisor' ? 'Submit for In-charge approval' : album?.status === 'returned' ? 'Resubmit for approval' : 'Submit for approval';
+  const submitLabel = isIncharge ? 'Approve album' : role === 'supervisor' ? term('Submit for In-charge approval') : album?.status === 'returned' ? 'Resubmit for approval' : 'Submit for approval';
   const stepIdx = STEPS.findIndex((s) => s.key === step);
 
   const renderReq = (r: Requirement) => (
@@ -382,7 +383,7 @@ export default function AlbumBuilderScreen() {
                     <View style={[styles.statusDot, { backgroundColor: STATUS_TINT[album.status] }]} />
                     <Text style={[styles.statusText, { color: STATUS_TINT[album.status] }]} testID="album-status">{STATUS_TEXT[album.status]}</Text>
                   </View>
-                  {album.status === 'submitted' && <Text style={styles.optHint} testID="album-stage">Submitted by {album.approval.submitted_by_name} · {fmtDate(album.approval.submitted_at)} · {stage === 'supervisor' ? 'waiting for the supervisor' : `${album.approval.supervisor_approved_by_name ? `supervisor ${album.approval.supervisor_approved_by_name} approved · ` : ''}waiting for the Implant In-charge`}</Text>}
+                  {album.status === 'submitted' && <Text style={styles.optHint} testID="album-stage">Submitted by {album.approval.submitted_by_name} · {fmtDate(album.approval.submitted_at)} · {stage === 'supervisor' ? term('waiting for the supervisor') : tt`${album.approval.supervisor_approved_by_name ? tt`supervisor ${album.approval.supervisor_approved_by_name} approved · ` : ''}waiting for the Implant In-charge`}</Text>}
                   {everApproved && <Text style={styles.optHint}>Approved by {album.approval.approved_by_name} · {fmtDate(album.approval.approved_at)} · version {album.approval.approved_version}. You can keep editing and regenerating — changes don't need approval again.</Text>}
                   {album.status === 'returned' && !!album.approval.return_note && <Text style={styles.returnNote} testID="return-note">“{album.approval.return_note}” — {album.approval.returned_by_name}</Text>}
                   {canEdit && !everApproved && (album.status === 'draft' || album.status === 'returned') && (
@@ -390,7 +391,7 @@ export default function AlbumBuilderScreen() {
                       <Text style={styles.primaryText}>{submitLabel}</Text>
                     </TouchableOpacity>
                   )}
-                  {album.status === 'submitted' && isSubmitter && <Text style={styles.optHint}>You submitted this album — it will be approved or returned by faculty.</Text>}
+                  {album.status === 'submitted' && isSubmitter && <Text style={styles.optHint}>{term("You submitted this album — it will be approved or returned by faculty.")}</Text>}
                   {canApprove && (
                     <View style={{ gap: 8, marginTop: 8 }}>
                       {returning ? (
@@ -404,7 +405,7 @@ export default function AlbumBuilderScreen() {
                       ) : (
                         <View style={{ flexDirection: 'row', gap: 8 }}>
                           <TouchableOpacity accessibilityRole="button" style={[styles.secondaryBtn, { flex: 1 }]} onPress={() => setReturning(true)} testID="album-return"><Text style={[styles.secondaryText, { color: THEME.colors.danger }]}>Return with note</Text></TouchableOpacity>
-                          <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: THEME.colors.success }, !!busy && { opacity: 0.6 }]} disabled={!!busy} onPress={() => approvalAction('approve')} testID="album-approve"><Text style={styles.exportText}>{stage === 'supervisor' && !isIncharge ? 'Approve (to In-charge)' : 'Approve'}</Text></TouchableOpacity>
+                          <TouchableOpacity accessibilityRole="button" style={[styles.exportBtn, { backgroundColor: THEME.colors.success }, !!busy && { opacity: 0.6 }]} disabled={!!busy} onPress={() => approvalAction('approve')} testID="album-approve"><Text style={styles.exportText}>{stage === 'supervisor' && !isIncharge ? term('Approve (to In-charge)') : 'Approve'}</Text></TouchableOpacity>
                         </View>
                       )}
                     </View>

@@ -2,6 +2,7 @@ import React, { createContext, useState, useContext, useEffect, useRef, useCallb
 import { Alert } from 'react-native';
 import api, { getToken, setToken, removeToken, setOnAuthFailure, setOnActivity } from '../utils/api';
 import { router } from 'expo-router';
+import { asAppUser } from '../utils/clinic';
 
 interface User {
   id: string;
@@ -9,7 +10,10 @@ interface User {
   /** Login handle (users can sign in with email or username). */
   username?: string;
   email: string;
+  /** College name of the role, also in clinics (see utils/clinic.ts). */
   role: string;
+  /** The clinic's own role name, when the account belongs to a clinic. */
+  staff_role?: string;
   org_id?: string | null;
   org_type?: 'college' | 'clinic' | null;
   org_name?: string | null;
@@ -77,7 +81,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await removeToken('refresh_token');
     await removeToken('user');
     await removeToken('last_activity_at');
-    setUser(null);
+    setUser(asAppUser(null));
   }, []);
 
   const logout = useCallback(async () => {
@@ -131,7 +135,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           try {
             const cachedUser = JSON.parse(cachedUserStr);
             if (cachedUser && cachedUser.id) {
-              setUser(cachedUser);
+              setUser(asAppUser(cachedUser));
             }
           } catch {
             /* ignore parse error */
@@ -143,7 +147,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         try {
           const resp = await api.get('/auth/me');
-          setUser(resp.data);
+          setUser(asAppUser(resp.data));
           await setToken('user', JSON.stringify(resp.data));
         } catch {
           // Token invalid — try refresh silently (interceptor handles it)
@@ -191,7 +195,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await setToken('refresh_token', refresh_token);
     await setToken('user', JSON.stringify(newUser));
 
-    setUser(newUser);
+    setUser(asAppUser(newUser));
   };
 
   const register = async (name: string, email: string, password: string, role: string) => {
@@ -212,9 +216,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshUser = async (): Promise<User | null> => {
     try {
       const resp = await api.get('/auth/me');
-      setUser(resp.data);
+      const fresh = asAppUser(resp.data as User);
+      setUser(fresh);
       await setToken('user', JSON.stringify(resp.data));
-      return resp.data as User;
+      return fresh;
     } catch {
       // Silent — /auth/me has its own 401 handling via interceptor.
       return null;

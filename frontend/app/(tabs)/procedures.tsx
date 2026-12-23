@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   View,
@@ -461,7 +462,7 @@ function DefaultProceduresScreen() {
       if (!item.student_id) {
         actions.push({
           key: "referral_assign",
-          label: "Assign to Student",
+          label: term("Assign to Student"),
           icon: "person-add-outline",
           color: THEME.colors.primary,
           onPress: () => setAssignReferredCase({ id: pid, patientName: item.patient_name }),
@@ -500,7 +501,7 @@ function DefaultProceduresScreen() {
       if (!item.student_id) {
         actions.push({
           key: "referral_assign",
-          label: "Assign to Student",
+          label: term("Assign to Student"),
           icon: "person-add-outline",
           color: THEME.colors.primary,
           onPress: () => setAssignReferredCase({ id: pid, patientName: item.patient_name }),
@@ -781,7 +782,7 @@ function DefaultProceduresScreen() {
                   <Ionicons name="person" size={16} color={THEME.colors.success} />
                 </View>
                 <View style={styles.detailTextContainer}>
-                  <Text style={styles.detailLabel}>Student</Text>
+                  <Text style={styles.detailLabel}>{term("Student")}</Text>
                   <Text style={styles.detailValue} numberOfLines={1}>
                     {item.student_name}
                   </Text>
@@ -808,7 +809,7 @@ function DefaultProceduresScreen() {
                 <Ionicons name="school" size={16} color={THEME.colors.primary} />
               </View>
               <View style={styles.detailTextContainer}>
-                <Text style={styles.detailLabel}>Supervisor</Text>
+                <Text style={styles.detailLabel}>{term("Supervisor")}</Text>
                 <Text style={styles.detailValue} numberOfLines={1}>
                   {item.supervisor_name}
                 </Text>
@@ -987,9 +988,9 @@ function DefaultProceduresScreen() {
               color={THEME.colors.textMuted}
               style={{ marginLeft: 12 }}
             />
-            <TextInput accessibilityLabel="Search by patient, registration, student"
+            <TextInput accessibilityLabel={term("Search by patient, registration, student")}
               style={styles.searchInput}
-              placeholder="Search by patient, registration, student..."
+              placeholder={term("Search by patient, registration, student...")}
               placeholderTextColor={THEME.colors.placeholder}
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -1532,10 +1533,10 @@ function DefaultProceduresScreen() {
               {user?.is_admin && departments.length > 0 && (
                 <>
                   <Text style={[styles.filterSectionTitle, { marginTop: 20 }]}>
-                    Department
+                    {term("Department")}
                   </Text>
                   <View style={styles.chipGroup}>
-                    {[{ id: "all", name: "All Departments" }, ...departments].map(
+                    {[{ id: "all", name: term("All Departments") }, ...departments].map(
                       (dept) => {
                         const isActive = tempDeptFilter === dept.id;
                         const color = dept.id !== "all" ? dept.color : undefined;

@@ -7,6 +7,7 @@
  * Hooks must stay in these three files and must never be called after a return:
  * that caused the earlier "Rendered fewer hooks than expected" crash.
  */
+import { term } from '@/utils/clinic';
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { useWindowDimensions, AppState } from 'react-native';
 import ScrollView from '@/components/KeyboardAwareScrollView';
@@ -526,8 +527,8 @@ export function useNewCaseSetup() {
     if (!formData.patient_name?.trim()) missing.push("Patient Name");
     if (!formData.registration_number?.trim())
       missing.push("Registration Number");
-    if (!formData.supervisor_id) missing.push("Supervisor");
-    if (!formData.implant_incharge_id) missing.push("Implant In-Charge");
+    if (!formData.supervisor_id) missing.push(term("Supervisor"));
+    if (!formData.implant_incharge_id) missing.push(term("Implant In-Charge"));
     if (!formData.receipt_number?.trim()) missing.push("Receipt Number");
     if (!formData.amount_paid) missing.push("Amount Paid");
     if (!formData.procedure_date) missing.push("Augmentation Surgery Date");

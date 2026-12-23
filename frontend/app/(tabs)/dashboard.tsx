@@ -1,3 +1,4 @@
+import { clinicRoleLabel, isClinic, term, tt } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import { ErrorState } from '@/components/ListState';
 import { loadErrorText } from '@/utils/loadError';
@@ -211,13 +212,15 @@ function Header({ user, router }: any) {
       .slice(0, 2);
 
   const getRoleLabel = (role: string) => {
+    const own = clinicRoleLabel(role);
+    if (own) return own;
     switch (role) {
       case "student":
-        return "Postgraduate Student";
+        return term("Postgraduate Student");
       case "supervisor":
-        return "Supervisor";
+        return term("Supervisor");
       case "implant_incharge":
-        return "Implant In-Charge";
+        return term("Implant In-Charge");
       case "administrator":
         return "Administrator";
       default:
@@ -356,7 +359,7 @@ function Header({ user, router }: any) {
                         letterSpacing: 0.3,
                       }}
                     >
-                      {d.department_name || "All Departments"}
+                      {d.department_name || term("All Departments")}
                     </Text>
                   </View>
                 );
@@ -691,34 +694,34 @@ function StudentDashboard({
         {
           key: "phase2_supervisor_notes",
           phase: "Phase 2",
-          role: "Supervisor",
+          role: term("Supervisor"),
         },
-        { key: "phase2_incharge_notes", phase: "Phase 2", role: "In-Charge" },
+        { key: "phase2_incharge_notes", phase: "Phase 2", role: term("In-Charge") },
         {
           key: "phase3_supervisor_notes",
           phase: "Phase 3",
-          role: "Supervisor",
+          role: term("Supervisor"),
         },
-        { key: "phase3_incharge_notes", phase: "Phase 3", role: "In-Charge" },
+        { key: "phase3_incharge_notes", phase: "Phase 3", role: term("In-Charge") },
         {
           key: "phase4_step1_supervisor_notes",
           phase: "Phase 4",
-          role: "Supervisor",
+          role: term("Supervisor"),
         },
         {
           key: "phase4_step1_incharge_notes",
           phase: "Phase 4",
-          role: "In-Charge",
+          role: term("In-Charge"),
         },
         {
           key: "phase4_step2_supervisor_notes",
           phase: "Phase 4",
-          role: "Supervisor",
+          role: term("Supervisor"),
         },
         {
           key: "phase4_step2_incharge_notes",
           phase: "Phase 4",
-          role: "In-Charge",
+          role: term("In-Charge"),
         },
       ];
       fields.forEach((f) => {
@@ -879,7 +882,7 @@ function StudentDashboard({
                   color={THEME.colors.purple}
                 />
                 <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.purple }]}>
-                  Faculty Remarks
+                  {term("Faculty Remarks")}
                 </Text>
               </View>
               {recentRemarks.map((r, idx) => (
@@ -953,7 +956,7 @@ function InsightsTiles({
   const isAdmin = !!user?.is_admin;
   const [deptCount, setDeptCount] = useState<number | null>(null);
   useEffect(() => {
-    if (!isAdmin) return;
+    if (!isAdmin || isClinic()) return;
     let alive = true;
     api
       .get("/departments")
@@ -984,33 +987,35 @@ function InsightsTiles({
   })();
 
   const tiles: InsightTile[] = [];
-  if (isAdmin && variant === "incharge") {
+  // Clinics have no departments or students, and one Chief Dentist or two.
+  const college = !isClinic();
+  if (college && isAdmin && variant === "incharge") {
     tiles.push({
       key: "departments", icon: "business-outline", color: THEME.colors.gold, bg: THEME.colors.goldLight,
-      title: "Departments & Units",
+      title: term("Departments & Units"),
       figure: deptCount == null ? undefined : String(deptCount),
-      sub: "Stats by department & role", route: "/admin/department-stats",
+      sub: term("Stats by department & role"), route: "/admin/department-stats",
     });
   }
-  tiles.push({
+  if (college) tiles.push({
     key: "students", icon: "school-outline", color: THEME.colors.primary, bg: THEME.colors.primaryLight,
-    title: "Students", figure: String(students.length),
+    title: term("Students"), figure: String(students.length),
     sub: variant === "supervisor"
       ? `${sum(students, "under_me")} cases under you`
       : `${sum(students, "active")} active cases`,
     route: "/admin/students-performance",
   });
-  if (variant === "incharge") {
+  if (variant === "incharge" && (college || supervisors.length > 0)) {
     tiles.push({
       key: "supervisors", icon: "ribbon-outline", color: THEME.colors.purple, bg: THEME.colors.purpleLight,
-      title: "Supervisors", figure: String(supervisors.length),
+      title: term("Supervisors"), figure: String(supervisors.length),
       sub: `${sum(supervisors, "pending")} pending reviews`, route: "/admin/supervisors-performance",
     });
   }
-  if (isAdmin && incharges.length > 0) {
+  if (college && isAdmin && incharges.length > 0) {
     tiles.push({
       key: "incharges", icon: "medal-outline", color: THEME.colors.teal, bg: THEME.colors.tealLight,
-      title: "In-Charges", figure: String(incharges.length),
+      title: term("In-Charges"), figure: String(incharges.length),
       sub: `${inchargeCaseTotal} cases`, route: "/admin/incharges-performance",
     });
   }
@@ -1442,7 +1447,7 @@ function DepartmentsUnitsSection({ router }: { router: any }) {
     <View style={s.section} data-testid="home-dept-units-section">
       <View style={s.sectionHeader}>
         <Ionicons name="business-outline" size={18} color={THEME.colors.gold} />
-        <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.gold }]}>Departments & Units</Text>
+        <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.gold }]}>{term("Departments & Units")}</Text>
       </View>
       {shown.map((d: any) => {
         const c = d.cases || {};
@@ -1491,7 +1496,7 @@ function DepartmentsUnitsSection({ router }: { router: any }) {
         data-testid="home-dept-view-all"
       >
         <Text style={s.showMoreText}>
-          {rows.length > shown.length ? `View all ${rows.length} departments & units` : "View statistics by role"}
+          {rows.length > shown.length ? tt`View all ${rows.length} departments & units` : "View statistics by role"}
         </Text>
         <Ionicons name="chevron-forward" size={14} color={THEME.colors.primary} />
       </TouchableOpacity>
@@ -2111,7 +2116,7 @@ function StudentPerformanceSection({
       <View style={s.sectionHeader}>
         <Ionicons name="school-outline" size={18} color={THEME.colors.primary} />
         <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.primary }]}>
-          Student Performance
+          {term("Student Performance")}
         </Text>
         <View style={{ flex: 1 }} />
         <LeaderboardToggle
@@ -2307,7 +2312,7 @@ function SupervisorPerformanceSection({
       <View style={s.sectionHeader}>
         <Ionicons name="ribbon-outline" size={18} color={THEME.colors.purple} />
         <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.purple }]}>
-          Supervisor Performance
+          {term("Supervisor Performance")}
         </Text>
         <View style={{ flex: 1 }} />
         <LeaderboardToggle
@@ -2320,7 +2325,7 @@ function SupervisorPerformanceSection({
       {leaderboard && rows.length > 0 && <LeaderboardLegend />}
       {rows.length === 0 && (
         <Text style={{ fontSize: 12, color: THEME.colors.textMuted, paddingVertical: 6 }} testID="supervisor-perf-empty">
-          No supervisors in this department yet.
+          {term("No supervisors in this department yet.")}
         </Text>
       )}
       {shown.map((sp: any, idx: number) => {
@@ -2505,7 +2510,7 @@ function InchargePerformanceSection({
       <View style={s.sectionHeader}>
         <Ionicons name="shield-checkmark-outline" size={18} color={THEME.colors.teal} />
         <Text accessibilityRole="header" style={[s.sectionTitle, { color: THEME.colors.teal }]}>
-          Implant In-Charge Performance
+          {term("Implant In-Charge Performance")}
         </Text>
         <View style={{ flex: 1 }} />
         <LeaderboardToggle
@@ -2632,7 +2637,7 @@ function InchargePerformanceSection({
                 </View>
                 <View style={s.perfChip}>
                   <Text style={[s.perfChipText, { color: THEME.colors.teal }]}>
-                    {ic.students_count} student
+                    {ic.students_count}{term(" student")}
                     {ic.students_count === 1 ? "" : "s"}
                   </Text>
                 </View>

@@ -1,6 +1,7 @@
 /**
  * New Case: the read-only recap before submitting (Supervisor and Implant In-Charge).
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
@@ -96,7 +97,7 @@ export default function ReviewStep({ c, createdProcedureId }: { c: Omit<NewCase,
         } else if (isInchargeUser) {
           notify(
             "Submitted",
-            "Your In-Charge approval is recorded. The case now needs the supervisor's approval.",
+            term("Your In-Charge approval is recorded. The case now needs the supervisor's approval."),
           );
           router.replace("/(tabs)/dashboard");
         } else {
@@ -136,7 +137,7 @@ export default function ReviewStep({ c, createdProcedureId }: { c: Omit<NewCase,
           >
             <Text style={{ fontSize: 12, color: THEME.colors.primaryDark }}>
               {isInchargeSelfApproving
-                ? "Submitting will auto-approve Phase 1 for both Supervisor and Implant In-Charge — check everything below before confirming."
+                ? term("Submitting will auto-approve Phase 1 for both Supervisor and Implant In-Charge — check everything below before confirming.")
                 : "Your Phase 1 approval is auto-recorded on submit. Check everything below before confirming."}
             </Text>
           </View>
@@ -151,8 +152,8 @@ export default function ReviewStep({ c, createdProcedureId }: { c: Omit<NewCase,
               )}
               {row("Registration #", formData.registration_number)}
               {row("Chief Complaint", formData.chief_complaint)}
-              {row("Supervisor", formData.supervisor_name)}
-              {row("Implant In-Charge", formData.implant_incharge_name)}
+              {row(term("Supervisor"), formData.supervisor_name)}
+              {row(term("Implant In-Charge"), formData.implant_incharge_name)}
               {row(
                 "Date / Time",
                 [formData.procedure_date, formData.procedure_time]

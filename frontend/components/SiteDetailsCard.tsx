@@ -12,6 +12,7 @@
  *    mandatory reason; every correction is kept on the case (site_corrections
  *    + edit log).
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, TextInput, Modal, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
@@ -70,7 +71,7 @@ export function Phase2GraftBySite({ procedure }: { procedure: any }) {
       ))}
       {p2.augmentation_site_unrecorded && (
         <Text style={s.warn}>
-          Grafting was recorded for the whole case ({graftLine(p2.augmentation)}). The site was not recorded — the Implant In-Charge can assign it under Site Details.
+          Grafting was recorded for the whole case ({graftLine(p2.augmentation)}{term("). The site was not recorded — the Implant In-Charge can assign it under Site Details.")}
         </Text>
       )}
     </View>

@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, StyleSheet, Switch, TextInput, Alert, ScrollView } from 'react-native';
@@ -18,7 +19,7 @@ interface Props {
 }
 
 const SCOPES: { key: 'scope_teaching' | 'scope_publication' | 'scope_social_media'; label: string; hint: string }[] = [
-  { key: 'scope_teaching', label: 'Teaching', hint: 'Seminars, case presentations, student training' },
+  { key: 'scope_teaching', label: 'Teaching', get hint() { return term('Seminars, case presentations, student training'); } },
   { key: 'scope_publication', label: 'Publication', hint: 'Journals, posters, textbooks' },
   { key: 'scope_social_media', label: 'Social media', hint: 'Public posts — identifiers are removed on export' },
 ];

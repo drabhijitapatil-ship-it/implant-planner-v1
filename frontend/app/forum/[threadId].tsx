@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, ActivityIndicator, Alert, Image, Platform, Modal, Pressable, KeyboardAvoidingView } from 'react-native';
@@ -355,8 +356,8 @@ export default function ForumThreadScreen() {
             <Text style={s.summaryTitle}>Case Summary</Text>
           </View>
           {thread.implant_procedure_type && <Text style={s.summaryKV}><Text style={s.k}>Procedure: </Text>{thread.implant_procedure_type}</Text>}
-          {thread.student_name && <Text style={s.summaryKV}><Text style={s.k}>Student: </Text>{thread.student_name}</Text>}
-          {thread.supervisor_name && <Text style={s.summaryKV}><Text style={s.k}>Supervisor: </Text>{thread.supervisor_name}</Text>}
+          {thread.student_name && <Text style={s.summaryKV}><Text style={s.k}>{term("Student: ")}</Text>{thread.student_name}</Text>}
+          {thread.supervisor_name && <Text style={s.summaryKV}><Text style={s.k}>{term("Supervisor: ")}</Text>{thread.supervisor_name}</Text>}
           {procedure?.missing_teeth?.length > 0 && <Text style={s.summaryKV}><Text style={s.k}>Missing teeth: </Text>{procedure.missing_teeth.join(', ')}</Text>}
           {procedure?.arch && <Text style={s.summaryKV}><Text style={s.k}>Arch: </Text>{procedure.arch}</Text>}
           <View style={s.tagsRow}>

@@ -5,6 +5,7 @@
  *
  * Flow:  /onboarding  →  /help-workflow  →  /(tabs)/dashboard
  */
+import { isClinic } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -162,9 +163,9 @@ function SlidePhases({ footer }: { footer: string }) {
 function SlideApproval({ activeGate }: { activeGate: 'student' | 'supervisor' | 'incharge' }) {
   return (
     <View style={styles.center}>
-      <Text style={styles.h1}>Two approvals at every gate</Text>
+      <Text style={styles.h1}>{isClinic() ? 'An approval at every phase' : 'Two approvals at every gate'}</Text>
       <Text style={styles.body}>
-        A phase only unlocks after both the Supervisor and the Implant In-Charge approve.
+        {isClinic() ? 'Each phase opens once the Chief Dentist has approved the one before it.' : 'A phase only unlocks after both the Supervisor and the Implant In-Charge approve.'}
       </Text>
       <ApprovalGateDiagram active={activeGate} />
       <View style={styles.subList}>

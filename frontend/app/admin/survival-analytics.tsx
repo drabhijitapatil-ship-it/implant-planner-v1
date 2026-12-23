@@ -11,6 +11,7 @@
  *
  * Role gate: administrator + implant_incharge only (403 otherwise).
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TextInput, ActivityIndicator, Platform } from 'react-native';
@@ -146,7 +147,7 @@ export default function SurvivalAnalyticsScreen() {
         <View style={s.blockedCard}>
           <Ionicons name="lock-closed-outline" size={36} color={THEME.colors.danger} />
           <Text style={s.blockedTitle}>Access denied</Text>
-          <Text style={s.blockedBody}>Nurses cannot access implant survival analytics.</Text>
+          <Text style={s.blockedBody}>{term("Nurses cannot access implant survival analytics.")}</Text>
           <TouchableOpacity accessibilityRole="button" style={s.blockedBtn} onPress={() => router.back()}><Text style={s.blockedBtnT}>Go back</Text></TouchableOpacity>
         </View>
       </SafeAreaView>

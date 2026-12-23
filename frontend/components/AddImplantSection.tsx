@@ -19,6 +19,7 @@
  * 7+ → All on X). A soft warning is shown when the brand + system differs
  * from the implants already placed.
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, Modal, Pressable, Platform, ActivityIndicator, Linking } from 'react-native';
@@ -165,8 +166,8 @@ function Dropdown({ value, options, placeholder, onChange, testID }: {
 }
 
 const STATUS_CHIP: Record<string, { bg: string; fg: string; label: string }> = {
-  pending_supervisor: { bg: THEME.colors.warningLight, fg: THEME.colors.warning, label: 'Awaiting supervisor' },
-  pending_incharge: { bg: THEME.colors.warningLight, fg: THEME.colors.warning, label: 'Awaiting in-charge' },
+  pending_supervisor: { bg: THEME.colors.warningLight, fg: THEME.colors.warning, get label() { return term('Awaiting supervisor'); } },
+  pending_incharge: { bg: THEME.colors.warningLight, fg: THEME.colors.warning, get label() { return term('Awaiting in-charge'); } },
   approved: { bg: THEME.colors.successLight, fg: THEME.colors.success, label: 'Approved — added to case' },
   declined: { bg: THEME.colors.dangerLight, fg: THEME.colors.danger, label: 'Declined' },
 };

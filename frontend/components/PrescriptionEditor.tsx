@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, Alert, ActivityIndicator } from 'react-native';
@@ -146,7 +147,7 @@ export default function PrescriptionEditor({
       syncedRef.current = res.data?.updated_at || syncedRef.current;
       setSigStrokes([]); setShowPad(false);
       onChanged?.();
-      notify('Signed', `Prescription signed as ${signSlot === 'supervisor' ? 'Supervisor' : 'Treating Clinician'}.`);
+      notify('Signed', `Prescription signed as ${signSlot === 'supervisor' ? term('Supervisor') : 'Treating Clinician'}.`);
     } catch (e: any) { notify('Error', e.response?.data?.detail || 'Could not record signature'); }
   };
 
@@ -356,7 +357,7 @@ export default function PrescriptionEditor({
           {supervisorSig && (
             <View style={s.sigChip} testID="rx-supervisor-signed">
               <Ionicons name="checkmark-circle" size={14} color={THEME.colors.success} />
-              <Text style={s.sigChipTxt}>Supervisor: {supervisorSig.signed_by_name}</Text>
+              <Text style={s.sigChipTxt}>{term("Supervisor: ")}{supervisorSig.signed_by_name}</Text>
             </View>
           )}
         </View>
@@ -369,7 +370,7 @@ export default function PrescriptionEditor({
             <TouchableOpacity accessibilityRole="button" style={s.signBtn} onPress={() => setShowPad(true)} testID="rx-open-sign-btn">
               <Ionicons name="create" size={16} color={THEME.colors.textInverse} />
               <Text style={s.signBtnTxt}>
-                {(signSlot === 'creator' ? creatorSig : supervisorSig) ? 'Re-sign' : 'Sign'} as {signSlot === 'supervisor' ? 'Supervisor' : 'Treating Clinician'}
+                {(signSlot === 'creator' ? creatorSig : supervisorSig) ? 'Re-sign' : 'Sign'} as {signSlot === 'supervisor' ? term('Supervisor') : 'Treating Clinician'}
               </Text>
             </TouchableOpacity>
           ) : (
@@ -422,7 +423,7 @@ export default function PrescriptionEditor({
       </View>}
 
       {approved && (
-        <Text style={s.lockedNote}>Approved & locked with Phase {preop ? 1 : 2}. Faculty can reopen to make corrections.</Text>
+        <Text style={s.lockedNote}>Approved & locked with Phase {preop ? 1 : 2}{term(". Faculty can reopen to make corrections.")}</Text>
       )}
       </>)}
     </View>

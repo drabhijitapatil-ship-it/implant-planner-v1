@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
@@ -96,9 +97,9 @@ export function RecentActivityWidget({ router, limit = 5, studentId }: { router:
         ) : (
           shown.map((a, idx) => {
             const who = a.edited_by;
-            const roleShort = a.edited_by_role === 'implant_incharge' ? 'In-Charge'
-              : a.edited_by_role === 'supervisor' ? 'Supervisor'
-              : a.edited_by_role === 'student' ? 'Student' : '';
+            const roleShort = a.edited_by_role === 'implant_incharge' ? term('In-Charge')
+              : a.edited_by_role === 'supervisor' ? term('Supervisor')
+              : a.edited_by_role === 'student' ? term('Student') : '';
             let when = '';
             try { when = formatDistanceToNow(new Date(a.edited_at), { addSuffix: true }); }
             catch { when = format(new Date(a.edited_at), 'MMM dd, hh:mm a'); }

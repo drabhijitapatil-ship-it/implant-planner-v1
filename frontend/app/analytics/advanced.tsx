@@ -15,6 +15,7 @@
  * Role gate identical to procedure-overview: student / supervisor /
  * implant_incharge / administrator only. Nurse blocked.
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, TextInput, ActivityIndicator } from "react-native";
@@ -974,12 +975,12 @@ function LearningCurvePane({ isFaculty }: { isFaculty: boolean }) {
     <View style={s.pane}>
       <SectionCard
         title="Learning curve"
-        hint="Running success rate as cases accumulate. A trend upward = the student is improving."
+        hint={term("Running success rate as cases accumulate. A trend upward = the student is improving.")}
       >
         {isFaculty && (
           <View style={{ marginBottom: 8 }}>
-            <TextInput accessibilityLabel="Student ID (leave blank for self)"
-              placeholder="Student ID (leave blank for self)"
+            <TextInput accessibilityLabel={term("Student ID (leave blank for self)")}
+              placeholder={term("Student ID (leave blank for self)")}
               placeholderTextColor={THEME.colors.placeholder}
               value={studentId}
               onChangeText={setStudentId}
@@ -1010,7 +1011,7 @@ function LearningCurvePane({ isFaculty }: { isFaculty: boolean }) {
         ) : (
           <>
             <Text style={s.paneNote}>
-              {data.student_name || "Student"} · {data.n_cases} cases
+              {data.student_name || term("Student")} · {data.n_cases} cases
             </Text>
             <Svg width={width} height={height} testID="lc-chart">
               <Line
@@ -1488,8 +1489,8 @@ function FailurePane({
       {/* Failure by Supervisor */}
       {data.by_supervisor?.length > 0 && (
         <SectionCard
-          title="Failure by supervisor"
-          hint="Per-supervisor institutional review."
+          title={term("Failure by supervisor")}
+          hint={term("Per-supervisor institutional review.")}
         >
           {data.by_supervisor.slice(0, 15).map((r: any) => (
             <View key={r.key} style={s.failRow}>
@@ -2070,7 +2071,7 @@ function AdherencePane({
       </SectionCard>
 
       <SectionCard
-        title="Adherence by student"
+        title={term("Adherence by student")}
         hint="Sorted lowest first — a teaching KPI for who most often abandons the plan intra-operatively."
       >
         {!(data.by_student || []).length ? (

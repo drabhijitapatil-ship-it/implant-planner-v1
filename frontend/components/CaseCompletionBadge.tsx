@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
@@ -97,7 +98,7 @@ export default function CaseCompletionBadge({ procedureId, status }: Props) {
           <View style={st.badgeDetails}>
             <View style={st.badgeRow}>
               <Ionicons name="person" size={14} color={THEME.colors.textSecondary} />
-              <Text style={st.badgeLabel}>{badge.created_by_role === 'supervisor' ? 'Supervisor:' : badge.created_by_role === 'implant_incharge' ? 'Implant Incharge:' : 'Student:'}</Text>
+              <Text style={st.badgeLabel}>{badge.created_by_role === 'supervisor' ? term('Supervisor:') : badge.created_by_role === 'implant_incharge' ? term('Implant Incharge:') : term('Student:')}</Text>
               <Text style={st.badgeValue}>{badge.student_name || badge.created_by_name || 'N/A'}</Text>
             </View>
             <View style={st.badgeRow}>

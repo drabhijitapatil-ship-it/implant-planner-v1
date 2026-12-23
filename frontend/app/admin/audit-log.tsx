@@ -1,3 +1,4 @@
+import { clinicRoleLabel, term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, RefreshControl, Modal, TextInput, Platform, Share } from 'react-native';
@@ -70,7 +71,7 @@ export default function AuditLogScreen() {
   // Role gate — defensive, backend already enforces
   useEffect(() => {
     if (user && user.role !== 'implant_incharge' && user.role !== 'administrator') {
-      notify('Access denied', 'Only Implant In-Charge or Administrator roles can view the audit log.');
+      notify('Access denied', term('Only Implant In-Charge or Administrator roles can view the audit log.'));
       router.back();
     }
   }, [user]);
@@ -212,7 +213,7 @@ export default function AuditLogScreen() {
           </View>
           <Text style={styles.rowSub}>
             {item.user_name || '—'}
-            {item.user_role ? ` · ${item.user_role}` : ''}
+            {item.user_role ? ` · ${clinicRoleLabel(item.user_role) || item.user_role}` : ''}
           </Text>
           {item.resource_type ? (
             <Text style={styles.rowMeta} numberOfLines={1}>
@@ -349,7 +350,7 @@ export default function AuditLogScreen() {
                   >
                     <Text style={[styles.userRowText, fUserId === u.id && styles.userRowTextActive]} numberOfLines={1}>
                       {u.name}
-                      <Text style={styles.userRoleText}> · {u.role}</Text>
+                      <Text style={styles.userRoleText}> · {clinicRoleLabel(u.role) || u.role}</Text>
                     </Text>
                   </TouchableOpacity>
                 ))}

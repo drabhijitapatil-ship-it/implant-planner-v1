@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, RefreshControl, TextInput, Alert } from 'react-native';
@@ -102,7 +103,7 @@ export default function ForumListScreen() {
     return (
       <SafeAreaView style={s.empty}>
         <Ionicons name="lock-closed" size={48} color={THEME.colors.iconMuted} />
-        <Text style={s.emptyText}>Discussion Forum is not available for nurses.</Text>
+        <Text style={s.emptyText}>{term("Discussion Forum is not available for nurses.")}</Text>
         <TouchableOpacity accessibilityRole="button" style={s.backBtn} onPress={() => router.replace('/dashboard')}>
           <Text style={s.backTxt}>Back to Dashboard</Text>
         </TouchableOpacity>
@@ -135,8 +136,8 @@ export default function ForumListScreen() {
           <Text style={s.procType} numberOfLines={1}>{item.implant_procedure_type}</Text>
         )}
         <View style={s.metaRow}>
-          {item.student_name && <Text style={s.meta}>Student: <Text style={s.metaVal}>{item.student_name}</Text></Text>}
-          {item.supervisor_name && <Text style={s.meta}>  •  Supervisor: <Text style={s.metaVal}>{item.supervisor_name}</Text></Text>}
+          {item.student_name && <Text style={s.meta}>{term("Student: ")}<Text style={s.metaVal}>{item.student_name}</Text></Text>}
+          {item.supervisor_name && <Text style={s.meta}>{term(" •  Supervisor: ")}<Text style={s.metaVal}>{item.supervisor_name}</Text></Text>}
         </View>
         <View style={s.stageRow}>
           <View style={s.stageBadge}>
@@ -193,9 +194,9 @@ export default function ForumListScreen() {
 
       <View style={s.searchBar}>
         <Ionicons name="search" size={18} color={THEME.colors.iconMuted} />
-        <TextInput accessibilityLabel="Search patient, student, procedure"
+        <TextInput accessibilityLabel={term("Search patient, student, procedure")}
           style={s.searchInput}
-          placeholder="Search patient, student, procedure..."
+          placeholder={term("Search patient, student, procedure...")}
           value={query}
           onChangeText={setQuery}
           returnKeyType="search"

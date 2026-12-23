@@ -3,11 +3,12 @@
  * (the user's own role) gets a soft pulsing glow ring. Reused inside the
  * help-workflow screen to keep onboarding and help in visual sync.
  */
+import { isClinic } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Animated, {
-  useSharedValue, useAnimatedStyle, withDelay, withTiming, withRepeat, withSequence,
+  type SharedValue, useSharedValue, useAnimatedStyle, withDelay, withTiming, withRepeat, withSequence,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import PulsingDoubleArrow from './PulsingDoubleArrow';
@@ -20,7 +21,24 @@ const TILES: { key: Active; icon: keyof typeof Ionicons.glyphMap; label: string;
   { key: 'incharge',   icon: 'shield-checkmark-outline', label: 'Implant\nIn-Charge', tint: THEME.colors.success },
 ];
 
+// In a clinic the treating dentist submits and the Chief Dentist approves.
+const CLINIC_TILES: typeof TILES = [
+  { ...TILES[1], label: 'Dentist' },
+  { ...TILES[2], label: 'Chief\nDentist' },
+];
+
+// Its own component: colleges show three tiles and clinics two, and a hook may
+// not run a different number of times when the account finishes loading.
+function GlowRing({ glow, active, tint }: { glow: SharedValue<number>; active: boolean; tint: string }) {
+  const ringStyle = useAnimatedStyle(() => ({
+    opacity: active ? 0.35 + glow.value * 0.5 : 0,
+    transform: [{ scale: 1 + glow.value * 0.08 }],
+  }), [active]);
+  return <Animated.View style={[styles.glowRing, { borderColor: tint }, ringStyle]} />;
+}
+
 export default function ApprovalGateDiagram({ active }: { active: Active }) {
+  const tiles = isClinic() ? CLINIC_TILES : TILES;
   const glow = useSharedValue(0);
 
   useEffect(() => {
@@ -40,17 +58,13 @@ export default function ApprovalGateDiagram({ active }: { active: Active }) {
   return (
     <View style={styles.wrap} testID="approval-gate-diagram">
       <View style={styles.row}>
-        {TILES.map((t, i) => {
+        {tiles.map((t, i) => {
           const isActive = t.key === active;
-          const ringStyle = useAnimatedStyle(() => ({
-            opacity: isActive ? 0.35 + glow.value * 0.5 : 0,
-            transform: [{ scale: 1 + glow.value * 0.08 }],
-          }));
           return (
             <React.Fragment key={t.key}>
               <View style={styles.tileCol}>
                 <View style={styles.tileWrap}>
-                  <Animated.View style={[styles.glowRing, { borderColor: t.tint }, ringStyle]} />
+                  <GlowRing glow={glow} active={isActive} tint={t.tint} />
                   <View style={[styles.tile, { borderColor: t.tint }]}>
                     <Ionicons name={t.icon} size={28} color={t.tint} />
                   </View>
@@ -60,7 +74,7 @@ export default function ApprovalGateDiagram({ active }: { active: Active }) {
                 </Text>
                 {isActive && <Text style={styles.youAre}>That's you</Text>}
               </View>
-              {i < TILES.length - 1 && (
+              {i < tiles.length - 1 && (
                 <PulsingDoubleArrow
                   color={THEME.colors.textMuted}
                   size={16}

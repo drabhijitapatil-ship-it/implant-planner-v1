@@ -6,6 +6,7 @@
  * them in. The backend endpoint enforces chronological order across
  * phases and rejects future dates; partial updates are allowed.
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Platform, TextInput } from 'react-native';
@@ -174,11 +175,11 @@ export default function TimelineBackfillScreen() {
         <>
         <View style={s.searchBar}>
           <Ionicons name="search" size={18} color={THEME.colors.iconMuted} />
-          <TextInput accessibilityLabel="Search patient, reg no. or student"
+          <TextInput accessibilityLabel={term("Search patient, reg no. or student")}
             style={s.searchInput}
             value={search}
             onChangeText={setSearch}
-            placeholder="Search patient, reg no. or student"
+            placeholder={term("Search patient, reg no. or student")}
             placeholderTextColor={THEME.colors.placeholder}
             autoCorrect={false}
             autoCapitalize="none"

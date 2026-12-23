@@ -2,6 +2,7 @@
 // Renders a vertical timeline showing which student owned the case during
 // which phases (with duration). Reads /api/procedures/{id}/contribution-timeline.
 // Designed to be screenshottable for end-of-year academic portfolios.
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Pressable } from 'react-native';
@@ -92,7 +93,7 @@ export default function ContributionTimelineCard({ procedureId }: { procedureId:
       <Pressable accessibilityRole="button" onPress={() => setCollapsed(c => !c)} style={s.headerRow}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Ionicons name="people-outline" size={18} color={THEME.colors.primaryDark} />
-          <Text style={s.title}>Student Contribution Timeline</Text>
+          <Text style={s.title}>{term("Student Contribution Timeline")}</Text>
         </View>
         <View style={s.headerMeta}>
           <Text style={s.metaTxt}>{data.transfer_count} transfer{data.transfer_count === 1 ? '' : 's'} · {data.total_days}d</Text>

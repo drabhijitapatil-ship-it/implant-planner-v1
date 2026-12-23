@@ -1,3 +1,4 @@
+import { clinicRoleLabel, isClinic, term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -257,17 +258,19 @@ export default function ProfileScreen() {
   };
 
   const getRoleLabel = (role: string) => {
+    const own = clinicRoleLabel(role);
+    if (own) return own;
     switch (role) {
       case 'student':
-        return 'Postgraduate Student';
+        return term('Postgraduate Student');
       case 'supervisor':
-        return 'Supervisor';
+        return term('Supervisor');
       case 'administrator':
-        return 'Administrator (Supervisor + Implant Incharge)';
+        return term('Administrator (Supervisor + Implant Incharge)');
       case 'implant_incharge':
-        return 'Implant Incharge';
+        return term('Implant Incharge');
       case 'nurse':
-        return 'Nurse';
+        return term('Nurse');
       case 'super_admin':
         return 'Super Admin';
       default:
@@ -386,7 +389,7 @@ export default function ProfileScreen() {
                 <Ionicons name="home-outline" size={20} color={THEME.colors.purple} />
               </View>
               <View style={styles.rowContent}>
-                <Text style={styles.rowLabel}>Department</Text>
+                <Text style={styles.rowLabel}>{term("Department")}</Text>
                 <Text style={styles.rowValue}>{departmentName}</Text>
               </View>
             </View>
@@ -413,7 +416,7 @@ export default function ProfileScreen() {
           )}
 
           {/* Departments — org admin only (the org founder, not every Implant In-Charge). */}
-          {isOrgAdmin && (
+          {isOrgAdmin && !isClinic() && (
             <TouchableOpacity accessibilityRole="button"
               style={styles.rowItem}
               onPress={() => router.push('/admin/departments' as any)}
@@ -423,7 +426,7 @@ export default function ProfileScreen() {
                 <Ionicons name="business-outline" size={20} color={THEME.colors.primary} />
               </View>
               <View style={styles.rowContent}>
-                <Text style={styles.rowLabel}>Departments and Units</Text>
+                <Text style={styles.rowLabel}>{term("Departments and Units")}</Text>
                 <Text style={styles.rowValue}>Create departments or units &amp; assign Incharges</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />

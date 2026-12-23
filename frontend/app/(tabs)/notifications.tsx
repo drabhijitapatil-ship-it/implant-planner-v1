@@ -1,3 +1,4 @@
+import { serverTerm } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useEffect } from 'react';
 import {
@@ -173,7 +174,7 @@ export default function NotificationsScreen() {
             <Ionicons name={getNotificationIcon(item.type)} size={24} color={THEME.colors.textInverse} />
           </View>
           <View style={styles.notificationContent}>
-            <Text style={styles.notificationMessage}>{item.message}</Text>
+            <Text style={styles.notificationMessage}>{serverTerm(item.message)}</Text>
             {item.procedure_details && (
               <Text style={styles.procedureInfo}>
                 {item.procedure_details.patient_name} •{' '}
@@ -197,7 +198,7 @@ export default function NotificationsScreen() {
           <Ionicons name={getNotificationIcon(item.type)} size={24} color={THEME.colors.textInverse} />
         </View>
         <View style={styles.notificationContent}>
-          <Text style={styles.notificationMessage}>{item.message}</Text>
+          <Text style={styles.notificationMessage}>{serverTerm(item.message)}</Text>
           {item.procedure_details && (
             <Text style={styles.procedureInfo}>
               {item.procedure_details.patient_name} •{' '}

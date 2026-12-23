@@ -1,3 +1,4 @@
+import { isClinic } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
@@ -34,6 +35,7 @@ export default function AssistantPicker({
   const [candidates, setCandidates] = useState<AssistantCandidate[]>([]);
 
   useEffect(() => {
+    if (isClinic()) return;
     let alive = true;
     (async () => {
       setLoading(true);
@@ -57,6 +59,9 @@ export default function AssistantPicker({
     m[k] = (m[k] || 0) + 1;
     return m;
   }, {});
+
+  // Assistants are postgraduate students, which clinics do not have.
+  if (isClinic()) return null;
 
   return (
     <View style={styles.fieldContainer} data-testid="assistant-picker">

@@ -9,6 +9,7 @@
  *
  * Renders only for Zygoma / Pterygoid procedure types (auto-hide otherwise).
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useMemo, useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Modal, TextInput, Alert, ActivityIndicator } from 'react-native';
@@ -191,7 +192,7 @@ const AdvancedClinicalCard: React.FC<Props> = ({ procedure, onChanged, currentUs
     };
     Alert.alert(
       'Reopen Advanced Clinical?',
-      'This will let the Student edit Day 0 / Day 7 / Day 30 dates and ORIS toggles again. They will need to re-send for approval when done.',
+      term('This will let the Student edit Day 0 / Day 7 / Day 30 dates and ORIS toggles again. They will need to re-send for approval when done.'),
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Reopen', style: 'destructive', onPress: proceed },

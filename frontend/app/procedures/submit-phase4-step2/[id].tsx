@@ -1,3 +1,4 @@
+import { appRole, term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
@@ -39,7 +40,7 @@ export default function Phase4Step2Screen() {
   const router = useRouter();
   const { user } = useAuth();
   const isFaculty = user?.role === 'supervisor' || user?.role === 'implant_incharge';
-  const notesLabel = isFaculty ? "Operator's Notes" : "Student Notes";
+  const notesLabel = isFaculty ? "Operator's Notes" : term("Student Notes");
   const [loading, setLoading] = useState(false);
   const [completed, setCompleted] = useState(false);
   // iter-332: actual date Phase 4 Step 2 (trial / delivery) was performed
@@ -189,7 +190,7 @@ export default function Phase4Step2Screen() {
   const supportsBaselineCompare = iopaImplantPositions.length > 0;
   const isInchargeSelfCreated =
     user?.role === 'implant_incharge'
-    && procedure?.created_by_role === 'implant_incharge'
+    && appRole(procedure?.created_by_role) === 'implant_incharge'
     && user?.id === procedure?.created_by_id
     // Only when no DIFFERENT supervisor is assigned — otherwise the
     // supervisor must approve separately (backend enforces the same rule).
@@ -577,8 +578,8 @@ export default function Phase4Step2Screen() {
             {user?.role !== 'implant_incharge' && (
               <Text style={s.helperText} testID="phase4-step2-approval-helper">
                 {user?.role === 'supervisor'
-                  ? 'Implant In-Charge remark will be added during approval.'
-                  : 'Supervisor and In-Charge remarks added during approval.'}
+                  ? term('Implant In-Charge remark will be added during approval.')
+                  : term('Supervisor and In-Charge remarks added during approval.')}
               </Text>
             )}
           </View>

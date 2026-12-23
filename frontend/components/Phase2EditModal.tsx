@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Modal, TextInput, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
@@ -97,7 +98,7 @@ export default function Phase2EditModal({ visible, onClose, procedureId, request
       const fresh = await api.get(`/procedures/${procedureId}`);
       onSaved(fresh.data);
       onClose();
-      notify('Saved', 'Phase 2 data updated. The student has been notified.');
+      notify('Saved', term('Phase 2 data updated. The student has been notified.'));
     } catch (err: any) {
       notify('Save failed', err?.response?.data?.detail || 'Could not save Phase 2 edit');
     } finally {

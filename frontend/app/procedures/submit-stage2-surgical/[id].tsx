@@ -1,3 +1,4 @@
+import { appRole, term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -49,7 +50,7 @@ export default function Stage2SurgicalSubmissionScreen() {
   const { user } = useAuth();
   const isFaculty =
     user?.role === "supervisor" || user?.role === "implant_incharge";
-  const notesLabel = isFaculty ? "Operator's Notes" : "Student Notes";
+  const notesLabel = isFaculty ? "Operator's Notes" : term("Student Notes");
   const [loading, setLoading] = useState(false);
   // iter-332: actual date Phase 3 was performed (defaults to today; editable to back-date)
   const [doneDate, setDoneDate] = useState<string>(todayIso());
@@ -267,7 +268,7 @@ export default function Stage2SurgicalSubmissionScreen() {
       setPhase1PlanSummary(composePhase1Plan(d));
       setCreatedById(d.created_by_id || null);
       setSupervisorId(d.supervisor_id || null);
-      setCreatedByRole(d.created_by_role || null);
+      setCreatedByRole(appRole(d.created_by_role) || null);
       if (Array.isArray(p2.healing_abutment_cuff_height))
         setPhase2HealingCuffs(p2.healing_abutment_cuff_height);
       // iter-357: seed per-implant Phase 3 healing-abutment config from Phase 2.
@@ -340,7 +341,7 @@ export default function Stage2SurgicalSubmissionScreen() {
       setEditModalOpen(false);
       notify(
         "Request sent",
-        "Your Supervisor and Implant In-Charge have been notified. You can still submit Phase 3 — a pending-edit indicator will stay visible until they update the data.",
+        term("Your Supervisor and Implant In-Charge have been notified. You can still submit Phase 3 — a pending-edit indicator will stay visible until they update the data."),
       );
     } catch (err: any) {
       notify(
@@ -831,7 +832,7 @@ export default function Stage2SurgicalSubmissionScreen() {
                     flex: 1,
                   }}
                 >
-                  Edit requested — waiting for Supervisor / In-Charge
+                  {term("Edit requested — waiting for Supervisor / In-Charge")}
                 </Text>
               </View>
               {!!pendingEditRequest.note && (
@@ -1543,8 +1544,8 @@ export default function Stage2SurgicalSubmissionScreen() {
             {user?.role !== "implant_incharge" && (
               <Text style={s.helperText} testID="phase3-approval-helper">
                 {user?.role === "supervisor"
-                  ? "Implant In-Charge remark will be added during approval."
-                  : "Supervisor and In-Charge remarks will be added during approval."}
+                  ? term("Implant In-Charge remark will be added during approval.")
+                  : term("Supervisor and In-Charge remarks will be added during approval.")}
               </Text>
             )}
           </View>
@@ -1714,8 +1715,7 @@ export default function Stage2SurgicalSubmissionScreen() {
               </TouchableOpacity>
             </View>
             <Text style={s.modalHint}>
-              Select what needs changing. Your Supervisor and Implant In-Charge
-              will be notified.
+              {term("Select what needs changing. Your Supervisor and Implant In-Charge will be notified.")}
             </Text>
             {phase2Component === "Immediate Loading Done" && (
               <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!(editFieldsSel.prosthesis_type) }}

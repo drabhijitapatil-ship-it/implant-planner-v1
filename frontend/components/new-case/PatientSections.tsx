@@ -1,6 +1,7 @@
 /**
  * New Case: Patient information, chief complaint, faculty and payment.
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, TextInput } from 'react-native';
@@ -167,8 +168,8 @@ export default function PatientSections({ c }: { c: NewCase }) {
           )}
           {user?.role === "student" && (
             <View style={styles.fieldContainer}>
-              <Text style={styles.label}>Name of Postgraduate Student</Text>
-              <TextInput accessibilityLabel="Name of Postgraduate Student"
+              <Text style={styles.label}>{term("Name of Postgraduate Student")}</Text>
+              <TextInput accessibilityLabel={term("Name of Postgraduate Student")}
                 style={[styles.input, { backgroundColor: THEME.colors.surfaceMuted }]}
                 value={formData.student_name}
                 editable={false}
@@ -220,11 +221,11 @@ export default function PatientSections({ c }: { c: NewCase }) {
         {/* ─── Faculty Selection ─── */}
         {user?.role === "implant_incharge" ? null : (
           <View style={styles.section}>
-            <Text accessibilityRole="header" style={styles.sectionTitle}>Faculty Assignment</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>{term("Faculty Assignment")}</Text>
             {user?.role === "student" && (
               <View style={styles.fieldContainer}>
                 <Text style={styles.label}>
-                  Supervising Faculty{" "}
+                  {term("Supervising Faculty")}{" "}
                   <Text style={{ color: THEME.colors.danger }}>*</Text>
                 </Text>
                 <TouchableOpacity accessibilityRole="button"
@@ -237,7 +238,7 @@ export default function PatientSections({ c }: { c: NewCase }) {
                       !formData.supervisor_name && { color: THEME.colors.textMuted },
                     ]}
                   >
-                    {formData.supervisor_name || "Select Supervisor"}
+                    {formData.supervisor_name || term("Select Supervisor")}
                   </Text>
                   <Ionicons
                     name={showSupervisorPicker ? "chevron-up" : "chevron-down"}
@@ -252,7 +253,7 @@ export default function PatientSections({ c }: { c: NewCase }) {
                   >
                     {supervisors.length === 0 && (
                       <Text style={{ padding: 12, fontSize: 13, color: THEME.colors.textMuted }}>
-                        No supervisors found for your department. Please ask your Implant In-Charge or admin to add one.
+                        {term("No supervisors found for your department. Please ask your Implant In-Charge or admin to add one.")}
                       </Text>
                     )}
                     {supervisors.map((s) => (
@@ -274,7 +275,7 @@ export default function PatientSections({ c }: { c: NewCase }) {
             )}
             <View style={styles.fieldContainer}>
               <Text style={styles.label}>
-                Implant In-Charge <Text style={{ color: THEME.colors.danger }}>*</Text>
+                {term("Implant In-Charge ")}<Text style={{ color: THEME.colors.danger }}>*</Text>
               </Text>
               <TouchableOpacity accessibilityRole="button"
                 style={styles.dropdown}
@@ -286,7 +287,7 @@ export default function PatientSections({ c }: { c: NewCase }) {
                     !formData.implant_incharge_name && { color: THEME.colors.textMuted },
                   ]}
                 >
-                  {formData.implant_incharge_name || "Select Implant In-Charge"}
+                  {formData.implant_incharge_name || term("Select Implant In-Charge")}
                 </Text>
                 <Ionicons
                   name={showInchargePicker ? "chevron-up" : "chevron-down"}
@@ -301,7 +302,7 @@ export default function PatientSections({ c }: { c: NewCase }) {
                 >
                   {incharges.length === 0 && (
                     <Text style={{ padding: 12, fontSize: 13, color: THEME.colors.textMuted }}>
-                      No Implant In-Charges found for your department. Please ask your Implant In-Charge or admin to add one.
+                      {term("No Implant In-Charges found for your department. Please ask your Implant In-Charge or admin to add one.")}
                     </Text>
                   )}
                   {incharges.map((s) => (

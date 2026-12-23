@@ -5,6 +5,8 @@
  * will see the new slides on next login.
  */
 
+import { isClinic } from '../../../utils/clinic';
+
 export const ONBOARDING_VERSION = 2;
 
 export type Role =
@@ -52,8 +54,26 @@ const ROLE_HERO: Record<Role, RoleHero> = {
   },
 };
 
+// Dental Clinic accounts (roles arrive under their college names).
+const CLINIC: Partial<Record<Role, { hero: RoleHero; recap: string[]; footer: string }>> = {
+  implant_incharge: {
+    hero: { greeting: 'Welcome', subhead: 'Every case in your clinic in one place, with your approval at each phase.', chipLabel: 'Chief Dentist' },
+    recap: ['See every case in the clinic', 'Approve each phase, or return it with a comment', 'Add dentists and dental assistants in Users'],
+    footer: 'You approve each phase, on your own cases and your dentists\' cases.',
+  },
+  supervisor: {
+    hero: { greeting: 'Welcome', subhead: 'Run your cases from chair-side diagnosis to delivered prosthesis.', chipLabel: 'Dentist' },
+    recap: ['Schedule a case and complete Phase 1', 'Submit each phase to the Chief Dentist', 'Run Phase 2 → 3 → 4 and archive the case PDF'],
+    footer: 'You drive every phase; the Chief Dentist approves it.',
+  },
+};
+const clinicCopy = (role: string) => (isClinic() ? CLINIC[(role || '').toLowerCase() as Role] : undefined);
+
 export function heroFor(role: string): RoleHero {
+  const own = clinicCopy(role);
+  if (own) return own.hero;
   const key = (role || 'student').toLowerCase() as Role;
+  if (isClinic() && key === 'nurse') return { ...ROLE_HERO.nurse, chipLabel: 'Dental Assistant' };
   return ROLE_HERO[key] ?? ROLE_HERO.student;
 }
 
@@ -87,6 +107,8 @@ const ROLE_RECAP: Record<Role, string[]> = {
 };
 
 export function recapFor(role: string): string[] {
+  const own = clinicCopy(role);
+  if (own) return own.recap;
   const key = (role || 'student').toLowerCase() as Role;
   return ROLE_RECAP[key] ?? ROLE_RECAP.student;
 }
@@ -115,6 +137,8 @@ const PHASE_FOOTER: Record<Role, string> = {
 };
 
 export function phaseFooterFor(role: string): string {
+  const own = clinicCopy(role);
+  if (own) return own.footer;
   const key = (role || 'student').toLowerCase() as Role;
   return PHASE_FOOTER[key] ?? PHASE_FOOTER.student;
 }

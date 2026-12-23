@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -195,9 +196,9 @@ export default function NurseCasesScreen() {
       {/* Search bar */}
       <View style={styles.searchContainer}>
         <Ionicons name="search" size={18} color={THEME.colors.iconMuted} />
-        <TextInput accessibilityLabel="Search patient / student / procedure"
+        <TextInput accessibilityLabel={term("Search patient / student / procedure")}
           style={styles.searchInput}
-          placeholder="Search patient / student / procedure"
+          placeholder={term("Search patient / student / procedure")}
           placeholderTextColor={THEME.colors.placeholder}
           value={searchQuery}
           onChangeText={setSearchQuery}

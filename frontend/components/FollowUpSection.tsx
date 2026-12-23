@@ -4,6 +4,7 @@
  * approval actions (assigned faculty, combined rule when sup == in-charge)
  * and expandable read-only tabs for every appointment.
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, Alert, Modal, ActivityIndicator } from 'react-native';
@@ -20,8 +21,8 @@ const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seven
 const nextLabel = (n: number) => `${ORDINALS[n - 1] || `${n}th`} Follow up Appointment`;
 
 const STATUS_META: Record<string, { txt: string; bg: string; fg: string }> = {
-  pending_supervisor: { txt: 'Awaiting Supervisor', bg: THEME.colors.warningLight, fg: THEME.colors.warning },
-  pending_incharge: { txt: 'Awaiting In-Charge', bg: THEME.colors.warningLight, fg: THEME.colors.warning },
+  pending_supervisor: { get txt() { return term('Awaiting Supervisor'); }, bg: THEME.colors.warningLight, fg: THEME.colors.warning },
+  pending_incharge: { get txt() { return term('Awaiting In-Charge'); }, bg: THEME.colors.warningLight, fg: THEME.colors.warning },
   approved: { txt: 'Approved', bg: THEME.colors.successLight, fg: THEME.colors.successDark },
   rejected: { txt: 'Returned for Revision', bg: THEME.colors.dangerLight, fg: THEME.colors.dangerDark },
 };
@@ -137,7 +138,7 @@ function FollowUpDetails({ fu, procedure }: { fu: any; procedure: any }) {
       </>) : null}
       <Row label="Patient feedback" value={fu.patient_feedback} />
       {(fu.faculty_comments || []).map((c: any, i: number) => (
-        <Row key={i} label={`${c.role === 'supervisor' ? 'Supervisor' : 'In-Charge'} remark`} value={c.comment} />
+        <Row key={i} label={`${c.role === 'supervisor' ? term('Supervisor') : term('In-Charge')} remark`} value={c.comment} />
       ))}
       {fu.rejection_reason ? <Row label="Rejection reason" value={`${fu.rejection_reason} (${fu.rejected_by})`} /> : null}
       {/* iter-389: 3-way radiograph comparison — Phase 2 → Phase 4 → this follow-up */}
@@ -200,7 +201,7 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
     try {
       await api.post(`/procedures/${procedure.id || procedure._id}/followups/${rejectFor}/approve`, { action: 'reject', rejection_reason: rejectReason.trim() });
       setRejectFor(null); setRejectReason('');
-      Alert.alert('Returned', 'Follow-up returned to the student for revision.', [{ text: 'OK', onPress: onChanged }]);
+      Alert.alert('Returned', term('Follow-up returned to the student for revision.'), [{ text: 'OK', onPress: onChanged }]);
     } catch (e: any) {
       notify('Error', e?.response?.data?.detail || 'Rejection failed');
     } finally { setActing(false); }
@@ -233,7 +234,7 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
             {canApprove(fu) && (
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
                 <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: THEME.colors.successDark }]} disabled={acting} onPress={() => doApprove(fu)} testID={`followup-approve-${fu.number}`}>
-                  {acting ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : <Text style={st.btnTxt}>{samePerson ? 'Approve (Supervisor & In-Charge)' : 'Approve'}</Text>}
+                  {acting ? <ActivityIndicator color={THEME.colors.textInverse} size="small" /> : <Text style={st.btnTxt}>{samePerson ? term('Approve (Supervisor & In-Charge)') : 'Approve'}</Text>}
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: THEME.colors.dangerDark }]} disabled={acting} onPress={() => setRejectFor(fu.number)} testID={`followup-reject-${fu.number}`}>
                   <Text style={st.btnTxt}>Reject</Text>

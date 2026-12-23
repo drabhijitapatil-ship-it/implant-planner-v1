@@ -2177,12 +2177,19 @@ async def login(request: Request, user: UserLogin):
     await db.users.update_one({"_id": db_user["_id"]}, {"$set": login_update})
 
     dept_fields = await _resolve_user_departments(db_user)
+    # The app words its screens by the kind of account, so send it at sign-in.
+    login_org = None
+    if ObjectId.is_valid(str(db_user.get("org_id") or "")):
+        login_org = await db.organizations.find_one({"_id": ObjectId(str(db_user["org_id"]))}, {"org_type": 1, "name": 1})
     user_resp = UserResponse(
         id=user_id_str,
         name=db_user["name"],
         email=db_user["email"],
         role=db_user["role"],
         profile_photo=db_user.get("profile_photo"),
+        org_id=str(db_user["org_id"]) if db_user.get("org_id") else None,
+        org_type=(login_org or {}).get("org_type"),
+        org_name=(login_org or {}).get("name"),
         is_admin=db_user.get("is_admin", False),
         ai_consent=db_user.get("ai_consent"),
         **dept_fields,

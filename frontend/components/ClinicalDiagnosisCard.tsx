@@ -1,6 +1,7 @@
 // iter-455: Phase 1 Clinical Diagnosis card. Shows the Atlas-derived findings
 // (grouped, colour-coded) and the fully editable narrative. Used in Phase 1
 // Step 2 (above "Submit for Approval") and in Case Details.
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, ActivityIndicator, Alert, StyleSheet, Platform } from 'react-native';
@@ -129,7 +130,7 @@ export default function ClinicalDiagnosisCard({ procedureId, initial, autoGenera
           {dx ? `Overall: ${dx.verdict} · ${dx.findings.length} findings` : 'Not generated yet'} · tap to {readOnly ? 'view' : 'view or edit'}
         </Text>
       ) : (<>
-      <Text style={styles.sub}>Generated from the Phase 1 record against the department&apos;s diagnostic criteria. Review and edit before submission.</Text>
+      <Text style={styles.sub}>{term("Generated from the Phase 1 record against the department's diagnostic criteria. Review and edit before submission.")}</Text>
 
       {!dx && loading && <ActivityIndicator style={{ marginVertical: 16 }} color={THEME.colors.primary} />}
 

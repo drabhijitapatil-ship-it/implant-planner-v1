@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TextInput, Switch, KeyboardAvoidingView, Platform, Modal, FlatList, Pressable, Image } from 'react-native';
@@ -85,9 +86,9 @@ const formatTime = (t: string): string => {
 
 type RankVis = 'all' | 'hide_names' | 'own';
 const RANK_OPTIONS: { v: RankVis; label: string; help: string }[] = [
-  { v: 'all', label: 'All students, with names', help: 'Every student in the supervisor’s department.' },
-  { v: 'hide_names', label: 'Hide names of other students', help: 'Names only for students they supervise; the rest show as “Student 1”, “Student 2”.' },
-  { v: 'own', label: 'Only their own students', help: 'Just the students whose cases they supervise.' },
+  { v: 'all', get label() { return term('All students, with names'); }, get help() { return term('Every student in the supervisor’s department.'); } },
+  { v: 'hide_names', get label() { return term('Hide names of other students'); }, get help() { return term('Names only for students they supervise; the rest show as “Student 1”, “Student 2”.'); } },
+  { v: 'own', get label() { return term('Only their own students'); }, get help() { return term('Just the students whose cases they supervise.'); } },
 ];
 
 export default function SchedulingSettingsScreen() {
@@ -286,7 +287,7 @@ export default function SchedulingSettingsScreen() {
       if (departmentId) {
         await api.put(`/departments/${departmentId}/scheduling-config`, payload);
         setUsesDeptOverride(true);
-        notify('Saved', 'Your department\'s scheduling settings have been updated — independent of every other department.');
+        notify('Saved', term('Your department\'s scheduling settings have been updated — independent of every other department.'));
       } else {
         await api.put('/organizations/me/scheduling-config', payload);
         notify('Saved', 'Scheduling settings updated.');
@@ -354,7 +355,7 @@ export default function SchedulingSettingsScreen() {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
               <Text style={s.hint}>
-                When on, Students and Supervisors cannot schedule a procedure less than 24 hours before the appointment. You (Implant In-Charge) can always schedule at any time regardless of this setting.
+                {term("When on, Students and Supervisors cannot schedule a procedure less than 24 hours before the appointment. You (Implant In-Charge) can always schedule at any time regardless of this setting.")}
               </Text>
               {restrictionSaving ? (
                 <ActivityIndicator color={THEME.colors.primary} style={{ marginLeft: 12 }} />
@@ -412,11 +413,11 @@ export default function SchedulingSettingsScreen() {
             <View style={s.card} testID="ranking-visibility-setting">
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                 <Ionicons name="school-outline" size={20} color={THEME.colors.primary} />
-                <Text accessibilityRole="header" style={[s.cardTitle, { flex: 1 }]}>Student Performance</Text>
+                <Text accessibilityRole="header" style={[s.cardTitle, { flex: 1 }]}>{term("Student Performance")}</Text>
                 {rankSaving && <ActivityIndicator color={THEME.colors.primary} />}
               </View>
               <Text style={s.hint}>
-                Choose what supervisors see in the student performance list. In-Charges always see everyone. Students never see it.
+                {term("Choose what supervisors see in the student performance list. In-Charges always see everyone. Students never see it.")}
               </Text>
               <View accessibilityRole="radiogroup" style={{ gap: 8, marginTop: 12 }}>
                 {RANK_OPTIONS.map((o) => {
@@ -451,13 +452,13 @@ export default function SchedulingSettingsScreen() {
                 <Ionicons name="help-circle-outline" size={22} color={THEME.colors.textMuted} />
               </TouchableOpacity>
             </View>
-            <Text style={s.hint}>Controls what students and supervisors see when picking a procedure time during case creation.</Text>
+            <Text style={s.hint}>{term("Controls what students and supervisors see when picking a procedure time during case creation.")}</Text>
 
             {departmentId ? (
               <View style={s.scopeBadge} data-testid="scheduling-scope-badge">
                 <Ionicons name="business" size={13} color={THEME.colors.primary} />
                 <Text style={s.scopeBadgeText}>
-                  {user?.department_name || 'Your department'} — independent of every other department
+                  {user?.department_name || term('Your department')}{term(" — independent of every other department")}
                 </Text>
               </View>
             ) : null}
@@ -605,7 +606,7 @@ export default function SchedulingSettingsScreen() {
             {mode === 'open' && (
               <View style={s.modeBody}>
                 <Text style={s.modeBodyHint}>
-                  Students and supervisors pick any start time directly. A booking automatically occupies the next N hours you set below — e.g. picking 10:00 AM with a 2-hour window blocks until 12:00 PM.
+                  {term("Students and supervisors pick any start time directly. A booking automatically occupies the next N hours you set below — e.g. picking 10:00 AM with a 2-hour window blocks until 12:00 PM.")}
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 }}>
                   <Text style={s.durationLabel}>Slot Duration</Text>
@@ -757,7 +758,7 @@ export default function SchedulingSettingsScreen() {
 
                 <Text style={s.helpSubtitle}>3. Open Window</Text>
                 <Text style={s.helpText}>
-                  Supervisors and students can pick ANY custom start time they want. A case booking blocks out a slot for the duration you configure (e.g. 2 hours).
+                  {term("Supervisors and students can pick ANY custom start time they want. A case booking blocks out a slot for the duration you configure (e.g. 2 hours).")}
                 </Text>
 
                 <TouchableOpacity accessibilityRole="button" style={s.helpCloseBtn} onPress={() => setShowHelpModal(false)}>

@@ -15,6 +15,7 @@
  * Backend contract: PATCH /api/procedures/{id}/tabbed-phase-data/{phase}
  * with `{ per_implant: {POS: {...}}, advanced_clinical: {...} }`.
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
@@ -408,8 +409,8 @@ const ZygomaAdvancedClinicalSection: React.FC<{
           ))}
 
           {/* Supervisor co-sign notes */}
-          <Text style={[styles.label, { marginTop: 10 }]}>Supervisor Co-sign Notes</Text>
-          <TextInput accessibilityLabel="Supervisor Co-sign Notes" style={[styles.input, { minHeight: 44 }]}
+          <Text style={[styles.label, { marginTop: 10 }]}>{term("Supervisor Co-sign Notes")}</Text>
+          <TextInput accessibilityLabel={term("Supervisor Co-sign Notes")} style={[styles.input, { minHeight: 44 }]}
             value={state.supervisor_cosign_notes || ''}
             onChangeText={v => set('supervisor_cosign_notes', v)}
             editable={!readOnly} multiline

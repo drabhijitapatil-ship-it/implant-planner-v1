@@ -1,3 +1,4 @@
+import { isClinic, term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useCallback } from "react";
 import {
@@ -689,7 +690,7 @@ export default function UserManagementScreen() {
           <Ionicons name="lock-closed" size={48} color={THEME.colors.iconMuted} />
           <Text style={styles.accessDeniedText}>Access Restricted</Text>
           <Text style={styles.accessDeniedSubtext}>
-            Only administrators and implant incharge can manage users
+            {term("Only administrators and implant incharge can manage users")}
           </Text>
         </View>
       </SafeAreaView>
@@ -931,12 +932,18 @@ export default function UserManagementScreen() {
     return sorted;
   })();
 
-  const filters = [
+  const filters = effectiveOrgType === "clinic" ? [
     { key: "all", label: "All" },
-    { key: "student", label: "Students" },
-    { key: "supervisor", label: "Supervisors" },
-    { key: "implant_incharge", label: "Incharge" },
-    { key: "nurse", label: "Nurses" },
+    { key: "chief_dentist", label: "Chief Dentists" },
+    { key: "dentist", label: "Dentists" },
+    { key: "dental_assistant", label: "Dental Assistants" },
+    { key: "administrator", label: "Admins" },
+  ] : [
+    { key: "all", label: "All" },
+    { key: "student", label: term("Students") },
+    { key: "supervisor", label: term("Supervisors") },
+    { key: "implant_incharge", label: term("Incharge") },
+    { key: "nurse", label: term("Nurses") },
     { key: "administrator", label: "Admins" },
   ];
 
@@ -989,7 +996,7 @@ export default function UserManagementScreen() {
         <View style={{ flex: 1, marginLeft: 12, marginRight: 8 }}>
           <Text style={styles.orgName}>{myOrg.name}</Text>
           <Text style={styles.orgMeta}>
-            {myOrg.org_type === "clinic" ? "Dental Clinic" : "Dental College"}
+            {myOrg.org_type === "clinic" ? "Dental Clinic" : term("Dental College")}
             {myOrg.org_type === "college" && myOrg.state
               ? `  •  ${myOrg.state}`
               : ""}
@@ -1003,8 +1010,8 @@ export default function UserManagementScreen() {
             </Text>
           )}
         </View>
-        {isOrgAdmin && (
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Departments and units"
+        {isOrgAdmin && !isClinic() && (
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={term("Departments and units")}
             style={styles.headerSettingsBtn}
             onPress={() => router.push('/admin/departments' as any)}
             data-testid="org-departments-btn"
@@ -1503,7 +1510,7 @@ export default function UserManagementScreen() {
                         <Text style={styles.orgPickerType}>
                           {selectedOrg.org_type === "clinic"
                             ? "Clinic"
-                            : "College"}
+                            : term("College")}
                         </Text>
                       </View>
                     ) : (
@@ -1518,7 +1525,7 @@ export default function UserManagementScreen() {
 
               {isOrgAdmin && departments.length > 0 && (
                 <>
-                  <Text style={styles.inputLabel}>Department (optional)</Text>
+                  <Text style={styles.inputLabel}>{term("Department (optional)")}</Text>
                   <TouchableOpacity accessibilityRole="button"
                     style={styles.orgPickerBtn}
                     onPress={() => { setShowCreateModal(false); setShowDeptPicker(true); }}
@@ -1533,7 +1540,7 @@ export default function UserManagementScreen() {
                     >
                       {selectedDepartmentId
                         ? departmentName(selectedDepartmentId)
-                        : "Org-wide (no department)"}
+                        : term("Org-wide (no department)")}
                     </Text>
                     <Ionicons name="chevron-down" size={18} color={THEME.colors.textSecondary} />
                   </TouchableOpacity>
@@ -1544,7 +1551,7 @@ export default function UserManagementScreen() {
                 <View style={styles.deptInheritHint} data-testid="dept-inherit-hint">
                   <Ionicons name="business-outline" size={14} color={THEME.colors.textSecondary} />
                   <Text style={styles.deptInheritHintText}>
-                    Will be added to your department
+                    {term("Will be added to your department")}
                     {departmentName(myDepartmentId)
                       ? `: ${departmentName(myDepartmentId)}`
                       : ""}
@@ -1791,7 +1798,7 @@ export default function UserManagementScreen() {
                       Columns:{" "}
                       <Text style={styles.csvMono}>
                         name, email, role
-                        {isOrgAdmin && departments.length > 0 ? ", department" : ""}
+                        {isOrgAdmin && departments.length > 0 ? term(", department") : ""}
                       </Text>{" "}
                       (header row required).{"\n"}
                       Role must be exactly one of:{" "}
@@ -1801,9 +1808,7 @@ export default function UserManagementScreen() {
                       .{"\n"}
                       {isOrgAdmin && departments.length > 0 && (
                         <>
-                          Department is optional — must match an existing
-                          department name exactly, or leave blank for
-                          org-wide.{"\n"}
+                          {term("Department is optional — must match an existing department name exactly, or leave blank for org-wide.")}{"\n"}
                         </>
                       )}
                       Rows that don't match are flagged below and skipped on
@@ -2044,7 +2049,7 @@ export default function UserManagementScreen() {
                     <View style={{ flex: 1 }}>
                       <Text style={styles.pickerItemText}>{org.name}</Text>
                       <Text style={styles.orgPickerType}>
-                        {org.org_type === "clinic" ? "Clinic" : "College"}
+                        {org.org_type === "clinic" ? "Clinic" : term("College")}
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -2076,7 +2081,7 @@ export default function UserManagementScreen() {
                 data-testid="dept-picker-option-none"
               >
                 <Ionicons name="globe-outline" size={18} color={THEME.colors.textSecondary} />
-                <Text style={styles.pickerItemText}>Org-wide (no department)</Text>
+                <Text style={styles.pickerItemText}>{term("Org-wide (no department)")}</Text>
               </TouchableOpacity>
               {departments.map((d) => (
                 <TouchableOpacity accessibilityRole="button"
@@ -2119,7 +2124,7 @@ export default function UserManagementScreen() {
                 data-testid="edit-dept-picker-option-none"
               >
                 <Ionicons name="globe-outline" size={18} color={THEME.colors.textSecondary} />
-                <Text style={styles.pickerItemText}>Org-wide (no department)</Text>
+                <Text style={styles.pickerItemText}>{term("Org-wide (no department)")}</Text>
               </TouchableOpacity>
               {departments.map((d) => (
                 <TouchableOpacity accessibilityRole="button"
@@ -2344,7 +2349,7 @@ export default function UserManagementScreen() {
 
               {isOrgAdmin && departments.length > 0 && (
                 <>
-                  <Text style={styles.inputLabel}>Department</Text>
+                  <Text style={styles.inputLabel}>{term("Department")}</Text>
                   <TouchableOpacity accessibilityRole="button"
                     style={styles.orgPickerBtn}
                     onPress={() => { setShowEditModal(false); setShowEditDeptPicker(true); }}
@@ -2359,7 +2364,7 @@ export default function UserManagementScreen() {
                     >
                       {editForm.departmentId
                         ? departmentName(editForm.departmentId)
-                        : "Org-wide (no department)"}
+                        : term("Org-wide (no department)")}
                     </Text>
                     <Ionicons name="chevron-down" size={18} color={THEME.colors.textSecondary} />
                   </TouchableOpacity>

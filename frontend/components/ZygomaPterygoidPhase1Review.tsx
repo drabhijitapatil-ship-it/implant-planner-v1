@@ -16,6 +16,7 @@
  * fields are guarded — an entirely-empty phase1 object yields a subtle
  * "Not captured yet" hint instead of an empty card.
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -265,7 +266,7 @@ const ZygomaPterygoidPhase1Review: React.FC<Props> = ({ procedure, testIdPrefix 
             <Row label="Assistant Surgeon" value={clean(team.assistant_surgeon)} />
             <Row label="Anaesthetist" value={clean(team.anaesthetist)} />
             <Row label="Prosthodontist" value={clean(team.prosthodontist)} />
-            <Row label="Nurse" value={clean(team.nurse)} />
+            <Row label={term("Nurse")} value={clean(team.nurse)} />
           </Group>
         </>
       )}

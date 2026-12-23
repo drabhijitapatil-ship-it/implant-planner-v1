@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
@@ -68,7 +69,7 @@ export default function Phase2SubmissionScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const isFaculty = user?.role === 'supervisor' || user?.role === 'implant_incharge';
-  const notesLabel = isFaculty ? "Operator's Notes" : "Student Notes";
+  const notesLabel = isFaculty ? "Operator's Notes" : term("Student Notes");
   const [loading, setLoading] = useState(false);
   // iter-332: actual surgery date (may differ from planned procedure_date)
   const [phase2ActualDoneDate, setPhase2ActualDoneDate] = useState<string>(todayIso());
@@ -1347,7 +1348,7 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
                   </Text>
                 ))}
                 <Text style={{ fontSize: 12, color: THEME.colors.brown, fontStyle: 'italic', marginTop: 6 }}>
-                  This deviation will be visible to the reviewing faculty on the case record.
+                  {term("This deviation will be visible to the reviewing faculty on the case record.")}
                 </Text>
               </View>
             )}
@@ -2312,8 +2313,8 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
             {user?.role !== 'implant_incharge' && (
               <Text style={s.helperText} testID="phase2-approval-helper">
                 {user?.role === 'supervisor'
-                  ? 'Implant In-Charge remark will be added during approval.'
-                  : 'Supervisor and In-Charge remarks will be added during approval.'}
+                  ? term('Implant In-Charge remark will be added during approval.')
+                  : term('Supervisor and In-Charge remarks will be added during approval.')}
               </Text>
             )}
           </View>

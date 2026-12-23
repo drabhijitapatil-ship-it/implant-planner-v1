@@ -1,3 +1,4 @@
+import { isClinic } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Modal, Alert, ActivityIndicator, Platform } from 'react-native';
@@ -23,7 +24,8 @@ export default function AssistantCard({ procedure, onChanged }: { procedure: any
   const [pickId, setPickId] = useState<string>(procedure?.assistant_id || '');
   const [pickName, setPickName] = useState<string>(procedure?.assistant_name || '');
 
-  if (!procedure) return null;
+  // Case assistants are postgraduate students, which clinics do not have.
+  if (!procedure || isClinic()) return null;
   const role = user?.role;
   const uid = user?.id || (user as any)?._id;
   const isOwner = procedure.student_id === uid || procedure.created_by_id === uid;

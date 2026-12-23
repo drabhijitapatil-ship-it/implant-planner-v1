@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, Alert, RefreshControl, TextInput } from 'react-native';
@@ -77,8 +78,8 @@ export default function ArchivedScreen() {
         </View>
       </View>
       <View style={s.cardInfo}>
-        {item.student_name ? <Text style={s.infoText}>Student: {item.student_name}</Text> : null}
-        {item.supervisor_name ? <Text style={s.infoText}>Supervisor: {item.supervisor_name}</Text> : null}
+        {item.student_name ? <Text style={s.infoText}>{term("Student: ")}{item.student_name}</Text> : null}
+        {item.supervisor_name ? <Text style={s.infoText}>{term("Supervisor: ")}{item.supervisor_name}</Text> : null}
         <Text style={s.infoText}>Status: {(item.status || '').replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</Text>
       </View>
       <View style={s.cardActions}>

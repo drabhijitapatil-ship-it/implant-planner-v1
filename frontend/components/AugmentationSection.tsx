@@ -3,6 +3,7 @@
  * Shows each augmentation round with status pill, Step 1/2 launch buttons
  * for the owner, faculty approve/reject actions, and submitted-data readback.
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, ActivityIndicator, Linking } from 'react-native';
@@ -16,8 +17,8 @@ import { notify } from '../utils/toast';
 const STATUS_META: Record<string, { label: string; bg: string; fg: string }> = {
   step1_pending: { label: 'Step 1 — Pre-procedure Pending', bg: THEME.colors.surfaceMuted, fg: THEME.colors.textSecondary },
   step2_pending: { label: 'Step 2 — Post-procedure Pending', bg: THEME.colors.primaryLight, fg: THEME.colors.primary },
-  pending_supervisor: { label: 'Awaiting Supervisor', bg: THEME.colors.warningLight, fg: THEME.colors.warning },
-  pending_incharge: { label: 'Awaiting In-Charge', bg: THEME.colors.warningLight, fg: THEME.colors.warning },
+  pending_supervisor: { get label() { return term('Awaiting Supervisor'); }, bg: THEME.colors.warningLight, fg: THEME.colors.warning },
+  pending_incharge: { get label() { return term('Awaiting In-Charge'); }, bg: THEME.colors.warningLight, fg: THEME.colors.warning },
   approved: { label: 'Approved', bg: THEME.colors.successLight, fg: THEME.colors.successDark },
   rejected: { label: 'Rejected — Revise', bg: THEME.colors.dangerLight, fg: THEME.colors.danger },
 };
@@ -258,7 +259,7 @@ export default function AugmentationSection({ procedure, onChanged }: { procedur
                   </>
                 ) : null}
                 {(rnd.faculty_comments || []).map((c: any, i: number) => (
-                  <Row key={i} label={`${c.role === 'supervisor' ? 'Supervisor' : 'In-Charge'} remark`} value={c.comment} />
+                  <Row key={i} label={`${c.role === 'supervisor' ? term('Supervisor') : term('In-Charge')} remark`} value={c.comment} />
                 ))}
               </View>
             )}

@@ -9,6 +9,7 @@
  * stays in force.
  */
 
+import { term } from './clinic';
 export type NextActionTarget = 'approve' | 'cta' | 'draft' | 'revision' | 'followup' | null;
 export type NextActionTone = 'action' | 'waiting' | 'done' | 'blocked';
 
@@ -82,8 +83,8 @@ function approverState(p: any, uid: string) {
   const flags = DUAL_FLAGS[p.status];
   const supDone = flags ? !!p[flags[0]] : false;
   const incDone = flags ? !!p[flags[1]] : false;
-  const supName = p.supervisor_name || 'the supervisor';
-  const incName = p.implant_incharge_name || 'the Implant In-Charge';
+  const supName = p.supervisor_name || term('the supervisor');
+  const incName = p.implant_incharge_name || term('the Implant In-Charge');
   const waiting: string[] = [];
   if (flags) {
     if (!supDone && supId) waiting.push(supName);
@@ -127,8 +128,8 @@ export function getNextAction(p: any, viewer: { id?: string | null; role?: strin
     const what = status === 'pending_end_treatment' ? 'the request to end treatment' : `Phase ${phase ?? ''}`.trim();
     if (mine && role !== 'student' && role !== 'nurse') {
       const own = new Set<string>();
-      if (idOf(p.supervisor_id) === uid) own.add(p.supervisor_name || 'the supervisor');
-      if (idOf(p.implant_incharge_id) === uid) own.add(p.implant_incharge_name || 'the Implant In-Charge');
+      if (idOf(p.supervisor_id) === uid) own.add(p.supervisor_name || term('the supervisor'));
+      if (idOf(p.implant_incharge_id) === uid) own.add(p.implant_incharge_name || term('the Implant In-Charge'));
       const others = waiting.filter((n) => !own.has(n));
       return {
         ...base,

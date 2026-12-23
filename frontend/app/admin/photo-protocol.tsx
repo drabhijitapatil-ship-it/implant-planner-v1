@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Alert, Switch, TextInput, Platform } from 'react-native';
@@ -97,7 +98,7 @@ export default function PhotoProtocolAdmin() {
                 <Text style={styles.itemNum}>{i + 1}.</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.itemLabel, it.hidden && { textDecorationLine: 'line-through', color: THEME.colors.textMuted }]}>{it.label}</Text>
-                  <Text style={styles.itemMeta}>{it.module_title ? `${it.module_title} · ` : ''}{it.scope === 'implanr' ? (it.implanr_required ? 'Implanr required' : 'Implanr optional') : 'Institution label'}</Text>
+                  <Text style={styles.itemMeta}>{it.module_title ? `${it.module_title} · ` : ''}{it.scope === 'implanr' ? (it.implanr_required ? 'Implanr required' : 'Implanr optional') : term('Institution label')}</Text>
                 </View>
                 <View style={styles.toggles}>
                   <View style={styles.toggle}>
@@ -117,7 +118,7 @@ export default function PhotoProtocolAdmin() {
               </View>
             ))}
             {canEdit && !adding && (
-              <TouchableOpacity accessibilityRole="button" style={styles.addLink} onPress={() => setAdding(true)} testID="add-institution-label"><Ionicons name="add-circle-outline" size={18} color={THEME.colors.primaryDark} /><Text style={styles.addLinkText}>Add an institution label to this tab</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" style={styles.addLink} onPress={() => setAdding(true)} testID="add-institution-label"><Ionicons name="add-circle-outline" size={18} color={THEME.colors.primaryDark} /><Text style={styles.addLinkText}>{term("Add an institution label to this tab")}</Text></TouchableOpacity>
             )}
             {adding && (
               <View style={styles.addBox}>
@@ -128,7 +129,7 @@ export default function PhotoProtocolAdmin() {
                     <TouchableOpacity accessibilityRole="button" key={v} style={[styles.chipSm, newView === v && styles.chipActive]} onPress={() => setNewView(v)} testID={`new-view-${v}`}><Text style={[styles.chipText, newView === v && styles.chipTextActive]}>{views[v] || v}</Text></TouchableOpacity>
                   ))}
                 </View>
-                <View style={[styles.toggle, { marginTop: 8 }]}><Text style={styles.toggleLabel}>Required at this institution</Text><Switch value={newRequired} onValueChange={setNewRequired} testID="new-required" /></View>
+                <View style={[styles.toggle, { marginTop: 8 }]}><Text style={styles.toggleLabel}>{term("Required at this institution")}</Text><Switch value={newRequired} onValueChange={setNewRequired} testID="new-required" /></View>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
                   <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={() => setAdding(false)}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button" style={[styles.primaryBtn, { flex: 1 }]} onPress={addItem} testID="new-label-save"><Text style={styles.primaryText}>Add label</Text></TouchableOpacity>

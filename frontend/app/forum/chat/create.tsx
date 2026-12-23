@@ -1,3 +1,4 @@
+import { appRole, isClinic, term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, Switch, ActivityIndicator, Modal, Pressable, FlatList, Image, Platform } from 'react-native';
@@ -55,7 +56,7 @@ export default function CreateGroupScreen() {
     setSelected(prev => {
       const next = { ...prev };
       for (const u of users) {
-        if (u.role === role) next[u.id] = u;
+        if (appRole(u.role) === role) next[u.id] = u;
       }
       return next;
     });
@@ -286,9 +287,9 @@ export default function CreateGroupScreen() {
             {(() => {
               const c = users.reduce<Record<string, number>>((acc, u) => { acc[u.role] = (acc[u.role] || 0) + 1; return acc; }, {});
               const chips: { key: string; label: string; role?: string; count?: number }[] = [];
-              if (c.supervisor) chips.push({ key: 'sup', label: 'All Supervisors', role: 'supervisor', count: c.supervisor });
-              if (c.student) chips.push({ key: 'stu', label: 'All Students', role: 'student', count: c.student });
-              if (c.implant_incharge) chips.push({ key: 'inc', label: 'All In-Charges', role: 'implant_incharge', count: c.implant_incharge });
+              if (c.supervisor) chips.push({ key: 'sup', label: term('All Supervisors'), role: 'supervisor', count: c.supervisor });
+              if (c.student) chips.push({ key: 'stu', label: term('All Students'), role: 'student', count: c.student });
+              if (c.implant_incharge) chips.push({ key: 'inc', label: term('All In-Charges'), role: 'implant_incharge', count: c.implant_incharge });
               return (
                 <>
                   {chips.map(ch => (

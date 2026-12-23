@@ -6,6 +6,7 @@
  * the latest version, lets the student add their own text, rebuild with options,
  * present the slides, download PPTX/PDF, and lets faculty mark it as presented.
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Modal, TextInput, Switch, ScrollView, Image, Platform, Share, useWindowDimensions } from 'react-native';
@@ -46,7 +47,7 @@ const SLIDES: Record<Kind, { key: string; label: string }[]> = {
     { key: 'site_plan', label: 'Plan for each site' }, { key: 'surgery', label: 'Implant surgery' },
     { key: 'healing', label: 'Healing and second stage' }, { key: 'prosthetic', label: 'Prosthetic rehabilitation' },
     { key: 'outcome', label: 'Before and after' }, { key: 'rad_series', label: 'Radiographs across the treatment' },
-    { key: 'timeline', label: 'Treatment sequence' }, { key: 'approvals', label: 'Faculty comments' },
+    { key: 'timeline', label: 'Treatment sequence' }, { key: 'approvals', get label() { return term('Faculty comments'); } },
   ],
 };
 const TEXT_LABEL: Record<Kind, { title: string; hint: string }> = {

@@ -33,6 +33,7 @@
  * All fields persist under procedure.zygoma_pterygoid_data.phase1.<section>.
  */
 
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useCallback } from 'react';
 import { View, Text, StyleSheet, TextInput, Platform } from 'react-native';
@@ -519,7 +520,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
         <View style={{ flex: 1, marginLeft: 8 }}>
           <Text style={s.bannerTitle}>Advanced Maxillary Rehabilitation Case</Text>
           <Text style={s.bannerBody}>
-            {procedureType} — extended clinical data capture required. Supervisor / Implant In-Charge co-sign will be enforced at Phase 2 submit.
+            {procedureType}{term(" — extended clinical data capture required. Supervisor / Implant In-Charge co-sign will be enforced at Phase 2 submit.")}
           </Text>
         </View>
       </View>
@@ -811,7 +812,7 @@ const ZygomaPterygoidPhase1Form: React.FC<Props> = ({ procedureType, value, onCh
         <Field label="Prosthodontist">
           <TextField value={value?.team_composition?.prosthodontist} placeholder="Name" onChange={v => set('team_composition.prosthodontist', v)} readOnly={readOnly} />
         </Field>
-        <Field label="Circulating Nurse">
+        <Field label={term("Circulating Nurse")}>
           <TextField value={value?.team_composition?.nurse} placeholder="Name" onChange={v => set('team_composition.nurse', v)} readOnly={readOnly} />
         </Field>
       </SectionCard>

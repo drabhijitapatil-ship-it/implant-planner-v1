@@ -1,4 +1,5 @@
 /** Institution name printed on top of every Implant Information Card (IIC). */
+import { isClinic } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, ActivityIndicator } from 'react-native';
@@ -45,7 +46,7 @@ export default function InstitutionNameSetting() {
           style={styles.input}
           value={name}
           onChangeText={setName}
-          placeholder="e.g. ABC Dental College & Hospital"
+          placeholder={isClinic() ? 'e.g. ABC Dental Clinic' : 'e.g. ABC Dental College & Hospital'}
           placeholderTextColor={THEME.colors.placeholder}
           maxLength={120}
           testID="institution-name-input"

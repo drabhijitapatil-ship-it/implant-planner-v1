@@ -1,3 +1,4 @@
+import { appRole, term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useEffect } from "react";
 import {
@@ -81,7 +82,7 @@ export default function Phase4Step1Screen() {
   const { user } = useAuth();
   const isFaculty =
     user?.role === "supervisor" || user?.role === "implant_incharge";
-  const notesLabel = isFaculty ? "Operator's Notes" : "Student Notes";
+  const notesLabel = isFaculty ? "Operator's Notes" : term("Student Notes");
   const [loading, setLoading] = useState(false);
   // iter-332: actual date Phase 4 Step 1 was performed
   const [doneDate, setDoneDate] = useState<string>(todayIso());
@@ -863,7 +864,7 @@ export default function Phase4Step1Screen() {
       await clearDraft(draftKey);
       const isInchargeSelfCreated =
         user?.role === "implant_incharge" &&
-        procedure?.created_by_role === "implant_incharge" &&
+        appRole(procedure?.created_by_role) === "implant_incharge" &&
         user?.id === procedure?.created_by_id &&
         // Only when no DIFFERENT supervisor is assigned — otherwise the
         // supervisor must approve separately (backend enforces the same rule).
@@ -2368,8 +2369,8 @@ export default function Phase4Step1Screen() {
             {user?.role !== "implant_incharge" && (
               <Text style={s.helperText} testID="phase4-step1-approval-helper">
                 {user?.role === "supervisor"
-                  ? "Implant In-Charge remark will be added during approval."
-                  : "Supervisor and In-Charge remarks added during approval."}
+                  ? term("Implant In-Charge remark will be added during approval.")
+                  : term("Supervisor and In-Charge remarks added during approval.")}
               </Text>
             )}
           </View>
@@ -2543,7 +2544,7 @@ export default function Phase4Step1Screen() {
                 const canSubmit = validationError === null;
                 const isInchargeSelf =
                   user?.role === "implant_incharge" &&
-                  procedure?.created_by_role === "implant_incharge" &&
+                  appRole(procedure?.created_by_role) === "implant_incharge" &&
                   user?.id === procedure?.created_by_id;
                 return (
                   <>

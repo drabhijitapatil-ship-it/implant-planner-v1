@@ -1,6 +1,7 @@
 /**
  * New Case: step 2, implant selection.
  */
+import { tt } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, Alert } from 'react-native';
@@ -228,7 +229,7 @@ export default function ImplantsStep({ c, createdProcedureId }: { c: Omit<NewCas
                       // Non-blocking — already prompted live, just remind on submit.
                       notify(
                         "Bridge prosthesis indicated",
-                        `Implant-supported bridge configurations detected:\n\n${lines}\n\nThe student / supervisor will confirm the final prosthesis in Phase 2.`,
+                        tt`Implant-supported bridge configurations detected:\n\n${lines}\n\nThe student / supervisor will confirm the final prosthesis in Phase 2.`,
                       );
                     }
                     if (finalCheck.cantileverCandidates.length > 0) {

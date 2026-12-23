@@ -8,6 +8,7 @@
  *     assigned in-charge for `pending_end_treatment_incharge`).
  *   • Rejection requires a mandatory comment (matches backend contract).
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Modal, Pressable, TextInput } from 'react-native';
@@ -50,8 +51,8 @@ export default function EndTreatmentPendingBanner({ procedure, currentUser, onRe
   }, [status, isSupervisor, isIncharge]);
 
   const awaitingText = status === 'pending_end_treatment_supervisor'
-    ? `Awaiting ${procedure?.supervisor_name || 'Supervisor'} approval`
-    : `Awaiting ${procedure?.implant_incharge_name || 'Implant In-Charge'} approval`;
+    ? `Awaiting ${procedure?.supervisor_name || term('Supervisor')} approval`
+    : `Awaiting ${procedure?.implant_incharge_name || term('Implant In-Charge')} approval`;
 
   const handleApprove = async () => {
     if (submitting) return;

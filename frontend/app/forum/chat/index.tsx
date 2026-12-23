@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, FlatList, RefreshControl } from 'react-native';
@@ -49,7 +50,7 @@ export default function ChatListScreen() {
   useFocusEffect(useCallback(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, [load]));
 
   if (user?.role === 'nurse') {
-    return <SafeAreaView style={s.screen}><View style={s.empty}><Ionicons name="lock-closed" size={48} color={THEME.colors.iconMuted} /><Text style={s.emptyTxt}>Chat is not available for nurses.</Text></View></SafeAreaView>;
+    return <SafeAreaView style={s.screen}><View style={s.empty}><Ionicons name="lock-closed" size={48} color={THEME.colors.iconMuted} /><Text style={s.emptyTxt}>{term("Chat is not available for nurses.")}</Text></View></SafeAreaView>;
   }
 
   return (

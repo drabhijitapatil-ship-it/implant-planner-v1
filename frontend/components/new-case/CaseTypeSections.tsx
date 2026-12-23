@@ -1,6 +1,7 @@
 /**
  * New Case: Existing Implant details, and the pre-implant augmentation branch.
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
@@ -58,9 +59,9 @@ export default function CaseTypeSections({ c }: { c: NewCase }) {
                 if (!formData.registration_number?.trim())
                   return "MR / Registration number is required.";
                 if (!formData.supervisor_id)
-                  return "Please select a supervisor.";
+                  return term("Please select a supervisor.");
                 if (!formData.implant_incharge_id)
-                  return "Please select an implant in-charge.";
+                  return term("Please select an implant in-charge.");
                 if (!formData.receipt_number?.trim())
                   return "Receipt number is required.";
                 if (!formData.amount_paid) return "Amount paid is required.";

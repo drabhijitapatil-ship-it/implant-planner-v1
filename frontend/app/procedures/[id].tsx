@@ -1,3 +1,4 @@
+import { appRole, isClinic, term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, {
   useState,
@@ -1279,7 +1280,7 @@ export default function ProcedureDetailScreen() {
     if (isFacultyIncharge && activeReferral) {
       Alert.alert(
         "Approve & Return Options",
-        "This case has an active referral into your department. Do you want to approve this phase and return the case to the originating department?",
+        term("This case has an active referral into your department. Do you want to approve this phase and return the case to the originating department?"),
         [
           { text: "Cancel", style: "cancel" },
           {
@@ -1325,7 +1326,7 @@ export default function ProcedureDetailScreen() {
         });
         notify(
           "Success",
-          "Procedure approved and returned to original student in originating department!",
+          term("Procedure approved and returned to original student in originating department!"),
         );
       } else {
         notify("Success", "Procedure approved successfully");
@@ -1579,7 +1580,7 @@ export default function ProcedureDetailScreen() {
                   Reject with Consideration
                 </Text>
                 <Text style={styles.rejectTypeDesc}>
-                  Student can edit the rejected phase and resubmit.
+                  {term("Student can edit the rejected phase and resubmit.")}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -1636,7 +1637,7 @@ export default function ProcedureDetailScreen() {
               >
                 {rejectionType === "permanent"
                   ? "This action is final. The case cannot be moved forward after permanent rejection."
-                  : "The student will be notified and can edit this phase based on your feedback, then resubmit for approval."}
+                  : term("The student will be notified and can edit this phase based on your feedback, then resubmit for approval.")}
               </Text>
             </View>
             <TextInput accessibilityLabel={rejectionType === "permanent"
@@ -1699,7 +1700,7 @@ export default function ProcedureDetailScreen() {
     // otherwise the In-Charge still approves their own slot from here.
     if (
       user?.role === "implant_incharge" &&
-      procedure.created_by_role === "implant_incharge" &&
+      appRole(procedure.created_by_role) === "implant_incharge" &&
       user?.id === procedure.created_by_id &&
       (!supervisorId || supervisorId === user?.id)
     ) {
@@ -1715,9 +1716,9 @@ export default function ProcedureDetailScreen() {
     ) {
       heading = "Comment (optional)";
     } else if (isSupervisorOnCase && !isInchargeOnCase) {
-      heading = "Supervisor Comment (optional)";
+      heading = term("Supervisor Comment (optional)");
     } else if (isInchargeOnCase && !isSupervisorOnCase) {
-      heading = "Implant In-Charge Comment (optional)";
+      heading = term("Implant In-Charge Comment (optional)");
     }
 
     return (
@@ -1782,7 +1783,7 @@ export default function ProcedureDetailScreen() {
               <Text
                 style={{ fontSize: 12, fontWeight: "700", color: THEME.colors.primaryDark }}
               >
-                Supervisor + In-Charge
+                {term("Supervisor + In-Charge")}
               </Text>
             </View>
           )}
@@ -1810,7 +1811,7 @@ export default function ProcedureDetailScreen() {
           >
             {heading}
           </Text>
-          <TextInput accessibilityLabel="Write your remarks for the postgraduate student"
+          <TextInput accessibilityLabel={term("Write your remarks for the postgraduate student")}
             style={{
               borderWidth: 1,
               borderColor: THEME.colors.primaryBorder,
@@ -1823,7 +1824,7 @@ export default function ProcedureDetailScreen() {
             }}
             value={approvalComment}
             onChangeText={setApprovalComment}
-            placeholder="Write your remarks for the postgraduate student..."
+            placeholder={term("Write your remarks for the postgraduate student...")}
             multiline
             testID="approval-comment-input"
           />
@@ -1836,8 +1837,7 @@ export default function ProcedureDetailScreen() {
                 fontStyle: "italic",
               }}
             >
-              This comment will be visible to the student and included in the
-              PDF.
+              {term("This comment will be visible to the student and included in the PDF.")}
             </Text>
           )}
         </View>
@@ -2040,12 +2040,12 @@ export default function ProcedureDetailScreen() {
           <Text style={styles.pageHeaderTitle} numberOfLines={1}>
             Case Details
           </Text>
-          <ReferCaseButton
+          {!isClinic() && <ReferCaseButton
             procedureId={String(id)}
             caseDepartmentId={procedure?.department_id}
             caseStudentId={procedure?.student_id}
             caseSupervisorId={procedure?.supervisor_id}
-          />
+          />}
         </View>
         {!!(activeReferral || procedure?.active_referral) && (
           <View
@@ -2072,7 +2072,7 @@ export default function ProcedureDetailScreen() {
               <Text
                 style={{ fontSize: 13, fontWeight: "700", color: THEME.colors.primaryDark }}
               >
-                Referred Case (Cross-Department)
+                {term("Referred Case (Cross-Department)")}
               </Text>
               <Text style={{ fontSize: 12, color: THEME.colors.primaryDark, marginTop: 2 }}>
                 From:{" "}
@@ -2120,9 +2120,9 @@ export default function ProcedureDetailScreen() {
           const roundStatusText: Record<string, string> = {
             step1_pending: "Step 1 — Pre-procedure Details pending",
             step2_pending: "Step 2 — Post-procedure Details pending",
-            pending_supervisor: "Step 2 submitted — awaiting Supervisor review",
+            pending_supervisor: term("Step 2 submitted — awaiting Supervisor review"),
             pending_incharge:
-              "Step 2 approved by Supervisor — awaiting Implant In-Charge review",
+              term("Step 2 approved by Supervisor — awaiting Implant In-Charge review"),
             approved: "Step 2 approved — Step 3 review pending",
           };
           return (
@@ -2886,15 +2886,15 @@ export default function ProcedureDetailScreen() {
                     {(() => {
                       const operator =
                         procedure.student_name ||
-                        (procedure.created_by_role !== "student"
+                        (appRole(procedure.created_by_role) !== "student"
                           ? procedure.created_by_name
                           : null);
                       const operatorLabel = procedure.student_name
-                        ? "Student"
-                        : procedure.created_by_role === "supervisor"
-                          ? "Supervisor"
-                          : procedure.created_by_role === "implant_incharge"
-                            ? "Implant In-Charge"
+                        ? term("Student")
+                        : appRole(procedure.created_by_role) === "supervisor"
+                          ? term("Supervisor")
+                          : appRole(procedure.created_by_role) === "implant_incharge"
+                            ? term("Implant In-Charge")
                             : "Operator";
                       const completedOn = procedure.completed_at
                         ? new Date(procedure.completed_at).toLocaleDateString(
@@ -3017,13 +3017,13 @@ export default function ProcedureDetailScreen() {
                     };
                     const rows = [
                       {
-                        role: "Supervising Faculty",
+                        role: term("Supervising Faculty"),
                         name: procedure.supervisor_name,
                         at: procedure.supervisor_final_delivery_approved_at,
                         note: procedure.phase4_step2_supervisor_notes,
                       },
                       {
-                        role: "Implant In-Charge",
+                        role: term("Implant In-Charge"),
                         name: procedure.implant_incharge_name,
                         at: procedure.implant_incharge_final_delivery_approved_at,
                         note: procedure.phase4_step2_incharge_notes,
@@ -3948,13 +3948,13 @@ export default function ProcedureDetailScreen() {
               if (!isReviewer || isOwner) return null;
               const waitingMap: Record<string, string> = {
                 phase1_approved:
-                  "Awaiting student to start Phase 2 — Implant Surgery",
+                  term("Awaiting student to start Phase 2 — Implant Surgery"),
                 phase2_approved:
-                  "Awaiting student to start Phase 3 — Healing and Second Stage Surgery",
+                  term("Awaiting student to start Phase 3 — Healing and Second Stage Surgery"),
                 stage2_surgical_approved:
-                  "Awaiting student to start Phase 4 — Prosthetic Rehabilitation",
+                  term("Awaiting student to start Phase 4 — Prosthetic Rehabilitation"),
                 stage2_prosthetic_step1_approved:
-                  "Awaiting student to start Phase 4 Step 2 — Final Restoration",
+                  term("Awaiting student to start Phase 4 Step 2 — Final Restoration"),
               };
               const msg = waitingMap[procedure.status];
               if (!msg) return null;
@@ -4067,7 +4067,7 @@ export default function ProcedureDetailScreen() {
                   >
                     <Ionicons name="alert-circle" size={18} color={THEME.colors.warning} />
                     <Text style={styles.phase2EditBannerTitle}>
-                      {pending.requested_by_name || "Student"} requested Phase 2
+                      {pending.requested_by_name || term("Student")} requested Phase 2
                       edit
                     </Text>
                   </View>
@@ -4222,8 +4222,7 @@ export default function ProcedureDetailScreen() {
                         color={THEME.colors.textSecondary}
                       />
                       <Text style={styles.awaitingText}>
-                        Awaiting Student/Nurse to upload the patient consent
-                        form
+                        {term("Awaiting Student/Nurse to upload the patient consent form")}
                       </Text>
                     </View>
                   </View>
@@ -4434,7 +4433,7 @@ export default function ProcedureDetailScreen() {
                     }
                   />
                   <Text style={styles.approvalText}>
-                    Supervisor:{" "}
+                    {term("Supervisor:")}{" "}
                     {(
                       procedure.status === "pending_phase1"
                         ? procedure.supervisor_phase1_approved
@@ -4479,7 +4478,7 @@ export default function ProcedureDetailScreen() {
                     }
                   />
                   <Text style={styles.approvalText}>
-                    Implant Incharge:{" "}
+                    {term("Implant Incharge:")}{" "}
                     {(
                       procedure.status === "pending_phase1"
                         ? procedure.implant_incharge_phase1_approved
@@ -4734,7 +4733,7 @@ export default function ProcedureDetailScreen() {
                           </View>
                           <View style={styles.autoclaveBadgeTextWrap}>
                             <Text style={styles.autoclaveBadgeTitle}>
-                              Nurse has prepped instruments
+                              {term("Nurse has prepped instruments")}
                             </Text>
                             <Text
                               style={styles.autoclaveBadgeSub}
@@ -5272,26 +5271,26 @@ export default function ProcedureDetailScreen() {
                               >
                                 {(activeReferral || procedure?.active_referral)
                                   ?.from_department_name ||
-                                  "Originating Department"}
+                                  term("Originating Department")}
                               </Text>
                               {!!procedure.original_student_name && (
                                 <InfoRow
                                   icon="school"
-                                  label="Student"
+                                  label={term("Student")}
                                   value={procedure.original_student_name}
                                 />
                               )}
                               {!!procedure.original_supervisor_name && (
                                 <InfoRow
                                   icon="school"
-                                  label="Supervisor"
+                                  label={term("Supervisor")}
                                   value={procedure.original_supervisor_name}
                                 />
                               )}
                               {!!procedure.implant_incharge_name && (
                                 <InfoRow
                                   icon="medkit"
-                                  label="Implant Incharge"
+                                  label={term("Implant Incharge")}
                                   value={procedure.implant_incharge_name}
                                 />
                               )}
@@ -5314,26 +5313,26 @@ export default function ProcedureDetailScreen() {
                                 }}
                               >
                                 {(activeReferral || procedure?.active_referral)
-                                  ?.to_department_name || "Referred Department"}
+                                  ?.to_department_name || term("Referred Department")}
                               </Text>
                               {!!procedure.student_name && (
                                 <InfoRow
                                   icon="school"
-                                  label="Student"
+                                  label={term("Student")}
                                   value={procedure.student_name}
                                 />
                               )}
                               {!!procedure.supervisor_name && (
                                 <InfoRow
                                   icon="school"
-                                  label="Supervisor"
+                                  label={term("Supervisor")}
                                   value={procedure.supervisor_name}
                                 />
                               )}
                               {!!procedure.assigned_incharge_name && (
                                 <InfoRow
                                   icon="medkit"
-                                  label="Implant Incharge"
+                                  label={term("Implant Incharge")}
                                   value={procedure.assigned_incharge_name}
                                 />
                               )}
@@ -5346,22 +5345,22 @@ export default function ProcedureDetailScreen() {
                             procedure.student_name ? (
                               <InfoRow
                                 icon="school"
-                                label="Student"
+                                label={term("Student")}
                                 value={
                                   procedure.original_student_name ||
                                   procedure.student_name
                                 }
                               />
                             ) : procedure.created_by_name &&
-                              procedure.created_by_role !== "student" ? (
+                              appRole(procedure.created_by_role) !== "student" ? (
                               <InfoRow
                                 icon="person"
                                 label={
-                                  procedure.created_by_role === "supervisor"
-                                    ? "Operator (Supervisor)"
-                                    : procedure.created_by_role ===
+                                  appRole(procedure.created_by_role) === "supervisor"
+                                    ? term("Operator (Supervisor)")
+                                    : appRole(procedure.created_by_role) ===
                                         "implant_incharge"
-                                      ? "Operator (Implant Incharge)"
+                                      ? term("Operator (Implant Incharge)")
                                       : "Operator"
                                 }
                                 value={procedure.created_by_name}
@@ -5369,7 +5368,7 @@ export default function ProcedureDetailScreen() {
                             ) : null}
                             <InfoRow
                               icon="school"
-                              label="Supervisor"
+                              label={term("Supervisor")}
                               value={
                                 procedure.original_supervisor_name ||
                                 procedure.supervisor_name
@@ -5377,29 +5376,29 @@ export default function ProcedureDetailScreen() {
                             />
                             <InfoRow
                               icon="medkit"
-                              label="Implant Incharge"
+                              label={term("Implant Incharge")}
                               value={procedure.implant_incharge_name}
                             />
                           </>
-                        ) : procedure.created_by_role === "implant_incharge" ? (
+                        ) : appRole(procedure.created_by_role) === "implant_incharge" ? (
                           // In-Charge scheduled the case — show only Implant In-Charge.
                           <StaffPickerRow
                             procedureId={String(id)}
                             slot="implant_incharge_id"
-                            label="Implant Incharge"
+                            label={term("Implant Incharge")}
                             icon="medkit"
                             name={procedure.implant_incharge_name || procedure.created_by_name}
                             currentId={procedure.implant_incharge_id}
                             canChange={canChangeStaff}
                             onChanged={loadProcedure}
                           />
-                        ) : procedure.created_by_role === "supervisor" ? (
+                        ) : appRole(procedure.created_by_role) === "supervisor" ? (
                           // Supervisor scheduled the case — show Supervisor + Implant In-Charge only.
                           <>
                             <StaffPickerRow
                               procedureId={String(id)}
                               slot="supervisor_id"
-                              label="Supervisor"
+                              label={term("Supervisor")}
                               icon="school"
                               name={procedure.supervisor_name || procedure.original_supervisor_name || procedure.created_by_name}
                               currentId={procedure.supervisor_id}
@@ -5409,7 +5408,7 @@ export default function ProcedureDetailScreen() {
                             <StaffPickerRow
                               procedureId={String(id)}
                               slot="implant_incharge_id"
-                              label="Implant Incharge"
+                              label={term("Implant Incharge")}
                               icon="medkit"
                               name={procedure.implant_incharge_name}
                               currentId={procedure.implant_incharge_id}
@@ -5424,7 +5423,7 @@ export default function ProcedureDetailScreen() {
                             procedure.student_name ? (
                               <InfoRow
                                 icon="school"
-                                label="Student"
+                                label={term("Student")}
                                 value={
                                   procedure.original_student_name ||
                                   procedure.student_name
@@ -5434,7 +5433,7 @@ export default function ProcedureDetailScreen() {
                             <StaffPickerRow
                               procedureId={String(id)}
                               slot="supervisor_id"
-                              label="Supervisor"
+                              label={term("Supervisor")}
                               icon="school"
                               name={procedure.supervisor_name || procedure.original_supervisor_name}
                               currentId={procedure.supervisor_id}
@@ -5444,7 +5443,7 @@ export default function ProcedureDetailScreen() {
                             <StaffPickerRow
                               procedureId={String(id)}
                               slot="implant_incharge_id"
-                              label="Implant Incharge"
+                              label={term("Implant Incharge")}
                               icon="medkit"
                               name={procedure.implant_incharge_name}
                               currentId={procedure.implant_incharge_id}
@@ -8219,7 +8218,7 @@ export default function ProcedureDetailScreen() {
                                   marginBottom: 8,
                                 }}
                               >
-                                Supervisor Comment
+                                {term("Supervisor Comment")}
                               </Text>
                               <Text
                                 style={{
@@ -8250,7 +8249,7 @@ export default function ProcedureDetailScreen() {
                                   marginBottom: 8,
                                 }}
                               >
-                                Implant In-Charge Comment
+                                {term("Implant In-Charge Comment")}
                               </Text>
                               <Text
                                 style={{
@@ -9852,8 +9851,8 @@ export default function ProcedureDetailScreen() {
                                 marginBottom: 8,
                               }}
                             >
-                              {procedure.created_by_role === "student"
-                                ? "Student's Notes"
+                              {appRole(procedure.created_by_role) === "student"
+                                ? term("Student's Notes")
                                 : "Operator's Notes"}
                             </Text>
                             <Text
@@ -9885,7 +9884,7 @@ export default function ProcedureDetailScreen() {
                                 marginBottom: 8,
                               }}
                             >
-                              Remarks by Supervising Faculty
+                              {term("Remarks by Supervising Faculty")}
                             </Text>
                             <Text
                               style={{
@@ -9915,7 +9914,7 @@ export default function ProcedureDetailScreen() {
                                 marginBottom: 8,
                               }}
                             >
-                              Remarks by Implant In-Charge
+                              {term("Remarks by Implant In-Charge")}
                             </Text>
                             <Text
                               style={{
@@ -11017,8 +11016,8 @@ export default function ProcedureDetailScreen() {
                                 marginBottom: 8,
                               }}
                             >
-                              {procedure.created_by_role === "student"
-                                ? "Student's Notes"
+                              {appRole(procedure.created_by_role) === "student"
+                                ? term("Student's Notes")
                                 : "Operator's Notes"}
                             </Text>
                             <Text
@@ -11050,7 +11049,7 @@ export default function ProcedureDetailScreen() {
                                 marginBottom: 8,
                               }}
                             >
-                              Remarks by Supervising Faculty
+                              {term("Remarks by Supervising Faculty")}
                             </Text>
                             <Text
                               style={{
@@ -11080,7 +11079,7 @@ export default function ProcedureDetailScreen() {
                                 marginBottom: 8,
                               }}
                             >
-                              Remarks by Implant In-Charge
+                              {term("Remarks by Implant In-Charge")}
                             </Text>
                             <Text
                               style={{
@@ -12230,8 +12229,8 @@ export default function ProcedureDetailScreen() {
                                     marginBottom: 8,
                                   }}
                                 >
-                                  {procedure.created_by_role === "student"
-                                    ? "Student's Notes"
+                                  {appRole(procedure.created_by_role) === "student"
+                                    ? term("Student's Notes")
                                     : "Operator's Notes"}
                                 </Text>
                                 <Text
@@ -12264,7 +12263,7 @@ export default function ProcedureDetailScreen() {
                                     marginBottom: 8,
                                   }}
                                 >
-                                  Supervisor Comment
+                                  {term("Supervisor Comment")}
                                 </Text>
                                 <Text
                                   style={{
@@ -12296,7 +12295,7 @@ export default function ProcedureDetailScreen() {
                                     marginBottom: 8,
                                   }}
                                 >
-                                  Remarks by Implant In-Charge
+                                  {term("Remarks by Implant In-Charge")}
                                 </Text>
                                 <Text
                                   style={{
@@ -12675,8 +12674,8 @@ export default function ProcedureDetailScreen() {
                                     marginBottom: 8,
                                   }}
                                 >
-                                  {procedure.created_by_role === "student"
-                                    ? "Student's Notes"
+                                  {appRole(procedure.created_by_role) === "student"
+                                    ? term("Student's Notes")
                                     : "Operator's Notes"}
                                 </Text>
                                 <Text
@@ -12707,7 +12706,7 @@ export default function ProcedureDetailScreen() {
                                     marginBottom: 8,
                                   }}
                                 >
-                                  Supervisor Comment
+                                  {term("Supervisor Comment")}
                                 </Text>
                                 <Text
                                   style={{
@@ -12737,7 +12736,7 @@ export default function ProcedureDetailScreen() {
                                     marginBottom: 8,
                                   }}
                                 >
-                                  In-Charge Comment
+                                  {term("In-Charge Comment")}
                                 </Text>
                                 <Text
                                   style={{
@@ -12996,7 +12995,7 @@ export default function ProcedureDetailScreen() {
                           </View>
                           <View style={styles.autoclaveBadgeTextWrap}>
                             <Text style={styles.autoclaveBadgeTitle}>
-                              Nurse has prepped instruments
+                              {term("Nurse has prepped instruments")}
                             </Text>
                             <Text
                               style={styles.autoclaveBadgeSub}
@@ -13657,11 +13656,11 @@ export default function ProcedureDetailScreen() {
                         .replace(/\b\w/g, (c: string) => c.toUpperCase());
                       const roleLabel =
                         entry.edited_by_role === "implant_incharge"
-                          ? "Implant In-Charge"
+                          ? term("Implant In-Charge")
                           : entry.edited_by_role === "supervisor"
-                            ? "Supervisor"
+                            ? term("Supervisor")
                             : entry.edited_by_role === "student"
-                              ? "Student"
+                              ? term("Student")
                               : "";
                       return (
                         <View

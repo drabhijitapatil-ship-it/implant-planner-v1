@@ -6,6 +6,7 @@
  * tooth region) and renders a gentle "Cases like yours had X% success"
  * message. Never surfaces individual case identifiers.
  */
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
@@ -83,7 +84,7 @@ export default function PredictiveRiskCard({ procedureType, boneType, toothRegio
       )}
       {n < 5 && (
         <Text style={s.footnote}>
-          Nudge is aggregated across the institution — no individual patients are exposed.
+          {term("Nudge is aggregated across the institution — no individual patients are exposed.")}
         </Text>
       )}
     </View>

@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useCallback } from "react";
 import {
@@ -2311,8 +2312,7 @@ export default function CaseImplantPlanning({
                         paddingBottom: 8,
                       }}
                     >
-                      Drilling Protocol (and its Print / Export PDF) will unlock
-                      once the supervising student sets a bone type.
+                      {term("Drilling Protocol (and its Print / Export PDF) will unlock once the supervising student sets a bone type.")}
                     </Text>
                   </View>
                 )}

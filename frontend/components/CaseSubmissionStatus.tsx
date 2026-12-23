@@ -13,6 +13,7 @@
  *   Done / In Review        → no-op (popover for approval comments tbd)
  *   Locked                  → toast "Locked until previous phase is approved"
  */
+import { tt } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, Platform, ToastAndroid } from 'react-native';
@@ -201,7 +202,7 @@ export default function CaseSubmissionStatus({ procedure, user, compact = false 
       return `Next up: Phase ${inProgressIdx + 1} — ${ps.sectionsLeft} section${ps.sectionsLeft !== 1 ? 's' : ''} left`;
     }
     const inReviewIdx = phases.findIndex(p => p.state === 'review');
-    if (inReviewIdx !== -1) return `Next up: Phase ${inReviewIdx + 1} — awaiting faculty approval`;
+    if (inReviewIdx !== -1) return tt`Next up: Phase ${inReviewIdx + 1} — awaiting faculty approval`;
     const rejIdx = phases.findIndex(p => p.state === 'rejected');
     if (rejIdx !== -1) return `Phase ${rejIdx + 1} needs rework`;
     return null;

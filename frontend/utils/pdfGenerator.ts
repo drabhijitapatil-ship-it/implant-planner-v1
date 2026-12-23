@@ -1,3 +1,4 @@
+import { isClinic, term } from './clinic';
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import { Platform } from "react-native";
@@ -263,9 +264,9 @@ export const buildProcedurePdfHtml = (
           <div class="section">
             <div class="section-title">Medical Team</div>
             <table>
-              <tr><td class="info-label">Postgraduate Student:</td><td class="info-value">${procedure.student_name}</td></tr>
-              <tr><td class="info-label">Supervisor:</td><td class="info-value">${procedure.supervisor_name}</td></tr>
-              <tr><td class="info-label">Implant Incharge:</td><td class="info-value">${procedure.implant_incharge_name}</td></tr>
+              <tr><td class="info-label">${term("Postgraduate Student:")}</td><td class="info-value">${procedure.student_name || (isClinic() ? procedure.created_by_name || "—" : procedure.student_name)}</td></tr>
+              <tr><td class="info-label">${term("Supervisor:")}</td><td class="info-value">${procedure.supervisor_name}</td></tr>
+              <tr><td class="info-label">${term("Implant Incharge:")}</td><td class="info-value">${procedure.implant_incharge_name}</td></tr>
             </table>
           </div>
 
@@ -628,9 +629,9 @@ ${(() => {
               ? `
           <div class="section">
             <div class="section-title">Phase 2 — Notes & Remarks</div>
-            ${procedure.phase2_student_notes || procedure.phase2_remark ? `<p class="info-value"><strong>Post-Surgical Notes by Student:</strong><br/>${procedure.phase2_student_notes || procedure.phase2_remark}</p>` : ""}
-            ${procedure.phase2_supervisor_notes ? `<p class="info-value"><strong>Remarks by Supervising Faculty:</strong><br/>${procedure.phase2_supervisor_notes}</p>` : ""}
-            ${procedure.phase2_incharge_notes ? `<p class="info-value"><strong>Remarks by Implant In-Charge:</strong><br/>${procedure.phase2_incharge_notes}</p>` : ""}
+            ${procedure.phase2_student_notes || procedure.phase2_remark ? `<p class="info-value"><strong>${term("Post-Surgical Notes by Student:")}</strong><br/>${procedure.phase2_student_notes || procedure.phase2_remark}</p>` : ""}
+            ${procedure.phase2_supervisor_notes ? `<p class="info-value"><strong>${term("Remarks by Supervising Faculty:")}</strong><br/>${procedure.phase2_supervisor_notes}</p>` : ""}
+            ${procedure.phase2_incharge_notes ? `<p class="info-value"><strong>${term("Remarks by Implant In-Charge:")}</strong><br/>${procedure.phase2_incharge_notes}</p>` : ""}
           </div>`
               : ""
           }
@@ -719,9 +720,9 @@ ${(() => {
               ? `
           <div class="section">
             <div class="section-title">Phase 3 — Notes & Remarks</div>
-            ${procedure.phase3_student_notes || procedure.stage2_surgical_remark ? `<p class="info-value"><strong>Notes by Student:</strong><br/>${procedure.phase3_student_notes || procedure.stage2_surgical_remark}</p>` : ""}
-            ${procedure.phase3_supervisor_notes ? `<p class="info-value"><strong>Remarks by Supervising Faculty:</strong><br/>${procedure.phase3_supervisor_notes}</p>` : ""}
-            ${procedure.phase3_incharge_notes ? `<p class="info-value"><strong>Remarks by Implant In-Charge:</strong><br/>${procedure.phase3_incharge_notes}</p>` : ""}
+            ${procedure.phase3_student_notes || procedure.stage2_surgical_remark ? `<p class="info-value"><strong>${term("Notes by Student:")}</strong><br/>${procedure.phase3_student_notes || procedure.stage2_surgical_remark}</p>` : ""}
+            ${procedure.phase3_supervisor_notes ? `<p class="info-value"><strong>${term("Remarks by Supervising Faculty:")}</strong><br/>${procedure.phase3_supervisor_notes}</p>` : ""}
+            ${procedure.phase3_incharge_notes ? `<p class="info-value"><strong>${term("Remarks by Implant In-Charge:")}</strong><br/>${procedure.phase3_incharge_notes}</p>` : ""}
           </div>`
               : ""
           }
@@ -775,9 +776,9 @@ ${(() => {
               ? `
           <div class="section">
             <div class="section-title">Step 1 — Notes & Remarks</div>
-            ${procedure.phase4_step1_student_notes || procedure.stage2_prosthetic_remark ? `<p class="info-value"><strong>Notes by Student:</strong><br/>${procedure.phase4_step1_student_notes || procedure.stage2_prosthetic_remark}</p>` : ""}
-            ${procedure.stage2_prosthetic_faculty_remark ? `<p class="info-value"><strong>Remarks by Supervising Faculty:</strong><br/>${procedure.stage2_prosthetic_faculty_remark}</p>` : ""}
-            ${procedure.stage2_prosthetic_incharge_remark ? `<p class="info-value"><strong>Remarks by Implant In-Charge:</strong><br/>${procedure.stage2_prosthetic_incharge_remark}</p>` : ""}
+            ${procedure.phase4_step1_student_notes || procedure.stage2_prosthetic_remark ? `<p class="info-value"><strong>${term("Notes by Student:")}</strong><br/>${procedure.phase4_step1_student_notes || procedure.stage2_prosthetic_remark}</p>` : ""}
+            ${procedure.stage2_prosthetic_faculty_remark ? `<p class="info-value"><strong>${term("Remarks by Supervising Faculty:")}</strong><br/>${procedure.stage2_prosthetic_faculty_remark}</p>` : ""}
+            ${procedure.stage2_prosthetic_incharge_remark ? `<p class="info-value"><strong>${term("Remarks by Implant In-Charge:")}</strong><br/>${procedure.stage2_prosthetic_incharge_remark}</p>` : ""}
           </div>`
               : ""
           }
@@ -852,9 +853,9 @@ ${(() => {
               ? `
           <div class="section">
             <div class="section-title">Step 2 — Notes & Remarks</div>
-            ${procedure.phase4_step2_student_notes ? `<p class="info-value"><strong>Notes by Student:</strong><br/>${procedure.phase4_step2_student_notes}</p>` : ""}
-            ${procedure.phase4_step2_supervisor_notes ? `<p class="info-value"><strong>Remarks by Supervising Faculty:</strong><br/>${procedure.phase4_step2_supervisor_notes}</p>` : ""}
-            ${procedure.phase4_step2_incharge_notes ? `<p class="info-value"><strong>Remarks by Implant In-Charge:</strong><br/>${procedure.phase4_step2_incharge_notes}</p>` : ""}
+            ${procedure.phase4_step2_student_notes ? `<p class="info-value"><strong>${term("Notes by Student:")}</strong><br/>${procedure.phase4_step2_student_notes}</p>` : ""}
+            ${procedure.phase4_step2_supervisor_notes ? `<p class="info-value"><strong>${term("Remarks by Supervising Faculty:")}</strong><br/>${procedure.phase4_step2_supervisor_notes}</p>` : ""}
+            ${procedure.phase4_step2_incharge_notes ? `<p class="info-value"><strong>${term("Remarks by Implant In-Charge:")}</strong><br/>${procedure.phase4_step2_incharge_notes}</p>` : ""}
           </div>`
               : ""
           }
@@ -1360,7 +1361,7 @@ ${
 }
       <div class="signature-row">
         <div class="sig-box">${procedure.student_name || procedure.created_by_name || "—"}<br /><span style="color: #888;">Prescribing Dentist</span></div>
-        <div class="sig-box">${procedure.implant_incharge_name || procedure.supervisor_name || "—"}<br /><span style="color: #888;">Approving In-Charge</span></div>
+        <div class="sig-box">${procedure.implant_incharge_name || procedure.supervisor_name || "—"}<br /><span style="color: #888;">${term("Approving In-Charge")}</span></div>
       </div>
 
       <div class="footer">
@@ -1700,9 +1701,9 @@ export const buildTerminationSummaryHtml = (procedure: any): string => {
   <div class="card">
     <h2>Clinician Chain</h2>
     <div class="grid">
-      <div><div class="k">Operating Student</div><div class="v">${_esc(p.student_name || "—")}</div></div>
+      <div><div class="k">${term("Operating Student")}</div><div class="v">${_esc(p.student_name || "—")}</div></div>
       <div><div class="k">Supervising Consultant</div><div class="v">${_esc(p.supervisor_name || "—")}</div></div>
-      <div><div class="k">Implant In-Charge</div><div class="v">${_esc(p.incharge_name || p.implant_incharge_name || "—")}</div></div>
+      <div><div class="k">${term("Implant In-Charge")}</div><div class="v">${_esc(p.incharge_name || p.implant_incharge_name || "—")}</div></div>
       <div><div class="k">Procedure Type</div><div class="v">${_esc(p.implant_procedure_type || "—")}</div></div>
     </div>
   </div>
@@ -2136,15 +2137,15 @@ export const buildPhase3HandoffHtml = (procedure: any, torque?: HandoffTorque | 
   <div class="clinician">
     <div class="sig">
       <div class="name">${studentName}</div>
-      Operating Student
+      ${term("Operating Student")}
     </div>
     <div class="sig">
       <div class="name">${supervisorName}</div>
-      Supervisor
+      ${term("Supervisor")}
     </div>
     <div class="sig">
       <div class="name">${inchargeName}</div>
-      Implant In-Charge
+      ${term("Implant In-Charge")}
     </div>
   </div>
 

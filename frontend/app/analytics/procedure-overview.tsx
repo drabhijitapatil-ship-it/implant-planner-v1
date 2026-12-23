@@ -17,6 +17,7 @@
  *   • implant_incharge / administrator → institution-wide (optional student filter)
  *   • nurse → blocked
  */
+import { clinicRoleLabel, term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import {
@@ -145,11 +146,11 @@ export default function ProcedureOverviewScreen() {
     );
   }
 
-  const roleLabel = (user?.role || '').replace(/_/g, ' ');
+  const roleLabel = clinicRoleLabel(user?.role) || (user?.role || '').replace(/_/g, ' ');
   const scopeLabel =
     user?.role === 'student' ? 'Your cases only · anonymised cohort medians'
     : user?.role === 'supervisor' ? 'Cases you oversee'
-    : 'Institution-wide';
+    : term('Institution-wide');
 
   return (
     <SafeAreaView style={s.container} edges={['top']}>
@@ -326,7 +327,7 @@ export default function ProcedureOverviewScreen() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                   <Ionicons name="people-outline" size={16} color={THEME.colors.primary} />
                   <Text style={s.cohortHeader}>
-                    Anonymised cohort ({data.cohort.student_count} students)
+                    Anonymised cohort ({data.cohort.student_count}{term(" students)")}
                   </Text>
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>

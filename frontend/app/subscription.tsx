@@ -1,3 +1,4 @@
+import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import { Redirect } from 'expo-router';
 import { HIDE_COMMERCE } from '../utils/storePolicy';
@@ -236,20 +237,20 @@ function SubscriptionScreen() {
         },
         ...(data.role_caps
           ? [
-              { key: 'r_student', label: 'Students (PG, fellows, interns)', used: data.usage.by_role?.student ?? data.usage.students,
+              { key: 'r_student', label: term('Students (PG, fellows, interns)'), used: data.usage.by_role?.student ?? data.usage.students,
                 max: data.role_caps.student ?? null, icon: 'school-outline' as const, color: THEME.colors.primary, bg: THEME.colors.primaryLight },
-              { key: 'r_supervisor', label: 'Supervisors / Guides', used: data.usage.by_role?.supervisor ?? 0,
+              { key: 'r_supervisor', label: term('Supervisors / Guides'), used: data.usage.by_role?.supervisor ?? 0,
                 max: data.role_caps.supervisor ?? null, icon: 'person-outline' as const, color: THEME.colors.primary, bg: THEME.colors.background },
-              { key: 'r_admin', label: 'College Admins', used: data.usage.by_role?.administrator ?? 0,
+              { key: 'r_admin', label: term('College Admins'), used: data.usage.by_role?.administrator ?? 0,
                 max: data.role_caps.administrator ?? null, icon: 'shield-checkmark-outline' as const, color: THEME.colors.purple, bg: THEME.colors.purpleLight },
-              { key: 'department', label: 'Licensed Departments', used: data.usage.department, max: data.max_department,
+              { key: 'department', label: term('Licensed Departments'), used: data.usage.department, max: data.max_department,
                 icon: 'business-outline' as const, color: THEME.colors.purple, bg: THEME.colors.purpleLight },
             ]
           : data.org_type === 'college'
           ? [
               {
                 key: 'students',
-                label: 'Postgraduate Students',
+                label: term('Postgraduate Students'),
                 used: data.usage.students,
                 max: data.max_students,
                 icon: 'school-outline' as const,
@@ -258,7 +259,7 @@ function SubscriptionScreen() {
               },
               {
                 key: 'department',
-                label: 'Departments',
+                label: term('Departments'),
                 used: data.usage.department,
                 max: data.max_department,
                 icon: 'business-outline' as const,
@@ -269,7 +270,7 @@ function SubscriptionScreen() {
           : []),
         {
           key: 'incharges',
-          label: data.org_type === 'clinic' ? 'Chief Dentists' : 'Implant In-Charges',
+          label: data.org_type === 'clinic' ? 'Chief Dentists' : term('Implant In-Charges'),
           used: data.usage.implant_incharges,
           max: data.max_implant_incharges,
           icon: 'medkit-outline' as const,
@@ -370,7 +371,7 @@ function SubscriptionScreen() {
                     color={THEME.colors.textBody}
                   />
                   <Text style={s.orgTypeTagText}>
-                    {data.org_type === 'clinic' ? 'Dental Clinic Workspace' : 'Dental College Institution'}
+                    {data.org_type === 'clinic' ? 'Dental Clinic Workspace' : term('Dental College Institution')}
                   </Text>
                 </View>
               </View>
@@ -494,14 +495,14 @@ function SubscriptionScreen() {
                 </View>
               ) : data?.plan_key === 'college_licence' ? (
                 <View style={s.sectionCard} data-testid="college-licences-card">
-                  <Text accessibilityRole="header" style={s.sectionTitle}>Department Licences</Text>
+                  <Text accessibilityRole="header" style={s.sectionTitle}>{term("Department Licences")}</Text>
                   {(data.licence_quote?.licences || []).map((l, i) => (
                     <Text key={i} style={s.sectionSub}>
-                      {l.label} — {l.tier_name} · {l.pg_students} PG students
+                      {l.label} — {l.tier_name} · {l.pg_students}{term(" PG students")}
                     </Text>
                   ))}
                   <Text style={[s.sectionSub, { marginTop: 8 }]}>
-                    To add a department, more seats, interns or fellows, contact your Implanr account manager. Licences renew
+                    {term("To add a department, more seats, interns or fellows, contact your Implanr account manager. Licences renew")}
                     {data.licence_quote?.term_years === 3 ? ' every 3 years' : ' annually'} with the MDS academic session.
                   </Text>
                 </View>
