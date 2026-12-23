@@ -1717,6 +1717,36 @@ async def _notify_assistant_removed(procedure_id: str, proc: dict, removed_id: s
 # policy (HIPAA requires ≥6 years for audit logs against BAs, but
 # app-level access logs are typically kept 180d–1y with archival to
 # cold storage for compliance).
+async def _audit_org_stamp(user: Optional[dict]) -> Dict[str, Any]:
+    """The organisation (and department) an audit row belongs to. Stored on the
+    row itself, so it stays with that organisation after the person is deleted
+    or moves elsewhere. Some callers pass a hand-built user, hence the lookup."""
+    if not user:
+        return {"org_id": None, "department_id": None}
+    if "org_id" not in user and ObjectId.is_valid(str(user.get("_id") or "")):
+        user = await db.users.find_one({"_id": ObjectId(str(user["_id"]))}, {"org_id": 1, "department_id": 1}) or {}
+    return {"org_id": user.get("org_id"), "department_id": user.get("department_id")}
+
+
+async def _access_log_scope(current_user: dict) -> Dict[str, Any]:
+    """Which audit rows the caller may read: their own organisation's, narrowed
+    to their department for a department in-charge. super_admin reads them all.
+    Rows no organisation can be tied to (a login attempt with an unknown name)
+    are for super_admin only."""
+    if current_user.get("is_super_admin"):
+        return {}
+    if not current_user.get("org_id"):
+        raise HTTPException(status_code=403, detail="Your account is not linked to an organization")
+    case_ids = await db.procedures.distinct("_id", await _org_scope_match(current_user))
+    return {"$or": [
+        _dept_scope_query(current_user),
+        # Rows written before org_id was stored (they expire after 180 days).
+        {"org_id": None, "user_id": {"$in": await _scope_member_ids(current_user)}},
+        # Outside labs opening a case link: no user, so go by the case.
+        {"user_id": None, "resource_type": "procedure", "resource_id": {"$in": [str(i) for i in case_ids]}},
+    ]}
+
+
 async def log_access(
     *,
     action: str,
@@ -1739,6 +1769,7 @@ async def log_access(
             "user_role": (user or {}).get("role"),
             "outcome": outcome,
             "created_at": datetime.now(timezone.utc),
+            **await _audit_org_stamp(user),
         }
         if request is not None:
             fwd = request.headers.get("x-forwarded-for", "")
@@ -1762,6 +1793,7 @@ async def _ensure_access_log_indexes() -> None:
     try:
         await db.access_logs.create_index("created_at", expireAfterSeconds=180 * 24 * 3600)
         await db.access_logs.create_index([("user_id", 1), ("created_at", -1)])
+        await db.access_logs.create_index([("org_id", 1), ("created_at", -1)])
         await db.access_logs.create_index([("resource_type", 1), ("resource_id", 1), ("created_at", -1)])
         await db.gtin_map.create_index([("gtin_key", 1)], unique=True)
         # AI usage log: kept one year, queried newest-first and by status/feature.
@@ -7652,24 +7684,12 @@ async def create_procedure_with_existing_implants(
     # Best-effort access-log entry for HIPAA traceability (matches existing
     # patterns elsewhere in this file). Keep this lightweight — never blocks
     # the response if logging fails.
-    try:
-        await db.access_logs.insert_one({
-            "action": "create_procedure_existing_implants",
-            "outcome": "success",
-            "user_id": current_user["_id"],
-            "user_name": current_user["name"],
-            "user_role": current_user["role"],
-            "resource_type": "procedure",
-            "resource_id": new_id,
-            "ts": datetime.now(timezone.utc),
-            "metadata": {
-                "existing_implants_count": existing_impl_count,
-                "had_prosthesis": payload.prosthesis_history.had_prosthesis,
-                "prosthesis_failed": payload.prosthesis_history.failed,
-            },
-        })
-    except Exception:
-        pass
+    await log_access(action="create_procedure_existing_implants", resource_type="procedure", resource_id=new_id,
+                     user=current_user, extra={
+                         "existing_implants_count": existing_impl_count,
+                         "had_prosthesis": payload.prosthesis_history.had_prosthesis,
+                         "prosthesis_failed": payload.prosthesis_history.failed,
+                     })
 
     # case_id is derived on read; mirror the same `IMP<last 4>` fallback here.
     case_id_resp = procedure_dict.get("case_id") or f"IMP{new_id[-4:].upper()}"
@@ -13172,8 +13192,9 @@ async def admin_get_access_logs(
     if date_filter:
         query["created_at"] = date_filter
 
-    total = await db.access_logs.count_documents(query)
-    cursor = db.access_logs.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit)
+    scoped = {"$and": [query, await _access_log_scope(current_user)]}
+    total = await db.access_logs.count_documents(scoped)
+    cursor = db.access_logs.find(scoped, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit)
     items = []
     async for doc in cursor:
         # datetime → ISO string for JSON safety
@@ -13216,7 +13237,8 @@ async def admin_export_access_logs_csv(
     if date_filter:
         query["created_at"] = date_filter
 
-    cursor = db.access_logs.find(query, {"_id": 0}).sort("created_at", -1).limit(10000)
+    scoped = {"$and": [query, await _access_log_scope(current_user)]}
+    cursor = db.access_logs.find(scoped, {"_id": 0}).sort("created_at", -1).limit(10000)
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow([
@@ -17179,18 +17201,9 @@ WHERE TO FIND THINGS IN THE APP
     response_text = _re_md.sub(r"(?<!\w)_(.+?)_(?!\w)", r"\1", response_text)
 
     # Log to access_logs for HIPAA.
-    try:
-        await db.access_logs.insert_one({
-            "action": "ai_assistant_query",
-            "outcome": "ok",
-            "user_id": str(user_id),
-            "resource_type": "ai_assistant",
-            "resource_id": session_id,
-            "metadata": {"question_length": len(question), "tokens_used": len(tokens)},
-            "created_at": datetime.now(timezone.utc).isoformat(),
-        })
-    except Exception:
-        pass
+    await log_access(action="ai_assistant_query", outcome="ok", resource_type="ai_assistant", resource_id=session_id,
+                     user={"_id": str(user_id)},
+                     extra={"question_length": len(question), "tokens_used": len(tokens)})
 
     return {"answer": response_text, "session_id": session_id}
 
@@ -33168,6 +33181,7 @@ async def _log_transfer_event(procedure_id: str, action: str, outcome: str,
     if extra:
         entry.update(extra)
     try:
+        entry.update(await _audit_org_stamp({"_id": user_id}))
         await db.access_logs.insert_one(entry)
     except Exception:
         pass

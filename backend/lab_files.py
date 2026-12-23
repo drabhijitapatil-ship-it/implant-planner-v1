@@ -609,11 +609,8 @@ def setup_lab_files(app, api_router, db, *, get_current_user, get_current_user_o
     # ── Public lab page (token) ──
     async def _count_download(proc: dict, request: Request, what: str):
         await db.procedures.update_one({"_id": proc["_id"]}, {"$inc": {"lab_share.downloads": 1}})
-        await db.access_logs.insert_one({
-            "action": "lab_download", "resource_type": "procedure", "resource_id": str(proc["_id"]), "outcome": "success",
-            "user_id": None, "user_name": "lab (token link)", "ip": request.headers.get("x-forwarded-for", request.client.host if request.client else ""),
-            "extra": {"what": what}, "timestamp": datetime.utcnow(),
-        })
+        await log_access(action="lab_download", resource_type="procedure", resource_id=str(proc["_id"]),
+                         user={"name": "lab (token link)", "org_id": None}, request=request, extra={"what": what})
 
     @api_router.get("/lab/{token}", response_class=HTMLResponse)
     async def lab_page(token: str, request: Request):
