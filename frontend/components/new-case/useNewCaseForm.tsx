@@ -201,7 +201,8 @@ export function useNewCaseForm(c: NewCaseSetup) {
                   original_name: string;
                   content_type: string;
                 })[] = [null, null];
-                proc.cbct_files.slice(0, 2).forEach((f: any, i: number) => {
+                // All of them: saving the draft again writes this list back.
+                proc.cbct_files.forEach((f: any, i: number) => {
                   if (f?.filename)
                     restoredCbct[i] = {
                       filename: f.filename,

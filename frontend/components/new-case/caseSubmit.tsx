@@ -22,6 +22,7 @@ export function caseSubmit(c: NewCaseSetup & NewCaseForm, progress: { current: N
   const {
     FORM_STORAGE_KEY, INTRAORAL_LABELS, augResumeId, cbctFiles, checklistItems, clearPersistedForm,
     formData, intraoralPhotos, isExistingImplantCase, isFullArch, sanitizeString,
+    createdProcedureId, existingImplantDraft, setPhase1Diagnosis,
     setCreatedProcedureId, setFormData, setLoading, setStep,
   } = c;
 
@@ -701,6 +702,18 @@ export function caseSubmit(c: NewCaseSetup & NewCaseForm, progress: { current: N
           `/procedures/${augResumeId}/augmentation/complete-phase1`,
           payload,
         );
+      } else if (createdProcedureId && !existingImplantDraft) {
+        // Back from Implant Selection, or a resumed draft: save onto the same
+        // case. Posting again would create a second copy of it.
+        res = await api.put(`/procedures/${createdProcedureId}/draft-details`, payload);
+        setPhase1Diagnosis(res.data.phase1_diagnosis?.text ? res.data.phase1_diagnosis : null);
+        const removed: string[] = res.data.removed_implant_positions || [];
+        if (removed.length) {
+          notify(
+            "Implant plan updated",
+            `The implant planned for ${removed.join(", ")} was removed because ${removed.length > 1 ? "those sites are" : "that site is"} no longer part of this case.`,
+          );
+        }
       } else {
         res = await api.post("/procedures", payload);
       }

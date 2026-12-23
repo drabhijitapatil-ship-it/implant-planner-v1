@@ -7740,8 +7740,68 @@ def _reject_retired_procedure_type(proc_type: Optional[str]) -> None:
         )
 
 
+# Sent only for some procedure types / when a file is attached, so "not sent" means "none".
+_CASE_TYPE_FIELDS = re.compile(r"^(sc_|ma_|fa_|zp_|type_of_provisional|zygoma_pterygoid_(data|configuration)$|conventional_implant_locations$|cbct_|intraoral_photos$)")
+
+
+def _draft_resave_plan(existing: dict, updated: dict) -> Tuple[Dict[str, Any], List[str]]:
+    """Changes needed in the implant plan when a draft's details change.
+
+    An implant planned for a tooth that is no longer marked missing must not
+    stay in the plan. Returns ({field: value}, [removed positions])."""
+    plans = existing.get("implant_plans") or []
+    kept_teeth = {str(t) for t in updated.get("missing_teeth") or []}
+    dropped = {str(t) for t in existing.get("missing_teeth") or []} - kept_teeth
+    zygoma = updated.get("implant_procedure_type") in ZYGOMA_PTERYGOID_PROCEDURE_TYPES
+
+    def stale(position: Any) -> bool:
+        p = str(position or "")
+        return p in dropped or (not zygoma and p not in ALL_FDI_TEETH)
+
+    removed = [str(p.get("position") or "") for p in plans if stale(p.get("position"))]
+    changes: Dict[str, Any] = {}
+    if removed:
+        kept = [p for p in plans if not stale(p.get("position"))]
+        changes.update(implant_plans=kept, number_of_implants=len(kept),
+                       implant_site=", ".join(sorted({str(p["position"]) for p in kept})))
+    if dropped and (existing.get("bridge_design") or existing.get("bridge_implants")):
+        # The bridge was designed for a different set of teeth.
+        changes.update(bridge_design="", bridge_material="", bridge_pontics=[], bridge_implants=[])
+    return changes, removed
+
+
 @api_router.post("/procedures")
 async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depends(get_current_user)):
+    return await _save_case_details(procedure, current_user)
+
+
+@api_router.put("/procedures/{procedure_id}/draft-details")
+async def update_draft_details(procedure_id: str, procedure: ProcedureCreate,
+                               current_user: dict = Depends(get_current_user)):
+    """Save the Case Details step of a draft again, on the same case.
+
+    New Case used to POST /procedures each time Continue was pressed, so going
+    back to Case Details and forward again made a second copy of the case."""
+    if not ObjectId.is_valid(procedure_id):
+        raise HTTPException(status_code=400, detail="Invalid procedure ID")
+    existing = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
+    if not existing:
+        raise HTTPException(status_code=404, detail="This draft no longer exists. It may have been deleted.")
+    await _assert_procedure_org_access(existing, current_user)
+    # Same people who may edit a draft through PUT /procedures/{id}, plus its creator.
+    uid, role = current_user["_id"], current_user["role"]
+    if not (role in ("implant_incharge", "administrator") or uid in (existing.get("student_id"), existing.get("created_by_id"))
+            or (role == "supervisor" and existing.get("supervisor_id") == uid)):
+        raise HTTPException(status_code=403, detail="Access denied")
+    if existing.get("status") != "draft":
+        raise HTTPException(status_code=409, detail="This case has already been submitted, so its details can no longer be changed here.")
+    if existing.get("case_origin") == "existing_implants":
+        raise HTTPException(status_code=400, detail="This draft is an Existing Implant case. Please continue it as Existing Implant.")
+    return await _save_case_details(procedure, current_user, existing)
+
+
+async def _save_case_details(procedure: ProcedureCreate, current_user: dict, existing: Optional[dict] = None):
+    """Validate and store the Case Details step: a new draft, or `existing` again."""
     # Students, supervisors, and implant_incharge can create procedures
     allowed_roles = {"student", "supervisor", "implant_incharge", "administrator"}
     if current_user["role"] not in allowed_roles:
@@ -7760,8 +7820,10 @@ async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depe
     # In-Charge from Settings — each department has its own operatory, so
     # its slots are independent of every other department's (falls back to
     # the org-wide config for departmentless orgs/callers).
-    org_id = current_user.get("org_id")
-    department_id = current_user.get("department_id")
+    # A draft saved again stays in the organisation and department it belongs to.
+    booked_in = existing if existing and existing.get("org_id") else current_user
+    org_id = booked_in.get("org_id")
+    department_id = booked_in.get("department_id")
     sched_cfg = await _get_dept_scheduling_config(org_id, department_id)
     sched_mode = sched_cfg.get("mode", "default")
     org_enforces_restriction = True
@@ -7814,7 +7876,8 @@ async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depe
     # ── Slot capacity check (department seats per slot; open mode: overlapping bookings) ──
     if procedure_datetime is not None:
         await _assert_slot_available(sched_cfg, org_id, department_id, procedure.procedure_date,
-                                     procedure.procedure_time, procedure_datetime, user_id=current_user["_id"])
+                                     procedure.procedure_time, procedure_datetime, user_id=current_user["_id"],
+                                     exclude_id=existing["_id"] if existing else None)
 
     # Validate mandatory fields
     valid_procedure_types = [
@@ -7871,9 +7934,12 @@ async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depe
     procedure_dict = procedure.model_dump()
         # iter-Jun-2026: validate the optional assistant (must be a PG student, not self).
     procedure_dict["assistant_id"], procedure_dict["assistant_name"] = await _resolve_assistant(
-        procedure.assistant_id, [current_user["_id"]]
+        procedure.assistant_id,
+        [existing.get("student_id"), existing.get("created_by_id")] if existing else [current_user["_id"]],
     )
-    if is_student:
+    if existing:
+        pass  # who owns the case, its status and its approvals stay as they are
+    elif is_student:
         # Student creates: standard draft flow
         procedure_dict.update({
             "student_id": current_user["_id"],
@@ -7940,6 +8006,8 @@ async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depe
     procedure_dict["augmentation_checklist"] = generate_augmentation_checklist(procedure_dict)
     procedure_dict["augmentation_checklist_generated_at"] = datetime.now(timezone.utc).isoformat()
     procedure_dict["augmentation_checklist_generated_by"] = current_user.get("id") or current_user.get("_id") or ""
+    if existing:
+        return await _update_draft(procedure, procedure_dict, existing, current_user)
     procedure_dict["org_id"] = current_user.get("org_id")
     procedure_dict["department_id"] = current_user.get("department_id")
     _raw_preop = procedure_dict.pop("preop_prescription", None)
@@ -8011,6 +8079,65 @@ async def create_procedure(procedure: ProcedureCreate, current_user: dict = Depe
             )
     
     return procedure_dict
+
+
+async def _update_draft(procedure: ProcedureCreate, details: Dict[str, Any], existing: dict, current_user: dict) -> dict:
+    """Write validated Case Details onto `existing`. Anything the form did not
+    send (consent form, co-signs, implant plan, diagnosis) is kept."""
+    sent = procedure.model_fields_set
+    derived = set(details) - set(ProcedureCreate.model_fields)
+    recalculated = {k for k in ("teeth_present", "socket_types", "sinus_lift_type", "assistant_name") if details.get(k) is not None}
+    changes = {k: v for k, v in details.items()
+               if k in sent or k in derived or k in recalculated or _CASE_TYPE_FIELDS.match(k)}
+    for k in ("student_name", "preop_prescription"):
+        changes.pop(k, None)
+    for k in ("patient_consent_form", "zygoma_pterygoid_cosigns", "linked_parent_case_id"):
+        if not changes.get(k):
+            changes.pop(k, None)
+
+    old_rx = existing.get("preop_prescription") or {}
+    if details.get("preop_prescription_required"):
+        changes["preop_prescription"] = _merge_preop_rx(old_rx, details.get("preop_prescription") or {}, current_user)
+    elif old_rx.get("status") != "approved":
+        changes["preop_prescription"] = {}
+
+    done = {it.get("title"): it for it in existing.get("augmentation_checklist") or [] if isinstance(it, dict) and it.get("completed")}
+    for it in changes.get("augmentation_checklist") or []:
+        if it.get("title") in done:
+            it.update({k: v for k, v in done[it["title"]].items() if k.startswith("completed")})
+
+    plan_changes, removed = _draft_resave_plan(existing, {**existing, **changes})
+    changes.update(plan_changes)
+    # An untouched diagnosis is rewritten from the new details on the next step;
+    # one the clinician edited is kept for them to check.
+    dx = existing.get("phase1_diagnosis") or {}
+    if dx.get("text") and not dx.get("edited_by"):
+        changes["phase1_diagnosis"] = None
+    if changes.get("assistant_id") != (existing.get("assistant_id") or ""):
+        changes["assistant_notified_at"] = None
+    changes["updated_at"] = datetime.utcnow()
+
+    # Only while it is still a draft: someone may have submitted it meanwhile.
+    r = await db.procedures.update_one({"_id": existing["_id"], "status": "draft"}, {"$set": changes})
+    if r.matched_count == 0:
+        raise HTTPException(status_code=409, detail="This case has already been submitted, so its details can no longer be changed here.")
+
+    # Faculty were told when the draft was created. Tell only someone newly chosen.
+    pid = str(existing["_id"])
+    owner = existing.get("student_name") or existing.get("created_by_name") or current_user["name"]
+    for field in ("supervisor_id", "implant_incharge_id"):
+        new = changes.get(field)
+        first_told = "implant_incharge_id" if existing.get("created_by_role") == "supervisor" else "supervisor_id"
+        if field == first_told and new and new != existing.get(field):
+            await db.notifications.insert_one({
+                "user_id": new, "procedure_id": pid, "type": "assignment", "read": False, "created_at": datetime.utcnow(),
+                "message": f"You have been assigned to a procedure by {owner} for patient {procedure.patient_name}",
+            })
+
+    saved = await db.procedures.find_one({"_id": existing["_id"]})
+    saved["_id"] = saved["id"] = pid
+    saved["removed_implant_positions"] = removed
+    return saved
 
 
 @api_router.get("/procedures/slots/{date}")
