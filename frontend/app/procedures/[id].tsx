@@ -57,6 +57,7 @@ import api, {
 import { CaramesSeverityStrip } from "../../components/AtrophyClassificationChip";
 import { useAuth } from "../../contexts/AuthContext";
 import PhaseEditBar, { RemarkEditIcon } from "../../components/PhaseEditBar";
+import WhatsNextCard from "../../components/WhatsNextCard";
 import { showUploadPicker } from "../../utils/uploadPicker";
 import {
   downloadConsentTemplate,
@@ -100,6 +101,7 @@ import {
   STATIC_GUIDE_TYPES,
   SLEEVE_TYPES,
   DYNAMIC_NAV_SYSTEMS,
+  FULL_ARCH_GROUP,
 } from "../../constants/checklist";
 import { ASA_CLASSES, getAsaInfo } from "../../constants/asa";
 import {
@@ -405,7 +407,10 @@ const FIELD_OPTIONS: Record<string, FieldOptionsConfig> = {
   // Free-text numeric for cuff height; dropdown for prosthesis type
   // (options resolved dynamically — see resolveFieldOptions for the
   // Phase-1-procedure-aware list).
+  age: { numeric: true } as any,
+  available_interarch_space: { numeric: true } as any,
   "phase2_data.healing_abutment_cuff_height": { numeric: true } as any,
+  "phase3_data.healing_abutment_height": { numeric: true } as any,
   "phase2_data.prosthesis_type": { options: ["Fixed", "Removable"] },
   "phase2_data.sutures_placed": { options: ["Yes", "No"], bool: true },
   "phase2_data.hemostasis_achieved": { options: ["Yes", "No"], bool: true },
@@ -468,7 +473,13 @@ function resolveFieldOptions(
     const f = ERA_FACTORS.find((x) => x.key === factorKey);
     return f ? { options: f.options.map((o) => o.value) } : null;
   }
-  return FIELD_OPTIONS[fieldKey] || null;
+  // Per-implant list entries ("phase2_data.healing_abutment_cuff_height.1")
+  // share the config of the list field itself.
+  return (
+    FIELD_OPTIONS[fieldKey] ||
+    FIELD_OPTIONS[fieldKey.replace(/\.\d+$/, "")] ||
+    null
+  );
 }
 
 // Open a document URL for viewing. `Linking.openURL` hands PDFs to Android's
@@ -640,6 +651,36 @@ export default function ProcedureDetailScreen() {
   // section. Measured against the scroll content (not summed onLayout
   // offsets), so nesting inside Phase 1 doesn't throw the position off.
   const eraSectionRef = useRef<View | null>(null);
+  // "What's next" card jump targets.
+  const approvalAnchorRef = useRef<View | null>(null);
+  const consentAnchorRef = useRef<View | null>(null);
+  const scrollToAnchor = (target: React.RefObject<View | null>) => {
+    const node: any = target.current;
+    if (!node) return;
+    if (Platform.OS === "web" && typeof node.scrollIntoView === "function") {
+      try { node.scrollIntoView({ behavior: "smooth", block: "start" }); } catch {}
+      return;
+    }
+    const scroll: any = mainScrollRef.current;
+    const inner = scroll?.getInnerViewRef?.() ?? scroll?.getInnerViewNode?.();
+    if (!scroll || !inner || !node.measureLayout) return;
+    try {
+      node.measureLayout(
+        inner,
+        (_x: number, y: number) => scroll.scrollTo({ y: Math.max(0, y - 12), animated: true }),
+        () => {},
+      );
+    } catch {}
+  };
+  const onWhatsNextJump = (key: string) => {
+    if (key === "approval") return scrollToAnchor(approvalAnchorRef);
+    if (key === "consent") return scrollToAnchor(consentAnchorRef);
+    if (key === "preop") return router.push(`/procedures/submit-phase2/${id}`);
+    if (key.startsWith("edit:")) {
+      const ph = key.slice(5) as keyof typeof REVISION_PHASES;
+      if (REVISION_PHASES[ph]) router.push(REVISION_PHASES[ph].route(String(id)) as any);
+    }
+  };
   const medicalSectionRef = useRef<View | null>(null);
   const jumpToPhase1Section = (target: React.RefObject<View | null>) => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -2387,6 +2428,17 @@ export default function ProcedureDetailScreen() {
                 })()}
             </View>
 
+            {/* UX plan item 3: "What's next" — current phase, next action,
+                who it is waiting on, missing items (tap to jump). */}
+            {user?.role !== "nurse" && (
+              <WhatsNextCard
+                procedure={procedure}
+                user={user}
+                canApproveNow={canApprove()}
+                onJump={onWhatsNextJump}
+              />
+            )}
+
             {/* End Treatment PENDING approval banner. Shown while the case
                 is awaiting the next approver in the chain. Approver sees
                 Approve / Reject buttons; everyone else sees a status-only view. */}
@@ -3804,50 +3856,7 @@ export default function ProcedureDetailScreen() {
               </View>
             </View>
 
-            {/* ── Passive "Awaiting student to start Phase N" indicator ─────────
-             For reviewers (Supervisor / In-Charge / Administrator) who are NOT
-             the case owner — they can't tap to act on the next phase themselves,
-             so we surface who is blocking progress at a glance. Hidden for the
-             owner (who sees the big actionable CTA instead) and for Nurse. */}
-            {(() => {
-              const isOwner =
-                !!(procedure.student_id && user?.id === procedure.student_id) ||
-                !!(
-                  procedure.created_by_id &&
-                  user?.id === procedure.created_by_id
-                );
-              const isReviewer =
-                user?.role === "supervisor" ||
-                user?.role === "implant_incharge" ||
-                user?.role === "administrator" ||
-                user?.role === "super_admin";
-              if (!isReviewer || isOwner) return null;
-              const waitingMap: Record<string, string> = {
-                phase1_approved:
-                  "Awaiting student to start Phase 2 — Implant Surgery",
-                phase2_approved:
-                  "Awaiting student to start Phase 3 — Healing and Second Stage Surgery",
-                stage2_surgical_approved:
-                  "Awaiting student to start Phase 4 — Prosthetic Rehabilitation",
-                stage2_prosthetic_step1_approved:
-                  "Awaiting student to start Phase 4 Step 2 — Final Restoration",
-              };
-              const msg = waitingMap[procedure.status];
-              if (!msg) return null;
-              return (
-                <View
-                  style={styles.awaitingRow}
-                  testID="awaiting-next-phase-indicator"
-                >
-                  <Ionicons
-                    name="hourglass-outline"
-                    size={14}
-                    color="#546E7A"
-                  />
-                  <Text style={styles.awaitingText}>{msg}</Text>
-                </View>
-              );
-            })()}
+            {/* "Awaiting student to start Phase N" moved into the What's next card. */}
 
             {/* iter-189: Pre-Op countdown banner — visible to all team members on a
             phase1_approved case where Pre-Op is not yet stamped. Surgery time is
@@ -3964,6 +3973,7 @@ export default function ProcedureDetailScreen() {
               );
             })()}
 
+            <View ref={consentAnchorRef} collapsable={false} />
             {/* Consent form action row. Upload/Replace/Edit is restricted to the
             Phase 1 lifecycle (pending_phase1 or phase1_approved) — after Phase 2
             submission the consent form is locked and can no longer be changed.
@@ -4371,6 +4381,7 @@ export default function ProcedureDetailScreen() {
                 </View>
               </View>
             )}
+            {procedure.status === "pending_phase1" && <View ref={approvalAnchorRef} collapsable={false} />}
             {procedure.status === "pending_phase1" && renderApprovalActions()}
 
             {/* Permanently Rejected Banner */}
@@ -5064,44 +5075,61 @@ export default function ProcedureDetailScreen() {
                           label="Registration Number"
                           value={procedure.registration_number}
                         />
-                        {!!(procedure.age || procedure.sex) && (
-                          <InfoRow
-                            icon="person-outline"
-                            label="Age / Sex"
-                            value={[procedure.age, procedure.sex].filter(Boolean).join(" / ")}
-                            readOnly
-                          />
+                        {isEditMode ? (
+                          <>
+                            <InfoRow
+                              icon="person-outline"
+                              label="Age (years)"
+                              value={procedure.age ? String(procedure.age) : "—"}
+                              fieldKey="age"
+                            />
+                            <InfoRow
+                              icon="male-female-outline"
+                              label="Sex"
+                              value={procedure.sex || "—"}
+                              fieldKey="sex"
+                            />
+                          </>
+                        ) : (
+                          !!(procedure.age || procedure.sex) && (
+                            <InfoRow
+                              icon="person-outline"
+                              label="Age / Sex"
+                              value={[procedure.age, procedure.sex].filter(Boolean).join(" / ")}
+                              readOnly
+                            />
+                          )
                         )}
-                        {!!procedure.profession && (
+                        {(isEditMode || !!procedure.profession) && (
                           <InfoRow
                             icon="briefcase-outline"
                             label="Profession"
-                            value={procedure.profession}
-                            readOnly
+                            value={procedure.profession || "—"}
+                            fieldKey="profession"
                           />
                         )}
-                        {!!procedure.mobile_number && (
+                        {(isEditMode || !!procedure.mobile_number) && (
                           <InfoRow
                             icon="call-outline"
                             label="Mobile Number"
-                            value={procedure.mobile_number}
-                            readOnly
+                            value={procedure.mobile_number || "—"}
+                            fieldKey="mobile_number"
                           />
                         )}
-                        {!!procedure.patient_email && (
+                        {(isEditMode || !!procedure.patient_email) && (
                           <InfoRow
                             icon="mail-outline"
                             label="Email"
-                            value={procedure.patient_email}
-                            readOnly
+                            value={procedure.patient_email || "—"}
+                            fieldKey="patient_email"
                           />
                         )}
-                        {!!procedure.chief_complaint && (
+                        {(isEditMode || !!procedure.chief_complaint) && (
                           <InfoRow
                             icon="chatbox-ellipses-outline"
                             label="Chief Complaint"
-                            value={procedure.chief_complaint}
-                            readOnly
+                            value={procedure.chief_complaint || "—"}
+                            fieldKey="chief_complaint"
                           />
                         )}
                         <InfoRow
@@ -5381,9 +5409,11 @@ export default function ProcedureDetailScreen() {
                             const isCreator =
                               procedure.created_by_id === user?.id ||
                               procedure.student_id === user?.id;
+                            // This case's own Supervisor / In-Charge (plus org admin).
                             const isFaculty =
-                              user?.role === "supervisor" ||
-                              user?.role === "implant_incharge" ||
+                              procedure.supervisor_id === user?.id ||
+                              procedure.implant_incharge_id === user?.id ||
+                              !!(user as any)?.is_admin ||
                               user?.role === "administrator" ||
                               user?.role === "super_admin";
                             if (!eligibleStatuses.has(procedure.status))
@@ -5907,7 +5937,7 @@ export default function ProcedureDetailScreen() {
                                   },
                                 ]}
                               >
-                                Full-Arch Treatment Plan
+                                Atrophy Assessment & Treatment Plan
                               </Text>
                             </View>
                             {(["maxilla", "mandible"] as const).map((arch) => {
@@ -5974,7 +6004,33 @@ export default function ProcedureDetailScreen() {
                                     >
                                       {arch}
                                     </Text>
+                                    {!!a.class && (
+                                      <View style={{ backgroundColor: p.bg, borderColor: p.border, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                                        <Text style={{ fontSize: 11, fontWeight: "800", color: p.fg }}>Class {a.class}</Text>
+                                      </View>
+                                    )}
                                   </View>
+                                  {(() => {
+                                    // The measurements the student entered (mm).
+                                    const inp = a.inputs || {};
+                                    const mm = (v: any) => (v === null || v === undefined || v === "" ? "—" : `${v} mm`);
+                                    return (
+                                      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 }} testID={`atrophy-inputs-${arch}`}>
+                                        {[
+                                          ["Anterior height", inp.anterior_height_mm],
+                                          ["Posterior height", inp.posterior_height_mm],
+                                          ["Anterior width", inp.anterior_width_mm],
+                                          ["Posterior width", inp.posterior_width_mm],
+                                        ].map(([lbl, v]) => (
+                                          <View key={String(lbl)} style={{ backgroundColor: "#ECEFF1", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 }}>
+                                            <Text style={{ fontSize: 12, color: "#37474F" }}>
+                                              {lbl}: <Text style={{ fontWeight: "700" }}>{mm(v)}</Text>
+                                            </Text>
+                                          </View>
+                                        ))}
+                                      </View>
+                                    );
+                                  })()}
                                   {/* Verbatim Carames bone definition */}
                                   {(a.anterior_definition ||
                                     a.posterior_definition) && (
@@ -6453,8 +6509,10 @@ export default function ProcedureDetailScreen() {
                         );
                       })()}
 
-                      {/* Occlusal Analysis */}
-                      {(procedure.occlusal_scheme ||
+                      {/* Occlusal Analysis — always shown for full-arch cases so a
+                          reviewer can see when it was left empty. */}
+                      {(FULL_ARCH_GROUP.has(procedure.implant_procedure_type) ||
+                        procedure.occlusal_scheme ||
                         procedure.parafunction_habit ||
                         procedure.vertical_dimension ||
                         procedure.opposing_dentition ||
@@ -6491,7 +6549,7 @@ export default function ProcedureDetailScreen() {
                               Occlusal Analysis
                             </Text>
                           </View>
-                          {procedure.available_interarch_space && (
+                          {(procedure.available_interarch_space || FULL_ARCH_GROUP.has(procedure.implant_procedure_type)) && (
                             <InfoRow
                               icon="resize"
                               label={
@@ -6501,14 +6559,15 @@ export default function ProcedureDetailScreen() {
                                     ? "Mandibular Restorative Space"
                                     : "Restorative Space"
                               }
-                              value={`${procedure.available_interarch_space} mm`}
+                              value={procedure.available_interarch_space ? `${procedure.available_interarch_space} mm` : "Not recorded"}
+                              fieldKey="available_interarch_space"
                             />
                           )}
-                          {procedure.opposing_arch && (
+                          {(procedure.opposing_arch || FULL_ARCH_GROUP.has(procedure.implant_procedure_type)) && (
                             <InfoRow
                               icon="people"
                               label="Opposing Arch"
-                              value={procedure.opposing_arch}
+                              value={procedure.opposing_arch || "Not recorded"}
                               fieldKey="opposing_arch"
                             />
                           )}
@@ -6552,11 +6611,11 @@ export default function ProcedureDetailScreen() {
                               fieldKey="opposing_dentition"
                             />
                           )}
-                          {procedure.tmj && (
+                          {(procedure.tmj || FULL_ARCH_GROUP.has(procedure.implant_procedure_type)) && (
                             <InfoRow
                               icon="pulse"
-                              label="TMJ Assessment"
-                              value={procedure.tmj}
+                              label="Temporomandibular Joint"
+                              value={procedure.tmj || "Not recorded"}
                               fieldKey="tmj"
                             />
                           )}
@@ -8987,6 +9046,7 @@ export default function ProcedureDetailScreen() {
                                   <InfoRow
                                     icon="document-text"
                                     label="Bone Graft Details"
+                                    fieldKey="phase2_data.bone_graft_details"
                                     value={
                                       procedure.phase2_data.bone_graft_details
                                     }
@@ -8999,6 +9059,7 @@ export default function ProcedureDetailScreen() {
                               icon="document-text"
                               label="Other Implant Notes"
                               value={procedure.phase2_data.implant_other_notes}
+                              fieldKey="phase2_data.implant_other_notes"
                             />
                           )}
                           {/* Per-implant Prosthetic Component readback. When
@@ -9256,6 +9317,7 @@ export default function ProcedureDetailScreen() {
                                     icon="cube-outline"
                                     label="Final Prosthesis"
                                     value={prosthesisType}
+                                    readOnly
                                   />
                                 )}
                                 {singleComponent === "Immediate Loading Done" && !!provisionalLabel && (
@@ -9277,6 +9339,7 @@ export default function ProcedureDetailScreen() {
                                           icon="resize"
                                           label={`Healing Abutment Cuff Height (${_fdi(idx)})`}
                                           value={`${val} mm`}
+                                          fieldKey={`phase2_data.healing_abutment_cuff_height.${idx}`}
                                         />
                                       ) : null,
                                     )
@@ -10685,6 +10748,7 @@ export default function ProcedureDetailScreen() {
                                     icon="speedometer"
                                     label="ISQ Value"
                                     value={String(isqRaw)}
+                                    fieldKey="phase3_data.isq_value"
                                   />
                                 ))}
 
@@ -10876,6 +10940,7 @@ export default function ProcedureDetailScreen() {
                                           icon="resize"
                                           label={`Healing Abutment Height (Implant ${idx + 1})`}
                                           value={`${val} mm`}
+                                          fieldKey={`phase3_data.healing_abutment_height.${idx}`}
                                         />
                                       );
                                     },
@@ -10885,6 +10950,7 @@ export default function ProcedureDetailScreen() {
                                     icon="resize"
                                     label="Healing Abutment Height"
                                     value={`${haRaw} mm`}
+                                    fieldKey="phase3_data.healing_abutment_height"
                                   />
                                 ))
                               )}
@@ -12978,6 +13044,7 @@ export default function ProcedureDetailScreen() {
             at the top of the page so the case summary lives in one place. */}
 
             {/* ── APPROVAL SECTION (Phase 2-4) ── */}
+            {procedure.status !== "pending_phase1" && <View ref={approvalAnchorRef} collapsable={false} />}
             {procedure.status !== "pending_phase1" && renderApprovalActions()}
 
             {/* iter-385: Transfer Case approval card + Student Contribution
@@ -14347,7 +14414,8 @@ function InfoRow({
           }));
         }
       } else {
-        seed = value || "";
+        // "—" / "Tap to add" are placeholders for an empty field, not values.
+        seed = value && !["—", "Tap to add", "Not recorded"].includes(value) ? value : "";
       }
       editCtx.startEdit(key, seed);
     }
@@ -14597,6 +14665,7 @@ function InfoRow({
             onPress={handleStartEdit}
             style={{ padding: 4 }}
             data-testid={`edit-field-${key}`}
+            testID={`edit-field-${key}`}
           >
             <Ionicons name="pencil" size={14} color="#1565C0" />
           </TouchableOpacity>

@@ -163,6 +163,17 @@ export default function RescheduleModal({
 
   const canSubmit =
     !!newDate && !!newTime && reason.trim().length >= 3 && !dateError && !sameAsCurrent && !submitting;
+  // Say exactly why "Confirm reschedule" is not available yet — a silently
+  // greyed button left users stuck (the reason box is easy to miss).
+  const blockedReason = submitting
+    ? null
+    : dateError
+      ? dateError
+      : sameAsCurrent
+        ? 'Choose a different date or time from the current one'
+        : reason.trim().length < 3
+          ? 'Type a reason for the reschedule (at least 3 letters)'
+          : null;
 
   // Calendar markings: density dot + selected highlight. We compute the
   // dot per date — 1 booking = amber (partial), 2+ = red (full). Saturdays
@@ -195,7 +206,10 @@ export default function RescheduleModal({
   })();
 
   const onSubmit = async () => {
-    if (!canSubmit) return;
+    if (!canSubmit) {
+      if (blockedReason) Alert.alert('Almost there', blockedReason);
+      return;
+    }
     setSubmitting(true);
     try {
       await api.post(`/procedures/${procedureId}/reschedule`, {
@@ -232,7 +246,12 @@ export default function RescheduleModal({
             </TouchableOpacity>
           </View>
 
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 8 }}>
+          <ScrollView
+            keyboardAware={false}
+            keyboardShouldPersistTaps="handled"
+            style={{ flexShrink: 1 }}
+            contentContainerStyle={{ paddingBottom: 8 }}
+          >
             {currentDate ? (
               <View style={s.currentRow}>
                 <Ionicons name="calendar-outline" size={16} color="#78909C" />
@@ -348,6 +367,12 @@ export default function RescheduleModal({
             <Text style={s.helper}>Visible on the case audit trail and shared with assigned stakeholders.</Text>
           </ScrollView>
 
+          {blockedReason ? (
+            <View style={s.blockedRow} testID="reschedule-blocked-reason">
+              <Ionicons name="information-circle-outline" size={15} color="#8D6E63" />
+              <Text style={s.blockedTxt}>{blockedReason}</Text>
+            </View>
+          ) : null}
           <View style={s.footer}>
             <TouchableOpacity style={s.cancelBtn} onPress={onClose} disabled={submitting} testID="reschedule-cancel">
               <Text style={s.cancelTxt}>Cancel</Text>
@@ -355,7 +380,9 @@ export default function RescheduleModal({
             <TouchableOpacity
               style={[s.submitBtn, !canSubmit && s.submitBtnDisabled]}
               onPress={onSubmit}
-              disabled={!canSubmit}
+              disabled={submitting}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !canSubmit }}
               testID="reschedule-submit"
             >
               {submitting ? (
@@ -430,9 +457,9 @@ const s = StyleSheet.create({
   inputError: { borderColor: '#EF9A9A', backgroundColor: '#FFF5F5' },
   textarea: { minHeight: 80, textAlignVertical: 'top' },
   helper: { fontSize: 12, color: '#90A4AE', marginTop: 6 },
-  slotRow: { flexDirection: 'row', gap: 10 },
+  slotRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   slot: {
-    flex: 1, paddingVertical: 10, alignItems: 'center', gap: 4,
+    flexGrow: 1, flexBasis: '30%', paddingVertical: 10, alignItems: 'center', gap: 4,
     borderWidth: 1, borderColor: '#CFD8DC', borderRadius: 10, backgroundColor: '#FAFCFF',
   },
   slotActive: { backgroundColor: '#1565C0', borderColor: '#1565C0' },
@@ -450,6 +477,8 @@ const s = StyleSheet.create({
   slotStatusTxt: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4 },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   errorTxt: { fontSize: 12, color: '#C62828', fontWeight: '600' },
+  blockedRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
+  blockedTxt: { flex: 1, fontSize: 12.5, color: '#8D6E63', fontWeight: '600' },
   footer: { flexDirection: 'row', gap: 10, marginTop: 18 },
   cancelBtn: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 10, borderWidth: 1, borderColor: '#CFD8DC' },
   cancelTxt: { fontSize: 14, fontWeight: '700', color: '#455A64' },

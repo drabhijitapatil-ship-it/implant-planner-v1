@@ -681,6 +681,9 @@ export default function NewProcedureScreen() {
   // Phase 1 submitted but not yet approved by both reviewers — the owner may
   // still edit it (see utils/phaseEdit.ts).
   const [pendingEdit, setPendingEdit] = useState(false);
+  // Case returned to draft after a missed surgery date (no consent, no
+  // Phase 2): keep its data, ask for a new date, never offer Delete.
+  const [revertedDraft, setRevertedDraft] = useState(false);
   // iter-222: full procedure record when resuming an existing-implant draft.
   // ExistingImplantSection hydrates its internal state from this snapshot.
   const [existingImplantDraft, setExistingImplantDraft] = useState<any | null>(
@@ -1305,6 +1308,7 @@ export default function NewProcedureScreen() {
               setCreatedProcedureId(params.draftId!);
               setRevisionInfo(revisionInfoOf(proc));
               setPendingEdit(proc.status === "pending_phase1");
+              setRevertedDraft(proc.status === "draft" && !!proc.needs_reschedule);
               setRevisionResponse("");
               setPhase1Diagnosis(proc.phase1_diagnosis?.text ? proc.phase1_diagnosis : null);
               setIsDraftResume(true);
@@ -1420,6 +1424,22 @@ export default function NewProcedureScreen() {
                 available_interarch_space: proc.available_interarch_space || "",
                 opposing_arch: proc.opposing_arch || "",
                 tmj: proc.tmj || "",
+                // Atrophy Assessment inputs (stored under atrophy_assessment.<arch>.inputs)
+                ...(() => {
+                  const inp = (arch: string) => (proc.atrophy_assessment?.[arch]?.inputs || {}) as any;
+                  const str = (v: any) => (v === null || v === undefined ? "" : String(v));
+                  const mx = inp("maxilla"), mn = inp("mandible");
+                  return {
+                    atrophy_max_ant_h: str(mx.anterior_height_mm),
+                    atrophy_max_post_h: str(mx.posterior_height_mm),
+                    atrophy_max_ant_w: str(mx.anterior_width_mm),
+                    atrophy_max_post_w: str(mx.posterior_width_mm),
+                    atrophy_man_ant_h: str(mn.anterior_height_mm),
+                    atrophy_man_post_h: str(mn.posterior_height_mm),
+                    atrophy_man_ant_w: str(mn.anterior_width_mm),
+                    atrophy_man_post_w: str(mn.posterior_width_mm),
+                  };
+                })(),
                 // Aesthetic Risk Assessment
                 smile_line: proc.smile_line || "",
                 gingival_biotype: proc.gingival_biotype || "",
@@ -1559,7 +1579,7 @@ export default function NewProcedureScreen() {
                 // Sent back for revision → open Phase 1 itself so every
                 // detail can be edited; a plain draft resumes at Step 2.
                 setStep(
-                  revisionInfoOf(proc) || proc.status === "pending_phase1"
+                  revisionInfoOf(proc) || proc.status === "pending_phase1" || proc.needs_reschedule
                     ? "details"
                     : "implants",
                 );
@@ -1617,6 +1637,7 @@ export default function NewProcedureScreen() {
         setExistingImplantDraft(null);
         setRevisionInfo(null);
         setPendingEdit(false);
+        setRevertedDraft(false);
         setRevisionResponse("");
         setFormData({
           patient_name: "",
@@ -3005,8 +3026,13 @@ export default function NewProcedureScreen() {
               `/procedures/${procId}/atrophy-assessment`,
               atrophyPayload,
             );
-          } catch {
-            /* best effort — don't block case creation */
+          } catch (e: any) {
+            // Don't block case creation, but say so — a silent failure left
+            // reviewers with no Atrophy Assessment at all.
+            Alert.alert(
+              "Atrophy Assessment not saved",
+              apiErrorText(e, "Could not save the Atrophy Assessment. Go back to Clinical Examination and save again."),
+            );
           }
         }
       }
@@ -3037,7 +3063,7 @@ export default function NewProcedureScreen() {
             testID="step2-back-btn"
           />
           <Text style={styles.stepTitle}>Step 2: Implant Selection</Text>
-          {!revisionInfo && !pendingEdit && (
+          {!revisionInfo && !pendingEdit && !revertedDraft && (
           <TouchableOpacity
             style={{
               marginLeft: "auto",
@@ -4871,6 +4897,19 @@ export default function NewProcedureScreen() {
             {/* ─── Schedule ─── */}
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Schedule</Text>
+              {revertedDraft && (
+                <View
+                  testID="reverted-draft-banner"
+                  style={{ flexDirection: "row", gap: 8, backgroundColor: "#FFEBEE", borderRadius: 10, padding: 10, marginBottom: 10 }}
+                >
+                  <Ionicons name="arrow-undo-outline" size={18} color="#C62828" />
+                  <Text style={{ flex: 1, fontSize: 13, color: "#B71C1C", lineHeight: 18 }}>
+                    This case returned to draft because the surgery date passed without the patient consent
+                    form and Phase 2. Pick a new date and time, check the details, and resubmit — Phase 1 needs
+                    approval again.
+                  </Text>
+                </View>
+              )}
               <CalendarPicker
                 label="Procedure Date"
                 value={formData.procedure_date}

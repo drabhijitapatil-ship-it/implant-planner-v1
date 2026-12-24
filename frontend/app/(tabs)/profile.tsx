@@ -86,11 +86,17 @@ export default function ProfileScreen() {
     if (!user?.department_id) { setDepartmentName(null); return; }
     api.get('/departments')
       .then(res => {
-        const match = (res.data?.departments || []).find((d: any) => d.id === user.department_id);
-        setDepartmentName(match?.name || null);
+        const all = res.data?.departments || [];
+        // Nurses can cover several departments — list all of them.
+        const ids: string[] = (user.departments || []).map((d: any) => d.department_id).filter(Boolean);
+        if (!ids.includes(user.department_id as string)) ids.unshift(user.department_id as string);
+        const names = ids
+          .map((id) => all.find((d: any) => d.id === id)?.name)
+          .filter(Boolean);
+        setDepartmentName(names.length ? names.join(', ') : null);
       })
       .catch(() => setDepartmentName(null));
-  }, [user?.department_id]);
+  }, [user?.department_id, user?.departments?.length]);
 
   // Change password — same OTP-verify flow as forgot-password, just pinned
   // to the logged-in user's own email (no email-entry step needed).

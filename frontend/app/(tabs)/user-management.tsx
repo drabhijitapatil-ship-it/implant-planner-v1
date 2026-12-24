@@ -189,6 +189,19 @@ export default function UserManagementScreen() {
 
   // Create-flow department target (org admin only — null = org-wide, no department).
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string | null>(null);
+  // Nurses can cover several departments/units — multi-select list for them.
+  const [createDeptIds, setCreateDeptIds] = useState<string[]>([]);
+  const toggleId = (list: string[], id: string) =>
+    list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+  const deptNames = (ids: string[]) =>
+    ids.map((id) => departmentName(id)).filter(Boolean).join(", ");
+  const userDeptIds = (u: any): string[] => {
+    const out: string[] = [];
+    [u?.department_id, ...(u?.department_ids || [])].forEach((d: any) => {
+      if (d && !out.includes(d)) out.push(d);
+    });
+    return out;
+  };
   const [showDeptPicker, setShowDeptPicker] = useState(false);
 
   // Read-only banner atop the list — shows which org's users these are.
@@ -268,6 +281,7 @@ export default function UserManagementScreen() {
     setCreateMode("single");
     setSelectedOrgId(null);
     setSelectedDepartmentId(null);
+    setCreateDeptIds([]);
     setNewUser({ name: "", email: "", password: "", role: defaultRole });
     setBulkRows([{ id: "1", name: "", email: "", role: defaultRole }]);
     setCsvRows([]);
@@ -476,6 +490,7 @@ export default function UserManagementScreen() {
     role: "",
     password: "",
     departmentId: "" as string | null,
+    departmentIds: [] as string[],
   });
   const [showEditDeptPicker, setShowEditDeptPicker] = useState(false);
   const [updating, setUpdating] = useState(false);
@@ -566,7 +581,11 @@ export default function UserManagementScreen() {
     try {
       const payload: any = { ...newUser };
       if (isSuperAdmin) payload.org_id = selectedOrgId;
-      if (isOrgAdmin && selectedDepartmentId) payload.department_id = selectedDepartmentId;
+      if (isOrgAdmin && newUser.role === "nurse") {
+        if (createDeptIds.length) payload.department_ids = createDeptIds;
+      } else if (isOrgAdmin && selectedDepartmentId) {
+        payload.department_id = selectedDepartmentId;
+      }
       const resp = await api.post("/users", payload);
       Alert.alert(
         "Success",
@@ -595,6 +614,7 @@ export default function UserManagementScreen() {
       role: u.role,
       password: "",
       departmentId: u.department_id || null,
+      departmentIds: userDeptIds(u),
     });
     setShowEditModal(true);
   };
@@ -619,7 +639,13 @@ export default function UserManagementScreen() {
     if (editForm.password.trim()) {
       payload.password = editForm.password.trim();
     }
-    if (
+    if (isOrgAdmin && editForm.role === "nurse") {
+      const before = userDeptIds(editingUser);
+      const after = editForm.departmentIds;
+      if (before.length !== after.length || before.some((d, i) => d !== after[i])) {
+        payload.department_ids = after;
+      }
+    } else if (
       isOrgAdmin &&
       (editForm.departmentId || null) !== (editingUser.department_id || null)
     ) {
@@ -816,14 +842,16 @@ export default function UserManagementScreen() {
                   {ROLE_DISPLAY[item.role] || item.role}
                 </Text>
               </View>
-              {departmentName(item.department_id) && (
-                <View style={styles.deptBadge} data-testid={`user-dept-${item.id}`}>
-                  <Ionicons name="business-outline" size={11} color="#546E7A" />
-                  <Text style={styles.deptBadgeText} numberOfLines={1}>
-                    {departmentName(item.department_id)}
-                  </Text>
-                </View>
-              )}
+              {(item.role === "nurse" ? userDeptIds(item) : [item.department_id])
+                .filter((d: any) => !!departmentName(d))
+                .map((d: string) => (
+                  <View key={d} style={styles.deptBadge} data-testid={`user-dept-${item.id}-${d}`}>
+                    <Ionicons name="business-outline" size={11} color="#546E7A" />
+                    <Text style={styles.deptBadgeText} numberOfLines={1}>
+                      {departmentName(d)}
+                    </Text>
+                  </View>
+                ))}
               {item.is_admin && (
                 <View style={styles.adminBadge} data-testid={`user-admin-${item.id}`}>
                   <Ionicons name="star" size={11} color="#B8860B" />
@@ -900,7 +928,9 @@ export default function UserManagementScreen() {
     if (filterDepartment === "none") {
       filtered = filtered.filter((u) => !u.department_id);
     } else if (filterDepartment !== "all") {
-      filtered = filtered.filter((u) => u.department_id === filterDepartment);
+      filtered = filtered.filter(
+        (u) => u.department_id === filterDepartment || (u.department_ids || []).includes(filterDepartment),
+      );
     }
     if (searchQuery.trim().length > 0) {
       const q = searchQuery.toLowerCase();
@@ -1522,12 +1552,22 @@ export default function UserManagementScreen() {
 
               {isOrgAdmin && departments.length > 0 && (
                 <>
-                  <Text style={styles.inputLabel}>Department (optional)</Text>
+                  <Text style={styles.inputLabel}>
+                    {newUser.role === "nurse" ? "Departments / Units (select one or more)" : "Department (optional)"}
+                  </Text>
                   <TouchableOpacity
                     style={styles.orgPickerBtn}
                     onPress={() => { setShowCreateModal(false); setShowDeptPicker(true); }}
                     data-testid="dept-picker-btn"
                   >
+                    {newUser.role === "nurse" ? (
+                      <Text
+                        style={[createDeptIds.length ? styles.orgPickerName : styles.orgPickerPlaceholder, { flex: 1 }]}
+                        numberOfLines={2}
+                      >
+                        {createDeptIds.length ? deptNames(createDeptIds) : "Org-wide (no department)"}
+                      </Text>
+                    ) : (
                     <Text
                       style={
                         selectedDepartmentId
@@ -1539,6 +1579,7 @@ export default function UserManagementScreen() {
                         ? departmentName(selectedDepartmentId)
                         : "Org-wide (no department)"}
                     </Text>
+                    )}
                     <Ionicons name="chevron-down" size={18} color="#666" />
                   </TouchableOpacity>
                 </>
@@ -2066,7 +2107,46 @@ export default function UserManagementScreen() {
           onPress={() => { setShowDeptPicker(false); setShowCreateModal(true); }}
           data-testid="dept-picker-overlay"
         >
-          <View style={styles.pickerSheet}>
+          <View style={styles.pickerSheet} onStartShouldSetResponder={() => true}>
+            {newUser.role === "nurse" ? (
+              <>
+                <Text style={styles.multiPickHint}>Tap to select every department / unit this nurse works in.</Text>
+                <ScrollView style={{ maxHeight: 380 }}>
+                  {departments.map((d) => {
+                    const on = createDeptIds.includes(d.id);
+                    return (
+                      <TouchableOpacity
+                        key={d.id}
+                        style={[styles.pickerItem, on && styles.pickerItemOn]}
+                        onPress={() => setCreateDeptIds(toggleId(createDeptIds, d.id))}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: on }}
+                        data-testid={`dept-picker-multi-${d.id}`}
+                        testID={`dept-picker-multi-${d.id}`}
+                      >
+                        <Ionicons name={on ? "checkbox" : "square-outline"} size={20} color={on ? "#1565C0" : "#90A4AE"} />
+                        <Text style={styles.pickerItemText}>{d.name}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+                <View style={styles.multiPickFooter}>
+                  <TouchableOpacity onPress={() => setCreateDeptIds([])} data-testid="dept-picker-multi-clear">
+                    <Text style={styles.multiPickClear}>Org-wide (clear)</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.multiPickDone}
+                    onPress={() => { setShowDeptPicker(false); setShowCreateModal(true); }}
+                    data-testid="dept-picker-multi-done"
+                    testID="dept-picker-multi-done"
+                  >
+                    <Text style={styles.multiPickDoneText}>
+                      Done{createDeptIds.length ? ` (${createDeptIds.length})` : ""}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            ) : (
             <ScrollView style={{ maxHeight: 400 }}>
               <TouchableOpacity
                 style={styles.pickerItem}
@@ -2096,6 +2176,7 @@ export default function UserManagementScreen() {
                 </TouchableOpacity>
               ))}
             </ScrollView>
+            )}
           </View>
         </TouchableOpacity>
       </Modal>
@@ -2108,7 +2189,46 @@ export default function UserManagementScreen() {
           onPress={() => { setShowEditDeptPicker(false); setShowEditModal(true); }}
           data-testid="edit-dept-picker-overlay"
         >
-          <View style={styles.pickerSheet}>
+          <View style={styles.pickerSheet} onStartShouldSetResponder={() => true}>
+            {editForm.role === "nurse" ? (
+              <>
+                <Text style={styles.multiPickHint}>Tap to select every department / unit this nurse works in.</Text>
+                <ScrollView style={{ maxHeight: 380 }}>
+                  {departments.map((d) => {
+                    const on = editForm.departmentIds.includes(d.id);
+                    return (
+                      <TouchableOpacity
+                        key={d.id}
+                        style={[styles.pickerItem, on && styles.pickerItemOn]}
+                        onPress={() => ((v: string[]) => setEditForm({ ...editForm, departmentIds: v }))(toggleId(editForm.departmentIds, d.id))}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: on }}
+                        data-testid={`edit-dept-picker-multi-${d.id}`}
+                        testID={`edit-dept-picker-multi-${d.id}`}
+                      >
+                        <Ionicons name={on ? "checkbox" : "square-outline"} size={20} color={on ? "#1565C0" : "#90A4AE"} />
+                        <Text style={styles.pickerItemText}>{d.name}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+                <View style={styles.multiPickFooter}>
+                  <TouchableOpacity onPress={() => ((v: string[]) => setEditForm({ ...editForm, departmentIds: v }))([])} data-testid="edit-dept-picker-multi-clear">
+                    <Text style={styles.multiPickClear}>Org-wide (clear)</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.multiPickDone}
+                    onPress={() => { setShowEditDeptPicker(false); setShowEditModal(true); }}
+                    data-testid="edit-dept-picker-multi-done"
+                    testID="edit-dept-picker-multi-done"
+                  >
+                    <Text style={styles.multiPickDoneText}>
+                      Done{editForm.departmentIds.length ? ` (${editForm.departmentIds.length})` : ""}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            ) : (
             <ScrollView style={{ maxHeight: 400 }}>
               <TouchableOpacity
                 style={styles.pickerItem}
@@ -2138,6 +2258,7 @@ export default function UserManagementScreen() {
                 </TouchableOpacity>
               ))}
             </ScrollView>
+            )}
           </View>
         </TouchableOpacity>
       </Modal>
@@ -2342,12 +2463,22 @@ export default function UserManagementScreen() {
 
               {isOrgAdmin && departments.length > 0 && (
                 <>
-                  <Text style={styles.inputLabel}>Department</Text>
+                  <Text style={styles.inputLabel}>
+                    {editForm.role === "nurse" ? "Departments / Units (select one or more)" : "Department"}
+                  </Text>
                   <TouchableOpacity
                     style={styles.orgPickerBtn}
                     onPress={() => { setShowEditModal(false); setShowEditDeptPicker(true); }}
                     data-testid="edit-dept-picker-btn"
                   >
+                    {editForm.role === "nurse" ? (
+                      <Text
+                        style={[editForm.departmentIds.length ? styles.orgPickerName : styles.orgPickerPlaceholder, { flex: 1 }]}
+                        numberOfLines={2}
+                      >
+                        {editForm.departmentIds.length ? deptNames(editForm.departmentIds) : "Org-wide (no department)"}
+                      </Text>
+                    ) : (
                     <Text
                       style={
                         editForm.departmentId
@@ -2359,6 +2490,7 @@ export default function UserManagementScreen() {
                         ? departmentName(editForm.departmentId)
                         : "Org-wide (no department)"}
                     </Text>
+                    )}
                     <Ionicons name="chevron-down" size={18} color="#666" />
                   </TouchableOpacity>
                 </>
@@ -3101,6 +3233,21 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#333",
   },
+  pickerItemOn: { backgroundColor: "#E3F2FD" },
+  multiPickHint: { fontSize: 12.5, color: "#607D8B", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
+  multiPickFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 6,
+    borderTopWidth: 1,
+    borderTopColor: "#ECEFF1",
+  },
+  multiPickClear: { fontSize: 13.5, color: "#546E7A", fontWeight: "600" },
+  multiPickDone: { backgroundColor: "#1565C0", borderRadius: 8, paddingHorizontal: 18, paddingVertical: 9 },
+  multiPickDoneText: { color: "#FFF", fontWeight: "700", fontSize: 14 },
   resultCard: {
     backgroundColor: "#F1F8F1",
     borderRadius: 10,

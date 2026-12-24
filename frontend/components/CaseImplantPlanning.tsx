@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -22,6 +22,7 @@ import ExportPrintMenu from "./ExportPrintMenu";
 import BackButton from "./BackButton";
 import { getImplantDetails } from "../constants/implantIndications";
 import ColorStripe from "./ColorStripe";
+import QuickImplantEditSheet from "./QuickImplantEditSheet";
 import { SitePlan, libraryProcedureNames } from "../constants/sitePlan";
 import {
   evaluateImplantSafety,
@@ -1461,6 +1462,13 @@ export default function CaseImplantPlanning({
   ]);
   const isZygCase = !!procedureType && ZYG_PROCEDURE_TYPES.has(procedureType);
 
+  // Callers often pass an inline arrow for onPlanUpdated. Keep it in a ref
+  // so a new function identity on each parent render does not re-trigger
+  // loadData (which calls onPlanUpdated → parent re-render → endless reload
+  // loop that wiped any edit in progress).
+  const onPlanUpdatedRef = useRef(onPlanUpdated);
+  onPlanUpdatedRef.current = onPlanUpdated;
+
   const checkImplantPlansComplete = useCallback(
     (plansList: ImplantPlanItem[]) => {
       if (!plansList || plansList.length === 0) return false;
@@ -1517,7 +1525,7 @@ export default function CaseImplantPlanning({
       if (planRes.status === "fulfilled") {
         const loadedPlans = planRes.value.data.implant_plans || [];
         setPlans(loadedPlans);
-        onPlanUpdated?.(loadedPlans, checkImplantPlansComplete(loadedPlans));
+        onPlanUpdatedRef.current?.(loadedPlans, checkImplantPlansComplete(loadedPlans));
       }
       if (sysRes.status === "fulfilled") setSystems(sysRes.value.data || []);
       if (toothRes.status === "fulfilled")
@@ -1542,7 +1550,6 @@ export default function CaseImplantPlanning({
     procedureType,
     missingTeeth,
     checkImplantPlansComplete,
-    onPlanUpdated,
   ]);
 
   useEffect(() => {
@@ -1557,7 +1564,7 @@ export default function CaseImplantPlanning({
         ...(editContext ? { edit_context: editContext } : {}),
       });
       setPlans(newPlans);
-      onPlanUpdated?.(newPlans, checkImplantPlansComplete(newPlans));
+      onPlanUpdatedRef.current?.(newPlans, checkImplantPlansComplete(newPlans));
       Alert.alert(
         "Saved",
         `Implant plan saved (${newPlans.length} implant${newPlans.length > 1 ? "s" : ""}).`,
@@ -1655,7 +1662,17 @@ export default function CaseImplantPlanning({
     );
   };
 
+  // Phase 2 "Implant Placed as Planned" = No: record what was actually
+  // placed with a short company/system/diameter/length sheet instead of
+  // the full planning wizard.
+  const quickEdit = editContext === "phase2_not_as_planned";
+  const [quickIdx, setQuickIdx] = useState<number | null>(null);
+
   const handleEditImplant = (idx: number) => {
+    if (quickEdit) {
+      setQuickIdx(idx);
+      return;
+    }
     setEditingIdx(idx);
     setShowAddModal(true);
   };
@@ -2140,6 +2157,7 @@ export default function CaseImplantPlanning({
                     style={st.editBtn}
                     onPress={() => handleEditImplant(idx)}
                     data-testid={`edit-implant-${idx}`}
+                    testID={`edit-implant-${idx}`}
                   >
                     <Ionicons name="pencil" size={16} color="#1E88E5" />
                     <Text style={st.editBtnText}>Edit</Text>
@@ -2734,6 +2752,23 @@ export default function CaseImplantPlanning({
             </>
           )}
         </TouchableOpacity>
+      )}
+
+      {quickEdit && (
+        <QuickImplantEditSheet
+          visible={quickIdx !== null}
+          item={quickIdx !== null ? (plans[quickIdx] as any) : undefined}
+          systems={systems}
+          saving={saving}
+          onClose={() => setQuickIdx(null)}
+          onSave={async (item) => {
+            if (quickIdx === null) return;
+            const updated = [...plans];
+            updated[quickIdx] = item as ImplantPlanItem;
+            await savePlans(updated);
+            setQuickIdx(null);
+          }}
+        />
       )}
 
       {/* Add/Edit Modal */}

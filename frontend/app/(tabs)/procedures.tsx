@@ -320,7 +320,9 @@ function DefaultProceduresScreen() {
           ? api.get("/procedures", { params: { scope: "assisted" } }).catch(() => ({ data: [] }))
           : Promise.resolve({ data: [] }),
       ]);
-      const filtered = response.data.filter((p: any) => p.status !== "draft");
+      // Drafts live on the New Case screen — except cases returned to draft
+      // after a missed surgery date, which stay here so nobody loses track.
+      const filtered = response.data.filter((p: any) => p.status !== "draft" || p.needs_reschedule);
       setProcedures(filtered);
       setAssistedProcedures(Array.isArray(assistedRes.data) ? assistedRes.data : []);
     } catch (error: any) {
@@ -581,9 +583,12 @@ function DefaultProceduresScreen() {
     ]);
     const isCreator =
       item.created_by_id === user?.id || item.student_id === user?.id;
+    // Only this case's own Supervisor / In-Charge (plus the org admin) —
+    // mirrors the backend reschedule permission.
     const isFaculty =
-      role === "supervisor" ||
-      role === "implant_incharge" ||
+      item.supervisor_id === user?.id ||
+      item.implant_incharge_id === user?.id ||
+      !!(user as any)?.is_admin ||
       role === "administrator" ||
       role === "super_admin";
     if (rescheduleEligible.has(item.status) && (isCreator || isFaculty)) {
@@ -712,6 +717,18 @@ function DefaultProceduresScreen() {
             </Text>
           </View>
         )}
+
+        {item.status === "draft" && item.needs_reschedule ? (
+          <View
+            style={[styles.rescheduledChip, { backgroundColor: "#FFEBEE" }]}
+            testID={`reverted-draft-chip-${item.id}`}
+          >
+            <Ionicons name="arrow-undo-outline" size={14} color="#C62828" />
+            <Text style={[styles.rescheduledChipTxt, { color: "#C62828" }]}>
+              Returned to draft · new date needed
+            </Text>
+          </View>
+        ) : null}
 
         {/* Rescheduled Badge (conditional) */}
         {Array.isArray(item.reschedule_history) && item.reschedule_history.length > 0 ? (

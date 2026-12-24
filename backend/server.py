@@ -35,6 +35,7 @@ import additional_findings as _addf
 import site_procedures as _sites
 import phase_revision as _rev
 import phase_edit as _pe
+import draft_reversion as _dr
 import prescription as _rx
 from clinical_rules import evaluate_case as evaluate_clinical_rules
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -376,8 +377,29 @@ def _dept_scope_query(current_user: dict) -> Dict[str, Any]:
     query: Dict[str, Any] = {"org_id": current_user.get("org_id")}
     dept_id = current_user.get("department_id")
     if dept_id and not current_user.get("is_admin"):
-        query["department_id"] = dept_id
+        # A nurse may cover several departments/units — match members of any.
+        nurse_depts = _nurse_department_ids(current_user)
+        if len(nurse_depts) > 1:
+            query["$or"] = [
+                {"department_id": {"$in": nurse_depts}},
+                {"department_ids": {"$in": nurse_depts}},
+            ]
+        else:
+            query["department_id"] = dept_id
     return query
+
+
+def _nurse_department_ids(current_user: dict) -> List[str]:
+    """All departments of a nurse (primary first); [] for any other role.
+    Only nurses get multi-department visibility — other roles keep the
+    single-department scope they always had."""
+    if (current_user or {}).get("role") != "nurse":
+        return []
+    out: List[str] = []
+    for d in [current_user.get("department_id"), *(current_user.get("department_ids") or [])]:
+        if d and d not in out:
+            out.append(d)
+    return out
 
 
 async def _scope_member_ids(current_user: dict) -> List[str]:
@@ -399,6 +421,11 @@ async def _referred_case_ids(current_user: dict) -> List[str]:
     dept_id = current_user.get("department_id")
     if not dept_id:
         return []
+    nurse_depts = _nurse_department_ids(current_user)
+    if len(nurse_depts) > 1:
+        return await db.case_referrals.distinct(
+            "case_id", {"to_department_id": {"$in": nurse_depts}, "status": "active"}
+        )
     return await db.case_referrals.distinct(
         "case_id", {"to_department_id": dept_id, "status": "active"}
     )
@@ -2691,6 +2718,31 @@ async def get_users(role: Optional[str] = None, is_admin: Optional[bool] = None,
     return users
 
 
+async def _validate_nurse_department_ids(
+    current_user: dict, org_id: str, role: str, dept_ids: List[str]
+) -> List[str]:
+    """Clean + validate a nurse's multi-department list (org admin only)."""
+    if not (current_user.get("is_admin") or current_user.get("is_super_admin")):
+        raise HTTPException(status_code=403, detail="Only the organization admin can assign departments")
+    if role != "nurse":
+        raise HTTPException(status_code=400, detail="Only nurses can be assigned to more than one department")
+    out: List[str] = []
+    for d in dept_ids or []:
+        d = (d or "").strip()
+        if d and d not in out:
+            out.append(d)
+    if out:
+        oids = []
+        for d in out:
+            if not ObjectId.is_valid(d):
+                raise HTTPException(status_code=400, detail="Department not found")
+            oids.append(ObjectId(d))
+        found = await db.departments.count_documents({"_id": {"$in": oids}, "org_id": org_id})
+        if found != len(out):
+            raise HTTPException(status_code=400, detail="Department not found")
+    return out
+
+
 async def _resolve_department_assignment(
     current_user: dict, org_id: str, target_role: str, requested_department_id: Optional[str]
 ) -> Optional[str]:
@@ -2727,6 +2779,9 @@ class UserCreate(BaseModel):
     # Only honoured for the org admin (is_admin=True) targeting a specific department.
     # A department incharge's created users always inherit their own department instead.
     department_id: Optional[str] = Field(None, max_length=64)
+    # Nurses only, org admin only: several departments/units at once.
+    # The first one becomes the primary department_id.
+    department_ids: Optional[List[str]] = Field(None, max_length=50)
 
     @field_validator('name')
     @classmethod
@@ -2762,7 +2817,13 @@ async def create_user(user: UserCreate, current_user: dict = Depends(get_current
     if user.role not in allowed_roles:
         raise HTTPException(status_code=400, detail=f"Role '{user.role}' not valid for {org['org_type']} workspace")
 
-    department_id = await _resolve_department_assignment(current_user, org_id, user.role, user.department_id)
+    department_ids: List[str] = []
+    if user.department_ids is not None and user.role == "nurse":
+        department_ids = await _validate_nurse_department_ids(current_user, org_id, user.role, user.department_ids)
+        department_id = department_ids[0] if department_ids else None
+    else:
+        department_id = await _resolve_department_assignment(current_user, org_id, user.role, user.department_id)
+        department_ids = [department_id] if department_id else []
 
     # Expired trial/subscription blocks NEW users — existing users can still
     # log in and use the app (soft lock, not a full org lockout).
@@ -2798,6 +2859,7 @@ async def create_user(user: UserCreate, current_user: dict = Depends(get_current
         "role": user.role,
         "org_id": org_id,
         "department_id": department_id,
+        "department_ids": department_ids,
         "is_admin": False,
         "created_at": datetime.utcnow()
     }
@@ -2824,7 +2886,12 @@ def _assert_can_manage_target(target: dict, current_user: dict) -> None:
     if target.get("org_id") != current_user.get("org_id"):
         raise HTTPException(status_code=403, detail="Cannot manage users outside your organization")
     dept_id = current_user.get("department_id")
-    if dept_id and not current_user.get("is_admin") and target.get("department_id") != dept_id:
+    if (
+        dept_id
+        and not current_user.get("is_admin")
+        and target.get("department_id") != dept_id
+        and dept_id not in (target.get("department_ids") or [])
+    ):
         raise HTTPException(status_code=403, detail="Cannot manage users outside your department")
 
 
@@ -2860,6 +2927,8 @@ class UserUpdate(BaseModel):
     department_id: Optional[str] = Field(None, max_length=64)
     add_department_id: Optional[str] = Field(None, max_length=64)
     remove_department_id: Optional[str] = Field(None, max_length=64)
+    # Nurses only: replace the whole department list at once ([] = org-wide).
+    department_ids: Optional[List[str]] = Field(None, max_length=50)
 
     @field_validator('name')
     @classmethod
@@ -2934,7 +3003,15 @@ async def update_user(user_id: str, user: UserUpdate, request: Request, current_
     if user.password and user.password.strip():
         update_fields["password_hash"] = hash_password(user.password)
 
-    if user.add_department_id:
+    effective_role_for_depts = user.role or existing.get("role")
+    if user.department_ids is not None:
+        new_ids = await _validate_nurse_department_ids(
+            current_user, existing.get("org_id"), effective_role_for_depts, user.department_ids
+        )
+        update_fields["department_ids"] = new_ids
+        update_fields["department_id"] = new_ids[0] if new_ids else None
+
+    elif user.add_department_id:
         if not (current_user.get("is_admin") or current_user.get("is_super_admin")):
             raise HTTPException(status_code=403, detail="Only the organization admin can reassign a user's department")
         try:
@@ -2949,7 +3026,7 @@ async def update_user(user_id: str, user: UserUpdate, request: Request, current_
             cur_ids = [existing["department_id"]]
 
         if user.add_department_id not in cur_ids:
-            if len(cur_ids) >= 2:
+            if len(cur_ids) >= 2 and (user.role or existing.get("role")) != "nurse":
                 raise HTTPException(status_code=400, detail="A user can be incharge of maximum 2 departments at the same time")
             effective_role = user.role or existing.get("role")
             await _assert_dept_incharge_cap(existing.get("org_id"), user.add_department_id, effective_role, user_id)
@@ -2989,6 +3066,19 @@ async def update_user(user_id: str, user: UserUpdate, request: Request, current_
         else:
             update_fields["department_id"] = None
             update_fields["department_ids"] = []
+
+    # A multi-department nurse moved to another role keeps only her primary
+    # department — other roles are single-department.
+    if (
+        user.role
+        and user.role != "nurse"
+        and existing.get("role") == "nurse"
+        and "department_ids" not in update_fields
+        and len(existing.get("department_ids") or []) > 1
+    ):
+        primary = existing.get("department_id") or (existing.get("department_ids") or [None])[0]
+        update_fields["department_ids"] = [primary] if primary else []
+        update_fields["department_id"] = primary
 
     if not update_fields:
         raise HTTPException(status_code=400, detail="No fields to update")
@@ -8026,7 +8116,8 @@ async def get_booked_slots(date: str, procedure_id: Optional[str] = None, curren
             query.update(org_scope)
         dept_id = current_user.get("department_id")
         if dept_id and not current_user.get("is_admin") and not current_user.get("is_super_admin"):
-            query["department_id"] = dept_id
+            _nd = _nurse_department_ids(current_user)
+            query["department_id"] = {"$in": _nd} if len(_nd) > 1 else dept_id
     booked = await db.procedures.find(
         query,
         {"_id": 0, "procedure_time": 1, "patient_name": 1, "student_name": 1, "created_by_name": 1, "created_by_role": 1},
@@ -8097,7 +8188,8 @@ async def get_booked_slots_month(month: str, current_user: dict = Depends(get_cu
     # sees always match what actually blocks/allows a new booking.
     dept_id = current_user.get("department_id")
     if dept_id and not current_user.get("is_admin") and not current_user.get("is_super_admin"):
-        query["department_id"] = dept_id
+        _nd = _nurse_department_ids(current_user)
+        query["department_id"] = {"$in": _nd} if len(_nd) > 1 else dept_id
     cursor = db.procedures.find(
         query,
         {"_id": 0, "procedure_date": 1, "procedure_time": 1, "student_name": 1,
@@ -10796,6 +10888,24 @@ async def update_procedure(
         edit_fields = _pe.student_edit_fields(procedure, "phase1", current_user)
         update_data.update(edit_fields)
 
+    # Case returned to draft after a missed surgery date (draft_reversion.py):
+    # resubmission needs a new, valid future slot.
+    if (
+        update_data.get("status") == "pending_phase1"
+        and procedure.get("status") == "draft"
+        and procedure.get("needs_reschedule")
+    ):
+        new_date = update_data.get("procedure_date") or procedure.get("procedure_date") or ""
+        new_time = update_data.get("procedure_time") or procedure.get("procedure_time") or ""
+        err = _dr.assert_new_date_ok(procedure, new_date, new_time)
+        if err:
+            raise HTTPException(status_code=400, detail=err)
+        sched_cfg = await _get_dept_scheduling_config(procedure.get("org_id"), procedure.get("department_id"))
+        new_dt = _validate_slot_rules(sched_cfg, new_date, new_time)
+        await _assert_slot_available(sched_cfg, procedure.get("org_id"), procedure.get("department_id"),
+                                     new_date, new_time, new_dt, exclude_id=procedure["_id"])
+        update_data["needs_reschedule"] = False
+
     update_data["updated_at"] = datetime.utcnow()
     
     await db.procedures.update_one(
@@ -11640,15 +11750,21 @@ async def reschedule_procedure(
         raise HTTPException(status_code=404, detail="Procedure not found")
     await _assert_procedure_org_access(proc, current_user)
 
-    # Permission: case creator OR faculty
+    # Permission: the case's own people — the student, whoever booked it, and
+    # the Supervisor / Implant In-Charge it is assigned to — plus the org admin.
     creator_id = proc.get("created_by_id") or proc.get("student_id")
     role = current_user.get("role")
-    is_creator = creator_id == current_user["_id"]
-    is_faculty = role in ("supervisor", "implant_incharge", "administrator")
-    if not (is_creator or is_faculty):
+    allowed_ids = {
+        proc.get("student_id"),
+        proc.get("created_by_id"),
+        proc.get("supervisor_id"),
+        proc.get("implant_incharge_id"),
+    } - {None, ""}
+    is_admin = bool(current_user.get("is_admin") or current_user.get("is_super_admin")) or role == "administrator"
+    if not (current_user["_id"] in allowed_ids or is_admin):
         raise HTTPException(
             status_code=403,
-            detail="Only the case creator or a Supervisor / Implant In-Charge / Administrator can reschedule this case.",
+            detail="Only the student, the Supervisor or the Implant In-Charge of this case can reschedule it.",
         )
 
     # Eligibility window: Phase 2 must not have started yet.
@@ -33710,6 +33826,8 @@ async def start_pre_surgery_scheduler():
     """Kick off the background reminder loop once per worker."""
     asyncio.create_task(pre_surgery_reminder_loop(3600))
     asyncio.create_task(preop_checklist_reminder_loop(900))
+    # Missed surgery date without consent / Phase 2 → case back to draft.
+    asyncio.create_task(_dr.loop(db, send_expo_push_notifications, 1800))
     logging.info("Pre-surgery reminder scheduler started (interval=3600s, preop=900s).")
 
 @app.on_event("startup")
