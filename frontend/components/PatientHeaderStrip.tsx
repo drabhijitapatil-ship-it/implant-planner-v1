@@ -2,7 +2,7 @@
  * PatientHeaderStrip — compact, always-visible patient summary at the top of
  * the case screen (outside the phase accordions, so collapsing phases never
  * hides it). Mirrors the My Cases patient card: name, age/sex, registration
- * number, and the Aesthetic Risk / Medical Risk pills.
+ * number, Case ID, and the Aesthetic Risk / Medical Risk pills.
  *
  * Pills are shortcuts: tapping one calls back so the screen can open Phase 1
  * and scroll to the Esthetic Risk Assessment / Medical Assessment section.
@@ -42,6 +42,9 @@ export default function PatientHeaderStrip({ procedure, onAestheticPress, onMedi
             {procedure.patient_name || 'Patient'}
           </Text>
           {!!meta && <Text style={st.meta} numberOfLines={1}>{meta}</Text>}
+          {!!procedure.case_number && (
+            <Text style={st.meta} numberOfLines={1} selectable testID="patient-header-case-id">Case ID {procedure.case_number}</Text>
+          )}
         </View>
       </View>
       {(eraLevel || med) && (

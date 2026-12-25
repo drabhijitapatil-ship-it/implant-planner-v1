@@ -1,3 +1,4 @@
+import { caseLabel } from "./caseId";
 import { isClinic, term } from './clinic';
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
@@ -255,6 +256,7 @@ export const buildProcedurePdfHtml = (
             <table>
               <tr><td class="info-label">Patient Name:</td><td class="info-value">${procedure.patient_name}</td></tr>
               <tr><td class="info-label">Registration Number:</td><td class="info-value">${procedure.registration_number}</td></tr>
+              <tr><td class="info-label">Case ID:</td><td class="info-value">${caseLabel(procedure)}</td></tr>
               <tr><td class="info-label">Implant Site:</td><td class="info-value">${procedure.implant_site}</td></tr>
               <tr><td class="info-label">Procedure Date:</td><td class="info-value">${format(new Date(procedure.procedure_date), "MMMM dd, yyyy")}</td></tr>
               <tr><td class="info-label">Procedure Time:</td><td class="info-value">${procedure.procedure_time}</td></tr>
@@ -1550,8 +1552,7 @@ const _esc = (s: any): string =>
  */
 export const buildTerminationSummaryHtml = (procedure: any): string => {
   const p = procedure || {};
-  const caseId =
-    p.badge_case_id || (p.id || p._id || "").toString().slice(-6).toUpperCase();
+  const caseId = caseLabel(p);
   const endedAt =
     p.treatment_ended_at || p.phase2_survival_review?.last_reviewed_at;
   const decisionMaker = p.treatment_ended_decision_maker || "—";
@@ -1677,7 +1678,7 @@ export const buildTerminationSummaryHtml = (procedure: any): string => {
 <body>
   <div class="banner">
     <h1>TREATMENT TERMINATION SUMMARY</h1>
-    <p>Case #${_esc(caseId)} · Generated ${_fmtDateTime(new Date())}</p>
+    <p>Case ID ${_esc(caseId)} · Generated ${_fmtDateTime(new Date())}</p>
   </div>
 
   <div class="meta">

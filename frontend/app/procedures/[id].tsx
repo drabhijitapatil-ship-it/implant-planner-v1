@@ -5188,6 +5188,14 @@ export default function ProcedureDetailScreen() {
                           label="Registration Number"
                           value={procedure.registration_number}
                         />
+                        {!!procedure.case_number && (
+                          <InfoRow
+                            icon="pricetag-outline"
+                            label="Case ID"
+                            value={procedure.case_number}
+                            readOnly
+                          />
+                        )}
                         {!!(procedure.age || procedure.sex) && (
                           <InfoRow
                             icon="person-outline"

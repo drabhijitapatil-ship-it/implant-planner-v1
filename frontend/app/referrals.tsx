@@ -60,6 +60,7 @@ type Referral = {
   requested_at: string;
   patient_name?: string;
   registration_number?: string;
+  case_number?: string;
   implant_procedure_type?: string;
 };
 
@@ -252,7 +253,7 @@ export default function ReferralsScreen() {
         <View style={styles.cardHeader}>
           <View style={styles.cardPatientContainer}>
             <Text style={styles.cardPatient} numberOfLines={1}>
-              {item.patient_name || 'Case ' + item.case_id.slice(-6)}
+              {item.patient_name || (item.case_number ? 'Case ' + item.case_number : 'Case')}
             </Text>
             {!!regNo && (
               <View style={styles.regBadge}>

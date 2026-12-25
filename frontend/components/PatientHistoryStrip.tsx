@@ -65,7 +65,7 @@ export default function PatientHistoryStrip({ procedure }: { procedure: any }) {
                 {(c.missing_teeth || []).length ? ` — teeth ${c.missing_teeth.join(', ')}` : ''}
               </Text>
               <Text style={s.rowSub}>
-                {c.procedure_date || 'Not scheduled'} · {(STATUS_LABELS as any)[c.status] || c.status}
+                {[c.case_number, c.procedure_date || 'Not scheduled', (STATUS_LABELS as any)[c.status] || c.status].filter(Boolean).join(' · ')}
               </Text>
               <View style={{ flexDirection: 'row', gap: 6, marginTop: 3, flexWrap: 'wrap' }}>
                 {current && <View style={s.badge}><Text style={s.badgeTxt}>This case</Text></View>}

@@ -80,7 +80,7 @@ export default function TutorHome() {
               <View style={{ flex: 1 }} />
               {item.awaiting_review && fac && <Chip label="Awaiting review" small color={RC.amber} bg={RC.amberSoft} />}
             </View>
-            {fac && <Text style={u.kv}>{item.student_name}{item.case_ref ? ` · …${item.case_ref}` : ''}</Text>}
+            {fac && <Text style={u.kv}>{item.student_name}{item.case_ref ? ` · ${item.case_ref}` : ''}</Text>}
             <View style={[u.row, { marginTop: 8, flexWrap: 'wrap', gap: 6 }]}>
               {[1, 2, 3, 4, 5].map(n => {
                 const st = item.sessions[String(n)];

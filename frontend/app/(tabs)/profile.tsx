@@ -420,6 +420,24 @@ export default function ProfileScreen() {
             </TouchableOpacity>
           )}
 
+          {/* Case ID format — org admin only. */}
+          {isOrgAdmin && (
+            <TouchableOpacity accessibilityRole="button"
+              style={styles.rowItem}
+              onPress={() => router.push('/admin/case-id' as any)}
+              testID="profile-case-id-btn"
+            >
+              <View style={[styles.iconBadge, { backgroundColor: THEME.colors.primaryLight }]}>
+                <Ionicons name="pricetag-outline" size={20} color={THEME.colors.primary} />
+              </View>
+              <View style={styles.rowContent}>
+                <Text style={styles.rowLabel}>Case ID format</Text>
+                <Text style={styles.rowValue}>Implanr default or your own</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
+            </TouchableOpacity>
+          )}
+
           {/* Departments — org admin only (the org founder, not every Implant In-Charge). */}
           {isOrgAdmin && !isClinic() && (
             <TouchableOpacity accessibilityRole="button"

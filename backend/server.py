@@ -35,6 +35,7 @@ import additional_findings as _addf
 import site_procedures as _sites
 import prescription as _rx
 import case_continuity as _cc
+import case_number as _cn
 from clinical_rules import evaluate_case as evaluate_clinical_rules
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -297,7 +298,7 @@ FORUM_ANONYMOUS_PII_KEYS = (
     # Patient identity + contact + identifiers
     "patient_name", "patient_id", "patient_phone", "patient_email",
     "email", "mobile_number", "age", "sex", "profession",
-    "registration_number", "receipt_number", "amount_paid",
+    "registration_number", "receipt_number", "amount_paid", "case_number", "badge_case_id",
     # Signed documents carry the patient's name + signature
     "patient_consent_form", "consent_form",
     # Operator identity (the sharer chose to stay anonymous)
@@ -4137,6 +4138,7 @@ async def _serialize_referral(r: dict) -> dict:
             if proc:
                 if not r.get("registration_number") and proc.get("registration_number"):
                     r["registration_number"] = proc.get("registration_number")
+                r["case_number"] = proc.get("case_number")
                 if not r.get("patient_name") and proc.get("patient_name"):
                     r["patient_name"] = proc.get("patient_name")
                 r["from_student_name"] = proc.get("original_student_name") or proc.get("student_name") or r.get("requested_by_name")
@@ -7853,9 +7855,6 @@ async def create_procedure_with_existing_implants(
         procedure_dict["supervisor_phase1_approved"] = True
         procedure_dict["supervisor_phase1_approved_at"] = datetime.utcnow()
 
-    # case_id is computed on read (see /badge endpoint and the
-    # `IMP<last 4 of _id>` fallback) — no eager generation needed here.
-
     # iter-222: Update-in-place when a procedure_id is supplied (draft resume
     # flow). Otherwise insert a new row.
     if payload.procedure_id:
@@ -7878,11 +7877,12 @@ async def create_procedure_with_existing_implants(
         procedure_dict["student_id"] = existing.get("student_id", procedure_dict.get("student_id"))
         procedure_dict["org_id"] = existing.get("org_id", procedure_dict.get("org_id"))
         procedure_dict["department_id"] = existing.get("department_id", procedure_dict.get("department_id"))
+        procedure_dict["case_number"] = (await _case_numbers.ensure(existing))["case_number"]  # a case keeps its number
         await db.procedures.replace_one({"_id": existing["_id"]}, procedure_dict)
         new_id = str(existing["_id"])
     else:
         await _assert_case_quota(procedure_dict.get("org_id"))
-        result = await db.procedures.insert_one(procedure_dict)
+        result = await db.procedures.insert_one(await _case_numbers.stamp(procedure_dict))
         new_id = str(result.inserted_id)
 
     # Best-effort access-log entry for HIPAA traceability (matches existing
@@ -7895,9 +7895,7 @@ async def create_procedure_with_existing_implants(
                          "prosthesis_failed": payload.prosthesis_history.failed,
                      })
 
-    # case_id is derived on read; mirror the same `IMP<last 4>` fallback here.
-    case_id_resp = procedure_dict.get("case_id") or f"IMP{new_id[-4:].upper()}"
-    return {"id": new_id, "case_id": case_id_resp, "status": new_status, "current_phase": new_phase}
+    return {"id": new_id, "case_id": procedure_dict["case_number"], "case_number": procedure_dict["case_number"], "status": new_status, "current_phase": new_phase}
 
 
 def _apply_sites_or_400(payload: Dict[str, Any], existing: Optional[Dict[str, Any]] = None,
@@ -8246,7 +8244,7 @@ async def _save_case_details(procedure: ProcedureCreate, current_user: dict, exi
         procedure_dict["preop_prescription"] = _merge_preop_rx(None, _raw_preop or {}, current_user)
     await _assert_case_quota(procedure_dict["org_id"])
 
-    result = await db.procedures.insert_one(procedure_dict)
+    result = await db.procedures.insert_one(await _case_numbers.stamp(procedure_dict))
     procedure_id = str(result.inserted_id)
     
     # Notifications
@@ -8526,8 +8524,9 @@ def _procedure_search_condition(q: Optional[str]) -> Optional[dict]:
     """Mongo condition for the global case search (UI/UX plan item 6).
 
     Matches, case-insensitively, a substring of the patient name,
-    registration number, patient id/OP number or phone; the start of the
-    case id; or an exact FDI tooth number (11-48) in the planned sites.
+    registration number, patient id/OP number or phone; the Case ID (see
+    case_number.search_pattern); or an exact FDI tooth number (11-48) in the
+    planned sites.
     Returns None for an empty or one-character query.
     """
     if not q:
@@ -8541,6 +8540,7 @@ def _procedure_search_condition(q: Optional[str]) -> Optional[dict]:
         {"registration_number": rx},
         {"patient_id": rx},
         {"patient_phone": rx},
+        *_cn.search_conditions(term),
     ]
     if re.fullmatch(r"[1-4][1-8]", term):
         ors.append({"missing_teeth": term})
@@ -8698,7 +8698,7 @@ async def get_procedures(
 # ── iter-397: Multi-implant episodes for the same patient ────────────────
 _PATIENT_LOOKUP_PROJ = {
     "_id": 1, "patient_name": 1, "age": 1, "sex": 1, "profession": 1,
-    "mobile_number": 1, "patient_email": 1, "registration_number": 1,
+    "mobile_number": 1, "patient_email": 1, "registration_number": 1, "case_number": 1,
     "medical_assessment": 1, "medical_risk_level": 1,
     "implant_procedure_type": 1, "missing_teeth": 1, "status": 1,
     "procedure_date": 1, "student_name": 1, "created_by_name": 1,
@@ -8741,6 +8741,7 @@ def _patient_case_row(d: dict, user: Optional[dict] = None) -> dict:
     }
     if user is not None:
         row["accessible"] = _case_accessible_to(user, d)
+        row["case_number"] = d.get("case_number") if row["accessible"] else None
     return row
 
 
@@ -11004,6 +11005,7 @@ async def get_procedure(procedure_id: str, request: Request, current_user: dict 
     if not procedure:
         raise HTTPException(status_code=404, detail="Procedure not found")
     await _assert_procedure_org_access(procedure, current_user)
+    await _case_numbers.ensure(procedure)
 
     # Check access
     async def _forum_share_thread():
@@ -14797,6 +14799,8 @@ async def get_procedure_badge(
     )
     if not badge:
         return {"badge": None}
+    proc = await db.procedures.find_one({"_id": ObjectId(procedure_id)}, {"case_number": 1})
+    badge["case_id"] = (proc or {}).get("case_number") or badge.get("case_id")  # older badges hold the short ID
     if isinstance(badge.get("completed_at"), datetime):
         badge["completed_at"] = badge["completed_at"].isoformat()
     if isinstance(badge.get("created_at"), datetime):
@@ -14980,8 +14984,8 @@ def _ai_scrub_outgoing(text: Any) -> Any:
     # Phone numbers in any grouping, e.g. "+91 98765 43210", "98765-43210":
     # a run of digits/spaces/hyphens/brackets holding 10+ digits.
     def _phone(m):
-        return "[phone redacted]" if sum(ch.isdigit() for ch in m.group(0)) >= 10 else m.group(0)
-    text = _re.sub(r"(?<![\w.])\+?\(?\d[\d\s()\-]{8,}\d(?![\w.])", _phone, text)
+        return "[phone redacted]" if not m.group("case") and sum(ch.isdigit() for ch in m.group(0)) >= 10 else m.group(0)
+    text = _re.sub(rf"(?P<case>{_cn.SHAPE})|" r"(?<![\w.])\+?\(?\d[\d\s()\-]{8,}\d(?!\w|\.\d)", _phone, text)
     procs = _AI_PHI_PROCS.get() or ({"_generic": True},)  # generic phone/email/DOB patterns always
     for proc in procs:
         try:
@@ -15281,6 +15285,7 @@ def _redact_phi_from_ai_text(text: str, proc: Optional[dict]) -> str:
     Belt-and-braces net that runs on every AI response before the DB stores it
     or the frontend renders it. Redacts:
       - Patient name (full + tokens ≥3 chars, case-insensitive, word-boundary safe)
+      - Registration, receipt and patient numbers (replaced with the Case ID)
       - Phone/mobile numbers (from proc.mobile_number AND generic 10-digit / +91 patterns)
       - Email addresses (from proc.patient_email AND generic RFC-lite regex)
       - Dates of birth (any date preceded by 'DOB:', 'D.O.B.:', 'Date of Birth:', 'Born:')
@@ -15301,6 +15306,9 @@ def _redact_phi_from_ai_text(text: str, proc: Optional[dict]) -> str:
                 continue
             text = _re.sub(rf"\b{_re.escape(tok)}\b", "the patient", text, flags=_re.IGNORECASE)
 
+    # 1b) The college's own numbers for this patient → the Case ID
+    text = _cn.hide_record_numbers(text, proc)
+
     # 2) Known phone/mobile from record (exact match first)
     for phone_field in ("mobile_number", "phone", "patient_phone", "contact_number"):
         pv = (proc.get(phone_field) or "").strip()
@@ -15310,8 +15318,8 @@ def _redact_phi_from_ai_text(text: str, proc: Optional[dict]) -> str:
     # 3) Generic phone patterns: +91-9876543210 / 9876543210 / (022) 12345678
     #    Only matches sequences of 10+ digits (with optional +country / spaces / hyphens).
     text = _re.sub(
-        r"(?<!\d)(?:\+?\d{1,3}[-.\s]?)?\(?\d{3,5}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}(?!\d)",
-        "[phone redacted]", text,
+        rf"(?P<case>{_cn.SHAPE})|" r"(?<!\d)(?:\+?\d{1,3}[-.\s]?)?\(?\d{3,5}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}(?!\d)",
+        lambda m: m.group("case") or "[phone redacted]", text,
     )
 
     # 4) Known email from record
@@ -17286,19 +17294,17 @@ async def ai_assistant(request: Request, current_user: dict = Depends(get_curren
 
     procs = await db.procedures.find(
         case_filter,
-        {"_id": 1, "patient_name": 1, "registration_number": 1, "implant_procedure_type": 1, "status": 1, "current_phase": 1, "created_at": 1, "case_origin": 1}
+        {"_id": 1, "patient_name": 1, "registration_number": 1, "receipt_number": 1, "patient_id": 1, "case_number": 1, "badge_case_id": 1,
+         "implant_procedure_type": 1, "status": 1, "current_phase": 1, "created_at": 1, "case_origin": 1}
     ).sort("created_at", -1).limit(10).to_list(length=10)
 
-    # Tokenise patient names so the LLM never sees raw PII.
-    tokens: dict[str, str] = {}
+    # The AI service sees a token and the Case ID, never the patient's name or
+    # the college's registration number — also when the user types them.
+    words = _cn.CaseWords(procs)
     case_lines = []
     for i, p in enumerate(procs):
-        pid = str(p.get("_id"))
-        pname = (p.get("patient_name") or "").strip() or "Unknown"
-        token = f"Patient_{i+1:02d}"
-        tokens[token] = pname
         case_lines.append(
-            f"• [{token}] reg#{p.get('registration_number', '—')} | "
+            f"• [Patient_{i+1:02d}] Case ID {_cn.case_label(p)} | "
             f"{p.get('implant_procedure_type', 'Unknown procedure')} | "
             f"origin={p.get('case_origin', 'routine')} | "
             f"status={p.get('status', '—')} | phase={p.get('current_phase', '—')}"
@@ -17429,8 +17435,8 @@ WHERE TO FIND THINGS IN THE APP
         f"ROLE CAPABILITIES: {role_help}\n\n"
         f"USER'S RECENT CASES (most recent first, max 20):\n{cases_block}\n\n"
         + (f"RELEVANT IMPLANT CATALOG DATA:\n{catalog_block}\n\n" if catalog_block else "")
-        + (("RECENT CONVERSATION:\n" + "\n".join(f"{m.get('role','user')}: {m.get('content','')[:400]}" for m in history[-6:]) + "\n\n") if history else "")
-        + f"USER QUESTION: {question}\n\n"
+        + (("RECENT CONVERSATION:\n" + "\n".join(f"{m.get('role','user')}: {words.hide(m.get('content',''))[:400]}" for m in history[-6:]) + "\n\n") if history else "")
+        + f"USER QUESTION: {words.hide(question)}\n\n"
         + "Answer the user directly and helpfully. If their question is about how to do something in the app, give the step-by-step. "
         + "If it's about a case, use the token from the list above. If it's about an implant system, ground in the catalog block."
     )
@@ -17453,8 +17459,7 @@ WHERE TO FIND THINGS IN THE APP
         return {"answer": f"Hmm, I hit an error reaching the AI service — please try again in a moment. (debug: {type(e).__name__})", "session_id": session_id}
 
     # De-tokenise patient names so the user sees the real names.
-    for tok, real in tokens.items():
-        response_text = response_text.replace(tok, real)
+    response_text = words.show(response_text)
 
     # iter-244: strip residual markdown asterisks / underscores so the
     # chat bubble renders as plain text. We tell the model not to use
@@ -17467,7 +17472,7 @@ WHERE TO FIND THINGS IN THE APP
     # Log to access_logs for HIPAA.
     await log_access(action="ai_assistant_query", outcome="ok", resource_type="ai_assistant", resource_id=session_id,
                      user={"_id": str(user_id)},
-                     extra={"question_length": len(question), "tokens_used": len(tokens)})
+                     extra={"question_length": len(question), "tokens_used": len(words.tokens)})
 
     return {"answer": response_text, "session_id": session_id}
 
@@ -18737,7 +18742,7 @@ async def generate_case_report(
     pdf.ln(10)
 
     # Case ID
-    case_id = procedure.get("badge_case_id", f"IMP{procedure_id[-4:].upper()}")
+    case_id = _cn.case_label(procedure)
     pdf.set_font("Helvetica", "B", 16)
     pdf.set_text_color(0, 0, 0)
     pdf.cell(0, 12, safe(f"Case ID: {case_id}"), ln=True, align="C")
@@ -18861,6 +18866,7 @@ async def generate_case_report(
     add_field("Mobile Number", procedure.get("mobile_number"))
     add_field("Email", procedure.get("patient_email"))
     add_field("Registration Number", procedure.get("registration_number"))
+    add_field("Case ID", _cn.case_label(procedure))
     if procedure.get("chief_complaint"):
         add_field("Chief Complaint", procedure.get("chief_complaint"))
     add_field("PG Student", procedure.get("student_name"))
@@ -22297,7 +22303,7 @@ async def approve_phase4_step2(
             update_fields["treatment_completed_at"] = datetime.utcnow()
 
             # Generate completion badge
-            case_id = f"IMP{procedure_id[-4:].upper()}"
+            case_id = (await _case_numbers.ensure(procedure))["case_number"]
             badge = {
                 "procedure_id": procedure_id,
                 "type": "Implant Case Completed",
@@ -22544,8 +22550,8 @@ async def create_augmentation_case(payload: AugmentationCaseCreate, current_user
         "created_by_id": current_user["_id"],
         "created_by_name": current_user.get("name", ""),
     })
-    result = await db.procedures.insert_one(doc)
-    return {"message": "Pre-Implant Augmentation case created", "id": str(result.inserted_id)}
+    result = await db.procedures.insert_one(await _case_numbers.stamp(doc))
+    return {"message": "Pre-Implant Augmentation case created", "id": str(result.inserted_id), "case_number": doc["case_number"]}
 
 
 @api_router.post("/procedures/{procedure_id}/augmentation/step1")
@@ -23934,7 +23940,7 @@ async def get_assistant_logbook(
     if target != uid:
         query.update(await _case_list_match(current_user))
     proj = {
-        "patient_name": 1, "registration_number": 1, "procedure_date": 1, "procedure_time": 1,
+        "patient_name": 1, "registration_number": 1, "case_number": 1, "procedure_date": 1, "procedure_time": 1,
         "implant_procedure_type": 1, "student_name": 1, "created_by_name": 1, "supervisor_name": 1,
         "status": 1, "current_phase": 1, "assistant_notified_at": 1, "assistant_change_log": 1,
         "num_implants": 1, "arch": 1,
@@ -23961,6 +23967,7 @@ async def get_assistant_logbook(
             "id": str(d["_id"]),
             "patient_name": d.get("patient_name"),
             "registration_number": d.get("registration_number"),
+            "case_number": d.get("case_number"),
             "procedure_date": d.get("procedure_date"),
             "procedure_time": d.get("procedure_time"),
             "implant_procedure_type": ptype,
@@ -23995,12 +24002,12 @@ async def export_assistant_logbook(
     w = csv.writer(buf)
     w.writerow(["Assistant", data.get("student_name") or "", "Total cases assisted", data["total"]])
     w.writerow([])
-    w.writerow(["Procedure Date", "Time", "Patient", "Registration No.", "Procedure Type", "No. of Implants", "Arch",
+    w.writerow(["Procedure Date", "Time", "Patient", "Registration No.", "Case ID", "Procedure Type", "No. of Implants", "Arch",
                 "Operator", "Supervisor", "Status", "Current Phase"])
     for c in data["cases"]:
         w.writerow([
             c.get("procedure_date") or "", c.get("procedure_time") or "", c.get("patient_name") or "",
-            c.get("registration_number") or "", c.get("implant_procedure_type") or "", c.get("num_implants") or "",
+            c.get("registration_number") or "", c.get("case_number") or "", c.get("implant_procedure_type") or "", c.get("num_implants") or "",
             c.get("arch") or "", c.get("operator_name") or "", c.get("supervisor_name") or "",
             c.get("status") or "", c.get("current_phase") or "",
         ])
@@ -30786,7 +30793,7 @@ async def _load_analytics_procedures(
         "phase2_actual_done_date": 1, "procedure_date": 1,
         "phase3_done_date": 1, "phase4_step2_done_date": 1,
         "implant_procedure_type": 1, "student_name": 1, "supervisor_name": 1,
-        "patient_name": 1, "registration_number": 1,
+        "patient_name": 1, "registration_number": 1, "case_number": 1,
     }).to_list(20000)
 
 
@@ -30895,7 +30902,7 @@ def _compute_analytics(procs: List[Dict[str, Any]], filters: Dict[str, Any]) -> 
 
         # Case row for CSV export
         case_rows.append({
-            "procedure_id": str(p.get("_id")),
+            "case_id": _cn.case_label(p),
             "patient": p.get("patient_name"),
             "registration": p.get("registration_number"),
             "student": p.get("student_name"),
@@ -31054,9 +31061,9 @@ async def export_survival_analytics_csv(
         w.writerow([row["month"], row["placed"], row["failed"], row["survival_rate"] if row["survival_rate"] is not None else ""])
     w.writerow([])
     w.writerow(["## Case Rows"])
-    w.writerow(["Procedure ID", "Patient", "Registration", "Student", "Supervisor", "Procedure Type", "Placement Date", "Implants", "Review Submitted", "All Survived"])
+    w.writerow(["Case ID", "Patient", "Registration", "Student", "Supervisor", "Procedure Type", "Placement Date", "Implants", "Review Submitted", "All Survived"])
     for row in result["case_rows"]:
-        w.writerow([row["procedure_id"], row["patient"] or "", row["registration"] or "", row["student"] or "",
+        w.writerow([row["case_id"], row["patient"] or "", row["registration"] or "", row["student"] or "",
                     row["supervisor"] or "", row["procedure_type"] or "", row["placement_date"] or "",
                     row["implants"], row["review_submitted"], row["all_survived"] if row["all_survived"] is not None else ""])
 
@@ -31275,7 +31282,7 @@ async def _load_procedure_overview_docs(
         match["$and"] = [await (_own_org_case_match if include_all_for_cohort else _case_list_match)(scope_user)]
 
     projection = {
-        "_id": 1, "status": 1,
+        "_id": 1, "status": 1, "case_number": 1,
         "implant_procedure_type": 1, "original_procedure_type": 1, "site_plan": 1,
         "student_id": 1, "student_name": 1,
         "supervisor_id": 1, "supervisor_name": 1,
@@ -31629,7 +31636,7 @@ async def _load_advanced_analytics_docs(
         match["$and"] = [await (_own_org_case_match if include_all_for_cohort else _case_list_match)(scope_user)]
 
     projection = {
-        "_id": 1, "status": 1,
+        "_id": 1, "status": 1, "case_number": 1,
         "implant_procedure_type": 1, "original_procedure_type": 1, "site_plan": 1,
         "student_id": 1, "student_name": 1,
         "supervisor_id": 1, "supervisor_name": 1,
@@ -32366,15 +32373,15 @@ async def get_research_export_json(
     _role_gate(role)
     procs = await _load_advanced_analytics_docs(from_date, to_date, scope_user=current_user)
 
-    # Hash procedure IDs so researchers can reference specific rows without
-    # revealing the raw Mongo ObjectId (which could be reversed to timestamps).
+    # Rows carry the Case ID, which only the college can match to a patient.
+    # The people who treated the case are hashed.
     import hashlib
     def _hid(v: Any) -> str:
         return hashlib.sha256(str(v).encode()).hexdigest()[:12]
 
     rows = []
     for p in procs:
-        pid = _hid(p.get("_id"))
+        pid = _cn.case_label(p)
         student_hash = _hid(p.get("student_id") or p.get("student_name") or "")
         supervisor_hash = _hid(p.get("supervisor_id") or p.get("supervisor_name") or "")
         for i, r in enumerate(_implant_records(p)):
@@ -32400,7 +32407,7 @@ async def get_research_export_json(
             })
 
     data_dictionary = [
-        {"field": "case_id", "type": "string", "desc": "SHA-256 (12-char) hash of the internal case ObjectId — stable within an export, not reversible."},
+        {"field": "case_id", "type": "string", "desc": "Implanr Case ID — a running number with no patient details. Only the college's own Implanr records link it to a patient."},
         {"field": "implant_seq", "type": "int", "desc": "1-based sequence of the implant within the case."},
         {"field": "student_hash", "type": "string", "desc": "Hashed student identifier for cohort analysis without PII."},
         {"field": "supervisor_hash", "type": "string", "desc": "Hashed supervisor identifier."},
@@ -32431,9 +32438,9 @@ async def get_research_export_json(
         "rows": rows,
         "data_dictionary": data_dictionary,
         "notes": [
-            "De-identified per HIPAA safe-harbor.",
-            "All identifiers are one-way SHA-256 hashes truncated to 12 chars.",
-            "No patient names, dates of birth, contact info, addresses, or record numbers are included.",
+            "Coded data: the Case ID can be matched to a patient only inside the college's Implanr records.",
+            "Student and supervisor identifiers are one-way SHA-256 hashes truncated to 12 chars.",
+            "No patient names, dates of birth, contact info, addresses, or registration numbers are included. Treatment dates are included.",
             "Access logged to access_logs for compliance.",
         ],
     }
@@ -33004,7 +33011,7 @@ async def get_research_export_csv(
     import io as _io, csv as _csv
     buf = _io.StringIO()
     w = _csv.writer(buf)
-    w.writerow(["Implanr — Research Export (de-identified)"])
+    w.writerow(["Implanr — Research Export (coded: Case IDs, no patient names or registration numbers)"])
     w.writerow(["Generated at", datetime.now(timezone.utc).isoformat()])
     w.writerow(["Role", role])
     w.writerow(["Filters", f"from={from_date or '-'}, to={to_date or '-'}"])
@@ -33018,7 +33025,7 @@ async def get_research_export_csv(
         "prosthesis_retention", "prosthesis_material", "prosthesis_form", "prosthesis_raw",
     ])
     for p in procs:
-        pid = _hid(p.get("_id"))
+        pid = _cn.case_label(p)
         sh = _hid(p.get("student_id") or p.get("student_name") or "")
         ph = _hid(p.get("supervisor_id") or p.get("supervisor_name") or "")
         for i, r in enumerate(_implant_records(p)):
@@ -33094,7 +33101,7 @@ async def admin_cases_missing_timeline(current_user: dict = Depends(get_current_
             **await _org_scope_match(current_user),
         },
         {
-            "patient_name": 1, "registration_number": 1, "status": 1, "student_name": 1,
+            "patient_name": 1, "registration_number": 1, "case_number": 1, "status": 1, "student_name": 1,
             "procedure_date": 1, "procedure_time": 1, "implant_procedure_type": 1,
             "phase2_actual_done_date": 1, "phase3_done_date": 1,
             "phase4_step1_done_date": 1, "phase4_step2_done_date": 1,
@@ -33280,6 +33287,10 @@ api_router.include_router(_sr_routes.build_router(
 # Case continuity — department ownership, "Mark as left", Phase 5 team, Maintenance list.
 _continuity = _cc.ContinuityService(db, log_access, _org_scope_match, _assert_can_manage_target, _assert_case_access)
 api_router.include_router(_cc.build_router(_continuity, get_current_user))
+
+# Implanr Case ID — one permanent number per case, and the college's own format.
+_case_numbers = _cn.CaseNumbers(db, log_access)
+api_router.include_router(_cn.build_router(_case_numbers, get_current_user))
 
 # Implant Information Card (IIC) — issued on treatment completion.
 import implant_card as _implant_card
@@ -34186,6 +34197,13 @@ async def contribution_timeline(procedure_id: str, request: Request,
         "total_days": _iso_to_days(created_at, None),
     }
 
+
+
+@app.on_event("startup")
+async def start_case_numbers():
+    """Unique index on the Case ID; numbers the cases made before Case IDs, oldest first."""
+    await _cn.start(_case_numbers)
+    asyncio.create_task(_cn.background_loop(_case_numbers))
 
 
 @app.on_event("startup")

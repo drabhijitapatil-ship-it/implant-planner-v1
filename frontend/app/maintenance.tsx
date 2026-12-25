@@ -67,6 +67,7 @@ export default function MaintenanceScreen() {
           <View style={[s.pill, { backgroundColor: tone.bg }]}><Text style={[s.pillTxt, { color: tone.fg }]}>{tone.label}</Text></View>
         </View>
         <Text style={s.sub}>{[item.registration_number, term(item.procedure_type || '')].filter(Boolean).join('  ·  ')}</Text>
+        {!!item.case_number && <Text style={s.sub}>Case ID {item.case_number}</Text>}
         {item.completed && (
           <Text style={s.line}>
             {item.next_due ? `Due ${day(item.next_due)}` : 'No delivery date recorded'}
@@ -97,7 +98,7 @@ export default function MaintenanceScreen() {
       <View style={s.searchBox}>
         <Ionicons name="search" size={18} color={THEME.colors.iconMuted} />
         <TextInput accessibilityLabel="Search patients" style={s.search} value={q} onChangeText={setQ} autoCorrect={false}
-          placeholder="Patient, registration no. or mobile" placeholderTextColor={THEME.colors.placeholder} testID="maintenance-search" />
+          placeholder="Patient, reg. no., Case ID or mobile" placeholderTextColor={THEME.colors.placeholder} testID="maintenance-search" />
       </View>
       <View style={s.filters}>
         {FILTERS.filter((f) => f.key !== 'unassigned' || lead).map((f) => (

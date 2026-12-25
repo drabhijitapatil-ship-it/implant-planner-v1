@@ -1,3 +1,4 @@
+import { matchesCaseId } from '@/utils/caseId';
 import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useCallback } from 'react';
@@ -63,7 +64,7 @@ export default function ArchivedScreen() {
   const filtered = procedures.filter(p => {
     if (!search.trim()) return true;
     const s = search.toLowerCase();
-    return (p.patient_name || '').toLowerCase().includes(s) || (p.registration_number || '').toLowerCase().includes(s);
+    return (p.patient_name || '').toLowerCase().includes(s) || (p.registration_number || '').toLowerCase().includes(s) || matchesCaseId(p.case_number, s);
   });
 
   const renderItem = ({ item }: { item: any }) => (
@@ -71,7 +72,7 @@ export default function ArchivedScreen() {
       <View style={s.cardHeader}>
         <View style={{ flex: 1 }}>
           <Text style={s.patientName}>{item.patient_name}</Text>
-          <Text style={s.regNum}>#{item.registration_number}</Text>
+          <Text style={s.regNum}>{[`#${item.registration_number}`, item.case_number].filter(Boolean).join('  ·  ')}</Text>
         </View>
         <View style={s.badge}>
           <Text style={s.badgeText}>Archived</Text>

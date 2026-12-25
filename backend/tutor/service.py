@@ -23,7 +23,7 @@ TUTOR_ROLES = {"student"} | FACULTY_ROLES
 MIN_RATIONALE = 120
 MIN_OVERRIDE = 20
 KB_TYPES = library.kb_types()
-CASE_ID_RE = re.compile(r"\b(?:C\d+|IMP-\d{4}-\d+|[0-9a-f]{24})\b", re.I)
+CASE_ID_RE = re.compile(r"\b(?:C\d+|[A-Z][A-Z0-9]{1,9}[-/](?:20\d\d[-/])?\d{3,}|[0-9a-f]{24})\b", re.I)
 
 
 def now() -> datetime:

@@ -36,6 +36,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
+from case_number import case_label as case_code, file_safe
 from case_photos import get_current_user_optional_factory
 from case_photos_service import PhotoService, phase_state
 from case_presentation_checks import (BORDERLINE, INFO, REVIEW, DEFAULT_RANGES, adjacency_reminders,
@@ -114,10 +115,6 @@ def fmt_date(v: Any) -> str:
 def initials(name: str) -> str:
     parts = [p for p in (name or "").replace(".", " ").split() if p[:1].isalpha()]
     return " ".join(p[0].upper() + "." for p in parts[:3]) or "—"
-
-
-def case_code(proc: Dict[str, Any]) -> str:
-    return proc.get("badge_case_id") or f"IMP{str(proc['_id'])[-4:].upper()}"
 
 
 def _num(v: Any) -> Optional[float]:
@@ -723,7 +720,7 @@ class PresentationService:
                 logo = self.logo_path.read_bytes()
             payload.pop("logo_bytes", None)
             data, slide_count = await asyncio.to_thread(render_deck, payload, logo)
-            base = f"{case_code(proc)}_{KINDS[kind]['slug']}_v{version}"
+            base = f"{file_safe(case_code(proc))}_{KINDS[kind]['slug']}_v{version}"
             folder = self.root / pid
             folder.mkdir(parents=True, exist_ok=True)
             pptx = folder / f"{base}.pptx"

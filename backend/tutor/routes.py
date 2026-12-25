@@ -16,6 +16,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from case_continuity import on_followup_team
+from case_number import case_label
 from . import adapter, checks, engine, library, pubmed
 from .service import (ADMIN_ROLES, FACULTY_ROLES, KB_TYPES, MIN_OVERRIDE, TUTOR_ROLES, TutorService, now, org_of, uid_of)
 
@@ -242,7 +243,7 @@ def build_router(db, get_current_user, svc: TutorService, org_access: Callable, 
                                              "supervisor_id": 1, "updated_at": 1, "created_at": 1, "phase2_data.implant_plans": 1,
                                              "phase2_data.per_implant": 1, "phase2_actual_done_date": 1, "phase3_data": 1, "phase3_done_date": 1,
                                              "stage2_surgical_data": 1, "phase4_step1_data": 1, "phase4_step2_data": 1,
-                                             "stage2_prosthetic_data": 1, "followups": 1, "registration_number": 1}
+                                             "stage2_prosthetic_data": 1, "followups": 1, "case_number": 1, "badge_case_id": 1}
                                      ).sort("updated_at", -1).to_list(300)
         ids = [str(p["_id"]) for p in procs]
         sess: Dict[str, Dict[int, str]] = {}
@@ -259,7 +260,7 @@ def build_router(db, get_current_user, svc: TutorService, org_access: Callable, 
                    "awaiting_review": any(v in ("committed", "tutored") for v in st.values()), "updated_at": _clean(p.get("updated_at"))}
             if fac:  # faculty know whose case it is; the patient's identity is never shown here
                 row["student_name"] = p.get("student_name")
-                row["case_ref"] = (p.get("registration_number") or "")[-4:]
+                row["case_ref"] = case_label(p)
             out.append(row)
         if fac:
             out.sort(key=lambda x: not x["awaiting_review"])

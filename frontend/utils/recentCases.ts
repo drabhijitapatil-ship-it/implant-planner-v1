@@ -9,6 +9,7 @@ export interface RecentCase {
   id: string;
   patient_name?: string;
   registration_number?: string;
+  case_number?: string;
   status?: string;
   opened_at: number;
 }
@@ -41,6 +42,7 @@ export async function recordRecentCase(userId: string | null | undefined, p: any
       id,
       patient_name: p.patient_name,
       registration_number: p.registration_number,
+      case_number: p.case_number,
       status: p.status,
       opened_at: Date.now(),
     });

@@ -221,8 +221,8 @@ def csv_safe(v: Any) -> str:
 
 
 def logbook_rows(cases: Iterable[dict], uid: str) -> List[dict]:
-    """De-identified training record: no name, contact, registration number,
-    case id, exact date, exact age, photo or free text."""
+    """De-identified training record: the Case ID, but no name, contact,
+    registration number, exact date, exact age, photo or free text."""
     rows = []
     for p in cases:
         if uid == p.get("student_id"):
@@ -243,7 +243,7 @@ def logbook_rows(cases: Iterable[dict], uid: str) -> List[dict]:
             or [str(t) for t in (p.get("missing_teeth") or []) if isinstance(t, (str, int))]
         done = [f for f in (p.get("followups") or []) if f.get("status") == "approved"]
         d = _iso_date(p.get("phase2_actual_done_date")) or _iso_date(p.get("procedure_date"))
-        rows.append({"month": d.strftime("%Y-%m") if d else "", "role": role, "age_group": age_band(p.get("age")),
+        rows.append({"case_id": p.get("case_number") or "", "month": d.strftime("%Y-%m") if d else "", "role": role, "age_group": age_band(p.get("age")),
                      "sex": p.get("sex") if p.get("sex") in ("Male", "Female", "Other", "M", "F") else "",
                      "procedure": p.get("implant_procedure_type") or "", "sites": ", ".join(sites), "implants": "; ".join(implants),
                      "status": str(p.get("status") or "").replace("_", " "), "followups": len(done),
@@ -403,7 +403,7 @@ class ContinuityService:
             receivers[n] = receivers.get(n, 0) + 1
 
         def row(p):
-            return {"id": str(p["_id"]), "patient_name": p.get("patient_name"), "registration_number": p.get("registration_number"),
+            return {"id": str(p["_id"]), "patient_name": p.get("patient_name"), "registration_number": p.get("registration_number"), "case_number": p.get("case_number"),
                     "procedure_type": p.get("implant_procedure_type"), "status": p.get("status"), "supervisor_name": p.get("supervisor_name")}
         # Which place on the completed cases needs somebody new.
         as_clinician = sum(((p.get("maintenance") or {}).get("clinician_id") or p.get("supervisor_id") or p.get("created_by_id")) == uid for p in parts["completed"])
@@ -748,7 +748,7 @@ class ContinuityService:
 
     # -- department maintenance list --
     _LIST_FIELDS = {k: 1 for k in (
-        "patient_name", "registration_number", "mobile_number", "implant_procedure_type", "status", "followups.date", "followups.status", "followups.label",
+        "patient_name", "registration_number", "case_number", "mobile_number", "implant_procedure_type", "status", "followups.date", "followups.status", "followups.label",
         "org_id", "department_id", "student_id", "student_name", "supervisor_id", "supervisor_name", "implant_incharge_id", "created_by_id", "maintenance",
         "continuity_flags", "phase4_step2_done_date", "treatment_completed_at", "completed_at")}
 
@@ -774,7 +774,7 @@ class ContinuityService:
             needs = [n for n, on in (("Follow-up clinician", completed and t["needs_clinician"]), ("PG student", not completed and flags.get("student")),
                                      ("Supervisor", not completed and flags.get("supervisor")), ("In-Charge", not completed and flags.get("incharge"))) if on]
             fus = p.get("followups") or []
-            rows.append({"id": str(p["_id"]), "patient_name": p.get("patient_name"), "registration_number": p.get("registration_number"),
+            rows.append({"id": str(p["_id"]), "patient_name": p.get("patient_name"), "registration_number": p.get("registration_number"), "case_number": p.get("case_number"),
                          "mobile_number": p.get("mobile_number"), "procedure_type": p.get("implant_procedure_type"), "completed": completed,
                          "treated_by": p.get("student_name") or p.get("supervisor_name"), "clinician": (t["clinician"] or {}).get("name"),
                          "pg": (t["pg"] or {}).get("name"), "needs": needs,
@@ -907,7 +907,7 @@ def build_router(svc: ContinuityService, get_current_user) -> APIRouter:
                                     else x["awaiting_approval"] and x["completed"] if status == "approval" else x["recall_status"] == status)]
         words = re.sub(r"\s+", " ", q.strip().lower())[:80]
         if words:
-            rows = [x for x in rows if words in " ".join(str(x.get(k) or "") for k in ("patient_name", "registration_number", "mobile_number", "treated_by")).lower()]
+            rows = [x for x in rows if words in " ".join(str(x.get(k) or "") for k in ("patient_name", "registration_number", "case_number", "mobile_number", "treated_by")).lower()]
         rows.sort(key=lambda x: (x["days_to_due"] is None, x["days_to_due"] or 0, str(x["patient_name"] or "").lower()))
         skip, limit = max(0, skip), min(100, max(1, limit))
         return {"counts": counts, "total": len(rows), "items": rows[skip:skip + limit]}
@@ -922,11 +922,11 @@ def build_router(svc: ContinuityService, get_current_user) -> APIRouter:
         buf = io.StringIO()
         w = csv.writer(buf)
         w.writerow([csv_safe(f"Implant case logbook: {target.get('name') or ''}")])
-        w.writerow(["De-identified. Contains no patient names, contacts, registration numbers or exact dates."])
+        w.writerow(["De-identified: only the college can match a Case ID to a patient. Contains no patient names, contacts, registration numbers or exact dates."])
         w.writerow([])
-        w.writerow(["No.", "Month", "Role", "Age group", "Sex", "Procedure", "Sites (FDI)", "Implants", "Case status", "Follow-ups approved", "Implants failed at follow-up"])
+        w.writerow(["No.", "Case ID", "Month", "Role", "Age group", "Sex", "Procedure", "Sites (FDI)", "Implants", "Case status", "Follow-ups approved", "Implants failed at follow-up"])
         for x in rows:
-            w.writerow([csv_safe(x[k]) for k in ("no", "month", "role", "age_group", "sex", "procedure", "sites", "implants", "status", "followups", "failed")])
+            w.writerow([csv_safe(x[k]) for k in ("no", "case_id", "month", "role", "age_group", "sex", "procedure", "sites", "implants", "status", "followups", "failed")])
         await svc.log_access(action="logbook_exported", resource_type="user", resource_id=str(target["_id"]), user=current_user, request=request, extra={"cases": len(rows)})
         return StreamingResponse(iter(["\ufeff" + buf.getvalue()]), media_type="text/csv",
                                  headers={"Content-Disposition": 'attachment; filename="implant-logbook.csv"'})

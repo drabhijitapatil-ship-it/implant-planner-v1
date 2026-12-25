@@ -129,7 +129,7 @@ export default function MarkLeftScreen() {
               {(showCases || d.ongoing_student.length === 1) && d.ongoing_student.map((c: any) => (
                 <View key={c.id} style={s.caseRow}>
                   <Text style={s.caseName}>{c.patient_name || 'Unnamed patient'}</Text>
-                  <Text style={s.caseSub}>{[c.registration_number, c.procedure_type, String(c.status || '').replace(/_/g, ' ')].filter(Boolean).join('  ·  ')}</Text>
+                  <Text style={s.caseSub}>{[c.registration_number, c.case_number, c.procedure_type, String(c.status || '').replace(/_/g, ' ')].filter(Boolean).join('  ·  ')}</Text>
                   {d.ongoing_student.length > 1 && (
                     <PersonChoice label="PG student for this case" people={d.candidates.students} value={perCase[c.id] || null} testID={`case-pg-${c.id}`}
                       onChange={(v) => setPerCase((p) => { const n = { ...p }; if (v) n[c.id] = v; else delete n[c.id]; return n; })} emptyLabel="Same as above" />

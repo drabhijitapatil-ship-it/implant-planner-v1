@@ -28,7 +28,7 @@ from .library import KNOWN_KEYS, labels
 
 # ── identifiers that must never reach the model or another student ───────────
 _DENY_EXACT = {
-    "_id", "patient_name", "mobile_number", "patient_email", "email", "address", "registration_number",
+    "_id", "patient_name", "mobile_number", "patient_email", "email", "address", "registration_number", "case_number",
     "receipt_number", "amount_paid", "dob", "date_of_birth", "aadhaar", "phone", "student_id", "supervisor_id",
     "implant_incharge_id", "assistant_id", "created_by_id", "org_id", "department_id", "linked_parent_case_id",
     "student_name", "supervisor_name", "implant_incharge_name", "assistant_name", "created_by_name",

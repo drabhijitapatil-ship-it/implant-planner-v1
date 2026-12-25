@@ -7,7 +7,6 @@ y ∈ [0, aspect] where aspect = page height / page width.
 import asyncio
 import hashlib
 import io
-import re
 import zipfile
 from typing import Any, Callable, Dict, List, Optional
 
@@ -17,6 +16,7 @@ from fastapi.responses import Response
 from PIL import Image
 from pydantic import BaseModel, Field, field_validator
 
+from case_number import file_safe
 from case_photos_service import PhotoService, oid, phase_state, now_utc
 from photo_protocol_modules import NOT_AVAILABLE_REASONS
 from photo_protocol_seed import VIEW_LABELS
@@ -455,7 +455,8 @@ def build_router(db, get_current_user, photos: PhotoService, institution_name: C
                 p["panels"] = []
         loader = await _loader(pages, built["options"])
         ctx = await svc.case_context(proc)
-        safe_code = re.sub(r"[^A-Za-z0-9]+", "-", ctx["code"]).strip("-") or "case"
+        # BR-14: a social media file does not carry the Case ID either.
+        safe_code = "Implant-case" if intended_use == "social_media" else file_safe(ctx["code"])
         base = f"{safe_code}_{a['layout']}_v{a.get('version', 1)}"
         await log_access(action="album.exported", resource_type="photo_album", resource_id=album_id, user=current_user,
                          extra={"format": fmt, "intended_use": intended_use, "pages": len(pages), "content_hash": built["content_hash"]})

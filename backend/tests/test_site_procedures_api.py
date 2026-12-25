@@ -26,7 +26,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 import server  # noqa: E402
 
 server.db = mongomock_motor.AsyncMongoMockClient()["test"]
-db = server.db
+db = server._case_numbers.db = server.db
 
 
 def _next_weekday(days=10):

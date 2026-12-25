@@ -18,7 +18,7 @@ import { getStatusMeta } from '../constants/statusMeta';
 import { THEME } from '../constants/theme';
 import { getRecentCases, clearRecentCases, RecentCase } from '../utils/recentCases';
 
-type Row = { id: string; patient_name?: string; registration_number?: string; status?: string; procedure_date?: string; missing_teeth?: string[]; student_name?: string };
+type Row = { id: string; patient_name?: string; registration_number?: string; case_number?: string; status?: string; procedure_date?: string; missing_teeth?: string[]; student_name?: string };
 
 export default function SearchScreen() {
   const { user } = useAuth() as any;
@@ -92,6 +92,7 @@ export default function SearchScreen() {
           <Text style={s.sub} numberOfLines={1}>
             {[item.registration_number, teeth && `Teeth ${teeth}`, item.procedure_date].filter(Boolean).join(' · ')}
           </Text>
+          {!!item.case_number && <Text style={s.sub} numberOfLines={1}>Case ID {item.case_number}</Text>}
         </View>
         <View style={[s.badge, { backgroundColor: meta.bg, borderColor: meta.border }]}>
           <Text style={[s.badgeText, { color: meta.fg }]} numberOfLines={1}>{meta.shortLabel}</Text>
@@ -114,7 +115,7 @@ export default function SearchScreen() {
             value={q}
             onChangeText={setQ}
             autoFocus
-            placeholder="Name, reg. no., tooth or case ID"
+            placeholder="Name, reg. no., tooth or Case ID"
             placeholderTextColor={THEME.colors.placeholder}
             style={s.input}
             returnKeyType="search"

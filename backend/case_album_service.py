@@ -3,6 +3,7 @@ import hashlib
 import json
 from typing import Any, Callable, Dict, List, Optional
 
+from case_number import case_label
 from case_photos_service import PhotoService
 from photo_protocol_modules import TOOTH_NAMES, resolve_case_protocol
 from photo_protocol_seed import TABS, VIEW_LABELS
@@ -27,7 +28,7 @@ class AlbumService:
         sex = proc.get("patient_sex") or proc.get("patient_gender") or proc.get("sex")
         sites = [str(i.get("tooth_number") or i.get("tooth") or "") for i in implants if isinstance(i, dict)]
         sites = [s for s in sites if s]
-        code = proc.get("registration_number") or str(proc["_id"])[-6:].upper()
+        code = case_label(proc)  # never the college's registration number (BR-19)
         p2 = proc.get("phase2_data") or {}
         p3 = proc.get("phase3_data") or {}
         dates = [d for d in (_as_dt(proc.get("procedure_date")), _as_dt(proc.get("surgery_date")), _as_dt(proc.get("phase4_step2_done_date"))) if d]

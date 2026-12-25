@@ -6,6 +6,7 @@
  * them in. The backend endpoint enforces chronological order across
  * phases and rejects future dates; partial updates are allowed.
  */
+import { matchesCaseId } from '@/utils/caseId';
 import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
 import React, { useState, useEffect, useMemo } from 'react';
@@ -24,6 +25,7 @@ type TimelineCase = {
   id: string;
   patient_name?: string;
   registration_number?: string;
+  case_number?: string;
   status?: string;
   student_name?: string;
   procedure_date?: string;
@@ -79,6 +81,7 @@ export default function TimelineBackfillScreen() {
     const q = search.trim().toLowerCase();
     if (!q) return cases;
     return cases.filter(c =>
+      matchesCaseId(c.case_number, q) ||
       [c.patient_name, c.registration_number, c.student_name]
         .some(v => (v || '').toLowerCase().includes(q))
     );
@@ -238,6 +241,12 @@ export default function TimelineBackfillScreen() {
                       <View style={s.badge}>
                         <Ionicons name="card-outline" size={12} color={THEME.colors.textMuted} />
                         <Text style={s.badgeText}>Reg {c.registration_number}</Text>
+                      </View>
+                    )}
+                    {!!c.case_number && (
+                      <View style={s.badge}>
+                        <Ionicons name="pricetag-outline" size={12} color={THEME.colors.textMuted} />
+                        <Text style={s.badgeText}>{c.case_number}</Text>
                       </View>
                     )}
                     {c.student_name && (

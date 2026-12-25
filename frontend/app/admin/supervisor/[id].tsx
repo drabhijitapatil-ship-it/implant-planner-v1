@@ -1,3 +1,4 @@
+import { matchesCaseId } from '@/utils/caseId';
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -47,6 +48,7 @@ type Procedure = {
   id: string;
   patient_name: string;
   registration_number?: string;
+  case_number?: string;
   status: string;
   implant_procedure_type?: string;
   procedure_date?: string;
@@ -137,6 +139,7 @@ export default function SupervisorDrillDown() {
       rows = rows.filter(p =>
         (p.patient_name || '').toLowerCase().includes(q) ||
         (p.registration_number || '').toLowerCase().includes(q) ||
+        matchesCaseId(p.case_number, q) ||
         (p.implant_procedure_type || '').toLowerCase().includes(q),
       );
     }
@@ -401,6 +404,7 @@ export default function SupervisorDrillDown() {
                     <View style={{ flex: 1 }}>
                       <Text style={s.caseTitle} numberOfLines={1}>{p.patient_name || 'Unnamed'}</Text>
                       <Text style={s.caseMeta} numberOfLines={1}>{p.implant_procedure_type || 'Procedure'}{p.registration_number ? ` · ${p.registration_number}` : ''}</Text>
+                      {!!p.case_number && <Text style={s.caseMeta} numberOfLines={1}>Case ID {p.case_number}</Text>}
                       
                       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 6 }}>
                         <Ionicons name="calendar-outline" size={12} color={THEME.colors.primary} />

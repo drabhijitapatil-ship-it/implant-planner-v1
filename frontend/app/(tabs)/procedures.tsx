@@ -1,3 +1,4 @@
+import { matchesCaseId } from '@/utils/caseId';
 import { term } from '@/utils/clinic';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
@@ -687,6 +688,7 @@ function DefaultProceduresScreen() {
             )}
           </View>
         </View>
+        {!!item.case_number && <Text style={styles.caseId} testID={`case-id-${item.id}`}>Case ID {item.case_number}</Text>}
 
         {/* Status Banner */}
         <View style={[styles.statusBanner, { backgroundColor: statusStyle.bg }]}>
@@ -930,6 +932,7 @@ function DefaultProceduresScreen() {
     return sourceList.filter((p: any) => (
       p.patient_name?.toLowerCase().includes(q) ||
       p.registration_number?.toLowerCase().includes(q) ||
+      matchesCaseId(p.case_number, q) ||
       p.student_name?.toLowerCase().includes(q) ||
       p.supervisor_name?.toLowerCase().includes(q)
     ));
@@ -943,6 +946,7 @@ function DefaultProceduresScreen() {
       return list.filter((p: any) =>
         p.patient_name?.toLowerCase().includes(q) ||
         p.registration_number?.toLowerCase().includes(q) ||
+        matchesCaseId(p.case_number, q) ||
         p.student_name?.toLowerCase().includes(q) ||
         p.supervisor_name?.toLowerCase().includes(q)
       );
@@ -1009,7 +1013,7 @@ function DefaultProceduresScreen() {
             />
             <TextInput accessibilityLabel={term("Search by patient, registration, student")}
               style={styles.searchInput}
-              placeholder={term("Search by patient, registration, student...")}
+              placeholder={term("Search patient, reg. no., Case ID, student")}
               placeholderTextColor={THEME.colors.placeholder}
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -1393,7 +1397,7 @@ function DefaultProceduresScreen() {
                     {selectedProcedureForActions.patient_name}
                   </Text>
                   <Text style={{ fontSize: 12, color: THEME.colors.textMuted, marginTop: 2 }}>
-                    #{selectedProcedureForActions.registration_number}
+                    {["#" + selectedProcedureForActions.registration_number, selectedProcedureForActions.case_number].filter(Boolean).join("  ·  ")}
                   </Text>
                 </View>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear"
@@ -2094,6 +2098,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
+  },
+  caseId: {
+    fontSize: 12,
+    color: THEME.colors.textSecondary,
+    marginTop: -8,
+    marginBottom: 10,
   },
   registrationNumber: {
     fontSize: 12,
