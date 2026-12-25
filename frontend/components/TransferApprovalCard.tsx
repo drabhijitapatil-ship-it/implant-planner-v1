@@ -5,6 +5,8 @@
 //   • incharge    during status=pending_incharge    → Approve / Reject Transfer
 //   • recipient   during status=pending_recipient   → Accept / Decline Transfer
 //   • initiator   at any pending stage              → Cancel Transfer (secondary)
+// The case's supervisor can start a transfer too: it then waits only for the
+// In-Charge, and the PG handing over sees it read-only.
 import { THEME } from '@/constants/theme';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Alert, TextInput, ActivityIndicator, Modal } from 'react-native';
@@ -44,12 +46,11 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
     if (supId === uid && tr.status === 'pending_supervisor') return 'supervisor';
     if (incId === uid && tr.status === 'pending_incharge') return 'incharge';
     if (role === 'student' && uid === toId && tr.status === 'pending_recipient') return 'recipient';
-    if (role === 'student' && uid === fromId && NEEDS_INCHARGE.has(tr.status)) return 'initiator';
     // Whoever started it can call it off until the new PG accepts.
-    if (uid === String(tr.initiated_by_id || '') && tr.status === 'pending_recipient') return 'initiator';
+    if (uid === String(tr.initiated_by_id || '') && String(tr.status).startsWith('pending_')) return 'initiator';
     // iter-382: faculty / admin always see the transfer as read-only when it
     // is not their turn — the card never silently disappears for them.
-    if (role === 'supervisor' || role === 'implant_incharge' || role === 'administrator') return 'observer';
+    if (role === 'supervisor' || role === 'implant_incharge' || role === 'administrator' || uid === fromId) return 'observer';
     return null;
   }, [tr, role, uid, procedure]);
 
@@ -102,14 +103,14 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
     ? `Awaiting Supervisor approval (${procedure.supervisor_name || 'assigned supervisor'})`
     : tr.status === 'pending_incharge'
       ? `Awaiting Implant In-Charge approval (${procedure.implant_incharge_name || 'assigned In-Charge'})`
-      : 'Awaiting recipient acceptance';
+      : `Awaiting ${tr.to_student_name || 'the new PG'} to accept`;
 
   const stageLabel = {
     supervisor: 'Awaiting your Supervisor approval',
     incharge: 'Awaiting your Implant In-Charge approval',
     combined: 'Awaiting your approval (Supervisor & In-Charge)',
     recipient: 'Awaiting your acceptance',
-    initiator: `Transfer in progress → ${tr.status.replace('pending_', '').replace('_', ' ')}`,
+    initiator: observerStage,
     observer: observerStage,
   }[view];
 
@@ -139,6 +140,12 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
           <Text style={s.factLabel}>To</Text>
           <Text style={s.factValue}>{tr.to_student_name}</Text>
         </View>
+        {tr.initiated_by_name && String(tr.initiated_by_id) !== String(tr.from_student_id) ? (
+          <View style={s.factRow}>
+            <Text style={s.factLabel}>Started by</Text>
+            <Text style={s.factValue}>{tr.initiated_by_name}{tr.initiated_by_role === 'supervisor' ? ' (Supervisor)' : ''}</Text>
+          </View>
+        ) : null}
         <View style={s.factRow}>
           <Text style={s.factLabel}>At phase</Text>
           <Text style={s.factValue}>Phase {tr.at_phase} (recipient continues at Phase {Math.min((tr.at_phase || 0) + 1, 4)})</Text>
@@ -161,7 +168,9 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
         <View style={s.observerNote} data-testid="transfer-observer-note" testID="transfer-observer-note">
           <Ionicons name="information-circle-outline" size={15} color={THEME.colors.textSecondary} />
           <Text style={s.observerNoteTxt}>
-            {tr.status === 'pending_supervisor' && role === 'supervisor'
+            {role === 'student'
+              ? `Your faculty started this transfer. The case stays with you until ${tr.to_student_name || 'the new PG'} accepts it.`
+              : tr.status === 'pending_supervisor' && role === 'supervisor'
               ? 'This transfer is assigned to a different supervisor for approval.'
               : tr.status === 'pending_incharge' && role === 'implant_incharge'
                 ? 'This transfer is assigned to a different Implant In-Charge for approval.'

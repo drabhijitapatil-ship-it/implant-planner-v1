@@ -358,3 +358,71 @@ def test_people_who_left_take_no_seat(w):
         assert w.call("admin", "PUT", f"/organizations/users/{w.u['inc']}/enable").status_code == 400   # full again
     finally:
         w.db.departments.delete_one({"_id": w.oid(w.D["D1"])})
+
+
+# ── The case's supervisor may start a transfer; nobody off the case may read it (Dec 2026) ──
+
+def test_supervisor_starts_a_transfer_and_the_in_charge_approves(w):
+    cid = w.case("phase1_approved", created_by_role="student")
+    ask = lambda who, to="pg2": w.call(who, "POST", f"/procedures/{cid}/transfer/request", {"to_student_id": w.u[to], "reason": "PG is on long leave"})  # noqa: E731
+    act = lambda who, what: w.call(who, "POST", f"/procedures/{cid}/transfer/{what}", {}).status_code  # noqa: E731
+    assert ask("sup2").status_code == 403 and ask("sup").status_code == 200
+    tr = w.get(cid)["transfer_request"]
+    assert (tr["status"], tr["initiated_by_role"]) == ("pending_incharge", "supervisor") and tr["supervisor_approved_at"]
+    assert act("sup", "incharge-approve") == 403 and act("pg", "decline") == 403 and act("pg2", "accept") == 403
+    # Approved after more than 48 hours: the new PG's time starts now.
+    w.db.procedures.update_one({"_id": w.oid(cid)}, {"$set": {"transfer_request.recipient_deadline": "2026-01-01T00:00:00+00:00"}})
+    assert act("inc", "incharge-approve") == 200 and act("pg2", "accept") == 200
+    p = w.get(cid)
+    assert p["student_id"] == w.u["pg2"] and p["transfer_history"][-1]["initiated_by_role"] == "supervisor"
+    assert ask("sup", "pg3").status_code == 200 and act("sup", "decline") == 200 and not w.get(cid).get("transfer_request")
+
+
+def test_supervisor_cannot_start_a_transfer_nobody_can_approve(w):
+    body = {"to_student_id": w.u["pg2"], "reason": "PG is on long leave"}
+    for kw in ({"implant_incharge_id": None}, {"student_id": None}):
+        cid = w.case("phase1_approved", **kw)
+        assert w.call("sup", "POST", f"/procedures/{cid}/transfer/request", body).status_code == 400
+
+
+def test_colleagues_not_on_the_case_cannot_read_it(w):
+    cid = w.case(assistant_id=w.u["pg2"])
+    parts = ("", "/implant-plan", "/active-implants", "/implant-lifecycle", "/patient-history", "/consent-content", "/consent-form-template",
+             "/referrals", "/badge", "/zygoma-cosigns", "/add-implant/context", "/referral/eligible-assignees")
+    for part in parts:
+        for who, want in (("pg3", 403), ("sup2", 403), ("inc2", 403), ("sup", 200), ("inc", 200), ("pg", 200)):
+            assert w.call(who, "GET", f"/procedures/{cid}{part}").status_code == want, (who, part)
+    assert w.call("pg2", "GET", f"/procedures/{cid}").json()["viewer_is_assistant"] is True
+    assert w.call("sup2", "POST", "/ai/case-summary", {"procedure_id": cid}).status_code == 403
+    assert w.tag not in w.call("sup2", "GET", "/procedures/nurse/consent-cases").text and w.tag in w.call("sup", "GET", "/procedures/nurse/consent-cases").text
+
+
+def test_forum_share_shows_the_case_but_not_the_rest(w):
+    for anonymous in (False, True):
+        cid = w.case(approval_history=[{"by_name": f"{w.tag} sup", "by": w.u["sup"]}], phase1_diagnosis={"text": f"{w.tag} patient, 47 y"}, assistant_name=f"{w.tag} pg2")
+        tid = w.db.forum_threads.insert_one({"id": uuid.uuid4().hex, "procedure_id": cid, "status": "open", "anonymous": anonymous}).inserted_id
+        try:
+            r = w.call("pg3", "GET", f"/procedures/{cid}")
+            assert r.status_code == 200 and (w.tag not in r.text) == anonymous
+            assert w.call("pg3", "GET", f"/procedures/{cid}/implant-plan").status_code == 200
+            for part in ("consent-content", "patient-history", "badge", "referrals"):
+                assert w.call("pg3", "GET", f"/procedures/{cid}/{part}").status_code == 403, part
+            assert w.call("alien", "GET", f"/procedures/{cid}").status_code == 403
+        finally:
+            w.db.forum_threads.delete_one({"_id": tid})
+
+
+def test_files_open_for_the_cases_team_only(w):
+    import io
+    import requests
+    w.call("pg", "GET", "/auth/me")
+    up = lambda: requests.post(f"{BASE}/api/uploads/media-temp", files={"file": ("x.png", io.BytesIO(b"x"), "image/png")}, headers=w.heads["pg"][0], timeout=30).json()  # noqa: E731
+    names = [up()["filename"] for _ in range(3)]
+    opens = lambda who, f: w.call(who, "GET", f"/uploads/{f}").status_code  # noqa: E731
+    assert opens("pg", names[0]) == 200 and opens("sup", names[0]) == 403        # not on a case yet
+    w.case(phase4_step2_iopa_uploads={"36": {"filename": names[0]}}, followups=[{"iopa_uploads": {"36": {"filename": names[1]}}}], other_place={"deep": [names[2]]},
+           assistant_id=w.u["pg2"])
+    for f in names:
+        assert [opens(x, f) for x in ("pg", "sup", "inc", "admin")] == [200] * 4, f
+        assert [opens(x, f) for x in ("pg3", "sup2", "inc2", "alien")] == [403] * 4, f
+    assert opens("pg2", names[0]) == 200 and opens("pg2", names[1]) == 403       # assistant: Phases 1-4 only

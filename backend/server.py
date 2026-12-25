@@ -306,6 +306,34 @@ FORUM_ANONYMOUS_PII_KEYS = (
     "implant_incharge_name", "implant_incharge_id",
 )
 
+# Left out of an anonymous share as well: who did, approved or took over what.
+_ANONYMOUS_DROP = (
+    "assistant_id", "assistant_name", "previous_students", "transfer_request", "transfer_history", "last_transfer_attempt",
+    "maintenance", "continuity_history", "continuity_flags", "original_student_id", "original_student_name",
+    "original_supervisor_id", "original_supervisor_name", "original_created_by_id", "original_created_by_name",
+    "assigned_incharge_id", "assigned_incharge_name", "approval_history", "edit_log", "active_referral",
+    "consent_esign", "consent_history", "additional_consent_forms",
+)
+_PERSON_KEY = re.compile(r"(^|_)by(_id|_name)?$")
+
+
+def _anonymise_case(procedure: dict, names: List[str]) -> dict:
+    """The case as an anonymous forum share shows it: nobody's name or number,
+    wherever it was written (approvals, visits, the generated diagnosis)."""
+    words = sorted({str(n).strip() for n in names if len(str(n or "").strip()) > 2}, key=len, reverse=True)
+    pattern = re.compile("|".join(re.escape(w) for w in words), re.IGNORECASE) if words else None
+
+    def clean(value: Any) -> Any:
+        if isinstance(value, dict):
+            return {k: "" if _PERSON_KEY.search(str(k)) and not isinstance(v, (dict, list)) else clean(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [clean(v) for v in value]
+        return pattern.sub("[hidden]", value) if pattern and isinstance(value, str) else value
+    out = clean({k: v for k, v in procedure.items() if k not in FORUM_ANONYMOUS_PII_KEYS and k not in _ANONYMOUS_DROP})
+    out["patient_name"] = "Anonymous Patient"
+    return out
+
+
 DEFAULT_SCHEDULING_CONFIG: Dict[str, Any] = {
     "mode": "default",
     "custom_slots": [],       # [{"time": "HH:MM", "label": str, "days": ["Mon", ...]}]
@@ -490,6 +518,12 @@ async def _own_org_case_match(user: dict) -> Dict[str, Any]:
         {k: {"$in": members}} for k in ("student_id", "supervisor_id", "created_by_id")]}]}
 
 
+async def _clinic_list_match(user: dict) -> Dict[str, Any]:
+    """Match for the Home lists (schedule, consents, recent activity): a
+    supervisor's own cases; the department or college for the others."""
+    return _cc.readable_match(user) if user.get("role") == "supervisor" else await _org_scope_match(user)
+
+
 async def _case_list_match(user: dict) -> Dict[str, Any]:
     """Match for case lists and analytics: the usual organisation and department
     scope for org-wide roles; for students and supervisors (whose own filters
@@ -499,37 +533,54 @@ async def _case_list_match(user: dict) -> Dict[str, Any]:
     return await _own_org_case_match(user)
 
 
-async def _assert_case_access(proc: dict, user: dict) -> None:
-    """The organisation boundary for one case, for every role. It does not
-    replace an endpoint's own rules on who may do what within the organisation."""
+# What a colleague may open on a case that was shared to the Discussion Forum.
+# None of these carry the patient's or the team's names (GET /procedures/{id}
+# leaves them out itself when the share is anonymous).
+_SHARED_CASE_READS = ("/augmentation-checklist", "/clinical-evaluation", "/implant-plan", "/implant-lifecycle")
+
+
+async def _assert_case_access(proc: dict, user: dict, request: Optional[Request] = None) -> None:
+    """Who may open one case, for every role. In-Charges, College Admins and
+    nurses: their college and department. PGs and supervisors: only cases they
+    are on (case_continuity.may_read_case), plus the shared view of a case that
+    was put on the Discussion Forum. It does not replace an endpoint's own rules
+    on who may do what."""
     user = _case_actor(user)
     if user["is_super_admin"]:
         return
     if user["role"] in ORG_WIDE_ROLES:
         await _assert_procedure_org_access(proc, user)
         return
-    uid, tr = user["_id"], proc.get("transfer_request") or {}
-    if uid in (proc.get("student_id"), proc.get("supervisor_id"), proc.get("created_by_id"),
-               proc.get("implant_incharge_id"), proc.get("assistant_id"), tr.get("to_student_id")):
+    if _cc.may_read_case(proc, user):
         return
-    if uid in (proc.get("previous_students") or []):
-        return
-    if await db.procedures.find_one({"$and": [{"_id": proc["_id"]}, await _own_org_case_match(user)]}, {"_id": 1}):
-        return
-    raise HTTPException(status_code=403, detail="Cannot access procedures outside your organization")
+    share = await db.forum_threads.find_one({"procedure_id": str(proc["_id"]), "status": {"$in": ["open", "closed"]}}, {"anonymous": 1})
+    if share and await db.procedures.find_one({"$and": [{"_id": proc["_id"]}, await _own_org_case_match(user)]}, {"_id": 1}):
+        named, path = not share.get("anonymous"), request.url.path if request else ""
+        if request is None:
+            ok = named
+        elif request.method == "GET":
+            ok = path == f"/api/procedures/{proc['_id']}" or path.endswith(_SHARED_CASE_READS)
+        else:
+            ok = named and path.endswith(_CASE_DOCUMENT_CALLS)
+        if ok:
+            return
+    if request is not None:
+        await log_access(action="procedure_view", resource_type="procedure", resource_id=str(proc["_id"]), user=user, request=request, outcome="denied")
+    raise HTTPException(status_code=403, detail="Only the team looking after this case can open it.")
 
 
 _CASE_ACCESS_FIELDS = {k: 1 for k in ("org_id", "department_id", "student_id", "supervisor_id", "created_by_id", "implant_incharge_id",
-                                      "assistant_id", "previous_students", "transfer_request")}
+                                      "assistant_id", "previous_students", "transfer_request", "status", "maintenance",
+                                      "original_student_id", "original_supervisor_id", "assigned_incharge_id")}
 
 
-async def _assert_case_id_access(procedure_id: Any, user: dict) -> None:
+async def _assert_case_id_access(procedure_id: Any, user: dict, request: Optional[Request] = None) -> None:
     """Same check by id. An unknown id passes, so the endpoint answers 404 as before."""
     if not procedure_id or not ObjectId.is_valid(str(procedure_id)):
         return
     proc = await db.procedures.find_one({"_id": ObjectId(str(procedure_id))}, _CASE_ACCESS_FIELDS)
     if proc:
-        await _assert_case_access(proc, user)
+        await _assert_case_access(proc, user, request)
 
 
 async def _procedure_org_id(procedure: dict) -> Optional[str]:
@@ -625,12 +676,12 @@ async def _touch_last_active(user: dict) -> None:
 
 async def get_current_user(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
     """The signed-in user. Any id in the address that belongs to a case is also
-    checked here against the user's organisation, whatever the endpoint calls
-    the parameter, so a new case endpoint is covered without having to remember
+    checked here (see _assert_case_access), whatever the endpoint calls the
+    parameter, so a new case endpoint is covered without having to remember
     it. An id sent in a body or query is not: call _assert_case_id_access."""
     user = await _authenticate(credentials)
     for value in request.path_params.values():
-        await _assert_case_id_access(value, user)
+        await _assert_case_id_access(value, user, request)
     await _assert_case_change(request, user)
     return user
 
@@ -652,8 +703,7 @@ async def _assert_case_change(request: Request, user: dict) -> None:
             or not request.url.path.startswith("/api/procedures/") or not ObjectId.is_valid(str(pid))
             or request.url.path.endswith(_CASE_JOIN_CALLS)):
         return
-    proc = await db.procedures.find_one({"_id": ObjectId(str(pid))}, {
-        **_CASE_ACCESS_FIELDS, "maintenance": 1, "original_student_id": 1, "original_supervisor_id": 1, "assigned_incharge_id": 1})
+    proc = await db.procedures.find_one({"_id": ObjectId(str(pid))}, _CASE_ACCESS_FIELDS)
     uid = user["_id"]
     if not proc or _cc.may_change_case(proc, uid):
         return
@@ -8352,7 +8402,7 @@ async def get_booked_slots(date: str, procedure_id: Optional[str] = None, curren
             query["department_id"] = dept_id
     booked = await db.procedures.find(
         query,
-        {"_id": 0, "procedure_time": 1, "patient_name": 1, "student_name": 1, "created_by_name": 1, "created_by_role": 1},
+        {**_CASE_ACCESS_FIELDS, "procedure_time": 1, "patient_name": 1, "student_name": 1, "created_by_name": 1, "created_by_role": 1},
     ).to_list(500)
     sched_cfg = await _get_dept_scheduling_config(cfg_org, cfg_dept)
     sched_mode = sched_cfg.get("mode", "default")
@@ -8362,8 +8412,11 @@ async def get_booked_slots(date: str, procedure_id: Optional[str] = None, curren
     for b in booked:
         t = b.get("procedure_time", "")
         counts[t] = counts.get(t, 0) + 1
+        # PGs and supervisors see who booked a slot, and the patient's name only
+        # on their own cases.
+        mine = current_user.get("role") not in ("student", "supervisor") or _cc.may_read_case(b, current_user)
         last[t] = {
-            "patient_name": b.get("patient_name", ""),
+            "patient_name": b.get("patient_name", "") if mine else "Booked",
             "scheduled_by": b.get("created_by_name") or b.get("student_name") or "",
         }
     # `booked_slots` lists only FULL slots (every seat taken) so the pickers lock
@@ -8653,6 +8706,7 @@ _PATIENT_LOOKUP_PROJ = {
     "current_phase": 1,
     "student_id": 1, "previous_students": 1, "transfer_request": 1,
     "supervisor_id": 1, "created_by_id": 1, "implant_incharge_id": 1, "org_id": 1, "maintenance": 1,
+    "assistant_id": 1, "original_student_id": 1, "original_supervisor_id": 1, "assigned_incharge_id": 1,
 }
 
 
@@ -8665,17 +8719,8 @@ def _case_accessible_to(user: dict, d: dict) -> bool:
     uid = user["_id"]
     if role in ("implant_incharge", "administrator"):
         return True
-    if role in ("student", "supervisor") and _cc.on_followup_team(d, uid):
-        return True
-    if role == "student":
-        tr = d.get("transfer_request") or {}
-        return (
-            d.get("student_id") == uid
-            or uid in (d.get("previous_students") or [])
-            or (tr.get("to_student_id") == uid and tr.get("status") == "pending_recipient")
-        )
-    if role == "supervisor":
-        return d.get("supervisor_id") == uid or d.get("created_by_id") == uid
+    if role in ("student", "supervisor"):
+        return _cc.may_read_case(d, user)
     if role == "nurse":
         return d.get("status") != "draft"
     return False
@@ -8728,7 +8773,7 @@ async def patient_lookup(registration_number: str, current_user: dict = Depends(
         "medical_assessment": latest.get("medical_assessment") or {},
         "medical_risk_level": latest.get("medical_risk_level", ""),
     }
-    cases = [_patient_case_row(d) for d in docs]
+    cases = [_patient_case_row(d, current_user) for d in docs]
     await log_access(action="patient_lookup", resource_type="patient", resource_id=reg, user=current_user)
     return {"found": True, "patient": patient, "cases": cases, "latest_case_id": cases[-1]["id"]}
 
@@ -8776,7 +8821,7 @@ async def patient_name_lookup(patient_name: str, current_user: dict = Depends(ge
             "cases": [],
         })
         entry["patient"] = _patient_block(d)  # latest wins (docs sorted asc)
-        entry["cases"].append(_patient_case_row(d))
+        entry["cases"].append(_patient_case_row(d, current_user))
     patients = []
     for entry in grouped.values():
         entry["cases_count"] = len(entry["cases"])
@@ -8812,7 +8857,7 @@ async def get_patient_history(procedure_id: str, current_user: dict = Depends(ge
     docs = await db.procedures.find(query, _PATIENT_LOOKUP_PROJ).sort("created_at", 1).to_list(50)
     cases = []
     for d in docs:
-        row = _patient_case_row(d)
+        row = _patient_case_row(d, current_user)
         row["is_current"] = row["id"] == procedure_id
         cases.append(row)
     return {"cases": cases}
@@ -10030,7 +10075,7 @@ async def get_recent_activity(
     limit = max(1, min(int(limit or 10), 50))
     skip = max(0, int(skip or 0))
     match_stage: Dict[str, Any] = {"edit_log": {"$exists": True, "$ne": []}}
-    match_stage.update(await _org_scope_match(current_user))
+    match_stage.update(await _clinic_list_match(current_user))
     if student_id and role in ("implant_incharge", "administrator"):
         match_stage["student_id"] = student_id
     pipeline = [
@@ -10973,34 +11018,17 @@ async def get_procedure(procedure_id: str, request: Request, current_user: dict 
 
     viewer_is_assistant = False
     redact_pii = False
-    if current_user["role"] == "student" and procedure["student_id"] != current_user["_id"]:
-        # iter-385: a Transfer Case handoff moves `student_id` to the new
-        # owner — the previous owner keeps read-only access via
-        # `previous_students`, and the pending recipient needs to load the
-        # case to review/accept it before ownership actually swaps.
-        is_prev_owner = current_user["_id"] in (procedure.get("previous_students") or [])
-        tr = procedure.get("transfer_request") or {}
-        is_pending_recipient = tr.get("to_student_id") == current_user["_id"] and tr.get("status") == "pending_recipient"
-        # iter-Jun-2026: named assistant → read-only Phase 1-4 view (no drafts).
-        is_assistant = (
-            procedure.get("assistant_id") == current_user["_id"]
-            and procedure.get("status") != "draft"
-        )
-        on_team = _cc.on_followup_team(procedure, current_user["_id"])
-        if not (is_prev_owner or is_pending_recipient or is_assistant or on_team):
+    if current_user["role"] in ("student", "supervisor"):
+        # Today's team, earlier PGs (read-only after a Transfer Case handoff),
+        # the PG it is being offered to and the named assistant.
+        if not _cc.may_read_case(procedure, current_user):
             thread = await _forum_share_thread()
             if not thread:
                 await log_access(action="procedure_view", resource_type="procedure", resource_id=procedure_id, user=current_user, request=request, outcome="denied")
                 raise HTTPException(status_code=403, detail="Access denied")
             redact_pii = bool(thread.get("anonymous"))
-        viewer_is_assistant = is_assistant and not (is_prev_owner or is_pending_recipient or on_team)
-    elif current_user["role"] == "supervisor" and procedure["supervisor_id"] != current_user["_id"] \
-            and not _cc.on_followup_team(procedure, current_user["_id"]):
-        thread = await _forum_share_thread()
-        if not thread:
-            await log_access(action="procedure_view", resource_type="procedure", resource_id=procedure_id, user=current_user, request=request, outcome="denied")
-            raise HTTPException(status_code=403, detail="Access denied")
-        redact_pii = bool(thread.get("anonymous"))
+        # iter-Jun-2026: named assistant → read-only Phase 1-4 view (no drafts).
+        viewer_is_assistant = _cc.assistant_only(procedure, current_user)
     elif current_user["role"] == "nurse":
         # Nurses can view any case where Phase 1 has been submitted (draft is hidden).
         # They only see Phase 1 data on the UI (frontend-enforced).
@@ -11011,8 +11039,10 @@ async def get_procedure(procedure_id: str, request: Request, current_user: dict 
     # always see the full case, anonymous share or not.
 
     if redact_pii:
-        procedure = {k: v for k, v in procedure.items() if k not in FORUM_ANONYMOUS_PII_KEYS}
-        procedure["patient_name"] = "Anonymous Patient"
+        procedure = _anonymise_case(procedure, [procedure.get(k) for k in (
+            "patient_name", "registration_number", "receipt_number", "mobile_number", "patient_phone", "patient_email", "email", "patient_id",
+            "student_name", "supervisor_name", "implant_incharge_name", "created_by_name", "instructor_name", "assistant_name",
+            "original_student_name", "original_supervisor_name", "assigned_incharge_name")])
 
     procedure["_id"] = str(procedure["_id"])
     procedure["id"] = procedure["_id"]
@@ -11032,7 +11062,7 @@ async def get_procedure(procedure_id: str, request: Request, current_user: dict 
     # GET /procedures/nurse/scheduled-cases.
     procedure["instruments_autoclaved"] = _serialise_instruments_autoclaved(procedure.get("instruments_autoclaved"))
     
-    active_ref = await db.case_referrals.find_one({
+    active_ref = None if redact_pii else await db.case_referrals.find_one({
         "case_id": procedure_id,
         "status": {"$in": ["active", "pending", "pending_supervisor_approval", "pending_incharge_approval"]}
     })
@@ -12589,6 +12619,12 @@ async def generate_consent_template(
     )
 
 
+async def _note_upload(filename: str, user: dict) -> None:
+    """Remember who uploaded a file that is not on a case yet, so only they can
+    open it until it is."""
+    await db.upload_owners.insert_one({"_id": filename, "user_id": user["_id"], "created_at": datetime.utcnow()})
+
+
 @api_router.post("/uploads/consent-temp")
 async def upload_consent_temp(
     file: UploadFile = File(...),
@@ -12607,6 +12643,7 @@ async def upload_consent_temp(
         f.write(contents)
     import mimetypes as _mt_5799
     await _s3_put_async(file_path, content_type=_mt_5799.guess_type(str(file_path))[0])
+    await _note_upload(unique_name, current_user)
     return {
         "filename": unique_name,
         "original_name": file.filename,
@@ -13188,7 +13225,7 @@ async def get_pending_consents(current_user: dict = Depends(get_current_user)):
                 {"patient_consent_form": {"$exists": False}},
                 {"patient_consent_form": None},
             ]},
-            await _org_scope_match(current_user),
+            await _clinic_list_match(current_user),
         ],
         "archived": {"$ne": True},
     }
@@ -13242,7 +13279,7 @@ async def get_nurse_scheduled_cases(
         "procedure_date": {"$in": date_strs},
         "archived": {"$ne": True},
     }
-    query.update(await _org_scope_match(current_user))
+    query.update(await _clinic_list_match(current_user))
     cursor = db.procedures.find(query, {
         "_id": 1, "patient_name": 1, "patient_id": 1, "student_name": 1, "created_by_name": 1,
         "implant_procedure_type": 1, "num_implants": 1, "status": 1, "procedure_date": 1, "procedure_time": 1,
@@ -13543,7 +13580,7 @@ async def get_nurse_consent_cases(current_user: dict = Depends(get_current_user)
         "status": {"$nin": ["draft", "rejected"]},
         "archived": {"$ne": True},
     }
-    query.update(await _org_scope_match(current_user))
+    query.update(await _clinic_list_match(current_user))
     cursor = db.procedures.find(query, {
         "_id": 1, "patient_name": 1, "patient_id": 1, "student_name": 1, "created_by_name": 1,
         "implant_procedure_type": 1, "status": 1, "procedure_date": 1, "procedure_time": 1,
@@ -13594,6 +13631,7 @@ async def upload_cbct_temp(
         f.write(contents)
     import mimetypes as _mt_6338
     await _s3_put_async(file_path, content_type=_mt_6338.guess_type(str(file_path))[0])
+    await _note_upload(unique_name, current_user)
     return {
         "cbct_file": unique_name,
         "cbct_original_name": file.filename,
@@ -13622,6 +13660,7 @@ async def upload_media_temp(
         f.write(contents)
     import mimetypes as _mt_6364
     await _s3_put_async(file_path, content_type=_mt_6364.guess_type(str(file_path))[0])
+    await _note_upload(unique_name, current_user)
     return {
         "filename": unique_name,
         "original_name": file.filename,
@@ -13736,27 +13775,8 @@ async def download_grant_proposal():
     return FileResponse(path, media_type="application/pdf", filename="Implanr_Grant_Proposal.pdf")
 
 
-@api_router.get("/uploads/{filename}")
-async def serve_upload(
-    filename: str,
-    token: Optional[str] = Query(None),
-    ft: Optional[str] = Query(None),
-    download: Optional[str] = Query(None),
-    current_user: dict = Depends(get_current_user_optional),
-):
-    file_path = UPLOADS_DIR / filename
-    if not await _s3_ensure_local_async(file_path):
-        raise HTTPException(status_code=404, detail="File not found")
-        
-    if filename == "Zygoma_Pterygoid_Workflow_Session_Report.docx":
-        return FileResponse(
-            path=str(file_path),
-            filename=filename,
-            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        )
-    
-
-    # Resolve user from (1) header, (2) scoped file token, (3) legacy access JWT.
+async def _file_link_user(current_user: Optional[dict], filename: str, ft: Optional[str], token: Optional[str]) -> dict:
+    """Who is opening a file link: (1) header, (2) scoped file token, (3) legacy access JWT."""
     user = current_user
     # (2) Preferred: scoped single-file token — bound to this exact filename.
     if not user and ft:
@@ -13777,44 +13797,105 @@ async def serve_upload(
             pass
     if not user or user.get("disabled"):
         raise HTTPException(status_code=401, detail="Authentication required")
+    return user
+
+
+# Where a case keeps the names of its files. Phase 4 and follow-up IOPAs are
+# stored per tooth and are matched separately.
+_CASE_FILE_FIELDS = (
+    "cbct_file", "cbct_files.filename", "ios_file", "intraoral_photos.filename", "patient_consent_form.filename",
+    "additional_consent_forms.filename", "consent_history.filename", "consent_esign.filename",
+    "implant_addition_requests.consent_form.filename", "implant_addition_requests.iopa_url",
+    "phase2_data.iopa_files.filename", "phase2_data.opg_file.filename", "phase2_data.intraoral_photos.filename",
+    "phase3_data.iopa_files.filename", "phase3_data.intraoral_photos.filename",
+    "stage2_surgical_data.intraoral_photos.filename", "stage2_prosthetic_data.intraoral_photos.filename",
+    "phase4_step2_opg_upload.filename", "phase4_step2_prosthesis_photos.filename", "followups.opg_upload.filename",
+    "augmentations.cbct_files.filename", "augmentations.step1.cbct_files.filename", "augmentations.step3.cbct_files.filename",
+    "existing_implants.iopa_url", "implants.iopa_url", "implant_plans.iopa_url", "implant_plans.label_photo", "checklist_files.filename",
+)
+
+
+async def _case_of_file(filename: str) -> Optional[dict]:
+    """The case a file belongs to, looked up in the places listed above."""
+    proc = await db.procedures.find_one({"$or": [{f: filename} for f in _CASE_FILE_FIELDS]})
+    if proc:
+        return proc
+
+    def per_tooth(field: str) -> dict:
+        # {tooth: {filename}} → is the file one of them?
+        return {"$in": [filename, {"$map": {"input": {"$objectToArray": {"$cond": [{"$eq": [{"$type": field}, "object"]}, field, {}]}}, "in": "$$this.v.filename"}}]}
+    return await db.procedures.find_one({"$expr": {"$or": [
+        per_tooth("$phase4_step2_iopa_uploads"),
+        {"$anyElementTrue": [{"$map": {"input": {"$cond": [{"$isArray": "$followups"}, "$followups", []]}, "as": "f", "in": per_tooth("$$f.iopa_uploads")}}]},
+    ]}})
+
+
+async def _own_case_with_file(filename: str, user: dict) -> Optional[dict]:
+    """For a file kept somewhere not listed above: read through the cases this
+    person may open."""
+    scope = _cc.readable_match(user) if user["role"] in ("student", "supervisor") else await _org_scope_match(user)
+    async for p in db.procedures.find(scope):
+        if filename in json.dumps(p, default=str):
+            return p
+    return None
+
+
+async def _assert_file_access(filename: str, user: dict) -> Optional[dict]:
+    """Case files open for the people who may open the case (a forum share does
+    not include files; nurses do not get them). Returns the case."""
+    user = _case_actor(user)
+    proc = await _case_of_file(filename)
+    if user["is_super_admin"]:
+        return proc
+    if not proc:
+        # Uploaded in a form that has not been saved yet.
+        owner = await db.upload_owners.find_one({"_id": filename}, {"user_id": 1})
+        if owner and owner["user_id"] == user["_id"]:
+            return None
+        proc = await _own_case_with_file(filename, user)
+        if not proc:
+            raise HTTPException(status_code=403, detail="Access denied")
+    if user["role"] in ("student", "supervisor"):
+        ok = _cc.may_read_case(proc, user)
+        if ok and _cc.assistant_only(proc, user):
+            ok = filename not in json.dumps(proc.get("followups") or [], default=str)
+    else:
+        await _assert_case_access(proc, user)
+        ok = user["role"] in ("administrator", "implant_incharge")
+    if not ok:
+        raise HTTPException(status_code=403, detail="Access denied")
+    return proc
+
+
+@api_router.get("/uploads/{filename}")
+async def serve_upload(
+    filename: str,
+    token: Optional[str] = Query(None),
+    ft: Optional[str] = Query(None),
+    download: Optional[str] = Query(None),
+    current_user: dict = Depends(get_current_user_optional),
+):
+    file_path = UPLOADS_DIR / filename
+    if not await _s3_ensure_local_async(file_path):
+        raise HTTPException(status_code=404, detail="File not found")
+        
+    if filename == "Zygoma_Pterygoid_Workflow_Session_Report.docx":
+        return FileResponse(
+            path=str(file_path),
+            filename=filename,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+    
+    user = await _file_link_user(current_user, filename, ft, token)
     # Issue-report screenshots may show patient data: reporter + super admins only.
     if filename.startswith("issue_"):
         is_platform_admin = user.get("role") == "super_admin" or user.get("is_super_admin")
         owner = await db.issue_uploads.find_one({"filename": filename}, {"user_id": 1})
         if not is_platform_admin and not (owner and owner.get("user_id") == str(user["_id"])):
             raise HTTPException(status_code=403, detail="Access denied")
-
-    # Only supervisor, implant_incharge, administrator, and the procedure's student can view
-    procedure = await db.procedures.find_one({"$or": [
-        {"cbct_file": filename},
-        {"cbct_files.filename": filename},
-        {"ios_file": filename},
-        {"patient_consent_form.filename": filename},
-        {"additional_consent_forms.filename": filename},
-        {"implant_addition_requests.consent_form.filename": filename},
-        {"consent_history.filename": filename},
-        {"implant_addition_requests.iopa_url": filename},
-        {"phase2_data.iopa_files.filename": filename},
-        {"phase2_data.opg_file.filename": filename},
-        {"phase3_data.iopa_files.filename": filename},
-    ]})
-    if procedure:
-        await _assert_case_access(procedure, user)
-        user = _case_actor(user)
-        allowed = False
-        if user["role"] in ["administrator", "implant_incharge"]:
-            allowed = True
-        elif user["role"] == "supervisor" and (
-            procedure.get("supervisor_id") == str(user["_id"])
-            or procedure.get("created_by_id") == str(user["_id"])
-        ):
-            allowed = True
-        elif user["role"] == "student" and procedure.get("student_id") == str(user["_id"]):
-            allowed = True
-        elif user["role"] in ("student", "supervisor") and _cc.on_followup_team(procedure, user["_id"]):
-            allowed = True
-        if not allowed:
-            raise HTTPException(status_code=403, detail="Access denied")
+        procedure = None
+    else:
+        procedure = await _assert_file_access(filename, user)
 
     # Find the actual original filename based on which field matched
     orig_filename = filename
@@ -14527,8 +14608,10 @@ async def delete_checklist_file(
 
 
 @api_router.get("/checklist-files/{filename}")
-async def serve_checklist_file(filename: str):
-    """Serve a checklist file."""
+async def serve_checklist_file(filename: str, token: Optional[str] = Query(None), ft: Optional[str] = Query(None),
+                               current_user: dict = Depends(get_current_user_optional)):
+    """Serve a checklist file to the people who may open the case."""
+    await _assert_file_access(filename, await _file_link_user(current_user, filename, ft, token))
     filepath = CHECKLIST_UPLOADS_DIR / filename
     if not await _s3_ensure_local_async(filepath):
         raise HTTPException(status_code=404, detail="File not found")
@@ -33530,6 +33613,10 @@ def _is_dept_incharge_for(current_user: dict, dept_id: Optional[str]) -> bool:
     )
 
 
+async def _is_active_user(uid: Optional[str]) -> bool:
+    return bool(uid) and ObjectId.is_valid(str(uid)) and bool(await db.users.find_one({"_id": ObjectId(str(uid)), "disabled": {"$ne": True}}, {"_id": 1}))
+
+
 async def _transfer_initiator_check(proc: dict, current_user: dict) -> Tuple[bool, bool, Optional[dict]]:
     """Returns (allowed, privileged, case_owner_user_doc).
 
@@ -33537,6 +33624,8 @@ async def _transfer_initiator_check(proc: dict, current_user: dict) -> Tuple[boo
     privileged: caller is the org admin or the case's department In-Charge —
     their transfer skips Supervisor/In-Charge approval (they already have
     that authority) and goes straight to pending_recipient.
+    The case's own supervisor may start one too (Dec 2026); it then needs only
+    the In-Charge's approval.
     """
     role = current_user.get("role")
     uid = current_user["_id"]
@@ -33561,7 +33650,10 @@ async def _transfer_initiator_check(proc: dict, current_user: dict) -> Tuple[boo
 
     is_dept_incharge = _is_dept_incharge_for(current_user, owner_dept)
     privileged = is_org_admin or is_dept_incharge or role in ("implant_incharge", "administrator")
-    allowed = is_case_owner or privileged
+    is_case_supervisor = role == "supervisor" and proc.get("supervisor_id") == uid
+    if is_case_supervisor and proc.get("implant_incharge_id") == uid:
+        privileged = True  # holds both faculty places on this case
+    allowed = is_case_owner or is_case_supervisor or privileged
     return allowed, privileged, owner
 
 
@@ -33572,8 +33664,8 @@ async def transfer_eligible_students(procedure_id: str, current_user: dict = Dep
     orgs/students fall back to org-wide, consistent with _dept_scope_query
     elsewhere), excluding the current owner and any prior owner of this case.
 
-    Callable by: the case's own student owner, the department's Implant
-    In-Charge, or the org admin."""
+    Callable by: the case's own student owner, its supervisor, the
+    department's Implant In-Charge, or the org admin."""
     proc = await db.procedures.find_one({"_id": ObjectId(procedure_id)})
     if not proc:
         raise HTTPException(status_code=404, detail="Procedure not found")
@@ -33629,7 +33721,7 @@ async def transfer_case_request(
     if not allowed:
         raise HTTPException(
             status_code=403,
-            detail="Only the current student owner, the department Implant In-Charge, or the org admin can initiate a transfer.",
+            detail="Only the PG treating this case, its supervisor, the department Implant In-Charge or the College Admin can start a transfer.",
         )
 
     if proc.get("archived") or proc.get("status") == "completed":
@@ -33641,6 +33733,15 @@ async def transfer_case_request(
             detail="This case has a phase submission pending approval. "
                    "Please wait for it to be decided before initiating a transfer.",
         )
+
+    by_supervisor = role == "supervisor" and not privileged
+    if by_supervisor:
+        if not proc.get("student_id"):
+            raise HTTPException(status_code=400, detail="This case has no PG to transfer it from. Ask your Implant In-Charge to assign one.")
+        if await db.case_referrals.find_one({"case_id": procedure_id, "status": "active"}, {"_id": 1}):
+            raise HTTPException(status_code=400, detail="This case is with your department on referral. Ask your Implant In-Charge to assign another PG.")
+        if not await _is_active_user(proc.get("implant_incharge_id")):
+            raise HTTPException(status_code=400, detail="This case has no Implant In-Charge to approve the transfer. Ask the College Admin to add one first.")
 
     existing = proc.get("transfer_request")
     if existing and _cc.transfer_expired(existing):
@@ -33681,12 +33782,13 @@ async def transfer_case_request(
         "to_student_id": body.to_student_id,
         "to_student_name": recipient.get("name") or recipient.get("username"),
         "reason": body.reason.strip(),
-        "status": "pending_recipient" if privileged else "pending_supervisor",
+        # The supervisor's own request counts as the supervisor's approval.
+        "status": "pending_recipient" if privileged else "pending_incharge" if by_supervisor else "pending_supervisor",
         "initiated_by_id": uid,
         "initiated_by_role": role,
         "initiated_by_name": current_user.get("name") or current_user.get("username"),
         "requested_at": now_iso,
-        "supervisor_approved_at": now_iso if privileged else None,
+        "supervisor_approved_at": now_iso if privileged or by_supervisor else None,
         "incharge_approved_at": now_iso if privileged else None,
         "auto_approved": privileged,
         "recipient_deadline": deadline,
@@ -33707,6 +33809,19 @@ async def transfer_case_request(
             body=f"{tr['initiated_by_name']} transferred this case to {tr['to_student_name']}. Recipient has {TRANSFER_ACCEPT_WINDOW_HOURS}h to accept.",
             procedure_id=procedure_id, kind="transfer_recipient",
         )
+    elif by_supervisor:
+        await _notify_transfer(
+            [proc.get("implant_incharge_id")],
+            title="Transfer Approval Pending",
+            body=f"{tr['initiated_by_name']} (Supervisor) wants to transfer this case from {tr['from_student_name']} to {tr['to_student_name']}. Your approval is required.",
+            procedure_id=procedure_id,
+        )
+        await _notify_transfer(
+            [tr["from_student_id"]],
+            title="Case Transfer Requested",
+            body=f"Your supervisor {tr['initiated_by_name']} has asked to transfer this case to {tr['to_student_name']}. It stays with you until {tr['to_student_name']} accepts.",
+            procedure_id=procedure_id,
+        )
     else:
         await _notify_transfer(
             [proc.get("supervisor_id"), proc.get("implant_incharge_id")],
@@ -33716,6 +33831,12 @@ async def transfer_case_request(
         )
 
     return {"message": "Transfer requested", "transfer_request": tr}
+
+
+def _accept_deadline() -> str:
+    """The new PG's 48 hours start when the case is offered to them, not when
+    the transfer was requested."""
+    return (datetime.now(timezone.utc) + timedelta(hours=TRANSFER_ACCEPT_WINDOW_HOURS)).isoformat()
 
 
 async def _advance_transfer(procedure_id: str, proc: dict, current_user: dict,
@@ -33735,6 +33856,7 @@ async def _advance_transfer(procedure_id: str, proc: dict, current_user: dict,
         tr["incharge_approved_at"] = now_iso
         tr["combined_approval"] = True
         tr["status"] = "pending_recipient"
+        tr["recipient_deadline"] = _accept_deadline()
         await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": {"transfer_request": tr}})
         await _log_transfer_event(procedure_id, "transfer_supervisor_incharge_approved", "approved", uid, request,
                                    {"combined": True, "roles": ["supervisor", "implant_incharge"]})
@@ -33764,6 +33886,7 @@ async def _advance_transfer(procedure_id: str, proc: dict, current_user: dict,
             raise HTTPException(status_code=400, detail=f"Transfer is not awaiting Implant In-Charge approval (current: {tr.get('status')}).")
         tr["incharge_approved_at"] = now_iso
         tr["status"] = "pending_recipient"
+        tr["recipient_deadline"] = _accept_deadline()
 
     await db.procedures.update_one({"_id": ObjectId(procedure_id)}, {"$set": {"transfer_request": tr}})
     await _log_transfer_event(procedure_id, f"transfer_{expected_role}_approved", "approved", uid, request)
@@ -33779,7 +33902,7 @@ async def _advance_transfer(procedure_id: str, proc: dict, current_user: dict,
         await _notify_transfer(
             [tr["to_student_id"], tr["from_student_id"]],
             title="Case Transfer — Awaiting Your Acceptance",
-            body=f"Both faculty approved the transfer. Recipient has {TRANSFER_ACCEPT_WINDOW_HOURS}h to accept.",
+            body=f"The transfer is approved. Recipient has {TRANSFER_ACCEPT_WINDOW_HOURS}h to accept.",
             procedure_id=procedure_id, kind="transfer_recipient",
         )
     return {"message": f"{expected_role} approved", "transfer_request": tr}
@@ -33830,12 +33953,9 @@ async def transfer_decline(procedure_id: str, body: TransferDeclineRequest, requ
         allowed, new_status = True, "rejected_incharge"
     elif role == "student" and uid == tr.get("to_student_id") and stage == "pending_recipient":
         allowed, new_status = True, "declined_recipient"
-    elif role == "student" and uid == tr.get("from_student_id") and stage in ("pending_supervisor", "pending_incharge"):
-        allowed, new_status = True, "cancelled"
-    elif tr.get("initiated_by_id") == uid and stage == "pending_recipient":
-        # Covers admin/incharge-initiated transfers (which start straight at
-        # pending_recipient) — the initiator can call this off before the
-        # recipient accepts.
+    elif tr.get("initiated_by_id") == uid and str(stage).startswith("pending_"):
+        # Whoever started it can call it off until the recipient accepts. The
+        # PG cannot cancel a transfer that faculty started.
         allowed, new_status = True, "cancelled"
 
     if not allowed:
@@ -33901,6 +34021,8 @@ async def transfer_recipient_accept(procedure_id: str, request: Request,
         "to_student_id": tr["to_student_id"],
         "to_student_name": tr["to_student_name"],
         "reason": tr["reason"],
+        "initiated_by_name": tr.get("initiated_by_name"),
+        "initiated_by_role": tr.get("initiated_by_role"),
         "completed_at": now.isoformat(),
         "at_phase": at_phase,
         "next_phase": min(at_phase + 1, 4),

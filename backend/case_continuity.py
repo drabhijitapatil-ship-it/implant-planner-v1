@@ -90,6 +90,42 @@ def may_change_case(proc: dict, uid: Any) -> bool:
     return bool(uid) and (str(uid) in {str(proc[k]) for k in named if proc.get(k)} or on_followup_team(proc, uid))
 
 
+FACULTY_PLACES = ("supervisor_id", "implant_incharge_id", "created_by_id", "assigned_incharge_id", "original_supervisor_id",
+                  "maintenance.clinician_id", "maintenance.incharge_id")
+PG_PLACES = ("student_id", "original_student_id", "maintenance.pg_id", "previous_students")
+
+
+def may_read_case(proc: dict, user: dict) -> bool:
+    """PGs and supervisors may open a case only when they are on it: today's
+    team, a PG who had it earlier, the PG it is being offered to, and the named
+    assistant (not drafts). A PG's place does not count for somebody who has
+    since come back as a supervisor."""
+    uid, student = str(user.get("_id") or ""), norm_role(user.get("role")) == "student"
+    if not uid:
+        return False
+    m, tr = proc.get("maintenance") or {}, proc.get("transfer_request") or {}
+    flat = {**proc, **{f"maintenance.{k}": v for k, v in m.items()}}
+    held = [flat.get(k) for k in (*FACULTY_PLACES, *(PG_PLACES if student else ()))]
+    if uid in {str(i) for v in held for i in (v if isinstance(v, list) else [v]) if i}:
+        return True
+    return student and ((tr.get("status") == "pending_recipient" and uid == str(tr.get("to_student_id") or ""))
+                        or (uid == str(proc.get("assistant_id") or "") and proc.get("status") != "draft"))
+
+
+def assistant_only(proc: dict, user: dict) -> bool:
+    """On the case only as its assistant: Phases 1-4, read-only."""
+    uid = str(user.get("_id") or "")
+    return bool(uid) and uid == str(proc.get("assistant_id") or "") and not may_read_case({**proc, "assistant_id": None}, user)
+
+
+def readable_match(user: dict) -> dict:
+    """may_read_case as a Mongo filter."""
+    uid, student = str(user["_id"]), norm_role(user.get("role")) == "student"
+    return {"$or": [*({k: uid} for k in (*FACULTY_PLACES, *(PG_PLACES if student else ()))),
+                    *([{"transfer_request.to_student_id": uid, "transfer_request.status": "pending_recipient"},
+                       {"assistant_id": uid, "status": {"$ne": "draft"}}] if student else [])]}
+
+
 def complication_flags(fu: dict) -> List[str]:
     """Findings that need the In-Charge as well as the supervisor. Bleeding on
     probing on its own stays routine; the supervisor can still send it up."""
@@ -483,6 +519,12 @@ class ContinuityService:
         open_case = {"status": {"$nin": ["completed", *CLOSED_STATUSES]}}
         await self.db.procedures.update_many({"transfer_request.to_student_id": uid}, {"$unset": {"transfer_request": ""}})
         await self.db.procedures.update_many({"transfer_request.from_student_id": uid}, {"$unset": {"transfer_request": ""}})
+        async for r in self.db.case_referrals.find({"approver_ids": uid, "status": {"$in": ["pending_supervisor_approval", "pending_incharge_approval"]}}):
+            p = await self.db.procedures.find_one({"_id": ObjectId(r["case_id"])}) if ObjectId.is_valid(str(r.get("case_id"))) else None
+            to = supervisor_to if r["status"] == "pending_supervisor_approval" else incharge_to
+            to = to or (await self.resolve_team(p, exclude=[uid]))["incharge"] if p else None
+            left = [i for i in r["approver_ids"] if i != uid]
+            await self.db.case_referrals.update_one({"_id": r["_id"]}, {"$set": {"approver_ids": left + ([to["id"]] if to and to["id"] not in left else [])}})
         await self.db.procedures.update_many({**open_case, "assistant_id": uid}, {"$set": {"assistant_id": "", "assistant_name": "", "assistant_notified_at": None}})
         async for p in self.db.procedures.find({**open_case, "$or": [{"original_student_id": uid}, {"original_supervisor_id": uid}]}):
             sets = {}

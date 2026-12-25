@@ -536,6 +536,7 @@ export default function ProcedureDetailScreen() {
   const [torqueVersion, setTorqueVersion] = useState(0);
   const torqueSaved = () => setTorqueVersion((v) => v + 1);
   const [loading, setLoading] = useState(true);
+  const [noAccess, setNoAccess] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   // iter-269: reschedule modal toggled from the Schedule section header.
   const [showReschedule, setShowReschedule] = useState(false);
@@ -1140,7 +1141,8 @@ export default function ProcedureDetailScreen() {
         })();
       }
     } catch (error: any) {
-      if (error?.response?.status !== 401 && error?.response?.status !== 403) {
+      if (error?.response?.status === 403) setNoAccess(true);
+      else if (error?.response?.status !== 401) {
         console.error("Failed to load procedure:", error);
         notify("Error", "Failed to load procedure details");
       }
@@ -2005,7 +2007,17 @@ export default function ProcedureDetailScreen() {
   if (!procedure) {
     return (
       <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>Procedure not found</Text>
+        <Text style={[styles.errorText, { textAlign: "center", paddingHorizontal: 32 }]}>
+          {noAccess ? "You can't open this case. Only the team looking after it can." : "Procedure not found"}
+        </Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/procedures" as any))}
+          style={{ marginTop: 16, minHeight: 44, paddingHorizontal: 20, justifyContent: "center" }}
+          testID="case-unavailable-back"
+        >
+          <Text style={{ color: THEME.colors.primary, fontWeight: "700", fontSize: 15 }}>Go back</Text>
+        </TouchableOpacity>
       </View>
     );
   }

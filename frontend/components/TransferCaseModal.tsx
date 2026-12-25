@@ -2,7 +2,8 @@
 // Student-initiated ownership handoff to a junior student in the same
 // department. Popup opens from My Cases 3-dot menu. Flow: pick recipient
 // student → mandatory reason → send for supervisor + implant-incharge
-// approval → recipient acceptance. See backend
+// approval → recipient acceptance. The case's supervisor can start one too;
+// it then needs only the In-Charge's approval. See backend
 // /procedures/{id}/transfer/request and /transfer/eligible-students.
 import { THEME } from '@/constants/theme';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -22,11 +23,13 @@ type Props = {
   // Admin / Department In-Charge initiated — skips Supervisor + In-Charge
   // approval and goes straight to recipient acceptance.
   privileged?: boolean;
+  // Started by the case's supervisor — needs the In-Charge's approval only.
+  bySupervisor?: boolean;
 };
 
 type Student = { id: string; name: string; username?: string };
 
-export default function TransferCaseModal({ procedureId, onClose, onSubmitted, privileged }: Props) {
+export default function TransferCaseModal({ procedureId, onClose, onSubmitted, privileged, bySupervisor }: Props) {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -74,6 +77,8 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
         'Transfer Requested',
         privileged
           ? `${selected.name} has been notified and has 48h to accept the case.`
+          : bySupervisor
+          ? `Awaiting the Implant In-Charge's approval. ${selected.name} will have 48h to accept once it is approved.`
           : `Awaiting Supervisor + Implant In-Charge approval. ${selected.name} will have 48h to accept once both faculty approve.`,
         [{ text: 'OK', onPress: () => { onSubmitted?.(); onClose(); } }],
       );
@@ -98,6 +103,8 @@ export default function TransferCaseModal({ procedureId, onClose, onSubmitted, p
           <Text style={s.help}>
             {privileged
               ? "Choose a student in this case's department. Since you're initiating this, it skips Supervisor + Implant In-Charge approval and goes straight to the recipient, who has 48h to accept. Only age & sex are shared in the AI handoff brief — patient name and other demographics are never disclosed."
+              : bySupervisor
+              ? "Choose the PG who will take over. The Implant In-Charge approves it, then the new PG has 48h to accept. The case stays with the current PG until then. Only age & sex are shared in the AI handoff brief — patient name and other demographics are never disclosed."
               : "Choose a junior student in your department. They'll need Supervisor + Implant In-Charge approval, then must accept within 48h. Only age & sex are shared in the AI handoff brief — patient name and other demographics are never disclosed."}
           </Text>
 

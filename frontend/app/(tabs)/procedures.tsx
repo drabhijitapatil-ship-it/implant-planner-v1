@@ -132,6 +132,8 @@ export const isNeedsMyAction = (p: any, user: any): boolean => {
       s === "pending_stage2_prosthetic" ||
       s.startsWith("pending_") ||
       p.requires_incharge_approval === true ||
+      (p.transfer_request?.status === "pending_incharge" && p.implant_incharge_id === uid) ||
+      (p.transfer_request?.status === "pending_supervisor" && p.supervisor_id === uid) ||
       p.active_referral?.status === "pending_assignment"
     );
   }
@@ -263,7 +265,7 @@ function DefaultProceduresScreen() {
     patientName?: string;
   } | null>(null);
   // iter-385: case selected for Transfer Case via the three-dot menu.
-  const [transferCase, setTransferCase] = useState<{ id: string; privileged?: boolean } | null>(null);
+  const [transferCase, setTransferCase] = useState<{ id: string; privileged?: boolean; bySupervisor?: boolean } | null>(null);
   const [assignReferredCase, setAssignReferredCase] = useState<{ id: string; patientName: string } | null>(null);
   const [selectedProcedureForActions, setSelectedProcedureForActions] = useState<any | null>(null);
   const [safeDeleteCase, setSafeDeleteCase] = useState<{
@@ -526,6 +528,19 @@ function DefaultProceduresScreen() {
           icon: "archive-outline",
           color: THEME.colors.primary,
           onPress: () => handleArchive(pid),
+        });
+      }
+      // The case's own supervisor can start a transfer; the In-Charge approves
+      // it. A case here on referral is reassigned by the In-Charge instead.
+      if (item.supervisor_id === user?.id && item.student_id && transferEligible
+          && !isReferredToMyDept && item.active_referral?.status !== "active") {
+        const holdsBoth = item.implant_incharge_id === user?.id;
+        actions.push({
+          key: "transfer",
+          label: "Transfer Case",
+          icon: "swap-horizontal-outline",
+          color: THEME.colors.primaryDark,
+          onPress: () => setTransferCase({ id: pid, privileged: holdsBoth, bySupervisor: !holdsBoth }),
         });
       }
     } else if (role === "student") {
@@ -1279,6 +1294,7 @@ function DefaultProceduresScreen() {
         <TransferCaseModal
           procedureId={transferCase.id}
           privileged={transferCase.privileged}
+          bySupervisor={transferCase.bySupervisor}
           onClose={() => setTransferCase(null)}
           onSubmitted={() => { setTransferCase(null); loadProcedures(); }}
         />
