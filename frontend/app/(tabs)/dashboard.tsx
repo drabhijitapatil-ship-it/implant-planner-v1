@@ -9,6 +9,7 @@ import ScrollView from "@/components/KeyboardAwareScrollView";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Calendar } from "react-native-calendars";
 import { format } from "date-fns";
+import { followupWaitsFor } from "../../utils/followups";
 import api from "../../utils/api";
 import { useAuth } from "../../contexts/AuthContext";
 import { STATUS_COLORS, STATUS_LABELS } from "../../constants/checklist";
@@ -1082,6 +1083,23 @@ function SeeAllApprovals({ router, total }: { router: any; total: number }) {
   );
 }
 
+/** Follow-up visits this person must review. The server works out today's team
+ *  and looks at every case, not only the newest 100 in `procedures`. */
+function useFollowupApprovals(procedures: any[], userId?: string) {
+  const [items, setItems] = useState<any[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    api.get("/continuity/my-approvals")
+      .then((r) => { if (alive) setItems(r.data?.items || []); })
+      .catch(() => { if (alive) setItems(null); });
+    return () => { alive = false; };
+  }, [procedures, userId]);
+  return useMemo(
+    () => items || procedures.filter((p: any) => followupWaitsFor(p, userId)),
+    [items, procedures, userId],
+  );
+}
+
 function SupervisorDashboard({
   stats,
   procedures,
@@ -1095,15 +1113,7 @@ function SupervisorDashboard({
     () => procedures.filter((p: any) => needsMyApproval(p, userId)),
     [procedures, userId],
   );
-  // Only cases where this user is the named supervisor.
-  const pendingFollowups = useMemo(
-    () =>
-      procedures.filter((p: any) =>
-        !!userId && String(p.supervisor_id || "") === userId &&
-        (p.followups || []).some((f: any) => f.status === "pending_supervisor"),
-      ),
-    [procedures, userId],
-  );
+  const pendingFollowups = useFollowupApprovals(procedures, userId);
   // Pre-Implant Augmentation rounds awaiting this supervisor.
   const pendingAugmentations = useMemo(
     () =>
@@ -1223,7 +1233,7 @@ function SupervisorDashboard({
                 <TouchableOpacity accessibilityRole="button"
                   key={`fu-${proc.id}`}
                   style={s.approvalCard}
-                  onPress={() => router.push(`/procedures/${proc.id}`)}
+                  onPress={() => router.push(`/procedures/${proc.id}?anchor=followup` as any)}
                   data-testid={`sup-pending-followup-${proc.id}`}
                   testID={`sup-pending-followup-${proc.id}`}
                 >
@@ -1541,20 +1551,7 @@ function InChargeDashboard({
   // named yet, so older cases don't get stuck).
   const isMyInchargeCase = (p: any) =>
     !!myId && (!p.implant_incharge_id || String(p.implant_incharge_id) === myId);
-  const pendingFollowups = useMemo(
-    () =>
-      procedures.filter((p: any) =>
-        isMyInchargeCase(p) &&
-        (p.followups || []).some(
-          (f: any) =>
-            f.status === "pending_incharge" ||
-            (f.status === "pending_supervisor" &&
-              p.supervisor_id &&
-              p.supervisor_id === p.implant_incharge_id),
-        ),
-      ),
-    [procedures, myId],
-  );
+  const pendingFollowups = useFollowupApprovals(procedures, myId);
 
   // Pre-Implant Augmentation rounds awaiting this in-charge.
   const pendingAugmentations = useMemo(
@@ -1654,7 +1651,7 @@ function InChargeDashboard({
                 <TouchableOpacity accessibilityRole="button"
                   key={`fu-${proc.id}`}
                   style={s.approvalCard}
-                  onPress={() => router.push(`/procedures/${proc.id}`)}
+                  onPress={() => router.push(`/procedures/${proc.id}?anchor=followup` as any)}
                   data-testid={`ic-pending-followup-${proc.id}`}
                   testID={`ic-pending-followup-${proc.id}`}
                 >

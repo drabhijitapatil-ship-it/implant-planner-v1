@@ -274,3 +274,87 @@ def test_referred_case_returns_to_somebody_who_is_still_here(w):
     assert w.leave("inc", "sup", supervisor_to=w.u["sup2"]).status_code == 200
     p = w.get(cid)
     assert (p["original_student_id"], p["original_supervisor_id"], p["student_id"]) == (w.u["pg2"], w.u["sup2"], w.u["pg3"])
+
+
+# ── Found in the full role-by-role run, 25 Dec 2026 ──
+
+def _to_recipient(w, cid, by="pg", to="pg2"):
+    assert w.call(by, "POST", f"/procedures/{cid}/transfer/request", {"to_student_id": w.u[to], "reason": "Course ends soon"}).status_code == 200
+    if by == "pg":
+        assert w.call("sup", "POST", f"/procedures/{cid}/transfer/supervisor-approve").status_code == 200
+        assert w.call("inc", "POST", f"/procedures/{cid}/transfer/incharge-approve").status_code == 200
+
+
+def test_only_the_cases_team_can_change_it(w):
+    cid = w.case("phase2_approved")
+    _to_recipient(w, cid)
+    assert w.call("pg2", "POST", f"/procedures/{cid}/transfer/accept").status_code == 200
+    assert w.call("pg", "GET", f"/procedures/{cid}").status_code == 200              # may still read it
+    for who in ("pg", "pg3", "sup2"):
+        for path, body in (("archive", None), ("unarchive", None), ("survival-review", {"all_survived": True, "failures": []}),
+                           ("stage2/surgical", {"isq_value": ["70"]}), ("smart-planner", {})):
+            assert w.call(who, "POST", f"/procedures/{cid}/{path}", body).status_code == 403, (who, path)
+    p = w.get(cid)
+    assert p["status"] == "phase2_approved" and not p.get("archived") and p["created_by_id"] == w.u["pg2"] and p["original_created_by_id"] == w.u["pg"]
+    assert w.call("pg2", "POST", f"/procedures/{cid}/survival-review", {"all_survived": True, "failures": []}).status_code == 200
+    assert w.call("sup", "POST", f"/procedures/{cid}/archive").status_code == 200
+
+
+def test_unarchive_from_the_list_and_completed_cases_stay_in_maintenance(w):
+    cid = w.case()
+    assert w.call("pg", "POST", f"/procedures/{cid}/archive").status_code == 403
+    assert w.call("sup", "POST", f"/procedures/{cid}/archive").status_code == 200
+    ids = [x["id"] for x in w.call("sup", "GET", "/procedures/archived").json()]
+    assert cid in ids and w.call("sup", "POST", f"/procedures/{cid}/unarchive").status_code == 200
+
+
+def test_ignored_transfer_expires_and_double_accept_counts_once(w):
+    from concurrent.futures import ThreadPoolExecutor
+    cid = w.case("phase1_approved")
+    _to_recipient(w, cid)
+    w.db.procedures.update_one({"_id": w.oid(cid)}, {"$set": {"transfer_request.recipient_deadline": "2026-01-01T00:00:00+00:00"}})
+    _to_recipient(w, cid, to="pg3")
+    assert w.get(cid)["last_transfer_attempt"]["status"] == "timed_out"
+    w.call("pg3", "GET", "/auth/me")
+    with ThreadPoolExecutor(5) as ex:
+        codes = [r.status_code for r in ex.map(lambda _: w.call("pg3", "POST", f"/procedures/{cid}/transfer/accept"), range(5))]
+    assert codes.count(200) == 1 and len(w.get(cid)["transfer_history"]) == 1
+
+
+def test_in_charge_in_the_supervisors_place_can_approve_a_transfer(w):
+    cid = w.case("phase1_approved", supervisor_id=w.u["inc"], implant_incharge_id=w.u["admin"])
+    assert w.call("pg", "POST", f"/procedures/{cid}/transfer/request", {"to_student_id": w.u["pg2"], "reason": "Course ends soon"}).status_code == 200
+    assert w.call("admin", "POST", f"/procedures/{cid}/transfer/supervisor-approve").status_code == 403
+    assert w.call("inc", "POST", f"/procedures/{cid}/transfer/supervisor-approve").status_code == 200
+    assert w.call("admin", "POST", f"/procedures/{cid}/transfer/incharge-approve").status_code == 200
+
+
+def test_waiting_visits_go_to_todays_team(w):
+    cid = w.case(created_at=__import__("datetime").datetime(2020, 1, 1))
+    assert w.call("inc", "POST", f"/continuity/cases/{cid}/assign", {"clinician_id": w.u["sup2"], "pg_id": w.u["pg2"]}).status_code == 200
+    assert w.visit("pg2", cid, FAILED).status_code == 200
+
+    def waiting(who):
+        return [i["id"] for i in w.call(who, "GET", "/continuity/my-approvals").json()["items"]]
+    assert waiting("sup2") == [cid] and waiting("sup") == [] and waiting("inc") == [] and waiting("pg2") == []
+    assert w.approve("sup2", cid, 1).status_code == 200
+    assert waiting("sup2") == [] and waiting("inc") == [cid]
+    for path in ("clinical-evaluation", "augmentation-checklist", "consent-content"):
+        for who in ("sup2", "pg2"):
+            assert w.call(who, "GET", f"/procedures/{cid}/{path}").status_code == 200, (who, path)
+    assert w.call("pg2", "GET", f"/tutor/cases/{cid}").status_code == 200
+
+
+def test_people_who_left_take_no_seat(w):
+    body = {"email": f"{w.tag}.new@example.com".lower(), "name": f"{w.tag} new", "password": PW, "role": "implant_incharge", "department_id": w.D["D1"]}
+    w.db.departments.insert_one({"_id": w.oid(w.D["D1"]), "org_id": w.org, "name": w.tag})
+    try:
+        w.db.users.update_one({"_id": w.oid(w.u["sup2"])}, {"$set": {"role": "implant_incharge"}})   # two In-Charges: the department is full
+        assert w.call("admin", "POST", "/users", body).status_code == 400
+        assert w.leave("admin", "inc").status_code == 200
+        r = w.call("admin", "POST", "/users", body)
+        assert r.status_code == 200, r.text
+        w.u["new"] = r.json()["id"]
+        assert w.call("admin", "PUT", f"/organizations/users/{w.u['inc']}/enable").status_code == 400   # full again
+    finally:
+        w.db.departments.delete_one({"_id": w.oid(w.D["D1"])})

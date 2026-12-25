@@ -81,6 +81,15 @@ def on_followup_team(proc: dict, uid: Any) -> bool:
     return bool(uid) and str(uid) in {str(m[k]) for k in ("clinician_id", "incharge_id", "pg_id") if m.get(k)}
 
 
+def may_change_case(proc: dict, uid: Any) -> bool:
+    """On the case's team today. PGs who handed it over, assistants (read-only)
+    and colleagues who are not on the case may not change it. In-Charges and
+    College Admins are checked by department elsewhere."""
+    named = ("student_id", "supervisor_id", "implant_incharge_id", "created_by_id", "assigned_incharge_id",
+             "original_student_id", "original_supervisor_id")
+    return bool(uid) and (str(uid) in {str(proc[k]) for k in named if proc.get(k)} or on_followup_team(proc, uid))
+
+
 def complication_flags(fu: dict) -> List[str]:
     """Findings that need the In-Charge as well as the supervisor. Bleeding on
     probing on its own stays routine; the supervisor can still send it up."""
@@ -125,6 +134,16 @@ def initial_status(submitter_id: str, submitter_role: str, clinician_id: Optiona
     return "pending_supervisor" if clinician_id else "pending_incharge"
 
 
+def transfer_expired(tr: Optional[dict], now: Optional[datetime] = None) -> bool:
+    """The chosen PG did not answer in time."""
+    if not tr or tr.get("status") != "pending_recipient":
+        return False
+    try:
+        return (now or datetime.now(timezone.utc)) > datetime.fromisoformat(str(tr.get("recipient_deadline")))
+    except (TypeError, ValueError):
+        return False
+
+
 def recall_info(proc: dict, today: Optional[date] = None) -> dict:
     today = today or datetime.now(timezone.utc).date()
     months = (proc.get("maintenance") or {}).get("recall_months") or DEFAULT_RECALL_MONTHS
@@ -148,6 +167,16 @@ def age_band(age: Any) -> str:
     except (TypeError, ValueError):
         return ""
     return "Under 18" if n < 18 else "18-29" if n < 30 else "80+" if n >= 80 else f"{n // 10 * 10}-{n // 10 * 10 + 9}"
+
+
+def creator_handover(p: dict, new_id: str, new_name: str) -> dict:
+    """The "creator" may submit phases. When a PG who created the case hands it
+    on, that right goes with it; who really created it is kept."""
+    if not p.get("created_by_id") or p.get("created_by_id") != p.get("student_id"):
+        return {}
+    return {"created_by_id": new_id, "created_by_name": new_name,
+            "original_created_by_id": p.get("original_created_by_id") or p["created_by_id"],
+            "original_created_by_name": p.get("original_created_by_name") or p.get("created_by_name")}
 
 
 def csv_safe(v: Any) -> str:
@@ -340,10 +369,13 @@ class ContinuityService:
         def row(p):
             return {"id": str(p["_id"]), "patient_name": p.get("patient_name"), "registration_number": p.get("registration_number"),
                     "procedure_type": p.get("implant_procedure_type"), "status": p.get("status"), "supervisor_name": p.get("supervisor_name")}
+        # Which place on the completed cases needs somebody new.
+        as_clinician = sum(((p.get("maintenance") or {}).get("clinician_id") or p.get("supervisor_id") or p.get("created_by_id")) == uid for p in parts["completed"])
+        as_incharge = sum(((p.get("maintenance") or {}).get("incharge_id") or p.get("implant_incharge_id")) == uid for p in parts["completed"])
         studies = await self.db.research_studies.count_documents({"status": {"$nin": ["locked", "closed", "archived"]}, "$or": [
             {"pi_user_id": uid}, {"guide_user_id": uid}, {"members.user_id": uid}]})
         return {"user": {"id": uid, "name": target.get("name"), "role": norm_role(target.get("role")), "already_left": bool(target.get("left_at"))},
-                "completed": len(parts["completed"]), "completed_receivers": [{"name": k, "count": v} for k, v in sorted(receivers.items(), key=lambda x: -x[1])],
+                "completed": len(parts["completed"]), "completed_as_clinician": as_clinician, "completed_as_incharge": as_incharge, "completed_receivers": [{"name": k, "count": v} for k, v in sorted(receivers.items(), key=lambda x: -x[1])],
                 "ongoing_student": [row(p) for p in parts["ongoing_student"]], "ongoing_supervisor": len(parts["ongoing_supervisor"]),
                 "ongoing_incharge": len(parts["ongoing_incharge"]), "active_studies": studies,
                 "candidates": await self._candidates(target.get("org_id"), [d for d in depts if d], uid), "reasons": REASONS}
@@ -366,6 +398,7 @@ class ContinuityService:
                 "transfer_count": int(p.get("transfer_count") or 0) + 1}
         if p.get("assistant_id") == new["id"]:
             sets.update(assistant_id="", assistant_name="", assistant_notified_at=None)
+        sets.update(creator_handover(p, new["id"], new["name"]))
         return {"$set": sets, "$push": {
             "transfer_history": {"id": str(ObjectId()), "from_student_id": old["id"], "from_student_name": old["name"], "to_student_id": new["id"],
                                  "to_student_name": new["name"], "reason": reason, "completed_at": now, "at_phase": at, "next_phase": min(at + 1, 4),
@@ -507,13 +540,23 @@ class ContinuityService:
                         or (key == "ongoing_incharge" and not (t["incharge"] or inc)):
                     raise HTTPException(status_code=400, detail="There is no In-Charge or College Admin to receive these cases. Add one first.")
 
+        # One handover at a time for the same person (10 minutes covers a crash).
+        started = datetime.utcnow()
+        lock = await self.db.users.update_one({"_id": target["_id"], "$or": [{"leaving_since": None}, {"leaving_since": {"$lt": started - timedelta(minutes=10)}}]},
+                                              {"$set": {"leaving_since": started}})
+        if not lock.modified_count:
+            raise HTTPException(status_code=409, detail="This person is already being marked as left. Please wait a moment.")
         reason = REASONS.get(body.reason, REASONS["other"])
-        counts = await self._hand_over(target, actor, reason, (body.note or "").strip(), sup, inc, cpg, pg_map)
+        try:
+            counts = await self._hand_over(target, actor, reason, (body.note or "").strip(), sup, inc, cpg, pg_map)
+        except Exception:
+            await self.db.users.update_one({"_id": target["_id"]}, {"$unset": {"leaving_since": ""}})
+            raise
         now = datetime.utcnow()
         await self.db.users.update_one({"_id": target["_id"]}, {
             "$set": {"disabled": True, "disabled_at": now, "left_at": now, "left_on": body.left_on or now.strftime("%Y-%m-%d"),
                      "left_reason": body.reason if body.reason in REASONS else "other", "left_by_id": str(actor["_id"]), "left_by_name": actor.get("name")},
-            "$unset": {"push_token": "", "push_tokens": ""}})
+            "$unset": {"push_token": "", "push_tokens": "", "leaving_since": ""}})
         await self.db.refresh_tokens.delete_many({"user_id": uid})
         await self.log_access(action="user_marked_left", resource_type="user", resource_id=uid, user=actor, request=request,
                               extra={"reason": reason, **counts})
@@ -523,6 +566,45 @@ class ContinuityService:
         """App stores require that people can delete their own account, so this
         never blocks: the In-Charge stands in and the cases are flagged."""
         return await self._hand_over(target, actor, "Account deleted", "")
+
+    async def expire_transfer(self, proc: dict) -> bool:
+        tr = {**proc["transfer_request"], "status": "timed_out", "timed_out_at": datetime.now(timezone.utc).isoformat()}
+        res = await self.db.procedures.update_one({"_id": proc["_id"], "transfer_request.id": tr.get("id"), "transfer_request.status": "pending_recipient"},
+                                                  {"$set": {"last_transfer_attempt": tr}, "$unset": {"transfer_request": ""}})
+        if not res.modified_count:
+            return False
+        for uid in {tr.get("from_student_id"), tr.get("initiated_by_id"), tr.get("to_student_id")} - {None, ""}:
+            await self.db.notifications.insert_one({
+                "user_id": uid, "procedure_id": str(proc["_id"]), "type": "transfer_declined", "read": False, "created_at": datetime.utcnow(),
+                "message": f"The transfer to {tr.get('to_student_name') or 'the chosen PG'} expired without an answer. {tr.get('from_student_name') or 'The current PG'} keeps the case."})
+        return True
+
+    async def expire_transfers(self) -> int:
+        n = 0
+        async for p in self.db.procedures.find({"transfer_request.status": "pending_recipient"}, {"transfer_request": 1}):
+            if transfer_expired(p["transfer_request"]):
+                n += await self.expire_transfer(p)
+        return n
+
+    async def my_approvals(self, user: dict) -> List[dict]:
+        """Follow-up visits waiting for this person, by today's team. Not limited
+        to recent cases: follow-ups belong to old ones."""
+        role, uid = user.get("role"), str(user["_id"])
+        if role not in ("supervisor", *LEAD_ROLES):
+            return []
+        scope = await self.scope_match(user) if role in LEAD_ROLES else {"$or": [{"maintenance.clinician_id": uid}, {"supervisor_id": uid}, {"created_by_id": uid}]}
+        procs = await self.db.procedures.find({"$and": [
+            {"archived": {"$ne": True}, "status": "completed", "followups.status": {"$in": ["pending_supervisor", "pending_incharge"]}}, *([scope] if scope else [])]},
+            self._LIST_FIELDS).to_list(5000)
+        out = []
+        for p, t in zip(procs, await self.resolve_teams(procs)):
+            fu = (p.get("followups") or [{}])[-1]
+            place = {"pending_supervisor": "clinician", "pending_incharge": "incharge"}.get(fu.get("status"))
+            clin, inc = ((t[k] or {}).get("id") for k in ("clinician", "incharge"))
+            if place and uid == (clin if place == "clinician" or clin == inc else inc):
+                out.append({"id": str(p["_id"]), "patient_name": p.get("patient_name"), "implant_procedure_type": p.get("implant_procedure_type"),
+                            "followups": [{"label": fu.get("label"), "status": fu.get("status"), "date": fu.get("date")}]})
+        return sorted(out, key=lambda x: str(x["followups"][0]["date"] or ""))
 
     async def holds_cases(self, uid: str) -> int:
         return await self.db.procedures.count_documents({"$or": [{f: uid} for f in PEOPLE_FIELDS] + [{"previous_students": uid}]})
@@ -788,6 +870,10 @@ def build_router(svc: ContinuityService, get_current_user) -> APIRouter:
         skip, limit = max(0, skip), min(100, max(1, limit))
         return {"counts": counts, "total": len(rows), "items": rows[skip:skip + limit]}
 
+    @r.get("/my-approvals")
+    async def my_approvals(current_user: dict = Depends(get_current_user)):
+        return {"items": await svc.my_approvals(current_user)}
+
     @r.get("/logbook/{user_id}")
     async def logbook(user_id: str, request: Request, current_user: dict = Depends(get_current_user)):
         target, rows = await svc.logbook(user_id, current_user)
@@ -805,16 +891,20 @@ def build_router(svc: ContinuityService, get_current_user) -> APIRouter:
     return r
 
 
-async def background_loop(svc: ContinuityService, interval_seconds: int = 12 * 3600):
+async def background_loop(svc: ContinuityService, interval_seconds: int = 1800):
     try:
         n = await svc.backfill_ownership()
         if n:
             logging.info("[continuity] college/department stored on %s older cases", n)
     except Exception as exc:
         logging.warning("[continuity] ownership backfill failed: %s", exc)
+    turn = 0
     while True:
         try:
-            await svc.run_digest()
+            await svc.expire_transfers()
+            if turn % 24 == 0:  # twice a day; each person still hears once a week
+                await svc.run_digest()
         except Exception as exc:
-            logging.warning("[continuity] maintenance summary failed: %s", exc)
+            logging.warning("[continuity] background work failed: %s", exc)
+        turn += 1
         await asyncio.sleep(interval_seconds)

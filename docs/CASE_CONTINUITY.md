@@ -12,8 +12,13 @@ A case belongs to its college and department. People are only assigned to it.
 - Complications: implant not surviving, any implant mobility, soft tissue inflammation, ulceration, swelling, pain, mobile or fractured prosthesis, mobile abutment, no attachment retention. Bleeding on probing alone is routine.
 - Recall: 6 months by default, changeable per patient. "Due" from 30 days before to 30 days after the date, then "overdue".
 
+- **Who may change a case** (`_assert_case_change` in `server.py`): for every `/procedures/{id}/...` call that writes, a PG or supervisor must be on the case's team today. People who handed it over, assistants and colleagues who are not on the case get 403. In-Charges, College Admins and nurses keep their existing rules.
+- **Transfer Case**: an offer not answered in 48 hours expires by itself (checked every 30 minutes and on a new request), and whoever started it can cancel it until then. Approval goes by who is named on the case, so an In-Charge can hold the Supervisor's place. When a PG who created the case hands it on, the creator's rights move too (`original_created_by_*` keeps who created it).
+- PGs cannot archive a completed case, because archived cases leave the Maintenance list.
+- People marked as left take no user, role or In-Charge seat. Restoring access checks the seats again.
+
 ## API (`/api/continuity`)
-`GET users/{id}/leaving` · `POST users/{id}/mark-left` · `GET cases/{id}` · `POST cases/{id}/assign` · `GET maintenance?status&q&skip&limit` · `GET logbook/{id|me}` (de-identified CSV)
+`GET users/{id}/leaving` · `POST users/{id}/mark-left` · `GET cases/{id}` · `POST cases/{id}/assign` · `GET maintenance?status&q&skip&limit` · `GET my-approvals` (follow-ups waiting for the caller) · `GET logbook/{id|me}` (de-identified CSV)
 
 ## Deployment
 - No new packages or settings. Deploy the backend before the app; a new app on an older server falls back to the old follow-up rules.

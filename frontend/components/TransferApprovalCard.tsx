@@ -39,11 +39,14 @@ export default function TransferApprovalCard({ procedure, onChanged }: Props) {
     const toId = String(tr.to_student_id || '');
     // Same person holds both faculty roles on this case → single combined approval.
     const samePersonBoth = !!supId && supId === incId;
-    if (samePersonBoth && uid === supId && (role === 'supervisor' || role === 'implant_incharge') && NEEDS_INCHARGE.has(tr.status)) return 'combined';
-    if (role === 'supervisor' && supId === uid && tr.status === 'pending_supervisor') return 'supervisor';
-    if (role === 'implant_incharge' && incId === uid && tr.status === 'pending_incharge') return 'incharge';
+    // By who is named on the case: an In-Charge can hold the Supervisor's place.
+    if (samePersonBoth && uid === supId && NEEDS_INCHARGE.has(tr.status)) return 'combined';
+    if (supId === uid && tr.status === 'pending_supervisor') return 'supervisor';
+    if (incId === uid && tr.status === 'pending_incharge') return 'incharge';
     if (role === 'student' && uid === toId && tr.status === 'pending_recipient') return 'recipient';
     if (role === 'student' && uid === fromId && NEEDS_INCHARGE.has(tr.status)) return 'initiator';
+    // Whoever started it can call it off until the new PG accepts.
+    if (uid === String(tr.initiated_by_id || '') && tr.status === 'pending_recipient') return 'initiator';
     // iter-382: faculty / admin always see the transfer as read-only when it
     // is not their turn — the card never silently disappears for them.
     if (role === 'supervisor' || role === 'implant_incharge' || role === 'administrator') return 'observer';
@@ -285,7 +288,8 @@ const s = StyleSheet.create({
     flex: 1, height: 44, borderRadius: 10, alignItems: 'center',
     justifyContent: 'center', flexDirection: 'row', gap: 6,
   },
-  btnFull: { flex: 0, marginTop: 14 },
+  // Not flex: 0, which gives the button no height in a browser.
+  btnFull: { flexGrow: 0, flexShrink: 0, flexBasis: 44, marginTop: 14 },
   btnPrimary: { backgroundColor: THEME.colors.success },
   btnPrimaryTxt: { color: THEME.colors.textInverse, fontWeight: '800', fontSize: 14 },
   btnDanger: { backgroundColor: THEME.colors.danger },

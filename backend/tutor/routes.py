@@ -15,6 +15,7 @@ from bson import ObjectId
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from case_continuity import on_followup_team
 from . import adapter, checks, engine, library, pubmed
 from .service import (ADMIN_ROLES, FACULTY_ROLES, KB_TYPES, MIN_OVERRIDE, TUTOR_ROLES, TutorService, now, org_of, uid_of)
 
@@ -132,10 +133,15 @@ def build_router(db, get_current_user, svc: TutorService, org_access: Callable, 
     def is_faculty_for(user: Dict[str, Any], proc: Dict[str, Any]) -> bool:
         if is_admin(user):
             return True
-        return user.get("role") == "supervisor" and uid_of(user) in (proc.get("supervisor_id"), proc.get("original_supervisor_id"))
+        return user.get("role") == "supervisor" and (uid_of(user) in (proc.get("supervisor_id"), proc.get("original_supervisor_id"))
+                                                     or on_followup_team(proc, uid_of(user)))
 
-    def is_owner(user: Dict[str, Any], proc: Dict[str, Any]) -> bool:
-        return user.get("role") == "student" and uid_of(user) in (proc.get("student_id"), proc.get("original_student_id"))
+    def is_owner(user: Dict[str, Any], proc: Dict[str, Any], phase: Optional[int] = None) -> bool:
+        """The PG learning on this case. A PG who took over the follow-up
+        visits works on Phase 5 only and reads the earlier phases."""
+        if user.get("role") != "student":
+            return False
+        return uid_of(user) in (proc.get("student_id"), proc.get("original_student_id")) or (phase in (None, 5) and on_followup_team(proc, uid_of(user)))
 
     async def load(case_id: str, user: Dict[str, Any]) -> Dict[str, Any]:
         require_role(user)
@@ -227,9 +233,9 @@ def build_router(db, get_current_user, svc: TutorService, org_access: Callable, 
         uid = uid_of(user)
         q: Dict[str, Any] = {"is_deleted": {"$ne": True}, "implant_plans.0": {"$exists": True}}
         if user.get("role") == "student":
-            q["student_id"] = uid
+            q["$or"] = [{"student_id": uid}, {"maintenance.pg_id": uid}]
         elif user.get("role") == "supervisor":
-            q["supervisor_id"] = uid
+            q["$or"] = [{"supervisor_id": uid}, {"maintenance.clinician_id": uid}]
         else:
             q.update(await org_scope_match(user))
         procs = await db.procedures.find(q, {"implant_plans": 1, "implant_procedure_type": 1, "status": 1, "student_id": 1, "student_name": 1,
@@ -320,14 +326,14 @@ def build_router(db, get_current_user, svc: TutorService, org_access: Callable, 
                 "schema": adapter.decision_schema(n), "defaults": defaults, "sites": [x["fdi"] for x in ctx["sites"]],
                 "rulebook_version": ctx["rulebook"]["version"], "setting": _clean(st),
                 "session": gate_session(s, user, proc, st), "min_rationale": 120,
-                "can": {"commit": is_owner(user, proc) and (not s or s.get("state") != "signed"),
-                        "ask": is_owner(user, proc) and st["on"], "review": fac, "add_data": is_owner(user, proc) or fac}}
+                "can": {"commit": is_owner(user, proc, n) and (not s or s.get("state") != "signed"),
+                        "ask": is_owner(user, proc, n) and st["on"], "review": fac, "add_data": is_owner(user, proc, n) or fac}}
 
     @r.post("/cases/{case_id}/phases/{n}/commit")
     async def commit(case_id: str, n: int, body: CommitIn, user: dict = Depends(get_current_user)):
         check_phase(n)
         proc = await load(case_id, user)
-        if not is_owner(user, proc):
+        if not is_owner(user, proc, n):
             raise HTTPException(status_code=403, detail="Only the student who owns the case commits decisions.")
         need_available(proc, n)
         try:
@@ -343,7 +349,7 @@ def build_router(db, get_current_user, svc: TutorService, org_access: Callable, 
     async def ask(case_id: str, n: int, user: dict = Depends(get_current_user)):
         check_phase(n)
         proc = await load(case_id, user)
-        if not is_owner(user, proc):
+        if not is_owner(user, proc, n):
             raise HTTPException(status_code=403, detail="Only the student who owns the case can ask the tutor.")
         st = await svc.setting(case_id)
         if not st["on"]:
@@ -402,6 +408,8 @@ def build_router(db, get_current_user, svc: TutorService, org_access: Callable, 
     async def add_item(case_id: str, n: int, body: AdditionalIn, user: dict = Depends(get_current_user)):
         check_phase(n)
         proc = await load(case_id, user)
+        if not (is_faculty_for(user, proc) or is_owner(user, proc, n)):
+            raise HTTPException(status_code=403, detail="You follow this patient up in Phase 5; the earlier phases are read-only.")
         if body.key and body.key not in library.KNOWN_KEYS:
             raise HTTPException(status_code=400, detail="Unknown key. Leave it empty or choose one of the known keys.")
         sites = [str(x.get("position")) for x in proc.get("implant_plans") or []]

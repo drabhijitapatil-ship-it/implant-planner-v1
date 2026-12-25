@@ -29,6 +29,7 @@ import ShareToForumModal from "../../components/ShareToForumModal";
 import RescheduleModal from "../../components/RescheduleModal";
 import CancelCaseModal from "../../components/CancelCaseModal";
 import TransferCaseModal from "../../components/TransferCaseModal";
+import { followupWaitsFor } from "../../utils/followups";
 import ReferredCaseAssignModal from "../../components/ReferredCaseAssignModal";
 import SafeDeleteModal from "../../components/SafeDeleteModal";
 import CaseRiskPills from '../../components/CaseRiskPills';
@@ -95,6 +96,7 @@ export const isNeedsMyAction = (p: any, user: any): boolean => {
   const role = user.role;
   const uid = user.id || user._id;
   const s = p.status || "";
+  if (role !== "nurse" && followupWaitsFor(p, uid)) return true;
 
   if (role === "supervisor") {
     // Only cases this supervisor is named on (they're the ones they can approve).
@@ -450,7 +452,8 @@ function DefaultProceduresScreen() {
       // Supervisor/In-Charge approval (they already have that authority).
       // Assign is for a case with no student yet; once assigned, further
       // moves go through Transfer Case (approval flow) instead.
-      if (user?.department_id && transferEligible && item.student_id) {
+      // A College Admin may have this role and no department of their own.
+      if ((user?.department_id || user?.is_admin) && transferEligible && item.student_id) {
         actions.push({
           key: "transfer",
           label: "Transfer Case",
@@ -526,7 +529,8 @@ function DefaultProceduresScreen() {
         });
       }
     } else if (role === "student") {
-      if (!isReferredToMyDept) {
+      // Completed cases stay in Maintenance for recalls; faculty can archive them.
+      if (!isReferredToMyDept && !isCompleted) {
         actions.push({
           key: "archive",
           label: "Archive",

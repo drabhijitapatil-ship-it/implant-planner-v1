@@ -631,7 +631,37 @@ async def get_current_user(request: Request, credentials: HTTPAuthorizationCrede
     user = await _authenticate(credentials)
     for value in request.path_params.values():
         await _assert_case_id_access(value, user)
+    await _assert_case_change(request, user)
     return user
+
+
+# POST calls on a case that only produce a document from it.
+_CASE_DOCUMENT_CALLS = ("/case-report", "/preop-briefing")
+# Offered to somebody who is not on the case yet; the endpoint checks who.
+_CASE_JOIN_CALLS = ("/transfer/accept", "/transfer/decline")
+
+
+async def _assert_case_change(request: Request, user: dict) -> None:
+    """Only the case's own team changes a case. Applies to every
+    /procedures/{procedure_id}/... call that writes, on top of the endpoint's
+    own rules, so somebody who handed a case over (or was never on it) cannot
+    archive it, replace files or submit a phase. In-Charges, College Admins and
+    nurses are not PGs or supervisors and keep their existing rules."""
+    pid = request.path_params.get("procedure_id")
+    if (request.method in ("GET", "HEAD", "OPTIONS") or not pid or user.get("role") not in ("student", "supervisor")
+            or not request.url.path.startswith("/api/procedures/") or not ObjectId.is_valid(str(pid))
+            or request.url.path.endswith(_CASE_JOIN_CALLS)):
+        return
+    proc = await db.procedures.find_one({"_id": ObjectId(str(pid))}, {
+        **_CASE_ACCESS_FIELDS, "maintenance": 1, "original_student_id": 1, "original_supervisor_id": 1, "assigned_incharge_id": 1})
+    uid = user["_id"]
+    if not proc or _cc.may_change_case(proc, uid):
+        return
+    if request.url.path.endswith(_CASE_DOCUMENT_CALLS):
+        if uid == proc.get("assistant_id") or uid in (proc.get("previous_students") or []) or await db.forum_threads.find_one(
+                {"procedure_id": str(pid), "status": {"$in": ["open", "closed"]}, "anonymous": {"$ne": True}}, {"_id": 1}):
+            return
+    raise HTTPException(status_code=403, detail="Only the team looking after this case can do this.")
 
 
 async def _authenticate(credentials: HTTPAuthorizationCredentials) -> dict:
@@ -2913,7 +2943,7 @@ async def create_user(user: UserCreate, current_user: dict = Depends(get_current
         # Unlike department (department-scoped), the org founder DOES count as
         # an incharge/chief_dentist here — they're self-appointed into that
         # role from day one, department or not, and genuinely occupy the seat.
-        cap_query = {"org_id": org_id, "role": user.role}
+        cap_query = {"org_id": org_id, "role": user.role, "disabled": {"$ne": True}}
         if user.role == "implant_incharge":
             cap_query["department_id"] = department_id
         incharge_cap = caps["max_implant_incharges"] if caps["max_implant_incharges"] is not None else 2
@@ -2923,7 +2953,7 @@ async def create_user(user: UserCreate, current_user: dict = Depends(get_current
 
     await _assert_role_cap(org_id, user.role)
     if caps.get("max_users"):
-        total_users = await db.users.count_documents({"org_id": org_id})
+        total_users = await db.users.count_documents({"org_id": org_id, "disabled": {"$ne": True}})
         if total_users >= caps["max_users"]:
             raise HTTPException(status_code=400, detail=f"This organization has reached its limit of {caps['max_users']} users. Please contact your Implanr account manager.")
 
@@ -3022,6 +3052,7 @@ async def _assert_dept_incharge_cap(org_id: str, department_id: str, role: str, 
     count = await db.users.count_documents({
         "org_id": org_id,
         "role": "implant_incharge",
+        "disabled": {"$ne": True},
         "_id": {"$ne": ObjectId(exclude_user_id)},
         "$or": [{"department_ids": department_id}, {"department_id": department_id}],
     })
@@ -6148,14 +6179,15 @@ async def get_my_org_subscription(current_user: dict = Depends(get_current_user)
 
     org_type = org.get("org_type", "college")
     incharge_role = "chief_dentist" if org_type == "clinic" else "implant_incharge"
-    total_users = await db.users.count_documents({"org_id": org_id})
+    in_use = {"org_id": org_id, "disabled": {"$ne": True}}  # people who have left take no seat
+    total_users = await db.users.count_documents(in_use)
     # The org founder DOES count as an incharge/chief_dentist — self-appointed
     # into that role from day one. "department" is a real count of created
     # departments (db.departments), not a role/headcount — max_users already
     # covers total headcount, so this isn't a duplicate of that.
-    incharge_count = await db.users.count_documents({"org_id": org_id, "role": incharge_role})
+    incharge_count = await db.users.count_documents({**in_use, "role": incharge_role})
     student_count = (
-        await db.users.count_documents({"org_id": org_id, "role": "student"}) if org_type == "college" else 0
+        await db.users.count_documents({**in_use, "role": "student"}) if org_type == "college" else 0
     )
     department_count = await db.departments.count_documents({"org_id": org_id})
 
@@ -7115,7 +7147,7 @@ async def send_invite(payload: InviteCreate, current_user: dict = Depends(get_cu
     # Per-org caps — see create_user for the same rule + rationale.
     caps = await _get_org_caps(org_id)
     if payload.role in MAX_2_ROLES:
-        cap_query = {"org_id": org_id, "role": payload.role}
+        cap_query = {"org_id": org_id, "role": payload.role, "disabled": {"$ne": True}}
         if payload.role == "implant_incharge":
             cap_query["department_id"] = department_id
         incharge_cap = caps["max_implant_incharges"] if caps["max_implant_incharges"] is not None else 2
@@ -7125,7 +7157,7 @@ async def send_invite(payload: InviteCreate, current_user: dict = Depends(get_cu
 
     await _assert_role_cap(org_id, payload.role)
     if caps.get("max_users"):
-        total_users = await db.users.count_documents({"org_id": org_id})
+        total_users = await db.users.count_documents({"org_id": org_id, "disabled": {"$ne": True}})
         if total_users >= caps["max_users"]:
             raise HTTPException(400, f"This organization has reached its limit of {caps['max_users']} users. Please contact your Implanr account manager.")
 
@@ -7424,6 +7456,11 @@ async def enable_user(user_id: str, current_user: dict = Depends(get_current_use
     _assert_can_manage_target(target, current_user)
     if target.get("disabled"):
         await _assert_role_cap(org_id, target.get("role"), user_id)
+        if target.get("role") == "implant_incharge" and target.get("department_id"):
+            await _assert_dept_incharge_cap(org_id, target["department_id"], "implant_incharge", user_id)
+        max_users = (await _get_org_caps(org_id)).get("max_users")
+        if max_users and await db.users.count_documents({"org_id": org_id, "disabled": {"$ne": True}}) >= max_users:
+            raise HTTPException(400, f"This organization has reached its limit of {max_users} users. Please contact your Implanr account manager.")
     # Cases handed over when they left stay where they are.
     await db.users.update_one({"_id": obj_id}, {"$set": {"disabled": False}, "$unset": {
         "disabled_at": "", "left_at": "", "left_on": "", "left_reason": "", "left_by_id": "", "left_by_name": ""}})
@@ -9968,7 +10005,8 @@ async def get_archived_procedures(current_user: dict = Depends(get_current_user)
     else:
         query.update(await _org_scope_match(current_user))
     procedures = []
-    async for proc in db.procedures.find(query, {"_id": 0}).sort("archived_at", -1):
+    async for proc in db.procedures.find(query).sort("archived_at", -1):
+        proc["id"] = str(proc.pop("_id"))  # the app needs it to bring the case back
         procedures.append(proc)
     return procedures
 
@@ -11537,7 +11575,7 @@ async def _is_case_stakeholder(proc: dict, user: dict) -> bool:
         proc.get("created_by_id"),
         proc.get("original_student_id"),
         proc.get("original_supervisor_id"),
-    ):
+    ) or _cc.on_followup_team(proc, uid):
         return True
     case_id = str(proc.get("_id") or proc.get("id") or "")
     if case_id:
@@ -11902,6 +11940,9 @@ async def archive_procedure(procedure_id: str, current_user: dict = Depends(get_
     await _assert_procedure_org_access(proc, current_user)
     if current_user["role"] == "nurse":
         raise HTTPException(status_code=403, detail="Nurses cannot archive procedures")
+    if proc.get("status") == "completed" and current_user["role"] == "student":
+        # An archived case leaves the Maintenance list, so its recalls would stop.
+        raise HTTPException(status_code=403, detail="Completed cases stay in Maintenance for recalls. Ask your supervisor to archive it.")
     # Referred department members cannot archive referred cases
     if proc.get("department_id") and current_user.get("department_id") and proc.get("department_id") != current_user.get("department_id"):
         raise HTTPException(status_code=403, detail="Members of a referred department cannot archive cases originating from another department.")
@@ -12534,6 +12575,7 @@ async def generate_consent_template(
         procedure.get("supervisor_id") == uid or
         procedure.get("implant_incharge_id") == uid or
         role in ("nurse", "implant_incharge", "administrator", "supervisor")
+        or _cc.on_followup_team(procedure, uid)
     )
     if not is_stakeholder:
         raise HTTPException(status_code=403, detail="Not allowed to view this consent form")
@@ -12608,6 +12650,7 @@ async def get_consent_content(procedure_id: str, current_user: dict = Depends(ge
         procedure.get("supervisor_id") == uid or
         procedure.get("implant_incharge_id") == uid or
         role in ("nurse", "implant_incharge", "administrator", "supervisor")
+        or _cc.on_followup_team(procedure, uid)
     )
     if not is_stakeholder:
         raise HTTPException(status_code=403, detail="Not allowed to view this consent form")
@@ -29918,6 +29961,8 @@ async def submit_survival_review(
     if not proc:
         raise HTTPException(status_code=404, detail="Procedure not found")
 
+    if current_user["role"] == "nurse":
+        raise HTTPException(status_code=403, detail="Nurses have read-only access")
     now = datetime.now(timezone.utc)
     implants = _extract_procedure_implants(proc)
     # iter-346: incremental / multi-round survival reviews. Load the
@@ -33438,8 +33483,9 @@ async def _generate_transfer_handoff_summary(proc: dict) -> str:
         )
         return str(response).strip()
     except Exception as exc:  # pragma: no cover - fallback
+        logging.warning("transfer handoff brief: AI unavailable: %s", exc)
         return (
-            f"Handoff brief unavailable (AI service error: {exc}). "
+            "An AI summary could not be written for this handover. "
             f"Case currently at Phase {payload['current_phase']}. "
             f"Age {payload['age']} / {payload['sex']}. "
             f"Implants planned: {len(payload['implant_plans'])}. Review case detail for full history."
@@ -33597,6 +33643,9 @@ async def transfer_case_request(
         )
 
     existing = proc.get("transfer_request")
+    if existing and _cc.transfer_expired(existing):
+        await _continuity.expire_transfer(proc)
+        existing = None
     if existing and str(existing.get("status", "")).startswith("pending_"):
         raise HTTPException(status_code=409, detail="A transfer is already in progress on this case.")
 
@@ -33677,7 +33726,7 @@ async def _advance_transfer(procedure_id: str, proc: dict, current_user: dict,
 
     same_person_both = proc.get("supervisor_id") and proc.get("supervisor_id") == proc.get("implant_incharge_id")
     if same_person_both:
-        if uid != proc.get("supervisor_id") or role not in ("supervisor", "implant_incharge"):
+        if uid != proc.get("supervisor_id"):
             raise HTTPException(status_code=403, detail="Only the assigned Supervisor / Implant In-Charge can approve this transfer.")
         if tr.get("status") not in ("pending_supervisor", "pending_incharge"):
             raise HTTPException(status_code=400, detail=f"Transfer is not awaiting faculty approval (current: {tr.get('status')}).")
@@ -33697,8 +33746,8 @@ async def _advance_transfer(procedure_id: str, proc: dict, current_user: dict,
         )
         return {"message": "supervisor & implant_incharge approved", "transfer_request": tr}
 
-    if role != expected_role:
-        raise HTTPException(status_code=403, detail=f"Only the assigned {expected_role} can approve this step.")
+    # By who is named on the case, not by role: an In-Charge can hold the
+    # Supervisor's place, and a College Admin can stand in for the In-Charge.
     if expected_role == "supervisor" and proc.get("supervisor_id") != uid:
         raise HTTPException(status_code=403, detail="You are not the supervisor for this case.")
     if expected_role == "implant_incharge" and proc.get("implant_incharge_id") != uid:
@@ -33772,12 +33821,12 @@ async def transfer_decline(procedure_id: str, body: TransferDeclineRequest, requ
     allowed = False
     new_status = None
     same_person_both = proc.get("supervisor_id") and proc.get("supervisor_id") == proc.get("implant_incharge_id")
-    if same_person_both and uid == proc.get("supervisor_id") and role in ("supervisor", "implant_incharge") \
+    if same_person_both and uid == proc.get("supervisor_id") \
             and stage in ("pending_supervisor", "pending_incharge"):
         allowed, new_status = True, "rejected_supervisor_incharge"
-    elif role == "supervisor" and proc.get("supervisor_id") == uid and stage == "pending_supervisor":
+    elif proc.get("supervisor_id") == uid and stage == "pending_supervisor":
         allowed, new_status = True, "rejected_supervisor"
-    elif role == "implant_incharge" and proc.get("implant_incharge_id") == uid and stage in ("pending_supervisor", "pending_incharge"):
+    elif proc.get("implant_incharge_id") == uid and stage in ("pending_supervisor", "pending_incharge"):
         allowed, new_status = True, "rejected_incharge"
     elif role == "student" and uid == tr.get("to_student_id") and stage == "pending_recipient":
         allowed, new_status = True, "declined_recipient"
@@ -33877,15 +33926,20 @@ async def transfer_recipient_accept(procedure_id: str, request: Request,
     # owner was the assistant, clear the assistant slot.
     if proc.get("assistant_id") and proc.get("assistant_id") == tr["to_student_id"]:
         swap_set.update({"assistant_id": "", "assistant_name": "", "assistant_notified_at": None})
+    swap_set.update(_cc.creator_handover(proc, tr["to_student_id"], tr["to_student_name"]))
 
-    await db.procedures.update_one(
-        {"_id": ObjectId(procedure_id)},
+    # Conditional, so tapping Accept twice moves the case once.
+    res = await db.procedures.update_one(
+        {"_id": ObjectId(procedure_id), "transfer_request.id": tr["id"], "transfer_request.status": "pending_recipient"},
         {
             "$set": swap_set,
             "$push": {"transfer_history": history_entry},
             "$unset": {"transfer_request": "", "continuity_flags.student": ""},
         },
     )
+
+    if not res.modified_count:
+        raise HTTPException(status_code=409, detail="This transfer has already been completed or withdrawn. Refresh the case.")
 
     await _log_transfer_event(procedure_id, "transfer_ownership_swapped", "completed", uid, request,
                                {"from": tr["from_student_id"], "to": tr["to_student_id"],

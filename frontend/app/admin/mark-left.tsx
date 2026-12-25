@@ -85,8 +85,9 @@ export default function MarkLeftScreen() {
     );
   }
 
-  const holdsSupervisor = d.ongoing_supervisor > 0 || (d.completed > 0 && d.user.role !== 'student');
-  const holdsIncharge = d.ongoing_incharge > 0 || (d.completed > 0 && d.user.role === 'implant_incharge');
+  const holdsSupervisor = d.ongoing_supervisor > 0 || d.completed_as_clinician > 0;
+  const holdsIncharge = d.ongoing_incharge > 0 || d.completed_as_incharge > 0;
+  const onlyIncharge = d.user.role !== 'student' && d.completed_as_clinician === 0;
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
       {header}
@@ -107,9 +108,9 @@ export default function MarkLeftScreen() {
             <View style={s.card}>
               <Text accessibilityRole="header" style={s.h2}>{plural(d.completed, 'completed case')}</Text>
               <Text style={s.body}>
-                {`Follow-up goes to ${d.completed_receivers.map((r: any) => (d.completed_receivers.length > 1 ? `${r.name} (${r.count})` : r.name)).join(', ')}${holdsSupervisor ? ', unless you choose someone below' : ''}. The treatment record keeps the original names.`}
+                {onlyIncharge ? term('The follow-up team stays the same. Only the In-Charge changes.') : `Follow-up goes to ${d.completed_receivers.map((r: any) => (d.completed_receivers.length > 1 ? `${r.name} (${r.count})` : r.name)).join(', ')}${holdsSupervisor ? ', unless you choose someone below' : ''}. The treatment record keeps the original names.`}
               </Text>
-              {!isClinic() && (
+              {!isClinic() && !onlyIncharge && (
                 <PersonChoice label="PG student for the visits (optional)" people={d.candidates.students} value={completedPg} onChange={setCompletedPg}
                   emptyLabel="None (the clinician sees the patient)" testID="completed-pg" />
               )}
@@ -147,6 +148,9 @@ export default function MarkLeftScreen() {
                   <PersonChoice label={term('New Supervisor')} people={d.candidates.supervisors} value={supervisor} onChange={setSupervisor}
                     emptyLabel={term('Decide later (the In-Charge stands in)')} testID="new-supervisor" />
                 </>
+              )}
+              {holdsIncharge && d.ongoing_incharge > 0 && (
+                <Text style={s.body}>{`${plural(d.ongoing_incharge, 'ongoing case')} ${term('with them as In-Charge.')}`}</Text>
               )}
               {holdsIncharge && (
                 <PersonChoice label={term('New Implant In-Charge')} people={d.candidates.incharges} value={incharge} onChange={setIncharge}

@@ -22,6 +22,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, 
 from fastapi.responses import Response, StreamingResponse
 
 import research as R
+from case_continuity import on_followup_team
 from research_reminders import sanitize_reminders, run_visit_reminders, DEFAULTS as REMINDER_DEFAULTS
 
 FACULTY_ADMIN = ("administrator", "implant_incharge")
@@ -65,7 +66,7 @@ def build_router(db, get_current_user, user_from_token=None, *, org_scope, own_o
     def _treats_case(proc: dict, user: dict) -> bool:
         """The user is personally involved in treating this case (not merely able to open it by rank)."""
         return user["_id"] in {proc.get("student_id"), proc.get("supervisor_id"), proc.get("created_by_id"), proc.get("assistant_id")} \
-            or user["_id"] in (proc.get("previous_students") or [])
+            or user["_id"] in (proc.get("previous_students") or []) or on_followup_team(proc, user["_id"])
 
     def _is_case_collaborator(e: dict, user: dict) -> bool:
         return any(c.get("user_id") == user["_id"] for c in e.get("collaborators") or [])
@@ -99,9 +100,9 @@ def build_router(db, get_current_user, user_from_token=None, *, org_scope, own_o
         if role in FACULTY_ADMIN:
             return await org_scope(user)
         if role == "student":
-            return {"$or": [{"student_id": user["_id"]}, {"previous_students": user["_id"]}, {"assistant_id": user["_id"]}]}
+            return {"$or": [{"student_id": user["_id"]}, {"previous_students": user["_id"]}, {"assistant_id": user["_id"]}, {"maintenance.pg_id": user["_id"]}]}
         if role == "supervisor":
-            return {"$or": [{"supervisor_id": user["_id"]}, {"created_by_id": user["_id"]}]}
+            return {"$or": [{"supervisor_id": user["_id"]}, {"created_by_id": user["_id"]}, {"maintenance.clinician_id": user["_id"]}]}
         return {"_id": None}
 
     def _audit(study_update: dict, user: dict, action: str, detail: str = "", reason: str = "", changes: Optional[list] = None):

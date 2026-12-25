@@ -188,7 +188,8 @@ class TutorService:
         if s:
             return s
         pol = await self.policy(org)
-        doc = {"case_id": cid, "phase": phase, "org_id": org, "student_id": proc.get("student_id"),
+        doc = {"case_id": cid, "phase": phase, "org_id": org,
+               "student_id": (phase == 5 and (proc.get("maintenance") or {}).get("pg_id")) or proc.get("student_id"),
                "supervisor_id": proc.get("supervisor_id"), "state": "draft", "allowed_hint_level": pol["default_hint_level"],
                "unlock_answers": False, "needs_faculty": False, "decisions": [], "rule_runs": [], "agent_runs": [],
                "hints": [], "feedback": {}, "review": {}, "created_at": now(), "updated_at": now()}
