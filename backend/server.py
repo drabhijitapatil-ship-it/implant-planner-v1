@@ -34,6 +34,7 @@ import diagnosis_engine as _dx
 import additional_findings as _addf
 import site_procedures as _sites
 import prescription as _rx
+import case_continuity as _cc
 from clinical_rules import evaluate_case as evaluate_clinical_rules
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -416,6 +417,13 @@ async def _org_scope_match(current_user: dict) -> Dict[str, Any]:
         {"supervisor_id": {"$in": scoped_member_ids}},
         {"created_by_id": {"$in": scoped_member_ids}},
     ]
+    # Dec 2026: the college / department stored on the case owns it, so it stays
+    # visible after everyone named on it has left (case_continuity.py).
+    if current_user.get("org_id"):
+        own: Dict[str, Any] = {"org_id": current_user["org_id"]}
+        if current_user.get("department_id") and not current_user.get("is_admin"):
+            own["department_id"] = current_user["department_id"]
+        or_clauses.append(own)
     referred_ids = await _referred_case_ids(current_user)
     valid_referred_oids = [ObjectId(i) for i in referred_ids if ObjectId.is_valid(i)]
     if valid_referred_oids:
@@ -441,6 +449,10 @@ async def _assert_procedure_org_access(proc: dict, current_user: dict) -> None:
     org_id = current_user.get("org_id")
     if not org_id:
         raise HTTPException(status_code=403, detail="Your account is not linked to an organization")
+    if proc.get("org_id") == org_id and (
+            current_user.get("is_admin") or not current_user.get("department_id")
+            or proc.get("department_id") == current_user["department_id"]):
+        return
     owner_ids = [proc.get("student_id"), proc.get("supervisor_id"), proc.get("created_by_id")]
     valid_oids = [ObjectId(o) for o in owner_ids if o and ObjectId.is_valid(o)]
     if valid_oids:
@@ -507,7 +519,7 @@ async def _assert_case_access(proc: dict, user: dict) -> None:
     raise HTTPException(status_code=403, detail="Cannot access procedures outside your organization")
 
 
-_CASE_ACCESS_FIELDS = {k: 1 for k in ("org_id", "student_id", "supervisor_id", "created_by_id", "implant_incharge_id",
+_CASE_ACCESS_FIELDS = {k: 1 for k in ("org_id", "department_id", "student_id", "supervisor_id", "created_by_id", "implant_incharge_id",
                                       "assistant_id", "previous_students", "transfer_request")}
 
 
@@ -520,19 +532,27 @@ async def _assert_case_id_access(procedure_id: Any, user: dict) -> None:
         await _assert_case_access(proc, user)
 
 
-async def _get_procedure_org_name(procedure: dict) -> Optional[str]:
-    """Reverse lookup: procedures don't store org_id, so derive the owning
-    organization's name via whichever linked user (student/supervisor/creator)
-    has one. Used for letterheads on generated documents (consent form, etc.)."""
+async def _procedure_org_id(procedure: dict) -> Optional[str]:
+    """The case's college: stored on the case, else through its people."""
+    if procedure.get("org_id"):
+        return procedure["org_id"]
     owner_ids = [procedure.get("student_id"), procedure.get("supervisor_id"), procedure.get("created_by_id")]
     valid_oids = [ObjectId(o) for o in owner_ids if o and ObjectId.is_valid(o)]
     if not valid_oids:
         return None
     user = await db.users.find_one({"_id": {"$in": valid_oids}, "org_id": {"$exists": True, "$ne": None}}, {"org_id": 1})
-    if not user or not user.get("org_id"):
+    return (user or {}).get("org_id")
+
+
+async def _get_procedure_org_name(procedure: dict) -> Optional[str]:
+    """Reverse lookup: procedures don't store org_id, so derive the owning
+    organization's name via whichever linked user (student/supervisor/creator)
+    has one. Used for letterheads on generated documents (consent form, etc.)."""
+    org_id = await _procedure_org_id(procedure)
+    if not org_id:
         return None
     try:
-        org = await db.organizations.find_one({"_id": ObjectId(user["org_id"])}, {"name": 1})
+        org = await db.organizations.find_one({"_id": ObjectId(org_id)}, {"name": 1})
     except Exception:
         return None
     return org.get("name") if org else None
@@ -544,15 +564,11 @@ async def _get_procedure_org_branding(procedure: dict) -> dict:
     (stored as a base64 data URI via PUT /organizations/me/logo) to raw bytes
     ready for FPDF / reportlab image embedding."""
     empty = {"name": None, "logo_bytes": None}
-    owner_ids = [procedure.get("student_id"), procedure.get("supervisor_id"), procedure.get("created_by_id")]
-    valid_oids = [ObjectId(o) for o in owner_ids if o and ObjectId.is_valid(o)]
-    if not valid_oids:
-        return empty
-    user = await db.users.find_one({"_id": {"$in": valid_oids}, "org_id": {"$exists": True, "$ne": None}}, {"org_id": 1})
-    if not user or not user.get("org_id"):
+    org_id = await _procedure_org_id(procedure)
+    if not org_id:
         return empty
     try:
-        org = await db.organizations.find_one({"_id": ObjectId(user["org_id"])}, {"name": 1, "logo": 1})
+        org = await db.organizations.find_one({"_id": ObjectId(org_id)}, {"name": 1, "logo": 1})
     except Exception:
         return empty
     if not org:
@@ -636,6 +652,8 @@ async def _authenticate(credentials: HTTPAuthorizationCredentials) -> dict:
         user = await db.users.find_one({"_id": ObjectId(user_id)}, {"password_hash": 0})
         if user is None:
             raise HTTPException(status_code=401, detail="User not found")
+        if user.get("disabled"):
+            raise HTTPException(status_code=401, detail="This account has been disabled. Contact your administrator.")
         await _touch_last_active(user)
         _AI_CONSENT.set(bool(user.get("ai_consent")))
         user["_id"] = str(user["_id"])
@@ -680,7 +698,7 @@ async def get_current_user_optional(request: Request):
         user_id = payload.get("user_id")
         if not user_id:
             return None
-        user = await db.users.find_one({"_id": ObjectId(user_id)}, {"password_hash": 0})
+        user = await db.users.find_one({"_id": ObjectId(user_id), "disabled": {"$ne": True}}, {"password_hash": 0})
         if user:
             user["_id"] = str(user["_id"])
             user["_original_role"] = user.get("role", "")
@@ -1170,6 +1188,8 @@ class ApprovalAction(BaseModel):
     rejection_reason: Optional[str] = Field(None, max_length=1000)
     rejection_type: Optional[str] = Field(None, max_length=20)  # "permanent" or "reconsider"
     comment: Optional[str] = Field(None, max_length=2000)
+    # Phase 5 only: the supervisor asks the In-Charge to review a routine visit too.
+    escalate: bool = False
 
     @field_validator('rejection_reason')
     @classmethod
@@ -2635,6 +2655,9 @@ async def delete_own_account(
     if not db_user.get("password_hash") or not verify_password(body.password, db_user["password_hash"]):
         raise HTTPException(status_code=401, detail="Incorrect password")
 
+    # Hand every case on first; the records stay with the department.
+    await _continuity.handover_on_self_delete(db_user, current_user)
+
     email = (db_user.get("email") or "").lower()
     # Personal data
     await db.refresh_tokens.delete_many({"user_id": uid})
@@ -2683,8 +2706,8 @@ async def refresh_access_token(body: RefreshTokenRequest):
         user_id = payload.get("user_id")
         if not user_id:
             raise HTTPException(status_code=401, detail="Invalid token")
-        # Verify user still exists
-        user = await db.users.find_one({"_id": ObjectId(user_id)}, {"password_hash": 0})
+        # Verify user still exists and has not been disabled / marked as left
+        user = await db.users.find_one({"_id": ObjectId(user_id), "disabled": {"$ne": True}}, {"password_hash": 0})
         if not user:
             raise HTTPException(status_code=401, detail="User not found")
         new_access_token = create_access_token({"user_id": user_id})
@@ -2769,6 +2792,9 @@ async def get_users(role: Optional[str] = None, is_admin: Optional[bool] = None,
         query["$or"] = [{"department_id": dept}, {"department_ids": dept}]
     if role:
         query["role"] = role
+    if role or is_admin is not None:
+        # A filtered call fills a picker: people who have left can't be chosen.
+        query["disabled"] = {"$ne": True}
     if is_admin is not None:
         # is_admin marks the org owner and is independent of `role` — clinic
         # orgs store the owner's role as "chief_dentist" etc, which never
@@ -2787,7 +2813,7 @@ async def get_users(role: Optional[str] = None, is_admin: Optional[bool] = None,
         # Mongo returns naive UTC datetimes; serialised as-is they carry no
         # timezone and the app read them as local time (5h30m off in IST).
         # Send explicit UTC ("…Z") so clients convert correctly.
-        for _k in ("last_active_at", "last_login_at", "first_login_at", "created_at", "updated_at"):
+        for _k in ("last_active_at", "last_login_at", "first_login_at", "created_at", "updated_at", "left_at"):
             _v = user.get(_k)
             if isinstance(_v, datetime):
                 if _v.tzinfo is None:
@@ -2953,6 +2979,10 @@ async def delete_user(user_id: str, current_user: dict = Depends(get_current_use
     if not target:
         raise HTTPException(status_code=404, detail="User not found")
     _assert_can_manage_target(target, current_user)
+    held = await _continuity.holds_cases(user_id)
+    if held:
+        raise HTTPException(status_code=409, detail=f"{target.get('name') or 'This person'} is named on {held} case{'s' if held != 1 else ''}. "
+                            "Use Mark as left, which hands the cases over and keeps the records.")
 
     result = await db.users.delete_one({"_id": ObjectId(user_id)})
 
@@ -7368,8 +7398,11 @@ async def disable_user(user_id: str, current_user: dict = Depends(get_current_us
     target = await db.users.find_one({"_id": obj_id, "org_id": org_id})
     if not target:
         raise HTTPException(404, "User not found in your organization")
-    if str(obj_id) == current_user.get("id"):
+    if str(obj_id) == current_user["_id"]:
         raise HTTPException(400, "Cannot disable your own account")
+    _assert_can_manage_target(target, current_user)
+    if target.get("is_admin") and not current_user.get("is_admin"):
+        raise HTTPException(403, "Only the organization admin can disable this account")
     await db.users.update_one({"_id": obj_id}, {"$set": {"disabled": True, "disabled_at": datetime.utcnow()}})
     return {"message": "User disabled"}
 
@@ -7388,7 +7421,12 @@ async def enable_user(user_id: str, current_user: dict = Depends(get_current_use
     target = await db.users.find_one({"_id": obj_id, "org_id": org_id})
     if not target:
         raise HTTPException(404, "User not found in your organization")
-    await db.users.update_one({"_id": obj_id}, {"$set": {"disabled": False}, "$unset": {"disabled_at": ""}})
+    _assert_can_manage_target(target, current_user)
+    if target.get("disabled"):
+        await _assert_role_cap(org_id, target.get("role"), user_id)
+    # Cases handed over when they left stay where they are.
+    await db.users.update_one({"_id": obj_id}, {"$set": {"disabled": False}, "$unset": {
+        "disabled_at": "", "left_at": "", "left_on": "", "left_reason": "", "left_by_id": "", "left_by_name": ""}})
     return {"message": "User enabled"}
 
 
@@ -8477,6 +8515,7 @@ async def get_procedures(
             {"previous_students": current_user["_id"]},
             {"transfer_request.to_student_id": current_user["_id"],
              "transfer_request.status": "pending_recipient"},
+            {"maintenance.pg_id": current_user["_id"]},
         ]
     elif current_user["role"] == "supervisor":
         # Every case scheduled under this supervisor — including ones an
@@ -8486,6 +8525,7 @@ async def get_procedures(
             {"$or": [
                 {"supervisor_id": current_user["_id"]},
                 {"created_by_id": current_user["_id"]},
+                {"maintenance.clinician_id": current_user["_id"]},
             ]},
         ]
     elif current_user["role"] == "nurse":
@@ -8575,7 +8615,7 @@ _PATIENT_LOOKUP_PROJ = {
     "created_at": 1, "augmentation_required": 1, "linked_parent_case_id": 1,
     "current_phase": 1,
     "student_id": 1, "previous_students": 1, "transfer_request": 1,
-    "supervisor_id": 1, "created_by_id": 1, "implant_incharge_id": 1, "org_id": 1,
+    "supervisor_id": 1, "created_by_id": 1, "implant_incharge_id": 1, "org_id": 1, "maintenance": 1,
 }
 
 
@@ -8587,6 +8627,8 @@ def _case_accessible_to(user: dict, d: dict) -> bool:
     role = user["role"]
     uid = user["_id"]
     if role in ("implant_incharge", "administrator"):
+        return True
+    if role in ("student", "supervisor") and _cc.on_followup_team(d, uid):
         return True
     if role == "student":
         tr = d.get("transfer_request") or {}
@@ -10906,14 +10948,16 @@ async def get_procedure(procedure_id: str, request: Request, current_user: dict 
             procedure.get("assistant_id") == current_user["_id"]
             and procedure.get("status") != "draft"
         )
-        if not (is_prev_owner or is_pending_recipient or is_assistant):
+        on_team = _cc.on_followup_team(procedure, current_user["_id"])
+        if not (is_prev_owner or is_pending_recipient or is_assistant or on_team):
             thread = await _forum_share_thread()
             if not thread:
                 await log_access(action="procedure_view", resource_type="procedure", resource_id=procedure_id, user=current_user, request=request, outcome="denied")
                 raise HTTPException(status_code=403, detail="Access denied")
             redact_pii = bool(thread.get("anonymous"))
-        viewer_is_assistant = is_assistant and not (is_prev_owner or is_pending_recipient)
-    elif current_user["role"] == "supervisor" and procedure["supervisor_id"] != current_user["_id"]:
+        viewer_is_assistant = is_assistant and not (is_prev_owner or is_pending_recipient or on_team)
+    elif current_user["role"] == "supervisor" and procedure["supervisor_id"] != current_user["_id"] \
+            and not _cc.on_followup_team(procedure, current_user["_id"]):
         thread = await _forum_share_thread()
         if not thread:
             await log_access(action="procedure_view", resource_type="procedure", resource_id=procedure_id, user=current_user, request=request, outcome="denied")
@@ -11225,7 +11269,8 @@ async def change_procedure_staff(procedure_id: str, body: StaffChangeBody, curre
     update.update({"updated_at": now_iso, "last_edited_by": current_user.get("name") or uid, "last_edited_at": now_iso})
     await db.procedures.update_one(
         {"_id": ObjectId(procedure_id)},
-        {"$set": update, "$push": {"edit_log": {"$each": log_entries}}},
+        {"$set": update, "$push": {"edit_log": {"$each": log_entries}},
+         "$unset": {f: "" for k, f in (("supervisor_id", "continuity_flags.supervisor"), ("implant_incharge_id", "continuity_flags.incharge")) if k in update}},
     )
     patient = proc.get("patient_name") or "a patient"
     for nid in newly_assigned:
@@ -13675,7 +13720,7 @@ async def serve_upload(
         data = _verify_file_token(ft)
         if data and data.get("filename") == filename and data.get("uid"):
             try:
-                user = await db.users.find_one({"_id": ObjectId(data["uid"])})
+                user = await db.users.find_one({"_id": ObjectId(data["uid"]), "disabled": {"$ne": True}})
             except Exception:
                 user = None
     # (3) Back-compat: full access JWT in the query string (being phased out).
@@ -13687,7 +13732,7 @@ async def serve_upload(
                 user = await db.users.find_one({"_id": ObjectId(uid)})
         except Exception:
             pass
-    if not user:
+    if not user or user.get("disabled"):
         raise HTTPException(status_code=401, detail="Authentication required")
     # Issue-report screenshots may show patient data: reporter + super admins only.
     if filename.startswith("issue_"):
@@ -13722,6 +13767,8 @@ async def serve_upload(
         ):
             allowed = True
         elif user["role"] == "student" and procedure.get("student_id") == str(user["_id"]):
+            allowed = True
+        elif user["role"] in ("student", "supervisor") and _cc.on_followup_team(procedure, user["_id"]):
             allowed = True
         if not allowed:
             raise HTTPException(status_code=403, detail="Access denied")
@@ -13909,6 +13956,8 @@ async def mint_cbct_qr_token(procedure_id: str, current_user: dict = Depends(get
     elif role == "supervisor" and proc.get("supervisor_id") == str(current_user["_id"]):
         allowed = True
     elif role == "student" and proc.get("student_id") == str(current_user["_id"]):
+        allowed = True
+    elif role in ("student", "supervisor") and _cc.on_followup_team(proc, current_user["_id"]):
         allowed = True
     else:
         allowed = False
@@ -16287,6 +16336,8 @@ def _user_can_edit_radiograph_notes(user: dict, procedure: dict) -> bool:
     if role in ("administrator", "implant_incharge"):
         return True
     if role == "supervisor" and procedure.get("supervisor_id") == str(user["_id"]):
+        return True
+    if role in ("student", "supervisor") and _cc.on_followup_team(procedure, user["_id"]):
         return True
     # "Primal user" = the student who created the case.
     if role == "student" and procedure.get("student_id") == str(user["_id"]):
@@ -22207,7 +22258,8 @@ FOLLOWUP_ORDINALS = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Se
 
 
 def _followup_label(n: int) -> str:
-    word = FOLLOWUP_ORDINALS[n - 1] if 1 <= n <= 10 else f"{n}th"
+    suffix = "th" if n % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    word = FOLLOWUP_ORDINALS[n - 1] if 1 <= n <= 10 else f"{n}{suffix}"
     return f"{word} Follow up Appointment"
 
 
@@ -23134,37 +23186,27 @@ async def submit_followup(
         raise HTTPException(status_code=404, detail="Procedure not found")
     if proc.get("status") != "completed":
         raise HTTPException(status_code=400, detail="Follow-up appointments activate only after Phase 4 is approved (case completed).")
-    is_owner_student = current_user["role"] == "student" and proc.get("student_id") == current_user["_id"]
-    is_creator = proc.get("created_by_id") == current_user["_id"]
-    if not (is_owner_student or is_creator):
-        raise HTTPException(status_code=403, detail="Only the case owner can submit a follow-up appointment.")
+    team = await _continuity.resolve_team(proc)
+    if current_user["role"] == "nurse" or not _continuity.can_submit(proc, team, current_user):
+        raise HTTPException(status_code=403, detail="Only the follow-up clinician, the PG assigned to this patient or the Implant In-Charge can submit a follow-up appointment.")
     if not data.survival_review:
         raise HTTPException(status_code=400, detail="Complete the Implant Survival Review first — it starts every follow-up appointment.")
 
     followups = proc.get("followups") or []
-    if followups and followups[-1].get("status") == "rejected":
-        number = followups[-1]["number"]
-        followups = followups[:-1]
-    elif followups and followups[-1].get("status") != "approved":
+    resubmit = bool(followups) and followups[-1].get("status") == "rejected"
+    if followups and not resubmit and followups[-1].get("status") != "approved":
         raise HTTPException(status_code=400, detail=f"{followups[-1].get('label')} is still awaiting approval.")
-    else:
-        number = len(followups) + 1
-
-    if number > 4:
-        raise HTTPException(status_code=400, detail="Maximum of four follow-up appointments (First–Fourth) allowed.")
+    number = followups[-1]["number"] if resubmit else len(followups) + 1
 
     now_iso = datetime.now(timezone.utc).isoformat()
-    # Auto-approve only when no DIFFERENT supervisor is assigned (same rule as
-    # _check_user_approval_rights) — otherwise the supervisor must review it.
-    is_incharge_self_created = (
-        proc.get("created_by_role") == "implant_incharge"
-        and proc.get("created_by_id") == current_user["_id"]
-        and (not proc.get("supervisor_id") or proc.get("supervisor_id") == current_user["_id"])
-    )
+    clinician_id, incharge_id = ((team[k] or {}).get("id") for k in ("clinician", "incharge"))
+    status = _cc.initial_status(current_user["_id"], current_user["role"], clinician_id, incharge_id)
+    complications = _cc.complication_flags(data.model_dump())
     entry = {
         "number": number,
         "label": _followup_label(number),
-        "status": "approved" if is_incharge_self_created else "pending_supervisor",
+        "status": status,
+        "complications": complications,
         "date": data.date,
         "survival_review": data.survival_review,
         "preexisting_condition_review": data.preexisting_condition_review,
@@ -23182,25 +23224,33 @@ async def submit_followup(
         "submitted_by_id": current_user["_id"],
         "submitted_by_name": current_user.get("name", ""),
     }
-    if is_incharge_self_created:
-        entry["supervisor_approved_at"] = now_iso
-        entry["incharge_approved_at"] = now_iso
-        entry["combined_approval"] = True
-    followups.append(entry)
-    await db.procedures.update_one(
-        {"_id": ObjectId(procedure_id)},
-        {"$set": {"followups": followups, "updated_at": datetime.utcnow()}},
-    )
-    if not is_incharge_self_created:
-        for uid in filter(None, {proc.get("supervisor_id"), proc.get("implant_incharge_id")}):
-            await db.notifications.insert_one({
-                "user_id": uid,
-                "procedure_id": procedure_id,
-                "message": f"Phase 5: {entry['label']} submitted for {proc['patient_name']}. Review required.",
-                "type": "approval_request",
-                "read": False,
-                "created_at": datetime.utcnow(),
-            })
+    if status == "approved":
+        entry.update(supervisor_approved_at=now_iso, incharge_approved_at=now_iso, combined_approval=True)
+    elif status == "pending_incharge":
+        entry["supervisor_approved_at"] = now_iso   # entered by the follow-up clinician
+    elif current_user["_id"] == incharge_id or current_user["role"] in _cc.LEAD_ROLES:
+        entry["incharge_approved_at"] = now_iso     # entered by the In-Charge
+    # Conditional write: two people submitting at once can't create two visits.
+    if resubmit:
+        res = await db.procedures.update_one(
+            {"_id": proc["_id"], "followups": {"$elemMatch": {"number": number, "status": "rejected"}}},
+            {"$set": {"followups.$": entry, "updated_at": datetime.utcnow()}})
+    else:
+        res = await db.procedures.update_one(
+            {"_id": proc["_id"], f"followups.{len(followups)}": {"$exists": False}},
+            {"$push": {"followups": entry}, "$set": {"updated_at": datetime.utcnow()}})
+    if not res.modified_count:
+        raise HTTPException(status_code=409, detail="This follow-up was just submitted by someone else. Refresh the case.")
+    reviewer = {"pending_supervisor": clinician_id, "pending_incharge": incharge_id}.get(status)
+    if reviewer:
+        await db.notifications.insert_one({
+            "user_id": reviewer,
+            "procedure_id": procedure_id,
+            "message": f"Phase 5: {entry['label']} submitted for {proc['patient_name']}. Review required.",
+            "type": "approval_request",
+            "read": False,
+            "created_at": datetime.utcnow(),
+        })
     return {"message": "Follow-up submitted", "followup": entry}
 
 
@@ -23225,25 +23275,35 @@ async def approve_followup(
 
     uid = current_user["_id"]
     role = current_user.get("role")
-    is_sup = uid == proc.get("supervisor_id")
-    is_inc = uid == proc.get("implant_incharge_id")
-    same_person = proc.get("supervisor_id") and proc.get("supervisor_id") == proc.get("implant_incharge_id")
+    # Today's team, so a visit never waits for somebody who has left.
+    team = await _continuity.resolve_team(proc)
+    clinician_id, incharge_id = ((team[k] or {}).get("id") for k in ("clinician", "incharge"))
+    is_sup, is_inc = uid == clinician_id, uid == incharge_id
+    same_person = bool(clinician_id) and clinician_id == incharge_id
+    old_status = fu["status"]
     now_iso = datetime.now(timezone.utc).isoformat()
 
     if action.action == "approve":
-        if same_person and uid == proc.get("supervisor_id") and role in ("supervisor", "implant_incharge"):
+        if same_person and is_sup:
             fu["supervisor_approved_at"] = fu.get("supervisor_approved_at") or now_iso
             fu["incharge_approved_at"] = now_iso
             fu["combined_approval"] = True
             fu["status"] = "approved"
+        elif fu.get("submitted_by_id") == uid:
+            raise HTTPException(status_code=403, detail="You entered this visit, so someone else must approve it.")
         elif fu["status"] == "pending_supervisor":
-            if not (role == "supervisor" and is_sup):
-                raise HTTPException(status_code=403, detail="Awaiting the assigned Supervisor's approval.")
+            if not is_sup:
+                raise HTTPException(status_code=403, detail="Awaiting the follow-up Supervisor's approval.")
             fu["supervisor_approved_at"] = now_iso
-            fu["status"] = "pending_incharge"
+            # Routine visits end here. Complications and failures go on to the In-Charge.
+            fu["complications"] = _cc.complication_flags(fu)
+            if action.escalate:
+                fu["escalated_by_supervisor"] = True
+            needs_incharge = bool(fu["complications"]) or fu.get("escalated_by_supervisor")
+            fu["status"] = "pending_incharge" if needs_incharge and not fu.get("incharge_approved_at") else "approved"
         else:  # pending_incharge
-            if not (role == "implant_incharge" and is_inc):
-                raise HTTPException(status_code=403, detail="Awaiting the assigned Implant In-Charge's approval.")
+            if not is_inc:
+                raise HTTPException(status_code=403, detail="Awaiting the Implant In-Charge's approval.")
             fu["incharge_approved_at"] = now_iso
             fu["status"] = "approved"
         if action.comment and action.comment.strip():
@@ -23252,7 +23312,7 @@ async def approve_followup(
                if fu["status"] == "approved"
                else f"{fu['label']} for {proc['patient_name']} approved by Supervisor — awaiting Implant In-Charge.")
     else:
-        if not ((role == "supervisor" and is_sup) or (role == "implant_incharge" and is_inc)):
+        if not (is_sup or is_inc):
             raise HTTPException(status_code=403, detail="Only the assigned faculty can reject this follow-up.")
         fu["status"] = "rejected"
         fu["rejection_reason"] = action.rejection_reason or action.comment or "No reason provided"
@@ -23260,13 +23320,27 @@ async def approve_followup(
         fu["rejected_at"] = now_iso
         msg = f"{fu['label']} for {proc['patient_name']} was returned for revision: {fu['rejection_reason']}"
 
-    await db.procedures.update_one(
-        {"_id": ObjectId(procedure_id)},
-        {"$set": {"followups": followups, "updated_at": datetime.utcnow()}},
+    res = await db.procedures.update_one(
+        {"_id": proc["_id"], "followups": {"$elemMatch": {"number": number, "status": old_status}}},
+        {"$set": {"followups.$": fu, "updated_at": datetime.utcnow()}},
     )
-    if proc.get("student_id"):
+    if not res.modified_count:
+        raise HTTPException(status_code=409, detail="This follow-up was just reviewed by someone else. Refresh the case.")
+    tell = {fu.get("submitted_by_id"), (team["pg"] or {}).get("id")} - {None, "", uid}
+    if fu["status"] == "pending_incharge" and incharge_id:
+        tell.discard(incharge_id)
         await db.notifications.insert_one({
-            "user_id": proc["student_id"],
+            "user_id": incharge_id,
+            "procedure_id": procedure_id,
+            "message": f"Phase 5: {fu['label']} for {proc['patient_name']} needs your review"
+                       + (f" ({', '.join(fu['complications'][:3])})." if fu.get("complications") else "."),
+            "type": "approval_request",
+            "read": False,
+            "created_at": datetime.utcnow(),
+        })
+    for person in tell:
+        await db.notifications.insert_one({
+            "user_id": person,
             "procedure_id": procedure_id,
             "message": msg,
             "type": "approved" if action.action == "approve" else "rejected",
@@ -33046,7 +33120,7 @@ async def _research_user_from_token(token: str):
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         if payload.get("jti") in token_blocklist or payload.get("type") not in ("access", None):
             return None
-        user = await db.users.find_one({"_id": ObjectId(payload.get("user_id"))}, {"password_hash": 0})
+        user = await db.users.find_one({"_id": ObjectId(payload.get("user_id")), "disabled": {"$ne": True}}, {"password_hash": 0})
         if user:
             user["_id"] = str(user["_id"])
         return user
@@ -33074,6 +33148,10 @@ async def _sr_ai(system: str, prompt: str) -> str:
 api_router.include_router(_sr_routes.build_router(
     db, get_current_user, _research_user_from_token, ai_fn=_sr_ai, uploads_dir=UPLOADS_DIR,
     secret=SECRET_KEY or "", dashboard_fn=getattr(_research_router, "study_dashboard", None)))
+
+# Case continuity — department ownership, "Mark as left", Phase 5 team, Maintenance list.
+_continuity = _cc.ContinuityService(db, log_access, _org_scope_match, _assert_can_manage_target, _assert_case_access)
+api_router.include_router(_cc.build_router(_continuity, get_current_user))
 
 # Implant Information Card (IIC) — issued on treatment completion.
 import implant_card as _implant_card
@@ -33471,6 +33549,7 @@ async def transfer_eligible_students(procedure_id: str, current_user: dict = Dep
     query: Dict[str, Any] = {
         "role": "student",
         "org_id": org_id,
+        "disabled": {"$ne": True},
     }
     if exclude_ids:
         query["_id"] = {"$nin": exclude_ids}
@@ -33530,8 +33609,8 @@ async def transfer_case_request(
         recipient = None
     if not recipient:
         raise HTTPException(status_code=404, detail="Selected student not found.")
-    if recipient.get("role") != "student":
-        raise HTTPException(status_code=400, detail="Selected user is not a student.")
+    if recipient.get("role") != "student" or recipient.get("disabled"):
+        raise HTTPException(status_code=400, detail="Selected user is not a current student.")
 
     org_id = (owner.get("org_id") if owner else None) or proc.get("org_id") or current_user.get("org_id")
     owner_dept = (owner.get("department_id") if owner else None) or proc.get("department_id") or current_user.get("department_id")
@@ -33804,7 +33883,7 @@ async def transfer_recipient_accept(procedure_id: str, request: Request,
         {
             "$set": swap_set,
             "$push": {"transfer_history": history_entry},
-            "$unset": {"transfer_request": ""},
+            "$unset": {"transfer_request": "", "continuity_flags.student": ""},
         },
     )
 
@@ -33835,6 +33914,7 @@ async def transfer_handoff_summary(procedure_id: str, request: Request,
         or uid == proc.get("supervisor_id")
         or uid == proc.get("implant_incharge_id")
         or role in ("administrator", "implant_incharge")
+        or _cc.on_followup_team(proc, uid)
     )
     if not is_stakeholder:
         raise HTTPException(status_code=403, detail="Not authorised to view this handoff.")
@@ -33866,6 +33946,7 @@ async def contribution_timeline(procedure_id: str, request: Request,
         or uid == proc.get("supervisor_id")
         or uid == proc.get("implant_incharge_id")
         or role in ("administrator", "implant_incharge")
+        or _cc.on_followup_team(proc, uid)
     )
     if not is_stakeholder:
         raise HTTPException(status_code=403, detail="Not authorised to view this timeline.")
@@ -33929,6 +34010,12 @@ async def contribution_timeline(procedure_id: str, request: Request,
         "total_days": _iso_to_days(created_at, None),
     }
 
+
+
+@app.on_event("startup")
+async def start_case_continuity():
+    """Stores the college on older cases, then sends the weekly maintenance summary."""
+    asyncio.create_task(_cc.background_loop(_continuity))
 
 
 @app.on_event("startup")

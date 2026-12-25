@@ -30,6 +30,7 @@ from urllib.parse import urlparse
 import httpx
 import requests
 from bson import ObjectId
+from case_continuity import on_followup_team
 from fastapi import BackgroundTasks, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from pydantic import BaseModel, Field
@@ -274,7 +275,7 @@ def setup_lab_files(app, api_router, db, *, get_current_user, get_current_user_o
         if user["role"] in ("implant_incharge", "administrator", "nurse"):
             return True
         return uid in (proc.get("student_id"), proc.get("created_by_id"), proc.get("supervisor_id"), proc.get("assistant_id")) \
-            or uid in (proc.get("previous_students") or [])
+            or uid in (proc.get("previous_students") or []) or on_followup_team(proc, uid)
 
     def _can_edit(proc: dict, user: dict) -> bool:
         uid = user["_id"]

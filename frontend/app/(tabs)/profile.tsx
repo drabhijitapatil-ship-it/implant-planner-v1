@@ -35,6 +35,7 @@ import InstitutionNameSetting from '../../components/InstitutionNameSetting';
 import { HIDE_COMMERCE } from '../../utils/storePolicy';
 import { TAB_BAR_CLEARANCE } from "../../constants/tabBar";
 import { notify } from '../../utils/toast';
+import { downloadAuthenticated } from '../../utils/csvDownload';
 import ToastHost from '../../components/ToastHost';
 import { replayTour } from '../../utils/tour';
 
@@ -61,6 +62,10 @@ export default function ProfileScreen() {
     }
   };
   const router = useRouter();
+  const downloadLogbook = async () => {
+    try { await downloadAuthenticated(`${api.defaults.baseURL}/continuity/logbook/me`, 'implant-logbook.csv', 'text/csv'); }
+    catch (e: any) { notify('Could not download', e?.message || 'Please try again.'); }
+  };
   const [uploading, setUploading] = useState(false);
   const [org, setOrg] = useState<any>(null);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -483,6 +488,16 @@ export default function ProfileScreen() {
           <View style={styles.section} testID="training-records-section" data-testid="training-records-section">
             <Text accessibilityRole="header" style={styles.sectionTitle}>Training Records</Text>
             <AssistantLogbookCard />
+            {([['Maintenance patients', 'repeat-outline', 'link-maintenance', () => router.push('/maintenance' as any)],
+              ['Download my case logbook', 'download-outline', 'link-my-logbook', downloadLogbook]] as const).map(([label, icon, tid, go]) => (
+              <TouchableOpacity key={tid} accessibilityRole="button" style={[styles.rowItem, tid === 'link-my-logbook' && styles.rowItemLast]} onPress={go} testID={tid}>
+                <View style={[styles.iconBadge, { backgroundColor: THEME.colors.tealLight }]}>
+                  <Ionicons name={icon} size={20} color={THEME.colors.teal} />
+                </View>
+                <Text style={styles.photoButtonText}>{label}</Text>
+                <Ionicons name="chevron-forward" size={18} color={THEME.colors.iconMuted} />
+              </TouchableOpacity>
+            ))}
           </View>
         )}
         

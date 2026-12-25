@@ -19,6 +19,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 import qrcode
 from bson import ObjectId
+from case_continuity import on_followup_team
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from fpdf import FPDF
@@ -391,9 +392,10 @@ def build_router(db, get_current_user, resolve_implants: Callable, log_access: C
             raise HTTPException(status_code=404, detail="Procedure not found")
         role, uid = user.get("role"), user.get("_id")
         if role == "student" and not (
-            proc.get("student_id") == uid or uid in (proc.get("previous_students") or []) or proc.get("assistant_id") == uid):
+            proc.get("student_id") == uid or uid in (proc.get("previous_students") or []) or proc.get("assistant_id") == uid
+            or on_followup_team(proc, uid)):
             raise HTTPException(status_code=403, detail="Access denied")
-        if role == "supervisor" and proc.get("supervisor_id") != uid:
+        if role == "supervisor" and proc.get("supervisor_id") != uid and not on_followup_team(proc, uid):
             raise HTTPException(status_code=403, detail="Access denied")
         if role == "nurse":
             raise HTTPException(status_code=403, detail="Access denied")

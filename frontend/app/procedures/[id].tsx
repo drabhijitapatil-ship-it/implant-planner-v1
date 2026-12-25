@@ -1017,6 +1017,10 @@ export default function ProcedureDetailScreen() {
   useEffect(() => {
     if (!anchor || !procedure) return;
     const wants = String(anchor).toLowerCase();
+    if (wants === "followup") {
+      const t = setTimeout(() => scrollToAnchor("anchor-followup"), 700);
+      return () => clearTimeout(t);
+    }
     if (wants !== "transfer" && wants !== "handoff") return;
     const timer = setTimeout(() => {
       const y = transferAnchorY.current;

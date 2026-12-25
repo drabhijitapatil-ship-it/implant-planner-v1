@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from bson import ObjectId
+from case_continuity import on_followup_team
 from fastapi import HTTPException
 
 from photo_protocol_seed import (IMPLANTLENS_STEP_MAP, SECTION_TITLE, TAB_DEFAULTS, TABS, VIEW_LABELS)
@@ -94,9 +95,10 @@ class PhotoService:
             await self.assert_case_access(proc, user)
         role, uid = user.get("role"), user.get("_id")
         if role == "student" and not (proc.get("student_id") == uid or uid in (proc.get("previous_students") or [])
-                                      or proc.get("assistant_id") == uid or proc.get("created_by_id") == uid):
+                                      or proc.get("assistant_id") == uid or proc.get("created_by_id") == uid
+                                      or on_followup_team(proc, uid)):
             raise HTTPException(status_code=403, detail="Access denied")
-        if role == "supervisor" and proc.get("supervisor_id") != uid and proc.get("created_by_id") != uid:
+        if role == "supervisor" and proc.get("supervisor_id") != uid and proc.get("created_by_id") != uid and not on_followup_team(proc, uid):
             raise HTTPException(status_code=403, detail="Access denied")
         return proc
 
@@ -106,7 +108,7 @@ class PhotoService:
         if role not in EDIT_ROLES:
             return False
         if role == "student":
-            return proc.get("student_id") == uid or proc.get("created_by_id") == uid
+            return proc.get("student_id") == uid or proc.get("created_by_id") == uid or on_followup_team(proc, uid)
         return True
 
     # ── configuration ──

@@ -1,0 +1,276 @@
+"""
+A PG passes out, then the supervisor and the In-Charge leave: the case stays
+with the department and its follow-up carries on.
+Needs IMPLANR_LIVE_BASE + IMPLANR_LIVE_PW and a local MongoDB.
+"""
+import os
+import uuid
+
+import pytest
+
+BASE, PW = os.environ.get("IMPLANR_LIVE_BASE"), os.environ.get("IMPLANR_LIVE_PW")
+pytestmark = pytest.mark.skipif(not (BASE and PW), reason="needs a local backend")
+
+VISIT = {"date": "2026-12-01", "survival_review": {"36": {"status": "Surviving"}}, "general": {"pain": "No"}}
+FAILED = {**VISIT, "survival_review": {"36": {"status": "Failed", "reason": "Infection"}}}
+PEOPLE = [("admin", "implant_incharge", None, True), ("inc", "implant_incharge", "D1", False), ("inc2", "implant_incharge", "D2", False),
+          ("sup", "supervisor", "D1", False), ("sup2", "supervisor", "D1", False), ("pg", "student", "D1", False), ("pg2", "student", "D1", False),
+          ("pg3", "student", "D1", False)]
+
+
+class World:
+    def __init__(self):
+        import bcrypt
+        from bson import ObjectId
+        from pymongo import MongoClient
+        self.db, self.oid = MongoClient("mongodb://127.0.0.1:27017")["implanr_local"], ObjectId
+        self.tag, self.heads, self.u = "CC" + uuid.uuid4().hex[:8], {}, {}
+        self.D = {"D1": str(ObjectId()), "D2": str(ObjectId())}
+        self.org, self.other = (str(self.db.organizations.insert_one({"name": f"{self.tag} {n}", "org_type": "college"}).inserted_id) for n in "AB")
+        pw = bcrypt.hashpw(PW.encode(), bcrypt.gensalt(4)).decode()
+        for key, role, dept, admin in PEOPLE + [("alien", "implant_incharge", None, True)]:
+            self.u[key] = str(self.db.users.insert_one({
+                "name": f"{self.tag} {key}", "email": f"{self.tag}.{key}@local.test".lower(), "username": f"{self.tag}.{key}".lower(), "role": role,
+                "org_id": self.other if key == "alien" else self.org, "department_id": self.D.get(dept), "is_admin": admin, "password_hash": pw}).inserted_id)
+
+    def case(self, status="completed", **kw):
+        u = self.u
+        doc = {"patient_name": f"{self.tag} patient", "registration_number": f"R{self.tag}", "status": status, "student_id": u["pg"], "student_name": "pg", "supervisor_id": u["sup"],
+               "supervisor_name": "sup", "implant_incharge_id": u["inc"], "implant_incharge_name": "inc", "created_by_id": u["pg"], "created_by_role": "student",
+               "org_id": self.org, "department_id": self.D["D1"], "phase4_step2_done_date": "2026-01-01", "procedure_date": "2025-10-01", "age": "47",
+               "implant_plans": [{"position": "36", "brand": "B", "system": "S"}], **kw}
+        return str(self.db.procedures.insert_one(doc).inserted_id)
+
+    def get(self, cid):
+        return self.db.procedures.find_one({"_id": self.oid(cid)})
+
+    def call(self, who, method, path, body=None):
+        import requests
+        if who not in self.heads:
+            r = requests.post(f"{BASE}/api/auth/login", json={"identifier": f"{self.tag}.{who}@local.test".lower(), "password": PW}, timeout=30)
+            r.raise_for_status()
+            self.heads[who] = {"Authorization": f"Bearer {r.json()['access_token']}"}, r.json().get("refresh_token")
+        return requests.request(method, f"{BASE}/api{path}", json=body, headers=self.heads[who][0], timeout=60)
+
+    def leave(self, by, who, **body):
+        return self.call(by, "POST", f"/continuity/users/{self.u[who]}/mark-left", body)
+
+    def visit(self, who, cid, body=VISIT):
+        return self.call(who, "POST", f"/procedures/{cid}/followups", body)
+
+    def approve(self, who, cid, n, **kw):
+        return self.call(who, "POST", f"/procedures/{cid}/followups/{n}/approve", {"action": "approve", **kw})
+
+    def status(self, cid):
+        return self.get(cid)["followups"][-1]["status"]
+
+    def close(self):
+        ids = list(self.u.values())
+        self.db.procedures.delete_many({"patient_name": {"$regex": f"^{self.tag}"}})
+        self.db.organizations.delete_many({"name": {"$regex": f"^{self.tag}"}})
+        for c, k in (("notifications", "user_id"), ("access_logs", "user_id"), ("refresh_tokens", "user_id"), ("maintenance_digests", "_id")):
+            self.db[c].delete_many({k: {"$in": ids}})
+        self.db.users.delete_many({"_id": {"$in": [self.oid(i) for i in ids]}})
+
+
+@pytest.fixture
+def w():
+    x = World()
+    yield x
+    x.close()
+
+
+def test_everyone_leaves_and_follow_up_continues(w):
+    done, live = w.case(), w.case("phase2_approved")
+    assert w.call("pg", "GET", f"/procedures/{done}").status_code == 200
+    preview = w.call("inc", "GET", f"/continuity/users/{w.u['pg']}/leaving").json()
+    assert preview["completed"] == 1 and preview["completed_receivers"] == [{"name": f"{w.tag} sup", "count": 1}]
+    assert [c["id"] for c in preview["ongoing_student"]] == [live]
+
+    # An ongoing case must get a PG before the account can close.
+    r = w.leave("inc", "pg")
+    assert r.status_code == 400 and not w.db.users.find_one({"_id": w.oid(w.u["pg"])}).get("disabled")
+    assert w.get(done).get("maintenance") is None
+    assert w.leave("inc", "pg", ongoing_pg=w.u["pg2"], note="Loading in 3 weeks").status_code == 200
+
+    # The PG is out at once, on both tokens and on login.
+    assert w.call("pg", "GET", f"/procedures/{done}").status_code == 401
+    import requests
+    if w.heads["pg"][1]:
+        assert requests.post(f"{BASE}/api/auth/refresh", json={"refresh_token": w.heads["pg"][1]}, timeout=30).status_code == 401
+    assert requests.post(f"{BASE}/api/auth/login", json={"identifier": f"{w.tag}.pg@local.test".lower(), "password": PW}, timeout=30).status_code == 403
+
+    d, o = w.get(done), w.get(live)
+    assert (d["student_id"], d["supervisor_id"]) == (w.u["pg"], w.u["sup"])            # the treating team is history
+    assert d["maintenance"]["clinician_id"] == w.u["sup"] and d["maintenance"]["pg_id"] == ""
+    assert o["student_id"] == w.u["pg2"] and o["transfer_history"][-1]["handoff_summary"] == "Loading in 3 weeks"
+    assert w.call("pg2", "GET", f"/procedures/{live}").status_code == 200
+
+    # The supervisor sees the patient himself; the In-Charge approves his entry.
+    assert w.visit("pg2", done).status_code == 403
+    assert w.visit("sup", done).status_code == 200 and w.status(done) == "pending_incharge"
+    assert w.approve("sup", done, 1).status_code == 403
+    assert w.approve("inc", done, 1).status_code == 200 and w.status(done) == "approved"
+
+    # The supervisor leaves with nobody chosen: the In-Charge stands in and it is flagged.
+    assert w.leave("inc", "sup").status_code == 200
+    assert w.get(live)["supervisor_id"] == w.u["inc"] and w.get(live)["continuity_flags"]["supervisor"] is True
+    m = w.call("inc", "GET", "/continuity/maintenance?status=unassigned").json()
+    assert {i["id"] for i in m["items"]} == {done, live}
+
+    # The In-Charge gives both to a new supervisor, and the visits to a PG.
+    assert w.call("inc", "POST", f"/continuity/cases/{done}/assign", {"clinician_id": w.u["sup2"], "pg_id": w.u["pg3"]}).status_code == 200
+    assert w.call("inc", "POST", f"/continuity/cases/{live}/assign", {"clinician_id": w.u["sup2"]}).status_code == 200
+    assert w.call("inc", "GET", "/continuity/maintenance").json()["counts"]["unassigned"] == 0
+    assert w.get(live)["supervisor_id"] == w.u["sup2"]
+    for who in ("pg3", "sup2"):
+        assert w.call(who, "GET", f"/procedures/{done}").status_code == 200
+        assert done in {p["id"] for p in w.call(who, "GET", "/procedures").json()}
+    assert w.visit("pg3", done).status_code == 200 and w.approve("sup2", done, 2).status_code == 200 and w.status(done) == "approved"
+
+    # Only the College Admin can mark an In-Charge as left.
+    assert w.leave("inc", "inc").status_code == 400
+    assert w.leave("inc2", "sup2").status_code == 403
+    assert w.leave("admin", "inc").status_code == 200
+    assert w.visit("pg3", done, FAILED).status_code == 200
+    assert w.approve("sup2", done, 3).status_code == 200 and w.status(done) == "pending_incharge"
+    assert w.approve("admin", done, 3).status_code == 200 and w.status(done) == "approved"
+
+    # Past the old limit of four.
+    for n in (4, 5):
+        assert w.visit("pg3", done).status_code == 200 and w.approve("sup2", done, n).status_code == 200
+    assert len(w.get(done)["followups"]) == 5
+    kinds = [h["kind"] for h in w.get(done)["continuity_history"]]
+    assert kinds.count("clinician") == 2 and "incharge" in kinds and "pg" in kinds
+
+
+def test_case_survives_when_every_account_is_gone(w):
+    cid = w.case()
+    w.db.users.delete_many({"_id": {"$in": [w.oid(w.u[k]) for k in ("pg", "sup", "inc")]}})
+    assert w.call("admin", "GET", f"/procedures/{cid}").status_code == 200
+    assert cid in {p["id"] for p in w.call("admin", "GET", "/procedures").json()}
+    assert w.call("inc2", "GET", f"/procedures/{cid}").status_code == 403       # another department
+    assert w.call("alien", "GET", f"/procedures/{cid}").status_code == 403      # another college
+    assert w.call("alien", "GET", f"/continuity/cases/{cid}").status_code == 403
+    assert cid not in {i["id"] for i in w.call("alien", "GET", "/continuity/maintenance").json()["items"]}
+    team = w.call("admin", "GET", f"/continuity/cases/{cid}").json()
+    assert team["team"]["clinician"]["id"] == w.u["admin"] and team["team"]["needs_clinician"]
+
+
+def test_approval_rules(w):
+    cid = w.case()
+    assert w.visit("pg", cid).status_code == 200                                 # a PG still here works as before
+    assert w.approve("inc", cid, 1).status_code == 403
+    assert w.approve("sup", cid, 1).status_code == 200 and w.status(cid) == "approved"
+    assert w.visit("pg", cid).status_code == 200
+    assert w.approve("sup", cid, 2, escalate=True).status_code == 200 and w.status(cid) == "pending_incharge"
+    r = w.call("inc", "POST", f"/procedures/{cid}/followups/2/approve", {"action": "reject", "rejection_reason": "Repeat the IOPA"})
+    assert r.status_code == 200 and w.status(cid) == "rejected"
+    assert w.visit("pg", cid, FAILED).status_code == 200 and len(w.get(cid)["followups"]) == 2
+    assert w.approve("sup", cid, 2).status_code == 200 and w.status(cid) == "pending_incharge"
+    assert w.approve("inc", cid, 2).status_code == 200
+    assert w.visit("inc", cid, FAILED).status_code == 200 and w.status(cid) == "pending_supervisor"
+    assert w.approve("inc", cid, 3).status_code == 403
+    assert w.approve("sup", cid, 3).status_code == 200 and w.status(cid) == "approved"   # both have now signed
+
+
+def test_two_people_cannot_submit_the_same_visit(w):
+    from concurrent.futures import ThreadPoolExecutor
+    cid = w.case()
+    w.call("pg", "GET", "/auth/me"), w.call("sup", "GET", "/auth/me")
+    with ThreadPoolExecutor(6) as ex:
+        codes = [r.status_code for r in ex.map(lambda who: w.visit(who, cid), ["pg", "sup"] * 3)]
+    assert codes.count(200) == 1 and set(codes) <= {200, 400, 409} and len(w.get(cid)["followups"]) == 1
+
+
+def test_delete_is_refused_and_restore_works(w):
+    w.case()
+    r = w.call("inc", "DELETE", f"/users/{w.u['pg']}")
+    assert r.status_code == 409 and "Mark as left" in r.json()["detail"]
+    assert w.call("inc", "DELETE", f"/users/{w.u['pg3']}").status_code == 200
+    assert w.leave("inc", "pg").status_code == 200
+    assert w.u["pg"] not in {x["id"] for x in w.call("inc", "GET", "/users?role=student").json()}
+    assert w.call("inc", "PUT", f"/organizations/users/{w.u['pg']}/enable").status_code == 200
+    w.heads.pop("pg", None)
+    assert w.call("pg", "GET", "/auth/me").status_code == 200
+    assert w.call("inc2", "PUT", f"/organizations/users/{w.u['pg']}/disable").status_code == 403
+
+
+def test_self_deletion_hands_cases_over(w):
+    done, live = w.case(), w.case("phase2_approved")
+    assert w.call("pg", "POST", "/auth/delete-account", {"confirm": "DELETE", "password": PW}).status_code == 200
+    assert w.get(done)["maintenance"]["clinician_id"] == w.u["sup"] and w.get(live)["continuity_flags"]["student"] is True
+    assert live in {i["id"] for i in w.call("inc", "GET", "/continuity/maintenance?status=unassigned").json()["items"]}
+    assert w.call("inc", "POST", f"/continuity/cases/{live}/assign", {"pg_id": w.u["pg2"]}).status_code == 200
+    assert w.get(live)["student_id"] == w.u["pg2"] and not w.get(live)["continuity_flags"].get("student")
+
+
+def test_faculty_run_case_keeps_an_owner(w):
+    cid = w.case("phase1_approved", student_id="", student_name="", created_by_id=w.u["sup"], created_by_role="supervisor")
+    assert w.leave("inc", "sup", supervisor_to=w.u["sup2"]).status_code == 200
+    p = w.get(cid)
+    assert (p["created_by_id"], p["supervisor_id"], p["original_created_by_id"]) == (w.u["sup2"], w.u["sup2"], w.u["sup"])
+
+
+def test_choices_are_checked(w):
+    cid = w.case()
+    assert w.leave("inc", "pg", completed_pg=w.u["alien"]).status_code == 400
+    assert w.leave("pg", "pg2").status_code == 403 and w.leave("alien", "pg").status_code == 403
+    assert w.leave("inc", "admin").status_code in (400, 403)
+    assert w.call("sup", "POST", f"/continuity/cases/{cid}/assign", {"clinician_id": w.u["sup2"]}).status_code == 403
+    assert w.call("sup", "POST", f"/continuity/cases/{cid}/assign", {"pg_id": w.u["pg2"], "recall_months": 3}).status_code == 200
+    assert w.call("sup2", "GET", f"/continuity/cases/{cid}").status_code == 403
+    assert w.call("pg2", "GET", "/continuity/maintenance").json()["items"][0]["recall_status"] == "overdue"
+    assert w.visit("pg", cid).status_code == 403                                 # replaced as the visiting PG
+
+
+def test_logbook(w):
+    w.case()
+    r = w.call("pg", "GET", "/continuity/logbook/me")
+    assert r.status_code == 200 and "2025-10" in r.text and "40-49" in r.text
+    assert "patient" not in r.text.split("exact dates.")[1].lower() and f"R{w.tag}" not in r.text
+    assert w.call("pg2", "GET", f"/continuity/logbook/{w.u['pg']}").status_code == 403
+    assert w.leave("inc", "pg").status_code == 200
+    assert w.call("inc", "GET", f"/continuity/logbook/{w.u['pg']}").status_code == 200
+
+
+def _service(w):
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import case_continuity as cc
+    from motor.motor_asyncio import AsyncIOMotorClient
+    return cc.ContinuityService(AsyncIOMotorClient("mongodb://127.0.0.1:27017")["implanr_local"], None, None, None, None)
+
+
+def test_older_cases_get_their_college_and_department(w):
+    import asyncio
+    cid = w.case(org_id=None, department_id=None)
+    kept = w.case(department_id=w.D["D2"])
+
+    async def go():
+        await _service(w).backfill_ownership()
+    asyncio.run(go())
+    assert (w.get(cid)["org_id"], w.get(cid)["department_id"]) == (w.org, w.D["D1"])
+    assert w.get(kept)["department_id"] == w.D["D2"]
+
+
+def test_weekly_summary_goes_once_and_names_no_patient(w):
+    import asyncio
+    w.case(), w.case()
+
+    async def go():
+        s = _service(w)
+        await asyncio.gather(*(s.run_digest() for _ in range(4)))
+    asyncio.run(go())
+    for who in ("sup", "pg", "inc"):
+        got = list(w.db.notifications.find({"user_id": w.u[who], "type": "recall_digest"}))
+        assert len(got) == 1 and "2 overdue" in got[0]["message"] and w.tag not in got[0]["message"]
+    assert not w.db.notifications.count_documents({"user_id": w.u["sup2"], "type": "recall_digest"})
+
+
+def test_referred_case_returns_to_somebody_who_is_still_here(w):
+    cid = w.case("phase2_approved", student_id=w.u["pg3"], supervisor_id=w.u["inc2"], original_student_id=w.u["pg"], original_supervisor_id=w.u["sup"])
+    assert w.leave("inc", "pg", ongoing_pg=w.u["pg2"]).status_code == 200
+    assert w.leave("inc", "sup", supervisor_to=w.u["sup2"]).status_code == 200
+    p = w.get(cid)
+    assert (p["original_student_id"], p["original_supervisor_id"], p["student_id"]) == (w.u["pg2"], w.u["sup2"], w.u["pg3"])

@@ -1026,6 +1026,10 @@ function InsightsTiles({
     route: "/analytics/procedure-overview",
   });
   tiles.push({
+    key: "maintenance", icon: "repeat-outline", color: THEME.colors.teal, bg: THEME.colors.tealLight,
+    title: "Maintenance", sub: "Recalls and follow-up", route: "/maintenance",
+  });
+  tiles.push({
     key: "survival", icon: "analytics-outline", color: THEME.colors.primaryDark, bg: THEME.colors.primaryLight,
     title: "Survival", sub: "Implant outcomes", route: "/admin/survival-analytics",
   });

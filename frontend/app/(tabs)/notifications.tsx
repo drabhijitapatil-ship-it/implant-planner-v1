@@ -104,6 +104,10 @@ export default function NotificationsScreen() {
       router.push((notification.research_study_id ? `/research/${notification.research_study_id}` : '/research') as any);
       return;
     }
+    if (t === 'recall_digest' || (t === 'assigned_handover' && !notification.procedure_id)) {
+      router.push('/maintenance' as any);
+      return;
+    }
     if (t === 'issue_report') {
       const isPlatformAdmin = user?.role === 'super_admin' || (user as any)?.is_super_admin;
       router.push((isPlatformAdmin ? '/admin/issue-reports' : '/report-issue') as any);

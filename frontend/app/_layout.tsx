@@ -133,6 +133,8 @@ export default function RootLayout() {
               <Stack.Screen name="help-workflow" options={{ headerShown: false }} />
               <Stack.Screen name="whatsnew" options={{ headerShown: false }} />
               <Stack.Screen name="delete-account" options={{ headerShown: false }} />
+              <Stack.Screen name="maintenance" options={{ headerShown: false }} />
+              <Stack.Screen name="admin/mark-left" options={{ headerShown: false }} />
               <Stack.Screen name="admin/audit-log" options={{ headerShown: false }} />
               <Stack.Screen name="admin/departments" options={{ headerShown: false }} />
               <Stack.Screen name="admin/department-stats" options={{ headerShown: false }} />

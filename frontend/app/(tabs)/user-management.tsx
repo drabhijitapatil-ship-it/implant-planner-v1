@@ -652,6 +652,16 @@ export default function UserManagementScreen() {
     }
   };
 
+  const restoreUser = async (item: any) => {
+    try {
+      await api.put(`/organizations/users/${item.id}/enable`);
+      notify("Access restored", `${item.name} can sign in again. Cases that were handed over stay with their new team.`);
+      loadUsers();
+    } catch (error: any) {
+      notify("Error", error.response?.data?.detail || "Failed to restore access");
+    }
+  };
+
   const handleDeleteUser = (userId: string, userName: string) => {
     Alert.alert("Delete User", `Are you sure you want to delete ${userName}?`, [
       { text: "Cancel", style: "cancel" },
@@ -856,16 +866,16 @@ export default function UserManagementScreen() {
               <View
                 style={[
                   styles.statusTag,
-                  { backgroundColor: onboarded ? THEME.colors.successLight : THEME.colors.surfaceMuted },
+                  { backgroundColor: item.disabled ? THEME.colors.dangerLight : onboarded ? THEME.colors.successLight : THEME.colors.surfaceMuted },
                 ]}
               >
                 <Text
                   style={[
                     styles.statusTagText,
-                    { color: onboarded ? THEME.colors.success : THEME.colors.textSecondary },
+                    { color: item.disabled ? THEME.colors.danger : onboarded ? THEME.colors.success : THEME.colors.textSecondary },
                   ]}
                 >
-                  {onboarded ? "Active" : "Inactive"}
+                  {item.left_at ? "Left" : item.disabled ? "Disabled" : onboarded ? "Active" : "Inactive"}
                 </Text>
               </View>
               <Text style={styles.statusBullet}>•</Text>
@@ -1359,6 +1369,28 @@ export default function UserManagementScreen() {
                   style={{ marginRight: 12 }}
                 />
                 <Text style={styles.popoverRowText}>Resend Credentials</Text>
+              </TouchableOpacity>
+            )}
+
+            {selectedUserForOptions?.id !== user?.id && !selectedUserForOptions?.is_admin && (
+              <TouchableOpacity accessibilityRole="button"
+                style={styles.popoverRow}
+                testID="user-mark-left"
+                onPress={() => {
+                  const item = selectedUserForOptions;
+                  setSelectedUserForOptions(null);
+                  setOptionsMenuPosition(null);
+                  if (item.disabled) restoreUser(item);
+                  else router.push(`/admin/mark-left?id=${item.id}` as any);
+                }}
+              >
+                <Ionicons
+                  name={selectedUserForOptions?.disabled ? "refresh-outline" : "exit-outline"}
+                  size={18}
+                  color={THEME.colors.primary}
+                  style={{ marginRight: 12 }}
+                />
+                <Text style={styles.popoverRowText}>{selectedUserForOptions?.disabled ? "Restore access" : "Mark as left"}</Text>
               </TouchableOpacity>
             )}
 

@@ -6,7 +6,7 @@
  */
 import { term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, Alert, Modal, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,10 +15,12 @@ import api from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
 import RadiographCompare from './RadiographCompare';
 import { notify } from '../utils/toast';
+import CaseTeamModal from './CaseTeamModal';
 import ToastHost from './ToastHost';
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
-const nextLabel = (n: number) => `${ORDINALS[n - 1] || `${n}th`} Follow up Appointment`;
+const ord = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
+const nextLabel = (n: number) => `${ORDINALS[n - 1] || ord(n)} Follow up Appointment`;
 
 const STATUS_META: Record<string, { txt: string; bg: string; fg: string }> = {
   pending_supervisor: { get txt() { return term('Awaiting Supervisor'); }, bg: THEME.colors.warningLight, fg: THEME.colors.warning },
@@ -164,31 +166,63 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
   const [rejectFor, setRejectFor] = useState<number | null>(null);
   const [rejectReason, setRejectReason] = useState('');
 
-  if (procedure?.status !== 'completed') return null;
+  const [info, setInfo] = useState<any>(null);
+  const [oldServer, setOldServer] = useState(false);
+  const [teamOpen, setTeamOpen] = useState(false);
+  const [askIncharge, setAskIncharge] = useState(false);
+  const pid = String(procedure?.id || procedure?._id || '');
+  const completed = procedure?.status === 'completed';
+  const orphan = !completed && Object.values(procedure?.continuity_flags || {}).some(Boolean);
+  const loadTeam = useCallback(() => {
+    if (!pid || !(completed || orphan) || user?.role === 'nurse') return;
+    api.get(`/continuity/cases/${pid}`).then((r) => { setInfo(r.data); setOldServer(false); })
+      .catch((e) => { if (e?.response?.status === 404) setOldServer(true); });
+  }, [pid, completed, orphan, user?.role]);
+  useEffect(() => { loadTeam(); }, [loadTeam, procedure?.followups?.length]);
+
+  if (orphan && info?.can_change_faculty) {
+    return (
+      <View style={[st.section, { borderColor: THEME.colors.warningBorder }]} testID="case-needs-people">
+        <Text style={st.title}>{term('This case needs a new person')}</Text>
+        <Text style={st.teamLine}>{term('Someone on the team has left. Choose who takes over so treatment can continue.')}</Text>
+        <TouchableOpacity accessibilityRole="button" style={[st.startBtn, { marginTop: 10 }]} onPress={() => setTeamOpen(true)} testID="assign-case-btn">
+          <Text style={st.btnTxt}>Assign</Text>
+        </TouchableOpacity>
+        {teamOpen && <CaseTeamModal procedureId={pid} onClose={() => setTeamOpen(false)} onSaved={onChanged} />}
+      </View>
+    );
+  }
+  if (!completed) return null;
   const followups: any[] = procedure.followups || [];
   const uid = String(user?.id || (user as any)?._id || '');
   const role = user?.role;
-  const isOwner = (role === 'student' && String(procedure.student_id) === uid) || String(procedure.created_by_id) === uid;
-  const isSup = String(procedure.supervisor_id) === uid;
-  const isInc = String(procedure.implant_incharge_id) === uid;
-  const samePerson = procedure.supervisor_id && procedure.supervisor_id === procedure.implant_incharge_id;
+  // The people looking after the case today; the server decides (case_continuity.py).
+  const team = info?.team;
+  // A server without case continuity answers 404: fall back to the people named on the case.
+  const isOwner = oldServer && ((role === 'student' && String(procedure.student_id) === uid) || String(procedure.created_by_id) === uid);
+  const isSup = !!uid && (oldServer ? procedure.supervisor_id : team?.clinician?.id) === uid;
+  const isInc = !!uid && (oldServer ? procedure.implant_incharge_id : team?.incharge?.id) === uid;
+  const samePerson = oldServer ? !!procedure.supervisor_id && procedure.supervisor_id === procedure.implant_incharge_id
+    : !!team?.clinician && team.clinician.id === team.incharge?.id;
 
   const last = followups[followups.length - 1];
-  // Spec caps the chained sequence at Fourth Follow up Appointment.
   const nextNum = last ? (last.status === 'rejected' ? last.number : last.number + 1) : 1;
-  const canStartNext = isOwner && (!last || last.status === 'approved') && nextNum <= 4;
-  const canResubmit = isOwner && last?.status === 'rejected';
+  const canSubmit = info?.can_submit || isOwner;
+  const canStartNext = canSubmit && (!last || last.status === 'approved');
+  const canResubmit = canSubmit && last?.status === 'rejected';
 
   const canApprove = (fu: any) => {
-    if (fu.status === 'pending_supervisor') return (role === 'supervisor' && isSup) || (samePerson && isInc && role === 'implant_incharge') || (samePerson && isSup && role === 'supervisor');
-    if (fu.status === 'pending_incharge') return (role === 'implant_incharge' && isInc) || (samePerson && isSup && role === 'supervisor');
+    if (fu.submitted_by_id === uid && !samePerson) return false;
+    if (fu.status === 'pending_supervisor') return isSup;
+    if (fu.status === 'pending_incharge') return isInc;
     return false;
   };
 
   const doApprove = async (fu: any) => {
     setActing(true);
     try {
-      const res = await api.post(`/procedures/${procedure.id || procedure._id}/followups/${fu.number}/approve`, { action: 'approve', comment: '' });
+      const res = await api.post(`/procedures/${procedure.id || procedure._id}/followups/${fu.number}/approve`, { action: 'approve', comment: '', escalate: askIncharge });
+      setAskIncharge(false);
       Alert.alert('Approved', res.data?.message || 'Follow-up approved.', [{ text: 'OK', onPress: onChanged }]);
     } catch (e: any) {
       notify('Error', e?.response?.data?.detail || 'Approval failed');
@@ -201,7 +235,7 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
     try {
       await api.post(`/procedures/${procedure.id || procedure._id}/followups/${rejectFor}/approve`, { action: 'reject', rejection_reason: rejectReason.trim() });
       setRejectFor(null); setRejectReason('');
-      Alert.alert('Returned', term('Follow-up returned to the student for revision.'), [{ text: 'OK', onPress: onChanged }]);
+      Alert.alert('Returned', 'Follow-up returned for revision.', [{ text: 'OK', onPress: onChanged }]);
     } catch (e: any) {
       notify('Error', e?.response?.data?.detail || 'Rejection failed');
     } finally { setActing(false); }
@@ -213,6 +247,26 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
         <Ionicons name="repeat" size={20} color={THEME.colors.teal} />
         <Text style={st.title}>Phase 5 — Follow-up &amp; Maintenance</Text>
       </View>
+
+      {info && (
+        <View style={st.team} testID="followup-team">
+          <Text style={st.teamLine}><Text style={st.teamKey}>Follow-up clinician: </Text>{team.clinician?.name || 'Nobody'}</Text>
+          {!!team.pg && <Text style={st.teamLine}><Text style={st.teamKey}>{term('PG student')}: </Text>{team.pg.name}</Text>}
+          <Text style={st.teamLine}><Text style={st.teamKey}>{term('In-Charge')}: </Text>{team.incharge?.name || 'Nobody'}</Text>
+          {!!info.recall?.next_due && (
+            <Text style={[st.teamLine, info.recall.recall_status === 'overdue' && { color: THEME.colors.danger, fontWeight: '700' }]}>
+              <Text style={st.teamKey}>Next recall: </Text>{info.recall.next_due.split('-').reverse().join('-')}{info.recall.recall_status === 'overdue' ? ' (overdue)' : ''}
+            </Text>
+          )}
+          {team.needs_clinician && <Text style={[st.teamLine, { color: THEME.colors.warning, fontWeight: '700' }]}>{term('The In-Charge is standing in. Choose a follow-up clinician.')}</Text>}
+          {info.can_manage && (
+            <TouchableOpacity accessibilityRole="button" style={st.teamBtn} onPress={() => setTeamOpen(true)} testID="manage-followup-team">
+              <Text style={st.teamBtnTxt}>Change team or recall</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+      {teamOpen && <CaseTeamModal procedureId={pid} onClose={() => setTeamOpen(false)} onSaved={(d) => { setInfo(d); onChanged(); }} />}
 
       {followups.length === 0 && (
         <Text style={st.emptyTxt}>No follow-up appointments recorded yet. Every appointment starts with an Implant Survival Review.</Text>
@@ -231,6 +285,16 @@ export default function FollowUpSection({ procedure, onChanged }: { procedure: a
               <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.colors.iconMuted} />
             </TouchableOpacity>
             {open && <FollowUpDetails fu={fu} procedure={procedure} />}
+            {canApprove(fu) && fu.status === 'pending_supervisor' && !samePerson && !fu.incharge_approved_at && (
+              fu.complications?.length ? (
+                <Text style={st.goesOn} testID={`followup-complications-${fu.number}`}>{term(`Goes to the In-Charge after you approve: ${fu.complications.join(', ')}.`)}</Text>
+              ) : (
+                <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: askIncharge }} style={st.escalate} onPress={() => setAskIncharge(!askIncharge)} testID={`followup-escalate-${fu.number}`}>
+                  <Ionicons name={askIncharge ? 'checkbox' : 'square-outline'} size={20} color={THEME.colors.primary} />
+                  <Text style={st.teamLine}>{term('Also send to the In-Charge')}</Text>
+                </TouchableOpacity>
+              )
+            )}
             {canApprove(fu) && (
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
                 <TouchableOpacity accessibilityRole="button" style={[st.btn, { backgroundColor: THEME.colors.successDark }]} disabled={acting} onPress={() => doApprove(fu)} testID={`followup-approve-${fu.number}`}>
@@ -284,6 +348,13 @@ const st = StyleSheet.create({
   section: { backgroundColor: THEME.colors.surface, borderRadius: 12, padding: 16, marginTop: 16, borderWidth: 1, borderColor: THEME.colors.tealBorder },
   title: { fontSize: 16, fontWeight: '700', color: THEME.colors.teal, flex: 1 },
   emptyTxt: { fontSize: 12.5, color: THEME.colors.textMuted, fontStyle: 'italic', marginBottom: 10 },
+  team: { padding: 12, borderRadius: 10, backgroundColor: THEME.colors.tealLight, marginBottom: 12, gap: 3 },
+  teamLine: { fontSize: 13, lineHeight: 19, color: THEME.colors.textBody },
+  teamKey: { fontWeight: '700', color: THEME.colors.text },
+  teamBtn: { minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' },
+  teamBtnTxt: { fontSize: 13, fontWeight: '800', color: THEME.colors.teal },
+  goesOn: { fontSize: 13, lineHeight: 19, color: THEME.colors.warning, fontWeight: '600', marginTop: 10 },
+  escalate: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, marginTop: 6 },
   fuCard: { borderWidth: 1, borderColor: THEME.colors.border, borderRadius: 10, padding: 12, marginBottom: 10, backgroundColor: THEME.colors.surfaceSubtle },
   fuHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   fuLabel: { flex: 1, fontSize: 13.5, fontWeight: '700', color: THEME.colors.text },
