@@ -1,6 +1,6 @@
 import { appRole, term } from '@/utils/clinic';
 import { THEME } from '@/constants/theme';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/Touchable';
 import ScrollView from '@/components/KeyboardAwareScrollView';
@@ -27,6 +27,7 @@ import { showUploadPicker } from '../../../utils/uploadPicker';
 import RadiographCompare from '../../../components/RadiographCompare';
 import DoneDatePicker, { todayIso } from '../../../components/DoneDatePicker';
 import { notify } from '../../../utils/toast';
+import TorqueSection, { type TorqueHandle } from '../../../components/torque/TorqueSection';
 import MissingItemsPanel from '../../../components/MissingItemsPanel';
 
 const TRIAL_ITEMS = CHECKLIST_DATA.prosthetic_phase.step2.items;
@@ -42,6 +43,8 @@ export default function Phase4Step2Screen() {
   const isFaculty = user?.role === 'supervisor' || user?.role === 'implant_incharge';
   const notesLabel = isFaculty ? "Operator's Notes" : term("Student Notes");
   const [loading, setLoading] = useState(false);
+  // Final prosthesis screw torque: the prosthesis is placed in this step, so it is recorded here and posted after the submit.
+  const torqueRef = useRef<TorqueHandle>(null);
   const [completed, setCompleted] = useState(false);
   // iter-332: actual date Phase 4 Step 2 (trial / delivery) was performed
   const [doneDate, setDoneDate] = useState<string>(todayIso());
@@ -338,6 +341,9 @@ export default function Phase4Step2Screen() {
       return;
     }
 
+    const torqueBody = torqueRef.current?.collect();
+    if (torqueBody === false) return;
+
     setLoading(true);
     try {
       await api.post(`/procedures/${id}/stage2/prosthetic/step2`, {
@@ -355,6 +361,14 @@ export default function Phase4Step2Screen() {
         done_date: doneDate || null,
       });
 
+      if (torqueBody) {
+        try {
+          await api.post(`/procedures/${id}/screw-torque`, { ...torqueBody, visit_date: doneDate || undefined });
+        } catch (e: any) {
+          notify('Torque not saved', `${e?.response?.data?.detail || 'The final delivery was submitted, but the screw torque was not saved.'} Open the case and add it under Phase 4 Step 2.`);
+        }
+      }
+      if (torqueBody === null && implantPositions.length > 0) notify('Torque not saved', 'The torque section had not loaded. Open the case and add it under Phase 4 Step 2.');
       await clearDraft(draftKey);
       if (isInchargeSelfCreated) {
         await callApproveForSelfCreated();
@@ -667,6 +681,8 @@ export default function Phase4Step2Screen() {
               </View>
             ))}
           </View>
+
+          <TorqueSection ref={torqueRef} deferred procedureId={String(id)} context="phase4_final" title="Final prosthesis screw torque" />
 
           {/* ── Submit ── */}
           {/* iter-262: visually disabled until all required sections complete. */}

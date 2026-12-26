@@ -42,9 +42,11 @@ export default function TorqueWarningsCard({ procedureId, context, refreshKey, s
           {!!w.reason && <Text style={s.reason}>Reason: {w.reason}{w.note ? ` — ${w.note}` : ''}{w.pending_final_torque ? ' · bring to full torque later' : ''}</Text>}
         </View>
       ))}
-      {data.not_recorded.map((b, i) => (
-        <View key={`b${i}`} style={s.row}><Text style={s.main}>{b.message}</Text></View>
-      ))}
+      {data.not_recorded.length > 0 && (
+        <View style={s.row} testID="torque-not-recorded">
+          <Text style={s.main}>{data.not_recorded.length === 1 ? '1 torque not recorded' : `${data.not_recorded.length} torques not recorded`}</Text>
+          <Text style={s.reason}>{Array.from(new Set(data.not_recorded.map((b) => b.joint))).map((j) => `${j}: ${data.not_recorded.filter((b) => b.joint === j).map((b) => b.fdi).join(', ')}`).join('\n')}</Text>
+        </View>)}
     </View>
   );
 }

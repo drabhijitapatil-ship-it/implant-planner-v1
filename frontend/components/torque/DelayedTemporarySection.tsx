@@ -12,7 +12,7 @@ import { notify } from '../../utils/toast';
 const STATUS: Record<string, string> = { draft: 'Draft (released with Phase 3)', submitted: 'Awaiting approval', approved: 'Approved', returned: 'Returned' };
 
 /** T8 — Phase 3 "Delayed temporary prosthesis": always available (also after Phase 3 approval) until the final delivery is recorded. */
-export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: { procedureId: string; onTorqueSaved?: () => void }) {
+export default function DelayedTemporarySection({ procedureId, onTorqueSaved, style }: { procedureId: string; onTorqueSaved?: () => void; style?: any }) {
   const [data, setData] = useState<any>(null);
   const [form, setForm] = useState<{ id?: string; approved?: boolean; reason?: string; type: string; other?: string; fdis: string[]; date: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -22,8 +22,8 @@ export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: 
   useEffect(() => { load().catch(() => setErr(true)); }, [load]);
 
   const add = async () => {
-    if (!form?.type || !form.fdis.length) return notify('Delayed temporary', 'Choose the temporary prosthesis and at least one implant');
-    if (form.type === 'Other' && !(form.other || '').trim()) return notify('Delayed temporary', 'Describe the temporary prosthesis');
+    if (!form?.type || !form.fdis.length) return notify('Delayed provisional', 'Choose the provisional prosthesis and at least one implant');
+    if (form.type === 'Other' && !(form.other || '').trim()) return notify('Delayed provisional', 'Describe the provisional prosthesis');
     const temporaryType = form.type === 'Other' ? `Other: ${(form.other || '').trim()}` : form.type;
     setBusy(true);
     try {
@@ -38,26 +38,27 @@ export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: 
     try { await api.post(`/procedures/${procedureId}/delayed-temporaries/${id}/review`, { action, note }); setNote(''); await load(); onTorqueSaved?.(); }
     catch (e: any) { notify('Could not update', e?.response?.data?.detail || 'Try again'); }
   };
-  const remove = (id: string) => showConfirm('Delete this delayed temporary?', 'Its torque records and the loading date it set will be removed.', async () => {
+  const remove = (id: string) => showConfirm('Delete this delayed provisional?', 'Its torque records and the loading date it set will be removed.', async () => {
     try { await api.delete(`/procedures/${procedureId}/delayed-temporaries/${id}`); await load(); onTorqueSaved?.(); } catch (e: any) { notify('Could not delete', e?.response?.data?.detail || 'Try again'); }
   });
 
-  if (err && !data) return <TouchableOpacity accessibilityRole="button" style={styles.wrap} testID="dt-retry" onPress={() => { setErr(false); load().catch(() => setErr(true)); }}><Text style={styles.warn}>Could not load delayed temporaries — tap to retry</Text></TouchableOpacity>;
+  if (err && !data) return <TouchableOpacity accessibilityRole="button" style={styles.wrap} testID="dt-retry" onPress={() => { setErr(false); load().catch(() => setErr(true)); }}><Text style={styles.warn}>Could not load the delayed provisional. Tap to retry.</Text></TouchableOpacity>;
   if (!data) return <ActivityIndicator style={{ margin: 12 }} />;
   // Not offered when every implant was immediately loaded in Phase 2 (and nothing was recorded before).
   if (!data.implants.length && !data.items.length) return null;
   return (
-    <View style={styles.wrap} testID="delayed-temporary-section">
+    <View style={[styles.wrap, style]} testID="delayed-temporary-section">
       <View style={styles.head}>
         <Ionicons name="time-outline" size={20} color={THEME.colors.purple} />
-        <Text style={styles.title}>Delayed Temporary Prosthesis</Text>
+        <Text style={styles.title}>Delayed provisional prosthesis</Text>
         {data.can_edit && data.open && !form && data.implants.length > 0 && <TouchableOpacity accessibilityRole="button" onPress={() => setForm({ type: '', fdis: data.implants.map((i: any) => i.fdi), date: new Date().toISOString().slice(0, 10) })} testID="dt-add"><Text style={styles.linkText}>{data.items.length ? 'Add another' : 'Add'}</Text></TouchableOpacity>}
       </View>
       {!data.open && <Text style={styles.small}>Closed — the final prosthesis has been delivered.</Text>}
+      {data.open && !form && !data.items.length && <Text style={styles.small}>No torque to record unless a delayed provisional is placed on {data.implants.map((i: any) => i.fdi).join(', ')}.</Text>}
       {data.phase3_approved && data.open && <Text style={styles.small}>{data.clinic ? 'Phase 3 is approved — a new entry is saved as an addendum.' : 'Phase 3 is approved — a new entry is saved as an addendum with its own approval.'}</Text>}
       {form && (
         <View style={styles.card} testID="dt-form">
-          <Text style={styles.label}>Temporary prosthesis</Text>
+          <Text style={styles.label}>Provisional prosthesis</Text>
           {/* Same procedure-driven list as the Phase 2 / Phase 3 provisional (AC-36). */}
           <ProvisionalProsthesisPicker procedureType={data.procedure_type || ''} numImplants={data.num_implants || ''} teethCount={data.teeth_count || 0}
             value={form.type} other={form.other || ''} onChange={(v) => setForm({ ...form, type: v })} onOtherChange={(v) => setForm({ ...form, other: v })} testID="dt-type" />
@@ -78,7 +79,7 @@ export default function DelayedTemporarySection({ procedureId, onTorqueSaved }: 
           <Text style={styles.small}>{d.delivered_on} · FDI {d.implant_fdis.join(', ')} · {STATUS[d.status]}{d.added_after_phase3_approval ? ' · addendum' : ''} · by {d.recorded_by_name}</Text>
           {d.implant_fdis.map((f: string) => data.loading?.[f]?.label && <Text key={f} style={styles.loadText}>FDI {f}: {data.loading[f].label} · {data.loading[f].loading_date}</Text>)}
           {d.status === 'returned' && <Text style={styles.warn}>Returned: {d.return_note}</Text>}
-          <TorqueSection procedureId={procedureId} context="phase3_delayed_temporary" delayedTemporaryId={d.id} lockable title="Provisional Prosthesis – Screw Torque Phase 3 (Delayed Temporary)" onSaved={onTorqueSaved}
+          <TorqueSection procedureId={procedureId} context="phase3_delayed_temporary" delayedTemporaryId={d.id} lockable title="Screw torque" onSaved={onTorqueSaved}
             style={{ marginHorizontal: 0, marginBottom: 0, marginTop: 8, padding: 0, paddingBottom: 0, borderLeftWidth: 0 }} />
           {data.can_approve && d.status === 'submitted' && (
             <View>

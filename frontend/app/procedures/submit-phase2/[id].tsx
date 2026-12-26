@@ -2046,7 +2046,8 @@ return [missPreop, missSurgery, missRadiographs, missPostOp, []];
 
             {anyImplantHas('Immediate Loading Done') && immediateFdis.length > 0 && (
               <TorqueSection ref={torqueRef} deferred procedureId={String(id)} context="phase2_temporary" style={{ marginHorizontal: 0, marginTop: 8 }}
-                title="Provisional Prosthesis – Screw Torque Phase 2" fdis={immediateFdis} insertionTorques={insertionByFdi} />
+                title="Provisional prosthesis screw torque" fdis={immediateFdis} insertionTorques={insertionByFdi}
+                prosthesis={prosthesisType === 'Other' ? prosthesisTypeOther : prosthesisType} />
             )}
 
             {/* Access Channel Opening - shown when Immediate Loading Done

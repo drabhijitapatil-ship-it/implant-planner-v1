@@ -5,6 +5,7 @@ phase2_temporary · phase3_second_stage · phase3_delayed_temporary · phase4_fi
 The app records; it never measures. Recommendations come only from the implant library (BR-06).
 Collections: torque_records, screw_events, torque_wrenches, delayed_temporaries, user_prefs.torque_wrench.
 """
+import re
 from datetime import datetime, timezone, date
 from typing import Any, Callable, Dict, List, Optional
 
@@ -116,26 +117,89 @@ def deviation(applied: Optional[int], lo: Optional[float], hi: Optional[float]) 
     return "none"
 
 
-FINAL_PLAN_FIELDS = ("sc_final_retention_type", "sc_final_abutment_type", "ma_final_retention_type", "ma_final_abutment_type",
-                     "ma_final_prosthesis_type", "fa_final_prosthetic_plan", "zp_final_prosthetic_plan", "final_prosthetic_plan")
+ARCH_TYPES = ("all on", "zygoma", "pterygoid", "full arch")
+_MUA_RE = re.compile(r"multi[\s-]?unit|temporary cylinder")
+_BAR_RE = re.compile(r"\bhader\b|\bdolder\b|bar with clips|parallel-walled|fixed-removable hybrid|overdenture bar|\bbar[- ]retained")
+_STUD_RE = re.compile(r"\blocator\b|\bball\b|\bo-ring\b|\bmagnet|\bequator\b|\bnovaloc\b|\bstuds?\b|overdenture|attachment pick-up|double[- ]crown")
+_FIXED_INTERIM_RE = re.compile(r"conversion|converted|immediate provisional|screw-retained acrylic|same-day milled")
+_SCREW_RE = re.compile(r"screwmentable|\bti-?base\b|\bucla\b|screw-retained|temporary abutment")
+_CEMENT_RE = re.compile(r"\bcement")  # whole word: never the "cement" inside "Placement"
 
 
-def guess_retention(proc: Dict[str, Any], stage: str) -> str:
-    keys = ("implant_procedure_type", "prosthesis_type", "type_of_provisional", "ma_prosthesis_type", "stage2_prosthesis_type")
+def classify_retention(text: Optional[str]) -> Optional[str]:
+    """Retention named by one prosthesis choice, or None when the choice does not say."""
+    t = str(text or "").lower()
+    if not t:
+        return None
+    if "screwmentable" in t:
+        return "screw_direct"  # cemented to its abutment outside the mouth, delivered as one screwed unit
+    for rx, key in ((_BAR_RE, "bar_on_mua"), (_MUA_RE, "mua_screw"), (_STUD_RE, "stud_attachment"),
+                    (_CEMENT_RE, "cement"), (_SCREW_RE, "screw_direct"), (_FIXED_INTERIM_RE, "mua_screw")):
+        if rx.search(t):
+            return key
+    return None
+
+
+def _choices(src: Dict[str, Any], *keys: str) -> List[str]:
+    return [str(src.get(k + "_other") if src.get(k) == "Other" and src.get(k + "_other") else src[k]) for k in keys if src.get(k)]
+
+
+def _first_retention(texts: List[str]) -> Optional[str]:
+    found = [x for x in (classify_retention(t) for t in texts) if x]
+    if not found:
+        return None
+    if "mua_screw" in found and "cement" not in found and found[0] == "screw_direct":
+        return "mua_screw"  # e.g. "Screw-retained crown" on a "Multi-unit abutment"
+    return found[0]
+
+
+def mua_angulation(proc: Dict[str, Any], fdi: str) -> Optional[float]:
+    """Angulation of the multi-unit abutment recorded for this site (Phase 4 Step 1 override first), else None."""
+    for src in (proc.get("phase4_step1_data") or {}, proc.get("phase2_data") or {}):
+        rows = [x for x in (src.get("multi_unit_abutment_details") or []) if isinstance(x, dict) and str(x.get("tooth")) == fdi]
+        one = (src.get("mua_details") or {}).get(fdi) if isinstance(src.get("mua_details"), dict) else None
+        if isinstance(one, dict) and one.get("placed") is not False:
+            rows.append(one)
+        for x in rows:
+            m = re.search(r"\d+(\.\d+)?", str(x.get("angulation") if x.get("angulation") is not None else ""))
+            if m:
+                return float(m.group())
+    return None
+
+
+def guess_retention(proc: Dict[str, Any], stage: str, choice: Optional[str] = None, fdi: Optional[str] = None) -> str:
+    """Starting retention for a site; the clinician can change it on screen.
+
+    The prosthesis actually chosen decides first, the procedure type only when the choice does not say.
+    `choice` is the provisional picked on screen, or the delayed provisional's type."""
+    p2, p3, p4 = proc.get("phase2_data") or {}, proc.get("phase3_data") or {}, proc.get("phase4_step1_data") or {}
     if stage == "final":
-        # BR-02 — effective final prosthesis: Phase 4 Step 1 writes the same plan fields as Phase 1, so these hold
-        # the Step 1 value when it was changed, otherwise the Phase 1 value.
-        keys = FINAL_PLAN_FIELDS + keys
-    text = " ".join(str(proc.get(k) or "") for k in keys).lower()
-    if stage == "temporary" and ("multiunit" in text or "multi-unit" in text or "temporary cylinder" in text):
-        return "mua_screw"
-    if "overdenture" in text:
-        return "bar_on_mua" if "bar" in text else "stud_attachment"
-    if any(k in text for k in ("all on", "zygoma", "pterygoid", "full arch", "multiunit", "multi-unit")):
-        return "mua_screw"
-    if "cement" in text:
-        return "cement"
-    return "screw_direct"
+        # BR-02 — effective final prosthesis: the Phase 4 Step 1 plan when it names a retention, otherwise Phase 1.
+        groups = [
+            _choices(p4, "ma_final_prosthesis_type", "sc_final_retention_type", "ma_final_retention_type", "sc_final_abutment_type",
+                     "ma_final_abutment_type", "fa_final_prosthetic_plan", "zp_final_prosthetic_plan", "final_prosthetic_plan"),
+            _choices(proc, "ma_prosthesis_type", "sc_retention_type", "ma_retention_type", "sc_abutment_type", "ma_abutment_type",
+                     "fa_prosthetic_plan", "zp_prosthetic_plan", "prosthetic_plan"),
+        ]
+    else:
+        groups = [[choice]] if choice else [_choices(p3, "provisional_prosthesis_type"), _choices(p2, "prosthesis_type"),
+                                            _choices(proc, "type_of_provisional")]
+    ret = next((x for x in (_first_retention(g) for g in groups) if x), None)
+    kind = str(proc.get("implant_procedure_type") or "").lower()
+    arch = any(k in kind for k in ARCH_TYPES)
+    if ret is None:
+        ret = "stud_attachment" if "overdenture" in kind else "mua_screw" if arch else "screw_direct"
+    elif ret == "screw_direct" and arch and not any(re.search(r"ti-?base|ucla|screwmentable", str(t).lower()) for g in groups for t in g):
+        ret = "mua_screw"  # "screw-retained" on a full arch means onto the multi-unit abutments
+    if ret == "screw_direct" and fdi and mua_angulation(proc, fdi) is not None:
+        ret = "mua_screw"
+    return ret
+
+
+# Statuses in which the final prosthesis cannot have been placed yet: Phase 4 Step 1 records impression and shade only.
+BEFORE_FINAL_DELIVERY = {"draft", "pending_phase1", "pending_phase1_approval", "phase1_approved", "rejected", "rejected_phase1", "permanently_rejected",
+                         "augmentation_in_progress", "pending_phase2", "phase2_approved", "rejected_phase2", "pending_stage2_surgical",
+                         "stage2_surgical_rejected", "stage2_surgical_approved", "pending_stage2_prosthetic", "stage2_prosthetic_rejected"}
 
 
 def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable, resolve_implants: Callable,
@@ -204,8 +268,6 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
             # only screws made for the multi-unit / bar level — never the implant-level clinical or basal screw (BR-06)
             comps = [c for c in comps if c.get("type") != "prosthetic_screw" or any(w in str(c.get("subtype") or "").lower() for w in ("multi", "mua", "bridge", "bar"))
                      and not any(w in str(c.get("subtype") or "").lower() for w in ("basal", "abutment screw", "lab screw"))]
-        if kind == "multi_unit_abutment" and mua_angled is None:
-            mua_angled = False
         types = (TEMP_LIB_TYPES.get(kind, []) if stage == "temporary" else []) + LIB_TYPES.get(kind, [])
         for t in types:
             vals, names, ver = [], [], None
@@ -226,6 +288,9 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
                     ver = c.get("torque_ifu_version") or ver
             if vals:
                 lo, hi = min(vals), max(vals)
+                if kind == "multi_unit_abutment" and mua_angled is None and lo != hi:
+                    # straight and angled abutments take different torque: never show one as if it applied to both
+                    return {**none, "text": "Choose straight or angled to see the value"}
                 num = f"{lo:g}" if lo == hi else f"{lo:g}–{hi:g}"
                 return {"min": lo, "max": hi, "source": "library", "text": f"Recommended {num} Ncm",
                         "source_line": f"Manufacturer's recommended torque · {cat.get('brand')} {cat.get('name')} · {names[0]}" + (f" (+{len(names) - 1})" if len(names) > 1 else ""),
@@ -432,7 +497,7 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
     # ───────────────────────── torque section (T1/T2/T3/T8) ─────────────────────────
     @r.get("/procedures/{pid}/screw-torque")
     async def section(pid: str, context: str, delayed_temporary_id: Optional[str] = None, current_user: dict = Depends(get_current_user),
-                      all_implants: bool = False):
+                      all_implants: bool = False, prosthesis: Optional[str] = None):
         if context not in CONTEXTS[:4]:
             raise HTTPException(status_code=400, detail="Unknown context")
         proc = await load(pid, current_user)
@@ -445,11 +510,13 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
             prov = phase3_provisional_idxs(proc)
             if prov is not None:
                 imps = [i for i in imps if i["idx"] in prov]  # provisional prosthesis only; healing abutments have no screw torque
+        choice = (prosthesis or "").strip()[:500] or None
         if delayed_temporary_id:
             dt = await db.delayed_temporaries.find_one({"_id": oid(delayed_temporary_id), "procedure_id": pid})
             if not dt:
                 raise HTTPException(status_code=404, detail="Delayed temporary not found")
             imps = [i for i in imps if i["fdi"] in (dt.get("implant_fdis") or [])]
+            choice = dt.get("temporary_type")
         q = {"context": context}
         if delayed_temporary_id:
             q["delayed_temporary_id"] = delayed_temporary_id
@@ -460,14 +527,16 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
         for imp in imps:
             fdi = imp["fdi"]
             c = cfg.get(fdi) or {}
-            retention = c.get("retention") or guess_retention(proc, stage)
+            retention = c.get("retention") or guess_retention(proc, stage, choice, fdi)
+            angle = mua_angulation(proc, fdi)
+            angled = c["mua_angled"] if c.get("mua_angled") is not None else (angle > 0 if angle is not None else None)
             joints = []
             for level, kind in MATRIX.get(retention, []):
                 rec = next((x for x in reversed(mine) if x["fdi"] == fdi and x["joint_kind"] == kind), None)
                 earlier = next((x for x in reversed(all_active) if x["fdi"] == fdi and x["joint_kind"] == kind and x["context"] != context and not x.get("carried_forward")
                                and not (context == "phase3_second_stage" and x["context"] == "phase2_temporary")), None)  # Phase 3 re-evaluates Phase 2 fresh
                 pending = next((x for x in all_active if x["fdi"] == fdi and x["joint_kind"] == kind and x.get("pending_final_torque") and not x.get("resolved_by_record_id")), None)
-                rec_ = await recommendation(imp, kind, stage, c.get("mua_angled"))
+                rec_ = await recommendation(imp, kind, stage, angled)
                 joints.append({"level": level, "kind": kind, "label": JOINT_LABEL[kind], "recommended": rec_,
                                "record": pub(dict(rec)) if rec else None, "new_screw_offered": kind in NEW_SCREW_KINDS and context in ("phase4_final", "phase5_recall"),
                                "phase2_reference": (lambda x: {"applied_ncm": x.get("applied_ncm"), "method": x.get("method"), "visit_date": x.get("visit_date")} if x else None)(
@@ -476,7 +545,7 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
                                "pending": ({"applied_ncm": pending["applied_ncm"], "date": pending.get("visit_date"), "context": pending["context"],
                                             "message": f"FDI {fdi} was tightened to {pending['applied_ncm']} Ncm on {pending.get('visit_date')}. {rec_['text']}"}
                                            if pending and pending["context"] != context else None)})
-            cards.append({**imp, "retention": retention, "mua_angled": c.get("mua_angled"), "mua_changed": bool(c.get("mua_changed")),
+            cards.append({**imp, "retention": retention, "mua_angled": angled, "mua_changed": bool(c.get("mua_changed")),
                           "healing_abutment_placed": c.get("healing_abutment_placed"), "cement": c.get("cement"), "joints": joints,
                           "w3_applies": context == "phase2_temporary" and imp.get("insertion_torque_ncm") is not None})
         prefs = await db.user_prefs.find_one({"user_id": current_user["_id"]}) or {}
@@ -597,7 +666,9 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
         proc = await load(pid, current_user)
         edit_guard(proc, current_user)
         if not torque_can_edit(proc, current_user, body.context):
-            raise HTTPException(status_code=403, detail="Phase 3 is approved — only a supervisor or in-charge can change this torque")
+            raise HTTPException(status_code=403, detail="Final prosthesis torque is recorded in Phase 4 Step 2, once Step 1 is approved"
+                                if body.context == "phase4_final" and str(proc.get("status")) in BEFORE_FINAL_DELIVERY
+                                else "Phase 3 is approved — only a supervisor or in-charge can change this torque")
         stage = STAGE[body.context]
         imps = {i["fdi"]: i for i in implants_of(proc)}
         visit_date = body.visit_date or date.today().isoformat()
@@ -699,6 +770,17 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
             by.setdefault(e["fdi"], {"fdi": e["fdi"], "system": "", "records": [], "events": [], "cements": []})["events"].append(e)
         return {"implants": list(by.values()), "loading": await loading_info(proc)}
 
+    # ───────────────────────── case summary PDF ─────────────────────────
+    async def report(proc: Dict[str, Any]) -> Dict[str, Any]:
+        """Every screw torque record of the case, ready to print. One source for both case summary PDFs."""
+        return await torque_report(db, proc, await loading_info(proc))
+
+    r.report = report  # type: ignore[attr-defined]
+
+    @r.get("/procedures/{pid}/screw-torque/report")
+    async def report_view(pid: str, current_user: dict = Depends(get_current_user)):
+        return await report(await load(pid, current_user))
+
     # ───────────────────────── delayed temporary (T8) ─────────────────────────
     def pub_dt(d):
         d = pub(dict(d))
@@ -715,6 +797,8 @@ def build_router(db, get_current_user: Callable, photo_svc, log_access: Callable
     def torque_can_edit(proc, user, context):
         """Phase 2 provisional and Phase 3 second-stage torque: after Phase 3 approval only supervisor / in-charge may edit."""
         if not photo_svc.can_edit(proc, user):
+            return False
+        if context == "phase4_final" and str(proc.get("status")) in BEFORE_FINAL_DELIVERY:
             return False
         return not (context in ("phase2_temporary", "phase3_second_stage") and phase3_approved(proc) and user.get("role") not in FACULTY)
 
@@ -1069,6 +1153,106 @@ async def comparison(db, proc: Dict[str, Any]) -> Dict[str, Any]:
         out.append(row)
     p2, p3, p4 = proc.get("phase2_data") or {}, proc.get("phase3_data") or {}, proc.get("phase4_step1_data") or {}
     return {"rows": out, "prosthesis": {
-        "final": _ptype(p4.get("ma_final_prosthesis_type"), p4.get("ma_final_prosthesis_type_other")) or _ptype(proc.get("prosthetic_plan"), proc.get("prosthetic_plan_other")),
+        "final": next(iter(_choices(p4, "ma_final_prosthesis_type", "fa_final_prosthetic_plan", "zp_final_prosthetic_plan", "final_prosthetic_plan", "sc_final_retention_type")
+                           + _choices(proc, "ma_prosthesis_type", "fa_prosthetic_plan", "zp_prosthetic_plan", "prosthetic_plan", "sc_retention_type")), None),
         "provisional_phase2": _ptype(p2.get("prosthesis_type"), p2.get("prosthesis_type_other")),
         "provisional_phase3": _ptype(p3.get("provisional_prosthesis_type"), p3.get("provisional_prosthesis_type_other"))}}
+
+
+# ───────────────────────── case summary PDF data ─────────────────────────
+METHOD_LABEL = {"hand_tightened": "Hand-tightened", "not_recorded": "Not recorded"}
+DEV_LABEL = {"none": "As recommended", "below": "Below recommended", "above": "Above recommended"}
+DT_STATUS = {"draft": "Draft", "submitted": "Awaiting approval", "approved": "Approved", "returned": "Returned"}
+REASON_LABEL = {x["code"]: x["label"] for x in REASONS}
+SITE_ORDER = {k: n for n, k in enumerate(JOINT_LABEL)}
+
+
+def _num(v) -> str:
+    return f"{v:g}" if isinstance(v, (int, float)) else str(v)
+
+
+def _report_row(x: Dict[str, Any]) -> Dict[str, Any]:
+    lo, hi = x.get("recommended_min_ncm"), x.get("recommended_max_ncm")
+    applied = x.get("applied_ncm")
+    checks, notes = [], []
+    if x.get("carried_forward"):
+        notes.append("Carried forward, not re-tightened")
+    if x.get("retorqued_10min"):
+        checks.append("Re-tightened after 10 min")
+    if x.get("new_screw") is not None:
+        checks.append("New screw" if x["new_screw"] else "Screw re-used")
+    if x.get("exceeds_insertion_torque"):
+        notes.append(f"Above insertion torque ({_num(x.get('insertion_torque_ncm_at_save'))} Ncm)")
+    if x.get("reason_code"):
+        reason = REASON_LABEL.get(x["reason_code"], x["reason_code"])
+        notes.append("Reason: " + (x.get("reason_note") or "Other" if x["reason_code"] == "other" else reason + (f" ({x['reason_note']})" if x.get("reason_note") else "")))
+    if x.get("pending_final_torque"):
+        notes.append("Brought to full torque later" if x.get("resolved_by_record_id") else "To be brought to full torque later")
+    dev = x.get("deviation")
+    return {"fdi": x["fdi"], "joint": JOINT_LABEL.get(x["joint_kind"], x["joint_kind"]), "kind": x["joint_kind"],
+            "applied": f"{applied} Ncm" if applied is not None else METHOD_LABEL.get(x.get("method"), "Not recorded"),
+            "recommended": (_num(lo) if hi in (None, lo) else f"{_num(lo)}-{_num(hi)}") + " Ncm" if lo is not None else "Not on file",
+            "result": DEV_LABEL.get(dev, "") if applied is not None else "", "flag": dev in ("below", "above") or bool(x.get("exceeds_insertion_torque")),
+            "checks": checks, "notes": notes, "visit_date": x.get("visit_date"), "recorded_by": x.get("recorded_by_name")}
+
+
+def _wrench_text(x: Dict[str, Any]) -> Optional[str]:
+    kind = next((w["label"] for w in WRENCH_TYPES if w["key"] == x.get("wrench_type_at_save")), None)
+    if not (x.get("wrench_label_at_save") or kind):
+        return None
+    cal = x.get("wrench_calibrated_on_at_save")
+    return ", ".join(v for v in (x.get("wrench_label_at_save"), kind, f"last calibrated {cal}" if cal else "calibration date not recorded") if v)
+
+
+def _uniq(items) -> List[str]:
+    return list(dict.fromkeys(v for v in items if v))
+
+
+async def torque_report(db, proc: Dict[str, Any], loading: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    pid = str(proc["_id"])
+    order = lambda x: (x["fdi"][:1], x["fdi"], SITE_ORDER.get(x["joint_kind"], 99))
+    recs = [x async for x in db.torque_records.find({"procedure_id": pid, "superseded_by": None, "voided": {"$ne": True}}).sort("recorded_at", 1)]
+    cements = [x async for x in db.cement_records.find({"procedure_id": pid, "voided": {"$ne": True}}).sort("recorded_at", 1)]
+    prosthesis = (await comparison(db, proc))["prosthesis"]
+
+    def build(key: str, title: str, context: str, name: Optional[str], details: List[str], dtid: Optional[str] = None):
+        mine = sorted((x for x in recs if x["context"] == context and (x.get("delayed_temporary_id") or None) == dtid), key=order)
+        cfg = (proc.get("screw_torque_cfg") or {}).get(context + (f":{dtid}" if dtid else "")) or {}
+        last = {c["fdi"]: c for c in cements if c["context"] == context and (c.get("delayed_temporary_id") or None) == dtid
+                and (cfg.get(c["fdi"]) or {}).get("retention", "cement") == "cement"}
+        lines = []
+        for fdi, c in sorted(last.items()):
+            kind = (c.get("cement_other_name") or "Other") if c.get("cement_type") == "Other" else c.get("cement_type")
+            lines.append(f"{fdi}: {kind}" + (f" ({c['product_name']})" if c.get("product_name") else ""))
+        if not mine and not lines and not dtid:
+            return None
+        return {"key": key, "title": title, "prosthesis": name, "details": details, "rows": [_report_row(x) for x in mine],
+                "wrenches": _uniq(_wrench_text(x) for x in mine if x.get("method") == "torque_wrench" and not x.get("carried_forward")), "cement": lines,
+                "recorded": _uniq(" on ".join(v for v in (x.get("recorded_by_name"), x.get("visit_date")) if v) for x in mine)}
+
+    sections = [build("phase2", "Phase 2 - Provisional Prosthesis", "phase2_temporary", prosthesis.get("provisional_phase2"), []),
+                build("phase3", "Phase 3 - Provisional Prosthesis Re-check", "phase3_second_stage",
+                      prosthesis.get("provisional_phase3") or prosthesis.get("provisional_phase2"), [])]
+    n = 0
+    async for d in db.delayed_temporaries.find({"procedure_id": pid, "deleted": {"$ne": True}}).sort("delivered_on", 1):
+        n += 1
+        info = [f"Delivered {d.get('delivered_on')}", "Sites " + ", ".join(d.get("implant_fdis") or []), DT_STATUS.get(d.get("status"), d.get("status") or "")]
+        if d.get("approved_by_name"):
+            info.append(f"by {d['approved_by_name']}")
+        sections.append(build(f"phase3_delayed_{n}", "Phase 3 - Delayed Provisional Prosthesis", "phase3_delayed_temporary", d.get("temporary_type"), info, str(d["_id"])))
+    sections.append(build("phase4", "Phase 4 Step 2 - Final Prosthesis", "phase4_final", prosthesis.get("final"), []))
+
+    by_id = {str(x["_id"]): x for x in recs}
+    events = []
+    async for e in db.screw_events.find({"procedure_id": pid, "superseded_by": None}).sort([("visit_date", 1), ("fdi", 1)]):
+        x = by_id.get(str(e.get("torque_record_id")))
+        row = _report_row(x) if x else {}
+        checks = row.get("checks") or (["New screw"] if e.get("new_screw") else [])
+        events.append({"date": e.get("visit_date"), "fdi": e["fdi"], "joint": e.get("joint_label"), "finding": e.get("finding_label"),
+                       "applied": row.get("applied") or (f"{e['applied_ncm']} Ncm" if e.get("applied_ncm") is not None else "-"),
+                       "recommended": row.get("recommended") or "-", "flag": bool(row.get("flag") or e.get("complication")),
+                       "notes": checks + (row.get("notes") or []) + ([e["note"]] if e.get("note") else []), "wrench": _wrench_text(x) if x else None,
+                       "recorded_by": e.get("recorded_by_name")})
+    load_rows = [{"fdi": k, **v} for k, v in loading.items() if v.get("loading_date") or v.get("final_loading_date")]
+    out = [x for x in sections if x]
+    return {"sections": out, "events": events, "loading": load_rows, "empty": not out and not events}

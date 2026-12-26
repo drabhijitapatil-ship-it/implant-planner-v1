@@ -35,6 +35,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { CHECKLIST_DATA } from "../../../constants/checklist";
 import DoneDatePicker, { todayIso } from "../../../components/DoneDatePicker";
 import ProvisionalProsthesisPicker from "../../../components/ProvisionalProsthesisPicker";
+import DelayedTemporarySection from "../../../components/torque/DelayedTemporarySection";
 import TorqueSection, { type TorqueHandle } from "../../../components/torque/TorqueSection";
 import { composePhase1Plan } from "../../../utils/prostheticPlan";
 import { notify } from '../../../utils/toast';
@@ -803,9 +804,12 @@ export default function Stage2SurgicalSubmissionScreen() {
               <ProvisionalProsthesisPicker procedureType={procType} numImplants={numImplantsP1} teethCount={teethCountP1}
                 value={provType} other={provOther} onChange={setProvType} onOtherChange={setProvOther} testID="phase3-provisional-dropdown" />
               <TorqueSection ref={torqueRef} deferred procedureId={String(id)} context="phase3_second_stage" style={{ marginHorizontal: 0, marginTop: 12 }}
-                title="Provisional Prosthesis – Screw Torque Phase 3" fdis={immediateFdis} />
+                title="Provisional prosthesis screw torque" fdis={immediateFdis} prosthesis={provType === 'Other' ? provOther : provType} />
             </View>
           )}
+
+          {/* Implants not loaded in Phase 2 can receive a delayed provisional; it saves on its own. */}
+          <DelayedTemporarySection procedureId={String(id)} />
 
           {/* ── Pending edit-request banner ── */}
           {pendingEditRequest && (

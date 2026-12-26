@@ -25,6 +25,7 @@ import {
 } from "../constants/sitePlan";
 import { composePhase1Plan, provisionalStages, immediateLoadingDone } from "./prostheticPlan";
 import { notify } from './toast';
+import { buildTorquePdfHtml, TorqueReport } from './torquePdf';
 
 // ── Organization letterhead (name + logo) for generated documents ──
 export type OrgBranding = { name?: string | null; logo?: string | null };
@@ -214,6 +215,7 @@ const augmentationSectionHtml = (procedure: any): string => {
 export const buildProcedurePdfHtml = (
   procedure: any,
   org?: OrgBranding | null,
+  torque?: TorqueReport | null,
 ): string => {
   const isCompleted = procedure.status === "completed";
   const statusBadgeText = isCompleted
@@ -868,6 +870,8 @@ ${(() => {
               : ""
           }
 
+          ${buildTorquePdfHtml(torque)}
+
           <div class="section">
             <div class="section-title">Approval Timeline</div>
             <table>
@@ -890,10 +894,16 @@ ${(() => {
   return html;
 };
 
+/** Every screw torque record of the case. `null` when it could not be loaded, so the PDF says so instead of leaving it out. */
+const loadTorqueReport = async (procedure: any): Promise<TorqueReport | null> => {
+  const pid = procedure.id || procedure._id;
+  try { return (await api.get(`/procedures/${pid}/screw-torque/report`)).data; } catch { return null; }
+};
+
 /** Generate the PDF and open the Share sheet (or trigger browser download on web). */
 export const generateProcedurePDF = async (procedure: any) => {
   try {
-    const html = buildProcedurePdfHtml(procedure, await fetchOrgBranding());
+    const html = buildProcedurePdfHtml(procedure, await fetchOrgBranding(), await loadTorqueReport(procedure));
 
     if (Platform.OS === "web") {
       // Browser: open the HTML report in a new tab; user can Save As PDF.
@@ -931,7 +941,7 @@ export const generateProcedurePDF = async (procedure: any) => {
 /** Open the native print dialog (AirPrint / Android Print Services) with the case report. */
 export const printProcedurePDF = async (procedure: any) => {
   try {
-    const html = buildProcedurePdfHtml(procedure, await fetchOrgBranding());
+    const html = buildProcedurePdfHtml(procedure, await fetchOrgBranding(), await loadTorqueReport(procedure));
 
     if (Platform.OS === "web") {
       // Open the HTML in a hidden iframe, call window.print() on load.

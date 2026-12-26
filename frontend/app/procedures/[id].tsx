@@ -169,7 +169,7 @@ import TorqueWarningsCard from "../../components/torque/TorqueWarningsCard";
 import LoadingDatesCard from "../../components/torque/LoadingDatesCard";
 import TorqueComparisonCard from "../../components/torque/TorqueComparisonCard";
 import { composePhase1Plan, provisionalStages, immediateLoadingDone } from "../../utils/prostheticPlan";
-import DelayedTemporarySection from "../../components/torque/DelayedTemporarySection";
+import Phase3TorqueCard from "../../components/torque/Phase3TorqueCard";
 import ScrewCheckSection from "../../components/torque/ScrewCheckSection";
 import StaffPickerRow from "../../components/StaffPickerRow";
 import { uploadConsentFile, consentUploadError } from "../../utils/consentUpload";
@@ -9338,7 +9338,7 @@ export default function ProcedureDetailScreen() {
                                 context="phase2_temporary"
                                 style={{ marginHorizontal: 0, marginTop: 8 }}
                                 onSaved={torqueSaved}
-                                title="Provisional Prosthesis – Screw Torque Phase 2"
+                                title="Provisional prosthesis screw torque"
                               />
                             )}
                           {user?.role !== "nurse" &&
@@ -11015,7 +11015,7 @@ export default function ProcedureDetailScreen() {
                           )}
 
                         {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && (
-                          <TorqueSection lockable procedureId={String(id)} context="phase3_second_stage" title="Provisional Prosthesis – Screw Torque Phase 3" showHealingToggle hideWhenEmpty style={{ marginHorizontal: 0, marginBottom: 8 }} onSaved={torqueSaved} />
+                          <Phase3TorqueCard procedureId={String(id)} style={{ marginHorizontal: 0, marginBottom: 8 }} onSaved={torqueSaved} />
                         )}
                         {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && (
                           <TorqueWarningsCard procedureId={String(id)} context="phase3_second_stage" refreshKey={torqueVersion} style={{ marginHorizontal: 0, marginBottom: 8 }} />
@@ -11951,10 +11951,7 @@ export default function ProcedureDetailScreen() {
 
             {/* Phase 3 screw torque before any Phase 3 data exists, and the delayed temporary prosthesis */}
             {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && !(procedure.phase3_data || procedure.stage2_surgical_remark || procedure.phase3_student_notes) && (
-              <TorqueSection lockable procedureId={String(id)} context="phase3_second_stage" title="Provisional Prosthesis – Screw Torque Phase 3" showHealingToggle hideWhenEmpty onSaved={torqueSaved} />
-            )}
-            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && (
-              <DelayedTemporarySection procedureId={String(id)} onTorqueSaved={torqueSaved} />
+              <Phase3TorqueCard procedureId={String(id)} onSaved={torqueSaved} />
             )}
             {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 3) && !(procedure.phase3_data || procedure.stage2_surgical_remark || procedure.phase3_student_notes) && (
               <TorqueWarningsCard procedureId={String(id)} context="phase3_second_stage" refreshKey={torqueVersion} />
@@ -12332,18 +12329,19 @@ export default function ProcedureDetailScreen() {
                                 </Text>
                               </View>
                             )}
-                            {/* Final prosthesis screw torque + Phase 2→4 comparison */}
-                            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 4) && (
-                              <TorqueSection lockable procedureId={String(id)} context="phase4_final" title="Final Prosthesis – Screw Torque" style={{ marginHorizontal: 0 }} onSaved={torqueSaved} />
+                            {/* Step 1 records impression and shade only: the final torque belongs to Step 2, when the prosthesis is placed. */}
+                            {user?.role !== "nurse" && !procedure.phase4_step2_data && photoPhaseVisible(procedure.status, 4) && !photoPhaseVisible(procedure.status, 5) && (
+                              <View style={{ paddingVertical: 10 }} testID="final-torque-in-step2">
+                                <Text style={{ fontSize: 14, fontWeight: "700", color: THEME.colors.purple }}>Final prosthesis screw torque</Text>
+                                <Text style={{ fontSize: 13, color: THEME.colors.textSecondary, marginTop: 2 }}>Recorded in Step 2, when the prosthesis is placed.</Text>
+                              </View>
                             )}
-                            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 4) && (
-                              <TorqueWarningsCard procedureId={String(id)} context="phase4_final" refreshKey={torqueVersion} style={{ marginHorizontal: 0 }} />
+                            {/* Older completed cases without a Step 2 record keep access to their final torque here. */}
+                            {user?.role !== "nurse" && !procedure.phase4_step2_data && !procedure.phase4_step2_student_notes && photoPhaseVisible(procedure.status, 5) && (
+                              <TorqueSection lockable procedureId={String(id)} context="phase4_final" title="Final prosthesis screw torque" hideWhenEmpty style={{ marginHorizontal: 0 }} onSaved={torqueSaved} />
                             )}
                             {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 4) && !photoPhaseVisible(procedure.status, 5) && (
                               <LoadingDatesCard procedureId={String(id)} refreshKey={torqueVersion} style={{ marginHorizontal: 0 }} />
-                            )}
-                            {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 2) && !photoPhaseVisible(procedure.status, 5) && (
-                              <TorqueComparisonCard procedureId={String(id)} refreshKey={torqueVersion} />
                             )}
                             {/* Patient Photograph section — Phase 4 (with the Case album card) */}
                             {user?.role !== "nurse" && photoPhaseVisible(procedure.status, 4) && (
@@ -12628,6 +12626,14 @@ export default function ProcedureDetailScreen() {
                                 Phase 4 — Trial & Delivery (Step 2)
                               </Text>
                             </View>
+
+                            {/* Final prosthesis screw torque, with the Phase 2 / 3 comparison as its second tab */}
+                            {user?.role !== "nurse" && (
+                              <TorqueSection lockable procedureId={String(id)} context="phase4_final" title="Final prosthesis screw torque" style={{ marginHorizontal: 0 }} onSaved={torqueSaved} />
+                            )}
+                            {user?.role !== "nurse" && (
+                              <TorqueWarningsCard procedureId={String(id)} context="phase4_final" refreshKey={torqueVersion} style={{ marginHorizontal: 0, marginBottom: 8 }} />
+                            )}
 
                             {/* Trial Checklist */}
                             {procedure.phase4_step2_data?.trial_checklist &&

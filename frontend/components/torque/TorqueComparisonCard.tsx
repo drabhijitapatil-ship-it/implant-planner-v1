@@ -29,8 +29,8 @@ function CellView({ c, testID }: { c?: Cell; testID: string }) {
   );
 }
 
-export default function TorqueComparisonCard({ procedureId, refreshKey = 0 }: { procedureId: string; refreshKey?: number }) {
-  const [open, setOpen] = useState(false);
+export default function TorqueComparisonCard({ procedureId, refreshKey = 0, embedded }: { procedureId: string; refreshKey?: number; /** Inside the final torque card: no frame or header. */ embedded?: boolean }) {
+  const [open, setOpen] = useState(!!embedded);
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState(false);
   const load = useCallback(async () => {
@@ -40,16 +40,15 @@ export default function TorqueComparisonCard({ procedureId, refreshKey = 0 }: { 
   // Refetch when opened, and again whenever a torque section saves (refreshKey bumps) while the card is open.
   useEffect(() => { if (open) load(); }, [open, load, refreshKey]);
 
-  const fdis = data ? Array.from(new Set(data.rows.map((r) => r.fdi))) : [];
   const p = data?.prosthesis;
   return (
-    <View style={styles.wrap} testID="torque-comparison">
-      <TouchableOpacity accessibilityRole="button" style={styles.head} onPress={() => setOpen(!open)} testID="torque-comparison-toggle">
+    <View style={embedded ? styles.inner : styles.wrap} testID="torque-comparison">
+      {!embedded && <TouchableOpacity accessibilityRole="button" style={styles.head} onPress={() => setOpen(!open)} testID="torque-comparison-toggle">
         <Ionicons name="git-compare-outline" size={20} color={THEME.colors.purple} />
         <Text style={styles.title}>Prosthetic Screw Torque Comparison</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={THEME.colors.textSecondary} />
-      </TouchableOpacity>
-      {open && !!data && <TouchableOpacity accessibilityRole="button" onPress={load} style={styles.refresh} testID="torque-comparison-refresh"><Ionicons name="refresh" size={14} color={THEME.colors.purple} /><Text style={styles.refreshText}>Refresh</Text></TouchableOpacity>}
+      </TouchableOpacity>}
+      {open && !!data && !embedded && <TouchableOpacity accessibilityRole="button" onPress={load} style={styles.refresh} testID="torque-comparison-refresh"><Ionicons name="refresh" size={14} color={THEME.colors.purple} /><Text style={styles.refreshText}>Refresh</Text></TouchableOpacity>}
       {open && !data && !err && <ActivityIndicator color={THEME.colors.purple} style={{ margin: 12 }} />}
       {open && err && <TouchableOpacity accessibilityRole="button" onPress={load} testID="torque-comparison-retry"><Text style={styles.err}>Could not load — tap to retry</Text></TouchableOpacity>}
       {open && data && (
@@ -61,26 +60,18 @@ export default function TorqueComparisonCard({ procedureId, refreshKey = 0 }: { 
               <Text style={[styles.prosLine, { color: THEME.colors.warning }]}><Text style={styles.bold}>Provisional (Phase 3): </Text>{p.provisional_phase3}</Text>)}
           </View>
           {data.rows.length === 0 && <Text style={styles.small}>No screw torque has been recorded yet.</Text>}
-          {fdis.map((fdi) => {
-            const rows = data.rows.filter((r) => r.fdi === fdi);
-            return (
-              <View key={fdi} style={styles.card} testID={`cmp-card-${fdi}`}>
-                <Text accessibilityRole="header" style={styles.cardTitle}>FDI {fdi}{rows[0]?.system ? ` · ${rows[0].system}` : ''}</Text>
-                <View>
-                    <View style={styles.row}>
-                      <View style={styles.jointCol}><Text style={styles.colHead}>Screw joint</Text></View>
-                      {COLS.map(([k, l]) => <View key={k} style={styles.cell}><Text style={styles.colHead}>{l}</Text></View>)}
-                    </View>
-                    {rows.map((r) => (
-                      <View key={r.kind} style={styles.row}>
-                        <View style={styles.jointCol}><Text style={styles.joint}>{r.label}</Text></View>
-                        {COLS.map(([k]) => <CellView key={k} c={r[k] as Cell | undefined} testID={`cmp-${fdi}-${r.kind}-${k}`} />)}
-                      </View>
-                    ))}
-                </View>
+          {data.rows.length > 0 && (
+            <View style={{ marginTop: 8 }}>
+              <View style={styles.row}>
+                <View style={styles.jointCol}><Text style={[styles.colHead, { textAlign: 'left' }]}>Site</Text></View>
+                {COLS.map(([k, l]) => <View key={k} style={styles.cell}><Text style={styles.colHead}>{l}</Text></View>)}
               </View>
-            );
-          })}
+              {data.rows.map((r) => (
+                <View key={`${r.fdi}-${r.kind}`} style={styles.row} testID={`cmp-card-${r.fdi}`}>
+                  <View style={styles.jointCol}><Text style={styles.cardTitle}>{r.fdi}</Text><Text style={styles.joint}>{r.label}</Text></View>
+                  {COLS.map(([k]) => <CellView key={k} c={r[k] as Cell | undefined} testID={`cmp-${r.fdi}-${r.kind}-${k}`} />)}
+                </View>))}
+            </View>)}
           {data.rows.length > 0 && <Text style={styles.small}>{"Amber = changed from the previous phase. Red = outside the manufacturer's recommended torque."}</Text>}
         </View>
       )}
@@ -90,6 +81,7 @@ export default function TorqueComparisonCard({ procedureId, refreshKey = 0 }: { 
 
 const styles = StyleSheet.create({
   wrap: { backgroundColor: THEME.colors.surface, borderRadius: 14, marginHorizontal: 16, marginBottom: 16, padding: 14, borderLeftWidth: 4, borderLeftColor: THEME.colors.purple },
+  inner: { marginTop: 4 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   title: { flex: 1, fontSize: 15, fontWeight: '700', color: THEME.colors.primaryDark },
   err: { color: THEME.colors.danger, fontSize: 13, marginTop: 8 },
@@ -97,8 +89,7 @@ const styles = StyleSheet.create({
   prosLine: { fontSize: 13, color: THEME.colors.text },
   bold: { fontWeight: '700' },
   small: { fontSize: 12, color: THEME.colors.textMuted, marginTop: 8 },
-  card: { borderWidth: 1, borderColor: THEME.colors.borderLight, borderRadius: 10, padding: 10, marginTop: 10, backgroundColor: THEME.colors.surfaceSubtle },
-  cardTitle: { fontSize: 14, fontWeight: '800', color: THEME.colors.text, marginBottom: 6 },
+  cardTitle: { fontSize: 14, fontWeight: '800', color: THEME.colors.text },
   row: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: THEME.colors.borderLight },
   jointCol: { width: 78, paddingVertical: 8, paddingRight: 6, justifyContent: 'center' },
   joint: { fontSize: 12, fontWeight: '600', color: THEME.colors.textBody },
